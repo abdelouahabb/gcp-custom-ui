@@ -12070,9 +12070,15 @@ app.get('/api/project/:projectId/alloydb/overview', async (req, res) => {
       const location = locIdx >= 0 ? parts[locIdx + 1] : 'us-central1';
       const clusterId = parts[parts.length - 1] || c.name;
       const isExpress = Boolean(c.expressConfig?.enabled);
-      const clusterInstances = instances.filter(
-        (i) => i.clusterId === clusterId && i.location === location
-      );
+      const clusterInstances = instances
+        .filter((i) => i.clusterId === clusterId && i.location === location)
+        .map((i) => ({
+          ...i,
+          // AlloyDB Express enables alloydb.iam_authentication=on by default (omitted from databaseFlags unless explicitly set to 'off')
+          iamAuthEnabled: isExpress
+            ? String(i.databaseFlags?.['alloydb.iam_authentication'] || '').toLowerCase() !== 'off'
+            : i.iamAuthEnabled,
+        }));
       return {
         name: c.name,
         clusterId,
