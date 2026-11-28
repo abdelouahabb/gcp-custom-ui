@@ -2843,13 +2843,29 @@ GROUP BY 1 ORDER BY turns DESC;`;
         {/* Inline Live Cloud AlloyDB SQL Console ("SSH" Equivalent for AlloyDB Clusters) */}
         {sqlConsoleClusterId && (() => {
           const targetCluster = (overview?.clusters || []).find((c) => c.clusterId === sqlConsoleClusterId);
+          const registeredIamUsers = (targetCluster?.users || []).filter(
+            (u) => u.userType === "ALLOYDB_IAM_USER"
+          );
+          const registeredIamSet = new Set(
+            registeredIamUsers.map((u) => String(u.userId || "").toLowerCase())
+          );
+          const normalizedSelectedIam = cloudSqlUser
+            .trim()
+            .replace(/\.gserviceaccount\.com$/i, "")
+            .toLowerCase();
+          const isSelectedIamRegistered =
+            normalizedSelectedIam.length > 0 && registeredIamSet.has(normalizedSelectedIam);
+          const isSelectedServiceAccount =
+            /\.gserviceaccount\.com$/i.test(cloudSqlUser.trim()) ||
+            /(?:\.iam|@developer|@appspot)$/i.test(cloudSqlUser.trim());
+          const iamFlagEnabled = Boolean(targetCluster?.primaryInstance?.iamAuthEnabled);
           const step1Connected = Boolean(
             authProxyState.running || (cloudSqlHost.trim() && cloudSqlHost.trim() !== "127.0.0.1")
           );
           const step2Authed = Boolean(
             (cloudSqlAuthMode === "IAM_TOKEN" &&
-              cloudSqlUser.trim().length > 0 &&
-              cloudSqlUser.trim().toLowerCase() !== "postgres") ||
+              isSelectedIamRegistered &&
+              iamFlagEnabled) ||
               (cloudSqlAuthMode === "PASSWORD" && cloudSqlPassword.trim().length > 0)
           );
           const sqlActionsUnlocked = step1Connected && step2Authed;
@@ -3144,24 +3160,15 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 </div>
 
                 {(() => {
-                  const registeredIamUsers = (targetCluster?.users || []).filter(
-                    (u) => u.userType === "ALLOYDB_IAM_USER"
-                  );
-                  const registeredIamSet = new Set(
-                    registeredIamUsers.map((u) => String(u.userId || "").toLowerCase())
-                  );
-                  const normalizedSelectedIam = cloudSqlUser
-                    .trim()
-                    .replace(/\.gserviceaccount\.com$/i, "")
-                    .toLowerCase();
-                  const isSelectedIamRegistered =
-                    normalizedSelectedIam.length > 0 && registeredIamSet.has(normalizedSelectedIam);
-                  const isSelectedServiceAccount =
-                    /\.gserviceaccount\.com$/i.test(cloudSqlUser.trim()) ||
-                    /(?:\.iam|@developer|@appspot)$/i.test(cloudSqlUser.trim());
-                  const iamFlagEnabled = Boolean(targetCluster?.primaryInstance?.iamAuthEnabled);
                   const activeAcct = overview?.activeAccount || "";
                   const saList = overview?.serviceAccounts || [];
+                  const unregisteredSAs = saList.filter(
+                    (sa) => !registeredIamSet.has(sa.alloydbUsername.toLowerCase())
+                  );
+                  const activeAcctUnregistered = Boolean(
+                    activeAcct && !registeredIamSet.has(activeAcct.toLowerCase())
+                  );
+                  const selectedShortLabel = cloudSqlUser.trim().split("@")[0] || "principal";
 
                   return (
                     <>
@@ -3202,7 +3209,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         <div className={cloudSqlAuthMode === "IAM_TOKEN" ? "lg:col-span-4" : "lg:col-span-2"}>
                           <div className="flex items-center justify-between gap-1 mb-0.5">
                             <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
-                              {cloudSqlAuthMode === "IAM_TOKEN" ? "IAM Principal (SA / Account)" : "User"}
+                              {cloudSqlAuthMode === "IAM_TOKEN" ? "IAM Identity (Google Account or SA)" : "User"}
                             </label>
                             {cloudSqlAuthMode === "IAM_TOKEN" && cloudSqlUser.trim() && (
                               <span
@@ -3212,7 +3219,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                                     : "text-amber-600 dark:text-amber-400"
                                 }`}
                               >
-                                {isSelectedIamRegistered ? "Registered" : "Not registered yet"}
+                                {isSelectedIamRegistered ? "Ready on Cluster" : "Needs 1-Click Grant"}
                               </span>
                             )}
                           </div>
@@ -3222,30 +3229,28 @@ GROUP BY 1 ORDER BY turns DESC;`;
                               onChange={(e) => setCloudSqlUser(e.target.value)}
                               className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
                             >
-                              <option value="">Select Service Account or Google Account…</option>
+                              <option value="">Choose an IAM Identity…</option>
                               {registeredIamUsers.length > 0 && (
-                                <optgroup label={`Registered on Cluster (${registeredIamUsers.length})`}>
+                                <optgroup label={`Ready to Query — Registered on Cluster (${registeredIamUsers.length})`}>
                                   {registeredIamUsers.map((u) => (
                                     <option key={`reg-${u.userId}`} value={u.userId}>
-                                      {u.userId} (Registered)
+                                      ✓ {u.userId} (Ready)
                                     </option>
                                   ))}
                                 </optgroup>
                               )}
-                              {activeAcct && !registeredIamSet.has(activeAcct.toLowerCase()) && (
-                                <optgroup label="Your Active Google Account">
-                                  <option value={activeAcct}>{activeAcct} (Your Account)</option>
-                                </optgroup>
-                              )}
-                              {saList.length > 0 && (
-                                <optgroup label={`Project Service Accounts (${saList.length})`}>
-                                  {saList
-                                    .filter((sa) => !registeredIamSet.has(sa.alloydbUsername.toLowerCase()))
-                                    .map((sa) => (
-                                      <option key={sa.email} value={sa.alloydbUsername}>
-                                        {sa.displayName} ({sa.email})
-                                      </option>
-                                    ))}
+                              {(activeAcctUnregistered || unregisteredSAs.length > 0) && (
+                                <optgroup label="Not Registered Yet — Select One & Click Register">
+                                  {activeAcctUnregistered && (
+                                    <option value={activeAcct}>
+                                      [Google Account] {activeAcct} (needs grant)
+                                    </option>
+                                  )}
+                                  {unregisteredSAs.map((sa) => (
+                                    <option key={sa.email} value={sa.alloydbUsername}>
+                                      [Service Account] {sa.displayName} — {sa.email} (needs grant)
+                                    </option>
+                                  ))}
                                 </optgroup>
                               )}
                             </select>
@@ -3262,7 +3267,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         <div className="lg:col-span-2">
                           <div className="flex items-center justify-between gap-1 mb-0.5">
                             <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
-                              {cloudSqlAuthMode === "IAM_TOKEN" ? "Token" : "Password"}
+                              {cloudSqlAuthMode === "IAM_TOKEN" ? "IAM Status" : "Password"}
                             </label>
                             {cloudSqlAuthMode === "PASSWORD" && targetCluster && (
                               <button
@@ -3288,9 +3293,15 @@ GROUP BY 1 ORDER BY turns DESC;`;
                             )}
                           </div>
                           {cloudSqlAuthMode === "IAM_TOKEN" ? (
-                            <div className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 truncate">
-                              {isSelectedServiceAccount ? "SA Impersonation" : "Auto GCP OAuth"}
-                            </div>
+                            isSelectedIamRegistered && iamFlagEnabled ? (
+                              <div className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 truncate">
+                                {isSelectedServiceAccount ? "Ready · SA Token" : "Ready · OAuth"}
+                              </div>
+                            ) : (
+                              <div className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-[11px] font-mono text-amber-800 dark:text-amber-300 truncate">
+                                {!iamFlagEnabled ? "Flag Off" : "Not Registered"}
+                              </div>
+                            )
                           ) : (
                             <input
                               type="password"
@@ -3307,10 +3318,10 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-amber-500/35 bg-amber-500/[0.06] text-[11px]">
                           <span className="text-zinc-700 dark:text-zinc-300">
                             {!iamFlagEnabled && !isSelectedIamRegistered
-                              ? "Zero-Password IAM needs alloydb.iam_authentication=on and the selected principal registered on this cluster."
+                              ? `Enable IAM auth and register ${isSelectedServiceAccount ? "Service Account" : "Google Account"} "${cloudSqlUser.trim() || "selected identity"}" on ${targetCluster.clusterId} to unlock Step 2.`
                               : !iamFlagEnabled
                               ? "Enable alloydb.iam_authentication=on on this instance so PostgreSQL accepts OAuth2 tokens."
-                              : `"${cloudSqlUser.trim() || "Selected principal"}" is not yet registered as an ALLOYDB_IAM_USER on ${targetCluster.clusterId}.`}
+                              : `${isSelectedServiceAccount ? "Service Account" : "Google Account"} "${cloudSqlUser.trim() || "selected identity"}" isn't registered on ${targetCluster.clusterId} yet — pick any identity above and click Register to grant access.`}
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5">
                             {!iamFlagEnabled && targetCluster.primaryInstance && (
@@ -3351,7 +3362,9 @@ GROUP BY 1 ORDER BY turns DESC;`;
                                 }
                                 className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                               >
-                                {busyKey === `IAMU_${targetCluster.clusterId}` ? "Registering…" : "Register IAM User"}
+                                {busyKey === `IAMU_${targetCluster.clusterId}`
+                                  ? "Registering…"
+                                  : `Register "${selectedShortLabel}" on Cluster`}
                               </button>
                             )}
                           </div>
