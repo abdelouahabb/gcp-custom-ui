@@ -2859,8 +2859,14 @@ GROUP BY 1 ORDER BY turns DESC;`;
             /\.gserviceaccount\.com$/i.test(cloudSqlUser.trim()) ||
             /(?:\.iam|@developer|@appspot)$/i.test(cloudSqlUser.trim());
           const iamFlagEnabled = Boolean(targetCluster?.primaryInstance?.iamAuthEnabled);
+          const hasAuthorizedExternalIps = Boolean(
+            targetCluster?.primaryInstance?.authorizedExternalNetworks?.length > 0
+          );
           const step1Connected = Boolean(
-            authProxyState.running || (cloudSqlHost.trim() && cloudSqlHost.trim() !== "127.0.0.1")
+            authProxyState.running ||
+              (hasAuthorizedExternalIps &&
+                cloudSqlHost.trim() &&
+                cloudSqlHost.trim() !== "127.0.0.1")
           );
           const step2Authed = Boolean(
             (cloudSqlAuthMode === "IAM_TOKEN" &&
