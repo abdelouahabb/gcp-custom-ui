@@ -7884,9 +7884,9 @@ export function classifyDestructiveAxiosConfig(config) {
             confirmLabel: `Create AlloyDB User`,
           },
           ENABLE_IAM_AUTH: {
-            title: `Enable AlloyDB IAM Authentication Flag on "${cId}/${instId}"?`,
-            laymanSummary: `In Plain English: Sets database flag "alloydb.iam_authentication = on" on "${cId}/${instId}" so GCP Service Accounts and Google Accounts can sign in to PostgreSQL using short-lived OAuth2 tokens with zero static passwords.`,
-            whatHappensNext: `1. Patches databaseFlags on alloydb.googleapis.com/v1beta/projects/${projectId}/locations/${reg}/clusters/${cId}/instances/${instId}.\n2. Preserves all existing database flags.\n3. Refreshes the AlloyDB fleet.`,
+            title: `Enable AlloyDB IAM Authentication Flag on "${cId}/${iId}"?`,
+            laymanSummary: `In Plain English: Sets database flag "alloydb.iam_authentication = on" on "${cId}/${iId}" so GCP Service Accounts and Google Accounts can sign in to PostgreSQL using short-lived OAuth2 tokens with zero static passwords.`,
+            whatHappensNext: `1. Patches databaseFlags on alloydb.googleapis.com/v1beta/projects/${projectId}/locations/${reg}/clusters/${cId}/instances/${iId}.\n2. Preserves all existing database flags.\n3. Refreshes the AlloyDB fleet.`,
             confirmLabel: `Enable IAM Auth Flag`,
           },
           GRANT_ALLOYDB_KMS_ROLE: {
