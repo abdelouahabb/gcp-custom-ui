@@ -7883,6 +7883,12 @@ export function classifyDestructiveAxiosConfig(config) {
             whatHappensNext: `1. Calls POST alloydb.googleapis.com/v1beta/projects/${projectId}/locations/${reg}/clusters/${cId}/users.\n2. Assigns database roles on cluster "${cId}".\n3. Refreshes the AlloyDB fleet.`,
             confirmLabel: `Create AlloyDB User`,
           },
+          ENABLE_IAM_AUTH: {
+            title: `Enable AlloyDB IAM Authentication Flag on "${cId}/${instId}"?`,
+            laymanSummary: `In Plain English: Sets database flag "alloydb.iam_authentication = on" on "${cId}/${instId}" so GCP Service Accounts and Google Accounts can sign in to PostgreSQL using short-lived OAuth2 tokens with zero static passwords.`,
+            whatHappensNext: `1. Patches databaseFlags on alloydb.googleapis.com/v1beta/projects/${projectId}/locations/${reg}/clusters/${cId}/instances/${instId}.\n2. Preserves all existing database flags.\n3. Refreshes the AlloyDB fleet.`,
+            confirmLabel: `Enable IAM Auth Flag`,
+          },
           GRANT_ALLOYDB_KMS_ROLE: {
             title: `Grant Sovereign CMEK/EKM Role (roles/cloudkms.cryptoKeyEncrypterDecrypter) to AlloyDB Service Agent?`,
             laymanSummary: `In Plain English: Authorizes your project's Google-managed AlloyDB Service Agent (service-<projectNumber>@gcp-sa-alloydb.iam.gserviceaccount.com) to encrypt and decrypt AlloyDB clusters and backups using your Customer-Managed Encryption Keys (CMEK / Cloud EKM).`,

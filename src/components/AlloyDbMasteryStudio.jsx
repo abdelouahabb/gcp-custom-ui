@@ -2777,36 +2777,63 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   );
                 })()}
 
-                {iamUserCluster === c.clusterId && (
-                  <div className="pt-2 mt-1 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2">
-                    <input
-                      type="text"
-                      value={iamUserEmail}
-                      onChange={(e) => setIamUserEmail(e.target.value)}
-                      placeholder="service-account@project.iam.gserviceaccount.com or user@domain.com"
-                      className="flex-1 min-w-[200px] px-2.5 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono text-zinc-900 dark:text-zinc-100"
-                    />
-                    <button
-                      type="button"
-                      disabled={!iamUserEmail.trim() || busyKey === `IAMU_${c.clusterId}`}
-                      onClick={() =>
-                        executeAlloyAction(
-                          {
-                            action: "CREATE_ALLOYDB_USER",
-                            region: c.location,
-                            clusterId: c.clusterId,
-                            userId: iamUserEmail.trim(),
-                            userType: "ALLOYDB_IAM_USER",
-                          },
-                          `IAMU_${c.clusterId}`
-                        )
-                      }
-                      className="px-3 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
-                    >
-                      Grant Zero-Password IAM User
-                    </button>
-                  </div>
-                )}
+                {iamUserCluster === c.clusterId && (() => {
+                  const existingIamSet = new Set(
+                    (c.users || [])
+                      .filter((u) => u.userType === "ALLOYDB_IAM_USER")
+                      .map((u) => String(u.userId || "").toLowerCase())
+                  );
+                  const activeAcct = overview?.activeAccount || "";
+                  const saList = overview?.serviceAccounts || [];
+                  return (
+                    <div className="pt-2 mt-1 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2">
+                      <select
+                        value={iamUserEmail}
+                        onChange={(e) => setIamUserEmail(e.target.value)}
+                        className="flex-1 min-w-[240px] px-2.5 py-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono text-zinc-900 dark:text-zinc-100"
+                      >
+                        <option value="">Select a Service Account or Google Account…</option>
+                        {activeAcct && (
+                          <optgroup label="Your Active Google Account">
+                            <option value={activeAcct}>
+                              {activeAcct}
+                              {existingIamSet.has(activeAcct.toLowerCase()) ? " (Already Registered)" : ""}
+                            </option>
+                          </optgroup>
+                        )}
+                        {saList.length > 0 && (
+                          <optgroup label={`Project Service Accounts (${saList.length})`}>
+                            {saList.map((sa) => (
+                              <option key={sa.email} value={sa.email}>
+                                {sa.displayName} — {sa.email}
+                                {existingIamSet.has(sa.alloydbUsername.toLowerCase()) ? " (Registered)" : ""}
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!iamUserEmail.trim() || busyKey === `IAMU_${c.clusterId}`}
+                        onClick={() =>
+                          executeAlloyAction(
+                            {
+                              action: "CREATE_ALLOYDB_USER",
+                              region: c.location,
+                              clusterId: c.clusterId,
+                              userId: iamUserEmail.trim(),
+                              userType: "ALLOYDB_IAM_USER",
+                            },
+                            `IAMU_${c.clusterId}`
+                          )
+                        }
+                        className="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        Grant Zero-Password IAM User
+                      </button>
+                    </div>
+                  );
+                })()}
               </div>
               );
             })}
@@ -3083,8 +3110,16 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       type="button"
                       onClick={() => {
                         setCloudSqlAuthMode("IAM_TOKEN");
-                        if (cloudSqlUser.trim().toLowerCase() === "postgres") {
-                          setCloudSqlUser("");
+                        if (!cloudSqlUser.trim() || cloudSqlUser.trim().toLowerCase() === "postgres") {
+                          const registeredIam = (targetCluster?.users || []).find(
+                            (u) => u.userType === "ALLOYDB_IAM_USER"
+                          );
+                          const bestDefault =
+                            registeredIam?.userId ||
+                            overview?.activeAccount ||
+                            overview?.serviceAccounts?.[0]?.alloydbUsername ||
+                            "";
+                          setCloudSqlUser(bestDefault);
                         }
                       }}
                       className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer ${
@@ -3108,95 +3143,223 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2">
-                  <div className="lg:col-span-5">
-                    <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 mb-0.5">
-                      Host (Public DNS / Auth Proxy)
-                    </label>
-                    <input
-                      type="text"
-                      value={cloudSqlHost}
-                      onChange={(e) => setCloudSqlHost(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
-                  <div className="lg:col-span-1">
-                    <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 mb-0.5">
-                      Port
-                    </label>
-                    <input
-                      type="text"
-                      value={cloudSqlPort}
-                      onChange={(e) => setCloudSqlPort(e.target.value)}
-                      className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
-                  <div className="lg:col-span-2">
-                    <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 mb-0.5">
-                      Database
-                    </label>
-                    <input
-                      type="text"
-                      value={cloudSqlDb}
-                      onChange={(e) => setCloudSqlDb(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
-                  <div className="lg:col-span-2">
-                    <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 mb-0.5">
-                      {cloudSqlAuthMode === "IAM_TOKEN" ? "IAM User Email" : "User"}
-                    </label>
-                    <input
-                      type="text"
-                      value={cloudSqlUser}
-                      onChange={(e) => setCloudSqlUser(e.target.value)}
-                      placeholder={cloudSqlAuthMode === "IAM_TOKEN" ? "you@domain.com" : "postgres"}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
-                  <div className="lg:col-span-2">
-                    <div className="flex items-center justify-between gap-1 mb-0.5">
-                      <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
-                        {cloudSqlAuthMode === "IAM_TOKEN" ? "Token" : "Password"}
-                      </label>
-                      {cloudSqlAuthMode === "PASSWORD" && targetCluster && (
-                        <button
-                          type="button"
-                          disabled={busyKey === `RSTPW_${targetCluster.clusterId}`}
-                          onClick={() =>
-                            executeAlloyAction(
-                              {
-                                action: "RESET_POSTGRES_PASSWORD",
-                                region: targetCluster.location,
-                                clusterId: targetCluster.clusterId,
-                                userId: cloudSqlUser.trim() || "postgres",
-                                ...(cloudSqlPassword.trim() ? { password: cloudSqlPassword.trim() } : {}),
-                              },
-                              `RSTPW_${targetCluster.clusterId}`
-                            )
-                          }
-                          title="Don't know the password? Click to set/reset it via AlloyDB Users API and auto-fill here"
-                          className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer disabled:opacity-50"
-                        >
-                          {busyKey === `RSTPW_${targetCluster.clusterId}` ? "Setting…" : "Reset / Set"}
-                        </button>
-                      )}
-                    </div>
-                    {cloudSqlAuthMode === "IAM_TOKEN" ? (
-                      <div className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 truncate">
-                        Auto GCP OAuth
+                {(() => {
+                  const registeredIamUsers = (targetCluster?.users || []).filter(
+                    (u) => u.userType === "ALLOYDB_IAM_USER"
+                  );
+                  const registeredIamSet = new Set(
+                    registeredIamUsers.map((u) => String(u.userId || "").toLowerCase())
+                  );
+                  const normalizedSelectedIam = cloudSqlUser
+                    .trim()
+                    .replace(/\.gserviceaccount\.com$/i, "")
+                    .toLowerCase();
+                  const isSelectedIamRegistered =
+                    normalizedSelectedIam.length > 0 && registeredIamSet.has(normalizedSelectedIam);
+                  const isSelectedServiceAccount =
+                    /\.gserviceaccount\.com$/i.test(cloudSqlUser.trim()) ||
+                    /(?:\.iam|@developer|@appspot)$/i.test(cloudSqlUser.trim());
+                  const iamFlagEnabled = Boolean(targetCluster?.primaryInstance?.iamAuthEnabled);
+                  const activeAcct = overview?.activeAccount || "";
+                  const saList = overview?.serviceAccounts || [];
+
+                  return (
+                    <>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2">
+                        <div className={cloudSqlAuthMode === "IAM_TOKEN" ? "lg:col-span-3" : "lg:col-span-5"}>
+                          <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 mb-0.5">
+                            Host (Public DNS / Auth Proxy)
+                          </label>
+                          <input
+                            type="text"
+                            value={cloudSqlHost}
+                            onChange={(e) => setCloudSqlHost(e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          />
+                        </div>
+                        <div className="lg:col-span-1">
+                          <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 mb-0.5">
+                            Port
+                          </label>
+                          <input
+                            type="text"
+                            value={cloudSqlPort}
+                            onChange={(e) => setCloudSqlPort(e.target.value)}
+                            className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          />
+                        </div>
+                        <div className="lg:col-span-2">
+                          <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 mb-0.5">
+                            Database
+                          </label>
+                          <input
+                            type="text"
+                            value={cloudSqlDb}
+                            onChange={(e) => setCloudSqlDb(e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          />
+                        </div>
+                        <div className={cloudSqlAuthMode === "IAM_TOKEN" ? "lg:col-span-4" : "lg:col-span-2"}>
+                          <div className="flex items-center justify-between gap-1 mb-0.5">
+                            <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
+                              {cloudSqlAuthMode === "IAM_TOKEN" ? "IAM Principal (SA / Account)" : "User"}
+                            </label>
+                            {cloudSqlAuthMode === "IAM_TOKEN" && cloudSqlUser.trim() && (
+                              <span
+                                className={`text-[10px] font-mono font-semibold ${
+                                  isSelectedIamRegistered
+                                    ? "text-emerald-600 dark:text-emerald-400"
+                                    : "text-amber-600 dark:text-amber-400"
+                                }`}
+                              >
+                                {isSelectedIamRegistered ? "Registered" : "Not registered yet"}
+                              </span>
+                            )}
+                          </div>
+                          {cloudSqlAuthMode === "IAM_TOKEN" ? (
+                            <select
+                              value={cloudSqlUser}
+                              onChange={(e) => setCloudSqlUser(e.target.value)}
+                              className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                            >
+                              <option value="">Select Service Account or Google Account…</option>
+                              {registeredIamUsers.length > 0 && (
+                                <optgroup label={`Registered on Cluster (${registeredIamUsers.length})`}>
+                                  {registeredIamUsers.map((u) => (
+                                    <option key={`reg-${u.userId}`} value={u.userId}>
+                                      {u.userId} (Registered)
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              )}
+                              {activeAcct && !registeredIamSet.has(activeAcct.toLowerCase()) && (
+                                <optgroup label="Your Active Google Account">
+                                  <option value={activeAcct}>{activeAcct} (Your Account)</option>
+                                </optgroup>
+                              )}
+                              {saList.length > 0 && (
+                                <optgroup label={`Project Service Accounts (${saList.length})`}>
+                                  {saList
+                                    .filter((sa) => !registeredIamSet.has(sa.alloydbUsername.toLowerCase()))
+                                    .map((sa) => (
+                                      <option key={sa.email} value={sa.alloydbUsername}>
+                                        {sa.displayName} ({sa.email})
+                                      </option>
+                                    ))}
+                                </optgroup>
+                              )}
+                            </select>
+                          ) : (
+                            <input
+                              type="text"
+                              value={cloudSqlUser}
+                              onChange={(e) => setCloudSqlUser(e.target.value)}
+                              placeholder="postgres"
+                              className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                            />
+                          )}
+                        </div>
+                        <div className="lg:col-span-2">
+                          <div className="flex items-center justify-between gap-1 mb-0.5">
+                            <label className="block text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
+                              {cloudSqlAuthMode === "IAM_TOKEN" ? "Token" : "Password"}
+                            </label>
+                            {cloudSqlAuthMode === "PASSWORD" && targetCluster && (
+                              <button
+                                type="button"
+                                disabled={busyKey === `RSTPW_${targetCluster.clusterId}`}
+                                onClick={() =>
+                                  executeAlloyAction(
+                                    {
+                                      action: "RESET_POSTGRES_PASSWORD",
+                                      region: targetCluster.location,
+                                      clusterId: targetCluster.clusterId,
+                                      userId: cloudSqlUser.trim() || "postgres",
+                                      ...(cloudSqlPassword.trim() ? { password: cloudSqlPassword.trim() } : {}),
+                                    },
+                                    `RSTPW_${targetCluster.clusterId}`
+                                  )
+                                }
+                                title="Don't know the password? Click to set/reset it via AlloyDB Users API and auto-fill here"
+                                className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer disabled:opacity-50"
+                              >
+                                {busyKey === `RSTPW_${targetCluster.clusterId}` ? "Setting…" : "Reset / Set"}
+                              </button>
+                            )}
+                          </div>
+                          {cloudSqlAuthMode === "IAM_TOKEN" ? (
+                            <div className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 truncate">
+                              {isSelectedServiceAccount ? "SA Impersonation" : "Auto GCP OAuth"}
+                            </div>
+                          ) : (
+                            <input
+                              type="password"
+                              value={cloudSqlPassword}
+                              onChange={(e) => setCloudSqlPassword(e.target.value)}
+                              placeholder="Enter or click Reset / Set"
+                              className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                            />
+                          )}
+                        </div>
                       </div>
-                    ) : (
-                      <input
-                        type="password"
-                        value={cloudSqlPassword}
-                        onChange={(e) => setCloudSqlPassword(e.target.value)}
-                        placeholder="Enter or click Reset / Set"
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-                      />
-                    )}
-                  </div>
-                </div>
+
+                      {cloudSqlAuthMode === "IAM_TOKEN" && targetCluster && (!isSelectedIamRegistered || !iamFlagEnabled) && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-amber-500/35 bg-amber-500/[0.06] text-[11px]">
+                          <span className="text-zinc-700 dark:text-zinc-300">
+                            {!iamFlagEnabled && !isSelectedIamRegistered
+                              ? "Zero-Password IAM needs alloydb.iam_authentication=on and the selected principal registered on this cluster."
+                              : !iamFlagEnabled
+                              ? "Enable alloydb.iam_authentication=on on this instance so PostgreSQL accepts OAuth2 tokens."
+                              : `"${cloudSqlUser.trim() || "Selected principal"}" is not yet registered as an ALLOYDB_IAM_USER on ${targetCluster.clusterId}.`}
+                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {!iamFlagEnabled && targetCluster.primaryInstance && (
+                              <button
+                                type="button"
+                                disabled={busyKey === `IAMFLG_${targetCluster.clusterId}`}
+                                onClick={() =>
+                                  executeAlloyAction(
+                                    {
+                                      action: "ENABLE_IAM_AUTH",
+                                      region: targetCluster.location,
+                                      clusterId: targetCluster.clusterId,
+                                      instanceId: targetCluster.primaryInstance.instanceId,
+                                    },
+                                    `IAMFLG_${targetCluster.clusterId}`
+                                  )
+                                }
+                                className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                              >
+                                {busyKey === `IAMFLG_${targetCluster.clusterId}` ? "Enabling…" : "Enable IAM Auth Flag"}
+                              </button>
+                            )}
+                            {!isSelectedIamRegistered && cloudSqlUser.trim() && (
+                              <button
+                                type="button"
+                                disabled={busyKey === `IAMU_${targetCluster.clusterId}`}
+                                onClick={() =>
+                                  executeAlloyAction(
+                                    {
+                                      action: "CREATE_ALLOYDB_USER",
+                                      region: targetCluster.location,
+                                      clusterId: targetCluster.clusterId,
+                                      userId: cloudSqlUser.trim(),
+                                      userType: "ALLOYDB_IAM_USER",
+                                    },
+                                    `IAMU_${targetCluster.clusterId}`
+                                  )
+                                }
+                                className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                              >
+                                {busyKey === `IAMU_${targetCluster.clusterId}` ? "Registering…" : "Register IAM User"}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
 
                 {/* Clickable Live Tables Explorer Strip */}
                 {cloudSqlTables.length > 0 && (

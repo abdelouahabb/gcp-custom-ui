@@ -11944,13 +11944,13 @@ app.delete(
 app.get('/api/project/:projectId/alloydb/overview', async (req, res) => {
   const { projectId } = req.params;
   try {
-    const { token } = await resolveRequestAuth(req);
+    const { token, account: activeAccount } = await resolveRequestAuth(req);
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated.' });
     }
 
     const encProj = encodeURIComponent(projectId);
-    const [apiRes, clustersRes, instancesRes, backupsRes, opsRes] = await Promise.all([
+    const [apiRes, clustersRes, instancesRes, backupsRes, opsRes, saDiscovery] = await Promise.all([
       gcpFetch(
         `https://serviceusage.googleapis.com/v1/projects/${encProj}/services/alloydb.googleapis.com`,
         token,
@@ -11981,6 +11981,7 @@ app.get('/api/project/:projectId/alloydb/overview', async (req, res) => {
         projectId,
         { timeout: 8000 }
       ).catch(() => ({ operations: [] })),
+      discoverProjectServiceAccounts(projectId, token).catch(() => ({ serviceAccounts: [] })),
     ]);
 
     const apiEnabled = apiRes?.state === 'ENABLED';
@@ -12023,11 +12024,46 @@ app.get('/api/project/:projectId/alloydb/overview', async (req, res) => {
         scannReady:
           String(flags['scann.enable_preview_features'] || '').toLowerCase() === 'on' ||
           String(flags['google_ml_integration.enable_model_support'] || '').toLowerCase() === 'on',
+        iamAuthEnabled:
+          String(flags['alloydb.iam_authentication'] || '').toLowerCase() === 'on',
         createTime: inst.createTime || null,
       };
     });
 
     const rawClusters = Array.isArray(clustersRes?.clusters) ? clustersRes.clusters : [];
+    const clusterUsersEntries = await Promise.all(
+      rawClusters.map(async (c) => {
+        const parts = String(c.name || '').split('/');
+        const locIdx = parts.indexOf('locations');
+        const location = locIdx >= 0 ? parts[locIdx + 1] : 'us-central1';
+        const clusterId = parts[parts.length - 1] || c.name;
+        if (String(c.state || '').toUpperCase() === 'DELETING') return [c.name, []];
+        try {
+          const usersRes = await gcpFetch(
+            `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encodeURIComponent(location)}/clusters/${encodeURIComponent(clusterId)}/users`,
+            token,
+            projectId,
+            { timeout: 5000 }
+          );
+          const list = Array.isArray(usersRes?.users) ? usersRes.users : [];
+          return [
+            c.name,
+            list.map((u) => {
+              const uParts = String(u.name || '').split('/');
+              return {
+                userId: uParts[uParts.length - 1] || u.name,
+                userType: u.userType || 'ALLOYDB_BUILT_IN',
+                databaseRoles: Array.isArray(u.databaseRoles) ? u.databaseRoles : [],
+              };
+            }),
+          ];
+        } catch {
+          return [c.name, []];
+        }
+      })
+    );
+    const clusterUsersMap = new Map(clusterUsersEntries);
+
     const clusters = rawClusters.map((c) => {
       const parts = String(c.name || '').split('/');
       const locIdx = parts.indexOf('locations');
@@ -12053,6 +12089,7 @@ app.get('/api/project/:projectId/alloydb/overview', async (req, res) => {
         instances: clusterInstances,
         instanceCount: clusterInstances.length,
         primaryInstance: clusterInstances.find((i) => i.instanceType === 'PRIMARY') || clusterInstances[0] || null,
+        users: clusterUsersMap.get(c.name) || [],
       };
     });
 
@@ -12098,9 +12135,19 @@ app.get('/api/project/:projectId/alloydb/overview', async (req, res) => {
     const expressCount = clusters.filter((c) => c.isExpress).length;
     const enterpriseCount = clusters.length - expressCount;
 
+    const serviceAccounts = (saDiscovery?.serviceAccounts || [])
+      .filter((sa) => sa?.email && !sa.disabled)
+      .map((sa) => ({
+        email: sa.email,
+        displayName: sa.displayName || sa.email.split('@')[0],
+        alloydbUsername: String(sa.email).replace(/\.gserviceaccount\.com$/i, ''),
+      }));
+
     res.json({
       ok: true,
       projectId,
+      activeAccount: activeAccount || '',
+      serviceAccounts,
       apiEnabled,
       apiError: clustersRes?._error || null,
       summary: {
@@ -12827,9 +12874,14 @@ app.post('/api/project/:projectId/alloydb/action', async (req, res) => {
 
     if (action === 'CREATE_ALLOYDB_USER') {
       if (!clusterId) return res.status(400).json({ error: 'clusterId is required.' });
-      const userId = String(req.body?.userId || '').trim();
+      const rawUserId = String(req.body?.userId || '').trim();
       const userType = req.body?.userType === 'ALLOYDB_BUILT_IN' ? 'ALLOYDB_BUILT_IN' : 'ALLOYDB_IAM_USER';
-      if (!userId) return res.status(400).json({ error: 'userId (email or service account for IAM user) is required.' });
+      if (!rawUserId) return res.status(400).json({ error: 'userId (service account or email for IAM user) is required.' });
+      // AlloyDB IAM usernames for GCP Service Accounts strip the ".gserviceaccount.com" suffix (e.g. sa@project.iam)
+      const userId =
+        userType === 'ALLOYDB_IAM_USER'
+          ? rawUserId.replace(/\.gserviceaccount\.com$/i, '')
+          : rawUserId;
       const body = {
         userType,
         databaseRoles: ['alloydbsuperuser'],
@@ -12853,8 +12905,42 @@ app.post('/api/project/:projectId/alloydb/action', async (req, res) => {
       return res.json({
         ok: true,
         action,
+        userId,
         message: `Created ${userType === 'ALLOYDB_IAM_USER' ? 'Zero-Password IAM User' : 'Built-in User'} "${userId}" on cluster "${clusterId}".`,
         user: created,
+      });
+    }
+
+    if (action === 'ENABLE_IAM_AUTH') {
+      if (!clusterId || !instanceId) {
+        return res.status(400).json({ error: 'clusterId and instanceId are required.' });
+      }
+      const instUrl = `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(
+        clusterId
+      )}/instances/${encodeURIComponent(instanceId)}`;
+      const currentInst = await gcpFetch(instUrl, token, projectId, { timeout: 10000 }).catch(() => ({}));
+      const mergedFlags = {
+        ...(currentInst?.databaseFlags || {}),
+        'alloydb.iam_authentication': 'on',
+      };
+      const op = await gcpFetch(`${instUrl}?updateMask=databaseFlags`, token, projectId, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: { databaseFlags: mergedFlags },
+        timeout: 12000,
+      });
+      recordFlightEvent(projectId, {
+        action: 'ALLOYDB_IAM_AUTH_ENABLED',
+        resourceType: 'ALLOYDB_INSTANCE',
+        resourceName: `${clusterId}/${instanceId}`,
+        region,
+        summary: `Enabled alloydb.iam_authentication=on on "${clusterId}/${instanceId}"`,
+      });
+      return res.json({
+        ok: true,
+        action,
+        message: `Enabled alloydb.iam_authentication=on on "${clusterId}/${instanceId}".`,
+        operation: op,
       });
     }
 
@@ -13276,7 +13362,40 @@ app.post('/api/project/:projectId/alloydb/execute-sql', async (req, res) => {
       if (!auth?.token) {
         return res.status(401).json({ error: 'Not authenticated — cannot mint GCP OAuth token for AlloyDB IAM Auth.' });
       }
-      effectivePassword = auth.token;
+      const isServiceAccount =
+        /\.gserviceaccount\.com$/i.test(effectiveUser) ||
+        /(?:\.iam|@developer|@appspot)$/i.test(effectiveUser);
+      if (isServiceAccount) {
+        const saEmail = /\.gserviceaccount\.com$/i.test(effectiveUser)
+          ? effectiveUser
+          : `${effectiveUser}.gserviceaccount.com`;
+        // PostgreSQL / AlloyDB IAM username for a Service Account omits ".gserviceaccount.com"
+        effectiveUser = saEmail.replace(/\.gserviceaccount\.com$/i, '');
+        try {
+          const impRes = await gcpFetch(
+            `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(saEmail)}:generateAccessToken`,
+            auth.token,
+            req.params.projectId,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: { scope: ['https://www.googleapis.com/auth/cloud-platform'] },
+              timeout: 10000,
+            }
+          );
+          if (!impRes?.accessToken) {
+            throw new Error('IAM Credentials API returned an empty accessToken.');
+          }
+          effectivePassword = impRes.accessToken;
+        } catch (impErr) {
+          const detail = impErr?.response?.data?.error?.message || impErr?.message || 'Impersonation failed';
+          return res.status(403).json({
+            error: `Cannot mint OAuth token for Service Account "${saEmail}": ${detail}. Grant yourself "roles/iam.serviceAccountTokenCreator" on this SA, or select your active Google Account (${auth.account || 'your email'}) in the IAM Identity dropdown.`,
+          });
+        }
+      } else {
+        effectivePassword = auth.token;
+      }
     } catch (e) {
       return res.status(401).json({ error: e?.message || 'Failed to resolve GCP OAuth token for IAM Auth.' });
     }
