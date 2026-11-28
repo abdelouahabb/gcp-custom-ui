@@ -13423,7 +13423,7 @@ WHERE name IN (
 ) ORDER BY name;
 SELECT slot_name, plugin, active FROM pg_replication_slots;`;
   } else if (mode === 'LIST_TABLES') {
-    queryToRun = `SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY table_schema, table_name LIMIT 100;`;
+    queryToRun = `SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema') AND table_schema NOT LIKE 'pg\\_%' ESCAPE '\\' AND table_schema NOT LIKE 'google\\_%' ESCAPE '\\' AND table_schema NOT LIKE 'alloydb\\_%' ESCAPE '\\' AND table_schema NOT LIKE 'g\\_%' ESCAPE '\\' AND table_name NOT LIKE 'g\\_%' ESCAPE '\\' AND table_name NOT LIKE 'google\\_%' ESCAPE '\\' AND table_name NOT LIKE 'alloydb\\_%' ESCAPE '\\' AND has_table_privilege(format('%I.%I', table_schema, table_name), 'SELECT') ORDER BY table_schema, table_name LIMIT 100;`;
   }
 
   if (!queryToRun) {
