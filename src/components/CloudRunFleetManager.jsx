@@ -22,6 +22,9 @@ import {
   HardDrive,
   KeyRound,
   ShieldCheck,
+  ChevronDown,
+  ChevronUp,
+  Wrench,
 } from 'lucide-react';
 import XtermWebSshTerminal from './XtermWebSshTerminal';
 import LocalDevTunnelBar from './LocalDevTunnelBar';
@@ -75,7 +78,7 @@ const QUICK_TEMPLATES = [
 export default function CloudRunFleetManager({
   projectId,
   initialServices = [],
-  initialShowWorkerPoolsStudio = true,
+  initialShowWorkerPoolsStudio = false,
   onOpenProvisionCloudRun,
   onOpenSecretManagerStudio,
   onSelectTab,
@@ -88,6 +91,7 @@ export default function CloudRunFleetManager({
   const [loading, setLoading] = useState(false);
   const [quickDeploying, setQuickDeploying] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+  const [showToolsBar, setShowToolsBar] = useState(false);
 
   // Per-service interactive drawer state: { [serviceId]: 'TUNE' | 'TRAFFIC' | 'CONVERT_GKE' | null }
   const [openDrawer, setOpenDrawer] = useState({});
@@ -2154,79 +2158,47 @@ spec:
 
   return (
     <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm space-y-5">
-      {/* Header: Top Title & Primary Actions + 7-Module Serverless Workbench Bar */}
-      <div className="space-y-3.5 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+      {/* Clean Header: Title + Primary Actions + Collapsible Tools & Migrations Drawer */}
+      <div className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <div className="w-7 h-7 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-500">
+              <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
                 <Rocket className="w-4 h-4" />
               </div>
               <h3 className="text-base font-bold text-zinc-950 dark:text-zinc-50">
-                Cloud Run Serverless Command Center ({services.length} Services)
+                Cloud Run Services ({services.length})
               </h3>
-              <span className="text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 rounded-full">
                 run.googleapis.com/v2 · GEN2
               </span>
-            </div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-              Deploy containers, tune live autoscaling (Min/Max instances, CPU,
-              Memory, Concurrency), toggle Public/IAM access, and split traffic
-              across revisions on{' '}
-              <span className="font-mono font-semibold text-zinc-700 dark:text-zinc-300">
+              <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                 {projectId}
               </span>
-              .
-            </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {onSelectTab && (
-              <>
-                <button
-                  type="button"
-                  data-feature-id="RECYCLE_BIN"
-                  onClick={() => onSelectTab('RECYCLE_BIN', 'CLOUD_RUN')}
-                  title="Open 30-Day Cloud Recycle Bin filtered to Deleted Cloud Run Services (Stateless Container Image Re-Deploy)"
-                  className="inline-flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded-md px-3 py-2 text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Deleted Cloud Run (30d)</span>
-                </button>
-                <button
-                  type="button"
-                  data-feature-id="ENTERPRISE_STACK_PIPELINE"
-                  onClick={() =>
-                    window.dispatchEvent(
-                      new CustomEvent('cloudpulse:open-terraform-drawer', {
-                        detail: { artifactTab: 'mainTf' },
-                      })
-                    )
-                  }
-                  title="Reverse-engineer Cloud Run services and project stack into live HashiCorp Terraform HCL (main.tf)"
-                  className="inline-flex items-center gap-1.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 rounded-md px-3 py-2 text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>Reverse-Engineer to .tf (`main.tf`)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('WAVE9_STUDIO')}
-                  title="Open Cloud Build CI/CD, GitHub Repo Builder & Artifact Registry SBOM Studio"
-                  className="inline-flex items-center gap-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30 rounded-md px-3 py-2 text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>Cloud Build & Registry ↗</span>
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => setShowToolsBar((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                showToolsBar || isAnyWorkbenchOpen
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                  : 'bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700'
+              }`}
+            >
+              <Wrench className="w-3.5 h-3.5" />
+              <span>Tools &amp; Migrations (7)</span>
+              {showToolsBar ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
 
             <button
               type="button"
               data-feature-id="CLOUDRUN_SYNC_FLEET"
               onClick={() => fetchCloudRunFleet(false)}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-md px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
@@ -2235,55 +2207,97 @@ spec:
                     : ''
                 }`}
               />
-              <span>Sync Cloud Run</span>
-            </button>
-
-            <button
-              type="button"
-              data-feature-id="CLOUDRUN_CREATE_JOB_BTN"
-              onClick={() => handleOpenWorkbenchStudio('SCHEDULER_TO_JOBS')}
-              className="inline-flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-md px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5 text-blue-500" />
-              <span>+ Create Cloud Run Job</span>
+              <span>Refresh</span>
             </button>
 
             <button
               type="button"
               data-feature-id="CLOUDRUN_DEPLOY_SERVICE_BTN"
               onClick={onOpenProvisionCloudRun}
-              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-md px-3.5 py-2 text-xs font-bold transition-colors shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors shadow-sm cursor-pointer"
             >
               <PlusCircle className="w-3.5 h-3.5" />
-              <span>+ Deploy Cloud Run Service</span>
+              <span>+ Deploy Service</span>
             </button>
           </div>
         </div>
 
-        {/* 7-Module Serverless Workbench & Migration Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2 pt-1">
+        {/* Collapsible 7-Module Workbench & Secondary Actions (Hidden by default so live services are front & center) */}
+        {(showToolsBar || isAnyWorkbenchOpen) && (
+          <div className="space-y-2.5 pt-2 border-t border-zinc-200/70 dark:border-zinc-800/70">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span className="font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wide font-semibold">
+                Serverless Workbenches &amp; Migrations
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  data-feature-id="CLOUDRUN_CREATE_JOB_BTN"
+                  onClick={() => handleOpenWorkbenchStudio('SCHEDULER_TO_JOBS')}
+                  className="inline-flex items-center gap-1 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+                >
+                  <PlusCircle className="w-3 h-3" />
+                  <span>Create Batch Job</span>
+                </button>
+                {onSelectTab && (
+                  <>
+                    <button
+                      type="button"
+                      data-feature-id="RECYCLE_BIN"
+                      onClick={() => onSelectTab('RECYCLE_BIN', 'CLOUD_RUN')}
+                      className="inline-flex items-center gap-1 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 rounded px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Recycle Bin (30d)</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-feature-id="ENTERPRISE_STACK_PIPELINE"
+                      onClick={() =>
+                        window.dispatchEvent(
+                          new CustomEvent('cloudpulse:open-terraform-drawer', {
+                            detail: { artifactTab: 'mainTf' },
+                          })
+                        )
+                      }
+                      className="inline-flex items-center gap-1 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 rounded px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+                    >
+                      <Layers className="w-3 h-3" />
+                      <span>Export Terraform (.tf)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectTab('WAVE9_STUDIO')}
+                      className="inline-flex items-center gap-1 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 rounded px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+                    >
+                      <Layers className="w-3 h-3" />
+                      <span>Cloud Build &amp; Registry ↗</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2">
           <button
             type="button"
             data-feature-id="CLOUDRUN_2027_WORKER_POOLS_SIDECARS"
             onClick={() => handleOpenWorkbenchStudio('WORKER_POOLS')}
-            title="2027 Cloud Run Worker Pools (Non-HTTP Pull Workers for Kafka/PubSub/Temporal), Multi-Container Sidecar Mesh (dependsOn DAG + Shared RAM Volume), Serverless NVIDIA L4/Blackwell GPU Sizer & Revision Canary Traffic Splitter"
+            title="Cloud Run Worker Pools (Non-HTTP Pull Workers for Kafka/PubSub/Temporal), Multi-Container Sidecar Mesh, Serverless NVIDIA L4/Blackwell GPU Sizer & Canary Traffic Splitter"
             className={`w-full p-2.5 rounded-md border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1 ${
               showWorkerPoolsSidecarStudio
-                ? 'bg-emerald-600/15 dark:bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300 shadow-sm'
-                : 'bg-emerald-500/5 hover:bg-emerald-500/10 border-emerald-500/40 text-zinc-900 dark:text-zinc-100'
+                ? 'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm'
+                : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:hover:bg-zinc-800/90 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
             }`}
           >
             <div className="flex items-center justify-between gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold truncate">
-                <Cpu className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <Cpu className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span className="truncate">Worker Pools &amp; GPUs</span>
-              </span>
-              <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
-                2027 10X
               </span>
             </div>
             <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
-              Pull Workers · Sidecar DAG · L4
+              Pull Workers · Sidecars · GPU
             </div>
           </button>
 
@@ -2292,16 +2306,13 @@ spec:
               type="button"
               data-feature-id="VM_MIGRATE_TO_CLOUD_RUN"
               onClick={() => onSelectTab('VM_SSH')}
-              title="Open GCE VM -> Cloud Run Gen2 Modernization Engine (mfit 6-Dimension Readiness Scorecard + m2c Runtime Analyzer + Persistent volumes[].gcs FUSE Disk Mount)"
+              title="Open GCE VM -> Cloud Run Gen2 Modernization Engine (mfit + m2c)"
               className="w-full p-2.5 rounded-md border bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:hover:bg-zinc-800/90 border-zinc-200 dark:border-zinc-800 text-left transition-colors cursor-pointer flex flex-col justify-between gap-1"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                  <HardDrive className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                  <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                   <span className="truncate">VM → Cloud Run</span>
-                </span>
-                <span className="text-[9.5px] font-mono font-bold text-zinc-500 shrink-0">
-                  mfit + m2c
                 </span>
               </div>
               <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
@@ -2314,26 +2325,21 @@ spec:
             type="button"
             data-feature-id="CLOUDRUN_SCHEDULER_TO_JOBS"
             onClick={() => handleOpenWorkbenchStudio('SCHEDULER_TO_JOBS')}
-            title="Convert fragile Cloud Scheduler HTTP webhooks (30m timeout cap) or Cloud Run Services into native Cloud Run v2 Jobs (up to 24h timeout, 0 open ports, 1-10,000 parallel shards via CLOUD_RUN_TASK_INDEX, volumes[].gcs FUSE disk & L4 GPU) and rewire Scheduler to :run API"
+            title="Convert Cloud Scheduler HTTP webhooks or Cloud Run Services into native Cloud Run v2 Jobs"
             className={`w-full p-2.5 rounded-md border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1 ${
               showSchedulerToJobsStudio
-                ? 'bg-blue-600/10 dark:bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-300 shadow-sm'
+                ? 'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm'
                 : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:hover:bg-zinc-800/90 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
             }`}
           >
             <div className="flex items-center justify-between gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold truncate">
-                <Zap className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span className="truncate">Scheduler → Jobs</span>
-              </span>
-              <span className="text-[9.5px] font-mono font-bold text-zinc-500 shrink-0">
-                {schedulerJobsState.data
-                  ? `${schedulerJobsState.data.cloudRunJobsCount || 0} Jobs`
-                  : '24h Batch'}
               </span>
             </div>
             <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
-              24h Timeout &amp; Task Shards
+              24h Batch &amp; Task Shards
             </div>
           </button>
 
@@ -2341,10 +2347,10 @@ spec:
             type="button"
             data-feature-id="CLOUDRUN_DOCKER_COMPOSE_GA"
             onClick={() => handleOpenWorkbenchStudio('DOCKER_COMPOSE')}
-            title="Google Cloud SDK 590.0.0 GA: Deploy multi-container Docker Compose (compose.yaml with x-google-cloudrun: ingress-container: true) stacks to Cloud Run v2 or export live Cloud Run services to compose.yaml"
+            title="Deploy multi-container Docker Compose stacks to Cloud Run v2 or export live services"
             className={`w-full p-2.5 rounded-md border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1 ${
               showComposeStudio
-                ? 'bg-blue-600/10 dark:bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-300 shadow-sm'
+                ? 'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm'
                 : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:hover:bg-zinc-800/90 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
             }`}
           >
@@ -2352,9 +2358,6 @@ spec:
               <span className="inline-flex items-center gap-1.5 text-xs font-bold truncate">
                 <Layers className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="truncate">Docker Compose</span>
-              </span>
-              <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
-                SDK GA
               </span>
             </div>
             <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
@@ -2366,28 +2369,21 @@ spec:
             type="button"
             data-feature-id="CLOUDRUN_APP_ENGINE_EXTERMINATOR"
             onClick={() => handleOpenWorkbenchStudio('APP_ENGINE')}
-            title="Delete non-default App Engine services directly (missing from GCP Console UI), Tombstone the non-deletable default service to Unavailable ($0.00/mo), or migrate App Engine services to Cloud Run in 1 click"
+            title="Delete non-default App Engine services, Tombstone default service to $0/mo, or migrate to Cloud Run"
             className={`w-full p-2.5 rounded-md border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1 ${
               showAppEngineExterminator
-                ? 'bg-blue-600/10 dark:bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-300 shadow-sm'
+                ? 'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm'
                 : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:hover:bg-zinc-800/90 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
             }`}
           >
             <div className="flex items-center justify-between gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold truncate">
-                <Trash2 className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                <Trash2 className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                 <span className="truncate">App Engine $0/mo</span>
-              </span>
-              <span className="text-[9.5px] font-mono font-bold text-zinc-500 shrink-0">
-                {appEngineState.data?.summary
-                  ? appEngineState.data.summary.activeServicesCount === 0
-                    ? '0 Active'
-                    : `${appEngineState.data.summary.activeServicesCount} Active`
-                  : 'Neutralize'}
               </span>
             </div>
             <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
-              Service Exterminator &amp; Vault
+              Neutralize &amp; Migrate
             </div>
           </button>
 
@@ -2395,10 +2391,10 @@ spec:
             type="button"
             data-feature-id="CLOUDRUN_DEAD_ARTIFACT_HUNTER"
             onClick={() => handleOpenWorkbenchStudio('DEAD_ARTIFACTS')}
-            title="Search Artifact Registry for dead/unused container images & Cloud Storage for leftover build/staging artifacts"
+            title="Search Artifact Registry for unused container images & Cloud Storage for leftover staging artifacts"
             className={`w-full p-2.5 rounded-md border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1 ${
               showArtifactHunter
-                ? 'bg-blue-600/10 dark:bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-300 shadow-sm'
+                ? 'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm'
                 : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:hover:bg-zinc-800/90 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
             }`}
           >
@@ -2407,14 +2403,9 @@ spec:
                 <HardDrive className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span className="truncate">Dead Artifacts</span>
               </span>
-              <span className="text-[9.5px] font-mono font-bold text-amber-600 dark:text-amber-400 shrink-0">
-                {artifactScanState.data?.summary
-                  ? `${artifactScanState.data.summary.deadContainerImagesCount} Dead`
-                  : 'AR + GCS'}
-              </span>
             </div>
             <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
-              Orphan Containers &amp; Staging
+              Orphan Images &amp; Staging
             </div>
           </button>
 
@@ -2422,27 +2413,26 @@ spec:
             type="button"
             data-feature-id="CLOUDRUN_TO_GKE_TRANSPILER"
             onClick={() => handleOpenWorkbenchStudio('CLOUDRUN_TO_GKE')}
-            title="Convert any Cloud Run Service into a 6-Resource Production GKE Kubernetes Bundle (Deployment + HPA + PDB + NetworkPolicy + Spot GPU + /dev/shm) & deploy to GKE in 1 click"
+            title="Convert any Cloud Run Service into a 6-Resource Production GKE Kubernetes Bundle"
             className={`w-full p-2.5 rounded-md border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1 ${
               showGlobalGkeTranspiler
-                ? 'bg-blue-600/10 dark:bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-300 shadow-sm'
+                ? 'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm'
                 : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:hover:bg-zinc-800/90 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
             }`}
           >
             <div className="flex items-center justify-between gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold truncate">
-                <Layers className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                <Layers className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                 <span className="truncate">Cloud Run → GKE</span>
-              </span>
-              <span className="text-[9.5px] font-mono font-bold text-zinc-500 shrink-0">
-                K8s YAML
               </span>
             </div>
             <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
               6-Resource K8s Transpiler
             </div>
           </button>
-        </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div id="cloudrun-workbench-top-anchor" className="scroll-mt-24" />
@@ -2450,14 +2440,14 @@ spec:
       {isAnyWorkbenchOpen && (
         <div className="flex items-center justify-between gap-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 px-3 py-2">
           <span className="text-xs font-mono text-zinc-600 dark:text-zinc-300">
-            Focused Workbench View · Live Services Grid &amp; 1-Tap Templates hidden to keep your workspace clean
+            Workbench View Active
           </span>
           <button
             type="button"
             onClick={() => handleOpenWorkbenchStudio('FLEET')}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 text-xs font-bold cursor-pointer"
           >
-            <span>← Back to Live Services Fleet ({services.length})</span>
+            <span>← Back to Live Services ({services.length})</span>
           </button>
         </div>
       )}
@@ -5802,34 +5792,16 @@ services:
                         )}
                       </button>
 
-                      {/* App Engine-Style 1-Click Cloud IAP Toggle Badge ($0/mo Zero-LB) */}
-                      <button
-                        type="button"
-                        onClick={() => handleToggleServiceIap(srv, !srv.iapEnabled)}
-                        disabled={Boolean(busyState)}
-                        title={
-                          srv.iapEnabled
-                            ? `App Engine-Style Direct Cloud IAP is ACTIVE on "${srv.name}" ($0.00/mo · Zero Load Balancer). Click to disable Direct Cloud IAP.`
-                            : `App Engine-Style 1-Click Direct Cloud IAP ($0.00/mo · No $18/mo Load Balancer needed): Click to enable Google Sign-In IAP (run.googleapis.com/iap-enabled + IAP Service Agent Invoker + roles/iap.httpsResourceAccessor) in 1 click!`
-                        }
-                        className={`inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2 py-0.5 rounded border transition-colors cursor-pointer ${
-                          srv.iapEnabled
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
-                            : 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30 hover:bg-blue-500/20'
-                        }`}
-                      >
-                        <ShieldCheck className="w-3 h-3" />
-                        <span className="font-extrabold">
-                          {busyState === 'IAP'
-                            ? 'CONFIGURING IAP...'
-                            : srv.iapEnabled
-                            ? 'CLOUD IAP ON (Zero-LB · $0/mo)'
-                            : 'CLOUD IAP OFF'}
+                      {/* App Engine-Style 1-Click Cloud IAP Toggle Badge (shown only when active; toggle via Cloud IAP button) */}
+                      {srv.iapEnabled && (
+                        <span
+                          title={`Direct Cloud IAP is active on "${srv.name}" ($0.00/mo · Zero Load Balancer)`}
+                          className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35"
+                        >
+                          <ShieldCheck className="w-3 h-3" />
+                          <span>CLOUD IAP ON</span>
                         </span>
-                        <span className="opacity-70 text-[9px]">
-                          {srv.iapEnabled ? '· 1-Click Disable' : '· 1-Click Enable'}
-                        </span>
-                      </button>
+                      )}
 
                       {/* 2026 Direct VPC Egress Badge */}
                       {srv.enableDirectVpc && (
@@ -5898,13 +5870,13 @@ services:
                         </span>
                       )}
 
-                      {/* Runtime Service Account Badge */}
+                      {/* Service Account Pill (Clean neutral) */}
                       {srv.serviceAccount && (
                         <span
                           title={`Runtime Service Account: ${srv.serviceAccount}`}
-                          className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30"
+                          className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
                         >
-                          <ShieldCheck className="w-3 h-3" />
+                          <ShieldCheck className="w-3 h-3 text-emerald-500" />
                           <span>
                             SA: {srv.serviceAccount.split('@')[0]}
                           </span>
@@ -5996,115 +5968,103 @@ services:
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleServiceDrawer(srv, 'IAP')}
-                      title="App Engine-Style 1-Click Direct Cloud IAP Control Plane ($0.00/mo · Zero Load Balancer): Toggle Google Sign-In IAP and manage roles/iap.httpsResourceAccessor principals"
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
-                        activeDrawer === 'IAP'
-                          ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                          : srv.iapEnabled
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
-                          : 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30 hover:bg-blue-500/20'
-                      }`}
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>
-                        {srv.iapEnabled ? 'Cloud IAP (ON)' : '1-Click Cloud IAP'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleLoadServiceIntoJobForm(srv)}
-                      title="Convert this Cloud Run Service into a Cloud Run v2 Batch Job (up to 24h timeout, parallel task sharding via CLOUD_RUN_TASK_INDEX, persistent GCS FUSE disk, and Cloud Scheduler :run trigger)"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold border bg-blue-500/10 text-blue-600 dark:text-blue-300 border-blue-500/30 hover:bg-blue-500/20 transition-colors cursor-pointer"
-                    >
-                      <Zap className="w-3.5 h-3.5" />
-                      <span>→ Cloud Run Job</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleServiceDrawer(srv, 'CONVERT_GKE')}
-                      title="Convert this Cloud Run service into a 6-Resource Production GKE Kubernetes Bundle (Deployment + HPA + PDB + NetworkPolicy + Spot GPU) & deploy to GKE in 1 click"
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
-                        activeDrawer === 'CONVERT_GKE'
-                          ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                          : 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border-blue-500/30 hover:bg-blue-500/20'
-                      }`}
-                    >
-                      <Layers className="w-3.5 h-3.5" />
-                      <span>Graduate to GKE</span>
-                    </button>
-
+                  {/* Clean Unified Action Bar (Neutral when closed, Warm-Amber when open) */}
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => toggleServiceDrawer(srv, 'TUNE')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
                         activeDrawer === 'TUNE'
-                          ? 'bg-blue-600 text-white border-blue-600'
-                          : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                          : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400'
                       }`}
                     >
                       <Sliders className="w-3.5 h-3.5" />
-                      <span>Scale & Tune</span>
+                      <span>Scale &amp; Tune</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => toggleServiceDrawer(srv, 'TRAFFIC')}
-                      title="Open Cloud Run Revision Time-Machine, Crash-Loop Log Autopsy, Revision-to-Revision Diff & 1-Click Rollback"
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                      title="Revisions, Traffic Split, Crash-Loop Autopsy & Rollback"
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
                         activeDrawer === 'TRAFFIC'
-                          ? 'bg-blue-600 text-white border-blue-600'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
                           : srv.hasCrashedRevision
                           ? 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/40 hover:bg-red-500/25 font-bold'
-                          : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50'
+                          : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400'
                       }`}
                     >
                       <GitBranch className="w-3.5 h-3.5" />
-                      <span>
-                         Time-Machine & Autopsy ({srv.revisions?.length || 1})
-                      </span>
+                      <span>Revisions ({srv.revisions?.length || 1})</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleServiceDrawer(srv, 'IAP')}
+                      title="Direct Cloud IAP Control Plane ($0/mo · Zero Load Balancer)"
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                        activeDrawer === 'IAP'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                          : srv.iapEnabled
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+                          : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400'
+                      }`}
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>{srv.iapEnabled ? 'IAP (ON)' : 'Cloud IAP'}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => toggleServiceDrawer(srv, 'LOCAL_TUNNEL')}
-                      title="Open 127.0.0.1 Zero-Public-IP Developer Port-Forward Tunnel (gcloud run services proxy with automatic OIDC Bearer token injection)"
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
+                      title="127.0.0.1 Developer Proxy Tunnel (gcloud run services proxy)"
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
                         activeDrawer === 'LOCAL_TUNNEL'
-                          ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
-                          : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                          : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400'
                       }`}
                     >
                       <Network className="w-3.5 h-3.5" />
-                      <span>127.0.0.1 Proxy</span>
+                      <span>Local Proxy</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => toggleServiceDrawer(srv, 'SSH_TERMINAL')}
-                      title={
+                      title={`Interactive container shell (gcloud beta run services ssh ${srv.name})`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
                         activeDrawer === 'SSH_TERMINAL'
-                          ? `SSH is active on ${srv.name} — click to disconnect & turn SSH off`
-                          : `Open interactive @xterm/xterm Container SSH session (gcloud beta run services ssh ${srv.name})`
-                      }
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors shadow-sm cursor-pointer ${
-                        activeDrawer === 'SSH_TERMINAL'
-                          ? 'bg-blue-600 hover:bg-red-600 text-white'
-                          : 'bg-blue-600 hover:bg-blue-700 text-white'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                          : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400'
                       }`}
                     >
                       <Terminal className="w-3.5 h-3.5" />
-                      <span>
-                        {activeDrawer === 'SSH_TERMINAL'
-                          ? 'SSH Active (Turn Off)'
-                          : 'SSH / Container Shell'}
-                      </span>
+                      <span>{activeDrawer === 'SSH_TERMINAL' ? 'Close Shell' : 'Shell'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleServiceDrawer(srv, 'CONVERT_GKE')}
+                      title="Convert this Cloud Run service into a 6-Resource Production GKE Kubernetes Bundle"
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                        activeDrawer === 'CONVERT_GKE'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                          : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400'
+                      }`}
+                    >
+                      <Layers className="w-3.5 h-3.5" />
+                      <span>→ GKE</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleLoadServiceIntoJobForm(srv)}
+                      title="Convert this Cloud Run Service into a Cloud Run v2 Batch Job"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 transition-colors cursor-pointer"
+                    >
+                      <Zap className="w-3.5 h-3.5" />
+                      <span>→ Job</span>
                     </button>
 
                     {onRunInShell && (
@@ -6115,8 +6075,8 @@ services:
                             `gcloud run services describe ${srv.name} --region=${srv.region} --project=${projectId}`
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-mono bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 cursor-pointer"
-                        title="Inspect in Mobile Cloud Shell"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-mono bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 cursor-pointer"
+                        title="Inspect in Cloud Shell"
                       >
                         <Terminal className="w-3.5 h-3.5" />
                         <span>CLI</span>
@@ -6140,11 +6100,11 @@ services:
                       className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
                         isConfirmingDelete
                           ? 'bg-red-600 text-white border-red-500 shadow-sm'
-                          : 'text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25'
+                          : 'text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500/20 border-red-500/25'
                       }`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>{isConfirmingDelete ? 'Cancel Delete' : 'Delete'}</span>
+                      <span>{isConfirmingDelete ? 'Cancel' : 'Delete'}</span>
                     </button>
                   </div>
                 </div>
