@@ -104,69 +104,75 @@ export default function SpatialOverviewHero({
   return (
     <div className="space-y-4">
       {/* Compact Live Telemetry Ribbon */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-zinc-200/80 dark:border-white/[0.08]">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 flex-1">
-          <button
-            type="button"
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-zinc-200/80 dark:border-white/[0.08]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1">
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => onNavigateTab('VM_SSH')}
-            className="text-left group cursor-pointer bg-transparent border-none p-0"
+            onKeyDown={(e) => e.key === 'Enter' && onNavigateTab('VM_SSH')}
+            className="text-left group cursor-pointer rounded-lg border border-zinc-200/80 dark:border-white/[0.09] bg-white dark:bg-[#0e131e] hover:border-amber-500/50 px-3.5 py-2.5 transition-colors"
           >
             <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-              <Cloud className="w-3.5 h-3.5 text-blue-500" />
-              Active Fleet
+              <Cloud className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+              <span>Active Fleet</span>
             </div>
-            <div className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <div className="mt-1 text-xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-amber-500 transition-colors">
               {totalResources}
             </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+            <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
               {vmCount} VMs · {runCount} Run · {bucketCount} GCS
             </div>
-          </button>
+          </div>
 
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => onNavigateTab('FINOPS')}
-            className="text-left group cursor-pointer bg-transparent border-none p-0"
+            onKeyDown={(e) => e.key === 'Enter' && onNavigateTab('FINOPS')}
+            className="text-left group cursor-pointer rounded-lg border border-zinc-200/80 dark:border-white/[0.09] bg-white dark:bg-[#0e131e] hover:border-amber-500/50 px-3.5 py-2.5 transition-colors"
           >
             <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-              <DollarSign className="w-3.5 h-3.5 text-emerald-500" />
-              Projected Run-Rate
+              <DollarSign className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <span>Projected Run-Rate</span>
             </div>
-            <div className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+            <div className="mt-1 text-xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-amber-500 transition-colors">
               ${monthlyBurn.toFixed(0)}
-              <span className="text-sm font-medium text-zinc-400">/mo</span>
+              <span className="text-xs font-medium text-zinc-400">/mo</span>
             </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+            <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
               ${Number(liveBurn?.hourly || 0).toFixed(4)}/hr live burn
             </div>
-          </button>
+          </div>
 
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => onNavigateTab('SRE_WAR_ROOM')}
-            className="text-left group cursor-pointer bg-transparent border-none p-0"
+            onKeyDown={(e) => e.key === 'Enter' && onNavigateTab('SRE_WAR_ROOM')}
+            className="text-left group cursor-pointer rounded-lg border border-zinc-200/80 dark:border-white/[0.09] bg-white dark:bg-[#0e131e] hover:border-amber-500/50 px-3.5 py-2.5 transition-colors"
           >
             <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-amber-500" />
-              Reliability &amp; SLOs
+              <Activity className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span>Reliability &amp; SLOs</span>
             </div>
-            <div className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-amber-500 transition-colors">
+            <div className="mt-1 text-xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-amber-500 transition-colors">
               Live
             </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+            <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
               Open SLI / SLO Cockpit →
             </div>
-          </button>
+          </div>
 
-          <div className="text-left">
+          <div className="text-left rounded-lg border border-zinc-200/80 dark:border-white/[0.09] bg-white dark:bg-[#0e131e] px-3.5 py-2.5">
             <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-zinc-400" />
-              Enabled GCP APIs
+              <Layers className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+              <span>Enabled GCP APIs</span>
             </div>
-            <div className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums">
+            <div className="mt-1 text-xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums">
               {apiCount}
             </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
+            <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
               {projectId}
             </div>
           </div>
