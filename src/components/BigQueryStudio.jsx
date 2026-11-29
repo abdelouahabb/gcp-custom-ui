@@ -1253,7 +1253,7 @@ LIMIT 25;`;
               <span>BigQuery Studio Modules (Select Module Below):</span>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
+          <div role="tablist" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             {STUDIO_TABS.map((t) => {
               const Icon = t.icon || Database;
               const active = activeSubTab === t.id;
