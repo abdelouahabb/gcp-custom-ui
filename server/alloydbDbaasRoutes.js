@@ -1296,6 +1296,8 @@ export function registerAlloydbDbaasRoutes(app, deps) {
     const {
       serviceId = '',
       region = 'us-west1',
+      clusterRegion = '',
+      cloudRunRegion = '',
       clusterId = '',
       instanceId = '',
       publicDnsName = '',
@@ -1303,6 +1305,9 @@ export function registerAlloydbDbaasRoutes(app, deps) {
       allowUnauthenticated = true,
       runtime = 'PYTHON_315_FASTAPI', // 'PYTHON_315_FASTAPI' | 'PYTHON_314_FASTAPI' | 'NODE_24' | 'GO_125'
     } = req.body || {};
+
+    const effectiveClusterRegion = String(clusterRegion || region || 'us-west1').trim();
+    const effectiveCloudRunRegion = String(cloudRunRegion || region || effectiveClusterRegion).trim();
 
     const rtUpper = String(runtime || 'PYTHON_315_FASTAPI').toUpperCase();
     const cleanRuntime = ['PYTHON_315_FASTAPI', 'PYTHON_314_FASTAPI', 'NODE_24', 'GO_125'].includes(rtUpper)
@@ -1328,20 +1333,21 @@ export function registerAlloydbDbaasRoutes(app, deps) {
     if (!/^[a-z][a-z0-9-]{1,47}$/.test(cleanSvc)) {
       return res.status(400).json({ error: 'Invalid Cloud Run serviceId. Must start with a letter and use lowercase letters, digits, or hyphens.' });
     }
-    if (!clusterId || !/^[a-z0-9-]+$/i.test(region)) {
-      return res.status(400).json({ error: 'clusterId and valid region are required.' });
+    if (!clusterId || !/^[a-z0-9-]+$/i.test(effectiveClusterRegion) || !/^[a-z0-9-]+$/i.test(effectiveCloudRunRegion)) {
+      return res.status(400).json({ error: 'clusterId and valid clusterRegion / cloudRunRegion are required.' });
     }
 
     const { token } = await resolveRequestAuth(req);
     if (!token) return res.status(401).json({ error: 'Not authenticated.' });
 
     const jobId = `deploy-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const instanceUri = `projects/${projectId}/locations/${region}/clusters/${clusterId}/instances/${instanceId || `${clusterId}-primary`}`;
+    const instanceUri = `projects/${projectId}/locations/${effectiveClusterRegion}/clusters/${clusterId}/instances/${instanceId || `${clusterId}-primary`}`;
     const job = {
       jobId,
       projectId,
       serviceId: cleanSvc,
-      region,
+      region: effectiveCloudRunRegion,
+      clusterRegion: effectiveClusterRegion,
       clusterId,
       instanceUri,
       status: 'RUNNING',
@@ -1403,11 +1409,12 @@ export function registerAlloydbDbaasRoutes(app, deps) {
       ok: true,
       jobId,
       serviceId: cleanSvc,
-      region,
+      region: effectiveCloudRunRegion,
+      clusterRegion: effectiveClusterRegion,
       clusterId,
       status: job.status,
       stages: job.stages,
-      message: `Started live Cloud Run deployment pipeline for "${cleanSvc}" (${region})…`,
+      message: `Started live Cloud Run deployment pipeline for "${cleanSvc}" (${effectiveCloudRunRegion})…`,
     });
 
     // Run real pipeline asynchronously
@@ -1415,7 +1422,7 @@ export function registerAlloydbDbaasRoutes(app, deps) {
       let tmpDir = '';
       try {
         const encProj = encodeURIComponent(projectId);
-        const encReg = encodeURIComponent(region);
+        const encReg = encodeURIComponent(effectiveClusterRegion);
 
         // Stage 1: IAM & AlloyDB Pre-Wiring
         const [projRes, saListRes] = await Promise.all([
@@ -2003,7 +2010,7 @@ app.listen(port, '0.0.0.0', () => console.log('AlloyDB Express Cloud Run API lis
         const envPairs = [
           `ALLOYDB_INSTANCE_URI=${instanceUri}`,
           `ALLOYDB_CLUSTER=${clusterId}`,
-          `ALLOYDB_REGION=${region}`,
+          `ALLOYDB_REGION=${effectiveClusterRegion}`,
           `ALLOYDB_DB=${database || 'postgres'}`,
           `ALLOYDB_IAM_USER=${alloydbUsername}`,
           `ALLOYDB_AUTH_MODE=IAM_TOKEN`,
@@ -2015,7 +2022,7 @@ app.listen(port, '0.0.0.0', () => console.log('AlloyDB Express Cloud Run API lis
           'deploy',
           cleanSvc,
           `--source=${tmpDir}`,
-          `--region=${region}`,
+          `--region=${effectiveCloudRunRegion}`,
           `--project=${projectId}`,
           ...(saEmail ? [`--service-account=${saEmail}`] : []),
           `--set-env-vars=${envPairs.join(',')}`,
@@ -2119,8 +2126,8 @@ app.listen(port, '0.0.0.0', () => console.log('AlloyDB Express Cloud Run API lis
           action: 'ALLOYDB_CLOUD_RUN_STARTER_DEPLOYED',
           resourceType: 'CLOUD_RUN_SERVICE',
           resourceName: cleanSvc,
-          region,
-          summary: `Deployed pre-wired AlloyDB Express API "${cleanSvc}" to Cloud Run (${region})`,
+          region: effectiveCloudRunRegion,
+          summary: `Deployed pre-wired AlloyDB Express API "${cleanSvc}" to Cloud Run (${effectiveCloudRunRegion})`,
         });
         job.status = 'SUCCEEDED';
         job.finishedAt = Date.now();

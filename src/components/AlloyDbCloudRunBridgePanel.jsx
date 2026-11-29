@@ -21,6 +21,21 @@ import {
   Terminal,
 } from "lucide-react";
 
+const CLOUD_RUN_REGIONS = [
+  { id: "us-central1", label: "us-central1 (Iowa)" },
+  { id: "us-east1", label: "us-east1 (South Carolina)" },
+  { id: "us-east4", label: "us-east4 (N. Virginia)" },
+  { id: "us-west1", label: "us-west1 (Oregon)" },
+  { id: "us-west2", label: "us-west2 (Los Angeles)" },
+  { id: "europe-west1", label: "europe-west1 (Belgium)" },
+  { id: "europe-west4", label: "europe-west4 (Netherlands)" },
+  { id: "europe-west9", label: "europe-west9 (Paris)" },
+  { id: "europe-north1", label: "europe-north1 (Finland)" },
+  { id: "asia-northeast1", label: "asia-northeast1 (Tokyo)" },
+  { id: "asia-southeast1", label: "asia-southeast1 (Singapore)" },
+  { id: "australia-southeast1", label: "australia-southeast1 (Sydney)" },
+];
+
 const RUNTIME_OPTIONS = [
   {
     id: "PYTHON_315_FASTAPI",
@@ -80,6 +95,7 @@ export default function AlloyDbCloudRunBridgePanel({
   const [wireReceipt, setWireReceipt] = useState(null);
 
   const [deployServiceId, setDeployServiceId] = useState("");
+  const [deployRegion, setDeployRegion] = useState(propCluster?.location || "");
   const [deployRuntime, setDeployRuntime] = useState("PYTHON_315_FASTAPI");
   const [deployAllowUnauth, setDeployAllowUnauth] = useState(true);
   const [deployBusy, setDeployBusy] = useState(false);
@@ -119,7 +135,10 @@ export default function AlloyDbCloudRunBridgePanel({
     if (activeCluster?.clusterId && !deployServiceId) {
       setDeployServiceId(`${activeCluster.clusterId}-api`.slice(0, 44));
     }
-  }, [activeCluster?.clusterId, deployServiceId]);
+    if (activeCluster?.location && !deployRegion) {
+      setDeployRegion(activeCluster.location);
+    }
+  }, [activeCluster?.clusterId, activeCluster?.location, deployServiceId, deployRegion]);
 
   const copyText = (id, text) => {
     navigator.clipboard?.writeText(String(text || ""));
@@ -221,7 +240,9 @@ export default function AlloyDbCloudRunBridgePanel({
         `/api/project/${encodeURIComponent(projectId)}/alloydb/dbaas/deploy-starter-cloudrun`,
         {
           serviceId: deployServiceId.trim() || `${activeCluster.clusterId}-api`,
-          region: activeCluster.location,
+          region: deployRegion || activeCluster.location,
+          cloudRunRegion: deployRegion || activeCluster.location,
+          clusterRegion: activeCluster.location,
           clusterId: activeCluster.clusterId,
           instanceId: activeCluster.primaryInstance?.instanceId || `${activeCluster.clusterId}-primary`,
           publicDnsName: activeCluster.primaryInstance?.publicDnsName || "",
@@ -822,26 +843,44 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wide text-zinc-500 mb-1">
-                    Region & Access
+                    3. Cloud Run Region
                   </label>
-                  <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs">
-                    <span className="font-mono text-zinc-600 dark:text-zinc-400">{activeCluster.location}</span>
-                    <label className="inline-flex items-center gap-1.5 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={deployAllowUnauth}
-                        onChange={(e) => setDeployAllowUnauth(e.target.checked)}
-                      />
-                      <span>Public HTTPS</span>
-                    </label>
-                  </div>
+                  <select
+                    value={deployRegion || activeCluster.location}
+                    onChange={(e) => setDeployRegion(e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  >
+                    {!CLOUD_RUN_REGIONS.some((r) => r.id === activeCluster.location) && (
+                      <option value={activeCluster.location}>
+                        {activeCluster.location} (Co-located with AlloyDB)
+                      </option>
+                    )}
+                    {CLOUD_RUN_REGIONS.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.label}
+                        {r.id === activeCluster.location ? " · Co-located" : ""}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
               <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] text-zinc-500 font-mono">
-                  ~60–90s · Scale-to-Zero · {selectedRuntimeMeta.title}
-                </span>
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-600 dark:text-zinc-400">
+                  <label className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={deployAllowUnauth}
+                      onChange={(e) => setDeployAllowUnauth(e.target.checked)}
+                    />
+                    <span>Public HTTPS</span>
+                  </label>
+                  <span className="font-mono text-zinc-500">
+                    {(deployRegion || activeCluster.location) === activeCluster.location
+                      ? "Co-located · lowest latency"
+                      : `Cross-region → AlloyDB in ${activeCluster.location}`}
+                  </span>
+                </div>
                 <button
                   type="button"
                   disabled={deployBusy || !deployServiceId.trim()}
@@ -879,7 +918,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                     <strong>Container Build & Deploy</strong> — Builds{" "}
                     <code className="font-mono text-[10.5px]">{selectedRuntimeMeta.title}</code> + official AlloyDB
                     Connector via Cloud Build and deploys to Cloud Run in{" "}
-                    <code className="font-mono text-[10.5px]">{activeCluster.location}</code>.
+                    <code className="font-mono text-[10.5px]">{deployRegion || activeCluster.location}</code>.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
