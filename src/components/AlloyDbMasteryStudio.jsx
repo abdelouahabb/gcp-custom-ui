@@ -3179,7 +3179,19 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     })()}
                   </div>
                 )}
+              </div>
 
+              {!step1Connected ? (
+                <div className="px-3.5 py-2.5 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 bg-white/70 dark:bg-zinc-950/60 text-xs text-zinc-600 dark:text-zinc-400 flex items-center justify-between gap-2">
+                  <span>
+                    Select <strong>Option A (Start Auth Proxy Tunnel)</strong> or <strong>Option B (Authorize My /32 IP)</strong> above to unlock Authentication, SQL Editor, and the DBaaS Workbench.
+                  </span>
+                  <span className="font-mono text-[10.5px] text-amber-700 dark:text-amber-300 shrink-0">
+                    Step 1 required
+                  </span>
+                </div>
+              ) : (
+              <div className="space-y-3">
                 {/* Structured Connection Fields (Env-Var PGPASSWORD / Zero-Password IAM Auth — Never Password-in-URL) */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
                   <div className="inline-flex rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-0.5 text-[11px]">
@@ -3473,7 +3485,6 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     ))}
                   </div>
                 )}
-              </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
                 {[
@@ -3657,6 +3668,8 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   onRunAlloyAction={executeAlloyAction}
                   busyKey={busyKey}
                 />
+              )}
+              </div>
               )}
             </div>
           );
