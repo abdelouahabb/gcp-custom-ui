@@ -41644,14 +41644,16 @@ async function resolveRequestToken(req) {
   return auth?.token || null;
 }
 
-async function gcpApiRequest({ method = 'GET', url, token, quotaProject, data }) {
+async function gcpApiRequest({ method = 'GET', url, token, quotaProject, data, headers = null, timeout = 8000 }) {
   const opts = {
     method,
-    timeout: 8000,
+    timeout,
   };
   if (data !== undefined) {
-    opts.headers = { 'Content-Type': 'application/json' };
+    opts.headers = { 'Content-Type': 'application/json', ...(headers || {}) };
     opts.body = data;
+  } else if (headers) {
+    opts.headers = { ...headers };
   }
   return gcpFetch(url, token, quotaProject, opts);
 }
@@ -49872,18 +49874,21 @@ app.post('/api/project/:projectId/managed-spark/action', async (req, res) => {
           }).catch(() => null);
         }
 
-        await gcpApiRequest({
-          method: 'POST',
-          url: `https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(
+        await axios.post(
+          `https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(
             cleanBucket
           )}/o?uploadType=media&name=${encodeURIComponent(objectPath)}`,
-          token,
-          quotaProject: projectId,
-          headers: {
-            'Content-Type': 'text/x-python',
-          },
-          data: String(pythonScriptContent),
-        });
+          String(pythonScriptContent),
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'text/x-python; charset=utf-8',
+              'X-Goog-User-Project': projectId,
+            },
+            transformRequest: [(d) => d],
+            timeout: 15000,
+          }
+        );
         resolvedMainPythonUri = `gs://${cleanBucket}/${objectPath}`;
       }
 
