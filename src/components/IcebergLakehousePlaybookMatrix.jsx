@@ -2066,7 +2066,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                   type="button"
                   disabled={executing}
                   onClick={handleExecutePlaybook}
-                  className="w-full h-11 px-3 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-mono font-extrabold shadow-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+                  className="w-full h-11 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold shadow-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
                 >
                   <Play className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">

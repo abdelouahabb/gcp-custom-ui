@@ -6208,8 +6208,8 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 onClick={handleDeployMapHttpsRule}
                 className={`inline-flex items-center gap-1 h-6 px-2 rounded-md text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50 transition-colors ${
                   liveHttpsEdgeEval.verdict === 'ALLOW'
-                    ? 'bg-amber-600/90 hover:bg-amber-500'
-                    : 'bg-teal-600/90 hover:bg-teal-500'
+                    ? 'bg-amber-600/90 hover:bg-blue-500'
+                    : 'bg-teal-600/90 hover:bg-blue-600'
                 }`}
               >
                 <Lock className="w-3 h-3 shrink-0" />

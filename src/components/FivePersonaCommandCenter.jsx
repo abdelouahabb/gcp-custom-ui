@@ -1027,7 +1027,7 @@ export default function FivePersonaCommandCenter({
                   tribunalLoading ||
                   remediatingTarget === 'BATCH_REMEDIATE_ALL_SAFE_FINDINGS'
                 }
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <Zap className="w-3 h-3 shrink-0" />
                 <span>
@@ -1071,7 +1071,7 @@ export default function FivePersonaCommandCenter({
               <button
                 type="button"
                 onClick={downloadExecutiveDossierHtml}
-                className="px-2.5 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-mono font-extrabold cursor-pointer"
+                className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-extrabold cursor-pointer"
               >
                 Export Dossier (.html)
               </button>

@@ -4528,7 +4528,7 @@ export default function LogStreamerAndShell({
             <button
               type="button"
               onClick={clearTimeTravelPeek}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-600 text-white text-[11px] font-mono font-bold cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-mono font-bold cursor-pointer"
             >
               <X className="w-3 h-3" />
               <span>Exit Time-Travel</span>

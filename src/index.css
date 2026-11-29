@@ -426,8 +426,7 @@ div.grid:has(> div:first-child):has(> div:nth-child(4)):not(:has(input)):not(:ha
  * ---------------------------------------------------------------------------- */
 .cp-segmented-menu:not(.grid),
 [role="tablist"]:not(.grid),
-div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])) {
+div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"])) {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: stretch !important;
@@ -439,8 +438,7 @@ div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-betwee
 }
 
 .cp-segmented-menu.grid,
-[role="tablist"].grid,
-div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])) {
+[role="tablist"].grid {
   display: grid !important;
   gap: 0.375rem !important;
   padding: 0 !important;
@@ -454,8 +452,7 @@ div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> butto
 :is(
   .cp-segmented-menu:not(.grid),
   [role="tablist"]:not(.grid),
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button {
   flex: 1 1 auto !important;
   min-width: max-content !important;
@@ -465,8 +462,7 @@ div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> butto
 /* 100% Equal-width grid items inside multi-column Studio tab grids */
 :is(
   .cp-segmented-menu.grid,
-  [role="tablist"].grid,
-  div.grid:not([data-action-toolbar="true"]):not(:has(> button.flex-col)):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  [role="tablist"].grid
 ) > button:not(.justify-between):not(.flex-col) {
   width: 100% !important;
   min-width: 0 !important;
@@ -475,8 +471,7 @@ div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> butto
 
 :is(
   .cp-segmented-menu.grid,
-  [role="tablist"].grid,
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  [role="tablist"].grid
 ) > button.justify-between {
   width: 100% !important;
   min-width: 0 !important;
@@ -496,17 +491,15 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
   transition: all 0.14s ease !important;
 }
 
-/* Base Tab Item Styling (Auto-expanding 38px+ height so multi-line labels NEVER overflow, crisp 5px radius) */
+/* Base Tab Item Styling (strictly scoped to real tablists & segmented menus — NEVER hijacks action button rows!) */
 :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):not(:has(> button.flex-col)):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:not(.flex-col) {
   height: auto !important;
-  min-height: 2.375rem !important;
-  padding: 0.375rem 0.65rem !important;
+  min-height: 2.25rem !important;
+  padding: 0.35rem 0.65rem !important;
   border-radius: 0.3125rem !important;
   box-shadow: none !important;
   display: inline-flex !important;
@@ -521,27 +514,13 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
 }
 
 /* Strip decorative icon-box wrappers & hide multi-line card subtitles inside single-row tabs only */
-:is(
-  .cp-segmented-menu,
-  [role="tablist"],
-  div.grid:not([data-action-toolbar="true"]):not(:has(> button.flex-col)):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600)),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600))
-) > button:not(.flex-col) span.p-1 {
+:is(.cp-segmented-menu, [role="tablist"]) > button:not(.flex-col) span.p-1 {
   background: transparent !important;
   padding: 0 !important;
 }
 
-:is(
-  .cp-segmented-menu,
-  [role="tablist"],
-  div.grid:not([data-action-toolbar="true"]):not(:has(> button.flex-col)):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600)),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600))
-) > button:not(.flex-col) div.min-w-0 > div:nth-child(n+2),
-:is(
-  .cp-segmented-menu,
-  [role="tablist"],
-  div.grid:not([data-action-toolbar="true"]):not(:has(> button.flex-col)):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600))
-) > button:not(.flex-col) > p {
+:is(.cp-segmented-menu, [role="tablist"]) > button:not(.flex-col) div.min-w-0 > div:nth-child(n+2),
+:is(.cp-segmented-menu, [role="tablist"]) > button:not(.flex-col) > p {
   display: none !important;
 }
 
@@ -549,9 +528,7 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
 :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:not(.bg-blue-600):not([aria-selected="true"]):not(.bg-indigo-600):not(.bg-purple-600):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-amber-500):not(.border-amber-500):not([class*="bg-amber-500/"]) {
   background-color: #f8fafc !important;
   border: 1px solid #cbd5e1 !important;
@@ -562,9 +539,7 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
 .dark :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:not(.bg-blue-600):not([aria-selected="true"]):not(.bg-indigo-600):not(.bg-purple-600):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-amber-500):not(.border-amber-500):not([class*="bg-amber-500/"]) {
   background-color: #0e131d !important;
   border: 1px solid #1e2738 !important;
@@ -575,20 +550,16 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
 .dark :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:not(.bg-blue-600):not([aria-selected="true"]):not(.bg-indigo-600):not(.bg-purple-600):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-amber-500):not(.border-amber-500):not([class*="bg-amber-500/"]) :is(span, div, strong) {
   color: #cbd5e1 !important;
 }
 
-/* Inactive Tab Hover — Warm Amber/Orange Preview Border (`hover:border-amber-500/45`) */
+/* Inactive Tab Hover — Warm Amber Preview Border */
 :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:not(.bg-blue-600):not([aria-selected="true"]):not(.bg-indigo-600):not(.bg-purple-600):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-amber-500):not(.border-amber-500):not([class*="bg-amber-500/"]):hover {
   color: #09090b !important;
   border-color: rgba(245, 158, 11, 0.5) !important;
@@ -599,9 +570,7 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
 .dark :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:not(.bg-blue-600):not([aria-selected="true"]):not(.bg-indigo-600):not(.bg-purple-600):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-amber-500):not(.border-amber-500):not([class*="bg-amber-500/"]):hover {
   color: #ffffff !important;
   border-color: rgba(245, 158, 11, 0.45) !important;
@@ -609,13 +578,11 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
   background-color: rgba(245, 158, 11, 0.07) !important;
 }
 
-/* Active Tab / Menu Selection Styling — High-Contrast Warm Amber/Orange ("Step 1 — Pick Your Trigger" Language) */
+/* Active Tab / Menu Selection Styling — High-Contrast Warm Amber (ONLY inside real tablists & segmented menus!) */
 :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]) {
   background-color: rgba(245, 158, 11, 0.16) !important;
   background-image: none !important;
@@ -629,9 +596,7 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
 .dark :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]) {
   background-color: rgba(245, 158, 11, 0.16) !important;
   background-image: none !important;
@@ -645,9 +610,7 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
 :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]) :is(span, div, strong) {
   color: inherit !important;
 }
@@ -655,9 +618,7 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
 :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]) svg {
   color: #d97706 !important;
 }
@@ -665,20 +626,16 @@ div.grid:not([data-action-toolbar="true"]):has(> button.flex-col:first-child):ha
 .dark :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]) svg {
   color: #fbbf24 !important;
 }
 
-/* Inner step/count badges inside active tabs also use warm amber/orange (both Light & Dark mode, including inline-flex) */
+/* Inner step/count badges inside active tabs also use warm amber */
 html:not(.dark) :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]) span[class*="bg-"] {
   background-color: rgba(217, 119, 6, 0.16) !important;
   color: #92400e !important;
@@ -688,13 +645,28 @@ html:not(.dark) :is(
 .dark :is(
   .cp-segmented-menu,
   [role="tablist"],
-  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.grid:not([data-action-toolbar="true"]):has(> button:first-child):has(> button:nth-child(3)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"])),
-  div.flex:not([data-action-toolbar="true"]):not(.justify-end):not(.justify-between):not(.flex-col):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):not(:has(> button[disabled])):not(:has(> button[data-feature-id*="CREATE"])):not(:has(> button[data-feature-id*="REFRESH"])):has(> button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]))
+  div.inline-flex:not([data-action-toolbar="true"]):not(.overflow-hidden):has(> button:first-child):has(> button:nth-child(2)):not(:has(> :not(button))):has(> button:is([aria-selected="true"], .border-amber-500, [class*="bg-amber-500/"]))
 ) > button:is(.bg-blue-600, [aria-selected="true"], .bg-indigo-600, .bg-purple-600, .bg-emerald-600, .bg-rose-600, .bg-amber-500, .border-amber-500, [class*="bg-amber-500/"]) span[class*="bg-"] {
   background-color: rgba(245, 158, 11, 0.25) !important;
   color: #fde68a !important;
   border-color: rgba(245, 158, 11, 0.4) !important;
+}
+
+/* Disabled Primary Blue CTAs drop to neutral gray — solid blue ONLY ever appears when enabled */
+button.bg-blue-600:disabled {
+  background-color: #e4e4e7 !important;
+  border-color: #d4d4d8 !important;
+  color: #71717a !important;
+  opacity: 0.85 !important;
+  box-shadow: none !important;
+}
+
+.dark button.bg-blue-600:disabled {
+  background-color: #1e2433 !important;
+  border-color: #2c3549 !important;
+  color: #64748b !important;
+  opacity: 0.85 !important;
+  box-shadow: none !important;
 }
 
 /* ----------------------------------------------------------------------------

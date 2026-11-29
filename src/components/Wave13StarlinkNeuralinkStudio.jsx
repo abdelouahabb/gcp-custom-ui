@@ -1431,7 +1431,7 @@ export default function Wave13StarlinkNeuralinkStudio({
               <button
                 type="submit"
                 disabled={runningCouncil}
-                className="px-4 py-2 rounded-md bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold flex items-center gap-2 shrink-0 cursor-pointer"
+                className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold flex items-center gap-2 shrink-0 cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>

@@ -5784,7 +5784,7 @@ export default function AwsAzureEnvySuiteStudio({
                 <button
                   type="submit"
                   disabled={actionBusy === 'PIPE_CREATE' || !newPipeId.trim()}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-xs font-mono font-extrabold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer disabled:opacity-50"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-xs font-mono font-extrabold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-50"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>
@@ -8080,7 +8080,7 @@ export default function AwsAzureEnvySuiteStudio({
               <button
                 type="submit"
                 disabled={actionBusy === 'ALIYUN_SENTINEL_ARM'}
-                className="w-full py-2.5 px-4 rounded-md text-xs font-mono font-extrabold bg-amber-600 hover:bg-amber-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-md text-xs font-mono font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {actionBusy === 'ALIYUN_SENTINEL_ARM'
                   ? 'Pre-Warming Instances & Arming MSE Sentinel...'
@@ -8709,7 +8709,7 @@ export default function AwsAzureEnvySuiteStudio({
               <button
                 type="submit"
                 disabled={actionBusy === 'ALIYUN_RMQ_PUBLISH'}
-                className="w-full py-2.5 px-4 rounded-md text-xs font-mono font-extrabold bg-amber-600 hover:bg-amber-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-md text-xs font-mono font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {actionBusy === 'ALIYUN_RMQ_PUBLISH'
                   ? 'Committing 2PC Half-Message...'
@@ -9032,7 +9032,7 @@ export default function AwsAzureEnvySuiteStudio({
                 <button
                   type="submit"
                   disabled={actionBusy === 'HUAWEI_DATAV_DRILL'}
-                  className="px-3.5 py-1.5 rounded-md font-extrabold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-md font-extrabold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                 >
                   {actionBusy === 'HUAWEI_DATAV_DRILL'
                     ? 'Simulating Drill...'

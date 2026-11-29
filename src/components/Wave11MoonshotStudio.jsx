@@ -1185,7 +1185,7 @@ serialPipeline:
                   type="button"
                   onClick={handleCreateFirestoreDb}
                   disabled={creatingDb}
-                  className="px-2.5 py-1 rounded-md text-[10px] font-mono font-extrabold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-[10px] font-mono font-extrabold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                 >
                   {creatingDb ? 'Creating (default)...' : 'Init (default) DB'}
                 </button>

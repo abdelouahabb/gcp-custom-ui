@@ -524,7 +524,7 @@ export default function Startup10xMentorStudio({
                 data-feature-id="STARTUP_10X_GEMINI_CTO_MENTOR"
                 disabled={loadingMentor}
                 onClick={handleRunGeminiMentor}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-mono font-extrabold shadow-xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-extrabold shadow-xs cursor-pointer disabled:opacity-50"
               >
                 <Sparkles
                   className={`w-3 h-3 ${loadingMentor ? 'animate-spin' : ''}`}

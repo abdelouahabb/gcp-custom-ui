@@ -7380,7 +7380,7 @@ function MandatoryDeleteConfirmationModal({
               onClick={onConfirm}
               className={`px-4 py-2.5 rounded-md text-xs font-mono font-extrabold text-white shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 isOneTapAction
-                  ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-600/30'
+                  ? 'bg-blue-600 hover:bg-blue-500 shadow-amber-600/30'
                   : 'bg-red-600 hover:bg-red-500 shadow-red-600/30'
               }`}
             >

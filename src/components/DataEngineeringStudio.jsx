@@ -2506,7 +2506,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   type="button"
                   onClick={handleRunSparkRcaDoctor}
                   disabled={busyAction === 'SPARK_RCA'}
-                  className="px-3.5 py-2 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-zinc-950 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   {busyAction === 'SPARK_RCA'
                     ? 'Streaming...'

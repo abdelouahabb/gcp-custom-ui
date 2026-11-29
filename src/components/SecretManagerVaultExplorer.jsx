@@ -419,7 +419,7 @@ export default function SecretManagerVaultExplorer({
               disabled={rehydratingFile}
               onClick={onRehydrateFileFromSecretManager}
               title="Reads each sm://projects/.../secrets/.../versions/... reference from Secret Manager (:access) and writes the original plaintext keys back into the Cloud Storage file"
-              className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+              className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
             >
               <RotateCcw className="w-3 h-3" />
               <span>

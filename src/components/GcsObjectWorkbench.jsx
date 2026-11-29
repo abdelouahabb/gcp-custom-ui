@@ -4269,7 +4269,7 @@ export default function GcsObjectWorkbench({
                               data-feature-id="WORKBENCH_REHYDRATE_SM_BTN"
                               disabled={committingRedactionGcs}
                               onClick={handleRehydrateWorkbenchFromSecretManager}
-                              className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+                              className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
                             >
                               <RefreshCw className="w-3 h-3" />
                               <span>
@@ -4453,7 +4453,7 @@ export default function GcsObjectWorkbench({
                                     onClick={
                                       handleRehydrateWorkbenchFromSecretManager
                                     }
-                                    className="px-2.5 py-1.5 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+                                    className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
                                   >
                                     <RefreshCw className="w-3 h-3" />
                                     <span>

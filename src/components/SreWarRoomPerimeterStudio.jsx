@@ -2959,7 +2959,7 @@ export default function SreWarRoomPerimeterStudio({
                       type="button"
                       disabled={Boolean(actionBusy) || Boolean(drillBusy)}
                       onClick={inv.onReconcile}
-                      className="flex-1 py-1.5 px-2.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                      className="flex-1 py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       {inv.reconcileLabel}
                     </button>

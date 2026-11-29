@@ -778,7 +778,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                     data-feature-id="SOC_AI_ENABLE_VERTEX_BTN"
                     onClick={handleEnableVertexAi}
                     disabled={enablingVertex || vertexStatus === 'CHECKING'}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-mono font-extrabold cursor-pointer disabled:opacity-50 shadow-sm"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-extrabold cursor-pointer disabled:opacity-50 shadow-sm"
                     title="Enable aiplatform.googleapis.com on this project for keyless OAuth2 Gemini inference"
                   >
                     {enablingVertex ? (

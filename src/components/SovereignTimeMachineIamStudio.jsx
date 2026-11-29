@@ -2073,7 +2073,7 @@ export default function SovereignTimeMachineIamStudio({
                   <button
                     type="submit"
                     disabled={saActionBusy || newSaAccountId.trim().length < 6}
-                    className="h-[36px] px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                    className="h-[36px] px-4 rounded-md bg-blue-600 hover:bg-blue-500 text-zinc-950 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     {saActionBusy
                       ? 'Provisioning SA & Binding Scoped Roles...'
