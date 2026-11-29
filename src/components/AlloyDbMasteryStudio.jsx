@@ -2651,12 +2651,10 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         type="button"
                         disabled={isDeletingCluster}
                         onClick={() => openClusterSqlConsole(c)}
-                        className={`w-full px-2.5 py-1.5 rounded-md text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                        className={`w-full px-2.5 py-1.5 rounded-md border text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
                           sqlConsoleClusterId === c.clusterId
-                            ? "border border-amber-500 bg-amber-500/20 text-amber-800 dark:text-amber-200"
-                            : c.primaryInstance
-                            ? "bg-blue-600 hover:bg-blue-500 text-white"
-                            : "bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200"
+                            ? "border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200"
+                            : "bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200"
                         }`}
                       >
                         <Terminal className="w-3.5 h-3.5 shrink-0" />
