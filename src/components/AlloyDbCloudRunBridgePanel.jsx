@@ -45,6 +45,7 @@ export default function AlloyDbCloudRunBridgePanel({
 
   const [showDeployForm, setShowDeployForm] = useState(false);
   const [deployServiceId, setDeployServiceId] = useState("");
+  const [deployRuntime, setDeployRuntime] = useState("PYTHON_FASTAPI"); // 'PYTHON_FASTAPI' | 'NODE_22' | 'GO_123'
   const [deployAllowUnauth, setDeployAllowUnauth] = useState(true);
   const [deployBusy, setDeployBusy] = useState(false);
   const [deployJob, setDeployJob] = useState(null); // live polled job: { jobId, status, stages, logLines, url, buildLogUrl, elapsedMs, healthProbe, error }
@@ -186,6 +187,7 @@ export default function AlloyDbCloudRunBridgePanel({
           publicDnsName: activeCluster.primaryInstance?.publicDnsName || "",
           database: database || "postgres",
           allowUnauthenticated: deployAllowUnauth,
+          runtime: deployRuntime,
         }
       );
       setDeployJob({
@@ -442,13 +444,25 @@ def health():
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 inline-flex items-center gap-1.5">
               <Rocket className="w-3.5 h-3.5 text-blue-500" />
-              <span>1-Click Deploy Pre-Wired Node.js 22 API → Cloud Run ({activeCluster.location})</span>
+              <span>1-Click Deploy Pre-Wired Serverless API → Cloud Run ({activeCluster.location})</span>
             </span>
             <span className="text-[10.5px] font-mono text-zinc-500">
-              Co-located with {activeCluster.clusterId} · @google-cloud/alloydb-connector IAM
+              Co-located with {activeCluster.clusterId} · Official AlloyDB IAM Connector
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <div>
+              <label className="block text-[10.5px] font-mono text-zinc-500 mb-0.5">Runtime Stack</label>
+              <select
+                value={deployRuntime}
+                onChange={(e) => setDeployRuntime(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+              >
+                <option value="PYTHON_FASTAPI">Python 3.12 (FastAPI + SQLAlchemy)</option>
+                <option value="NODE_22">Node.js 22 (Express + pg)</option>
+                <option value="GO_123">Go 1.23 (alloydbconn + pgx/v5)</option>
+              </select>
+            </div>
             <div>
               <label className="block text-[10.5px] font-mono text-zinc-500 mb-0.5">Cloud Run Service Name</label>
               <input
@@ -475,7 +489,7 @@ def health():
                   checked={deployAllowUnauth}
                   onChange={(e) => setDeployAllowUnauth(e.target.checked)}
                 />
-                <span>Allow public HTTPS (--allow-unauthenticated)</span>
+                <span>Public HTTPS (--allow-unauthenticated)</span>
               </label>
             </div>
           </div>

@@ -1283,7 +1283,18 @@ export function registerAlloydbDbaasRoutes(app, deps) {
       publicDnsName = '',
       database = 'postgres',
       allowUnauthenticated = true,
+      runtime = 'NODE_22', // 'NODE_22' | 'PYTHON_FASTAPI' | 'GO_123'
     } = req.body || {};
+
+    const cleanRuntime = ['NODE_22', 'PYTHON_FASTAPI', 'GO_123'].includes(String(runtime).toUpperCase())
+      ? String(runtime).toUpperCase()
+      : 'NODE_22';
+    const runtimeLabel =
+      cleanRuntime === 'PYTHON_FASTAPI'
+        ? 'Python 3.12 FastAPI + google-cloud-alloydb-connector'
+        : cleanRuntime === 'GO_123'
+        ? 'Go 1.23 + alloydbconn + pgx/v5'
+        : 'Node.js 22 Express + @google-cloud/alloydb-connector';
 
     const cleanSvc = String(serviceId || `${clusterId}-api`)
       .toLowerCase()
@@ -1450,43 +1461,339 @@ export function registerAlloydbDbaasRoutes(app, deps) {
         }
         setStage('IAM_WIRE', 'done', saEmail ? `SA ${saEmail} ready with Zero-Password IAM` : 'IAM pre-check complete');
 
-        // Stage 2–4: Generate real Node.js 22 Express + @google-cloud/alloydb-connector source & run gcloud run deploy
-        setStage('BUILD', 'in_progress', 'Packaging Node.js 22 + @google-cloud/alloydb-connector source…');
+        // Stage 2–4: Generate real multi-runtime AlloyDB Connector source & run gcloud run deploy
+        setStage('BUILD', 'in_progress', `Packaging ${runtimeLabel} source…`);
         tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cloudpulse-alloyrun-'));
-        fs.writeFileSync(
-          path.join(tmpDir, 'package.json'),
-          JSON.stringify(
-            {
-              name: cleanSvc,
-              version: '1.0.0',
-              type: 'module',
-              scripts: { start: 'node server.js' },
-              dependencies: {
-                '@google-cloud/alloydb-connector': '^1.1.0',
-                express: '^4.21.2',
-                pg: '^8.13.1',
+
+        if (cleanRuntime === 'PYTHON_FASTAPI') {
+          fs.writeFileSync(
+            path.join(tmpDir, 'requirements.txt'),
+            [
+              'fastapi==0.115.6',
+              'uvicorn[standard]==0.32.1',
+              'SQLAlchemy==2.0.36',
+              'pg8000==1.31.2',
+              'google-cloud-alloydb-connector[pg8000]==1.4.2',
+            ].join('\n')
+          );
+          fs.writeFileSync(
+            path.join(tmpDir, 'Dockerfile'),
+            [
+              'FROM python:3.12-slim',
+              'WORKDIR /app',
+              'COPY requirements.txt ./',
+              'RUN pip install --no-cache-dir -r requirements.txt',
+              'COPY main.py ./',
+              'ENV PORT=8080',
+              'EXPOSE 8080',
+              'CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080}"]',
+            ].join('\n')
+          );
+          fs.writeFileSync(
+            path.join(tmpDir, 'main.py'),
+            `import os
+import time
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from google.cloud.alloydb.connector import Connector, IPTypes
+import sqlalchemy
+
+app = FastAPI(title="${cleanSvc}")
+_connector = None
+_engine = None
+
+def get_engine():
+    global _connector, _engine
+    if _engine is None:
+        _connector = Connector()
+        def getconn():
+            return _connector.connect(
+                os.environ["ALLOYDB_INSTANCE_URI"],
+                "pg8000",
+                user=os.environ["ALLOYDB_IAM_USER"],
+                db=os.environ.get("ALLOYDB_DB", "postgres"),
+                enable_iam_auth=True,
+                ip_type=IPTypes.PUBLIC,
+            )
+        _engine = sqlalchemy.create_engine("postgresql+pg8000://", creator=getconn, pool_size=5, max_overflow=2)
+    return _engine
+
+@app.get("/")
+def root():
+    return {
+        "service": os.environ.get("K_SERVICE", "${cleanSvc}"),
+        "revision": os.environ.get("K_REVISION", "local"),
+        "runtime": "Python 3.12 FastAPI",
+        "alloydbCluster": os.environ.get("ALLOYDB_CLUSTER"),
+        "alloydbRegion": os.environ.get("ALLOYDB_REGION"),
+        "alloydbDatabase": os.environ.get("ALLOYDB_DB", "postgres"),
+        "authMode": "Zero-Password IAM (google-cloud-alloydb-connector)",
+        "endpoints": ["/health", "/api/tables", "/api/items"],
+    }
+
+@app.get("/health")
+def health():
+    t0 = time.time()
+    try:
+        eng = get_engine()
+        with eng.connect() as conn:
+            row = conn.execute(sqlalchemy.text("SELECT now() AS db_time, current_database() AS db, current_user AS usr, version() AS pg_version;")).fetchone()
+            return {
+                "ok": True,
+                "dbLatencyMs": round((time.time() - t0) * 1000),
+                "db_time": str(row[0]),
+                "db": row[1],
+                "usr": row[2],
+                "pg_version": row[3],
+            }
+    except Exception as exc:
+        return JSONResponse(status_code=500, content={"ok": False, "dbLatencyMs": round((time.time() - t0) * 1000), "error": str(exc)})
+
+@app.get("/api/tables")
+def list_tables():
+    try:
+        eng = get_engine()
+        with eng.connect() as conn:
+            rows = conn.execute(sqlalchemy.text("SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name LIMIT 50;")).fetchall()
+            return {"ok": True, "tables": [{"table_schema": r[0], "table_name": r[1]} for r in rows]}
+    except Exception as exc:
+        return JSONResponse(status_code=500, content={"ok": False, "error": str(exc)})
+
+@app.get("/api/items")
+def get_items():
+    try:
+        eng = get_engine()
+        with eng.begin() as conn:
+            conn.execute(sqlalchemy.text("CREATE TABLE IF NOT EXISTS cloudpulse_serverless_items (id SERIAL PRIMARY KEY, title TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now());"))
+            rows = conn.execute(sqlalchemy.text("SELECT id, title, created_at FROM cloudpulse_serverless_items ORDER BY id DESC LIMIT 25;")).fetchall()
+            return {"ok": True, "items": [{"id": r[0], "title": r[1], "created_at": str(r[2])} for r in rows]}
+    except Exception as exc:
+        return JSONResponse(status_code=500, content={"ok": False, "error": str(exc)})
+
+@app.post("/api/items")
+async def create_item(request: Request):
+    try:
+        body = await request.json() if await request.body() else {}
+        title = str(body.get("title", "Hello from Python FastAPI + AlloyDB Express"))[:200]
+        eng = get_engine()
+        with eng.begin() as conn:
+            conn.execute(sqlalchemy.text("CREATE TABLE IF NOT EXISTS cloudpulse_serverless_items (id SERIAL PRIMARY KEY, title TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now());"))
+            row = conn.execute(sqlalchemy.text("INSERT INTO cloudpulse_serverless_items (title) VALUES (:t) RETURNING id, title, created_at;"), {"t": title}).fetchone()
+            return JSONResponse(status_code=201, content={"ok": True, "item": {"id": row[0], "title": row[1], "created_at": str(row[2])}})
+    except Exception as exc:
+        return JSONResponse(status_code=500, content={"ok": False, "error": str(exc)})
+`
+          );
+        } else if (cleanRuntime === 'GO_123') {
+          fs.writeFileSync(
+            path.join(tmpDir, 'go.mod'),
+            `module alloydb-starter\n\ngo 1.23\n\nrequire (\n\tcloud.google.com/go/alloydbconn v1.12.2\n\tgithub.com/jackc/pgx/v5 v5.7.1\n)\n`
+          );
+          fs.writeFileSync(
+            path.join(tmpDir, 'Dockerfile'),
+            [
+              'FROM golang:1.23-alpine AS build',
+              'WORKDIR /src',
+              'COPY go.mod main.go ./',
+              'RUN go mod tidy && CGO_ENABLED=0 go build -o /app/server main.go',
+              'FROM gcr.io/distroless/static-debian12',
+              'COPY --from=build /app/server /server',
+              'ENV PORT=8080',
+              'EXPOSE 8080',
+              'ENTRYPOINT ["/server"]',
+            ].join('\n')
+          );
+          fs.writeFileSync(
+            path.join(tmpDir, 'main.go'),
+            `package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"sync"
+	"time"
+
+	"cloud.google.com/go/alloydbconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+var (
+	poolMu sync.Mutex
+	dbPool *pgxpool.Pool
+)
+
+func getPool(ctx context.Context) (*pgxpool.Pool, error) {
+	poolMu.Lock()
+	defer poolMu.Unlock()
+	if dbPool != nil {
+		return dbPool, nil
+	}
+	dialer, err := alloydbconn.NewDialer(ctx, alloydbconn.WithIAMAuthN())
+	if err != nil {
+		return nil, err
+	}
+	dbName := os.Getenv("ALLOYDB_DB")
+	if dbName == "" {
+		dbName = "postgres"
+	}
+	dsn := fmt.Sprintf("user=%s dbname=%s sslmode=disable", os.Getenv("ALLOYDB_IAM_USER"), dbName)
+	cfg, err := pgxpool.ParseConfig(dsn)
+	if err != nil {
+		return nil, err
+	}
+	instURI := os.Getenv("ALLOYDB_INSTANCE_URI")
+	cfg.ConnConfig.DialFunc = func(ctx context.Context, _ string, _ string) (net.Conn, error) {
+		return dialer.Dial(ctx, instURI, alloydbconn.WithPublicIP())
+	}
+	p, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	dbPool = p
+	return dbPool, nil
+}
+
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func main() {
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]any{
+			"service":         os.Getenv("K_SERVICE"),
+			"revision":        os.Getenv("K_REVISION"),
+			"runtime":         "Go 1.23 (alloydbconn + pgx/v5)",
+			"alloydbCluster":  os.Getenv("ALLOYDB_CLUSTER"),
+			"alloydbRegion":   os.Getenv("ALLOYDB_REGION"),
+			"alloydbDatabase": os.Getenv("ALLOYDB_DB"),
+			"endpoints":       []string{"/health", "/api/tables", "/api/items"},
+		})
+	})
+	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		t0 := time.Now()
+		p, err := getPool(r.Context())
+		if err != nil {
+			writeJSON(w, 500, map[string]any{"ok": false, "dbLatencyMs": time.Since(t0).Milliseconds(), "error": err.Error()})
+			return
+		}
+		var dbTime time.Time
+		var db, usr, ver string
+		if err := p.QueryRow(r.Context(), "SELECT now(), current_database(), current_user, version();").Scan(&dbTime, &db, &usr, &ver); err != nil {
+			writeJSON(w, 500, map[string]any{"ok": false, "dbLatencyMs": time.Since(t0).Milliseconds(), "error": err.Error()})
+			return
+		}
+		writeJSON(w, 200, map[string]any{"ok": true, "dbLatencyMs": time.Since(t0).Milliseconds(), "db_time": dbTime.Format(time.RFC3339), "db": db, "usr": usr, "pg_version": ver})
+	})
+	http.HandleFunc("/api/tables", func(w http.ResponseWriter, r *http.Request) {
+		p, err := getPool(r.Context())
+		if err != nil {
+			writeJSON(w, 500, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		rows, err := p.Query(r.Context(), "SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name LIMIT 50;")
+		if err != nil {
+			writeJSON(w, 500, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		defer rows.Close()
+		out := []map[string]string{}
+		for rows.Next() {
+			var s, n string
+			_ = rows.Scan(&s, &n)
+			out = append(out, map[string]string{"table_schema": s, "table_name": n})
+		}
+		writeJSON(w, 200, map[string]any{"ok": true, "tables": out})
+	})
+	http.HandleFunc("/api/items", func(w http.ResponseWriter, r *http.Request) {
+		p, err := getPool(r.Context())
+		if err != nil {
+			writeJSON(w, 500, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		_, _ = p.Exec(r.Context(), "CREATE TABLE IF NOT EXISTS cloudpulse_serverless_items (id SERIAL PRIMARY KEY, title TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now());")
+		if r.Method == http.MethodPost {
+			var body map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			title, _ := body["title"].(string)
+			if title == "" {
+				title = "Hello from Go 1.23 + AlloyDB Express"
+			}
+			var id int
+			var created time.Time
+			if err := p.QueryRow(r.Context(), "INSERT INTO cloudpulse_serverless_items (title) VALUES ($1) RETURNING id, created_at;", title).Scan(&id, &created); err != nil {
+				writeJSON(w, 500, map[string]any{"ok": false, "error": err.Error()})
+				return
+			}
+			writeJSON(w, 201, map[string]any{"ok": true, "item": map[string]any{"id": id, "title": title, "created_at": created.Format(time.RFC3339)}})
+			return
+		}
+		rows, err := p.Query(r.Context(), "SELECT id, title, created_at FROM cloudpulse_serverless_items ORDER BY id DESC LIMIT 25;")
+		if err != nil {
+			writeJSON(w, 500, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		defer rows.Close()
+		items := []map[string]any{}
+		for rows.Next() {
+			var id int
+			var title string
+			var created time.Time
+			_ = rows.Scan(&id, &title, &created)
+			items = append(items, map[string]any{"id": id, "title": title, "created_at": created.Format(time.RFC3339)})
+		}
+		writeJSON(w, 200, map[string]any{"ok": true, "items": items})
+	})
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	log.Printf("AlloyDB Express Go API listening on :%s", port)
+	log.Fatal(http.ListenAndServe(":"+port, nil))
+}
+`
+          );
+        } else {
+          fs.writeFileSync(
+            path.join(tmpDir, 'package.json'),
+            JSON.stringify(
+              {
+                name: cleanSvc,
+                version: '1.0.0',
+                type: 'module',
+                scripts: { start: 'node server.js' },
+                dependencies: {
+                  '@google-cloud/alloydb-connector': '^1.1.0',
+                  express: '^4.21.2',
+                  pg: '^8.13.1',
+                },
               },
-            },
-            null,
-            2
-          )
-        );
-        fs.writeFileSync(
-          path.join(tmpDir, 'Dockerfile'),
-          [
-            'FROM node:22-slim',
-            'WORKDIR /app',
-            'COPY package.json ./',
-            'RUN npm install --omit=dev',
-            'COPY server.js ./',
-            'ENV PORT=8080',
-            'EXPOSE 8080',
-            'CMD ["node", "server.js"]',
-          ].join('\n')
-        );
-        fs.writeFileSync(
-          path.join(tmpDir, 'server.js'),
-          `import express from 'express';
+              null,
+              2
+            )
+          );
+          fs.writeFileSync(
+            path.join(tmpDir, 'Dockerfile'),
+            [
+              'FROM node:22-slim',
+              'WORKDIR /app',
+              'COPY package.json ./',
+              'RUN npm install --omit=dev',
+              'COPY server.js ./',
+              'ENV PORT=8080',
+              'EXPOSE 8080',
+              'CMD ["node", "server.js"]',
+            ].join('\n')
+          );
+          fs.writeFileSync(
+            path.join(tmpDir, 'server.js'),
+            `import express from 'express';
 import pg from 'pg';
 import { Connector, AuthTypes, IpAddressTypes } from '@google-cloud/alloydb-connector';
 
@@ -1518,6 +1825,7 @@ app.get('/', (req, res) => {
   res.json({
     service: process.env.K_SERVICE || '${cleanSvc}',
     revision: process.env.K_REVISION || 'local',
+    runtime: 'Node.js 22 Express',
     alloydbCluster: process.env.ALLOYDB_CLUSTER,
     alloydbRegion: process.env.ALLOYDB_REGION,
     alloydbDatabase: process.env.ALLOYDB_DB || 'postgres',
@@ -1575,7 +1883,8 @@ app.post('/api/items', async (req, res) => {
 const port = Number(process.env.PORT || 8080);
 app.listen(port, '0.0.0.0', () => console.log('AlloyDB Express Cloud Run API listening on port', port));
 `
-        );
+          );
+        }
 
         const cleanDns = String(publicDnsName || '').replace(/\.$/, '');
         const envPairs = [

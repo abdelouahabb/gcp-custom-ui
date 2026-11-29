@@ -8116,17 +8116,23 @@ export function classifyDestructiveAxiosConfig(config) {
       if (rawUrl.includes('/alloydb/dbaas/deploy-starter-cloudrun')) {
         const svcName = body.serviceId || `${body.clusterId || 'alloydb'}-api`;
         const reg = body.region || 'us-west1';
+        const rtLabel =
+          body.runtime === 'PYTHON_FASTAPI'
+            ? 'Python 3.12 FastAPI'
+            : body.runtime === 'GO_123'
+            ? 'Go 1.23 (pgx/v5)'
+            : 'Node.js 22 Express';
         return {
-          title: `Deploy Live Node.js Serverless API "${svcName}" to Cloud Run (${reg}) Wired to AlloyDB Express?`,
+          title: `Deploy Live ${rtLabel} Serverless API "${svcName}" to Cloud Run (${reg}) Wired to AlloyDB Express?`,
           resourceKind: 'Cloud Run v2 + AlloyDB Express Full-Stack Deploy',
           resourceName: `${svcName} -> ${body.clusterId || 'alloydb'}`,
           projectId,
           httpMethod: 'POST',
           endpoint: rawUrl,
           severity: 'HIGH',
-          laymanSummary: `In Plain English: Builds and deploys a real Node.js 22 Express API using @google-cloud/alloydb-connector (Zero-Password IAM) to Cloud Run in ${reg}, pre-wires its Service Account to AlloyDB Express "${body.clusterId || ''}", and runs a live /health PostgreSQL 18 latency probe.`,
-          whatHappensNext: `1. Registers the Cloud Run runtime SA as ALLOYDB_IAM_USER on "${body.clusterId || ''}" and ensures roles/alloydb.client.\n2. Runs gcloud run deploy ${svcName} --source=... --region=${reg} with ALLOYDB_* env vars.\n3. Probes GET <service-url>/health against live PostgreSQL 18.`,
-          confirmLabel: `Deploy Serverless API to Cloud Run`,
+          laymanSummary: `In Plain English: Builds and deploys a real ${rtLabel} API using the official Google Cloud AlloyDB Language Connector (Zero-Password IAM) to Cloud Run in ${reg}, pre-wires its Service Account to AlloyDB Express "${body.clusterId || ''}", and runs a live /health PostgreSQL 18 latency probe.`,
+          whatHappensNext: `1. Registers the Cloud Run runtime SA as ALLOYDB_IAM_USER on "${body.clusterId || ''}" and ensures roles/alloydb.client.\n2. Runs gcloud run deploy ${svcName} --source=... --region=${reg} with ALLOYDB_* env vars.\n3. Streams live Build -> Revision -> Traffic stages and probes GET <service-url>/health.`,
+          confirmLabel: `Deploy ${rtLabel} API to Cloud Run`,
         };
       }
       if (rawUrl.includes('/workload-manager/action')) {
