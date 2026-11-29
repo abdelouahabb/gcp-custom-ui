@@ -3486,6 +3486,30 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   </div>
                 )}
 
+              {/* Unified Parallel DBaaS Workbench Tabs: SQL Editor | Gemini 4 NL2SQL & Explain | Databases & ERD | Extensions | Sessions & Perf | Users & Branching | Cloud Run Wire */}
+              {targetCluster && (
+                <AlloyDbDbaasWorkbench
+                  projectId={projectId}
+                  cluster={targetCluster}
+                  overview={overview}
+                  connection={{
+                    host: cloudSqlHost.trim(),
+                    port: Number(cloudSqlPort) || 5432,
+                    database: cloudSqlDb.trim() || "postgres",
+                    user: cloudSqlUser.trim() || "postgres",
+                    password: cloudSqlPassword,
+                    authMode: cloudSqlAuthMode,
+                  }}
+                  sqlActionsUnlocked={sqlActionsUnlocked}
+                  currentSql={cloudSqlQuery}
+                  onSetDatabase={(db) => setCloudSqlDb(db)}
+                  onLoadSql={(sql) => setCloudSqlQuery(sql)}
+                  onRunSql={(sql) => runCloudClusterSql("RUN_CUSTOM_SQL", sql)}
+                  onRefreshOverview={fetchOverview}
+                  onRunAlloyAction={executeAlloyAction}
+                  busyKey={busyKey}
+                  sqlEditorNode={(
+                    <>
               <div className="flex flex-wrap items-center gap-1.5">
                 {[
                   {
@@ -3644,29 +3668,8 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   ) : null}
                 </div>
               )}
-
-              {/* Full-Fledged AlloyDB Express DBaaS Workbench (Gemini 4 NL2SQL, Multi-DB/ERD, Extensions, Sessions, Users/PITR, Cloud Run Wire) */}
-              {targetCluster && (
-                <AlloyDbDbaasWorkbench
-                  projectId={projectId}
-                  cluster={targetCluster}
-                  overview={overview}
-                  connection={{
-                    host: cloudSqlHost.trim(),
-                    port: Number(cloudSqlPort) || 5432,
-                    database: cloudSqlDb.trim() || "postgres",
-                    user: cloudSqlUser.trim() || "postgres",
-                    password: cloudSqlPassword,
-                    authMode: cloudSqlAuthMode,
-                  }}
-                  sqlActionsUnlocked={sqlActionsUnlocked}
-                  currentSql={cloudSqlQuery}
-                  onSetDatabase={(db) => setCloudSqlDb(db)}
-                  onLoadSql={(sql) => setCloudSqlQuery(sql)}
-                  onRunSql={(sql) => runCloudClusterSql("RUN_CUSTOM_SQL", sql)}
-                  onRefreshOverview={fetchOverview}
-                  onRunAlloyAction={executeAlloyAction}
-                  busyKey={busyKey}
+                    </>
+                  )}
                 />
               )}
               </div>

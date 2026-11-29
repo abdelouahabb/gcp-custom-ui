@@ -22,11 +22,13 @@ import {
   Check,
   ExternalLink,
   HardDrive,
+  Terminal,
 } from "lucide-react";
 import MermaidArchitectureDiagram from "./MermaidArchitectureDiagram";
 import AlloyDbCloudRunBridgePanel from "./AlloyDbCloudRunBridgePanel";
 
 const DBAAS_TABS = [
+  { id: "SQL_EDITOR", label: "SQL Editor", icon: Terminal },
   { id: "NL2SQL", label: "Gemini 4 NL2SQL & Explain", icon: Sparkles },
   { id: "SCHEMA", label: "Databases & ERD", icon: Database },
   { id: "EXTENSIONS", label: "Extensions", icon: Puzzle },
@@ -55,8 +57,18 @@ export default function AlloyDbDbaasWorkbench({
   onRefreshOverview,
   onRunAlloyAction,
   busyKey,
+  sqlEditorNode = null,
 }) {
-  const [activeTab, setActiveTab] = useState("NL2SQL");
+  const [activeTab, setActiveTab] = useState(sqlEditorNode ? "SQL_EDITOR" : "NL2SQL");
+  const visibleTabs = sqlEditorNode ? DBAAS_TABS : DBAAS_TABS.filter((t) => t.id !== "SQL_EDITOR");
+  const handleLoadSqlAndFocus = (sql) => {
+    if (onLoadSql) onLoadSql(sql);
+    if (sqlEditorNode) setActiveTab("SQL_EDITOR");
+  };
+  const handleRunSqlAndFocus = (sql) => {
+    if (onRunSql) onRunSql(sql);
+    if (sqlEditorNode) setActiveTab("SQL_EDITOR");
+  };
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
@@ -335,7 +347,7 @@ export default function AlloyDbDbaasWorkbench({
       {/* DBaaS Sub-Nav Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1">
-          {DBAAS_TABS.map((t) => {
+          {visibleTabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
             return (
@@ -388,6 +400,11 @@ export default function AlloyDbDbaasWorkbench({
           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
           <span>{statusMsg}</span>
         </div>
+      )}
+
+      {/* TAB 0: LIVE SQL EDITOR */}
+      {activeTab === "SQL_EDITOR" && sqlEditorNode && (
+        <div className="space-y-3">{sqlEditorNode}</div>
       )}
 
       {/* TAB 1: GEMINI 4 NL2SQL & EXPLAIN ANALYZE */}
@@ -473,7 +490,7 @@ export default function AlloyDbDbaasWorkbench({
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => onLoadSql && onLoadSql(nlResult.sql)}
+                      onClick={() => handleLoadSqlAndFocus(nlResult.sql)}
                       className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer hover:border-blue-500"
                     >
                       Load into Editor
@@ -483,7 +500,7 @@ export default function AlloyDbDbaasWorkbench({
                       disabled={!sqlActionsUnlocked}
                       onClick={() => {
                         if (onLoadSql) onLoadSql(nlResult.sql);
-                        if (onRunSql) onRunSql(nlResult.sql);
+                        handleRunSqlAndFocus(nlResult.sql);
                       }}
                       className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
                     >
@@ -664,7 +681,7 @@ export default function AlloyDbDbaasWorkbench({
                           <button
                             type="button"
                             onClick={() =>
-                              onRunSql && onRunSql(`SELECT * FROM "${t.schema}"."${t.name}" LIMIT 50;`)
+                              handleRunSqlAndFocus(`SELECT * FROM "${t.schema}"."${t.name}" LIMIT 50;`)
                             }
                             className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer shrink-0"
                           >
