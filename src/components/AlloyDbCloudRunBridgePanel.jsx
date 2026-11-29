@@ -1150,7 +1150,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                           )}
                           <span>
                             {wireBusy === svc.serviceId
-                              ? "Wiring…"
+                              ? "Rolling Out Revision…"
                               : wiredHere
                               ? "Re-Sync IAM & Env"
                               : "Wire to AlloyDB"}
@@ -1202,6 +1202,9 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                         const isIamPropagationErr =
                           !probeRes.ok &&
                           /(AlloyDB IAM user authentication failed|alloydb\.users\.login|28000)/i.test(rawErrText);
+                        const isMissingEnvErr =
+                          !probeRes.ok &&
+                          /ALLOYDB_INSTANCE_URI|ALLOYDB_IAM_USER/i.test(rawErrText);
                         return (
                           <div
                             className={`p-2 rounded-lg border text-[10.5px] font-mono space-y-1.5 ${
@@ -1218,6 +1221,21 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                                 <span>DB RTT: {probeRes.body.dbLatencyMs} ms</span>
                               )}
                             </div>
+                            {isMissingEnvErr && (
+                              <div className="p-2 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 font-sans text-[11px] flex flex-wrap items-center justify-between gap-2">
+                                <span>
+                                  <strong>Missing AlloyDB Env Vars:</strong> This Cloud Run revision does not have <code className="font-mono text-[10.5px]">ALLOYDB_INSTANCE_URI</code> (service is unwired or a new revision is still shifting traffic). Click <strong>Wire to AlloyDB</strong> or wait a few seconds and retry.
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={probeBusy === svc.serviceId}
+                                  onClick={() => handleProbe(svc)}
+                                  className="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/35 border border-amber-500/50 text-amber-950 dark:text-amber-100 text-[10.5px] font-bold cursor-pointer shrink-0"
+                                >
+                                  Retry Now
+                                </button>
+                              </div>
+                            )}
                             {isIamPropagationErr && (
                               <div className="p-2 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 font-sans text-[11px] flex flex-wrap items-center justify-between gap-2">
                                 <span>

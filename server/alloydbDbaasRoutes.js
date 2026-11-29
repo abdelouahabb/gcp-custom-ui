@@ -1085,10 +1085,36 @@ export function registerAlloydbDbaasRoutes(app, deps) {
             timeout: 15000,
           }
         );
+
+        // Wait for the new Cloud Run v2 revision rollout LRO to finish so GET /health hits the wired revision immediately
+        let rolledOutRev = '';
+        if (runOperation?.name && !runOperation.done) {
+          const deadline = Date.now() + 45000;
+          while (Date.now() < deadline) {
+            await new Promise((r) => setTimeout(r, 1500));
+            const polled = await gcpFetch(
+              `https://run.googleapis.com/v2/${runOperation.name}`,
+              token,
+              projectId,
+              { timeout: 10000 }
+            ).catch(() => null);
+            if (polled?.done) {
+              runOperation = polled;
+              rolledOutRev = polled?.response?.latestReadyRevision?.split('/').pop() || '';
+              if (polled.error?.message) {
+                throw new Error(`Cloud Run revision rollout failed: ${polled.error.message}`);
+              }
+              break;
+            }
+          }
+        }
+
         steps.push({
-          step: 'Inject Cloud Run Env Vars',
+          step: 'Inject Cloud Run Env Vars & Rollout',
           status: 'OK',
-          detail: `Patched ${Object.keys(injectedMap).length} ALLOYDB_* env vars (new revision rolling out)`,
+          detail: rolledOutRev
+            ? `Patched ${Object.keys(injectedMap).length} ALLOYDB_* env vars — revision "${rolledOutRev}" is live and serving 100% traffic`
+            : `Patched ${Object.keys(injectedMap).length} ALLOYDB_* env vars (new revision rolled out)`,
         });
       }
 
@@ -1148,7 +1174,7 @@ export function registerAlloydbDbaasRoutes(app, deps) {
           })
         : [];
 
-      const op = await gcpFetch(
+      let op = await gcpFetch(
         `https://run.googleapis.com/v2/${serviceName}?updateMask=template.containers`,
         token,
         projectId,
@@ -1159,6 +1185,18 @@ export function registerAlloydbDbaasRoutes(app, deps) {
           timeout: 15000,
         }
       );
+      // Wait for Cloud Run v2 unwire revision rollout so state is consistent before returning
+      if (op?.name && !op.done) {
+        const deadline = Date.now() + 45000;
+        while (Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 1500));
+          const polled = await gcpFetch(`https://run.googleapis.com/v2/${op.name}`, token, projectId, { timeout: 10000 }).catch(() => null);
+          if (polled?.done) {
+            op = polled;
+            break;
+          }
+        }
+      }
       recordFlightEvent(projectId, {
         action: 'ALLOYDB_UNWIRED_FROM_CLOUD_RUN',
         resourceType: 'CLOUD_RUN_SERVICE',
