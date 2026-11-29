@@ -2119,28 +2119,63 @@ app.listen(port, '0.0.0.0', () => console.log('AlloyDB Express Cloud Run API lis
         setStage('REVISION', 'done', deployed?.status?.latestReadyRevisionName || 'New Cloud Run revision ready');
         setStage('TRAFFIC', 'done', serviceUrl || `100% traffic routed to "${cleanSvc}"`);
 
-        // Stage 5: Live /health PostgreSQL 18 Probe
+        // Stage 5: Live /health PostgreSQL 18 Probe (with automatic GCP IAM propagation retry up to 60s)
         if (serviceUrl && allowUnauthenticated) {
-          setStage('HEALTH_PROBE', 'in_progress', `Probing GET ${serviceUrl}/health…`);
-          const t0 = Date.now();
-          try {
-            const pRes = await axios.get(`${serviceUrl}/health`, { timeout: 15000, validateStatus: () => true });
-            job.healthProbe = {
-              ok: pRes.status >= 200 && pRes.status < 400,
-              status: pRes.status,
-              rttMs: Date.now() - t0,
-              body: pRes.data,
-            };
+          const maxAttempts = 5;
+          let finalProbe = null;
+          for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
             setStage(
               'HEALTH_PROBE',
-              job.healthProbe.ok ? 'done' : 'warn',
-              job.healthProbe.ok
-                ? `HTTP ${pRes.status} · DB RTT ${pRes.data?.dbLatencyMs ?? '?'}ms (${pRes.data?.usr || alloydbUsername})`
-                : `HTTP ${pRes.status}: ${pRes.data?.error || 'Check Cloud Run logs'}`
+              'in_progress',
+              attempt === 1
+                ? `Probing GET ${serviceUrl}/health…`
+                : `Waiting for GCP IAM propagation (attempt ${attempt}/${maxAttempts})…`
             );
-          } catch (pErr) {
-            setStage('HEALTH_PROBE', 'warn', pErr?.message || 'Health probe timed out');
+            const t0 = Date.now();
+            try {
+              const pRes = await axios.get(`${serviceUrl}/health`, { timeout: 15000, validateStatus: () => true });
+              const errStr = typeof pRes.data === 'object' ? String(pRes.data?.error || '') : String(pRes.data || '');
+              const ok = pRes.status >= 200 && pRes.status < 400;
+              finalProbe = {
+                ok,
+                status: pRes.status,
+                rttMs: Date.now() - t0,
+                body: pRes.data,
+              };
+              if (ok) {
+                pushLog(`[PROBE] GET /health -> HTTP ${pRes.status} (DB RTT ${pRes.data?.dbLatencyMs ?? '?'}ms, user=${pRes.data?.usr || alloydbUsername})`);
+                break;
+              }
+              const isIamPropagating = /(AlloyDB IAM user authentication failed|alloydb\.users\.login|28000)/i.test(errStr);
+              if (isIamPropagating && attempt < maxAttempts) {
+                pushLog(`[PROBE] GCP IAM policy (roles/alloydb.databaseUser) still propagating — retrying in 15s (${attempt}/${maxAttempts - 1})…`);
+                setStage(
+                  'HEALTH_PROBE',
+                  'in_progress',
+                  `IAM policy propagating to AlloyDB (normal 30–60s GCP delay) — retry ${attempt}/${maxAttempts - 1} in 15s…`
+                );
+                await new Promise((r) => setTimeout(r, 15000));
+                continue;
+              }
+              break;
+            } catch (pErr) {
+              finalProbe = { ok: false, status: 0, rttMs: Date.now() - t0, body: { error: pErr?.message || 'Health probe timed out' } };
+              if (attempt < maxAttempts) {
+                pushLog(`[PROBE] Health probe error (${pErr?.message}) — retrying in 10s…`);
+                await new Promise((r) => setTimeout(r, 10000));
+                continue;
+              }
+              break;
+            }
           }
+          job.healthProbe = finalProbe;
+          setStage(
+            'HEALTH_PROBE',
+            finalProbe?.ok ? 'done' : 'warn',
+            finalProbe?.ok
+              ? `HTTP ${finalProbe.status} · DB RTT ${finalProbe.body?.dbLatencyMs ?? '?'}ms (${finalProbe.body?.usr || alloydbUsername})`
+              : `HTTP ${finalProbe?.status || 'ERR'}: ${finalProbe?.body?.error || 'IAM still propagating — retry GET /health in ~30s'}`
+          );
         } else {
           setStage('HEALTH_PROBE', 'done', 'Private service deployed (authenticated access required)');
         }

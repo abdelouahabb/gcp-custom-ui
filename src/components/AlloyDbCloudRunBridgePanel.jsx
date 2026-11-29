@@ -973,6 +973,11 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                   </div>
                 ))}
               </div>
+              {(wireReceipt.steps || []).some((st) => /Grant AlloyDB IAM Roles/i.test(st.step || "")) && (
+                <div className="px-2.5 py-1.5 rounded-md border border-amber-500/35 bg-amber-500/10 text-[11px] text-amber-900 dark:text-amber-200">
+                  <strong>Heads up:</strong> GCP IAM policy updates (<code className="font-mono">roles/alloydb.databaseUser</code>) take ~30–60s to propagate to AlloyDB. If an immediate <code className="font-mono">GET /health</code> returns IAM auth failed, wait ~30s and retry.
+                </div>
+              )}
             </div>
           )}
 
@@ -1189,29 +1194,53 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                         )}
                       </div>
 
-                      {probeRes && (
-                        <div
-                          className={`p-2 rounded-lg border text-[10.5px] font-mono space-y-1 ${
-                            probeRes.ok
-                              ? "border-emerald-500/35 bg-emerald-500/[0.06] text-emerald-800 dark:text-emerald-300"
-                              : "border-rose-500/35 bg-rose-500/[0.06] text-rose-700 dark:text-rose-300"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold">
-                              GET {displayPath} → HTTP {probeRes.status || "ERR"} ({probeRes.rttMs} ms)
-                            </span>
-                            {probeRes.body?.dbLatencyMs != null && (
-                              <span>DB RTT: {probeRes.body.dbLatencyMs} ms</span>
+                      {probeRes && (() => {
+                        const rawErrText =
+                          typeof probeRes.body === "object"
+                            ? String(probeRes.body?.error || "")
+                            : String(probeRes.body || probeRes.error || "");
+                        const isIamPropagationErr =
+                          !probeRes.ok &&
+                          /(AlloyDB IAM user authentication failed|alloydb\.users\.login|28000)/i.test(rawErrText);
+                        return (
+                          <div
+                            className={`p-2 rounded-lg border text-[10.5px] font-mono space-y-1.5 ${
+                              probeRes.ok
+                                ? "border-emerald-500/35 bg-emerald-500/[0.06] text-emerald-800 dark:text-emerald-300"
+                                : "border-rose-500/35 bg-rose-500/[0.06] text-rose-700 dark:text-rose-300"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold">
+                                GET {displayPath} → HTTP {probeRes.status || "ERR"} ({probeRes.rttMs} ms)
+                              </span>
+                              {probeRes.body?.dbLatencyMs != null && (
+                                <span>DB RTT: {probeRes.body.dbLatencyMs} ms</span>
+                              )}
+                            </div>
+                            {isIamPropagationErr && (
+                              <div className="p-2 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 font-sans text-[11px] flex flex-wrap items-center justify-between gap-2">
+                                <span>
+                                  <strong>GCP IAM Propagating (~30–60s):</strong> Cloud Run reached AlloyDB over mTLS, and AlloyDB is waiting for <code className="font-mono text-[10.5px]">roles/alloydb.databaseUser</code> to finish propagating. Wait a few seconds and retry (or click <strong>Re-Sync IAM &amp; Env</strong> if not yet wired).
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={probeBusy === svc.serviceId}
+                                  onClick={() => handleProbe(svc)}
+                                  className="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/35 border border-amber-500/50 text-amber-950 dark:text-amber-100 text-[10.5px] font-bold cursor-pointer shrink-0"
+                                >
+                                  Retry Now
+                                </button>
+                              </div>
                             )}
+                            <pre className="text-[10px] bg-zinc-950 text-zinc-200 p-2 rounded overflow-x-auto max-h-36">
+                              {typeof probeRes.body === "object"
+                                ? JSON.stringify(probeRes.body, null, 2)
+                                : probeRes.body || probeRes.error}
+                            </pre>
                           </div>
-                          <pre className="text-[10px] bg-zinc-950 text-zinc-200 p-2 rounded overflow-x-auto max-h-36">
-                            {typeof probeRes.body === "object"
-                              ? JSON.stringify(probeRes.body, null, 2)
-                              : probeRes.body || probeRes.error}
-                          </pre>
-                        </div>
-                      )}
+                        );
+                      })()}
                     </div>
                   );
                 })}
