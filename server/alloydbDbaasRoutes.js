@@ -941,41 +941,59 @@ export function registerAlloydbDbaasRoutes(app, deps) {
       const alloydbUsername = saEmail.replace(/\.gserviceaccount\.com$/i, '');
       steps.push({ step: 'Inspect Cloud Run Service', status: 'OK', detail: `Runtime SA: ${saEmail}` });
 
-      // Step 2: Register Cloud Run SA as Zero-Password ALLOYDB_IAM_USER on AlloyDB cluster
+      // Step 2: Register Cloud Run SA as Zero-Password ALLOYDB_IAM_USER on AlloyDB cluster (idempotent)
       try {
-        await gcpFetch(
-          `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users?userId=${encodeURIComponent(alloydbUsername)}`,
+        const usersRes = await gcpFetch(
+          `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users`,
           token,
           projectId,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: { userType: 'ALLOYDB_IAM_USER', databaseRoles: ['alloydbsuperuser'] },
-            timeout: 10000,
-          }
-        );
-        steps.push({ step: 'Register AlloyDB IAM User', status: 'OK', detail: `Created ALLOYDB_IAM_USER "${alloydbUsername}"` });
-      } catch (uErr) {
-        const status = uErr?.response?.status;
-        const msg = uErr?.response?.data?.error?.message || uErr?.message || '';
-        if (status === 409 || /already exists/i.test(msg)) {
+          { timeout: 8000 }
+        ).catch(() => ({ users: [] }));
+        const alreadyExists = (usersRes?.users || []).some((u) => {
+          const uid = String(u.name || '').split('/').pop() || '';
+          return uid.toLowerCase() === alloydbUsername.toLowerCase();
+        });
+        if (alreadyExists) {
           steps.push({ step: 'Register AlloyDB IAM User', status: 'OK', detail: `"${alloydbUsername}" already registered on ${clusterId}` });
         } else {
-          steps.push({ step: 'Register AlloyDB IAM User', status: 'WARN', detail: msg });
+          await gcpFetch(
+            `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users?userId=${encodeURIComponent(alloydbUsername)}`,
+            token,
+            projectId,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: {
+                userType: 'ALLOYDB_IAM_USER',
+                databaseRoles: ['alloydbsuperuser', 'alloydbiamuser'],
+                keepExtraRoles: true,
+              },
+              timeout: 10000,
+            }
+          );
+          steps.push({ step: 'Register AlloyDB IAM User', status: 'OK', detail: `Created ALLOYDB_IAM_USER "${alloydbUsername}"` });
         }
+      } catch (uErr) {
+        const msg = uErr?.response?.data?.error?.message || uErr?.message || '';
+        steps.push({ step: 'Register AlloyDB IAM User', status: 'WARN', detail: msg });
       }
 
-      // Step 3: Ensure Cloud Run SA has roles/alloydb.client on project IAM policy (idempotent)
+      // Step 3: Ensure Cloud Run SA has roles/alloydb.client on project IAM policy (policy v3 compatible)
       try {
         const policy = await gcpFetch(
           `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:getIamPolicy`,
           token,
           projectId,
-          { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: {}, timeout: 10000 }
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: { options: { requestedPolicyVersion: 3 } },
+            timeout: 10000,
+          }
         );
         const bindings = Array.isArray(policy?.bindings) ? [...policy.bindings] : [];
         const member = `serviceAccount:${saEmail}`;
-        const existingBinding = bindings.find((b) => b.role === 'roles/alloydb.client');
+        const existingBinding = bindings.find((b) => b.role === 'roles/alloydb.client' && !b.condition);
         if (existingBinding && Array.isArray(existingBinding.members) && existingBinding.members.includes(member)) {
           steps.push({ step: 'Verify IAM roles/alloydb.client', status: 'OK', detail: `${member} already has roles/alloydb.client` });
         } else {
@@ -991,7 +1009,7 @@ export function registerAlloydbDbaasRoutes(app, deps) {
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: { policy: { ...policy, bindings } },
+              body: { policy: { ...policy, version: policy.version || 3, bindings } },
               timeout: 12000,
             }
           );
@@ -1414,28 +1432,41 @@ export function registerAlloydbDbaasRoutes(app, deps) {
         job.alloydbUsername = alloydbUsername;
 
         if (alloydbUsername) {
-          pushLog(`[IAM] Registering ${alloydbUsername} as ALLOYDB_IAM_USER on ${clusterId}…`);
+          pushLog(`[IAM] Checking AlloyDB IAM user ${alloydbUsername} on ${clusterId}…`);
           try {
-            await gcpFetch(
-              `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users?userId=${encodeURIComponent(alloydbUsername)}`,
+            const usersRes = await gcpFetch(
+              `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users`,
               token,
               projectId,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: { userType: 'ALLOYDB_IAM_USER', databaseRoles: ['alloydbsuperuser'] },
-                timeout: 10000,
-              }
-            );
-            pushLog(`[IAM] Registered ALLOYDB_IAM_USER "${alloydbUsername}"`);
-          } catch (uErr) {
-            const st = uErr?.response?.status;
-            const m = uErr?.response?.data?.error?.message || uErr?.message || '';
-            if (st === 409 || /already exists/i.test(m)) {
-              pushLog(`[IAM] "${alloydbUsername}" already registered on ${clusterId}`);
+              { timeout: 8000 }
+            ).catch(() => ({ users: [] }));
+            const alreadyRegistered = (usersRes?.users || []).some((u) => {
+              const uid = String(u.name || '').split('/').pop() || '';
+              return uid.toLowerCase() === alloydbUsername.toLowerCase();
+            });
+            if (alreadyRegistered) {
+              pushLog(`[IAM] "${alloydbUsername}" is already registered on ${clusterId} — skipping create.`);
             } else {
-              pushLog(`[IAM WARN] ${m}`);
+              await gcpFetch(
+                `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users?userId=${encodeURIComponent(alloydbUsername)}`,
+                token,
+                projectId,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: {
+                    userType: 'ALLOYDB_IAM_USER',
+                    databaseRoles: ['alloydbsuperuser', 'alloydbiamuser'],
+                    keepExtraRoles: true,
+                  },
+                  timeout: 10000,
+                }
+              );
+              pushLog(`[IAM] Registered ALLOYDB_IAM_USER "${alloydbUsername}" on ${clusterId}`);
             }
+          } catch (uErr) {
+            const m = uErr?.response?.data?.error?.message || uErr?.message || '';
+            pushLog(`[IAM WARN] ${m}`);
           }
 
           try {
@@ -1443,11 +1474,16 @@ export function registerAlloydbDbaasRoutes(app, deps) {
               `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:getIamPolicy`,
               token,
               projectId,
-              { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: {}, timeout: 10000 }
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: { options: { requestedPolicyVersion: 3 } },
+                timeout: 10000,
+              }
             );
             const bindings = Array.isArray(policy?.bindings) ? [...policy.bindings] : [];
             const member = `serviceAccount:${saEmail}`;
-            const existing = bindings.find((b) => b.role === 'roles/alloydb.client');
+            const existing = bindings.find((b) => b.role === 'roles/alloydb.client' && !b.condition);
             if (!existing || !existing.members?.includes(member)) {
               if (existing) existing.members = Array.from(new Set([...(existing.members || []), member]));
               else bindings.push({ role: 'roles/alloydb.client', members: [member] });
@@ -1455,14 +1491,20 @@ export function registerAlloydbDbaasRoutes(app, deps) {
                 `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:setIamPolicy`,
                 token,
                 projectId,
-                { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: { policy: { ...policy, bindings } }, timeout: 12000 }
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: { policy: { ...policy, version: policy.version || 3, bindings } },
+                  timeout: 12000,
+                }
               );
               pushLog(`[IAM] Granted roles/alloydb.client to ${member}`);
             } else {
               pushLog(`[IAM] Verified roles/alloydb.client on ${member}`);
             }
           } catch (iamErr) {
-            pushLog(`[IAM WARN] Could not update roles/alloydb.client: ${iamErr?.message || 'skipped'}`);
+            const detail = iamErr?.response?.data?.error?.message || iamErr?.message || 'skipped';
+            pushLog(`[IAM WARN] Could not update roles/alloydb.client: ${detail}`);
           }
         }
         setStage('IAM_WIRE', 'done', saEmail ? `SA ${saEmail} ready with Zero-Password IAM` : 'IAM pre-check complete');
@@ -1943,7 +1985,10 @@ app.listen(port, '0.0.0.0', () => console.log('AlloyDB Express Cloud Run API lis
         });
 
         if (exitCode !== 0) {
-          throw new Error(job.logLines.slice(-4).join(' | ') || `gcloud run deploy exited with code ${exitCode}`);
+          const errLine =
+            [...job.logLines].reverse().find((l) => /^ERROR:|"message":/i.test(l)) ||
+            job.logLines.filter((l) => !/^[\s{}\[\]>]+$/.test(l)).slice(-2).join(' | ');
+          throw new Error(errLine || `gcloud run deploy exited with code ${exitCode}`);
         }
 
         let deployed = null;
