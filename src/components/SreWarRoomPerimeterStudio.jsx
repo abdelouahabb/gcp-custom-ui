@@ -1312,16 +1312,31 @@ export default function SreWarRoomPerimeterStudio({
                       </div>
                     </div>
 
-                    <div className="text-xs font-mono text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-950 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
-                      {c.sampleSummary}
-                    </div>
+                    {(() => {
+                      const raw = String(c.sampleSummary || '').trim();
+                      let formatted = raw;
+                      if (raw.startsWith('{') || raw.startsWith('[')) {
+                        try {
+                          formatted = JSON.stringify(JSON.parse(raw), null, 2);
+                        } catch {
+                          formatted = raw;
+                        }
+                      } else if (raw.includes('\\n')) {
+                        formatted = raw.replace(/\\n/g, '\n');
+                      }
+                      return (
+                        <pre className="text-[11.5px] font-mono text-zinc-800 dark:text-zinc-200 bg-white dark:bg-zinc-950 p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 whitespace-pre-wrap break-words overflow-x-auto max-h-48 leading-relaxed">
+                          {formatted || 'No sample log payload available.'}
+                        </pre>
+                      );
+                    })()}
 
                     {isExpanded && (
-                      <div className="p-3 rounded-xl bg-white dark:bg-zinc-950 border border-blue-500/30 space-y-2 text-xs font-mono">
-                        <div className="text-blue-600 dark:text-blue-400 font-bold">
+                      <div className="p-3 rounded-xl bg-white dark:bg-zinc-950 border border-amber-500/35 space-y-2 text-xs font-mono">
+                        <div className="text-amber-700 dark:text-amber-300 font-bold">
                           Root-Cause Forensic Autopsy (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">{c.clusterKey}</code>):
                         </div>
-                        <p className="text-zinc-600 dark:text-zinc-300 font-sans text-xs">
+                        <p className="text-zinc-600 dark:text-zinc-300 font-sans text-xs leading-relaxed">
                           {c.whyFlagged}
                         </p>
                         <div className="text-[11px] text-zinc-500">
@@ -1331,21 +1346,26 @@ export default function SreWarRoomPerimeterStudio({
                           </span>
                         </div>
                         {(c.sampleEvents || []).length > 0 && (
-                          <div className="space-y-1 pt-1">
+                          <div className="space-y-1.5 pt-1">
                             <div className="text-[10px] text-zinc-500 uppercase">
                               Recent Correlated Log Samples:
                             </div>
                             {c.sampleEvents.map((ev) => (
                               <div
                                 key={ev.id}
-                                className="p-1.5 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                                className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-[11px]"
                               >
-                                <span className="truncate max-w-xl">
-                                  [{ev.serviceName}] {ev.summary}
-                                </span>
-                                <span className="text-[10px] text-zinc-400">
-                                  {ev.timestamp}
-                                </span>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-bold text-[10px]">
+                                    {ev.serviceName}
+                                  </span>
+                                  <span className="text-[10px] text-zinc-400">
+                                    {ev.timestamp ? new Date(ev.timestamp).toLocaleString() : ''}
+                                  </span>
+                                </div>
+                                <pre className="whitespace-pre-wrap break-words text-[11px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                                  {String(ev.summary || '').replace(/\\n/g, '\n')}
+                                </pre>
                               </div>
                             ))}
                           </div>
