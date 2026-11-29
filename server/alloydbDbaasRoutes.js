@@ -1,0 +1,1037 @@
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+
+const execFileAsync = promisify(execFile);
+
+const INTERNAL_SCHEMA_SQL_FILTER = `
+  table_schema NOT IN ('pg_catalog', 'information_schema', 'pgsnap', 'perfsnap', 'ai', 'google_ml', 'google_columnar_engine', 'google_vacuum_mgmt', 'alloydb_internal')
+  AND table_schema NOT LIKE 'pg\\_%' ESCAPE '\\'
+  AND table_schema NOT LIKE 'google\\_%' ESCAPE '\\'
+  AND table_schema NOT LIKE 'alloydb\\_%' ESCAPE '\\'
+  AND table_schema NOT LIKE 'g\\_%' ESCAPE '\\'
+  AND table_name NOT LIKE 'g$%'
+  AND table_name NOT LIKE 'g\\_%' ESCAPE '\\'
+  AND table_name NOT LIKE 'google\\_%' ESCAPE '\\'
+  AND table_name NOT LIKE 'alloydb\\_%' ESCAPE '\\'
+`;
+
+const CURATED_EXTENSIONS = [
+  { name: 'vector', category: 'AI & Vectors', summary: 'pgvector similarity search (L2, cosine, inner product) for RAG & embeddings.' },
+  { name: 'alloydb_scann', category: 'AI & Vectors', summary: 'Google ScaNN tree-quantization vector index (4x–10x faster than HNSW).' },
+  { name: 'google_ml_integration', category: 'AI & Vectors', summary: 'Invoke Vertex AI Gemini 4 & text-embedding-005 directly inside SQL.' },
+  { name: 'pg_stat_statements', category: 'Observability', summary: 'Track execution statistics, latency, and I/O of all SQL statements.' },
+  { name: 'pg_trgm', category: 'Search', summary: 'Trigram fuzzy text search and similarity indexing (GIN/GiST).' },
+  { name: 'uuid-ossp', category: 'Core', summary: 'Generate RFC 4122 UUIDs (uuid_generate_v4) directly in PostgreSQL.' },
+  { name: 'pgcrypto', category: 'Security', summary: 'Cryptographic hashing, gen_random_uuid(), and PGP encryption functions.' },
+  { name: 'postgis', category: 'Geospatial', summary: 'Full geospatial geometry/geography types and spatial indexing.' },
+  { name: 'pglogical', category: 'Replication', summary: 'Zero-lock-in logical replication to/from external PostgreSQL fleets.' },
+  { name: 'citext', category: 'Core', summary: 'Case-insensitive character string type ideal for emails and usernames.' },
+  { name: 'hstore', category: 'Core', summary: 'Key-value store data type inside a single PostgreSQL column.' },
+  { name: 'btree_gin', category: 'Indexing', summary: 'Combine B-tree scalar columns with GIN full-text or JSONB indexes.' },
+];
+
+function parseCsvRows(csvText) {
+  const rows = [];
+  let cur = [];
+  let field = '';
+  let inQuotes = false;
+  for (let i = 0; i < csvText.length; i += 1) {
+    const ch = csvText[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (csvText[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      cur.push(field);
+      field = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && csvText[i + 1] === '\n') i += 1;
+      cur.push(field);
+      field = '';
+      if (cur.length > 1 || cur[0] !== '') rows.push(cur);
+      cur = [];
+    } else {
+      field += ch;
+    }
+  }
+  if (field !== '' || cur.length > 0) {
+    cur.push(field);
+    rows.push(cur);
+  }
+  if (rows.length === 0) return { columns: [], rows: [], objects: [] };
+  const columns = rows[0];
+  const dataRows = rows.slice(1);
+  const objects = dataRows.map((r) => {
+    const obj = {};
+    columns.forEach((c, idx) => {
+      obj[c] = r[idx] ?? '';
+    });
+    return obj;
+  });
+  return { columns, rows: dataRows, objects };
+}
+
+function buildMermaidErd(tables, columnsByTable, foreignKeys) {
+  if (!tables.length) return '';
+  const safeId = (schema, name) =>
+    `${schema === 'public' ? '' : `${schema}_`}${name}`.replace(/[^a-zA-Z0-9_]/g, '_');
+
+  const lines = ['erDiagram'];
+  for (const t of tables.slice(0, 20)) {
+    const key = `${t.table_schema}.${t.table_name}`;
+    const entity = safeId(t.table_schema, t.table_name);
+    const cols = (columnsByTable.get(key) || []).slice(0, 12);
+    lines.push(`  ${entity} {`);
+    for (const col of cols) {
+      const cleanType = String(col.data_type || 'text').replace(/[^a-zA-Z0-9_]/g, '_');
+      const cleanName = String(col.column_name || 'col').replace(/[^a-zA-Z0-9_]/g, '_');
+      const tag = col.is_pk === 't' ? ' PK' : col.is_fk === 't' ? ' FK' : '';
+      lines.push(`    ${cleanType} ${cleanName}${tag}`);
+    }
+    lines.push('  }');
+  }
+  for (const fk of foreignKeys.slice(0, 40)) {
+    const fromE = safeId(fk.table_schema, fk.table_name);
+    const toE = safeId(fk.foreign_table_schema, fk.foreign_table_name);
+    const lbl = String(fk.column_name || 'fk').replace(/[^a-zA-Z0-9_]/g, '_');
+    lines.push(`  ${toE} ||--o{ ${fromE} : "${lbl}"`);
+  }
+  return lines.join('\n');
+}
+
+export function registerAlloydbDbaasRoutes(app, deps) {
+  const { resolveRequestAuth, gcpFetch, recordFlightEvent } = deps;
+
+  async function resolvePsqlEnv(req, projectId, conn) {
+    const cleanHost = String(conn?.host || '').trim().replace(/\.$/, '');
+    if (!cleanHost) {
+      const err = new Error('Connect to AlloyDB first (start Auth Proxy or enable /32 Authorized IP).');
+      err.statusCode = 400;
+      throw err;
+    }
+    const authMode = String(conn?.authMode || 'PASSWORD').toUpperCase();
+    let effectiveUser = String(conn?.user || 'postgres').trim() || 'postgres';
+    let effectivePassword = String(conn?.password || '');
+
+    if (authMode === 'PASSWORD') {
+      if (!effectivePassword.trim()) {
+        const err = new Error('PostgreSQL password is required in Password Auth mode.');
+        err.statusCode = 400;
+        throw err;
+      }
+    } else if (authMode === 'IAM_TOKEN') {
+      const auth = await resolveRequestAuth(req);
+      if (!auth?.token) {
+        const err = new Error('Not authenticated — cannot mint GCP OAuth token for AlloyDB IAM Auth.');
+        err.statusCode = 401;
+        throw err;
+      }
+      const isServiceAccount =
+        /\.gserviceaccount\.com$/i.test(effectiveUser) ||
+        /(?:\.iam|@developer|@appspot)$/i.test(effectiveUser);
+      if (isServiceAccount) {
+        const saEmail = /\.gserviceaccount\.com$/i.test(effectiveUser)
+          ? effectiveUser
+          : `${effectiveUser}.gserviceaccount.com`;
+        effectiveUser = saEmail.replace(/\.gserviceaccount\.com$/i, '');
+        try {
+          const impRes = await gcpFetch(
+            `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(saEmail)}:generateAccessToken`,
+            auth.token,
+            projectId,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: { scope: ['https://www.googleapis.com/auth/cloud-platform'] },
+              timeout: 10000,
+            }
+          );
+          if (!impRes?.accessToken) throw new Error('Empty accessToken from IAM Credentials API.');
+          effectivePassword = impRes.accessToken;
+        } catch (impErr) {
+          const detail = impErr?.response?.data?.error?.message || impErr?.message || 'Impersonation failed';
+          const err = new Error(
+            `Cannot mint OAuth token for Service Account "${saEmail}": ${detail}. Grant roles/iam.serviceAccountTokenCreator or use your active Google Account.`
+          );
+          err.statusCode = 403;
+          throw err;
+        }
+      } else {
+        effectivePassword = auth.token;
+      }
+    }
+
+    return {
+      ...process.env,
+      PGCONNECT_TIMEOUT: '10',
+      PGHOST: cleanHost,
+      PGPORT: String(conn?.port || 5432),
+      PGDATABASE: String(conn?.database || 'postgres').trim() || 'postgres',
+      PGUSER: effectiveUser,
+      PGPASSWORD: effectivePassword,
+      PGSSLMODE: cleanHost === '127.0.0.1' || cleanHost === 'localhost' ? 'prefer' : String(conn?.sslmode || 'require'),
+    };
+  }
+
+  async function runPsqlCsv(env, sql, { timeout = 15000, csv = true } = {}) {
+    const args = ['-w', '-v', 'ON_ERROR_STOP=1', '-P', 'pager=off'];
+    if (csv) args.push('--csv');
+    args.push('-c', sql);
+    const { stdout, stderr } = await execFileAsync('/usr/bin/psql', args, {
+      timeout,
+      maxBuffer: 4 * 1024 * 1024,
+      env,
+    });
+    return {
+      raw: String(stdout || '').trim(),
+      stderr: String(stderr || '').trim(),
+      parsed: csv ? parseCsvRows(String(stdout || '')) : null,
+    };
+  }
+
+  // 1. POST /api/project/:projectId/alloydb/dbaas/introspect
+  // Live PostgreSQL 18 DBaaS introspection: Databases, Schema+ERD, Extensions, Live Sessions & Metrics
+  app.post('/api/project/:projectId/alloydb/dbaas/introspect', async (req, res) => {
+    const { projectId } = req.params;
+    const { section = 'ALL' } = req.body || {};
+    const startedAt = Date.now();
+    try {
+      const env = await resolvePsqlEnv(req, projectId, req.body);
+      const wantAll = section === 'ALL';
+      const payload = { ok: true, database: env.PGDATABASE, section };
+
+      const tasks = [];
+
+      if (wantAll || section === 'DATABASES') {
+        tasks.push(
+          runPsqlCsv(
+            env,
+            `SELECT d.datname, pg_catalog.pg_get_userbyid(d.datdba) AS owner, pg_size_pretty(pg_database_size(d.datname)) AS size, pg_database_size(d.datname) AS size_bytes, d.datconnlimit, (SELECT count(*) FROM pg_stat_activity a WHERE a.datname = d.datname) AS active_connections FROM pg_database d WHERE d.datistemplate = false ORDER BY d.datname;`
+          )
+            .then((r) => {
+              payload.databases = r.parsed.objects.map((o) => ({
+                name: o.datname,
+                owner: o.owner,
+                size: o.size,
+                sizeBytes: Number(o.size_bytes || 0),
+                connLimit: Number(o.datconnlimit || -1),
+                activeConnections: Number(o.active_connections || 0),
+              }));
+            })
+            .catch((e) => {
+              payload.databases = [];
+              payload.databasesError = e?.stderr || e?.message;
+            })
+        );
+      }
+
+      if (wantAll || section === 'SCHEMA_ERD') {
+        tasks.push(
+          Promise.all([
+            runPsqlCsv(
+              env,
+              `SELECT t.table_schema, t.table_name, t.table_type, COALESCE(s.n_live_tup, 0) AS est_rows, CASE WHEN t.table_type = 'BASE TABLE' THEN pg_size_pretty(pg_total_relation_size(format('%I.%I', t.table_schema, t.table_name)::regclass)) ELSE 'view' END AS total_size FROM information_schema.tables t LEFT JOIN pg_stat_user_tables s ON s.schemaname = t.table_schema AND s.relname = t.table_name WHERE ${INTERNAL_SCHEMA_SQL_FILTER} AND has_table_privilege(format('%I.%I', t.table_schema, t.table_name), 'SELECT') ORDER BY t.table_schema, t.table_name LIMIT 100;`
+            ),
+            runPsqlCsv(
+              env,
+              `SELECT c.table_schema, c.table_name, c.column_name, c.data_type, c.is_nullable, c.column_default, EXISTS (SELECT 1 FROM information_schema.table_constraints tc JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema WHERE tc.constraint_type = 'PRIMARY KEY' AND kcu.table_schema = c.table_schema AND kcu.table_name = c.table_name AND kcu.column_name = c.column_name) AS is_pk, EXISTS (SELECT 1 FROM information_schema.table_constraints tc JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema WHERE tc.constraint_type = 'FOREIGN KEY' AND kcu.table_schema = c.table_schema AND kcu.table_name = c.table_name AND kcu.column_name = c.column_name) AS is_fk FROM information_schema.columns c WHERE ${INTERNAL_SCHEMA_SQL_FILTER.replace(/table_schema/g, 'c.table_schema').replace(/table_name/g, 'c.table_name')} ORDER BY c.table_schema, c.table_name, c.ordinal_position LIMIT 600;`
+            ),
+            runPsqlCsv(
+              env,
+              `SELECT tc.table_schema, tc.table_name, kcu.column_name, ccu.table_schema AS foreign_table_schema, ccu.table_name AS foreign_table_name, ccu.column_name AS foreign_column_name, tc.constraint_name FROM information_schema.table_constraints AS tc JOIN information_schema.key_column_usage AS kcu ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema JOIN information_schema.constraint_column_usage AS ccu ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema WHERE tc.constraint_type = 'FOREIGN KEY' AND ${INTERNAL_SCHEMA_SQL_FILTER.replace(/table_schema/g, 'tc.table_schema').replace(/table_name/g, 'tc.table_name')} LIMIT 150;`
+            ),
+            runPsqlCsv(
+              env,
+              `SELECT schemaname AS table_schema, tablename AS table_name, indexname, indexdef FROM pg_indexes WHERE schemaname NOT IN ('pg_catalog', 'information_schema', 'pgsnap', 'perfsnap', 'ai', 'google_ml', 'google_columnar_engine', 'google_vacuum_mgmt', 'alloydb_internal') AND schemaname NOT LIKE 'pg\\_%' ESCAPE '\\' AND tablename NOT LIKE 'g$%' ORDER BY schemaname, tablename, indexname LIMIT 200;`
+            ),
+          ])
+            .then(([tRes, cRes, fkRes, idxRes]) => {
+              const tables = tRes.parsed.objects;
+              const colsByTable = new Map();
+              for (const col of cRes.parsed.objects) {
+                const k = `${col.table_schema}.${col.table_name}`;
+                if (!colsByTable.has(k)) colsByTable.set(k, []);
+                colsByTable.get(k).push(col);
+              }
+              const idxByTable = new Map();
+              for (const idx of idxRes.parsed.objects) {
+                const k = `${idx.table_schema}.${idx.table_name}`;
+                if (!idxByTable.has(k)) idxByTable.set(k, []);
+                idxByTable.get(k).push({ name: idx.indexname, definition: idx.indexdef });
+              }
+              payload.schema = {
+                tables: tables.map((t) => {
+                  const k = `${t.table_schema}.${t.table_name}`;
+                  return {
+                    schema: t.table_schema,
+                    name: t.table_name,
+                    type: t.table_type,
+                    estRows: Number(t.est_rows || 0),
+                    totalSize: t.total_size,
+                    columns: (colsByTable.get(k) || []).map((c) => ({
+                      name: c.column_name,
+                      type: c.data_type,
+                      nullable: c.is_nullable === 'YES',
+                      defaultValue: c.column_default || null,
+                      isPk: c.is_pk === 't',
+                      isFk: c.is_fk === 't',
+                    })),
+                    indexes: idxByTable.get(k) || [],
+                  };
+                }),
+                foreignKeys: fkRes.parsed.objects,
+                erdMermaid: buildMermaidErd(tables, colsByTable, fkRes.parsed.objects),
+              };
+            })
+            .catch((e) => {
+              payload.schema = { tables: [], foreignKeys: [], erdMermaid: '', error: e?.stderr || e?.message };
+            })
+        );
+      }
+
+      if (wantAll || section === 'EXTENSIONS') {
+        tasks.push(
+          runPsqlCsv(
+            env,
+            `SELECT a.name, a.default_version, e.extversion AS installed_version, a.comment FROM pg_available_extensions a LEFT JOIN pg_extension e ON e.extname = a.name ORDER BY (e.extversion IS NULL), a.name;`
+          )
+            .then((r) => {
+              const byName = new Map(r.parsed.objects.map((o) => [o.name, o]));
+              const curated = CURATED_EXTENSIONS.map((c) => {
+                const live = byName.get(c.name);
+                return {
+                  ...c,
+                  available: Boolean(live),
+                  installed: Boolean(live?.installed_version),
+                  installedVersion: live?.installed_version || null,
+                  defaultVersion: live?.default_version || null,
+                };
+              });
+              const installedAll = r.parsed.objects
+                .filter((o) => Boolean(o.installed_version))
+                .map((o) => ({
+                  name: o.name,
+                  installedVersion: o.installed_version,
+                  defaultVersion: o.default_version,
+                  comment: o.comment,
+                }));
+              payload.extensions = {
+                curated,
+                installedAll,
+                totalAvailable: r.parsed.objects.length,
+              };
+            })
+            .catch((e) => {
+              payload.extensions = { curated: [], installedAll: [], error: e?.stderr || e?.message };
+            })
+        );
+      }
+
+      if (wantAll || section === 'ACTIVITY') {
+        tasks.push(
+          Promise.all([
+            runPsqlCsv(
+              env,
+              `SELECT pid, COALESCE(usename, '') AS usename, COALESCE(datname, '') AS datname, COALESCE(state, 'unknown') AS state, COALESCE(host(client_addr), 'local') AS client_addr, COALESCE(wait_event_type, '') AS wait_event_type, COALESCE(wait_event, '') AS wait_event, ROUND(EXTRACT(EPOCH FROM (now() - COALESCE(query_start, backend_start))) * 1000) AS duration_ms, LEFT(REGEXP_REPLACE(COALESCE(query, ''), E'[\\r\\n]+', ' ', 'g'), 240) AS query FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND datname IS NOT NULL ORDER BY (state = 'active') DESC, duration_ms DESC LIMIT 40;`
+            ),
+            runPsqlCsv(
+              env,
+              `SELECT datname, numbackends, xact_commit, xact_rollback, blks_read, blks_hit, CASE WHEN (blks_hit + blks_read) > 0 THEN ROUND((blks_hit::numeric / (blks_hit + blks_read)) * 100, 2) ELSE 100.00 END AS cache_hit_ratio, pg_size_pretty(pg_database_size(datname)) AS db_size FROM pg_stat_database WHERE datname = current_database();`
+            ),
+            runPsqlCsv(
+              env,
+              `SELECT calls, ROUND(total_exec_time::numeric, 2) AS total_ms, ROUND(mean_exec_time::numeric, 2) AS mean_ms, rows, LEFT(REGEXP_REPLACE(query, E'[\\r\\n]+', ' ', 'g'), 220) AS query FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 12;`
+            ).catch(() => ({ parsed: { objects: [] }, unavailable: true })),
+          ])
+            .then(([sessRes, statsRes, slowRes]) => {
+              const dbStat = statsRes.parsed.objects[0] || {};
+              payload.activity = {
+                sessions: sessRes.parsed.objects.map((s) => ({
+                  pid: Number(s.pid),
+                  user: s.usename,
+                  database: s.datname,
+                  state: s.state,
+                  clientAddr: s.client_addr,
+                  waitEvent: s.wait_event ? `${s.wait_event_type}:${s.wait_event}` : 'None',
+                  durationMs: Number(s.duration_ms || 0),
+                  query: s.query,
+                })),
+                metrics: {
+                  database: dbStat.datname || env.PGDATABASE,
+                  activeBackends: Number(dbStat.numbackends || 0),
+                  commits: Number(dbStat.xact_commit || 0),
+                  rollbacks: Number(dbStat.xact_rollback || 0),
+                  cacheHitRatio: Number(dbStat.cache_hit_ratio || 100),
+                  dbSize: dbStat.db_size || '—',
+                },
+                slowQueriesAvailable: !slowRes.unavailable,
+                slowQueries: (slowRes.parsed?.objects || []).map((q) => ({
+                  calls: Number(q.calls || 0),
+                  totalMs: Number(q.total_ms || 0),
+                  meanMs: Number(q.mean_ms || 0),
+                  rows: Number(q.rows || 0),
+                  query: q.query,
+                })),
+              };
+            })
+            .catch((e) => {
+              payload.activity = { sessions: [], metrics: null, slowQueries: [], error: e?.stderr || e?.message };
+            })
+        );
+      }
+
+      await Promise.all(tasks);
+      payload.durationMs = Date.now() - startedAt;
+      return res.json(payload);
+    } catch (err) {
+      return res.status(err.statusCode || 400).json({
+        ok: false,
+        error: err?.stderr || err?.message || 'AlloyDB DBaaS introspection failed.',
+      });
+    }
+  });
+
+  // 2. POST /api/project/:projectId/alloydb/dbaas/explain
+  // Safe EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) wrapped in BEGIN ... ROLLBACK so DML never persists
+  app.post('/api/project/:projectId/alloydb/dbaas/explain', async (req, res) => {
+    const { projectId } = req.params;
+    const { sql = '', analyze = true } = req.body || {};
+    const cleanSql = String(sql || '').trim().replace(/;\s*$/, '');
+    if (!cleanSql) return res.status(400).json({ error: 'SQL statement is required for EXPLAIN.' });
+    const startedAt = Date.now();
+    try {
+      const env = await resolvePsqlEnv(req, projectId, req.body);
+      const opts = analyze ? 'ANALYZE, BUFFERS, FORMAT JSON' : 'FORMAT JSON';
+      const explainQuery = `BEGIN;\nSET LOCAL statement_timeout = '10000';\nEXPLAIN (${opts}) ${cleanSql};\nROLLBACK;`;
+      const { stdout } = await execFileAsync(
+        '/usr/bin/psql',
+        ['-w', '-t', '-A', '-v', 'ON_ERROR_STOP=1', '-P', 'pager=off', '-c', explainQuery],
+        { timeout: 15000, maxBuffer: 4 * 1024 * 1024, env }
+      );
+      const raw = String(stdout || '').trim();
+      const jsonStart = raw.indexOf('[');
+      const jsonEnd = raw.lastIndexOf(']');
+      let planJson = null;
+      if (jsonStart >= 0 && jsonEnd > jsonStart) {
+        try {
+          planJson = JSON.parse(raw.slice(jsonStart, jsonEnd + 1));
+        } catch {
+          planJson = null;
+        }
+      }
+      const root = Array.isArray(planJson) ? planJson[0] : null;
+      return res.json({
+        ok: true,
+        analyze: Boolean(analyze),
+        durationMs: Date.now() - startedAt,
+        planningTimeMs: root?.['Planning Time'] ?? null,
+        executionTimeMs: root?.['Execution Time'] ?? null,
+        topNodeType: root?.Plan?.['Node Type'] || null,
+        totalCost: root?.Plan?.['Total Cost'] ?? null,
+        actualRows: root?.Plan?.['Actual Rows'] ?? root?.Plan?.['Plan Rows'] ?? null,
+        sharedHitBlocks: root?.Plan?.['Shared Hit Blocks'] ?? null,
+        sharedReadBlocks: root?.Plan?.['Shared Read Blocks'] ?? null,
+        plan: root?.Plan || null,
+        rawJson: planJson,
+      });
+    } catch (err) {
+      return res.status(err.statusCode || 400).json({
+        ok: false,
+        error: String(err?.stderr || err?.message || 'EXPLAIN failed.').trim(),
+      });
+    }
+  });
+
+  // 3. POST /api/project/:projectId/alloydb/dbaas/nl2sql
+  // Schema-aware Gemini 4 NL2SQL Copilot for PostgreSQL 18 / AlloyDB Express
+  app.post('/api/project/:projectId/alloydb/dbaas/nl2sql', async (req, res) => {
+    const { projectId } = req.params;
+    const { prompt = '', model = 'gemini-4-neon', schemaSnapshot = null } = req.body || {};
+    const cleanPrompt = String(prompt || '').trim();
+    if (!cleanPrompt) return res.status(400).json({ error: 'Enter a natural language request for Gemini 4 NL2SQL.' });
+
+    try {
+      const { token } = await resolveRequestAuth(req);
+      if (!token) return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
+
+      let schemaContext = '';
+      let tablesUsed = [];
+      if (Array.isArray(schemaSnapshot) && schemaSnapshot.length > 0) {
+        tablesUsed = schemaSnapshot.map((t) => `${t.schema}.${t.name}`);
+        schemaContext = schemaSnapshot
+          .slice(0, 25)
+          .map(
+            (t) =>
+              `- ${t.schema}.${t.name} (${t.type}, ~${t.estRows || 0} rows): ${(t.columns || [])
+                .map((c) => `${c.name} ${c.type}${c.isPk ? ' PK' : ''}${c.isFk ? ' FK' : ''}`)
+                .join(', ')}`
+          )
+          .join('\n');
+      } else if (req.body?.host) {
+        try {
+          const env = await resolvePsqlEnv(req, projectId, req.body);
+          const colRes = await runPsqlCsv(
+            env,
+            `SELECT c.table_schema, c.table_name, c.column_name, c.data_type FROM information_schema.columns c WHERE ${INTERNAL_SCHEMA_SQL_FILTER.replace(/table_schema/g, 'c.table_schema').replace(/table_name/g, 'c.table_name')} ORDER BY c.table_schema, c.table_name, c.ordinal_position LIMIT 300;`,
+            { timeout: 10000 }
+          );
+          const grouped = new Map();
+          for (const row of colRes.parsed.objects) {
+            const k = `${row.table_schema}.${row.table_name}`;
+            if (!grouped.has(k)) grouped.set(k, []);
+            grouped.get(k).push(`${row.column_name} ${row.data_type}`);
+          }
+          tablesUsed = Array.from(grouped.keys());
+          schemaContext = Array.from(grouped.entries())
+            .slice(0, 25)
+            .map(([k, cols]) => `- ${k}: ${cols.join(', ')}`)
+            .join('\n');
+        } catch {
+          schemaContext = '(No user tables discovered yet — generate standard PostgreSQL 18 / AlloyDB SQL)';
+        }
+      }
+
+      const safeModel = /^gemini-4-(carbon|argon|neon|hydrogen)$/.test(model) ? model : 'gemini-4-neon';
+      const systemPrompt = [
+        'You are a Principal Google Cloud AlloyDB for PostgreSQL 18 DBaaS SQL Architect.',
+        'Generate clean, executable, production-safe PostgreSQL 18 SQL for the user request.',
+        'Support AlloyDB features when relevant: pgvector (vector), alloydb_scann, google_ml_integration, JSONB, CTEs, window functions.',
+        'Respond strictly as compact JSON with keys: {"sql": "...", "explanation": "..."} — no markdown code fences.',
+      ].join(' ');
+
+      const userContent = `Live Database Schema (${req.body?.database || 'postgres'}):\n${schemaContext || '(empty database — create tables if asked)'}\n\nUser Request:\n${cleanPrompt}`;
+
+      let textOut = '';
+      let usedEndpoint = '';
+      const endpoints = [
+        `https://us-central1-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/us-central1/publishers/google/models/${safeModel}:generateContent`,
+        `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/global/publishers/google/models/${safeModel}:generateContent`,
+      ];
+
+      let lastErr = null;
+      for (const ep of endpoints) {
+        try {
+          const aiRes = await gcpFetch(ep, token, projectId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: {
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: userContent }] }],
+              generationConfig: {
+                temperature: 0.15,
+                maxOutputTokens: 1024,
+                responseMimeType: 'application/json',
+              },
+            },
+            timeout: 25000,
+          });
+          textOut = aiRes?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+          usedEndpoint = ep;
+          if (textOut) break;
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+
+      if (!textOut) {
+        throw lastErr || new Error(`Vertex AI ${safeModel} returned an empty response.`);
+      }
+
+      let parsed = null;
+      try {
+        const cleaned = textOut.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        parsed = JSON.parse(cleaned);
+      } catch {
+        parsed = { sql: textOut.replace(/^```sql\s*/i, '').replace(/```$/i, '').trim(), explanation: 'Generated by Gemini 4.' };
+      }
+
+      return res.json({
+        ok: true,
+        model: safeModel,
+        endpoint: usedEndpoint.includes('/global/') ? 'global' : 'us-central1',
+        tablesUsed,
+        sql: String(parsed?.sql || '').trim(),
+        explanation: String(parsed?.explanation || '').trim(),
+      });
+    } catch (err) {
+      return res.status(400).json({
+        ok: false,
+        error: err?.response?.data?.error?.message || err?.message || 'Gemini 4 NL2SQL generation failed.',
+      });
+    }
+  });
+
+  // 4. POST /api/project/:projectId/alloydb/dbaas/mutate
+  // Gated DB-level mutations: CREATE_DATABASE, ENABLE_EXTENSION, CANCEL_BACKEND, TERMINATE_BACKEND
+  app.post('/api/project/:projectId/alloydb/dbaas/mutate', async (req, res) => {
+    const { projectId } = req.params;
+    const { action = '', dbName = '', extensionName = '', pid = 0 } = req.body || {};
+    try {
+      const env = await resolvePsqlEnv(req, projectId, req.body);
+
+      if (action === 'CREATE_DATABASE') {
+        const cleanDb = String(dbName || '').trim();
+        if (!/^[a-zA-Z_][a-zA-Z0-9_-]{0,62}$/.test(cleanDb)) {
+          return res.status(400).json({ error: 'Invalid database name. Use letters, digits, underscores, or hyphens.' });
+        }
+        await runPsqlCsv(env, `CREATE DATABASE "${cleanDb}";`, { csv: false });
+        recordFlightEvent(projectId, {
+          action: 'ALLOYDB_DB_CREATED',
+          resourceType: 'ALLOYDB_DATABASE',
+          resourceName: cleanDb,
+          summary: `Created PostgreSQL database "${cleanDb}"`,
+        });
+        return res.json({ ok: true, action, dbName: cleanDb, message: `Created database "${cleanDb}".` });
+      }
+
+      if (action === 'ENABLE_EXTENSION') {
+        const cleanExt = String(extensionName || '').trim();
+        if (!/^[a-zA-Z0-9_-]{1,64}$/.test(cleanExt)) {
+          return res.status(400).json({ error: 'Invalid PostgreSQL extension name.' });
+        }
+        await runPsqlCsv(env, `CREATE EXTENSION IF NOT EXISTS "${cleanExt}" CASCADE;`, { csv: false });
+        recordFlightEvent(projectId, {
+          action: 'ALLOYDB_EXTENSION_ENABLED',
+          resourceType: 'ALLOYDB_EXTENSION',
+          resourceName: `${env.PGDATABASE}/${cleanExt}`,
+          summary: `Enabled PostgreSQL extension "${cleanExt}" in database "${env.PGDATABASE}"`,
+        });
+        return res.json({
+          ok: true,
+          action,
+          extensionName: cleanExt,
+          message: `Enabled extension "${cleanExt}" in database "${env.PGDATABASE}".`,
+        });
+      }
+
+      if (action === 'CANCEL_BACKEND' || action === 'TERMINATE_BACKEND') {
+        const numPid = Number(pid);
+        if (!Number.isInteger(numPid) || numPid <= 0) {
+          return res.status(400).json({ error: 'Valid PostgreSQL backend PID is required.' });
+        }
+        const fn = action === 'TERMINATE_BACKEND' ? 'pg_terminate_backend' : 'pg_cancel_backend';
+        const r = await runPsqlCsv(env, `SELECT ${fn}(${numPid}) AS ok;`);
+        const succeeded = r.parsed?.objects?.[0]?.ok === 't';
+        recordFlightEvent(projectId, {
+          action: `ALLOYDB_${action}`,
+          resourceType: 'ALLOYDB_SESSION',
+          resourceName: `pid:${numPid}`,
+          summary: `${fn}(${numPid}) on "${env.PGDATABASE}" -> ${succeeded}`,
+        });
+        return res.json({
+          ok: true,
+          action,
+          pid: numPid,
+          succeeded,
+          message: succeeded
+            ? `Executed ${fn}(${numPid}) successfully.`
+            : `${fn}(${numPid}) returned false (session may have already ended).`,
+        });
+      }
+
+      return res.status(400).json({ error: `Unsupported DBaaS mutate action "${action}".` });
+    } catch (err) {
+      return res.status(err.statusCode || 400).json({
+        ok: false,
+        error: String(err?.stderr || err?.message || 'AlloyDB DBaaS mutation failed.').trim(),
+      });
+    }
+  });
+
+  // 5. POST /api/project/:projectId/alloydb/dbaas/lifecycle
+  // Gated AlloyDB Control Plane actions: DELETE_ALLOYDB_USER, CLONE_CLUSTER_PITR, RESTORE_BACKUP_CLUSTER, DELETE_BACKUP
+  app.post('/api/project/:projectId/alloydb/dbaas/lifecycle', async (req, res) => {
+    const { projectId } = req.params;
+    const {
+      action = '',
+      region = 'us-west1',
+      clusterId = '',
+      userId = '',
+      targetClusterId = '',
+      pointInTime = '',
+      backupName = '',
+      backupId = '',
+      network = '',
+    } = req.body || {};
+
+    try {
+      const { token } = await resolveRequestAuth(req);
+      if (!token) return res.status(401).json({ error: 'Not authenticated.' });
+      const encProj = encodeURIComponent(projectId);
+      const encReg = encodeURIComponent(region);
+
+      if (action === 'DELETE_ALLOYDB_USER') {
+        const cleanUser = String(userId || '').trim();
+        if (!clusterId || !cleanUser) {
+          return res.status(400).json({ error: 'clusterId and userId are required.' });
+        }
+        if (cleanUser.toLowerCase() === 'postgres') {
+          return res.status(400).json({ error: 'Cannot delete the built-in "postgres" superuser.' });
+        }
+        await gcpFetch(
+          `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users/${encodeURIComponent(cleanUser)}`,
+          token,
+          projectId,
+          { method: 'DELETE', timeout: 12000 }
+        );
+        recordFlightEvent(projectId, {
+          action: 'ALLOYDB_USER_DELETED',
+          resourceType: 'ALLOYDB_USER',
+          resourceName: `${clusterId}/${cleanUser}`,
+          region,
+          summary: `Deleted AlloyDB user "${cleanUser}" from cluster "${clusterId}"`,
+        });
+        return res.json({ ok: true, action, message: `Deleted user "${cleanUser}" from cluster "${clusterId}".` });
+      }
+
+      if (action === 'CLONE_CLUSTER_PITR' || action === 'RESTORE_BACKUP_CLUSTER') {
+        const newId = String(targetClusterId || `${clusterId || 'alloydb'}-branch-${Date.now().toString().slice(-4)}`)
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, '-')
+          .slice(0, 60);
+
+        const body = {
+          clusterId: newId,
+          cluster: {
+            ...(network ? { networkConfig: { network } } : { pscConfig: { pscEnabled: true } }),
+            labels: {
+              managed_by: 'cloudpulse_2026',
+              branch_source: String(clusterId || backupId || 'backup').replace(/[^a-z0-9_-]/gi, '_').slice(0, 60).toLowerCase(),
+            },
+          },
+        };
+
+        if (action === 'CLONE_CLUSTER_PITR') {
+          if (!clusterId) return res.status(400).json({ error: 'Source clusterId is required for PITR branching.' });
+          const pitrIso = pointInTime && !Number.isNaN(Date.parse(pointInTime))
+            ? new Date(pointInTime).toISOString()
+            : new Date(Date.now() - 2 * 60 * 1000).toISOString();
+          body.continuousBackupSource = {
+            cluster: `projects/${projectId}/locations/${region}/clusters/${clusterId}`,
+            pointInTime: pitrIso,
+          };
+        } else {
+          const fullBackupName =
+            backupName ||
+            (backupId ? `projects/${projectId}/locations/${region}/backups/${backupId}` : '');
+          if (!fullBackupName) return res.status(400).json({ error: 'backupName or backupId is required.' });
+          body.backupSource = { backupName: fullBackupName };
+        }
+
+        const op = await gcpFetch(
+          `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters:restore`,
+          token,
+          projectId,
+          { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, timeout: 15000 }
+        );
+        recordFlightEvent(projectId, {
+          action: action === 'CLONE_CLUSTER_PITR' ? 'ALLOYDB_CLUSTER_BRANCHED' : 'ALLOYDB_BACKUP_RESTORED',
+          resourceType: 'ALLOYDB_CLUSTER',
+          resourceName: newId,
+          region,
+          summary:
+            action === 'CLONE_CLUSTER_PITR'
+              ? `Branched AlloyDB cluster "${clusterId}" -> "${newId}" via PITR`
+              : `Restored backup "${backupId || backupName}" -> new cluster "${newId}"`,
+        });
+        return res.json({
+          ok: true,
+          action,
+          targetClusterId: newId,
+          message:
+            action === 'CLONE_CLUSTER_PITR'
+              ? `Dispatched PITR branch cluster "${newId}" from "${clusterId}" in ${region}.`
+              : `Dispatched restore of backup into new cluster "${newId}" in ${region}.`,
+          operation: op,
+        });
+      }
+
+      if (action === 'DELETE_BACKUP') {
+        const targetBackupUrl = backupName
+          ? `https://alloydb.googleapis.com/v1beta/${backupName}`
+          : `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/backups/${encodeURIComponent(backupId)}`;
+        if (!backupName && !backupId) return res.status(400).json({ error: 'backupName or backupId is required.' });
+        const op = await gcpFetch(targetBackupUrl, token, projectId, { method: 'DELETE', timeout: 12000 });
+        recordFlightEvent(projectId, {
+          action: 'ALLOYDB_BACKUP_DELETED',
+          resourceType: 'ALLOYDB_BACKUP',
+          resourceName: backupId || backupName,
+          region,
+          summary: `Deleted AlloyDB backup "${backupId || backupName}"`,
+        });
+        return res.json({
+          ok: true,
+          action,
+          message: `Dispatched deletion of AlloyDB backup "${backupId || backupName}".`,
+          operation: op,
+        });
+      }
+
+      return res.status(400).json({ error: `Unsupported AlloyDB lifecycle action "${action}".` });
+    } catch (err) {
+      return res.status(400).json({
+        ok: false,
+        error: err?.response?.data?.error?.message || err?.message || 'AlloyDB lifecycle action failed.',
+      });
+    }
+  });
+
+  // 6. GET /api/project/:projectId/alloydb/dbaas/cloudrun-services
+  // Live Cloud Run v2 services discovery for 1-click serverless AlloyDB Express wiring
+  app.get('/api/project/:projectId/alloydb/dbaas/cloudrun-services', async (req, res) => {
+    const { projectId } = req.params;
+    try {
+      const { token } = await resolveRequestAuth(req);
+      if (!token) return res.status(401).json({ error: 'Not authenticated.' });
+      const encProj = encodeURIComponent(projectId);
+      const [runRes, projRes] = await Promise.all([
+        gcpFetch(
+          `https://run.googleapis.com/v2/projects/${encProj}/locations/-/services?pageSize=50`,
+          token,
+          projectId,
+          { timeout: 10000 }
+        ).catch((e) => ({ _error: e?.response?.data?.error?.message || e?.message, services: [] })),
+        gcpFetch(
+          `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}`,
+          token,
+          projectId,
+          { timeout: 6000 }
+        ).catch(() => null),
+      ]);
+
+      const projectNumber = projRes?.projectNumber || '';
+      const defaultComputeSa = projectNumber ? `${projectNumber}-compute@developer.gserviceaccount.com` : '';
+
+      const services = (Array.isArray(runRes?.services) ? runRes.services : []).map((svc) => {
+        const parts = String(svc.name || '').split('/');
+        const locIdx = parts.indexOf('locations');
+        const region = locIdx >= 0 ? parts[locIdx + 1] : '';
+        const serviceId = parts[parts.length - 1] || svc.name;
+        const saEmail = svc.template?.serviceAccount || defaultComputeSa;
+        const container = svc.template?.containers?.[0] || {};
+        const envList = Array.isArray(container.env) ? container.env : [];
+        const alloyEnv = {};
+        for (const e of envList) {
+          if (/^(ALLOYDB_|DATABASE_URL|PGHOST|PGUSER|PGDATABASE)/i.test(e.name || '')) {
+            alloyEnv[e.name] = e.value || (e.valueSource ? '<secret>' : '');
+          }
+        }
+        return {
+          name: svc.name,
+          serviceId,
+          region,
+          uri: svc.uri || '',
+          serviceAccount: saEmail,
+          alloydbUsername: saEmail ? saEmail.replace(/\.gserviceaccount\.com$/i, '') : '',
+          vpcAccess: svc.template?.vpcAccess || null,
+          alloyEnv,
+          wiredToAlloyDb: Boolean(alloyEnv.ALLOYDB_INSTANCE_URI || alloyEnv.ALLOYDB_PUBLIC_DNS),
+          updateTime: svc.updateTime || null,
+        };
+      });
+
+      return res.json({
+        ok: true,
+        projectId,
+        projectNumber,
+        defaultComputeSa,
+        apiError: runRes?._error || null,
+        services,
+      });
+    } catch (err) {
+      return res.status(400).json({
+        ok: false,
+        error: err?.response?.data?.error?.message || err?.message || 'Failed to discover Cloud Run services.',
+      });
+    }
+  });
+
+  // 7. POST /api/project/:projectId/alloydb/dbaas/wire-cloudrun
+  // 1-Click Serverless Wiring: Register Cloud Run SA as ALLOYDB_IAM_USER + Grant roles/alloydb.client + Inject Env Vars
+  app.post('/api/project/:projectId/alloydb/dbaas/wire-cloudrun', async (req, res) => {
+    const { projectId } = req.params;
+    const {
+      serviceName = '',
+      clusterId = '',
+      region = 'us-west1',
+      instanceId = '',
+      publicDnsName = '',
+      database = 'postgres',
+      injectEnvVars = true,
+    } = req.body || {};
+
+    if (!serviceName || !clusterId) {
+      return res.status(400).json({ error: 'serviceName and clusterId are required to wire Cloud Run to AlloyDB.' });
+    }
+
+    try {
+      const { token } = await resolveRequestAuth(req);
+      if (!token) return res.status(401).json({ error: 'Not authenticated.' });
+      const encProj = encodeURIComponent(projectId);
+      const encReg = encodeURIComponent(region);
+      const steps = [];
+
+      // Step 1: Fetch live Cloud Run v2 service + project number
+      const [svc, projRes] = await Promise.all([
+        gcpFetch(`https://run.googleapis.com/v2/${serviceName}`, token, projectId, { timeout: 10000 }),
+        gcpFetch(`https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}`, token, projectId, { timeout: 6000 }).catch(() => null),
+      ]);
+      const saEmail =
+        svc?.template?.serviceAccount ||
+        (projRes?.projectNumber ? `${projRes.projectNumber}-compute@developer.gserviceaccount.com` : '');
+      if (!saEmail) {
+        return res.status(400).json({ error: 'Could not determine the Cloud Run runtime Service Account.' });
+      }
+      const alloydbUsername = saEmail.replace(/\.gserviceaccount\.com$/i, '');
+      steps.push({ step: 'Inspect Cloud Run Service', status: 'OK', detail: `Runtime SA: ${saEmail}` });
+
+      // Step 2: Register Cloud Run SA as Zero-Password ALLOYDB_IAM_USER on AlloyDB cluster
+      try {
+        await gcpFetch(
+          `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users?userId=${encodeURIComponent(alloydbUsername)}`,
+          token,
+          projectId,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: { userType: 'ALLOYDB_IAM_USER', databaseRoles: ['alloydbsuperuser'] },
+            timeout: 10000,
+          }
+        );
+        steps.push({ step: 'Register AlloyDB IAM User', status: 'OK', detail: `Created ALLOYDB_IAM_USER "${alloydbUsername}"` });
+      } catch (uErr) {
+        const status = uErr?.response?.status;
+        const msg = uErr?.response?.data?.error?.message || uErr?.message || '';
+        if (status === 409 || /already exists/i.test(msg)) {
+          steps.push({ step: 'Register AlloyDB IAM User', status: 'OK', detail: `"${alloydbUsername}" already registered on ${clusterId}` });
+        } else {
+          steps.push({ step: 'Register AlloyDB IAM User', status: 'WARN', detail: msg });
+        }
+      }
+
+      // Step 3: Ensure Cloud Run SA has roles/alloydb.client on project IAM policy (idempotent)
+      try {
+        const policy = await gcpFetch(
+          `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:getIamPolicy`,
+          token,
+          projectId,
+          { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: {}, timeout: 10000 }
+        );
+        const bindings = Array.isArray(policy?.bindings) ? [...policy.bindings] : [];
+        const member = `serviceAccount:${saEmail}`;
+        const existingBinding = bindings.find((b) => b.role === 'roles/alloydb.client');
+        if (existingBinding && Array.isArray(existingBinding.members) && existingBinding.members.includes(member)) {
+          steps.push({ step: 'Verify IAM roles/alloydb.client', status: 'OK', detail: `${member} already has roles/alloydb.client` });
+        } else {
+          if (existingBinding) {
+            existingBinding.members = Array.from(new Set([...(existingBinding.members || []), member]));
+          } else {
+            bindings.push({ role: 'roles/alloydb.client', members: [member] });
+          }
+          await gcpFetch(
+            `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:setIamPolicy`,
+            token,
+            projectId,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: { policy: { ...policy, bindings } },
+              timeout: 12000,
+            }
+          );
+          steps.push({ step: 'Grant IAM roles/alloydb.client', status: 'OK', detail: `Granted roles/alloydb.client to ${member}` });
+        }
+      } catch (iamErr) {
+        steps.push({
+          step: 'Grant IAM roles/alloydb.client',
+          status: 'WARN',
+          detail: iamErr?.response?.data?.error?.message || iamErr?.message || 'Could not update project IAM policy',
+        });
+      }
+
+      // Step 4: Patch Cloud Run v2 service with AlloyDB Express env vars
+      const instanceUri = `projects/${projectId}/locations/${region}/clusters/${clusterId}/instances/${instanceId || `${clusterId}-primary`}`;
+      const cleanDns = String(publicDnsName || '').replace(/\.$/, '');
+      const injectedMap = {
+        ALLOYDB_INSTANCE_URI: instanceUri,
+        ALLOYDB_CLUSTER: clusterId,
+        ALLOYDB_REGION: region,
+        ALLOYDB_DB: database || 'postgres',
+        ALLOYDB_IAM_USER: alloydbUsername,
+        ALLOYDB_AUTH_MODE: 'IAM_TOKEN',
+        ...(cleanDns ? { ALLOYDB_PUBLIC_DNS: cleanDns } : {}),
+      };
+
+      let runOperation = null;
+      if (injectEnvVars) {
+        const containers = Array.isArray(svc?.template?.containers)
+          ? svc.template.containers.map((c, idx) => {
+              if (idx !== 0) return c;
+              const existingEnv = Array.isArray(c.env) ? c.env.filter((e) => !Object.prototype.hasOwnProperty.call(injectedMap, e.name)) : [];
+              const mergedEnv = [
+                ...existingEnv,
+                ...Object.entries(injectedMap).map(([name, value]) => ({ name, value })),
+              ];
+              return { ...c, env: mergedEnv };
+            })
+          : [];
+
+        runOperation = await gcpFetch(
+          `https://run.googleapis.com/v2/${serviceName}?updateMask=template.containers`,
+          token,
+          projectId,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: {
+              template: {
+                ...(svc.template || {}),
+                containers,
+              },
+            },
+            timeout: 15000,
+          }
+        );
+        steps.push({
+          step: 'Inject Cloud Run Env Vars',
+          status: 'OK',
+          detail: `Patched ${Object.keys(injectedMap).length} ALLOYDB_* env vars (new revision rolling out)`,
+        });
+      }
+
+      recordFlightEvent(projectId, {
+        action: 'ALLOYDB_WIRED_TO_CLOUD_RUN',
+        resourceType: 'CLOUD_RUN_SERVICE',
+        resourceName: serviceName.split('/').pop() || serviceName,
+        region,
+        summary: `Wired Cloud Run "${serviceName.split('/').pop()}" (${saEmail}) -> AlloyDB Express "${clusterId}"`,
+      });
+
+      return res.json({
+        ok: true,
+        serviceName,
+        serviceAccount: saEmail,
+        alloydbUsername,
+        instanceUri,
+        injectedEnv: injectedMap,
+        steps,
+        operation: runOperation,
+        message: `Wired Cloud Run "${serviceName.split('/').pop()}" to AlloyDB Express "${clusterId}" with Zero-Password IAM.`,
+      });
+    } catch (err) {
+      return res.status(400).json({
+        ok: false,
+        error: err?.response?.data?.error?.message || err?.message || 'Failed to wire Cloud Run service to AlloyDB.',
+      });
+    }
+  });
+}

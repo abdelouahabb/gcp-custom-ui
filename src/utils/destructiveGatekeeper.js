@@ -2151,6 +2151,9 @@ export function classifyDestructiveAxiosConfig(config) {
       (rawUrl.includes('/alloydb/execute-sql') &&
         ['INTROSPECT_ALLOYDB', 'LIST_TABLES'].includes(String(body.mode || '').toUpperCase())) ||
       rawUrl.includes('/alloydb/auth-proxy') ||
+      rawUrl.includes('/alloydb/dbaas/introspect') ||
+      rawUrl.includes('/alloydb/dbaas/explain') ||
+      rawUrl.includes('/alloydb/dbaas/nl2sql') ||
       (rawUrl.includes('/cloudrun-bridge/action') &&
         String(body.action || '').toUpperCase() === 'PROBE_FROM_VM') ||
       (rawUrl.includes('/vms/') &&
@@ -5914,6 +5917,9 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/alloydb/action') ||
       rawUrl.includes('/alloydb/omni-local') ||
       rawUrl.includes('/alloydb/execute-sql') ||
+      rawUrl.includes('/alloydb/dbaas/mutate') ||
+      rawUrl.includes('/alloydb/dbaas/lifecycle') ||
+      rawUrl.includes('/alloydb/dbaas/wire-cloudrun') ||
       rawUrl.includes('/aws-azure-parity/action') ||
       rawUrl.includes('/zombies/exterminate') ||
       rawUrl.includes('/dlp-rehydrate-from-secret-manager') ||
@@ -7970,6 +7976,122 @@ export function classifyDestructiveAxiosConfig(config) {
           laymanSummary: `In Plain English: Sends your SQL statement (containing DDL/DML writes) directly to the connected PostgreSQL / AlloyDB endpoint via /usr/bin/psql with a 12s statement_timeout.`,
           whatHappensNext: `1. Connects to the target DSN over PostgreSQL wire protocol.\n2. Executes the SQL script with ON_ERROR_STOP=1.\n3. Returns live execution timing (ms) and psql output.`,
           confirmLabel: `Execute Live SQL`,
+        };
+      }
+      if (
+        rawUrl.includes('/alloydb/dbaas/introspect') ||
+        rawUrl.includes('/alloydb/dbaas/explain') ||
+        rawUrl.includes('/alloydb/dbaas/nl2sql')
+      ) {
+        return null;
+      }
+      if (rawUrl.includes('/alloydb/dbaas/mutate')) {
+        const mAct = String(body.action || '').toUpperCase();
+        const specs = {
+          CREATE_DATABASE: {
+            title: `Create PostgreSQL Database "${body.dbName || 'app_db'}" on AlloyDB?`,
+            laymanSummary: `In Plain English: Runs CREATE DATABASE "${body.dbName || 'app_db'}" directly on your live AlloyDB Express cluster so you can isolate schemas or microservices into a dedicated database.`,
+            whatHappensNext: `1. Connects via /usr/bin/psql using your active Auth Proxy or /32 session.\n2. Executes CREATE DATABASE "${body.dbName || 'app_db'}".\n3. Refreshes the Databases switcher.`,
+            confirmLabel: `Create Database`,
+            severity: 'MEDIUM',
+          },
+          ENABLE_EXTENSION: {
+            title: `Enable PostgreSQL Extension "${body.extensionName || 'vector'}" on "${body.database || 'postgres'}"?`,
+            laymanSummary: `In Plain English: Installs the "${body.extensionName || 'vector'}" extension (CREATE EXTENSION IF NOT EXISTS ... CASCADE) in database "${body.database || 'postgres'}" so your queries can use its native types, indexes, and functions.`,
+            whatHappensNext: `1. Runs CREATE EXTENSION IF NOT EXISTS "${body.extensionName || 'vector'}" CASCADE.\n2. Refreshes the live Extensions Marketplace status.`,
+            confirmLabel: `Enable Extension`,
+            severity: 'MEDIUM',
+          },
+          CANCEL_BACKEND: {
+            title: `Cancel Active Query on PostgreSQL Backend PID ${body.pid || ''}?`,
+            laymanSummary: `In Plain English: Sends a polite cancellation signal (pg_cancel_backend) to stop the currently running query on PID ${body.pid || ''} without dropping the client's connection.`,
+            whatHappensNext: `1. Runs SELECT pg_cancel_backend(${body.pid || 0}).\n2. Refreshes live pg_stat_activity sessions.`,
+            confirmLabel: `Cancel Query`,
+            severity: 'MEDIUM',
+          },
+          TERMINATE_BACKEND: {
+            title: `Terminate PostgreSQL Session Backend PID ${body.pid || ''}?`,
+            laymanSummary: `In Plain English: Forcefully closes the database connection for PID ${body.pid || ''} (pg_terminate_backend) to free locks or stop a runaway client.`,
+            whatHappensNext: `1. Runs SELECT pg_terminate_backend(${body.pid || 0}).\n2. Any uncommitted transaction on that session is rolled back.\n3. Refreshes live pg_stat_activity sessions.`,
+            confirmLabel: `Terminate Session`,
+            severity: 'HIGH',
+          },
+        };
+        const spec = specs[mAct] || specs.CREATE_DATABASE;
+        return {
+          title: spec.title,
+          resourceKind: 'AlloyDB Express DBaaS (Live PostgreSQL 18)',
+          resourceName: body.dbName || body.extensionName || `pid:${body.pid || ''}`,
+          projectId,
+          httpMethod: 'POST',
+          endpoint: rawUrl,
+          severity: spec.severity || 'MEDIUM',
+          laymanSummary: spec.laymanSummary,
+          whatHappensNext: spec.whatHappensNext,
+          confirmLabel: spec.confirmLabel,
+        };
+      }
+      if (rawUrl.includes('/alloydb/dbaas/lifecycle')) {
+        const lAct = String(body.action || '').toUpperCase();
+        const cId = body.clusterId || body.targetClusterId || 'alloydb-cluster';
+        const reg = body.region || 'us-west1';
+        const specs = {
+          DELETE_ALLOYDB_USER: {
+            title: `Delete AlloyDB User "${body.userId || ''}" from "${cId}"?`,
+            laymanSummary: `In Plain English: Permanently removes user "${body.userId || ''}" from AlloyDB cluster "${cId}". Any app or developer authenticating as that user will immediately lose access.`,
+            whatHappensNext: `1. Calls DELETE alloydb.googleapis.com/v1beta/projects/${projectId}/locations/${reg}/clusters/${cId}/users/${body.userId || ''}.\n2. Refreshes the AlloyDB cluster user list.`,
+            confirmLabel: `Delete User`,
+            severity: 'CRITICAL',
+          },
+          CLONE_CLUSTER_PITR: {
+            title: `Branch / Clone Cluster "${cId}" -> "${body.targetClusterId || 'branch'}" via PITR?`,
+            laymanSummary: `In Plain English: Creates a brand-new AlloyDB cluster "${body.targetClusterId || 'branch'}" cloned from "${cId}" at ${body.pointInTime || '2 minutes ago'} using Point-in-Time Recovery (continuous backup) — ideal for safe dev/staging database branching.`,
+            whatHappensNext: `1. Calls POST alloydb.googleapis.com/v1beta/projects/${projectId}/locations/${reg}/clusters:restore (continuousBackupSource).\n2. Polls the live AlloyDB operation until READY.`,
+            confirmLabel: `Create PITR Branch Cluster`,
+            severity: 'HIGH',
+          },
+          RESTORE_BACKUP_CLUSTER: {
+            title: `Restore Backup "${body.backupId || 'selected'}" into New Cluster "${body.targetClusterId || 'restored'}"?`,
+            laymanSummary: `In Plain English: Provisions a new AlloyDB cluster "${body.targetClusterId || 'restored'}" populated from backup "${body.backupId || 'selected'}" in ${reg} without modifying your live production cluster.`,
+            whatHappensNext: `1. Calls POST alloydb.googleapis.com/v1beta/projects/${projectId}/locations/${reg}/clusters:restore (backupSource).\n2. Polls the live AlloyDB operation until READY.`,
+            confirmLabel: `Restore to New Cluster`,
+            severity: 'HIGH',
+          },
+          DELETE_BACKUP: {
+            title: `Permanently Delete AlloyDB Backup "${body.backupId || ''}"?`,
+            laymanSummary: `In Plain English: Irreversibly deletes backup snapshot "${body.backupId || ''}" in ${reg}. This cannot be undone.`,
+            whatHappensNext: `1. Calls DELETE alloydb.googleapis.com/v1beta/projects/${projectId}/locations/${reg}/backups/${body.backupId || ''}.\n2. Refreshes the backup inventory.`,
+            confirmLabel: `Delete Backup`,
+            severity: 'CRITICAL',
+          },
+        };
+        const spec = specs[lAct] || specs.CLONE_CLUSTER_PITR;
+        return {
+          title: spec.title,
+          resourceKind: 'Google Cloud AlloyDB DBaaS Lifecycle',
+          resourceName: body.userId || body.targetClusterId || body.backupId || cId,
+          projectId,
+          httpMethod: 'POST',
+          endpoint: rawUrl,
+          severity: spec.severity || 'HIGH',
+          laymanSummary: spec.laymanSummary,
+          whatHappensNext: spec.whatHappensNext,
+          confirmLabel: spec.confirmLabel,
+        };
+      }
+      if (rawUrl.includes('/alloydb/dbaas/wire-cloudrun')) {
+        const svcShort = String(body.serviceName || '').split('/').pop() || 'cloud-run-service';
+        return {
+          title: `Wire Cloud Run Service "${svcShort}" -> AlloyDB Express "${body.clusterId || ''}"?`,
+          resourceKind: 'Cloud Run v2 + AlloyDB Express Serverless Wiring',
+          resourceName: `${svcShort} -> ${body.clusterId || ''}`,
+          projectId,
+          httpMethod: 'POST',
+          endpoint: rawUrl,
+          severity: 'HIGH',
+          laymanSummary: `In Plain English: Connects your serverless Cloud Run app "${svcShort}" to AlloyDB Express "${body.clusterId || ''}" with zero static passwords by registering its runtime Service Account as an ALLOYDB_IAM_USER, granting roles/alloydb.client, and ${body.injectEnvVars !== false ? 'injecting ALLOYDB_* environment variables into a new Cloud Run revision' : 'leaving Cloud Run env vars untouched'}.`,
+          whatHappensNext: `1. Registers the Cloud Run runtime Service Account as ALLOYDB_IAM_USER on "${body.clusterId || ''}".\n2. Ensures roles/alloydb.client is granted on project "${projectId}".\n3. ${body.injectEnvVars !== false ? `Patches "${svcShort}" with ALLOYDB_INSTANCE_URI, ALLOYDB_PUBLIC_DNS, ALLOYDB_DB, ALLOYDB_IAM_USER.` : 'Skips Cloud Run env var injection (IAM-only wiring).'}`,
+          confirmLabel: `Wire Cloud Run to AlloyDB`,
         };
       }
       if (rawUrl.includes('/workload-manager/action')) {

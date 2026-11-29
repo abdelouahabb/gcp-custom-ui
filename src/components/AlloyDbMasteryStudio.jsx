@@ -44,6 +44,7 @@ import {
 } from 'lucide-react';
 import ReactECharts from 'echarts-for-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import AlloyDbDbaasWorkbench from './AlloyDbDbaasWorkbench';
 import ZeroSniffingWebCryptoEnclaveBar, {
   getSharedPreferredProvider,
 } from './ZeroSniffingWebCryptoEnclaveBar';
@@ -424,6 +425,8 @@ export default function AlloyDbMasteryStudio({
   const [expressDbVersion, setExpressDbVersion] = useState('POSTGRES_18');
   const [expressPublicDns, setExpressPublicDns] = useState(true);
   const [expressPscEnabled, setExpressPscEnabled] = useState(true);
+  const [expressAtomicPrimary, setExpressAtomicPrimary] = useState(true);
+  const [expressAutoIamUser, setExpressAutoIamUser] = useState(true);
   const [expressInitialPassword, setExpressInitialPassword] = useState('');
   const [showCreateClusterDrawer, setShowCreateClusterDrawer] = useState(false);
   const [showAlloyOpsHistory, setShowAlloyOpsHistory] = useState(false);
@@ -1142,6 +1145,38 @@ ${activeDemoTrack.beats
                     ts: new Date().toLocaleTimeString(),
                   });
                   notify(okMsg);
+                  if (
+                    payload.action === 'CREATE_EXPRESS_CLUSTER' &&
+                    payload._atomicFollowUp &&
+                    lroClusterKey
+                  ) {
+                    const { autoPrimary, autoIamUser, publicDns, pscEnabled } = payload._atomicFollowUp;
+                    if (autoIamUser) {
+                      executeAlloyAction(
+                        {
+                          action: 'CREATE_ALLOYDB_USER',
+                          region: opLoc,
+                          clusterId: lroClusterKey,
+                          userId: autoIamUser,
+                          userType: 'ALLOYDB_IAM_USER',
+                        },
+                        `AUTO_IAM_${lroClusterKey}`
+                      );
+                    }
+                    if (autoPrimary) {
+                      executeAlloyAction(
+                        {
+                          action: 'CREATE_EXPRESS_PRIMARY_INSTANCE',
+                          region: opLoc,
+                          clusterId: lroClusterKey,
+                          cpuCount: 1,
+                          publicDns,
+                          pscEnabled,
+                        },
+                        `AUTO_PRI_${lroClusterKey}`
+                      );
+                    }
+                  }
                 }
                 await fetchOverview();
                 if (typeof onRefreshOverview === 'function') onRefreshOverview();
@@ -2374,6 +2409,30 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       </button>
                     </div>
                   )}
+                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-zinc-700 dark:text-zinc-300">
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={expressAtomicPrimary}
+                        onChange={(e) => setExpressAtomicPrimary(e.target.checked)}
+                      />
+                      <span className="font-semibold">
+                        Atomic DBaaS Provision: auto-create 1-vCPU Primary Instance once cluster is READY
+                      </span>
+                    </label>
+                    {overview?.activeAccount && (
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={expressAutoIamUser}
+                          onChange={(e) => setExpressAutoIamUser(e.target.checked)}
+                        />
+                        <span>
+                          Auto-register <code className="font-mono">{overview.activeAccount}</code> as Zero-Password IAM User
+                        </span>
+                      </label>
+                    )}
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -2387,6 +2446,16 @@ GROUP BY 1 ORDER BY turns DESC;`;
                             databaseVersion: expressDbVersion,
                             pscEnabled: expressPscEnabled,
                             ...(expressInitialPassword.trim() ? { password: expressInitialPassword.trim() } : {}),
+                            ...(expressAtomicPrimary || expressAutoIamUser
+                              ? {
+                                  _atomicFollowUp: {
+                                    autoPrimary: expressAtomicPrimary,
+                                    autoIamUser: expressAutoIamUser ? overview?.activeAccount || "" : "",
+                                    publicDns: expressPublicDns,
+                                    pscEnabled: expressPscEnabled,
+                                  },
+                                }
+                              : {}),
                           },
                           "CREATE_EXPRESS"
                         )
@@ -2398,6 +2467,8 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         ? "Dispatching Express Cluster…"
                         : existingMatch
                         ? "Cluster ID Already Exists — Pick a New ID"
+                        : expressAtomicPrimary
+                        ? "Create AlloyDB Express Cluster + Primary (Atomic)"
                         : "Create Live AlloyDB Express Cluster"}
                     </button>
                   </div>
@@ -3563,6 +3634,31 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     </div>
                   ) : null}
                 </div>
+              )}
+
+              {/* Full-Fledged AlloyDB Express DBaaS Workbench (Gemini 4 NL2SQL, Multi-DB/ERD, Extensions, Sessions, Users/PITR, Cloud Run Wire) */}
+              {targetCluster && (
+                <AlloyDbDbaasWorkbench
+                  projectId={projectId}
+                  cluster={targetCluster}
+                  overview={overview}
+                  connection={{
+                    host: cloudSqlHost.trim(),
+                    port: Number(cloudSqlPort) || 5432,
+                    database: cloudSqlDb.trim() || "postgres",
+                    user: cloudSqlUser.trim() || "postgres",
+                    password: cloudSqlPassword,
+                    authMode: cloudSqlAuthMode,
+                  }}
+                  sqlActionsUnlocked={sqlActionsUnlocked}
+                  currentSql={cloudSqlQuery}
+                  onSetDatabase={(db) => setCloudSqlDb(db)}
+                  onLoadSql={(sql) => setCloudSqlQuery(sql)}
+                  onRunSql={(sql) => runCloudClusterSql("RUN_CUSTOM_SQL", sql)}
+                  onRefreshOverview={fetchOverview}
+                  onRunAlloyAction={executeAlloyAction}
+                  busyKey={busyKey}
+                />
               )}
             </div>
           );

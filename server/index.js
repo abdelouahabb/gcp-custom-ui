@@ -22,6 +22,7 @@ import { registerCloudEmulatorsRoutes } from './emulatorsRoutes.js';
 import { registerCloudNexusRoutes } from './cloudNexusRoutes.js';
 import { registerWave26FrontierRoutes } from './wave26FrontierRoutes.js';
 import { registerWave27GovernanceRoutes } from './wave27GovernanceRoutes.js';
+import { registerAlloydbDbaasRoutes } from './alloydbDbaasRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109019,6 +109020,7 @@ registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToken });
 registerCloudNexusRoutes(app, { getLocalOrMetadataAccessToken });
 registerWave26FrontierRoutes(app, { getLocalOrMetadataAccessToken });
 registerWave27GovernanceRoutes(app, { getLocalOrMetadataAccessToken });
+registerAlloydbDbaasRoutes(app, { resolveRequestAuth, gcpFetch, recordFlightEvent });
 
 // Serve static production frontend (dist/) when in production / Cloud Run, or proxy to Vite in local dev!
 const distPath = path.join(__dirname, '../dist');
