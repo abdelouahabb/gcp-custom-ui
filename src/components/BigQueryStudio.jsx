@@ -241,6 +241,7 @@ export default function BigQueryStudio({
   // Interactive Table Schema & Live Row Seeding state
   const [expandedSchemaTableId, setExpandedSchemaTableId] = useState(null);
   const [seedingTableId, setSeedingTableId] = useState(null);
+  const [showTableDesignerDrawer, setShowTableDesignerDrawer] = useState(false);
 
   // Live BigQuery Jobs & Slot Telemetry state
   const [jobsList, setJobsList] = useState([]);
@@ -1614,22 +1615,21 @@ LIMIT 25;`;
       )}
 
       {/* =================================================================== */}
-      {/* TAB 2: TABLE DESIGNER, PRE-CRIME DRY-RUN X-RAY & AUTO SQL OPTIMIZER */}
+      {/* TAB 2: FULL-WIDTH SQL WORKBENCH + COLLAPSIBLE TABLE DESIGNER DRAWER */}
       {/* =================================================================== */}
       {activeSubTab === 'TABLES_SQL' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          {/* Left Column (5 cols): Partitioned + Clustered Table Explorer & Creator */}
-          <div className="xl:col-span-5 space-y-4">
-            <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3.5 shadow-sm">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-bold font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                  <span>Partitioned & Clustered Table Designer</span>
-                </div>
+        <div className="space-y-4">
+          {/* Compact Full-Width Dataset & Live Tables Bar + On-Demand Table Designer Toggle */}
+          <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl px-4 py-2.5 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wide text-zinc-500">
+                  Dataset:
+                </span>
                 <select
                   value={selectedDatasetId || 'analytics_lakehouse'}
                   onChange={(e) => setSelectedDatasetId(e.target.value)}
-                  className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-700 rounded-md px-2.5 py-1 text-xs font-mono text-zinc-900 dark:text-zinc-100"
                 >
                   {datasets.length === 0 && (
                     <option value="analytics_lakehouse">
@@ -1642,6 +1642,59 @@ LIMIT 25;`;
                     </option>
                   ))}
                 </select>
+                {tables.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1">
+                    {tables.slice(0, 6).map((t) => (
+                      <button
+                        key={t.tableId}
+                        type="button"
+                        onClick={() => {
+                          const partWhere = getTablePartitionWhereClause(t);
+                          setSqlInput(
+                            `SELECT *\nFROM \`${projectId}.${selectedDatasetId}.${t.tableId}\`\n${partWhere}LIMIT 100;`
+                          );
+                        }}
+                        title={`Load SELECT * from ${selectedDatasetId}.${t.tableId}`}
+                        className="px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                      >
+                        {t.tableId}
+                      </button>
+                    ))}
+                    {tables.length > 6 && (
+                      <span className="text-[10.5px] font-mono text-zinc-500">
+                        +{tables.length - 6} more
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowTableDesignerDrawer((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+                  showTableDesignerDrawer
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                    : 'bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>
+                  {showTableDesignerDrawer
+                    ? 'Hide Table Designer & Schema'
+                    : `Tables & Schema Designer (${tables.length})`}
+                </span>
+              </button>
+            </div>
+
+            {/* Collapsible Partitioned + Clustered Table Explorer & Creator (Full Width when open) */}
+            {showTableDesignerDrawer && (
+            <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-bold font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                  <Layers className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                  <span>Partitioned &amp; Clustered Table Designer</span>
+                </div>
               </div>
 
               <form onSubmit={handleCreateTable} className="space-y-2.5">
@@ -1953,10 +2006,11 @@ LIMIT 25;`;
                 )}
               </div>
             </div>
+            )}
           </div>
 
-          {/* Right Column (7 cols): Dry-Run SQL Cost Estimator & Automatic SQL Optimizer */}
-          <div className="xl:col-span-7 space-y-4">
+          {/* Full-Width Dry-Run SQL Cost Estimator, Auto-Optimizer & Live Results */}
+          <div className="space-y-4">
             <div
               id="bigquery-sql-workbench-card"
               className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3.5 shadow-sm"
