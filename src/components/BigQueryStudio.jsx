@@ -2041,8 +2041,8 @@ LIMIT 25;`;
                     type="button"
                     disabled={runningQuery}
                     onClick={() => handleExecuteQuery(false)}
-                    title={`Execute live BigQuery SQL query protected by maximumBytesBilled=${maxBytesGuardGb}GB circuit-breaker`}
-                    className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-md px-3.5 py-2 text-xs font-mono font-bold transition-colors cursor-pointer"
+                    title={`Execute live BigQuery SQL query protected by maximumBytesBilled=${maxBytesGuardGb < 1 ? `${Math.round(maxBytesGuardGb * 1024)} MB` : `${maxBytesGuardGb} GB`} circuit-breaker`}
+                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white rounded-md px-3.5 py-2 text-xs font-mono font-bold transition-colors cursor-pointer"
                   >
                     {runningQueryMode === 'LIVE' ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -2052,7 +2052,7 @@ LIMIT 25;`;
                     <span>
                       {runningQueryMode === 'LIVE'
                         ? `Executing Live SQL (${(queryElapsedMs / 1000).toFixed(1)}s)...`
-                        : '2. Execute Live SQL (Protected)'}
+                        : `2. Execute Live SQL (${maxBytesGuardGb < 1 ? `${Math.round(maxBytesGuardGb * 1024)} MB` : `${maxBytesGuardGb} GB`} Cap)`}
                     </span>
                   </button>
 
@@ -2266,11 +2266,61 @@ LIMIT 25;`;
               )}
 
               {/* Dry-Run & Optimizer Report Output */}
-              {queryResult && (
+              {queryResult && (() => {
+                const capBytes = Math.round(Number(maxBytesGuardGb || 1) * 1073741824);
+                const capLabel =
+                  maxBytesGuardGb < 1
+                    ? `${Math.round(maxBytesGuardGb * 1024)} MB`
+                    : `${maxBytesGuardGb} GB`;
+                const scanBytes = Number(queryResult.totalBytesProcessed || 0);
+                const dryRunExceedsCap = Boolean(
+                  queryResult.dryRun && queryResult.ok !== false && scanBytes > capBytes
+                );
+                const nextSafeCapGb =
+                  scanBytes <= 1073741824 ? 1 : scanBytes <= 10 * 1073741824 ? 10 : 100;
+                return (
                 <div
                   id="bigquery-query-results-anchor"
                   className="space-y-3 pt-3 border-t border-zinc-200 dark:border-zinc-800 scroll-mt-20"
                 >
+                  {/* Live Safety Guard Cap Evaluation Banner on Dry-Run */}
+                  {queryResult.dryRun && queryResult.ok !== false && (
+                    <div
+                      className={`px-3 py-2 rounded-lg border text-xs font-mono flex flex-wrap items-center justify-between gap-2 ${
+                        dryRunExceedsCap
+                          ? 'bg-amber-500/10 border-amber-500/45 text-amber-900 dark:text-amber-200'
+                          : 'bg-emerald-500/[0.07] border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        {dryRunExceedsCap ? (
+                          <>
+                            <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-500" />
+                            <span>
+                              Exceeds {capLabel} Safety Guard ({formatBytes(scanBytes)} &gt; {capLabel}) — Live SQL will be blocked at $0.00 billed unless you optimize or raise the cap.
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
+                            <span>
+                              Within {capLabel} Safety Guard ({formatBytes(scanBytes)} / {capLabel}) — safe for Live Execution.
+                            </span>
+                          </>
+                        )}
+                      </span>
+                      {dryRunExceedsCap && nextSafeCapGb > maxBytesGuardGb && (
+                        <button
+                          type="button"
+                          onClick={() => setMaxBytesGuardGb(nextSafeCapGb)}
+                          className="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-950 dark:text-amber-100 text-[11px] font-bold cursor-pointer shrink-0"
+                        >
+                          Raise Cap to {nextSafeCapGb} GB
+                        </button>
+                      )}
+                    </div>
+                  )}
+
                   {/* Safety Guard Circuit-Breaker or SQL Error Banner */}
                   {queryResult.ok === false && (
                     <div
@@ -2929,7 +2979,8 @@ LIMIT 25;`;
                       </div>
                     )}
                 </div>
-              )}
+                );
+              })()}
             </div>
           </div>
         </div>
