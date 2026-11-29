@@ -275,6 +275,7 @@ export default function VmFleetAndSsh({
   onShowError,
   refreshTrigger = 0,
 }) {
+  const [showFleetTools, setShowFleetTools] = useState(false);
   const [vms, setVms] = useState(() => {
     if (!projectId) return [];
     try {
@@ -2274,33 +2275,68 @@ export default function VmFleetAndSsh({
 
   return (
     <div className="space-y-4">
-      {/* Top Fleet Action Bar */}
-      <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-3.5 shadow-sm">
+      {/* Clean Top Fleet Header */}
+      <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-blue-500">
-              <Server className="w-5 h-5" />
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
+              <Server className="w-4 h-4" />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2 flex-wrap">
-                <span>Compute Engine Studio & Live Web SSH</span>
-                <span className="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 text-zinc-500 px-2 py-0.5 rounded-full">
-                  {vms.length} live VM{vms.length === 1 ? '' : 's'} in {projectId}
-                </span>
-                <span className="text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full">
-                  13 Global Regions · E2/N2/C3/C4/Arm64/GPU
-                </span>
-              </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Multi-region VM fleet manager with Spot VMs, GPU accelerators,
-                Hyperdisk/SSD boot volumes, Shielded VM, Suspend/Resume, live
-                Machine Type resizing, and Web SSH on{' '}
-                <span className="font-mono font-semibold">{projectId}</span>.
-              </p>
-            </div>
+            <h3 className="text-base font-bold text-zinc-950 dark:text-zinc-50">
+              Compute Engine VMs ({vms.length})
+            </h3>
+            <span className="font-mono text-[11px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 px-2 py-0.5 rounded-full">
+              {projectId}
+            </span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setShowFleetTools((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                showFleetTools || showFleetRadar
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                  : 'bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700'
+              }`}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Fleet Tools</span>
+              {showFleetTools ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+
+            <button
+              type="button"
+              data-feature-id="VM_REFRESH_FLEET"
+              disabled={loadingVms}
+              onClick={() => fetchVms(false)}
+              className="inline-flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${
+                  loadingVms || hasTransitionalVm
+                    ? 'animate-spin text-zinc-500 dark:text-zinc-400'
+                    : ''
+                }`}
+              />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
+              data-feature-id="VM_OPEN_PROVISION_STUDIO"
+              onClick={onOpenProvisionVm}
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors shadow-sm cursor-pointer"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>+ Create VM</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Collapsible Fleet Operations & Migration Toolbar */}
+        {showFleetTools && (
+          <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-zinc-200/80 dark:border-zinc-800/80">
             {vms.length > 0 &&
               (() => {
                 const pendingAgentVms = vms.filter(
@@ -2327,32 +2363,32 @@ export default function VmFleetAndSsh({
                           handleInstallGceAgentFleet();
                         }
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-[8px] px-3.5 py-2 text-xs font-bold transition-all shadow-sm ${
+                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors ${
                         allVmsAgentReady
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 opacity-80 cursor-not-allowed'
-                          : 'bg-gradient-to-r from-violet-600 via-fuchsia-600 to-indigo-600 hover:from-violet-500 hover:via-fuchsia-500 hover:to-indigo-500 text-white ring-2 ring-violet-400/40 cursor-pointer'
-                      } disabled:opacity-75 disabled:cursor-not-allowed`}
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35 cursor-not-allowed'
+                          : 'bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 cursor-pointer'
+                      } disabled:opacity-65`}
                       title={
                         allVmsAgentReady
-                          ? 'GCE Guest Agent (Ops Agent v2 + OS Config) is already installed across all VMs in this fleet — 1-time setup complete!'
-                          : '1-Time install Google Cloud Ops Agent v2 + OS Config Agent to unlock Zero-SSH Guest RAM %, Disk %, Process/Port Radar, Syslog Tail & 1-Click Patching'
+                          ? 'GCE Guest Agent (Ops Agent v2 + OS Config) is installed across all VMs'
+                          : 'Install Google Cloud Ops Agent v2 + OS Config Agent for RAM %, Disk %, Syslog & Patching'
                       }
                     >
                       {allVmsAgentReady ? (
                         <>
                           <Check className="w-3.5 h-3.5" />
-                          <span>GCE Agent Installed ({vms.length}/{vms.length} VMs)</span>
+                          <span>GCE Agent Ready ({vms.length}/{vms.length})</span>
                         </>
                       ) : installingVmAgent ? (
                         <>
                           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          <span>Installing GCE Agent...</span>
+                          <span>Installing GCE Agent…</span>
                         </>
                       ) : (
                         <>
-                          <Zap className="w-3.5 h-3.5" />
+                          <Zap className="w-3.5 h-3.5 text-amber-500" />
                           <span>
-                            1-Time Install GCE Agent (
+                            Install GCE Agent (
                             {pendingAgentVms.length === 1
                               ? pendingAgentVms[0].name
                               : `${pendingAgentVms.length} VMs`}
@@ -2371,15 +2407,39 @@ export default function VmFleetAndSsh({
                           handleToggleMigrateVm(targetVm);
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-[8px] px-3.5 py-2 text-xs font-bold transition-colors shadow-sm cursor-pointer"
-                      title="Convert a 24/7 Compute Engine VM into an auto-scaling Cloud Run Gen2 service (minInstances: 0 -> $0.00/mo idle)"
+                      className="inline-flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                      title="Convert a Compute Engine VM into an auto-scaling Cloud Run Gen2 service"
                     >
-                      <Layers className="w-3.5 h-3.5" />
-                      <span>Migrate VM → Cloud Run (Scale-to-$0)</span>
+                      <Layers className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Migrate VM → Cloud Run</span>
                     </button>
                   </>
                 );
               })()}
+
+            <button
+              type="button"
+              onClick={() => {
+                if (showFleetRadar) {
+                  setShowFleetRadar(false);
+                } else {
+                  handleScanMultiProjectFleetRadar();
+                }
+              }}
+              title="Scan all accessible Google Cloud projects in parallel (VMs, Cloud Run, GCS)"
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                showFleetRadar
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                  : 'bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700'
+              }`}
+            >
+              {fleetRadarLoading ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Globe className="w-3.5 h-3.5" />
+              )}
+              <span>Multi-Project Radar</span>
+            </button>
 
             {onSelectTab && (
               <>
@@ -2387,11 +2447,10 @@ export default function VmFleetAndSsh({
                   type="button"
                   data-feature-id="RECYCLE_BIN"
                   onClick={() => onSelectTab('RECYCLE_BIN', 'COMPUTE_VM')}
-                  title="Open 30-Day Cloud Recycle Bin filtered to Deleted Compute Engine VMs (Empty Resource Shell Re-Creation vs. Snapshot Recovery)"
-                  className="inline-flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded-[8px] px-3 py-2 text-xs font-semibold transition-colors shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Deleted VMs (30d)</span>
+                  <span>Recycle Bin (30d)</span>
                 </button>
                 <button
                   type="button"
@@ -2403,67 +2462,15 @@ export default function VmFleetAndSsh({
                       })
                     )
                   }
-                  title="Reverse-engineer this VM fleet and project infrastructure into live HashiCorp Terraform HCL (main.tf)"
-                  className="inline-flex items-center gap-1.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 rounded-[8px] px-3 py-2 text-xs font-semibold transition-colors shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span>Reverse-Engineer to .tf (`main.tf`)</span>
+                  <span>Export Terraform (.tf)</span>
                 </button>
               </>
             )}
-
-            <button
-              type="button"
-              onClick={() => {
-                if (showFleetRadar) {
-                  setShowFleetRadar(false);
-                } else {
-                  handleScanMultiProjectFleetRadar();
-                }
-              }}
-              title="Scan all accessible Google Cloud projects in parallel (Compute Engine VMs, Cloud Run v2 Services, GCS Buckets) and attach automated GCE Instance Schedules"
-              className={`inline-flex items-center gap-1.5 rounded-[8px] px-3 py-2 text-xs font-bold transition-colors shadow-sm cursor-pointer ${
-                showFleetRadar
-                  ? 'bg-blue-600 text-white border border-blue-500'
-                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-              }`}
-            >
-              {fleetRadarLoading ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Globe className="w-3.5 h-3.5" />
-              )}
-              <span>Multi-Project Fleet Radar</span>
-            </button>
-
-            <button
-              type="button"
-              data-feature-id="VM_REFRESH_FLEET"
-              disabled={loadingVms}
-              onClick={() => fetchVms(false)}
-              className="inline-flex items-center gap-1.5 bg-white dark:bg-[#202124] hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-[8px] px-3 py-2 text-xs font-medium transition-colors shadow-sm disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${
-                  loadingVms || hasTransitionalVm
-                    ? 'animate-spin text-zinc-500 dark:text-zinc-400'
-                    : ''
-                }`}
-              />
-              <span>Refresh Fleet</span>
-            </button>
-
-            <button
-              type="button"
-              data-feature-id="VM_OPEN_PROVISION_STUDIO"
-              onClick={onOpenProvisionVm}
-              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-[8px] px-4 py-2 text-xs font-bold transition-colors shadow-sm cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>+ Open 6-Stage GCE VM Architect</span>
-            </button>
           </div>
-        </div>
+        )}
 
         {/* PILLAR 4: MULTI-PROJECT ENTERPRISE FLEET RADAR & GCE INSTANCE SCHEDULE (cloudresourcemanager + compute + run + storage + resourcePolicies) */}
         {showFleetRadar && (

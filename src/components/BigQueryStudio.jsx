@@ -1088,42 +1088,19 @@ LIMIT 25;`;
 
   return (
     <div className="space-y-5">
-      {/* Top Studio Hero Banner */}
-      <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-blue-50/60 dark:bg-blue-500/[0.08] border border-blue-500/30 flex items-center justify-center text-blue-500 shrink-0">
-              <Database className="w-5 h-5" />
+      {/* Clean Compact Studio Header */}
+      <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
+              <Database className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-extrabold text-zinc-950 dark:text-zinc-50">
-                  BigQuery Capacitor Warehouse &amp; SQL Optimizer Studio
-                </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
-                  CAPACITOR STORAGE · DRY-RUN SQL X-RAY · SLOT FINOPS · 7D TIME-MACHINE
-                </span>
-              </div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                Live BigQuery Capacitor Control Plane for{' '}
-                <span className="font-mono font-semibold text-zinc-700 dark:text-zinc-200">
-                  {projectId}
-                </span>{' '}
-                — Harden datasets with Physical Compressed Billing (
-                <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
-                  $0.04/GB
-                </code>
-                ), run Dry-Run SQL Cost Estimation (
-                <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
-                  $6.25/TB
-                </code>
-                ), model Enterprise Autoscaling Slots, and rewind tables 168h via{' '}
-                <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
-                  FOR SYSTEM_TIME AS OF
-                </code>
-                .
-              </p>
-            </div>
+            <h2 className="text-base font-bold text-zinc-950 dark:text-zinc-50">
+              BigQuery Studio
+            </h2>
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
+              {projectId}
+            </span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap shrink-0">
@@ -1139,11 +1116,11 @@ LIMIT 25;`;
                   () => onOpenBigLakeStudio?.()
                 )
               }
-              title="Open the dedicated BigLake & Apache Iceberg Open Lakehouse Studio tab"
-              className="inline-flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-blue-600 dark:text-blue-400 border border-blue-500/30 rounded-md px-3.5 py-2 text-xs font-mono font-bold transition-colors shadow-sm cursor-pointer"
+              title="Open BigLake & Apache Iceberg Studio"
+              className="inline-flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
             >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Open BigLake &amp; Iceberg Studio →</span>
+              <Layers className="w-3.5 h-3.5 text-zinc-500" />
+              <span>BigLake →</span>
             </button>
 
             <button
@@ -1165,22 +1142,11 @@ LIMIT 25;`;
                     )
                 )
               }
-              title="Open Managed Service for Apache Spark 3.5 Studio pre-wired to your active BigQuery dataset"
-              className="inline-flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-orange-600 dark:text-orange-400 border border-orange-500/30 rounded-md px-3.5 py-2 text-xs font-mono font-bold transition-colors shadow-sm cursor-pointer"
+              title="Open Managed Spark 3.5 Studio"
+              className="inline-flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5" />
-              <span>Managed Spark 3.5 →</span>
-            </button>
-
-            <button
-              type="button"
-              data-feature-id="BQ_CREATE_DATASET_BTN"
-              onClick={() => onOpenProvision?.('BIGQUERY_DATASET')}
-              title="Open the 5-Step BigQuery Enterprise Compliance & Lakehouse Dataset Provisioning Modal"
-              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3.5 py-2 text-xs font-bold transition-colors shadow-sm cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>+ Create Compliant Dataset</span>
+              <Zap className="w-3.5 h-3.5 text-amber-500" />
+              <span>Spark 3.5 →</span>
             </button>
 
             <button
@@ -1188,15 +1154,26 @@ LIMIT 25;`;
               data-feature-id="BQ_SYNC_DATASETS_BTN"
               onClick={fetchDatasets}
               disabled={loadingDatasets}
-              title="Sync live BigQuery datasets, storage billing models, time-travel windows & table counts from Google Cloud"
-              className="inline-flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 rounded-md px-3 py-2 text-xs font-mono font-semibold transition-colors cursor-pointer"
+              title="Sync live BigQuery datasets"
+              className="inline-flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
                   loadingDatasets ? 'animate-spin text-zinc-500 dark:text-zinc-400' : ''
                 }`}
               />
-              <span>Sync BigQuery</span>
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
+              data-feature-id="BQ_CREATE_DATASET_BTN"
+              onClick={() => onOpenProvision?.('BIGQUERY_DATASET')}
+              title="Create BigQuery Dataset"
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors shadow-sm cursor-pointer"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>+ Create Dataset</span>
             </button>
           </div>
         </div>
