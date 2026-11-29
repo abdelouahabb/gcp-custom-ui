@@ -1418,15 +1418,73 @@ export function registerAlloydbDbaasRoutes(app, deps) {
         const encReg = encodeURIComponent(region);
 
         // Stage 1: IAM & AlloyDB Pre-Wiring
-        const projRes = await gcpFetch(
-          `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}`,
-          token,
-          projectId,
-          { timeout: 6000 }
-        ).catch(() => null);
-        const saEmail = projRes?.projectNumber
+        const [projRes, saListRes] = await Promise.all([
+          gcpFetch(
+            `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}`,
+            token,
+            projectId,
+            { timeout: 6000 }
+          ).catch(() => null),
+          gcpFetch(
+            `https://iam.googleapis.com/v1/projects/${encProj}/serviceAccounts?pageSize=100`,
+            token,
+            projectId,
+            { timeout: 8000 }
+          ).catch(() => ({ accounts: [] })),
+        ]);
+        const enabledSas = (saListRes?.accounts || []).filter((a) => a?.email && !a.disabled);
+        const dedicatedSaId = 'alloydb-cloudrun-sa';
+        const dedicatedSaEmail = `${dedicatedSaId}@${projectId}.iam.gserviceaccount.com`;
+        const defaultComputeSa = projRes?.projectNumber
           ? `${projRes.projectNumber}-compute@developer.gserviceaccount.com`
           : '';
+
+        let saEmail = '';
+        if (enabledSas.some((a) => a.email.toLowerCase() === dedicatedSaEmail.toLowerCase())) {
+          saEmail = dedicatedSaEmail;
+          pushLog(`[IAM] Using dedicated Cloud Run SA: ${saEmail}`);
+        } else if (defaultComputeSa && enabledSas.some((a) => a.email.toLowerCase() === defaultComputeSa.toLowerCase())) {
+          saEmail = defaultComputeSa;
+          pushLog(`[IAM] Using default Compute Engine SA: ${saEmail}`);
+        } else {
+          // Default Compute SA does not exist in this project — provision a dedicated least-privilege SA
+          pushLog(
+            `[IAM] Default Compute SA not found in ${projectId} — creating dedicated least-privilege SA "${dedicatedSaEmail}"…`
+          );
+          try {
+            const createdSa = await gcpFetch(
+              `https://iam.googleapis.com/v1/projects/${encProj}/serviceAccounts`,
+              token,
+              projectId,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: {
+                  accountId: dedicatedSaId,
+                  serviceAccount: {
+                    displayName: 'AlloyDB Express Cloud Run Runtime SA',
+                    description: 'Zero-Password IAM service account for Cloud Run services connecting to AlloyDB',
+                  },
+                },
+                timeout: 10000,
+              }
+            );
+            saEmail = createdSa?.email || dedicatedSaEmail;
+            pushLog(`[IAM] Created dedicated SA ${saEmail} — waiting 3s for IAM propagation…`);
+            await new Promise((r) => setTimeout(r, 3000));
+          } catch (saErr) {
+            const saMsg = saErr?.response?.data?.error?.message || saErr?.message || '';
+            if (/already exists/i.test(saMsg)) {
+              saEmail = dedicatedSaEmail;
+              pushLog(`[IAM] Reusing existing dedicated SA ${saEmail}`);
+            } else if (enabledSas.length > 0) {
+              saEmail = enabledSas[0].email;
+              pushLog(`[IAM WARN] Could not create dedicated SA (${saMsg}) — falling back to existing SA ${saEmail}`);
+            } else {
+              pushLog(`[IAM WARN] No enabled service accounts found (${saMsg})`);
+            }
+          }
+        }
         const alloydbUsername = saEmail ? saEmail.replace(/\.gserviceaccount\.com$/i, '') : '';
         job.serviceAccount = saEmail;
         job.alloydbUsername = alloydbUsername;
@@ -1483,10 +1541,17 @@ export function registerAlloydbDbaasRoutes(app, deps) {
             );
             const bindings = Array.isArray(policy?.bindings) ? [...policy.bindings] : [];
             const member = `serviceAccount:${saEmail}`;
-            const existing = bindings.find((b) => b.role === 'roles/alloydb.client' && !b.condition);
-            if (!existing || !existing.members?.includes(member)) {
-              if (existing) existing.members = Array.from(new Set([...(existing.members || []), member]));
-              else bindings.push({ role: 'roles/alloydb.client', members: [member] });
+            const requiredRoles = ['roles/alloydb.client', 'roles/serviceusage.serviceUsageConsumer'];
+            const addedRoles = [];
+            for (const role of requiredRoles) {
+              const existing = bindings.find((b) => b.role === role && !b.condition);
+              if (!existing || !existing.members?.includes(member)) {
+                if (existing) existing.members = Array.from(new Set([...(existing.members || []), member]));
+                else bindings.push({ role, members: [member] });
+                addedRoles.push(role);
+              }
+            }
+            if (addedRoles.length > 0) {
               await gcpFetch(
                 `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:setIamPolicy`,
                 token,
@@ -1498,9 +1563,9 @@ export function registerAlloydbDbaasRoutes(app, deps) {
                   timeout: 12000,
                 }
               );
-              pushLog(`[IAM] Granted roles/alloydb.client to ${member}`);
+              pushLog(`[IAM] Granted ${addedRoles.join(', ')} to ${member}`);
             } else {
-              pushLog(`[IAM] Verified roles/alloydb.client on ${member}`);
+              pushLog(`[IAM] Verified ${requiredRoles.join(' + ')} on ${member}`);
             }
           } catch (iamErr) {
             const detail = iamErr?.response?.data?.error?.message || iamErr?.message || 'skipped';
@@ -1952,37 +2017,58 @@ app.listen(port, '0.0.0.0', () => console.log('AlloyDB Express Cloud Run API lis
           `--source=${tmpDir}`,
           `--region=${region}`,
           `--project=${projectId}`,
+          ...(saEmail ? [`--service-account=${saEmail}`] : []),
           `--set-env-vars=${envPairs.join(',')}`,
           allowUnauthenticated ? '--allow-unauthenticated' : '--no-allow-unauthenticated',
           '--quiet',
           '--format=json',
         ];
 
-        pushLog(`[DEPLOY] gcloud ${gcloudArgs.slice(0, 6).join(' ')} …`);
-        const stdoutChunks = [];
-        const exitCode = await new Promise((resolve, reject) => {
-          const proc = spawn('gcloud', gcloudArgs, { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env } });
-          const timer = setTimeout(() => {
-            try { proc.kill('SIGTERM'); } catch { /* ignore */ }
-            reject(new Error('gcloud run deploy timed out after 5 minutes.'));
-          }, 300000);
-          proc.stdout?.on('data', (chunk) => {
-            stdoutChunks.push(String(chunk));
+        const runGcloudDeployOnce = () =>
+          new Promise((resolve, reject) => {
+            const chunks = [];
+            const errLines = [];
+            const proc = spawn('gcloud', gcloudArgs, {
+              stdio: ['ignore', 'pipe', 'pipe'],
+              env: { ...process.env, CLOUDSDK_BILLING_QUOTA_PROJECT: projectId },
+            });
+            const timer = setTimeout(() => {
+              try { proc.kill('SIGTERM'); } catch { /* ignore */ }
+              reject(new Error('gcloud run deploy timed out after 5 minutes.'));
+            }, 300000);
+            proc.stdout?.on('data', (chunk) => {
+              chunks.push(String(chunk));
+            });
+            proc.stderr?.on('data', (chunk) => {
+              String(chunk)
+                .split(/\r?\n/)
+                .forEach((l) => {
+                  if (l.trim()) errLines.push(l);
+                  pushLog(l);
+                });
+            });
+            proc.once('error', (e) => {
+              clearTimeout(timer);
+              reject(e);
+            });
+            proc.once('close', (code) => {
+              clearTimeout(timer);
+              resolve({ exitCode: code ?? 1, stdout: chunks.join(''), errText: errLines.join('\n') });
+            });
           });
-          proc.stderr?.on('data', (chunk) => {
-            String(chunk)
-              .split(/\r?\n/)
-              .forEach((l) => pushLog(l));
-          });
-          proc.once('error', (e) => {
-            clearTimeout(timer);
-            reject(e);
-          });
-          proc.once('close', (code) => {
-            clearTimeout(timer);
-            resolve(code ?? 1);
-          });
-        });
+
+        pushLog(`[DEPLOY] gcloud ${gcloudArgs.slice(0, saEmail ? 7 : 6).join(' ')} …`);
+        let deployAttempt = await runGcloudDeployOnce();
+        if (
+          deployAttempt.exitCode !== 0 &&
+          /(status['":\s]+503|UNAVAILABLE|currently unavailable)/i.test(deployAttempt.errText)
+        ) {
+          pushLog('[DEPLOY] Transient Cloud Run 503 UNAVAILABLE detected — retrying once in 5s…');
+          await new Promise((r) => setTimeout(r, 5000));
+          deployAttempt = await runGcloudDeployOnce();
+        }
+        const exitCode = deployAttempt.exitCode;
+        const stdoutChunks = [deployAttempt.stdout];
 
         if (exitCode !== 0) {
           const errLine =
