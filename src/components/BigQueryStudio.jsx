@@ -30,8 +30,10 @@ import {
   Activity,
   ChevronDown,
   ChevronRight,
+  ArrowRightLeft,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import AlloyDbBigQueryBridgePanel from './AlloyDbBigQueryBridgePanel';
 
 const STUDIO_TABS = [
   {
@@ -89,6 +91,14 @@ const STUDIO_TABS = [
     badge: 'Lineage + Cluster',
     icon: Layers,
     tip: 'Analyze downstream blast radius (tables, views, ETL processes) via datalineage.googleapis.com/v1 before modifying a BigQuery asset, and apply 1-click Partition Filter + Clustering hardening',
+  },
+  {
+    id: 'ALLOYDB_BRIDGE',
+    label: 'AlloyDB Express Live SQL Bridge (OLTP ↔ OLAP)',
+    shortLabel: 'AlloyDB Express Bridge',
+    badge: 'PG 18 Sync',
+    icon: ArrowRightLeft,
+    tip: 'Bi-directional live sync between BigQuery Studio and AlloyDB Express (PG 18) + EXTERNAL_QUERY federated SQL templates',
   },
 ];
 
@@ -4663,6 +4673,19 @@ LIMIT 25;`,
             </>
           )}
         </div>
+      )}
+
+      {/* SUB-TAB 8: ALLOYDB EXPRESS LIVE SQL BRIDGE */}
+      {activeSubTab === 'ALLOYDB_BRIDGE' && (
+        <AlloyDbBigQueryBridgePanel
+          projectId={projectId}
+          mode="BIGQUERY"
+          onLoadBigQuerySql={(sql) => {
+            setSqlInput(sql);
+            setActiveSubTab('TABLES_SQL');
+          }}
+          onNavigateStudioTab={(tabId) => onNavigateTab?.(tabId)}
+        />
       )}
     </div>
   );

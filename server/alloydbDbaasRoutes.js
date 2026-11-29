@@ -2243,4 +2243,449 @@ app.listen(port, '0.0.0.0', () => console.log('AlloyDB Express Cloud Run API lis
       }
     })();
   });
+
+  // =========================================================================
+  // BIGQUERY <-> ALLOYDB EXPRESS LIVE BI-DIRECTIONAL BRIDGE
+  // =========================================================================
+
+  // 13. GET /api/project/:projectId/alloydb/dbaas/bigquery-bridge/inventory
+  // Lists live BigQuery datasets, tables, and external connections (for EXTERNAL_QUERY)
+  app.get('/api/project/:projectId/alloydb/dbaas/bigquery-bridge/inventory', async (req, res) => {
+    const { projectId } = req.params;
+    try {
+      const { token } = await resolveRequestAuth(req);
+      if (!token) return res.status(401).json({ error: 'Not authenticated.' });
+      const encProj = encodeURIComponent(projectId);
+
+      const dsRes = await gcpFetch(
+        `https://bigquery.googleapis.com/bigquery/v2/projects/${encProj}/datasets?maxResults=50`,
+        token,
+        projectId,
+        { timeout: 10000 }
+      ).catch((e) => ({ datasets: [], _err: e?.response?.data?.error?.message || e?.message }));
+
+      const rawDatasets = Array.isArray(dsRes?.datasets) ? dsRes.datasets : [];
+      const datasets = await Promise.all(
+        rawDatasets.slice(0, 12).map(async (d) => {
+          const datasetId = d.datasetReference?.datasetId || '';
+          const location = d.location || 'US';
+          const tblRes = await gcpFetch(
+            `https://bigquery.googleapis.com/bigquery/v2/projects/${encProj}/datasets/${encodeURIComponent(datasetId)}/tables?maxResults=50`,
+            token,
+            projectId,
+            { timeout: 8000 }
+          ).catch(() => ({ tables: [] }));
+          const tables = (tblRes?.tables || []).map((t) => ({
+            tableId: t.tableReference?.tableId || '',
+            type: t.type || 'TABLE',
+          })).filter((t) => t.tableId);
+          return { datasetId, location, tables };
+        })
+      );
+
+      // Discover live BigQuery external connections across common regions
+      const connLocations = ['us', 'eu', 'us-west1', 'us-central1', 'europe-west1'];
+      const connResults = await Promise.all(
+        connLocations.map(async (loc) => {
+          const cRes = await gcpFetch(
+            `https://bigqueryconnection.googleapis.com/v1/projects/${encProj}/locations/${encodeURIComponent(loc)}/connections?pageSize=25`,
+            token,
+            projectId,
+            { timeout: 6000 }
+          ).catch(() => ({ connections: [] }));
+          return (cRes?.connections || []).map((c) => {
+            const parts = String(c.name || '').split('/');
+            return {
+              name: c.name,
+              connectionId: parts[parts.length - 1] || '',
+              location: loc,
+              friendlyName: c.friendlyName || '',
+              type: c.cloudSql
+                ? 'CLOUD_SQL'
+                : c.cloudSpanner
+                ? 'CLOUD_SPANNER'
+                : c.cloudResource
+                ? 'CLOUD_RESOURCE'
+                : c.spark
+                ? 'SPARK'
+                : 'EXTERNAL',
+            };
+          });
+        })
+      );
+      const connections = connResults.flat().filter((c) => c.connectionId);
+
+      return res.json({
+        ok: true,
+        projectId,
+        datasets,
+        connections,
+        apiError: dsRes?._err || '',
+      });
+    } catch (err) {
+      return res.status(err.statusCode || 500).json({
+        ok: false,
+        error: err?.response?.data?.error?.message || err?.message || 'Failed to inspect BigQuery inventory.',
+      });
+    }
+  });
+
+  // 14. POST /api/project/:projectId/alloydb/dbaas/bigquery-bridge/alloydb-to-bq
+  // Streams live rows from AlloyDB Express (NDJSON) -> BigQuery Load Job (autodetect)
+  app.post('/api/project/:projectId/alloydb/dbaas/bigquery-bridge/alloydb-to-bq', async (req, res) => {
+    const { projectId } = req.params;
+    const {
+      connection = {},
+      sourceTable = '',
+      customSql = '',
+      targetDataset = '',
+      targetTable = '',
+      location = 'US',
+      writeDisposition = 'WRITE_TRUNCATE',
+      maxRows = 5000,
+    } = req.body || {};
+
+    const cleanDs = String(targetDataset || '').trim();
+    const cleanTbl = String(targetTable || '').trim();
+    if (!/^[a-zA-Z_][a-zA-Z0-9_]{0,127}$/.test(cleanDs) || !/^[a-zA-Z_][a-zA-Z0-9_]{0,127}$/.test(cleanTbl)) {
+      return res.status(400).json({ error: 'Valid BigQuery targetDataset and targetTable names are required (letters, numbers, underscores).' });
+    }
+    const cleanDisp = writeDisposition === 'WRITE_APPEND' ? 'WRITE_APPEND' : 'WRITE_TRUNCATE';
+    const limitRows = Math.max(1, Math.min(Number(maxRows) || 5000, 10000));
+
+    let innerSelect = '';
+    if (String(customSql || '').trim()) {
+      const q = String(customSql).trim().replace(/;+\s*$/, '');
+      if (!/^(SELECT|WITH)\b/i.test(q) || /;/.test(q)) {
+        return res.status(400).json({ error: 'Custom SQL must be a single read-only SELECT or WITH statement.' });
+      }
+      innerSelect = `SELECT * FROM (${q}) AS _cp_src LIMIT ${limitRows}`;
+    } else if (String(sourceTable || '').trim()) {
+      const parts = String(sourceTable).trim().split('.');
+      const schema = parts.length === 2 ? parts[0] : 'public';
+      const tbl = parts.length === 2 ? parts[1] : parts[0];
+      if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(schema) || !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(tbl)) {
+        return res.status(400).json({ error: 'Invalid AlloyDB sourceTable identifier.' });
+      }
+      innerSelect = `SELECT * FROM "${schema}"."${tbl}" LIMIT ${limitRows}`;
+    } else {
+      return res.status(400).json({ error: 'Provide either sourceTable or a customSql SELECT query.' });
+    }
+
+    const t0 = Date.now();
+    try {
+      const { token } = await resolveRequestAuth(req);
+      if (!token) return res.status(401).json({ error: 'Not authenticated.' });
+      const env = await resolvePsqlEnv(req, projectId, connection);
+
+      // Step 1: Stream live NDJSON rows from AlloyDB Express
+      const ndjsonSql = `SELECT row_to_json(t)::text FROM (${innerSelect}) AS t;`;
+      const { stdout } = await execFileAsync(
+        '/usr/bin/psql',
+        ['-w', '-v', 'ON_ERROR_STOP=1', '-P', 'pager=off', '-A', '-t', '-c', ndjsonSql],
+        { timeout: 30000, maxBuffer: 25 * 1024 * 1024, env }
+      );
+      const lines = String(stdout || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith('{'));
+      if (lines.length === 0) {
+        return res.status(400).json({ error: 'AlloyDB query returned 0 rows — nothing to load into BigQuery.' });
+      }
+      const ndjsonPayload = `${lines.join('\n')}\n`;
+
+      // Step 2: Ensure target BigQuery dataset exists
+      const encProj = encodeURIComponent(projectId);
+      const dsCheck = await gcpFetch(
+        `https://bigquery.googleapis.com/bigquery/v2/projects/${encProj}/datasets/${encodeURIComponent(cleanDs)}`,
+        token,
+        projectId,
+        { timeout: 8000 }
+      ).catch(() => null);
+      let effectiveLoc = dsCheck?.location || String(location || 'US').trim() || 'US';
+      if (!dsCheck) {
+        await gcpFetch(
+          `https://bigquery.googleapis.com/bigquery/v2/projects/${encProj}/datasets`,
+          token,
+          projectId,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: {
+              datasetReference: { projectId, datasetId: cleanDs },
+              location: effectiveLoc,
+              description: 'Created by CloudPulse AlloyDB Express -> BigQuery Bridge',
+            },
+            timeout: 10000,
+          }
+        );
+      }
+
+      // Step 3: Multipart BigQuery Load Job (NEWLINE_DELIMITED_JSON + autodetect)
+      const boundary = `cloudpulse_bq_${Date.now()}`;
+      const jobMeta = {
+        configuration: {
+          load: {
+            destinationTable: { projectId, datasetId: cleanDs, tableId: cleanTbl },
+            sourceFormat: 'NEWLINE_DELIMITED_JSON',
+            autodetect: true,
+            writeDisposition: cleanDisp,
+            createDisposition: 'CREATE_IF_NEEDED',
+          },
+        },
+        jobReference: { projectId, location: effectiveLoc },
+      };
+      const multipartBody = [
+        `--${boundary}`,
+        'Content-Type: application/json; charset=UTF-8',
+        '',
+        JSON.stringify(jobMeta),
+        `--${boundary}`,
+        'Content-Type: application/octet-stream',
+        '',
+        ndjsonPayload,
+        `--${boundary}--`,
+        '',
+      ].join('\r\n');
+
+      const uploadRes = await axios.post(
+        `https://bigquery.googleapis.com/upload/bigquery/v2/projects/${encProj}/jobs?uploadType=multipart`,
+        multipartBody,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': `multipart/related; boundary=${boundary}`,
+            'X-Goog-User-Project': projectId,
+          },
+          timeout: 60000,
+          maxBodyLength: 30 * 1024 * 1024,
+        }
+      );
+
+      let bqJob = uploadRes.data;
+      const jobId = bqJob?.jobReference?.jobId || '';
+      const jobLoc = bqJob?.jobReference?.location || effectiveLoc;
+
+      // Poll BigQuery Load Job until DONE
+      if (jobId && bqJob?.status?.state !== 'DONE') {
+        const deadline = Date.now() + 45000;
+        while (Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 1200));
+          const polled = await gcpFetch(
+            `https://bigquery.googleapis.com/bigquery/v2/projects/${encProj}/jobs/${encodeURIComponent(jobId)}?location=${encodeURIComponent(jobLoc)}`,
+            token,
+            projectId,
+            { timeout: 10000 }
+          ).catch(() => null);
+          if (polled?.status?.state === 'DONE') {
+            bqJob = polled;
+            break;
+          }
+        }
+      }
+
+      if (bqJob?.status?.errorResult?.message) {
+        throw new Error(`BigQuery Load Job failed: ${bqJob.status.errorResult.message}`);
+      }
+
+      const previewSql = `SELECT * FROM \`${projectId}.${cleanDs}.${cleanTbl}\` LIMIT 100;`;
+      recordFlightEvent(projectId, {
+        action: 'ALLOYDB_TO_BIGQUERY_SYNC',
+        resourceType: 'BIGQUERY_TABLE',
+        resourceName: `${cleanDs}.${cleanTbl}`,
+        region: jobLoc,
+        summary: `Synced ${lines.length} rows from AlloyDB Express -> BigQuery ${cleanDs}.${cleanTbl}`,
+      });
+
+      return res.json({
+        ok: true,
+        rowCount: lines.length,
+        datasetId: cleanDs,
+        tableId: cleanTbl,
+        location: jobLoc,
+        jobId,
+        writeDisposition: cleanDisp,
+        previewSql,
+        durationMs: Date.now() - t0,
+        message: `Loaded ${lines.length} live rows from AlloyDB Express into BigQuery \`${projectId}.${cleanDs}.${cleanTbl}\`.`,
+      });
+    } catch (err) {
+      return res.status(err.statusCode || 400).json({
+        ok: false,
+        error: err?.response?.data?.error?.message || err?.stderr || err?.message || 'AlloyDB -> BigQuery sync failed.',
+      });
+    }
+  });
+
+  // 15. POST /api/project/:projectId/alloydb/dbaas/bigquery-bridge/bq-to-alloydb
+  // Executes live BigQuery SQL -> auto-creates PG 18 table -> bulk-inserts into AlloyDB Express
+  app.post('/api/project/:projectId/alloydb/dbaas/bigquery-bridge/bq-to-alloydb', async (req, res) => {
+    const { projectId } = req.params;
+    const {
+      connection = {},
+      bqSql = '',
+      targetSchema = 'public',
+      targetTable = '',
+      truncateFirst = true,
+      maxRows = 1000,
+    } = req.body || {};
+
+    const cleanSchema = String(targetSchema || 'public').trim();
+    const cleanTbl = String(targetTable || '').trim();
+    const cleanSql = String(bqSql || '').trim();
+    if (!cleanSql) {
+      return res.status(400).json({ error: 'BigQuery SQL query is required.' });
+    }
+    if (!/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/.test(cleanSchema) || !/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/.test(cleanTbl)) {
+      return res.status(400).json({ error: 'Valid PostgreSQL targetSchema and targetTable names are required.' });
+    }
+
+    const limitRows = Math.max(1, Math.min(Number(maxRows) || 1000, 2000));
+    const t0 = Date.now();
+
+    try {
+      const { token } = await resolveRequestAuth(req);
+      if (!token) return res.status(401).json({ error: 'Not authenticated.' });
+      const env = await resolvePsqlEnv(req, projectId, connection);
+      const encProj = encodeURIComponent(projectId);
+
+      // Step 1: Run live BigQuery query
+      const bqRes = await gcpFetch(
+        `https://bigquery.googleapis.com/bigquery/v2/projects/${encProj}/queries`,
+        token,
+        projectId,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: {
+            query: cleanSql,
+            useLegacySql: false,
+            maxResults: limitRows,
+            timeoutMs: 30000,
+          },
+          timeout: 35000,
+        }
+      );
+
+      const fields = Array.isArray(bqRes?.schema?.fields) ? bqRes.schema.fields : [];
+      const rows = Array.isArray(bqRes?.rows) ? bqRes.rows : [];
+      if (fields.length === 0) {
+        return res.status(400).json({ error: 'BigQuery query returned no schema columns.' });
+      }
+
+      const mapBqToPg = (f) => {
+        if (f.mode === 'REPEATED') return 'JSONB';
+        const t = String(f.type || 'STRING').toUpperCase();
+        if (t === 'INTEGER' || t === 'INT64') return 'BIGINT';
+        if (t === 'FLOAT' || t === 'FLOAT64') return 'DOUBLE PRECISION';
+        if (t === 'NUMERIC' || t === 'BIGNUMERIC') return 'NUMERIC';
+        if (t === 'BOOLEAN' || t === 'BOOL') return 'BOOLEAN';
+        if (t === 'TIMESTAMP') return 'TIMESTAMPTZ';
+        if (t === 'DATE') return 'DATE';
+        if (t === 'JSON' || t === 'RECORD' || t === 'STRUCT') return 'JSONB';
+        return 'TEXT';
+      };
+
+      const colMeta = fields.map((f, idx) => ({
+        name: String(f.name || `col_${idx}`).replace(/[^a-zA-Z0-9_]/g, '_').toLowerCase(),
+        pgType: mapBqToPg(f),
+        bqType: String(f.type || 'STRING').toUpperCase(),
+        repeated: f.mode === 'REPEATED',
+      }));
+
+      const colDefs = colMeta.map((c) => `"${c.name}" ${c.pgType}`).join(', ');
+      const colNames = colMeta.map((c) => `"${c.name}"`).join(', ');
+      const fqTable = `"${cleanSchema}"."${cleanTbl}"`;
+
+      const sqlLit = (val, meta) => {
+        if (val === null || val === undefined) return 'NULL';
+        if (meta.repeated || meta.pgType === 'JSONB') {
+          const jsonStr = typeof val === 'string' ? val : JSON.stringify(val);
+          return `'${jsonStr.replace(/'/g, "''")}'::jsonb`;
+        }
+        if (meta.pgType === 'BIGINT' || meta.pgType === 'DOUBLE PRECISION' || meta.pgType === 'NUMERIC') {
+          const num = Number(val);
+          return Number.isFinite(num) ? String(num) : 'NULL';
+        }
+        if (meta.pgType === 'BOOLEAN') {
+          return String(val).toLowerCase() === 'true' ? 'TRUE' : 'FALSE';
+        }
+        if (meta.pgType === 'TIMESTAMPTZ') {
+          const sec = Number(val);
+          if (Number.isFinite(sec)) return `to_timestamp(${sec})`;
+          return `'${String(val).replace(/'/g, "''")}'::timestamptz`;
+        }
+        return `'${String(val).replace(/'/g, "''")}'`;
+      };
+
+      const stmts = [
+        'BEGIN;',
+        `CREATE TABLE IF NOT EXISTS ${fqTable} (${colDefs});`,
+        ...(truncateFirst ? [`TRUNCATE TABLE ${fqTable};`] : []),
+      ];
+
+      // Batch INSERTs in chunks of 100 rows
+      for (let i = 0; i < rows.length; i += 100) {
+        const chunk = rows.slice(i, i + 100);
+        const valueTuples = chunk.map((r) => {
+          const cells = Array.isArray(r.f) ? r.f : [];
+          const vals = colMeta.map((m, ci) => {
+            const rawV = cells[ci]?.v;
+            const unwrapped = m.repeated && Array.isArray(rawV) ? rawV.map((x) => x?.v ?? x) : rawV;
+            return sqlLit(unwrapped, m);
+          });
+          return `(${vals.join(', ')})`;
+        });
+        stmts.push(`INSERT INTO ${fqTable} (${colNames}) VALUES ${valueTuples.join(', ')};`);
+      }
+      stmts.push('COMMIT;');
+
+      // Execute via psql stdin to avoid command-line length limits
+      const sqlScript = stmts.join('\n');
+      await new Promise((resolve, reject) => {
+        const proc = spawn('/usr/bin/psql', ['-w', '-v', 'ON_ERROR_STOP=1', '-P', 'pager=off'], {
+          stdio: ['pipe', 'pipe', 'pipe'],
+          env,
+        });
+        let stderrText = '';
+        const timer = setTimeout(() => {
+          try { proc.kill('SIGTERM'); } catch { /* ignore */ }
+          reject(new Error('PostgreSQL bulk load timed out after 30s.'));
+        }, 30000);
+        proc.stderr?.on('data', (c) => { stderrText += String(c); });
+        proc.once('error', (e) => { clearTimeout(timer); reject(e); });
+        proc.once('close', (code) => {
+          clearTimeout(timer);
+          if (code === 0) resolve();
+          else reject(new Error(stderrText.trim() || `psql exited with code ${code}`));
+        });
+        proc.stdin.write(sqlScript);
+        proc.stdin.end();
+      });
+
+      const previewSql = `SELECT * FROM ${fqTable} LIMIT 100;`;
+      recordFlightEvent(projectId, {
+        action: 'BIGQUERY_TO_ALLOYDB_SYNC',
+        resourceType: 'ALLOYDB_TABLE',
+        resourceName: `${cleanSchema}.${cleanTbl}`,
+        summary: `Synced ${rows.length} rows from BigQuery -> AlloyDB Express ${cleanSchema}.${cleanTbl}`,
+      });
+
+      return res.json({
+        ok: true,
+        rowCount: rows.length,
+        columns: colMeta,
+        targetSchema: cleanSchema,
+        targetTable: cleanTbl,
+        previewSql,
+        durationMs: Date.now() - t0,
+        message: `Synced ${rows.length} rows from BigQuery into AlloyDB Express table ${fqTable}.`,
+      });
+    } catch (err) {
+      return res.status(err.statusCode || 400).json({
+        ok: false,
+        error: err?.response?.data?.error?.message || err?.message || 'BigQuery -> AlloyDB sync failed.',
+      });
+    }
+  });
 }

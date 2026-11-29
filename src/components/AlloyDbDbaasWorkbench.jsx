@@ -23,9 +23,11 @@ import {
   ExternalLink,
   HardDrive,
   Terminal,
+  ArrowRightLeft,
 } from "lucide-react";
 import MermaidArchitectureDiagram from "./MermaidArchitectureDiagram";
 import AlloyDbCloudRunBridgePanel from "./AlloyDbCloudRunBridgePanel";
+import AlloyDbBigQueryBridgePanel from "./AlloyDbBigQueryBridgePanel";
 
 const DBAAS_TABS = [
   { id: "SQL_EDITOR", label: "SQL Editor", icon: Terminal },
@@ -35,6 +37,7 @@ const DBAAS_TABS = [
   { id: "ACTIVITY", label: "Sessions & Perf", icon: Activity },
   { id: "USERS_PITR", label: "Users & Branching", icon: Users },
   { id: "CLOUD_RUN", label: "Cloud Run Wire", icon: Cloud },
+  { id: "BIGQUERY", label: "BigQuery Sync", icon: ArrowRightLeft },
 ];
 
 const NL2SQL_PRESETS = [
@@ -1261,6 +1264,22 @@ export default function AlloyDbDbaasWorkbench({
           overview={overview}
           database={connection.database || "postgres"}
           onRefreshOverview={onRefreshOverview}
+        />
+      )}
+
+      {/* TAB 7: BIGQUERY <-> ALLOYDB EXPRESS SQL BRIDGE */}
+      {activeTab === "BIGQUERY" && cluster && (
+        <AlloyDbBigQueryBridgePanel
+          projectId={projectId}
+          mode="ALLOYDB"
+          cluster={cluster}
+          connection={connection}
+          alloydbTables={(introspection.tables || []).map((t) => ({
+            schema: t.schema || "public",
+            name: t.name,
+          }))}
+          sqlActionsUnlocked={sqlActionsUnlocked}
+          onRunAlloySql={handleRunSqlAndFocus}
         />
       )}
     </div>

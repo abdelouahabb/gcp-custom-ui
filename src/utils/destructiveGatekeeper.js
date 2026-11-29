@@ -5924,6 +5924,8 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/alloydb/dbaas/wire-cloudrun') ||
       rawUrl.includes('/alloydb/dbaas/unwire-cloudrun') ||
       rawUrl.includes('/alloydb/dbaas/deploy-starter-cloudrun') ||
+      rawUrl.includes('/alloydb/dbaas/bigquery-bridge/alloydb-to-bq') ||
+      rawUrl.includes('/alloydb/dbaas/bigquery-bridge/bq-to-alloydb') ||
       rawUrl.includes('/aws-azure-parity/action') ||
       rawUrl.includes('/zombies/exterminate') ||
       rawUrl.includes('/dlp-rehydrate-from-secret-manager') ||
@@ -8135,6 +8137,37 @@ export function classifyDestructiveAxiosConfig(config) {
           laymanSummary: `In Plain English: Builds and deploys a real ${rtLabel} API using the official Google Cloud AlloyDB Language Connector (Zero-Password IAM) to Cloud Run in ${reg}, pre-wires its Service Account to AlloyDB Express "${body.clusterId || ''}", and runs a live /health PostgreSQL 18 latency probe.`,
           whatHappensNext: `1. Registers the Cloud Run runtime SA as ALLOYDB_IAM_USER on "${body.clusterId || ''}" and ensures roles/alloydb.client.\n2. Runs gcloud run deploy ${svcName} --source=... --region=${reg} with ALLOYDB_* env vars.\n3. Streams live Build -> Revision -> Traffic stages and probes GET <service-url>/health.`,
           confirmLabel: `Deploy ${rtLabel} API to Cloud Run`,
+        };
+      }
+      if (rawUrl.includes('/alloydb/dbaas/bigquery-bridge/alloydb-to-bq')) {
+        const dst = `${body.targetDataset || 'alloydb_sync'}.${body.targetTable || 'table'}`;
+        const disp = body.writeDisposition === 'WRITE_APPEND' ? 'append to' : 'create or overwrite';
+        return {
+          title: `Sync Live AlloyDB Express Data → BigQuery "${dst}"?`,
+          resourceKind: 'AlloyDB Express → BigQuery Load Job',
+          resourceName: dst,
+          projectId,
+          httpMethod: 'POST',
+          endpoint: rawUrl,
+          severity: 'MEDIUM',
+          laymanSummary: `In Plain English: Streams live rows from AlloyDB Express (${body.sourceTable || 'custom SELECT'}) as NDJSON and runs a real BigQuery Load Job (autodetect schema) to ${disp} \`${projectId}.${dst}\`.`,
+          whatHappensNext: `1. Executes read-only SELECT row_to_json(t) against AlloyDB Express.\n2. Auto-creates BigQuery dataset "${body.targetDataset || ''}" if missing.\n3. Runs BigQuery multipart Load Job (${body.writeDisposition || 'WRITE_TRUNCATE'}) and unlocks 1-click query in BigQuery Studio.`,
+          confirmLabel: `Load into BigQuery (${dst})`,
+        };
+      }
+      if (rawUrl.includes('/alloydb/dbaas/bigquery-bridge/bq-to-alloydb')) {
+        const dst = `${body.targetSchema || 'public'}.${body.targetTable || 'bq_table'}`;
+        return {
+          title: `Sync BigQuery Query Results → AlloyDB Express "${dst}"?`,
+          resourceKind: 'BigQuery → AlloyDB Express Operational Load',
+          resourceName: dst,
+          projectId,
+          httpMethod: 'POST',
+          endpoint: rawUrl,
+          severity: 'MEDIUM',
+          laymanSummary: `In Plain English: Executes your BigQuery SQL query live, auto-maps BigQuery types to PostgreSQL 18 DDL, and bulk-loads the rows into AlloyDB Express table "${dst}"${body.truncateFirst ? ' (truncating existing rows first)' : ''} so your Cloud Run APIs can serve them at sub-55ms latency.`,
+          whatHappensNext: `1. Runs live BigQuery SQL query via bigquery.googleapis.com/v2.\n2. Runs CREATE TABLE IF NOT EXISTS "${body.targetSchema || 'public'}"."${body.targetTable || ''}" in AlloyDB Express.\n3. Bulk-inserts all rows inside a single PostgreSQL transaction.`,
+          confirmLabel: `Load into AlloyDB (${dst})`,
         };
       }
       if (rawUrl.includes('/workload-manager/action')) {
