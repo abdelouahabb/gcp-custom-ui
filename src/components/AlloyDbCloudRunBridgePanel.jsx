@@ -47,7 +47,9 @@ export default function AlloyDbCloudRunBridgePanel({
   const [deployServiceId, setDeployServiceId] = useState("");
   const [deployAllowUnauth, setDeployAllowUnauth] = useState(true);
   const [deployBusy, setDeployBusy] = useState(false);
-  const [deployReceipt, setDeployReceipt] = useState(null);
+  const [deployJob, setDeployJob] = useState(null); // live polled job: { jobId, status, stages, logLines, url, buildLogUrl, elapsedMs, healthProbe, error }
+  const [deployClockMs, setDeployClockMs] = useState(Date.now());
+  const [showDeployLogs, setShowDeployLogs] = useState(true);
 
   // Live Probe & Logs state
   const [probeBusy, setProbeBusy] = useState("");
@@ -171,7 +173,8 @@ export default function AlloyDbCloudRunBridgePanel({
     setErrorMsg("");
     setStatusMsg("");
     setDeployBusy(true);
-    setDeployReceipt(null);
+    setDeployJob(null);
+    setShowDeployLogs(true);
     try {
       const res = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/alloydb/dbaas/deploy-starter-cloudrun`,
@@ -185,17 +188,54 @@ export default function AlloyDbCloudRunBridgePanel({
           allowUnauthenticated: deployAllowUnauth,
         }
       );
-      setDeployReceipt(res.data);
-      setStatusMsg(res.data?.message || "Deployed Cloud Run starter API!");
+      setDeployJob({
+        ...res.data,
+        startedLocalAt: Date.now(),
+        elapsedMs: 0,
+        logLines: [],
+      });
       setShowDeployForm(false);
-      await Promise.all([fetchAll(), onRefreshOverview ? onRefreshOverview() : Promise.resolve()]);
     } catch (e) {
+      setDeployBusy(false);
       if (e?.__destructiveCancelled) return;
       setErrorMsg(e?.response?.data?.error || e?.message || "Cloud Run starter deployment failed.");
-    } finally {
-      setDeployBusy(false);
     }
   };
+
+  // Live 1s elapsed timer + 1.5s backend poll while a Cloud Run starter deploy job is RUNNING
+  useEffect(() => {
+    if (!deployJob?.jobId || deployJob.status !== "RUNNING") return undefined;
+    const tick = setInterval(() => setDeployClockMs(Date.now()), 1000);
+    let cancelled = false;
+    const poll = async () => {
+      try {
+        const r = await axios.get(
+          `/api/project/${encodeURIComponent(projectId)}/alloydb/dbaas/deploy-jobs/${encodeURIComponent(deployJob.jobId)}`
+        );
+        if (cancelled) return;
+        const j = r.data || {};
+        setDeployJob((prev) => ({ ...(prev || {}), ...j }));
+        if (j.status === "SUCCEEDED" || j.status === "FAILED") {
+          setDeployBusy(false);
+          if (j.status === "SUCCEEDED") {
+            setStatusMsg(`Deployed live Cloud Run API "${j.serviceId}" (${j.region}) wired to AlloyDB Express!`);
+            await Promise.all([fetchAll(), onRefreshOverview ? onRefreshOverview() : Promise.resolve()]);
+          } else if (j.error) {
+            setErrorMsg(j.error);
+          }
+        }
+      } catch {
+        // retry on next tick
+      }
+    };
+    poll();
+    const timer = setInterval(poll, 1500);
+    return () => {
+      cancelled = true;
+      clearInterval(tick);
+      clearInterval(timer);
+    };
+  }, [deployJob?.jobId, deployJob?.status, projectId, fetchAll, onRefreshOverview]);
 
   const handleProbe = async (svc, overridePath) => {
     if (!projectId || !svc?.uri) return;
@@ -475,48 +515,211 @@ def health():
         </div>
       )}
 
-      {(deployReceipt || wireReceipt) && (() => {
-        const rec = deployReceipt || wireReceipt;
+      {/* Live 5-Stage Cloud Run Deployment Pipeline Stepper (Build -> Revision -> Traffic -> Endpoint -> /health DB Probe) */}
+      {deployJob && (() => {
+        const liveSec = Math.max(
+          0,
+          Math.floor(
+            (deployJob.status === "RUNNING"
+              ? Math.max(deployJob.elapsedMs || 0, deployClockMs - (deployJob.startedLocalAt || deployClockMs))
+              : deployJob.elapsedMs || 0) / 1000
+          )
+        );
+        const mm = String(Math.floor(liveSec / 60)).padStart(2, "0");
+        const ss = String(liveSec % 60).padStart(2, "0");
+        const doneCount = (deployJob.stages || []).filter((s) => s.status === "done" || s.status === "warn").length;
+        const totalStages = (deployJob.stages || []).length || 5;
+        const pct = deployJob.status === "SUCCEEDED" ? 100 : Math.min(95, Math.round(((doneCount + 0.35) / totalStages) * 100));
+
         return (
-          <div className="p-3 rounded-lg border border-emerald-500/40 bg-emerald-500/[0.05] space-y-2">
+          <div
+            className={`p-3.5 rounded-xl border space-y-3 ${
+              deployJob.status === "FAILED"
+                ? "border-rose-500/45 bg-rose-500/[0.04]"
+                : deployJob.status === "SUCCEEDED"
+                ? "border-emerald-500/45 bg-emerald-500/[0.04]"
+                : "border-blue-500/45 bg-blue-500/[0.04]"
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                {deployReceipt
-                  ? `Deployed & Wired: ${deployReceipt.serviceId}`
-                  : `Wiring Receipt: ${wireReceipt.serviceName?.split("/").pop()}`}
-              </span>
-              {deployReceipt?.url && (
-                <a
-                  href={`${deployReceipt.url}/health`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[11px] font-mono text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+              <div className="flex flex-wrap items-center gap-2">
+                {deployJob.status === "RUNNING" ? (
+                  <RefreshCw className="w-4 h-4 text-blue-500 animate-spin" />
+                ) : deployJob.status === "SUCCEEDED" ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 text-rose-500" />
+                )}
+                <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                  Cloud Run Deploy Pipeline — <code className="font-mono">{deployJob.serviceId}</code> ({deployJob.region})
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                    deployJob.status === "RUNNING"
+                      ? "bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                      : deployJob.status === "SUCCEEDED"
+                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                  }`}
                 >
-                  <span>{deployReceipt.url}/health</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
-            </div>
-            <div className="space-y-1 text-[11px] font-mono">
-              {(rec.steps || []).map((st, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                      st.status === "OK"
-                        ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                        : "bg-amber-500/20 text-amber-800 dark:text-amber-300"
-                    }`}
+                  {deployJob.status} · {mm}:{ss}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-[11px]">
+                {deployJob.buildLogUrl && (
+                  <a
+                    href={deployJob.buildLogUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
                   >
-                    {st.status}
-                  </span>
-                  <span className="font-semibold text-zinc-800 dark:text-zinc-200">{st.step}:</span>
-                  <span className="text-zinc-600 dark:text-zinc-400 truncate">{st.detail}</span>
+                    <span>Cloud Build Logs</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowDeployLogs((v) => !v)}
+                  className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 font-mono text-[10.5px] cursor-pointer"
+                >
+                  {showDeployLogs ? "Hide Console" : "Show Console"}
+                </button>
+                {deployJob.status !== "RUNNING" && (
+                  <button
+                    type="button"
+                    onClick={() => setDeployJob(null)}
+                    className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 font-mono text-[10.5px] cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Smooth Progress Bar */}
+            <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+              <div
+                className={`h-full transition-all duration-500 ${
+                  deployJob.status === "FAILED"
+                    ? "bg-rose-500"
+                    : deployJob.status === "SUCCEEDED"
+                    ? "bg-emerald-500"
+                    : "bg-blue-600"
+                }`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+
+            {/* 5 Real-Time Stages */}
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+              {(deployJob.stages || []).map((st, idx) => (
+                <div
+                  key={st.id}
+                  className={`p-2 rounded-lg border text-[11px] space-y-1 ${
+                    st.status === "in_progress"
+                      ? "border-blue-500/50 bg-blue-500/10"
+                      : st.status === "done"
+                      ? "border-emerald-500/40 bg-emerald-500/[0.07]"
+                      : st.status === "warn"
+                      ? "border-amber-500/45 bg-amber-500/10"
+                      : st.status === "failed"
+                      ? "border-rose-500/50 bg-rose-500/10"
+                      : "border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/50 opacity-70"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 font-bold">
+                    <span className="truncate">
+                      {idx + 1}. {st.label}
+                    </span>
+                    {st.status === "in_progress" && <RefreshCw className="w-3 h-3 text-blue-500 animate-spin shrink-0" />}
+                    {st.status === "done" && <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />}
+                    {st.status === "warn" && <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0" />}
+                    {st.status === "failed" && <AlertTriangle className="w-3 h-3 text-rose-500 shrink-0" />}
+                  </div>
+                  <div className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 break-words line-clamp-2">
+                    {st.detail}
+                  </div>
                 </div>
               ))}
             </div>
+
+            {/* Live Deployed Endpoint Launchpad */}
+            {deployJob.url && (
+              <div className="p-2.5 rounded-lg border border-emerald-500/40 bg-white dark:bg-zinc-950 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                    LIVE ENDPOINT
+                  </span>
+                  <a
+                    href={deployJob.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-blue-600 dark:text-blue-400 hover:underline truncate font-bold"
+                  >
+                    {deployJob.url}
+                  </a>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {["/health", "/api/tables", "/api/items"].map((ep) => (
+                    <a
+                      key={ep}
+                      href={`${deployJob.url}${ep}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-blue-500 text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1"
+                    >
+                      <span>{ep}</span>
+                      <ExternalLink className="w-2.5 h-2.5" />
+                    </a>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => copyText("deploy-url", deployJob.url)}
+                    className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    {copiedId === "deploy-url" ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                    <span>Copy</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Live Streamed gcloud Build & Deploy Console */}
+            {showDeployLogs && (deployJob.logLines || []).length > 0 && (
+              <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] max-h-40 overflow-y-auto whitespace-pre-wrap">
+                {(deployJob.logLines || []).join("\n")}
+              </pre>
+            )}
           </div>
         );
       })()}
+
+      {wireReceipt && (
+        <div className="p-3 rounded-lg border border-emerald-500/40 bg-emerald-500/[0.05] space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+              Wiring Receipt: {wireReceipt.serviceName?.split("/").pop()}
+            </span>
+          </div>
+          <div className="space-y-1 text-[11px] font-mono">
+            {(wireReceipt.steps || []).map((st, idx) => (
+              <div key={idx} className="flex items-center gap-2">
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    st.status === "OK"
+                      ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                      : "bg-amber-500/20 text-amber-800 dark:text-amber-300"
+                  }`}
+                >
+                  {st.status}
+                </span>
+                <span className="font-semibold text-zinc-800 dark:text-zinc-200">{st.step}:</span>
+                <span className="text-zinc-600 dark:text-zinc-400 truncate">{st.detail}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Probe Path & Env Toggle Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">

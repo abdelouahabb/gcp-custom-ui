@@ -1,4 +1,4 @@
-import { execFile } from 'child_process';
+import { execFile, spawn } from 'child_process';
 import { promisify } from 'util';
 import fs from 'fs';
 import os from 'os';
@@ -6,6 +6,7 @@ import path from 'path';
 import axios from 'axios';
 
 const execFileAsync = promisify(execFile);
+const activeStarterDeployJobs = new Map();
 
 const INTERNAL_SCHEMA_SQL_FILTER = `
   table_schema NOT IN ('pg_catalog', 'information_schema', 'pgsnap', 'perfsnap', 'ai', 'google_ml', 'google_columnar_engine', 'google_vacuum_mgmt', 'alloydb_internal')
@@ -1242,8 +1243,36 @@ export function registerAlloydbDbaasRoutes(app, deps) {
     }
   });
 
-  // 11. POST /api/project/:projectId/alloydb/dbaas/deploy-starter-cloudrun
-  // 1-Click Deploy a real Node.js 22 + @google-cloud/alloydb-connector (Zero-Password IAM) API to Cloud Run
+  // 11. GET /api/project/:projectId/alloydb/dbaas/deploy-jobs/:jobId
+  // Poll real-time Cloud Run starter build/deploy/revision/traffic/health-probe stages & live gcloud output
+  app.get('/api/project/:projectId/alloydb/dbaas/deploy-jobs/:jobId', (req, res) => {
+    const { projectId, jobId } = req.params;
+    const job = activeStarterDeployJobs.get(jobId);
+    if (!job || job.projectId !== projectId) {
+      return res.status(404).json({ ok: false, error: 'Deploy job not found or expired.' });
+    }
+    return res.json({
+      ok: true,
+      jobId: job.jobId,
+      serviceId: job.serviceId,
+      region: job.region,
+      clusterId: job.clusterId,
+      status: job.status, // 'RUNNING' | 'SUCCEEDED' | 'FAILED'
+      elapsedMs: (job.finishedAt || Date.now()) - job.startedAt,
+      stages: job.stages,
+      logLines: job.logLines.slice(-40),
+      url: job.url || '',
+      buildLogUrl: job.buildLogUrl || '',
+      serviceAccount: job.serviceAccount || '',
+      alloydbUsername: job.alloydbUsername || '',
+      instanceUri: job.instanceUri || '',
+      healthProbe: job.healthProbe || null,
+      error: job.error || null,
+    });
+  });
+
+  // 12. POST /api/project/:projectId/alloydb/dbaas/deploy-starter-cloudrun
+  // Starts an async, live-streamed Cloud Run deployment (IAM -> Build -> Revision -> Traffic/Endpoint -> /health DB Probe)
   app.post('/api/project/:projectId/alloydb/dbaas/deploy-starter-cloudrun', async (req, res) => {
     const { projectId } = req.params;
     const {
@@ -1268,117 +1297,196 @@ export function registerAlloydbDbaasRoutes(app, deps) {
       return res.status(400).json({ error: 'clusterId and valid region are required.' });
     }
 
-    let tmpDir = '';
-    try {
-      const { token } = await resolveRequestAuth(req);
-      if (!token) return res.status(401).json({ error: 'Not authenticated.' });
-      const encProj = encodeURIComponent(projectId);
-      const encReg = encodeURIComponent(region);
-      const steps = [];
+    const { token } = await resolveRequestAuth(req);
+    if (!token) return res.status(401).json({ error: 'Not authenticated.' });
 
-      // Step 1: Resolve project default Compute SA so we pre-wire IAM before deploy
-      const projRes = await gcpFetch(
-        `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}`,
-        token,
-        projectId,
-        { timeout: 6000 }
-      ).catch(() => null);
-      const saEmail = projRes?.projectNumber
-        ? `${projRes.projectNumber}-compute@developer.gserviceaccount.com`
-        : '';
-      const alloydbUsername = saEmail ? saEmail.replace(/\.gserviceaccount\.com$/i, '') : '';
+    const jobId = `deploy-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const instanceUri = `projects/${projectId}/locations/${region}/clusters/${clusterId}/instances/${instanceId || `${clusterId}-primary`}`;
+    const job = {
+      jobId,
+      projectId,
+      serviceId: cleanSvc,
+      region,
+      clusterId,
+      instanceUri,
+      status: 'RUNNING',
+      startedAt: Date.now(),
+      finishedAt: null,
+      url: '',
+      buildLogUrl: '',
+      serviceAccount: '',
+      alloydbUsername: '',
+      healthProbe: null,
+      error: null,
+      logLines: [],
+      stages: [
+        { id: 'IAM_WIRE', label: 'Pre-Wire IAM & AlloyDB User', status: 'in_progress', detail: 'Resolving Cloud Run runtime Service Account…' },
+        { id: 'BUILD', label: 'Build Container Image (Cloud Build)', status: 'pending', detail: 'Waiting for IAM pre-wiring…' },
+        { id: 'REVISION', label: 'Create Cloud Run Revision', status: 'pending', detail: 'Waiting for container image…' },
+        { id: 'TRAFFIC', label: 'Route Traffic & Live Endpoint', status: 'pending', detail: 'Waiting for revision…' },
+        { id: 'HEALTH_PROBE', label: 'Live /health PostgreSQL 18 Probe', status: 'pending', detail: 'Waiting for live URL…' },
+      ],
+    };
 
-      if (alloydbUsername) {
-        try {
-          await gcpFetch(
-            `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users?userId=${encodeURIComponent(alloydbUsername)}`,
-            token,
-            projectId,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: { userType: 'ALLOYDB_IAM_USER', databaseRoles: ['alloydbsuperuser'] },
-              timeout: 10000,
-            }
-          );
-          steps.push({ step: 'Register Cloud Run SA on AlloyDB', status: 'OK', detail: `Created ALLOYDB_IAM_USER "${alloydbUsername}"` });
-        } catch (uErr) {
-          const st = uErr?.response?.status;
-          const m = uErr?.response?.data?.error?.message || uErr?.message || '';
-          if (st === 409 || /already exists/i.test(m)) {
-            steps.push({ step: 'Register Cloud Run SA on AlloyDB', status: 'OK', detail: `"${alloydbUsername}" already registered` });
-          } else {
-            steps.push({ step: 'Register Cloud Run SA on AlloyDB', status: 'WARN', detail: m });
-          }
-        }
+    const setStage = (id, status, detail) => {
+      const st = job.stages.find((s) => s.id === id);
+      if (st) {
+        st.status = status;
+        if (detail !== undefined) st.detail = detail;
+      }
+    };
+    const pushLog = (line) => {
+      const clean = String(line || '').replace(/\x1b\[[0-9;]*m/g, '').trim();
+      if (!clean) return;
+      job.logLines.push(clean);
+      if (job.logLines.length > 120) job.logLines.shift();
+      const buildUrlMatch = clean.match(/https:\/\/console\.cloud\.google\.com\/cloud-build\/builds[^\s)]+/i);
+      if (buildUrlMatch) job.buildLogUrl = buildUrlMatch[0];
+      if (/building using dockerfile|uploading|creating build|step #/i.test(clean)) {
+        const b = job.stages.find((s) => s.id === 'BUILD');
+        if (b && b.status !== 'done') setStage('BUILD', 'in_progress', clean.slice(0, 120));
+      }
+      if (/creating revision|deploying container|deploying\.\.\./i.test(clean)) {
+        setStage('BUILD', 'done', 'Container image built & pushed to Artifact Registry');
+        setStage('REVISION', 'in_progress', clean.slice(0, 120));
+      }
+      if (/routing traffic|setting iam policy/i.test(clean)) {
+        setStage('BUILD', 'done', 'Container image built & pushed to Artifact Registry');
+        setStage('REVISION', 'done', 'Cloud Run revision created');
+        setStage('TRAFFIC', 'in_progress', clean.slice(0, 120));
+      }
+    };
 
-        // Grant roles/alloydb.client idempotently
-        try {
-          const policy = await gcpFetch(
-            `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:getIamPolicy`,
-            token,
-            projectId,
-            { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: {}, timeout: 10000 }
-          );
-          const bindings = Array.isArray(policy?.bindings) ? [...policy.bindings] : [];
-          const member = `serviceAccount:${saEmail}`;
-          const existing = bindings.find((b) => b.role === 'roles/alloydb.client');
-          if (!existing || !existing.members?.includes(member)) {
-            if (existing) existing.members = Array.from(new Set([...(existing.members || []), member]));
-            else bindings.push({ role: 'roles/alloydb.client', members: [member] });
+    activeStarterDeployJobs.set(jobId, job);
+    // Prune jobs older than 30 minutes
+    for (const [k, v] of activeStarterDeployJobs.entries()) {
+      if (Date.now() - v.startedAt > 30 * 60 * 1000) activeStarterDeployJobs.delete(k);
+    }
+
+    // Respond immediately so the frontend can display real-time stepped progress
+    res.json({
+      ok: true,
+      jobId,
+      serviceId: cleanSvc,
+      region,
+      clusterId,
+      status: job.status,
+      stages: job.stages,
+      message: `Started live Cloud Run deployment pipeline for "${cleanSvc}" (${region})…`,
+    });
+
+    // Run real pipeline asynchronously
+    (async () => {
+      let tmpDir = '';
+      try {
+        const encProj = encodeURIComponent(projectId);
+        const encReg = encodeURIComponent(region);
+
+        // Stage 1: IAM & AlloyDB Pre-Wiring
+        const projRes = await gcpFetch(
+          `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}`,
+          token,
+          projectId,
+          { timeout: 6000 }
+        ).catch(() => null);
+        const saEmail = projRes?.projectNumber
+          ? `${projRes.projectNumber}-compute@developer.gserviceaccount.com`
+          : '';
+        const alloydbUsername = saEmail ? saEmail.replace(/\.gserviceaccount\.com$/i, '') : '';
+        job.serviceAccount = saEmail;
+        job.alloydbUsername = alloydbUsername;
+
+        if (alloydbUsername) {
+          pushLog(`[IAM] Registering ${alloydbUsername} as ALLOYDB_IAM_USER on ${clusterId}…`);
+          try {
             await gcpFetch(
-              `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:setIamPolicy`,
+              `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/clusters/${encodeURIComponent(clusterId)}/users?userId=${encodeURIComponent(alloydbUsername)}`,
               token,
               projectId,
-              { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: { policy: { ...policy, bindings } }, timeout: 12000 }
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: { userType: 'ALLOYDB_IAM_USER', databaseRoles: ['alloydbsuperuser'] },
+                timeout: 10000,
+              }
             );
-            steps.push({ step: 'Grant roles/alloydb.client', status: 'OK', detail: `Granted to ${member}` });
-          } else {
-            steps.push({ step: 'Verify roles/alloydb.client', status: 'OK', detail: `${member} already granted` });
+            pushLog(`[IAM] Registered ALLOYDB_IAM_USER "${alloydbUsername}"`);
+          } catch (uErr) {
+            const st = uErr?.response?.status;
+            const m = uErr?.response?.data?.error?.message || uErr?.message || '';
+            if (st === 409 || /already exists/i.test(m)) {
+              pushLog(`[IAM] "${alloydbUsername}" already registered on ${clusterId}`);
+            } else {
+              pushLog(`[IAM WARN] ${m}`);
+            }
           }
-        } catch (iamErr) {
-          steps.push({ step: 'Grant roles/alloydb.client', status: 'WARN', detail: iamErr?.message || 'IAM update skipped' });
+
+          try {
+            const policy = await gcpFetch(
+              `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:getIamPolicy`,
+              token,
+              projectId,
+              { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: {}, timeout: 10000 }
+            );
+            const bindings = Array.isArray(policy?.bindings) ? [...policy.bindings] : [];
+            const member = `serviceAccount:${saEmail}`;
+            const existing = bindings.find((b) => b.role === 'roles/alloydb.client');
+            if (!existing || !existing.members?.includes(member)) {
+              if (existing) existing.members = Array.from(new Set([...(existing.members || []), member]));
+              else bindings.push({ role: 'roles/alloydb.client', members: [member] });
+              await gcpFetch(
+                `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:setIamPolicy`,
+                token,
+                projectId,
+                { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: { policy: { ...policy, bindings } }, timeout: 12000 }
+              );
+              pushLog(`[IAM] Granted roles/alloydb.client to ${member}`);
+            } else {
+              pushLog(`[IAM] Verified roles/alloydb.client on ${member}`);
+            }
+          } catch (iamErr) {
+            pushLog(`[IAM WARN] Could not update roles/alloydb.client: ${iamErr?.message || 'skipped'}`);
+          }
         }
-      }
+        setStage('IAM_WIRE', 'done', saEmail ? `SA ${saEmail} ready with Zero-Password IAM` : 'IAM pre-check complete');
 
-      // Step 2: Generate real Node.js 22 Express + @google-cloud/alloydb-connector starter source
-      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cloudpulse-alloyrun-'));
-      fs.writeFileSync(
-        path.join(tmpDir, 'package.json'),
-        JSON.stringify(
-          {
-            name: cleanSvc,
-            version: '1.0.0',
-            type: 'module',
-            scripts: { start: 'node server.js' },
-            dependencies: {
-              '@google-cloud/alloydb-connector': '^1.1.0',
-              express: '^4.21.2',
-              pg: '^8.13.1',
+        // Stage 2–4: Generate real Node.js 22 Express + @google-cloud/alloydb-connector source & run gcloud run deploy
+        setStage('BUILD', 'in_progress', 'Packaging Node.js 22 + @google-cloud/alloydb-connector source…');
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cloudpulse-alloyrun-'));
+        fs.writeFileSync(
+          path.join(tmpDir, 'package.json'),
+          JSON.stringify(
+            {
+              name: cleanSvc,
+              version: '1.0.0',
+              type: 'module',
+              scripts: { start: 'node server.js' },
+              dependencies: {
+                '@google-cloud/alloydb-connector': '^1.1.0',
+                express: '^4.21.2',
+                pg: '^8.13.1',
+              },
             },
-          },
-          null,
-          2
-        )
-      );
-
-      fs.writeFileSync(
-        path.join(tmpDir, 'Dockerfile'),
-        [
-          'FROM node:22-slim',
-          'WORKDIR /app',
-          'COPY package.json ./',
-          'RUN npm install --omit=dev',
-          'COPY server.js ./',
-          'ENV PORT=8080',
-          'EXPOSE 8080',
-          'CMD ["node", "server.js"]',
-        ].join('\n')
-      );
-
-      fs.writeFileSync(
-        path.join(tmpDir, 'server.js'),
-        `import express from 'express';
+            null,
+            2
+          )
+        );
+        fs.writeFileSync(
+          path.join(tmpDir, 'Dockerfile'),
+          [
+            'FROM node:22-slim',
+            'WORKDIR /app',
+            'COPY package.json ./',
+            'RUN npm install --omit=dev',
+            'COPY server.js ./',
+            'ENV PORT=8080',
+            'EXPOSE 8080',
+            'CMD ["node", "server.js"]',
+          ].join('\n')
+        );
+        fs.writeFileSync(
+          path.join(tmpDir, 'server.js'),
+          `import express from 'express';
 import pg from 'pg';
 import { Connector, AuthTypes, IpAddressTypes } from '@google-cloud/alloydb-connector';
 
@@ -1467,104 +1575,123 @@ app.post('/api/items', async (req, res) => {
 const port = Number(process.env.PORT || 8080);
 app.listen(port, '0.0.0.0', () => console.log('AlloyDB Express Cloud Run API listening on port', port));
 `
-      );
+        );
 
-      // Step 3: Deploy live via gcloud run deploy --source
-      const instanceUri = `projects/${projectId}/locations/${region}/clusters/${clusterId}/instances/${instanceId || `${clusterId}-primary`}`;
-      const cleanDns = String(publicDnsName || '').replace(/\.$/, '');
-      const envPairs = [
-        `ALLOYDB_INSTANCE_URI=${instanceUri}`,
-        `ALLOYDB_CLUSTER=${clusterId}`,
-        `ALLOYDB_REGION=${region}`,
-        `ALLOYDB_DB=${database || 'postgres'}`,
-        `ALLOYDB_IAM_USER=${alloydbUsername}`,
-        `ALLOYDB_AUTH_MODE=IAM_TOKEN`,
-        ...(cleanDns ? [`ALLOYDB_PUBLIC_DNS=${cleanDns}`] : []),
-      ];
+        const cleanDns = String(publicDnsName || '').replace(/\.$/, '');
+        const envPairs = [
+          `ALLOYDB_INSTANCE_URI=${instanceUri}`,
+          `ALLOYDB_CLUSTER=${clusterId}`,
+          `ALLOYDB_REGION=${region}`,
+          `ALLOYDB_DB=${database || 'postgres'}`,
+          `ALLOYDB_IAM_USER=${alloydbUsername}`,
+          `ALLOYDB_AUTH_MODE=IAM_TOKEN`,
+          ...(cleanDns ? [`ALLOYDB_PUBLIC_DNS=${cleanDns}`] : []),
+        ];
 
-      const gcloudArgs = [
-        'run',
-        'deploy',
-        cleanSvc,
-        `--source=${tmpDir}`,
-        `--region=${region}`,
-        `--project=${projectId}`,
-        `--set-env-vars=${envPairs.join(',')}`,
-        allowUnauthenticated ? '--allow-unauthenticated' : '--no-allow-unauthenticated',
-        '--quiet',
-        '--format=json',
-      ];
+        const gcloudArgs = [
+          'run',
+          'deploy',
+          cleanSvc,
+          `--source=${tmpDir}`,
+          `--region=${region}`,
+          `--project=${projectId}`,
+          `--set-env-vars=${envPairs.join(',')}`,
+          allowUnauthenticated ? '--allow-unauthenticated' : '--no-allow-unauthenticated',
+          '--quiet',
+          '--format=json',
+        ];
 
-      const { stdout } = await execFileAsync('gcloud', gcloudArgs, {
-        timeout: 300000,
-        maxBuffer: 8 * 1024 * 1024,
-      });
-
-      let deployed = null;
-      try {
-        deployed = JSON.parse(String(stdout || '{}'));
-      } catch {
-        deployed = null;
-      }
-      const serviceUrl = deployed?.status?.url || '';
-      steps.push({
-        step: 'Deploy Cloud Run Service',
-        status: 'OK',
-        detail: serviceUrl || `Deployed "${cleanSvc}" in ${region}`,
-      });
-
-      // Step 4: Live /health smoke probe right after deploy
-      let healthProbe = null;
-      if (serviceUrl && allowUnauthenticated) {
-        const t0 = Date.now();
-        try {
-          const pRes = await axios.get(`${serviceUrl}/health`, { timeout: 15000, validateStatus: () => true });
-          healthProbe = { ok: pRes.status >= 200 && pRes.status < 400, status: pRes.status, rttMs: Date.now() - t0, body: pRes.data };
-          steps.push({
-            step: 'Live /health DB Probe',
-            status: healthProbe.ok ? 'OK' : 'WARN',
-            detail: healthProbe.ok
-              ? `HTTP ${pRes.status} · DB RTT ${pRes.data?.dbLatencyMs ?? '?'}ms (${pRes.data?.usr || alloydbUsername})`
-              : `HTTP ${pRes.status}: ${pRes.data?.error || 'Check logs'}`,
+        pushLog(`[DEPLOY] gcloud ${gcloudArgs.slice(0, 6).join(' ')} …`);
+        const stdoutChunks = [];
+        const exitCode = await new Promise((resolve, reject) => {
+          const proc = spawn('gcloud', gcloudArgs, { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env } });
+          const timer = setTimeout(() => {
+            try { proc.kill('SIGTERM'); } catch { /* ignore */ }
+            reject(new Error('gcloud run deploy timed out after 5 minutes.'));
+          }, 300000);
+          proc.stdout?.on('data', (chunk) => {
+            stdoutChunks.push(String(chunk));
           });
-        } catch (pErr) {
-          steps.push({ step: 'Live /health DB Probe', status: 'WARN', detail: pErr?.message || 'Probe failed' });
+          proc.stderr?.on('data', (chunk) => {
+            String(chunk)
+              .split(/\r?\n/)
+              .forEach((l) => pushLog(l));
+          });
+          proc.once('error', (e) => {
+            clearTimeout(timer);
+            reject(e);
+          });
+          proc.once('close', (code) => {
+            clearTimeout(timer);
+            resolve(code ?? 1);
+          });
+        });
+
+        if (exitCode !== 0) {
+          throw new Error(job.logLines.slice(-4).join(' | ') || `gcloud run deploy exited with code ${exitCode}`);
         }
-      }
 
-      recordFlightEvent(projectId, {
-        action: 'ALLOYDB_CLOUD_RUN_STARTER_DEPLOYED',
-        resourceType: 'CLOUD_RUN_SERVICE',
-        resourceName: cleanSvc,
-        region,
-        summary: `Deployed pre-wired AlloyDB Express API "${cleanSvc}" to Cloud Run (${region})`,
-      });
-
-      return res.json({
-        ok: true,
-        serviceId: cleanSvc,
-        region,
-        url: serviceUrl,
-        serviceAccount: saEmail,
-        alloydbUsername,
-        instanceUri,
-        steps,
-        healthProbe,
-        message: `Deployed live Cloud Run API "${cleanSvc}" wired to AlloyDB Express "${clusterId}"!`,
-      });
-    } catch (err) {
-      return res.status(400).json({
-        ok: false,
-        error: String(err?.stderr || err?.response?.data?.error?.message || err?.message || 'Cloud Run starter deployment failed.').slice(0, 1200),
-      });
-    } finally {
-      if (tmpDir) {
+        let deployed = null;
         try {
-          fs.rmSync(tmpDir, { recursive: true, force: true });
+          deployed = JSON.parse(stdoutChunks.join('').trim() || '{}');
         } catch {
-          // ignore cleanup failure
+          deployed = null;
+        }
+        const serviceUrl = deployed?.status?.url || '';
+        job.url = serviceUrl;
+        setStage('BUILD', 'done', 'Container image built & pushed');
+        setStage('REVISION', 'done', deployed?.status?.latestReadyRevisionName || 'New Cloud Run revision ready');
+        setStage('TRAFFIC', 'done', serviceUrl || `100% traffic routed to "${cleanSvc}"`);
+
+        // Stage 5: Live /health PostgreSQL 18 Probe
+        if (serviceUrl && allowUnauthenticated) {
+          setStage('HEALTH_PROBE', 'in_progress', `Probing GET ${serviceUrl}/health…`);
+          const t0 = Date.now();
+          try {
+            const pRes = await axios.get(`${serviceUrl}/health`, { timeout: 15000, validateStatus: () => true });
+            job.healthProbe = {
+              ok: pRes.status >= 200 && pRes.status < 400,
+              status: pRes.status,
+              rttMs: Date.now() - t0,
+              body: pRes.data,
+            };
+            setStage(
+              'HEALTH_PROBE',
+              job.healthProbe.ok ? 'done' : 'warn',
+              job.healthProbe.ok
+                ? `HTTP ${pRes.status} · DB RTT ${pRes.data?.dbLatencyMs ?? '?'}ms (${pRes.data?.usr || alloydbUsername})`
+                : `HTTP ${pRes.status}: ${pRes.data?.error || 'Check Cloud Run logs'}`
+            );
+          } catch (pErr) {
+            setStage('HEALTH_PROBE', 'warn', pErr?.message || 'Health probe timed out');
+          }
+        } else {
+          setStage('HEALTH_PROBE', 'done', 'Private service deployed (authenticated access required)');
+        }
+
+        recordFlightEvent(projectId, {
+          action: 'ALLOYDB_CLOUD_RUN_STARTER_DEPLOYED',
+          resourceType: 'CLOUD_RUN_SERVICE',
+          resourceName: cleanSvc,
+          region,
+          summary: `Deployed pre-wired AlloyDB Express API "${cleanSvc}" to Cloud Run (${region})`,
+        });
+        job.status = 'SUCCEEDED';
+        job.finishedAt = Date.now();
+      } catch (err) {
+        const msg = String(err?.message || 'Cloud Run starter deployment failed.').slice(0, 1200);
+        job.error = msg;
+        job.status = 'FAILED';
+        job.finishedAt = Date.now();
+        const active = job.stages.find((s) => s.status === 'in_progress') || job.stages[1];
+        if (active) active.status = 'failed';
+        if (active) active.detail = msg.slice(0, 140);
+        pushLog(`[ERROR] ${msg}`);
+      } finally {
+        if (tmpDir) {
+          try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* ignore */ }
         }
       }
-    }
+    })();
   });
 }
