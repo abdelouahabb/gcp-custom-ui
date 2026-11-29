@@ -1045,7 +1045,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                 </label>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+              <div className={`grid grid-cols-1 ${services.length > 1 ? "lg:grid-cols-2" : ""} gap-2.5`}>
                 {services.map((svc) => {
                   const saRegistered = clusterIamSet.has(String(svc.alloydbUsername || "").toLowerCase());
                   const wiredHere =
