@@ -4055,7 +4055,7 @@ export default function XtermWebSshTerminal({
                       type="button"
                       disabled={Boolean(scpActionBusy)}
                       onClick={handleBatchDeleteScpEntries}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Delete ({scpSelectedPaths.length})</span>

@@ -1671,7 +1671,7 @@ export default function SreWarRoomPerimeterStudio({
                             checkName: u.name,
                           })
                         }
-                        className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer"
                       >
                         Delete
                       </button>
@@ -1788,7 +1788,7 @@ export default function SreWarRoomPerimeterStudio({
                             policyName: ap.name,
                           })
                         }
-                        className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer"
                       >
                         Delete
                       </button>
@@ -2075,7 +2075,7 @@ export default function SreWarRoomPerimeterStudio({
                         metricName: m.name,
                       })
                     }
-                    className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer"
                   >
                     Delete
                   </button>

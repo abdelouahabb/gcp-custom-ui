@@ -1186,7 +1186,7 @@ export default function EngineerWishlistWave2({
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleExterminateZombie(z)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-mono font-bold py-1.5 px-3 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-mono font-bold py-1.5 px-3 rounded-md transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {isBusy ? (
                         <RefreshCw className="w-3.5 h-3.5 animate-spin" />

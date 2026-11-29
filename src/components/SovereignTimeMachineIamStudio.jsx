@@ -2269,7 +2269,7 @@ export default function SovereignTimeMachineIamStudio({
                             )
                           }
                           title="Review & approve permanently revoking this stolen Service Account JSON key"
-                          className="px-2.5 py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-[11px] font-mono font-bold cursor-pointer inline-flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[11px] font-mono font-bold cursor-pointer inline-flex items-center gap-1"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Revoke Stolen Key...</span>
@@ -3823,7 +3823,7 @@ export default function SovereignTimeMachineIamStudio({
                                     isShreddedKey
                                       ? 'bg-emerald-600 text-white border-emerald-500'
                                       : isDeletingKey
-                                      ? 'bg-red-600 text-white border-red-500'
+                                      ? 'bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 border-red-500'
                                       : 'bg-red-500/10 hover:bg-red-500/20 text-red-500 border-red-500/30'
                                   }`}
                                 >
@@ -4157,7 +4157,7 @@ export default function SovereignTimeMachineIamStudio({
                                                   className={`px-2 py-0.5 rounded border text-[10px] font-bold cursor-pointer inline-flex items-center gap-1 ${
                                                     secretActionBusy ===
                                                     `VER:${s.secretId}:${v.version}:DESTROY`
-                                                      ? 'bg-red-600 text-white border-red-500'
+                                                      ? 'bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 border-red-500'
                                                       : 'bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border-red-500/30'
                                                   }`}
                                                 >

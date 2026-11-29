@@ -1720,6 +1720,7 @@ export default function CloudStorageStudio({
                   .map((b) => {
                   const isSelected = selectedBucket?.name === b.name;
                   const isCheckedForBatch = selectedBucketNames.includes(b.name);
+                  const isDeletingBucket = busyKey === `delete-${b.name}`;
                   const isHardened =
                     b.publicAccessPrevention === 'enforced' &&
                     b.uniformBucketLevelAccess &&
@@ -1727,29 +1728,49 @@ export default function CloudStorageStudio({
                   return (
                     <div
                       key={b.name}
-                      onClick={() => handleSelectActiveBucket(b.name)}
-                      className={`p-4 rounded-2xl border transition-all space-y-3 font-mono cursor-pointer ${
-                        isSelected
-                          ? 'bg-amber-500/[0.06] border-amber-500 ring-1 ring-amber-500/40 shadow-md'
+                      onClick={() => !isDeletingBucket && handleSelectActiveBucket(b.name)}
+                      className={`relative overflow-hidden p-4 rounded-2xl border transition-all space-y-3 font-mono ${
+                        isDeletingBucket
+                          ? 'border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none pointer-events-none'
+                          : isSelected
+                          ? 'bg-amber-500/[0.06] border-amber-500 ring-1 ring-amber-500/40 shadow-md cursor-pointer'
                           : isCheckedForBatch
-                          ? 'bg-blue-500/[0.03] border-blue-500/60'
-                          : 'bg-white dark:bg-zinc-900/70 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
+                          ? 'bg-blue-500/[0.03] border-blue-500/60 cursor-pointer'
+                          : 'bg-white dark:bg-zinc-900/70 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40 cursor-pointer'
                       }`}
                     >
+                      {isDeletingBucket && (
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-red-500/20 overflow-hidden">
+                          <div className="h-full w-1/2 bg-red-500 animate-pulse" />
+                        </div>
+                      )}
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
                             <input
                               type="checkbox"
                               checked={isCheckedForBatch}
+                              disabled={isDeletingBucket}
                               onClick={(e) => e.stopPropagation()}
                               onChange={() => handleToggleSelectBucket(b.name)}
                               title={`Select gs://${b.name} for batch sweep or deletion`}
                               className="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0"
                             />
-                            <span className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
+                            <span
+                              className={`text-sm font-extrabold ${
+                                isDeletingBucket
+                                  ? 'line-through text-zinc-400'
+                                  : 'text-zinc-900 dark:text-zinc-100'
+                              }`}
+                            >
                               gs://{b.name}
                             </span>
+                            {isDeletingBucket && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-500 border border-red-500/35 font-extrabold uppercase inline-flex items-center gap-1">
+                                <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                                <span>DELETING BUCKET…</span>
+                              </span>
+                            )}
                             {isSelected && (
                               <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40 font-extrabold uppercase">
                                 ACTIVE BUCKET
@@ -1971,15 +1992,19 @@ export default function CloudStorageStudio({
 
                       <button
                         type="button"
-                        disabled={busyKey === `delete-${b.name}`}
+                        disabled={isDeletingBucket}
                         onClick={() => handleEmptyAndDeleteBucket(b)}
-                        className="w-full h-8 px-2 rounded-md bg-red-500/10 hover:bg-red-600 hover:text-white text-red-600 dark:text-red-400 border border-red-500/30 text-[11px] font-bold cursor-pointer inline-flex items-center justify-center gap-1"
+                        className="w-full h-8 px-2 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[11px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 disabled:opacity-60"
                         title="Empties all object versions and deletes bucket without 409 BucketNotEmpty error"
                       >
-                        <Trash2 className="w-3 h-3 shrink-0" />
+                        {isDeletingBucket ? (
+                          <RefreshCw className="w-3 h-3 shrink-0 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3 h-3 shrink-0" />
+                        )}
                         <span className="truncate">
-                          {busyKey === `delete-${b.name}`
-                            ? 'Purging...'
+                          {isDeletingBucket
+                            ? 'Deleting…'
                             : 'Empty & Delete'}
                         </span>
                       </button>

@@ -3492,7 +3492,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer"
                       >
                         Delete Exclusion
                       </button>
@@ -4177,7 +4177,7 @@ Format your response with clear Markdown headings:${
                       })
                     }
                     disabled={Boolean(actionBusy)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>
@@ -4266,7 +4266,7 @@ Format your response with clear Markdown headings:${
                         })
                       }
                       disabled={Boolean(actionBusy)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Purge Static Key &amp; Enforce OS Login</span>
@@ -5197,7 +5197,7 @@ Format your response with clear Markdown headings:${
                             })
                           }
                           disabled={Boolean(actionBusy)}
-                          className="px-2 py-0.5 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer"
                         >
                           Delete Route
                         </button>
@@ -6605,7 +6605,7 @@ Format your response with clear Markdown headings:${
                             priority: waf.priority,
                           })
                         }
-                        className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-rose-600 hover:text-white text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 hover:text-white text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
                       >
                         Remove
                       </button>

@@ -1353,17 +1353,39 @@ LIMIT 25;`;
                 const hasPartitionTtl = Number(ds.defaultPartitionExpirationDays) > 0;
                 const isBankerRounding =
                   ds.defaultRoundingMode === 'ROUND_HALF_EVEN';
+                const isDeletingDataset = hardeningId === `delete-${ds.datasetId}`;
                 return (
                   <div
                     key={ds.datasetId}
-                    className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4"
+                    className={`relative overflow-hidden border rounded-2xl p-5 shadow-sm space-y-4 transition-all ${
+                      isDeletingDataset
+                        ? 'border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none pointer-events-none'
+                        : 'bg-white dark:bg-[#202124] border-zinc-200 dark:border-zinc-800'
+                    }`}
                   >
+                    {isDeletingDataset && (
+                      <div className="absolute top-0 left-0 right-0 h-1 bg-red-500/20 overflow-hidden">
+                        <div className="h-full w-1/2 bg-red-500 animate-pulse" />
+                      </div>
+                    )}
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-sm font-black text-zinc-950 dark:text-white">
+                          <span
+                            className={`font-mono text-sm font-black ${
+                              isDeletingDataset
+                                ? 'line-through text-zinc-400'
+                                : 'text-zinc-950 dark:text-white'
+                            }`}
+                          >
                             {projectId}.{ds.datasetId}
                           </span>
+                          {isDeletingDataset && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-red-500/20 text-red-500 border border-red-500/35 inline-flex items-center gap-1">
+                              <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                              <span>DELETING DATASET…</span>
+                            </span>
+                          )}
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                             {ds.location}
                           </span>
@@ -1545,10 +1567,14 @@ LIMIT 25;`;
                             handleDeleteDataset(ds.datasetId, ds.location)
                           }
                           title={`Delete BigQuery dataset ${projectId}.${ds.datasetId} (including tables)`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-mono font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-mono font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 transition-colors cursor-pointer disabled:opacity-55"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Delete</span>
+                          {isDeletingDataset ? (
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
+                          <span>{isDeletingDataset ? 'Deleting…' : 'Delete'}</span>
                         </button>
                       </div>
                     </div>

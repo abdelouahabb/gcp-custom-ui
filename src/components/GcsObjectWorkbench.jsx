@@ -3418,10 +3418,18 @@ export default function GcsObjectWorkbench({
                         disabled={
                           busyKey === `obj-del-${o.name}-${o.generation}`
                         }
-                        className="p-1.5 rounded-md bg-red-500/10 text-red-500 hover:bg-red-600 hover:text-white cursor-pointer transition-colors"
-                        title="Delete object"
+                        className="p-1.5 rounded-md bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 border border-red-500/25 cursor-pointer transition-colors disabled:opacity-50"
+                        title={
+                          busyKey === `obj-del-${o.name}-${o.generation}`
+                            ? 'Deleting object…'
+                            : 'Delete object'
+                        }
                       >
-                        <Trash2 className="w-3 h-3" />
+                        {busyKey === `obj-del-${o.name}-${o.generation}` ? (
+                          <RefreshCw className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3 h-3" />
+                        )}
                       </button>
                     </div>
                   </div>
