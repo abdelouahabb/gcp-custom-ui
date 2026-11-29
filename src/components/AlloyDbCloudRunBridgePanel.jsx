@@ -45,7 +45,7 @@ export default function AlloyDbCloudRunBridgePanel({
 
   const [showDeployForm, setShowDeployForm] = useState(false);
   const [deployServiceId, setDeployServiceId] = useState("");
-  const [deployRuntime, setDeployRuntime] = useState("PYTHON_FASTAPI"); // 'PYTHON_FASTAPI' | 'NODE_22' | 'GO_123'
+  const [deployRuntime, setDeployRuntime] = useState("PYTHON_315_FASTAPI"); // 'PYTHON_315_FASTAPI' | 'PYTHON_314_FASTAPI' | 'NODE_24' | 'GO_125'
   const [deployAllowUnauth, setDeployAllowUnauth] = useState(true);
   const [deployBusy, setDeployBusy] = useState(false);
   const [deployJob, setDeployJob] = useState(null); // live polled job: { jobId, status, stages, logLines, url, buildLogUrl, elapsedMs, healthProbe, error }
@@ -458,9 +458,10 @@ def health():
                 onChange={(e) => setDeployRuntime(e.target.value)}
                 className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono text-zinc-900 dark:text-zinc-100"
               >
-                <option value="PYTHON_FASTAPI">Python 3.12 (FastAPI + SQLAlchemy)</option>
-                <option value="NODE_22">Node.js 22 (Express + pg)</option>
-                <option value="GO_123">Go 1.23 (alloydbconn + pgx/v5)</option>
+                <option value="PYTHON_315_FASTAPI">Python 3.15 (FastAPI + SQLAlchemy)</option>
+                <option value="PYTHON_314_FASTAPI">Python 3.14 (FastAPI + SQLAlchemy)</option>
+                <option value="NODE_24">Node.js 24 LTS (Express + pg)</option>
+                <option value="GO_125">Go 1.25 (alloydbconn + pgx/v5)</option>
               </select>
             </div>
             <div>

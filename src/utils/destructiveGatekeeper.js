@@ -8117,11 +8117,13 @@ export function classifyDestructiveAxiosConfig(config) {
         const svcName = body.serviceId || `${body.clusterId || 'alloydb'}-api`;
         const reg = body.region || 'us-west1';
         const rtLabel =
-          body.runtime === 'PYTHON_FASTAPI'
-            ? 'Python 3.12 FastAPI'
-            : body.runtime === 'GO_123'
-            ? 'Go 1.23 (pgx/v5)'
-            : 'Node.js 22 Express';
+          body.runtime === 'PYTHON_315_FASTAPI'
+            ? 'Python 3.15 FastAPI'
+            : body.runtime === 'PYTHON_314_FASTAPI'
+            ? 'Python 3.14 FastAPI'
+            : body.runtime === 'GO_125'
+            ? 'Go 1.25 (pgx/v5)'
+            : 'Node.js 24 LTS Express';
         return {
           title: `Deploy Live ${rtLabel} Serverless API "${svcName}" to Cloud Run (${reg}) Wired to AlloyDB Express?`,
           resourceKind: 'Cloud Run v2 + AlloyDB Express Full-Stack Deploy',

@@ -1283,18 +1283,24 @@ export function registerAlloydbDbaasRoutes(app, deps) {
       publicDnsName = '',
       database = 'postgres',
       allowUnauthenticated = true,
-      runtime = 'NODE_22', // 'NODE_22' | 'PYTHON_FASTAPI' | 'GO_123'
+      runtime = 'PYTHON_315_FASTAPI', // 'PYTHON_315_FASTAPI' | 'PYTHON_314_FASTAPI' | 'NODE_24' | 'GO_125'
     } = req.body || {};
 
-    const cleanRuntime = ['NODE_22', 'PYTHON_FASTAPI', 'GO_123'].includes(String(runtime).toUpperCase())
-      ? String(runtime).toUpperCase()
-      : 'NODE_22';
-    const runtimeLabel =
-      cleanRuntime === 'PYTHON_FASTAPI'
-        ? 'Python 3.12 FastAPI + google-cloud-alloydb-connector'
-        : cleanRuntime === 'GO_123'
-        ? 'Go 1.23 + alloydbconn + pgx/v5'
-        : 'Node.js 22 Express + @google-cloud/alloydb-connector';
+    const rtUpper = String(runtime || 'PYTHON_315_FASTAPI').toUpperCase();
+    const cleanRuntime = ['PYTHON_315_FASTAPI', 'PYTHON_314_FASTAPI', 'NODE_24', 'GO_125'].includes(rtUpper)
+      ? rtUpper
+      : rtUpper === 'PYTHON_FASTAPI'
+      ? 'PYTHON_315_FASTAPI'
+      : rtUpper === 'GO_123'
+      ? 'GO_125'
+      : 'NODE_24';
+    const isPythonRuntime = cleanRuntime === 'PYTHON_315_FASTAPI' || cleanRuntime === 'PYTHON_314_FASTAPI';
+    const pythonVersionTag = cleanRuntime === 'PYTHON_314_FASTAPI' ? '3.14' : '3.15';
+    const runtimeLabel = isPythonRuntime
+      ? `Python ${pythonVersionTag} FastAPI + google-cloud-alloydb-connector`
+      : cleanRuntime === 'GO_125'
+      ? 'Go 1.25 + alloydbconn + pgx/v5'
+      : 'Node.js 24 LTS Express + @google-cloud/alloydb-connector';
 
     const cleanSvc = String(serviceId || `${clusterId}-api`)
       .toLowerCase()
@@ -1465,21 +1471,21 @@ export function registerAlloydbDbaasRoutes(app, deps) {
         setStage('BUILD', 'in_progress', `Packaging ${runtimeLabel} source…`);
         tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cloudpulse-alloyrun-'));
 
-        if (cleanRuntime === 'PYTHON_FASTAPI') {
+        if (isPythonRuntime) {
           fs.writeFileSync(
             path.join(tmpDir, 'requirements.txt'),
             [
-              'fastapi==0.115.6',
-              'uvicorn[standard]==0.32.1',
-              'SQLAlchemy==2.0.36',
-              'pg8000==1.31.2',
-              'google-cloud-alloydb-connector[pg8000]==1.4.2',
+              'fastapi>=0.115',
+              'uvicorn[standard]>=0.34',
+              'SQLAlchemy>=2.0',
+              'pg8000>=1.31',
+              'google-cloud-alloydb-connector[pg8000]>=1.4',
             ].join('\n')
           );
           fs.writeFileSync(
             path.join(tmpDir, 'Dockerfile'),
             [
-              'FROM python:3.12-slim',
+              `FROM python:${pythonVersionTag}-slim`,
               'WORKDIR /app',
               'COPY requirements.txt ./',
               'RUN pip install --no-cache-dir -r requirements.txt',
@@ -1523,7 +1529,7 @@ def root():
     return {
         "service": os.environ.get("K_SERVICE", "${cleanSvc}"),
         "revision": os.environ.get("K_REVISION", "local"),
-        "runtime": "Python 3.12 FastAPI",
+        "runtime": "Python ${pythonVersionTag} FastAPI",
         "alloydbCluster": os.environ.get("ALLOYDB_CLUSTER"),
         "alloydbRegion": os.environ.get("ALLOYDB_REGION"),
         "alloydbDatabase": os.environ.get("ALLOYDB_DB", "postgres"),
@@ -1584,15 +1590,15 @@ async def create_item(request: Request):
         return JSONResponse(status_code=500, content={"ok": False, "error": str(exc)})
 `
           );
-        } else if (cleanRuntime === 'GO_123') {
+        } else if (cleanRuntime === 'GO_125') {
           fs.writeFileSync(
             path.join(tmpDir, 'go.mod'),
-            `module alloydb-starter\n\ngo 1.23\n\nrequire (\n\tcloud.google.com/go/alloydbconn v1.12.2\n\tgithub.com/jackc/pgx/v5 v5.7.1\n)\n`
+            `module alloydb-starter\n\ngo 1.25\n\nrequire (\n\tcloud.google.com/go/alloydbconn v1.12.2\n\tgithub.com/jackc/pgx/v5 v5.7.1\n)\n`
           );
           fs.writeFileSync(
             path.join(tmpDir, 'Dockerfile'),
             [
-              'FROM golang:1.23-alpine AS build',
+              'FROM golang:1.25-alpine AS build',
               'WORKDIR /src',
               'COPY go.mod main.go ./',
               'RUN go mod tidy && CGO_ENABLED=0 go build -o /app/server main.go',
@@ -1781,7 +1787,7 @@ func main() {
           fs.writeFileSync(
             path.join(tmpDir, 'Dockerfile'),
             [
-              'FROM node:22-slim',
+              'FROM node:24-slim',
               'WORKDIR /app',
               'COPY package.json ./',
               'RUN npm install --omit=dev',
