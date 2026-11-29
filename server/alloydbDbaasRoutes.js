@@ -978,7 +978,7 @@ export function registerAlloydbDbaasRoutes(app, deps) {
         steps.push({ step: 'Register AlloyDB IAM User', status: 'WARN', detail: msg });
       }
 
-      // Step 3: Ensure Cloud Run SA has roles/alloydb.client on project IAM policy (policy v3 compatible)
+      // Step 3: Ensure Cloud Run SA has AlloyDB IAM Connector roles on project IAM policy (policy v3 compatible)
       try {
         const policy = await gcpFetch(
           `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:getIamPolicy`,
@@ -993,15 +993,30 @@ export function registerAlloydbDbaasRoutes(app, deps) {
         );
         const bindings = Array.isArray(policy?.bindings) ? [...policy.bindings] : [];
         const member = `serviceAccount:${saEmail}`;
-        const existingBinding = bindings.find((b) => b.role === 'roles/alloydb.client' && !b.condition);
-        if (existingBinding && Array.isArray(existingBinding.members) && existingBinding.members.includes(member)) {
-          steps.push({ step: 'Verify IAM roles/alloydb.client', status: 'OK', detail: `${member} already has roles/alloydb.client` });
-        } else {
-          if (existingBinding) {
-            existingBinding.members = Array.from(new Set([...(existingBinding.members || []), member]));
-          } else {
-            bindings.push({ role: 'roles/alloydb.client', members: [member] });
+        const requiredRoles = [
+          'roles/alloydb.client',
+          'roles/alloydb.databaseUser',
+          'roles/serviceusage.serviceUsageConsumer',
+        ];
+        const addedRoles = [];
+        for (const role of requiredRoles) {
+          const existingBinding = bindings.find((b) => b.role === role && !b.condition);
+          if (!existingBinding || !Array.isArray(existingBinding.members) || !existingBinding.members.includes(member)) {
+            if (existingBinding) {
+              existingBinding.members = Array.from(new Set([...(existingBinding.members || []), member]));
+            } else {
+              bindings.push({ role, members: [member] });
+            }
+            addedRoles.push(role);
           }
+        }
+        if (addedRoles.length === 0) {
+          steps.push({
+            step: 'Verify AlloyDB IAM Roles',
+            status: 'OK',
+            detail: `${member} already has ${requiredRoles.join(', ')}`,
+          });
+        } else {
           await gcpFetch(
             `https://cloudresourcemanager.googleapis.com/v1/projects/${encProj}:setIamPolicy`,
             token,
@@ -1013,11 +1028,15 @@ export function registerAlloydbDbaasRoutes(app, deps) {
               timeout: 12000,
             }
           );
-          steps.push({ step: 'Grant IAM roles/alloydb.client', status: 'OK', detail: `Granted roles/alloydb.client to ${member}` });
+          steps.push({
+            step: 'Grant AlloyDB IAM Roles',
+            status: 'OK',
+            detail: `Granted ${addedRoles.join(', ')} to ${member}`,
+          });
         }
       } catch (iamErr) {
         steps.push({
-          step: 'Grant IAM roles/alloydb.client',
+          step: 'Grant AlloyDB IAM Roles',
           status: 'WARN',
           detail: iamErr?.response?.data?.error?.message || iamErr?.message || 'Could not update project IAM policy',
         });
@@ -1548,7 +1567,11 @@ export function registerAlloydbDbaasRoutes(app, deps) {
             );
             const bindings = Array.isArray(policy?.bindings) ? [...policy.bindings] : [];
             const member = `serviceAccount:${saEmail}`;
-            const requiredRoles = ['roles/alloydb.client', 'roles/serviceusage.serviceUsageConsumer'];
+            const requiredRoles = [
+              'roles/alloydb.client',
+              'roles/alloydb.databaseUser',
+              'roles/serviceusage.serviceUsageConsumer',
+            ];
             const addedRoles = [];
             for (const role of requiredRoles) {
               const existing = bindings.find((b) => b.role === role && !b.condition);
