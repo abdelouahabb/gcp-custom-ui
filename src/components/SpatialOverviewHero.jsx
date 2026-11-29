@@ -102,23 +102,23 @@ export default function SpatialOverviewHero({
   ];
 
   return (
-    <div className="space-y-10">
-      {/* Open-Canvas Live Telemetry Ribbon (Zero Box Cage!) */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-zinc-200/80 dark:border-white/[0.08]">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-12 flex-1">
+    <div className="space-y-4">
+      {/* Compact Live Telemetry Ribbon */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-zinc-200/80 dark:border-white/[0.08]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 flex-1">
           <button
             type="button"
             onClick={() => onNavigateTab('VM_SSH')}
             className="text-left group cursor-pointer bg-transparent border-none p-0"
           >
-            <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+            <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
               <Cloud className="w-3.5 h-3.5 text-blue-500" />
               Active Fleet
             </div>
-            <div className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <div className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
               {totalResources}
             </div>
-            <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               {vmCount} VMs · {runCount} Run · {bucketCount} GCS
             </div>
           </button>
@@ -128,15 +128,15 @@ export default function SpatialOverviewHero({
             onClick={() => onNavigateTab('FINOPS')}
             className="text-left group cursor-pointer bg-transparent border-none p-0"
           >
-            <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+            <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
               <DollarSign className="w-3.5 h-3.5 text-emerald-500" />
               Projected Run-Rate
             </div>
-            <div className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+            <div className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
               ${monthlyBurn.toFixed(0)}
-              <span className="text-base font-medium text-zinc-400">/mo</span>
+              <span className="text-sm font-medium text-zinc-400">/mo</span>
             </div>
-            <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               ${Number(liveBurn?.hourly || 0).toFixed(4)}/hr live burn
             </div>
           </button>
@@ -146,83 +146,83 @@ export default function SpatialOverviewHero({
             onClick={() => onNavigateTab('SRE_WAR_ROOM')}
             className="text-left group cursor-pointer bg-transparent border-none p-0"
           >
-            <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+            <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
               <Activity className="w-3.5 h-3.5 text-amber-500" />
               Reliability &amp; SLOs
             </div>
-            <div className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-amber-500 transition-colors">
+            <div className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums group-hover:text-amber-500 transition-colors">
               Live
             </div>
-            <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Open SLI / SLO Cockpit →
             </div>
           </button>
 
           <div className="text-left">
-            <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+            <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-zinc-400" />
               Enabled GCP APIs
             </div>
-            <div className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums">
+            <div className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums">
               {apiCount}
             </div>
-            <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 font-mono truncate">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
               {projectId}
             </div>
           </div>
         </div>
 
         {/* Clean Action Cluster */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => onOpenProvision('COMPUTE_VM')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition cursor-pointer"
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusCircle className="w-3.5 h-3.5" />
             <span>Provision Resource</span>
           </button>
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.08] text-zinc-800 dark:text-zinc-200 text-xs font-medium transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.08] text-zinc-800 dark:text-zinc-200 text-xs font-medium transition cursor-pointer"
           >
-            <Search className="w-4 h-4 text-zinc-400" />
-            <span>Command Palette</span>
+            <Search className="w-3.5 h-3.5 text-zinc-400" />
+            <span>Search</span>
             <kbd className="cp-kbd">⌘K</kbd>
           </button>
           <button
             type="button"
             onClick={onToggleZenMode}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.08] text-zinc-800 dark:text-zinc-200 text-xs font-medium transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.08] text-zinc-800 dark:text-zinc-200 text-xs font-medium transition cursor-pointer"
             title="Enter Full-Bleed Zen Canvas (Alt+Z)"
           >
-            <Maximize2 className="w-4 h-4 text-zinc-400" />
-            <span>Zen Canvas</span>
+            <Maximize2 className="w-3.5 h-3.5 text-zinc-400" />
+            <span>Zen</span>
           </button>
         </div>
       </div>
 
-      {/* 4 Spacious Visual Domain Portals (2x2 Airy Grid) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* 4 Compact Domain Portal Cards (Tight 2x2 Grid) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {portals.map((portal) => {
           const Icon = portal.icon;
           return (
             <div
               key={portal.id}
-              className="group relative rounded-2xl border border-zinc-200/80 dark:border-white/[0.09] bg-white dark:bg-[#0e131e] p-6 sm:p-7 transition-all duration-200 hover:border-zinc-300 dark:hover:border-white/[0.18] hover:shadow-lg flex flex-col justify-between gap-6"
+              className="group relative rounded-xl border border-zinc-200/80 dark:border-white/[0.09] bg-white dark:bg-[#0e131e] p-4 transition-all duration-150 hover:border-amber-500/45 flex flex-col justify-between gap-3"
             >
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-2">
-                  <div className="inline-flex items-center gap-2.5">
-                    <div className="p-2.5 rounded-xl bg-zinc-100 dark:bg-white/[0.05]">
-                      <Icon className={`w-5 h-5 ${portal.iconColor}`} />
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="inline-flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-zinc-100 dark:bg-white/[0.05]">
+                      <Icon className={`w-4 h-4 ${portal.iconColor}`} />
                     </div>
-                    <h3 className="text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+                    <h3 className="text-sm font-bold tracking-tight text-zinc-950 dark:text-zinc-50 truncate">
                       {portal.title}
                     </h3>
                   </div>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-md">
+                  <p className="text-[11.5px] text-zinc-500 dark:text-zinc-400 leading-snug">
                     {portal.tagline}
                   </p>
                 </div>
@@ -230,24 +230,24 @@ export default function SpatialOverviewHero({
                 <button
                   type="button"
                   onClick={() => onNavigateTab(portal.id)}
-                  className="p-2 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition cursor-pointer shrink-0"
+                  className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition cursor-pointer shrink-0"
                   title={`Open ${portal.title}`}
                 >
-                  <ArrowUpRight className="w-5 h-5" />
+                  <ArrowUpRight className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="space-y-3">
-                <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="space-y-2">
+                <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                   {portal.metrics}
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {portal.quickLinks.map((ql) => (
                     <button
                       key={ql.tab}
                       type="button"
                       onClick={() => onNavigateTab(ql.tab)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-100/90 hover:bg-amber-500 hover:text-zinc-950 dark:bg-white/[0.05] dark:hover:bg-amber-500 dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-zinc-100/90 hover:border-amber-500 hover:bg-amber-500/15 hover:text-amber-900 dark:bg-white/[0.05] dark:hover:bg-amber-500/20 dark:hover:text-amber-200 border border-transparent text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
                     >
                       {ql.label}
                     </button>

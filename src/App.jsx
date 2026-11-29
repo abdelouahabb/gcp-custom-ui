@@ -4196,7 +4196,7 @@ function CloudPulseCockpit() {
                       label: 'Resources & KPIs',
                       icon: LayoutDashboard,
                       render: () => (
-                        <div className="space-y-10">
+                        <div className="space-y-4">
                           <SpatialOverviewHero
                             projectId={selectedProjectId}
                             overview={overview}
