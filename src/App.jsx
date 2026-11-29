@@ -74,6 +74,7 @@ import VmFleetAndSsh from './components/VmFleetAndSsh';
 import VpcNetworksAndFirewalls from './components/VpcNetworksAndFirewalls';
 import EmergencyApiKillSwitch from './components/EmergencyApiKillSwitch';
 import CloudRunFleetManager from './components/CloudRunFleetManager';
+import AlloyDbCloudRunBridgePanel from './components/AlloyDbCloudRunBridgePanel';
 import CloudFunctionsEventarcStudio from './components/CloudFunctionsEventarcStudio';
 import GkeFleetStudio from './components/GkeFleetStudio';
 import AlloyDbMasteryStudio from './components/AlloyDbMasteryStudio';
@@ -5413,6 +5414,21 @@ function CloudPulseCockpit() {
                           onRunInShell={handleRunInShell}
                           onShowToast={showToast}
                           onShowError={setErrorBanner}
+                        />
+                      ),
+                    },
+                    {
+                      id: 'ALLOYDB_BRIDGE',
+                      label: 'AlloyDB Express Bridge',
+                      icon: Database,
+                      render: () => (
+                        <AlloyDbCloudRunBridgePanel
+                          projectId={selectedProjectId}
+                          mode="CLOUD_RUN"
+                          onRefreshOverview={() =>
+                            fetchProjectOverview(selectedProjectId)
+                          }
+                          onNavigateStudioTab={handleNavigateStudioTab}
                         />
                       ),
                     },

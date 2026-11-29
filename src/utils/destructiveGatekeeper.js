@@ -2154,6 +2154,8 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/alloydb/dbaas/introspect') ||
       rawUrl.includes('/alloydb/dbaas/explain') ||
       rawUrl.includes('/alloydb/dbaas/nl2sql') ||
+      rawUrl.includes('/alloydb/dbaas/probe-cloudrun') ||
+      rawUrl.includes('/alloydb/dbaas/cloudrun-logs') ||
       (rawUrl.includes('/cloudrun-bridge/action') &&
         String(body.action || '').toUpperCase() === 'PROBE_FROM_VM') ||
       (rawUrl.includes('/vms/') &&
@@ -5920,6 +5922,8 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/alloydb/dbaas/mutate') ||
       rawUrl.includes('/alloydb/dbaas/lifecycle') ||
       rawUrl.includes('/alloydb/dbaas/wire-cloudrun') ||
+      rawUrl.includes('/alloydb/dbaas/unwire-cloudrun') ||
+      rawUrl.includes('/alloydb/dbaas/deploy-starter-cloudrun') ||
       rawUrl.includes('/aws-azure-parity/action') ||
       rawUrl.includes('/zombies/exterminate') ||
       rawUrl.includes('/dlp-rehydrate-from-secret-manager') ||
@@ -8092,6 +8096,37 @@ export function classifyDestructiveAxiosConfig(config) {
           laymanSummary: `In Plain English: Connects your serverless Cloud Run app "${svcShort}" to AlloyDB Express "${body.clusterId || ''}" with zero static passwords by registering its runtime Service Account as an ALLOYDB_IAM_USER, granting roles/alloydb.client, and ${body.injectEnvVars !== false ? 'injecting ALLOYDB_* environment variables into a new Cloud Run revision' : 'leaving Cloud Run env vars untouched'}.`,
           whatHappensNext: `1. Registers the Cloud Run runtime Service Account as ALLOYDB_IAM_USER on "${body.clusterId || ''}".\n2. Ensures roles/alloydb.client is granted on project "${projectId}".\n3. ${body.injectEnvVars !== false ? `Patches "${svcShort}" with ALLOYDB_INSTANCE_URI, ALLOYDB_PUBLIC_DNS, ALLOYDB_DB, ALLOYDB_IAM_USER.` : 'Skips Cloud Run env var injection (IAM-only wiring).'}`,
           confirmLabel: `Wire Cloud Run to AlloyDB`,
+        };
+      }
+      if (rawUrl.includes('/alloydb/dbaas/unwire-cloudrun')) {
+        const svcShort = String(body.serviceName || '').split('/').pop() || 'cloud-run-service';
+        return {
+          title: `Unwire AlloyDB Env Vars from Cloud Run Service "${svcShort}"?`,
+          resourceKind: 'Cloud Run v2 Service Configuration',
+          resourceName: svcShort,
+          projectId,
+          httpMethod: 'POST',
+          endpoint: rawUrl,
+          severity: 'MEDIUM',
+          laymanSummary: `In Plain English: Cleanly removes all ALLOYDB_* environment variables from Cloud Run service "${svcShort}" and deploys a new revision without AlloyDB connection config.`,
+          whatHappensNext: `1. Reads the current Cloud Run v2 container env vars on "${svcShort}".\n2. Strips ALLOYDB_* variables via PATCH run.googleapis.com/v2.\n3. Rolls out a new revision (IAM user remains untouched on AlloyDB unless deleted separately).`,
+          confirmLabel: `Unwire Cloud Run Service`,
+        };
+      }
+      if (rawUrl.includes('/alloydb/dbaas/deploy-starter-cloudrun')) {
+        const svcName = body.serviceId || `${body.clusterId || 'alloydb'}-api`;
+        const reg = body.region || 'us-west1';
+        return {
+          title: `Deploy Live Node.js Serverless API "${svcName}" to Cloud Run (${reg}) Wired to AlloyDB Express?`,
+          resourceKind: 'Cloud Run v2 + AlloyDB Express Full-Stack Deploy',
+          resourceName: `${svcName} -> ${body.clusterId || 'alloydb'}`,
+          projectId,
+          httpMethod: 'POST',
+          endpoint: rawUrl,
+          severity: 'HIGH',
+          laymanSummary: `In Plain English: Builds and deploys a real Node.js 22 Express API using @google-cloud/alloydb-connector (Zero-Password IAM) to Cloud Run in ${reg}, pre-wires its Service Account to AlloyDB Express "${body.clusterId || ''}", and runs a live /health PostgreSQL 18 latency probe.`,
+          whatHappensNext: `1. Registers the Cloud Run runtime SA as ALLOYDB_IAM_USER on "${body.clusterId || ''}" and ensures roles/alloydb.client.\n2. Runs gcloud run deploy ${svcName} --source=... --region=${reg} with ALLOYDB_* env vars.\n3. Probes GET <service-url>/health against live PostgreSQL 18.`,
+          confirmLabel: `Deploy Serverless API to Cloud Run`,
         };
       }
       if (rawUrl.includes('/workload-manager/action')) {

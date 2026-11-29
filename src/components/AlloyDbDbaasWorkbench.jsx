@@ -24,6 +24,7 @@ import {
   HardDrive,
 } from "lucide-react";
 import MermaidArchitectureDiagram from "./MermaidArchitectureDiagram";
+import AlloyDbCloudRunBridgePanel from "./AlloyDbCloudRunBridgePanel";
 
 const DBAAS_TABS = [
   { id: "NL2SQL", label: "Gemini 4 NL2SQL & Explain", icon: Sparkles },
@@ -1234,182 +1235,16 @@ export default function AlloyDbDbaasWorkbench({
         </div>
       )}
 
-      {/* TAB 6: CLOUD RUN SERVERLESS WIRING */}
+      {/* TAB 6: CLOUD RUN SERVERLESS WIRING (Shared Bi-Directional Bridge Panel) */}
       {activeTab === "CLOUD_RUN" && cluster && (
-        <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 inline-flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span>Wire Serverless Cloud Run Services → AlloyDB Express ({cluster.clusterId})</span>
-              </div>
-              <p className="text-[11px] text-zinc-500 mt-0.5">
-                1-Click zero-password IAM wiring: registers the Cloud Run runtime Service Account on this cluster, grants{" "}
-                <code className="font-mono">roles/alloydb.client</code>, and injects <code className="font-mono">ALLOYDB_*</code> env vars.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={injectEnvVars}
-                  onChange={(e) => setInjectEnvVars(e.target.checked)}
-                />
-                <span>Inject ALLOYDB_* env vars</span>
-              </label>
-              <button
-                type="button"
-                disabled={cloudRunLoading}
-                onClick={fetchCloudRunServices}
-                className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
-              >
-                <RefreshCw className={`w-3 h-3 ${cloudRunLoading ? "animate-spin" : ""}`} />
-                <span>Refresh</span>
-              </button>
-            </div>
-          </div>
-
-          {cloudRunApiError && (
-            <div className="text-[11px] font-mono text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
-              {cloudRunApiError}
-            </div>
-          )}
-
-          {cloudRunLoading ? (
-            <div className="text-xs text-zinc-500 py-3">Discovering live Cloud Run v2 services in {projectId}…</div>
-          ) : cloudRunServices.length === 0 ? (
-            <div className="text-xs text-zinc-500 py-2">
-              No Cloud Run services found in project <code className="font-mono">{projectId}</code> yet. Deploy a service to Cloud Run and refresh here to wire it in 1 click.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {cloudRunServices.map((svc) => {
-                const saRegistered = clusterIamSet.has(String(svc.alloydbUsername || "").toLowerCase());
-                const wiredHere =
-                  svc.alloyEnv?.ALLOYDB_CLUSTER === cluster.clusterId ||
-                  String(svc.alloyEnv?.ALLOYDB_INSTANCE_URI || "").includes(`/clusters/${cluster.clusterId}/`);
-                return (
-                  <div
-                    key={svc.name}
-                    className={`p-3 rounded-lg border space-y-2 ${
-                      wiredHere
-                        ? "border-emerald-500/40 bg-emerald-500/[0.04]"
-                        : "border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                            {svc.serviceId}
-                          </span>
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                            {svc.region}
-                          </span>
-                        </div>
-                        <div className="text-[10.5px] font-mono text-zinc-500 truncate mt-0.5">
-                          SA: {svc.serviceAccount || "default"}
-                        </div>
-                      </div>
-                      {svc.uri && (
-                        <a
-                          href={svc.uri}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[10.5px] text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-0.5 shrink-0"
-                        >
-                          <span>URL</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
-                      <span
-                        className={`px-1.5 py-0.5 rounded ${
-                          saRegistered
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                            : "bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
-                        }`}
-                      >
-                        {saRegistered ? "IAM User Registered" : "SA Not on Cluster"}
-                      </span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded ${
-                          wiredHere
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                            : "bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
-                        }`}
-                      >
-                        {wiredHere ? "Env Vars Wired" : "Env Not Wired"}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={wireBusy === svc.serviceId}
-                      onClick={() => wireCloudRunService(svc)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45"
-                    >
-                      {wireBusy === svc.serviceId ? (
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Zap className="w-3.5 h-3.5" />
-                      )}
-                      <span>
-                        {wireBusy === svc.serviceId
-                          ? "Wiring Cloud Run → AlloyDB…"
-                          : wiredHere
-                          ? "Re-Sync IAM & Env Vars"
-                          : "Wire to AlloyDB Express (1-Click)"}
-                      </span>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {wireReceipt && (
-            <div className="p-3 rounded-lg border border-emerald-500/40 bg-emerald-500/[0.05] space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                  Serverless Wiring Receipt — {wireReceipt.serviceName?.split("/").pop()}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    copyText(
-                      "node-snippet",
-                      `import { Connector, AuthTypes, IpAddressTypes } from '@google-cloud/alloydb-connector';\nimport pg from 'pg';\n\nconst connector = new Connector();\nconst clientOpts = await connector.getOptions({\n  instanceConnectionName: process.env.ALLOYDB_INSTANCE_URI,\n  ipType: IpAddressTypes.PUBLIC,\n  authType: AuthTypes.IAM,\n});\nexport const pool = new pg.Pool({\n  ...clientOpts,\n  user: process.env.ALLOYDB_IAM_USER,\n  database: process.env.ALLOYDB_DB || 'postgres',\n});`
-                    )
-                  }
-                  className="px-2 py-0.5 rounded border border-emerald-500/40 text-[10.5px] font-mono text-emerald-800 dark:text-emerald-300 inline-flex items-center gap-1 cursor-pointer"
-                >
-                  {copiedId === "node-snippet" ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                  <span>Copy Node.js IAM Connector</span>
-                </button>
-              </div>
-              <div className="space-y-1 text-[11px] font-mono">
-                {(wireReceipt.steps || []).map((st, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                        st.status === "OK"
-                          ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                          : "bg-amber-500/20 text-amber-800 dark:text-amber-300"
-                      }`}
-                    >
-                      {st.status}
-                    </span>
-                    <span className="font-semibold text-zinc-800 dark:text-zinc-200">{st.step}:</span>
-                    <span className="text-zinc-600 dark:text-zinc-400 truncate">{st.detail}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <AlloyDbCloudRunBridgePanel
+          projectId={projectId}
+          mode="ALLOYDB"
+          cluster={cluster}
+          overview={overview}
+          database={connection.database || "postgres"}
+          onRefreshOverview={onRefreshOverview}
+        />
       )}
     </div>
   );
