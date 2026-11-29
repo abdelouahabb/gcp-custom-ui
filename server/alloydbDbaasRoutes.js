@@ -407,6 +407,22 @@ export function registerAlloydbDbaasRoutes(app, deps) {
     const { sql = '', analyze = true } = req.body || {};
     const cleanSql = String(sql || '').trim().replace(/;\s*$/, '');
     if (!cleanSql) return res.status(400).json({ error: 'SQL statement is required for EXPLAIN.' });
+    // Enforce single-statement EXPLAIN to prevent transaction breakout (e.g. "; COMMIT;")
+    const strippedForCheck = cleanSql
+      .replace(/--[^\n]*/g, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/'(?:''|[^'])*'/g, "''")
+      .trim();
+    if (strippedForCheck.includes(';')) {
+      return res.status(400).json({
+        error: 'EXPLAIN ANALYZE supports a single SQL statement at a time. Select or leave only one query in the editor.',
+      });
+    }
+    if (/\b(COMMIT|ROLLBACK|SAVEPOINT|BEGIN)\b/i.test(strippedForCheck)) {
+      return res.status(400).json({
+        error: 'Transaction control statements (BEGIN/COMMIT/ROLLBACK) cannot be passed to EXPLAIN.',
+      });
+    }
     const startedAt = Date.now();
     try {
       const env = await resolvePsqlEnv(req, projectId, req.body);
@@ -513,8 +529,8 @@ export function registerAlloydbDbaasRoutes(app, deps) {
       let textOut = '';
       let usedEndpoint = '';
       const endpoints = [
-        `https://us-central1-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/us-central1/publishers/google/models/${safeModel}:generateContent`,
         `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/global/publishers/google/models/${safeModel}:generateContent`,
+        `https://us-central1-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/us-central1/publishers/google/models/${safeModel}:generateContent`,
       ];
 
       let lastErr = null;
@@ -528,13 +544,17 @@ export function registerAlloydbDbaasRoutes(app, deps) {
               contents: [{ role: 'user', parts: [{ text: userContent }] }],
               generationConfig: {
                 temperature: 0.15,
-                maxOutputTokens: 1024,
+                maxOutputTokens: 4096,
                 responseMimeType: 'application/json',
               },
             },
             timeout: 25000,
           });
-          textOut = aiRes?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+          const parts = aiRes?.candidates?.[0]?.content?.parts || [];
+          textOut = parts
+            .filter((p) => !p.thought && typeof p.text === 'string')
+            .map((p) => p.text)
+            .join('');
           usedEndpoint = ep;
           if (textOut) break;
         } catch (e) {
@@ -756,10 +776,17 @@ export function registerAlloydbDbaasRoutes(app, deps) {
       }
 
       if (action === 'DELETE_BACKUP') {
+        if (!backupName && !backupId) return res.status(400).json({ error: 'backupName or backupId is required.' });
+        if (backupName) {
+          const validBackupRe = /^projects\/([a-z0-9-]+)\/locations\/[a-z0-9-]+\/backups\/[a-z0-9-]+$/i;
+          const m = String(backupName).match(validBackupRe);
+          if (!m || m[1] !== projectId) {
+            return res.status(400).json({ error: 'Invalid backupName resource path for this project.' });
+          }
+        }
         const targetBackupUrl = backupName
           ? `https://alloydb.googleapis.com/v1beta/${backupName}`
           : `https://alloydb.googleapis.com/v1beta/projects/${encProj}/locations/${encReg}/backups/${encodeURIComponent(backupId)}`;
-        if (!backupName && !backupId) return res.status(400).json({ error: 'backupName or backupId is required.' });
         const op = await gcpFetch(targetBackupUrl, token, projectId, { method: 'DELETE', timeout: 12000 });
         recordFlightEvent(projectId, {
           action: 'ALLOYDB_BACKUP_DELETED',
@@ -871,6 +898,11 @@ export function registerAlloydbDbaasRoutes(app, deps) {
 
     if (!serviceName || !clusterId) {
       return res.status(400).json({ error: 'serviceName and clusterId are required to wire Cloud Run to AlloyDB.' });
+    }
+    const validRunSvcRe = /^projects\/([a-z0-9-]+)\/locations\/[a-z0-9-]+\/services\/[a-z0-9-]+$/i;
+    const svcMatch = String(serviceName).match(validRunSvcRe);
+    if (!svcMatch || svcMatch[1] !== projectId) {
+      return res.status(400).json({ error: 'Invalid Cloud Run v2 serviceName resource path for this project.' });
     }
 
     try {

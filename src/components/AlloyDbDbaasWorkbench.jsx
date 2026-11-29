@@ -149,6 +149,19 @@ export default function AlloyDbDbaasWorkbench({
     }
   }, [projectId]);
 
+  // Reset per-cluster DBaaS state whenever the user switches clusters or projects
+  useEffect(() => {
+    setDatabases([]);
+    setSchemaData(null);
+    setExtensionsData(null);
+    setActivityData(null);
+    setNlResult(null);
+    setExplainResult(null);
+    setWireReceipt(null);
+    setErrorMsg("");
+    setStatusMsg("");
+  }, [cluster?.clusterId, projectId]);
+
   // Auto-load relevant data when switching tabs
   useEffect(() => {
     if (activeTab === "CLOUD_RUN") {
