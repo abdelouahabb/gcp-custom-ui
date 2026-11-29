@@ -931,10 +931,15 @@ LIMIT 25;`;
       }
 
       setTimeout(() => {
-        document
-          .getElementById('bigquery-query-results-anchor')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 60);
+        const anchorId =
+          !isDryRun && res.data?.ok !== false
+            ? 'bigquery-live-rows-anchor'
+            : 'bigquery-query-results-anchor';
+        (
+          document.getElementById(anchorId) ||
+          document.getElementById('bigquery-query-results-anchor')
+        )?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
 
       if (res.data?.ok === false) {
         if (res.data?.blockedBySafetyGuard) {
@@ -2752,7 +2757,10 @@ LIMIT 25;`;
                           ranSql
                         );
                       return (
-                        <div className="p-4 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/35 space-y-3 text-xs font-mono">
+                        <div
+                          id="bigquery-live-rows-anchor"
+                          className="p-4 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/35 space-y-3 text-xs font-mono scroll-mt-20"
+                        >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2 font-extrabold text-emerald-700 dark:text-emerald-300">
                               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -2856,7 +2864,10 @@ LIMIT 25;`;
                   {!queryResult.dryRun &&
                     Array.isArray(queryResult.rows) &&
                     queryResult.rows.length > 0 && (
-                      <div className="space-y-2 pt-1">
+                      <div
+                        id="bigquery-live-rows-anchor"
+                        className="space-y-2 pt-1 scroll-mt-20"
+                      >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
