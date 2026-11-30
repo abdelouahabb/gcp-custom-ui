@@ -725,6 +725,33 @@ export default function GoogleCloudRemoteMcpStudio({
   const [loadedConfigMeta, setLoadedConfigMeta] = useState(null); // { fileName, rawJson, existingTopKeys, existingServerKeys }
   const [appendedValidation, setAppendedValidation] = useState(null); // { valid, errors, appendedKeys, preservedKeys, mergedJsonStr, fileName }
 
+  const handleAutoReadDetectedConfig = (targetIdOverride) => {
+    const tid = targetIdOverride || syncTargetFileId;
+    const report = (localIdeReport?.fileReports || []).find((f) => f.id === tid);
+    if (!report?.exists || !report?.existingJson) {
+      notify(
+        `No existing file detected for ${tid} — use "Upload JSON…" or click "2. Append & Validate" to start fresh.`
+      );
+      return;
+    }
+    const parsed = report.existingJson;
+    const existingServerKeys =
+      parsed.mcpServers && typeof parsed.mcpServers === 'object'
+        ? Object.keys(parsed.mcpServers)
+        : [];
+    const baseName = String(report.filePath || '').split('/').pop() || 'mcp.json';
+    setLoadedConfigMeta({
+      fileName: baseName,
+      parsed,
+      existingTopKeys: Object.keys(parsed),
+      existingServerKeys,
+    });
+    setAppendedValidation(null);
+    notify(
+      `Stage 1 (Auto-Read): Loaded ${report.filePath} (${Object.keys(parsed).length} top-level keys, ${existingServerKeys.length} existing MCP servers).`
+    );
+  };
+
   const handleLoadExistingIdeConfigFile = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -2492,13 +2519,20 @@ export default function GoogleCloudRemoteMcpStudio({
                   <option value="CURSOR_GLOBAL_MCP">Target: ~/.cursor/mcp.json</option>
                   <option value="CLAUDE_CODE_GLOBAL">Target: ~/.claude.json (Claude Code Global)</option>
                 </select>
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer whitespace-nowrap">
+                <button
+                  type="button"
+                  onClick={() => handleAutoReadDetectedConfig(syncTargetFileId)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer whitespace-nowrap"
+                >
                   <FileCode2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <span>
                     {loadedConfigMeta
                       ? `1. Loaded: ${loadedConfigMeta.fileName}`
-                      : '1. Load Existing Config…'}
+                      : '1. Auto-Read Existing'}
                   </span>
+                </button>
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold cursor-pointer whitespace-nowrap">
+                  <span>Upload JSON…</span>
                   <input
                     type="file"
                     accept=".json,application/json"
@@ -2584,7 +2618,12 @@ export default function GoogleCloudRemoteMcpStudio({
                 return (
                 <div
                   key={file.id}
-                  onClick={() => setSyncTargetFileId(file.id)}
+                  onClick={() => {
+                    setSyncTargetFileId(file.id);
+                    if (file.exists && file.existingJson) {
+                      handleAutoReadDetectedConfig(file.id);
+                    }
+                  }}
                   className={`p-3 rounded-xl border space-y-1.5 cursor-pointer transition-all ${
                     isSelectedTarget
                       ? 'border-2 border-amber-500 dark:!border-white bg-amber-50/70 dark:bg-[#171c26]'

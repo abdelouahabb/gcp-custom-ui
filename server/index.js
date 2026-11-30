@@ -76013,6 +76013,7 @@ app.get('/api/project/:projectId/mcp/local-ide-inspect', async (req, res) => {
         gcpRemoteServersInstalled,
         unreplacedRegionPlaceholders,
         projectMatch,
+        existingJson: Buffer.byteLength(rawText, 'utf8') <= 262144 ? parsed : null,
       };
     } catch (parseErr) {
       return {
