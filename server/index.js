@@ -15629,8 +15629,29 @@ app.post('/api/project/:projectId/sovereign/compliance-blueprint', async (req, r
 ${controls.map((c, i) => `${i + 1}. **[${c.status}] ${c.title}** (*${c.regulation}*)\n   - Evidence: ${c.evidence}\n   - Remediation: ${c.remediation}`).join('\n')}
 `;
 
+    const toSovTfId = (s) =>
+      String(s || 'bucket')
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, '_')
+        .replace(/^(\d)/, '_$1');
+
     const terraformBundle = `# CloudPulse 2026 — Sovereign Cloud & DORA/GDPR Remediation Bundle
 # Project: ${projectId} | Region: ${safeRegion} | Score: ${score}/100
+
+terraform {
+  required_version = ">= 1.5.0"
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = ">= 6.0.0"
+    }
+  }
+}
+
+provider "google" {
+  project = "${projectId}"
+  region  = "${safeRegion}"
+}
 
 resource "google_kms_key_ring" "sovereign_ring" {
   project  = "${projectId}"
@@ -15643,9 +15664,26 @@ resource "google_kms_crypto_key" "sovereign_cmek" {
   key_ring        = google_kms_key_ring.sovereign_ring.id
   rotation_period = "7776000s" # 90-day rotation
 }
-${nonPapBuckets.slice(0, 5).map((b) => `
-# Enforce PAP + UBLA on gs://${b.name}
-# gcloud storage buckets update gs://${b.name} --public-access-prevention --uniform-bucket-level-access`).join('\n')}
+${nonPapBuckets
+  .slice(0, 8)
+  .map((b) => {
+    const tfId = toSovTfId(b.name);
+    const loc = b.location || safeRegion;
+    return `
+import {
+  to = google_storage_bucket.${tfId}
+  id = "${projectId}/${b.name}"
+}
+
+resource "google_storage_bucket" "${tfId}" {
+  project                     = "${projectId}"
+  name                        = "${b.name}"
+  location                    = "${loc}"
+  public_access_prevention    = "enforced"
+  uniform_bucket_level_access = true
+}`;
+  })
+  .join('\n')}
 `;
 
     return res.json({

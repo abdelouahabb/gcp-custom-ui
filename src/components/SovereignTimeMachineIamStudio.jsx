@@ -232,8 +232,10 @@ export default function SovereignTimeMachineIamStudio({
     }
   };
 
-  const handleExportLeastPrivilegeTerraform = (targetItems) => {
-    if (!targetItems.length) return;
+  const [iamTfPreview, setIamTfPreview] = useState(null);
+
+  const buildLeastPrivilegeTerraform = (targetItems) => {
+    if (!targetItems.length) return '';
     const now = new Date().toISOString();
     const blocks = targetItems.map((it, idx) => {
       const safeKey = `${String(it.member || 'principal')
@@ -250,15 +252,35 @@ export default function SovereignTimeMachineIamStudio({
         `}`,
       ].join('\n');
     });
-    const hcl = [
+    return [
       `# CloudPulse 2026 — Least-Privilege IAM Terraform Blueprint`,
       `# Project: ${projectId}`,
       `# Generated: ${now}`,
       `# Bindings: ${targetItems.length}`,
       ``,
+      `terraform {`,
+      `  required_version = ">= 1.5.0"`,
+      `  required_providers {`,
+      `    google = {`,
+      `      source  = "hashicorp/google"`,
+      `      version = ">= 6.0.0"`,
+      `    }`,
+      `  }`,
+      `}`,
+      ``,
+      `provider "google" {`,
+      `  project = "${projectId}"`,
+      `}`,
+      ``,
       ...blocks,
       ``,
     ].join('\n');
+  };
+
+  const handleExportLeastPrivilegeTerraform = (targetItems) => {
+    if (!targetItems.length) return;
+    const hcl = buildLeastPrivilegeTerraform(targetItems);
+    const now = new Date().toISOString();
     const blob = new Blob([hcl], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1762,6 +1784,26 @@ export default function SovereignTimeMachineIamStudio({
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
+                        onClick={() => {
+                          const targets =
+                            selectedScopeable.length > 0
+                              ? selectedScopeable
+                              : scopeableFindings;
+                          setIamTfPreview((prev) =>
+                            prev ? null : { targets, hcl: buildLeastPrivilegeTerraform(targets) }
+                          );
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border text-[11px] font-mono font-bold cursor-pointer ${
+                          iamTfPreview
+                            ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200'
+                        }`}
+                      >
+                        <FileCode2 className="w-3.5 h-3.5 text-amber-500" />
+                        <span>{iamTfPreview ? 'Hide .tf Preview' : 'Preview .tf'}</span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() =>
                           handleExportLeastPrivilegeTerraform(
                             selectedScopeable.length > 0
@@ -1773,7 +1815,7 @@ export default function SovereignTimeMachineIamStudio({
                       >
                         <Download className="w-3.5 h-3.5 text-amber-500" />
                         <span>
-                          Export Terraform (
+                          Export .tf (
                           {selectedScopeable.length > 0
                             ? selectedScopeable.length
                             : scopeableFindings.length}
@@ -1803,6 +1845,51 @@ export default function SovereignTimeMachineIamStudio({
                   </div>
                 );
               })()}
+
+              {iamTfPreview?.hcl && (
+                <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+                      <FileCode2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      <span>
+                        Least-Privilege IAM Terraform Preview ({iamTfPreview.targets.length} binding
+                        {iamTfPreview.targets.length === 1 ? '' : 's'})
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(iamTfPreview.hcl);
+                          if (onTriggerToast) onTriggerToast('Copied IAM Terraform .tf to clipboard');
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                        <span>Copy .tf</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleExportLeastPrivilegeTerraform(iamTfPreview.targets)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-bold cursor-pointer"
+                      >
+                        <Download className="w-3 h-3" />
+                        <span>Save As .tf</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIamTfPreview(null)}
+                        className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                  <pre className="p-3 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[11px] font-mono overflow-x-auto max-h-64 leading-relaxed">
+                    {iamTfPreview.hcl}
+                  </pre>
+                </div>
+              )}
 
               {/* IAM Findings List (Compact & Scroll-Bounded in SPLIT mode so SA Vault stays visible) */}
               <div
