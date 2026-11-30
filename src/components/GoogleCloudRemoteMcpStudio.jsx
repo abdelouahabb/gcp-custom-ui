@@ -17,6 +17,7 @@ import {
   Activity,
   Lock,
   Code2,
+  FileCode2,
   Search,
   ExternalLink,
   Zap,
