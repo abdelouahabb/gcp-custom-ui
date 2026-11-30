@@ -396,7 +396,7 @@ export default function CloudFunctionsEventarcStudio({
   const [fnMinInstances, setFnMinInstances] = useState(0);
   const [fnMaxInstances, setFnMaxInstances] = useState(20);
   const [fnTimeout, setFnTimeout] = useState(60);
-  const [triggerCategory, setTriggerCategory] = useState('GCS_OBJECT');
+  const [triggerCategory, setTriggerCategory] = useState('HTTPS_WEBHOOK');
   const [gcsEventType, setGcsEventType] = useState(
     'google.cloud.storage.object.v1.finalized'
   );
@@ -1890,6 +1890,56 @@ main:
                     <option value="python312">Python 3.12 (python312)</option>
                     <option value="go123">Go 1.23 (go123)</option>
                   </select>
+                </div>
+              </div>
+
+              {/* Inline Trigger Source Picker (Storage is 1 of 6 selectable triggers, never forced) */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500">
+                    Trigger Source (Choose How This Function Runs)
+                  </span>
+                  <span className="text-[10px] font-mono text-zinc-400">
+                    Active: {triggerCategory.replace(/_/g, ' ')}
+                  </span>
+                </div>
+                <div
+                  role="tablist"
+                  aria-label="Function Trigger Source"
+                  className="flex flex-wrap gap-1.5"
+                >
+                  {[
+                    { id: 'HTTPS_WEBHOOK', label: 'HTTPS Webhook' },
+                    { id: 'GCS_OBJECT', label: 'Cloud Storage' },
+                    { id: 'PUBSUB_TOPIC', label: 'Pub/Sub Topic' },
+                    { id: 'CRON_SCHEDULE', label: 'Cron Schedule' },
+                    { id: 'BIGQUERY_AUDIT', label: 'BigQuery Audit' },
+                    { id: 'UNIVERSAL_AUDIT', label: 'Any GCP Audit (v2)' },
+                  ].map((opt) => {
+                    const active = triggerCategory === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => {
+                          setTriggerCategory(opt.id);
+                          if (opt.id === 'UNIVERSAL_AUDIT' && fnGen === 'GEN_1') {
+                            setFnGen('GEN_2');
+                            setFnConcurrency(80);
+                          }
+                        }}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold cursor-pointer transition-colors ${
+                          active
+                            ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                            : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
