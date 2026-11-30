@@ -16053,6 +16053,12 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
     const runnableSql = sqlInstances.filter((i) => i.state === 'RUNNABLE');
     const dbPotentialSaveUsd = Number((runnableSql.length * 38).toFixed(2));
 
+    const toTfId = (s) =>
+      String(s || 'resource')
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, '_')
+        .replace(/^(\d)/, '_$1');
+
     const actions = [];
     if (!loggingHasExclusions) {
       actions.push({
@@ -16064,10 +16070,17 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
         estMonthlySavingsUsd: 35,
         canApplyLive: true,
         gcloudCmd: `gcloud logging sinks update _Default --project=${projectId} --add-exclusion=name=cloudpulse-drop-noisy-debug,filter='severity="DEBUG" OR httpRequest.userAgent:"GoogleHC"'`,
-        terraformHcl: `resource "google_logging_project_sink" "default_finops" {\n  project = "${projectId}"\n  name    = "_Default"\n  exclusions {\n    name   = "cloudpulse-drop-noisy-debug"\n    filter = "severity=\\"DEBUG\\" OR httpRequest.userAgent:\\"GoogleHC\\""\n  }\n}`,
+        terraformHcl: `import {\n  to = google_logging_project_sink.default_finops\n  id = "projects/${projectId}/sinks/_Default"\n}\n\nresource "google_logging_project_sink" "default_finops" {\n  project     = "${projectId}"\n  name        = "_Default"\n  destination = "logging.googleapis.com/projects/${projectId}/locations/global/buckets/_Default"\n\n  exclusions {\n    name        = "cloudpulse-drop-noisy-debug"\n    description = "Drop noisy DEBUG and GoogleHC health-check logs ($0.50/GiB savings)"\n    filter      = "severity=\\"DEBUG\\" OR httpRequest.userAgent:\\"GoogleHC\\""\n  }\n}`,
       });
     }
     if (unattachedDisks.length > 0) {
+      const diskBlocks = unattachedDisks
+        .slice(0, 10)
+        .map((d) => {
+          const z = String(d.zone || '').split('/').pop() || sparkRegion;
+          return `# Orphaned disk: ${d.name} (${d.sizeGb} GB in ${z})\n# terraform state rm google_compute_disk.${toTfId(d.name)}\n# gcloud compute disks delete ${d.name} --zone=${z} --project=${projectId} --quiet`;
+        })
+        .join('\n\n');
       actions.push({
         id: 'COMPUTE_ORPHAN_DISKS',
         engine: 'Compute Engine',
@@ -16077,10 +16090,17 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
         estMonthlySavingsUsd: Number((unattachedGb * 0.1).toFixed(2)),
         canApplyLive: false,
         gcloudCmd: `gcloud compute disks list --project=${projectId} --filter="-users:*" --format="table(name,zone,sizeGb,type)"`,
-        terraformHcl: `# Remove unattached disk resources in Terraform state after snapshotting`,
+        terraformHcl: diskBlocks,
       });
     }
     if (runningClusters.length > 0) {
+      const sparkBlocks = runningClusters
+        .slice(0, 5)
+        .map(
+          (c) =>
+            `import {\n  to = google_dataproc_cluster.${toTfId(c.clusterName)}\n  id = "projects/${projectId}/regions/${sparkRegion}/clusters/${c.clusterName}"\n}\n\nresource "google_dataproc_cluster" "${toTfId(c.clusterName)}" {\n  project = "${projectId}"\n  name    = "${c.clusterName}"\n  region  = "${sparkRegion}"\n\n  cluster_config {\n    lifecycle_config {\n      idle_delete_ttl = "1800s"\n    }\n  }\n}`
+        )
+        .join('\n\n');
       actions.push({
         id: 'SPARK_IDLE_CLUSTERS',
         engine: 'Managed Spark',
@@ -16089,11 +16109,19 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
         reason: `Always-on GCE Dataproc clusters bill 24/7; Dataproc Serverless bills per-second DCU-Hours with $0.00 idle cost.`,
         estMonthlySavingsUsd: sparkPotentialSaveUsd,
         canApplyLive: false,
-        gcloudCmd: `gcloud dataproc clusters list --region=${safeRegion} --project=${projectId}`,
-        terraformHcl: `# Set lifecycle_config.idle_delete_ttl = "1800s" on google_dataproc_cluster`,
+        gcloudCmd: `gcloud dataproc clusters list --region=${sparkRegion} --project=${projectId}`,
+        terraformHcl: sparkBlocks,
       });
     }
     if (runningNonSpotVms.length > 0) {
+      const vmBlocks = runningNonSpotVms
+        .slice(0, 5)
+        .map((v) => {
+          const z = String(v.zone || '').split('/').pop() || `${sparkRegion}-a`;
+          const mType = String(v.machineType || '').split('/').pop() || 'e2-medium';
+          return `resource "google_compute_instance" "${toTfId(v.name)}_spot" {\n  project      = "${projectId}"\n  name         = "${v.name}"\n  zone         = "${z}"\n  machine_type = "${mType}"\n\n  scheduling {\n    provisioning_model          = "SPOT"\n    preemptible                 = true\n    automatic_restart           = false\n    instance_termination_action = "STOP"\n  }\n}`;
+        })
+        .join('\n\n');
       actions.push({
         id: 'COMPUTE_SPOT_RIGHTSIZE',
         engine: 'Compute Engine',
@@ -16103,10 +16131,20 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
         estMonthlySavingsUsd: Number((runningNonSpotVms.length * 24).toFixed(2)),
         canApplyLive: false,
         gcloudCmd: `gcloud compute instances list --project=${projectId} --filter="status=RUNNING"`,
-        terraformHcl: `scheduling {\n  provisioning_model = "SPOT"\n  preemptible        = true\n}`,
+        terraformHcl: vmBlocks,
       });
     }
     if (runnableSql.length > 0) {
+      const sqlBlocks = runnableSql
+        .slice(0, 5)
+        .map((inst) => {
+          const tfId = toTfId(inst.name);
+          const dbVer = inst.databaseVersion || 'POSTGRES_18';
+          const reg = inst.region || sparkRegion;
+          const tier = inst.settings?.tier || 'db-custom-1-3840';
+          return `import {\n  to = google_sql_database_instance.${tfId}\n  id = "projects/${projectId}/instances/${inst.name}"\n}\n\nresource "google_sql_database_instance" "${tfId}" {\n  project          = "${projectId}"\n  name             = "${inst.name}"\n  region           = "${reg}"\n  database_version = "${dbVer}"\n\n  settings {\n    tier              = "${tier}"\n    activation_policy = "NEVER" # Hibernates compute billing while preserving storage\n  }\n}`;
+        })
+        .join('\n\n');
       actions.push({
         id: 'DB_SCALE_TO_ZERO',
         engine: 'AlloyDB / Cloud SQL',
@@ -16116,7 +16154,7 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
         estMonthlySavingsUsd: dbPotentialSaveUsd,
         canApplyLive: false,
         gcloudCmd: `gcloud sql instances list --project=${projectId}`,
-        terraformHcl: `# Enable activation_policy = "NEVER" for parked dev Cloud SQL instances`,
+        terraformHcl: sqlBlocks,
       });
     }
     actions.push({
@@ -16128,7 +16166,7 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
       estMonthlySavingsUsd: Math.max(bqPotentialSaveUsd, 5),
       canApplyLive: false,
       gcloudCmd: `bq ls --project_id=${projectId}`,
-      terraformHcl: `resource "google_bigquery_dataset" "finops_dataset" {\n  storage_billing_model = "PHYSICAL"\n}`,
+      terraformHcl: `resource "google_bigquery_dataset" "finops_physical_billing" {\n  project               = "${projectId}"\n  dataset_id            = "analytics_finops_example" # Replace with your target dataset_id\n  location              = "${safeBqLoc}"\n  storage_billing_model = "PHYSICAL"\n}`,
     });
 
     const totalMonthlySavingsUsd = Number(
