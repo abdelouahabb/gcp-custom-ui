@@ -145,6 +145,23 @@ export default function LiveSpendingRadarPopover({
   const budgets = Array.isArray(data?.liveBillingInsights?.billingBudgets)
     ? data.liveBillingInsights.billingBudgets
     : [];
+  const consoleCredits = Array.isArray(data?.liveBillingInsights?.consoleCredits)
+    ? data.liveBillingInsights.consoleCredits
+    : [];
+  const activeBonusSummary = useMemo(() => {
+    const active = consoleCredits.filter(
+      (c) => !/^expired\b/i.test(String(c.statusLabel || c.status || '').trim())
+    );
+    const remainingUsd = active.reduce(
+      (sum, c) => sum + Math.max(0, Number(c.remainingAmountUsd ?? 0)),
+      0
+    );
+    const initialUsd = active.reduce(
+      (sum, c) => sum + Math.max(0, Number(c.initialAmountUsd ?? 0)),
+      0
+    );
+    return { count: active.length, remainingUsd, initialUsd };
+  }, [consoleCredits]);
   const temporalWindow = data?.liveBillingInsights?.temporalWindow || null;
   const hourlyBurn = Number(liveBurn?.hourly || 0);
   const monthlyBurn = Number(liveBurn?.monthly || 0);
@@ -301,6 +318,25 @@ export default function LiveSpendingRadarPopover({
                 </div>
               </div>
             </div>
+
+            {/* Imported CSV Bonus Credits Strip (when available) */}
+            {activeBonusSummary.count > 0 && (
+              <div className="px-3 py-2 rounded-lg border border-amber-500/35 bg-amber-500/10 flex items-center justify-between gap-2 text-[11px]">
+                <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-bold">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    Remaining Bonus ({activeBonusSummary.count} CSV grant
+                    {activeBonusSummary.count === 1 ? '' : 's'})
+                  </span>
+                </div>
+                <div className="font-extrabold text-amber-900 dark:text-amber-200">
+                  {fmtUsd(activeBonusSummary.remainingUsd)}
+                  {activeBonusSummary.initialUsd > 0
+                    ? ` / ${fmtUsd(activeBonusSummary.initialUsd, 0)}`
+                    : ''}
+                </div>
+              </div>
+            )}
 
             {/* Active Run-Rate Strip */}
             <div className="px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 flex items-center justify-between gap-2 text-[11px]">
