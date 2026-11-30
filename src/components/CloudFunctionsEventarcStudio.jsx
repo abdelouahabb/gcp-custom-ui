@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { PubSubTimeMachinePanel } from './OpsFrontierPanels';
 import {
@@ -420,6 +420,7 @@ export default function CloudFunctionsEventarcStudio({
   const [dlqTopicName, setDlqTopicName] = useState('eventarc-dlq-quarantine');
   const [dlqMaxDeliveryAttempts, setDlqMaxDeliveryAttempts] = useState(5);
   const [testEventResult, setTestEventResult] = useState(null);
+  const testEventResultRef = useRef(null);
 
   // v1 vs v2 Affordability Calculator State
   const [simRps, setSimRps] = useState(40);
@@ -786,6 +787,12 @@ functions.cloudEvent('${fnEntryPoint}', async (cloudEvent) => {
         }
       );
       setTestEventResult(res.data);
+      setTimeout(() => {
+        testEventResultRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
+      }, 60);
       if (onShowToast) {
         onShowToast(
           `Fired CloudEvent (${res.data?.eventId}) → ${targetName} (${res.data?.liveDelivery?.totalLatencyMs}ms)!`
@@ -1553,41 +1560,119 @@ main:
               </div>
             </div>
 
-            {/* Live Synthetic CloudEvent Test Output */}
-            {testEventResult && (
-              <div className="p-3 rounded-xl bg-blue-500/10 dark:bg-blue-950/30 border border-blue-500/40 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold font-mono text-blue-700 dark:text-blue-300">
-                    Synthetic CloudEvent Trace ({testEventResult.eventId}) — Total{' '}
-                    {testEventResult.liveDelivery?.totalLatencyMs}ms (HTTP{' '}
-                    {testEventResult.liveDelivery?.httpStatus})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setTestEventResult(null)}
-                    className="text-[10px] font-mono text-zinc-400 hover:text-white"
-                  >
-                    Close Trace
-                  </button>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                  {(testEventResult.liveDelivery?.hops || []).map((h, i) => (
-                    <div
-                      key={i}
-                      className="p-2 rounded-lg bg-white dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono"
-                    >
-                      <div className="flex items-center justify-between text-emerald-400 font-bold">
-                        <span>{h.hop}</span>
-                        <span>{h.latencyMs}ms</span>
-                      </div>
-                      <div className="text-zinc-400 mt-0.5 truncate" title={h.detail}>
-                        {h.detail}
-                      </div>
+            {/* Live CloudEvent Trace & Delivery Result Card */}
+            {testEventResult && (() => {
+              const httpStatus = Number(testEventResult.liveDelivery?.httpStatus || 200);
+              const isSuccess = testEventResult.ok !== false && httpStatus < 400;
+              const respPreview = testEventResult.liveDelivery?.responsePreview;
+              const deliveryLabel =
+                respPreview?.status === 'PUBLISHED_TO_LIVE_PUBSUB'
+                  ? `Live Pub/Sub :publish (${respPreview.topic})`
+                  : respPreview?.status === 'INGESTED_TO_CLOUD_LOGGING'
+                  ? `Live Cloud Logging entries:write (${respPreview.logName})`
+                  : 'Live HTTPS CloudEvent POST';
+              return (
+                <div
+                  ref={testEventResultRef}
+                  className={`scroll-mt-24 p-3.5 rounded-xl border space-y-3 ${
+                    isSuccess
+                      ? 'bg-emerald-500/10 dark:bg-emerald-950/25 border-emerald-500/40'
+                      : 'bg-red-500/10 dark:bg-red-950/25 border-red-500/40'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${
+                          isSuccess
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                            : 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/35'
+                        }`}
+                      >
+                        HTTP {httpStatus} · {testEventResult.liveDelivery?.totalLatencyMs}ms
+                      </span>
+                      <span className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                        CloudEvent Trace ({testEventResult.eventId})
+                      </span>
+                      <span className="text-[10.5px] font-mono text-zinc-600 dark:text-zinc-400">
+                        {deliveryLabel}
+                      </span>
                     </div>
-                  ))}
+                    <div className="flex items-center gap-1.5">
+                      {respPreview?.logName && (
+                        <a
+                          href={`https://console.cloud.google.com/logs/query;query=logName%3D%22${encodeURIComponent(
+                            respPreview.logName
+                          )}%22?project=${encodeURIComponent(projectId)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                        >
+                          View in Cloud Logging ↗
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyText(
+                            JSON.stringify(testEventResult, null, 2),
+                            'CLOUDEVENT_TRACE'
+                          )
+                        }
+                        className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                      >
+                        Copy JSON
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTestEventResult(null)}
+                        className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 4-Hop Breakdown (Non-Truncated) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {(testEventResult.liveDelivery?.hops || []).map((h, i) => (
+                      <div
+                        key={i}
+                        className="p-2.5 rounded-lg bg-white dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono space-y-1"
+                      >
+                        <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+                          <span>{h.hop}</span>
+                          <span>{h.latencyMs}ms</span>
+                        </div>
+                        <div className="text-zinc-600 dark:text-zinc-300 break-words leading-snug">
+                          {h.detail}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* CloudEvent v1.0 Envelope + Live GCP Response Evidence */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <div className="text-[10px] font-mono font-bold uppercase text-zinc-500">
+                        CloudEvents v1.0 Envelope Dispatched
+                      </div>
+                      <pre className="p-2.5 rounded-lg bg-zinc-950 text-zinc-100 border border-zinc-800 text-[10.5px] font-mono overflow-x-auto max-h-44 leading-relaxed">
+                        {JSON.stringify(testEventResult.cloudEventEnvelope, null, 2)}
+                      </pre>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="text-[10px] font-mono font-bold uppercase text-zinc-500">
+                        Live GCP API / Target Response
+                      </div>
+                      <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[10.5px] font-mono overflow-x-auto max-h-44 leading-relaxed">
+                        {JSON.stringify(respPreview ?? { ok: isSuccess, httpStatus }, null, 2)}
+                      </pre>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
 
           {/* Step 3: Function & Trigger Configuration Form + Starter Code */}
@@ -2003,6 +2088,44 @@ main:
               </span>
             </div>
           </div>
+
+          {testEventResult && (
+            <div
+              ref={testEventResultRef}
+              className="scroll-mt-24 p-3.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-950/25 border border-emerald-500/40 space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
+                    HTTP {testEventResult.liveDelivery?.httpStatus} · {testEventResult.liveDelivery?.totalLatencyMs}ms
+                  </span>
+                  <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                    Live CloudEvent Delivery ({testEventResult.eventId})
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTestEventResult(null)}
+                  className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+              <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[10.5px] font-mono overflow-x-auto max-h-48 leading-relaxed">
+                {JSON.stringify(
+                  {
+                    eventId: testEventResult.eventId,
+                    httpStatus: testEventResult.liveDelivery?.httpStatus,
+                    totalLatencyMs: testEventResult.liveDelivery?.totalLatencyMs,
+                    response: testEventResult.liveDelivery?.responsePreview,
+                    cloudEventEnvelope: testEventResult.cloudEventEnvelope,
+                  },
+                  null,
+                  2
+                )}
+              </pre>
+            </div>
+          )}
 
           {triggersList.length > 0 && (
             <div className="space-y-2">
