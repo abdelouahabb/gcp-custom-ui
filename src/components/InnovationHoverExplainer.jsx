@@ -2465,6 +2465,46 @@ export const INNOVATION_FEATURE_GUIDE = {
     gcpApis: 'ids.googleapis.com · compute.googleapis.com/v1/securityPolicies',
     safetyMode: 'READ_ONLY',
   },
+  WAVE3_LAKEHOUSE_AI_PIPELINE: {
+    badge: 'DATA & AI ARCHITECTURE CHAIN',
+    title: 'End-to-End Lakehouse, BigQuery, Spark & AlloyDB Data Fabric Bar',
+    whatItDoes:
+      'Links Cloud Storage, BigQuery, Managed Spark 3.5 Lightning, BigLake Iceberg, and AlloyDB Express into a live cross-studio data engineering handoff bar.',
+    enterpriseValue:
+      'Lets data engineers jump seamlessly from raw GCS ingestion to Iceberg tables, SQL analytics, and sub-5ms SCaNN vector retrieval.',
+    gcpApis: 'storage · bigquery · dataproc · alloydb · aiplatform',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE4_SECOPS_SRE_PIPELINE: {
+    badge: 'SECOPS & SRE FORENSICS CHAIN',
+    title: 'Cross-Studio SecOps, IAM, SCC v2 & SRE War-Room Forensics Bar',
+    whatItDoes:
+      'Connects the 21-Pillar Cloud SOC, IAM & Sovereign Time-Machine, SCC v2 Vulnerability Mission Control, and SRE Incident War-Room with 1-click context handoff.',
+    enterpriseValue:
+      'Accelerates incident triage by keeping threat telemetry, IAM least-privilege surgery, and SLO burn rates one click apart.',
+    gcpApis: 'securitycenter · logging · iam · monitoring · compute/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE6_GITOPS_RELEASE_FACTORY_PIPELINE: {
+    badge: 'GITOPS RELEASE FACTORY CHAIN',
+    title: 'Cloud Run, GKE, Cloud Functions & Reverse-Terraform Release Chain',
+    whatItDoes:
+      'Unifies Cloud Run revisions, GKE workloads, Eventarc Cloud Functions, and live ClickOps-to-Terraform export into a cohesive deployment pipeline bar.',
+    enterpriseValue:
+      'Bridges rapid console prototyping with reproducible GitOps and Terraform IaC governance.',
+    gcpApis: 'run · container · cloudfunctions · eventarc · cloudbuild',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE7_MULTICLOUD_GLOBAL_PARITY_PIPELINE: {
+    badge: 'MULTI-CLOUD & GLOBAL EDGE CHAIN',
+    title: 'Global Subsea Map, Multi-Cloud Parity & Innovation Lab Chain',
+    whatItDoes:
+      'Links the 40-Region Global Network World Map, AWS/Azure/Alibaba/Huawei Parity Translator, and 2026 Innovation Lab into one global architecture ribbon.',
+    enterpriseValue:
+      'Supports multi-cloud migrations, global latency/DR planning, and executive architecture reviews.',
+    gcpApis: 'compute/regions · networkconnectivity · cloudbilling',
+    safetyMode: 'READ_ONLY',
+  },
   SRE_WAR_ROOM: {
     badge: '12-PILLAR INCIDENT COMMAND',
     title: 'SRE Incident War-Room — 14.4x SLO Burn Gate, Synthetic Prober & VPC-SC Perimeter',
