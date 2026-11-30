@@ -810,12 +810,15 @@ Respond concisely in Markdown with 3 sections:
       return res.json({ ok: true, action, name, zone, operation: r.data?.name || 'submitted' });
     }
 
-    // Default: SCAN (read-only)
-    const [disksRes, addrsRes, vmsRes, sqlRes] = await Promise.all([
+    // Default: SCAN (read-only) — 7-Engine Live Zombie Sweep
+    const [disksRes, addrsRes, vmsRes, sqlRes, runRes, snapsRes, bucketsRes] = await Promise.all([
       gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/disks`, token),
       gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/addresses`, token),
       gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/instances`, token),
       gGet(`https://sqladmin.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances`, token),
+      gGet(`https://run.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/services`, token),
+      gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/global/snapshots?maxResults=100`, token),
+      gGet(`https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(projectId)}`, token),
     ]);
 
     const zombies = [];
@@ -944,6 +947,73 @@ Respond concisely in Markdown with 3 sections:
       }
     }
 
+    // 6. Warm Cloud Run services with minInstanceCount > 0 (billing idle 24/7)
+    for (const srv of runRes.data?.services || []) {
+      const minInst = Number(srv.template?.scaling?.minInstanceCount || 0);
+      if (minInst > 0) {
+        const parts = String(srv.name || '').split('/');
+        const region = parts[3] || 'us-central1';
+        const name = parts[5] || srv.name;
+        const estMonthly = +(minInst * 18.5).toFixed(2);
+        zombies.push({
+          id: `run:${region}:${name}`,
+          resourceType: 'WARM_CLOUD_RUN',
+          label: 'Warm Idle Cloud Run Service',
+          name,
+          location: region,
+          region,
+          detail: `minInstanceCount=${minInst} (billed 24/7 even at 0 req/s)`,
+          monthlySavingsUsd: estMonthly,
+          remediationAction: null,
+          remediationLabel: 'Scale to 0 via gcloud',
+          gcloudCmd: `gcloud run services update ${name} --region=${region} --min-instances=0 --project=${projectId} --quiet`,
+        });
+      }
+    }
+
+    // 7. Aging Persistent Disk Snapshots (>30 days old)
+    const nowMs = Date.now();
+    for (const snap of snapsRes.data?.items || []) {
+      const createdMs = Date.parse(snap.creationTimestamp || '');
+      const ageDays = Number.isFinite(createdMs) ? Math.floor((nowMs - createdMs) / 86400000) : 0;
+      if (ageDays >= 30) {
+        const gb = Math.max(1, Math.round(Number(snap.storageBytes || 0) / 1073741824) || Number(snap.diskSizeGb || 10));
+        const estMonthly = +(gb * 0.05).toFixed(2);
+        zombies.push({
+          id: `snap:global:${snap.name}`,
+          resourceType: 'AGING_SNAPSHOT',
+          label: 'Aging Disk Snapshot (>30d)',
+          name: snap.name,
+          location: 'global',
+          detail: `${ageDays} days old · ~${gb} GB snapshot storage`,
+          monthlySavingsUsd: estMonthly,
+          remediationAction: null,
+          remediationLabel: 'Delete via gcloud',
+          gcloudCmd: `gcloud compute snapshots delete ${snap.name} --project=${projectId} --quiet`,
+        });
+      }
+    }
+
+    // 8. Unlifecycled Cloud Storage Buckets (no lifecycle rules & no Autoclass)
+    for (const b of bucketsRes.data?.items || []) {
+      const hasLifecycle = Array.isArray(b.lifecycle?.rule) && b.lifecycle.rule.length > 0;
+      const hasAutoclass = Boolean(b.autoclass?.enabled);
+      if (!hasLifecycle && !hasAutoclass) {
+        zombies.push({
+          id: `bucket:${b.location || 'global'}:${b.name}`,
+          resourceType: 'UNLIFECYCLED_BUCKET',
+          label: 'Unlifecycled Storage Bucket',
+          name: b.name,
+          location: b.location || 'global',
+          detail: `${b.storageClass || 'STANDARD'} · 0 lifecycle rules & Autoclass off`,
+          monthlySavingsUsd: 3.6,
+          remediationAction: null,
+          remediationLabel: 'Enable Autoclass via gcloud',
+          gcloudCmd: `gcloud storage buckets update gs://${b.name} --enable-autoclass --project=${projectId} --quiet`,
+        });
+      }
+    }
+
     zombies.sort((a, b) => b.monthlySavingsUsd - a.monthlySavingsUsd);
     const totalMonthlySavingsUsd = +zombies.reduce((acc, z) => acc + Number(z.monthlySavingsUsd || 0), 0).toFixed(2);
 
@@ -955,6 +1025,9 @@ Respond concisely in Markdown with 3 sections:
         computeAddresses: classifyApiResult(addrsRes),
         computeInstances: classifyApiResult(vmsRes),
         cloudSql: classifyApiResult(sqlRes),
+        cloudRun: classifyApiResult(runRes),
+        computeSnapshots: classifyApiResult(snapsRes),
+        cloudStorage: classifyApiResult(bucketsRes),
       },
       summary: {
         totalZombies: zombies.length,

@@ -141,15 +141,15 @@ export default function FinOpsZombieExecutorPanel({
               </div>
             </div>
             <div className="rounded-lg border border-zinc-200 dark:border-[#1e2433] bg-zinc-50 dark:bg-[#0a0e17] p-3">
-              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">Compute API</div>
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">Compute &amp; Storage</div>
               <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 mt-1">
-                Disks: {data.apiStatus?.computeDisks} · IPs: {data.apiStatus?.computeAddresses}
+                Disks: {data.apiStatus?.computeDisks} · Buckets: {data.apiStatus?.cloudStorage || 'N/A'}
               </div>
             </div>
             <div className="rounded-lg border border-zinc-200 dark:border-[#1e2433] bg-zinc-50 dark:bg-[#0a0e17] p-3">
-              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">SQL & Instances</div>
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">SQL, Run &amp; VMs</div>
               <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 mt-1">
-                VMs: {data.apiStatus?.computeInstances} · SQL: {data.apiStatus?.cloudSql}
+                SQL: {data.apiStatus?.cloudSql} · Run: {data.apiStatus?.cloudRun || 'N/A'}
               </div>
             </div>
           </div>
@@ -157,7 +157,7 @@ export default function FinOpsZombieExecutorPanel({
           {data.zombies?.length === 0 ? (
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              Zero idle zombies detected across Persistent Disks, Static External IPs, stopped VMs, and Cloud SQL.
+              Zero idle zombies detected across Persistent Disks, Static External IPs, VMs, Cloud SQL, Cloud Run, Snapshots, and Cloud Storage Buckets.
             </div>
           ) : (
             <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-[#1e2433]">
