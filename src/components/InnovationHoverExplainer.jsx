@@ -75,13 +75,13 @@ export const INNOVATION_FEATURE_GUIDE = {
     safetyMode: 'READ_ONLY',
   },
   BURN_RATE_TICKER: {
-    badge: 'LIVE BURN-RATE & SLEEP',
-    title: 'Live Hourly Spend Radar & Night-Mode FinOps Sleep Switch',
+    badge: 'REAL-TIME SPEND SHORTCUT',
+    title: 'Live Spending Radar — Instant Consumption Popover',
     whatItDoes:
-      'Displays your real-time hourly project burn rate ($/hr) computed from running GCE VMs, Cloud SQL, GKE, and Cloud Run services, and opens the Night-Mode Sleep Switch drawer.',
+      'Queries Cloud Billing Insights & Budgets in real time right inside a compact header popover — showing gross consumed, credits applied, net spend, per-service breakdown, and active hourly run-rate without leaving your current screen.',
     enterpriseValue:
-      'Surfaces active compute spend at a glance in the top bar and lets you hibernate non-production resources before leaving for the night.',
-    gcpApis: 'Cloud Billing SKU Catalog · compute.instances · run.services · sqladmin',
+      'Gives you an instant, zero-navigation spending check across your active project or full billing account from any studio.',
+    gcpApis: 'cloudbilling.googleapis.com/v1beta:generateInsights · billingbudgets.googleapis.com/v1',
     safetyMode: 'READ_ONLY',
   },
   MOBILE_PREVIEW_TOGGLE: {

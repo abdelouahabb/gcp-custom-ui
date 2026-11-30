@@ -107,6 +107,7 @@ import GdeStreamerPrivacyShield, {
   loadGdePrivacyConfig,
   redactTextForGdeMode,
 } from './components/GdeStreamerPrivacyShield';
+import LiveSpendingRadarPopover from './components/LiveSpendingRadarPopover';
 import AwsAzureEnvySuiteStudio from './components/AwsAzureEnvySuiteStudio';
 import GoogleCloudRemoteMcpStudio from './components/GoogleCloudRemoteMcpStudio';
 import LocalCloudEmulatorsStudio from './components/LocalCloudEmulatorsStudio';
@@ -3108,22 +3109,18 @@ function CloudPulseCockpit() {
                 <span>⌘K</span>
               </button>
 
-              {/* Live Burn-Rate Radar Ticker Pill */}
-              <button
-                type="button"
-                data-feature-id="BURN_RATE_TICKER"
-                onClick={() =>
-                  handleNavigateStudioTab('INNOVATION_LAB', 'FINOPS_SLEEP', {
-                    targetLabel: '2026 Innovation Lab → Night-Mode FinOps Sleep Switch',
-                    badgeText: 'FinOps Night-Mode Sleep Switch',
+              {/* Live Spending Radar Real-Time Consumption Shortcut Popover */}
+              <LiveSpendingRadarPopover
+                projectId={selectedProjectId}
+                liveBurn={liveBurn}
+                onShowToast={showToast}
+                onOpenFinOpsStudio={() =>
+                  handleNavigateStudioTab('FINOPS', 'FINOPS_BILLING_RADAR', {
+                    targetLabel: 'FinOps & Billing Studio',
+                    badgeText: 'FinOps & Billing',
                   })
                 }
-                title="Open Live Wallet Burn-Rate Radar & Night-Mode FinOps Sleep Switch"
-                className="inline-flex items-center gap-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#151a25] dark:hover:bg-[#1e2636] text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-[#262e42] rounded-md px-2.5 h-8 text-[11px] font-mono font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <DollarSign className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>${liveBurn.hourly.toFixed(4)}/hr</span>
-              </button>
+              />
 
               {/* GDE Streamer & Tutorial Privacy Shield */}
               <GdeStreamerPrivacyShield
