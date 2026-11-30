@@ -2419,17 +2419,48 @@ export default function GoogleCloudRemoteMcpStudio({
             </div>
 
             {localIdeSyncResult && (
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-extrabold text-emerald-700 dark:text-emerald-300">
-                    Synced {localIdeSyncResult.addedOrUpdatedKeys?.length || 0} Official GCP MCP Server(s) into {localIdeSyncResult.targetPath}
-                  </span>
-                  {localIdeSyncResult.backupPath && (
-                    <span className="text-[10.5px] text-zinc-600 dark:text-zinc-300">
-                      Backup saved: <code className="font-mono">{localIdeSyncResult.backupPath}</code>
+                  <div className="space-y-0.5">
+                    <span className="font-extrabold text-emerald-700 dark:text-emerald-300">
+                      Synced {localIdeSyncResult.addedOrUpdatedKeys?.length || 0} Official GCP MCP Server(s) into {localIdeSyncResult.targetPath}
                     </span>
-                  )}
+                    {localIdeSyncResult.backupPath && (
+                      <div className="text-[10.5px] text-zinc-600 dark:text-zinc-300">
+                        Backup saved: <code className="font-mono">{localIdeSyncResult.backupPath}</code>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {localIdeSyncResult.writtenContentPreview && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyToClipboard(
+                            localIdeSyncResult.writtenContentPreview,
+                            localIdeSyncResult.targetPath || '.mcp.json'
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                        <span>Copy JSON</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setLocalIdeSyncResult(null)}
+                      className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
                 </div>
+                {localIdeSyncResult.writtenContentPreview && (
+                  <pre className="p-3 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[11px] font-mono overflow-x-auto max-h-72 leading-relaxed">
+                    {localIdeSyncResult.writtenContentPreview}
+                  </pre>
+                )}
               </div>
             )}
           </div>
