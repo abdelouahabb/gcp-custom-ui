@@ -57996,13 +57996,19 @@ async function discoverLatestLocalCreditsCsv() {
         try {
           const stat = await fs.promises.stat(fullPath);
           if (stat.size <= 0 || stat.size > 5 * 1024 * 1024) continue;
-          const raw = await fs.promises.readFile(fullPath, 'utf8');
+          const raw = (await fs.promises.readFile(fullPath, 'utf8')).replace(
+            /^\uFEFF/,
+            ''
+          );
           const firstLine = String(raw.split(/\r?\n/)[0] || '');
-          if (
+          const matchesStandardHeader =
             /Credit name\s*,\s*Status\s*,\s*Currency\s*,\s*Percent remaining\s*,\s*Remaining value\s*,\s*Original value/i.test(
               firstLine
-            )
-          ) {
+            );
+          const matchesCreditFileName =
+            /(credit|billing|promo|bonus)/i.test(entry.name) &&
+            parseConsoleCreditsText(raw).length > 0;
+          if (matchesStandardHeader || matchesCreditFileName) {
             matches.push({
               filePath: fullPath,
               fileName: entry.name,
@@ -58157,7 +58163,7 @@ app.post(
           ok: false,
           cdpResult,
           error:
-            'No Google Cloud Console Billing Credits CSV file was found in ~/Downloads or ~/Desktop yet. Click "1-Click Console Auto-Export" (or Download CSV in Console) and it will be ingested automatically.',
+            'No Google Cloud Console Billing Credits CSV found in ~/Downloads or ~/Desktop yet. Click "Open Credits Page & Auto-Watch ↗", click Download CSV in Console, and it will be ingested automatically.',
         });
       }
 

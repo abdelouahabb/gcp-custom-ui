@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import axios from 'axios';
 import {
   CreditCard,
@@ -1154,10 +1154,28 @@ export default function BillingAccountCreditGuardian({
   };
 
   const [autoGrabbingCsv, setAutoGrabbingCsv] = useState(false);
+  const [watchingDownloads, setWatchingDownloads] = useState(false);
+  const watchTimerRef = useRef(null);
 
-  const handleAutoGrabCreditsCsv = async () => {
-    setAutoGrabbingCsv(true);
-    setSyncError('');
+  const stopWatchingDownloads = useCallback(() => {
+    if (watchTimerRef.current) {
+      clearInterval(watchTimerRef.current);
+      watchTimerRef.current = null;
+    }
+    setWatchingDownloads(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (watchTimerRef.current) clearInterval(watchTimerRef.current);
+    };
+  }, []);
+
+  const handleAutoGrabCreditsCsv = async ({ silent = false } = {}) => {
+    if (!silent) {
+      setAutoGrabbingCsv(true);
+      setSyncError('');
+    }
     try {
       const res = await axios.post(
         `/api/project/${encodeURIComponent(
@@ -1166,6 +1184,7 @@ export default function BillingAccountCreditGuardian({
         { billingAccountId: billingInfo.billingAccountId }
       );
       if (res.data?.ok && Array.isArray(res.data.consoleCredits)) {
+        stopWatchingDownloads();
         setSyncedConsoleCredits(res.data.consoleCredits);
         setLiveBillingInsights((prev) =>
           prev
@@ -1173,23 +1192,48 @@ export default function BillingAccountCreditGuardian({
             : { consoleCredits: res.data.consoleCredits }
         );
         setConsolePasteText('');
+        setSyncError('');
         setShowConsoleSyncDrawer(false);
         if (onShowToast) {
           onShowToast(
             `Auto-ingested ${res.data.consoleCredits.length} credit grants from ${res.data.fileName}!`
           );
         }
+        return true;
       }
     } catch (err) {
-      setSyncError(
-        err?.response?.data?.error ||
-          err.message ||
-          'Could not auto-detect a downloaded Credits CSV file.'
-      );
-      setShowConsoleSyncDrawer(true);
+      if (!silent) {
+        setSyncError(
+          err?.response?.data?.error ||
+            err.message ||
+            'Could not auto-detect a downloaded Credits CSV file.'
+        );
+        setShowConsoleSyncDrawer(true);
+      }
     } finally {
-      setAutoGrabbingCsv(false);
+      if (!silent) setAutoGrabbingCsv(false);
     }
+    return false;
+  };
+
+  const handleOpenConsoleAndWatchDownloads = () => {
+    window.open(consoleCreditsUrl, '_blank', 'noopener,noreferrer');
+    stopWatchingDownloads();
+    setWatchingDownloads(true);
+    setSyncError('');
+    if (onShowToast) {
+      onShowToast(
+        'Opened Cloud Console Credits — watching ~/Downloads for 60s. Click "Download CSV" in Console to auto-ingest.'
+      );
+    }
+    let ticks = 0;
+    watchTimerRef.current = setInterval(async () => {
+      ticks += 1;
+      const found = await handleAutoGrabCreditsCsv({ silent: true });
+      if (found || ticks >= 20) {
+        stopWatchingDownloads();
+      }
+    }, 3000);
   };
 
   const handleUploadCreditsCsvFile = (e) => {
@@ -1451,7 +1495,7 @@ ORDER BY
           <button
             type="button"
             data-feature-id="FINOPS_AUTO_GRAB_CSV"
-            onClick={handleAutoGrabCreditsCsv}
+            onClick={() => handleAutoGrabCreditsCsv()}
             disabled={autoGrabbingCsv}
             className="h-9 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all"
             title='Clicks button[id$="billingtest-download-credits-csv"] via CDP (if enabled) and auto-ingests the latest Credits CSV from ~/Downloads or ~/Desktop'
@@ -1550,19 +1594,36 @@ ORDER BY
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
-              <a
-                href={consoleCreditsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="h-8 px-3 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-mono font-bold inline-flex items-center justify-center whitespace-nowrap shrink-0"
-              >
-                1. Open {billingInfo.billingAccountId || 'Billing'} Credits ↗
-              </a>
               <button
                 type="button"
-                onClick={handleAutoGrabCreditsCsv}
+                onClick={handleOpenConsoleAndWatchDownloads}
+                className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {watchingDownloads ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    <span>Watching ~/Downloads…</span>
+                  </>
+                ) : (
+                  <span>
+                    1. Open {billingInfo.billingAccountId || 'Billing'} Credits &amp; Auto-Watch ↗
+                  </span>
+                )}
+              </button>
+              {watchingDownloads && (
+                <button
+                  type="button"
+                  onClick={stopWatchingDownloads}
+                  className="h-8 px-2.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold cursor-pointer"
+                >
+                  Stop Watch
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleAutoGrabCreditsCsv()}
                 disabled={autoGrabbingCsv}
-                className="h-8 px-3 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                className="h-8 px-3 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 shrink-0 ${
@@ -1571,8 +1632,8 @@ ORDER BY
                 />
                 <span>
                   {autoGrabbingCsv
-                    ? 'Auto-Grabbing...'
-                    : '2a. Auto-Grab Latest CSV'}
+                    ? 'Scanning...'
+                    : '2a. Re-Scan Downloads'}
                 </span>
               </button>
               <button
@@ -1625,8 +1686,15 @@ ORDER BY
           />
 
           {syncError && (
-            <div className="text-xs font-mono text-red-600 dark:text-red-400">
-              {syncError}
+            <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs font-mono text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+              <span>{syncError}</span>
+              <button
+                type="button"
+                onClick={handleOpenConsoleAndWatchDownloads}
+                className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-bold cursor-pointer shrink-0"
+              >
+                Open Credits Page &amp; Auto-Watch ↗
+              </button>
             </div>
           )}
 
