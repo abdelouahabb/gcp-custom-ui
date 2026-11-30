@@ -9922,35 +9922,16 @@ function resolveFeatureExplanation(buttonEl) {
     };
   }
 
-  // Only render a hover card for elements that actually have a real descriptive `title`
-  // when no bespoke `data-feature-id` or explicit curated rule matched.
-  // Never synthesize generic boilerplate hover cards on plain utility buttons.
-  const trimmedTitle = String(rawTitle || '').trim();
-  if (trimmedTitle.length < 24) {
-    return null;
-  }
-
-  const rawCleanLabel = rawText.slice(0, 80) || trimmedTitle.slice(0, 80);
-  const isMutating =
-    /create|deploy|provision|delete|destroy|remove|sweep|patch|repair|fix|arm|park|wake|rollback|migrate|clone|execute|invoke|enable|disable|rotate|quarantine/i.test(
-      `${rawCleanLabel} ${trimmedTitle}`
-    ) && !/read-only|preview|inspect|view|open|filter|copy|export|download|simulate|dry-run|probe|validate|workbench|close|dismiss/i.test(rawCleanLabel);
-
-  return {
-    badge: isMutating ? 'LIVE GCP ACTION' : 'QUICK TIP',
-    title: rawCleanLabel,
-    whatItDoes: trimmedTitle,
-    enterpriseValue: '',
-    gcpApis: '',
-    safetyMode: isMutating ? 'LIVE_MUTATION' : 'READ_ONLY',
-  };
+  // Only curated data-feature-id cards, dynamic MCP/KPI resolvers, and explicit
+  // keyword matches render the rich floating card. Never show generic fallback cards.
+  return null;
 }
 
 /**
  * Global Hover Explainer mounted once in App.jsx.
- * Listens for mouseover/focus on any button or tab with `data-feature-id` or descriptive `title`,
- * suppresses the delayed native browser tooltip, and displays an instant Google Cloud Console
- * Enterprise Feature Explainer Card.
+ * Listens for mouseover on elements explicitly opted-in via `data-feature-id`,
+ * `data-kpi-id`, or `data-hover-explain`, suppressing the delayed native tooltip
+ * and displaying the curated Enterprise Feature Explainer Card.
  */
 export default function GlobalInnovationHoverExplainer() {
   const [hoverState, setHoverState] = useState(null);
@@ -9958,7 +9939,7 @@ export default function GlobalInnovationHoverExplainer() {
 
   useEffect(() => {
     const HOVER_SELECTOR =
-      'button, [data-feature-id], [data-kpi-id], [data-hover-explain]';
+      '[data-feature-id], [data-kpi-id], [data-hover-explain]';
 
     const handleMouseOver = (e) => {
       const target = e.target?.closest?.(HOVER_SELECTOR);
