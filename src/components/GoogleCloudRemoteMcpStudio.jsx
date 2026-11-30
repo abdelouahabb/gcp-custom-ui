@@ -1899,6 +1899,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 </div>
                 <button
                   type="button"
+                  data-feature-id={`MCP_PLAYBOOK_${pb.id}`}
                   disabled={Boolean(runningPlaybookId)}
                   onClick={() => handleRunMcpPlaybook(pb.id)}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-45 text-white text-[11px] font-mono font-bold cursor-pointer"

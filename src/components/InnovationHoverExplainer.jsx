@@ -2505,6 +2505,46 @@ export const INNOVATION_FEATURE_GUIDE = {
     gcpApis: 'compute/regions · networkconnectivity · cloudbilling',
     safetyMode: 'READ_ONLY',
   },
+  MCP_PLAYBOOK_ZERO_TRUST_SWEEP: {
+    badge: 'LIVE MCP PLAYBOOK · SECURITY',
+    title: 'Zero-Trust Exposure Sweep (Compute + Storage + IAM MCP)',
+    whatItDoes:
+      'Probes compute.googleapis.com/mcp and storage.googleapis.com/mcp alongside live VPC firewalls, GCS buckets, and project IAM bindings to detect 0.0.0.0/0 admin ports, buckets missing PAP, and public allUsers roles.',
+    enterpriseValue:
+      'Surfaces real external attack paths in seconds and generates exact gcloud IAP lockdown and PAP enforcement commands.',
+    gcpApis: 'compute.googleapis.com/mcp · storage.googleapis.com/mcp · cloudresourcemanager',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_PLAYBOOK_FINOPS_WASTE_AUDIT: {
+    badge: 'LIVE MCP PLAYBOOK · FINOPS',
+    title: 'FinOps Zombie & Lifecycle Waste Audit (Compute + Storage MCP)',
+    whatItDoes:
+      'Probes Compute and Storage MCP endpoints while auditing live unattached persistent disks, unused reserved static IPs, and GCS buckets paying 100% Standard rates without Autoclass or lifecycle tiering.',
+    enterpriseValue:
+      'Pinpoints immediate monthly cloud waste and provides 1-click links to Zombie Executor and Storage Studio.',
+    gcpApis: 'compute.googleapis.com/mcp · storage.googleapis.com/mcp · compute/disks',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_PLAYBOOK_DATA_ESTATE_HEALTH: {
+    badge: 'LIVE MCP PLAYBOOK · DATA & AI',
+    title: 'BigQuery & Data Estate Health (BigQuery + Storage MCP)',
+    whatItDoes:
+      'Probes bigquery.googleapis.com/mcp and storage.googleapis.com/mcp to inventory live BigQuery datasets, detect recent failed SQL jobs, and map lakehouse buckets.',
+    enterpriseValue:
+      'Gives data engineers instant visibility into broken queries and dataset hygiene with 1-click BigQuery Studio handoff.',
+    gcpApis: 'bigquery.googleapis.com/mcp · storage.googleapis.com/mcp · bigquery/v2',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_PLAYBOOK_SERVERLESS_READINESS: {
+    badge: 'LIVE MCP PLAYBOOK · SERVERLESS',
+    title: 'Cloud Run Readiness & Idle Burn Sweep (Cloud Run + Logging MCP)',
+    whatItDoes:
+      'Probes run.googleapis.com/mcp and logging.googleapis.com/mcp while inspecting all live Cloud Run v2 services for 24/7 warm minInstances billing and endpoint readiness.',
+    enterpriseValue:
+      'Identifies idle serverless spend and provides exact scale-to-zero gcloud commands and Cloud Run Fleet deep-links.',
+    gcpApis: 'run.googleapis.com/mcp · logging.googleapis.com/mcp · run.googleapis.com/v2',
+    safetyMode: 'READ_ONLY',
+  },
   SRE_WAR_ROOM: {
     badge: '12-PILLAR INCIDENT COMMAND',
     title: 'SRE Incident War-Room — 14.4x SLO Burn Gate, Synthetic Prober & VPC-SC Perimeter',
