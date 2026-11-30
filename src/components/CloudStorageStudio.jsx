@@ -1888,7 +1888,7 @@ export default function CloudStorageStudio({
                         isDeletingBucket
                           ? 'overflow-hidden border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none pointer-events-none'
                           : isSelected
-                          ? 'bg-amber-50/95 dark:bg-amber-500/15 border-2 border-amber-500 ring-2 ring-amber-500/30 shadow-lg shadow-amber-500/10 cursor-pointer'
+                          ? 'bg-amber-50/70 dark:bg-[#1f1a10] border-2 border-amber-500/85 ring-1 ring-amber-500/30 shadow-lg shadow-black/20 cursor-pointer'
                           : isCheckedForBatch
                           ? 'bg-blue-500/[0.03] border-blue-500/60 cursor-pointer'
                           : 'bg-white dark:bg-zinc-900/70 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40 cursor-pointer'
@@ -1916,7 +1916,7 @@ export default function CloudStorageStudio({
                                 isDeletingBucket
                                   ? 'line-through text-zinc-400'
                                   : isSelected
-                                  ? 'text-amber-900 dark:text-amber-200'
+                                  ? 'text-amber-900 dark:text-amber-300'
                                   : 'text-zinc-900 dark:text-zinc-100'
                               }`}
                             >
@@ -1929,7 +1929,7 @@ export default function CloudStorageStudio({
                               </span>
                             )}
                             {isSelected && (
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-zinc-950 font-extrabold uppercase shadow-sm">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/50 font-extrabold uppercase">
                                 ACTIVE BUCKET
                               </span>
                             )}
