@@ -2371,16 +2371,69 @@ export default function GoogleCloudRemoteMcpStudio({
                 </select>
                 <button
                   type="button"
+                  onClick={() => {
+                    const mcpServers = {};
+                    const impSa =
+                      mintedSaResult?.serviceAccountEmail ||
+                      (doctorData?.agentServiceAccount?.alreadyProvisioned
+                        ? doctorData.agentServiceAccount.recommendedEmail
+                        : '');
+                    (selectedExportServers || []).forEach((srvId) => {
+                      const cat = (catalog?.servers || []).find((s) => s.id === srvId);
+                      const endpointUrl =
+                        cat?.endpointUrl || `https://${srvId}.googleapis.com/mcp`;
+                      const headers = { 'x-goog-user-project': projectId };
+                      if (impSa) headers['x-gcp-agent-identity'] = impSa;
+                      mcpServers[`gcp-${srvId}`] = {
+                        httpUrl: endpointUrl,
+                        headers,
+                      };
+                    });
+                    const fileMap = {
+                      WORKSPACE_MCP_JSON: 'mcp.json',
+                      GEMINI_CLI_SETTINGS: 'gemini-settings.json',
+                      CURSOR_GLOBAL_MCP: 'cursor-mcp.json',
+                      CLAUDE_CODE_GLOBAL: 'claude.json',
+                    };
+                    const fileName = fileMap[syncTargetFileId] || 'mcp.json';
+                    const jsonStr = `${JSON.stringify({ mcpServers }, null, 2)}\n`;
+                    const blob = new Blob([jsonStr], {
+                      type: 'application/json;charset=utf-8',
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    setLocalIdeSyncResult({
+                      targetFileId: syncTargetFileId,
+                      targetPath: `Downloaded ${fileName} (Save As — zero disk overwrite)`,
+                      backupPath: null,
+                      addedOrUpdatedKeys: Object.keys(mcpServers),
+                      writtenContentPreview: jsonStr,
+                    });
+                    notify(
+                      `Saved ${Object.keys(mcpServers).length} Official GCP MCP Server(s) as "${fileName}" (safe browser download).`
+                    );
+                  }}
+                  title="Safely download the generated MCP JSON config via browser Save As (works both hosted on Cloud Run and locally, never overwrites existing files)"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>Save As… ({selectedExportServers.length} MCP Servers)</span>
+                </button>
+                <button
+                  type="button"
                   data-feature-id="MCP_ARCH_SYNC_LOCAL_IDE"
                   disabled={syncingLocalIde}
                   onClick={() => handleSyncLocalIde(syncTargetFileId)}
-                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
-                  <Download className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {syncingLocalIde
-                      ? 'Backing up & Injecting MCP Servers...'
-                      : `Backup & Inject ${selectedExportServers.length} MCP Servers`}
+                      ? 'Writing Local Disk...'
+                      : 'Inject Local Disk (localhost)'}
                   </span>
                 </button>
                 <button
