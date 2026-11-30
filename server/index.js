@@ -41836,6 +41836,115 @@ gcloud iam service-accounts add-iam-policy-binding "${targetSa}" \\
         });
       }
 
+      if (action === 'BATCH_DOWNGRADE_ROLES') {
+        const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+        if (rawItems.length === 0) {
+          return res.status(400).json({
+            error: 'No IAM bindings selected for batch least-privilege remediation.',
+          });
+        }
+
+        const applied = [];
+        const skippedProtected = [];
+        let workingBindings = bindings;
+
+        for (const entry of rawItems.slice(0, 50)) {
+          const itemRole = String(entry?.role || '').trim();
+          const itemMember = String(entry?.member || '').trim();
+          const targetRole = String(entry?.newRole || 'roles/viewer').trim();
+          if (!itemRole || !itemMember || itemRole === targetRole) continue;
+
+          // Enforce Self-Lockout Guardrail per item
+          if (
+            itemRole === 'roles/owner' &&
+            itemMember.startsWith('user:') &&
+            ((activeOwnerEmail &&
+              itemMember.toLowerCase() === `user:${activeOwnerEmail}`) ||
+              currentOwners.length <= 1)
+          ) {
+            skippedProtected.push({
+              role: itemRole,
+              member: itemMember,
+              reason: 'Sovereign Project Owner self-lockout guardrail',
+            });
+            continue;
+          }
+
+          for (const b of workingBindings) {
+            if (b.role === itemRole && Array.isArray(b.members)) {
+              b.members = b.members.filter((m) => m !== itemMember);
+            }
+          }
+          workingBindings = workingBindings.filter(
+            (b) => Array.isArray(b.members) && b.members.length > 0
+          );
+
+          const existingTarget = workingBindings.find(
+            (b) => b.role === targetRole && !b.condition
+          );
+          if (existingTarget) {
+            if (!existingTarget.members.includes(itemMember)) {
+              existingTarget.members.push(itemMember);
+            }
+          } else {
+            workingBindings.push({
+              role: targetRole,
+              members: [itemMember],
+            });
+          }
+
+          applied.push({
+            member: itemMember,
+            oldRole: itemRole,
+            newRole: targetRole,
+          });
+        }
+
+        if (applied.length === 0) {
+          return res.status(400).json({
+            error:
+              skippedProtected.length > 0
+                ? 'All selected bindings were protected by the Sovereign Owner Self-Lockout Guardrail.'
+                : 'No valid IAM bindings to downgrade.',
+          });
+        }
+
+        await gcpApiRequest({
+          method: 'POST',
+          url: `https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:setIamPolicy`,
+          token,
+          quotaProject: projectId,
+          data: {
+            policy: {
+              version: 3,
+              etag: currentPolicy.etag,
+              bindings: workingBindings,
+            },
+          },
+        });
+
+        recordFlightEvent(projectId, {
+          action: 'IAM_BATCH_LEAST_PRIVILEGE_SURGERY',
+          resourceType: 'IAM_POLICY_BINDING',
+          resourceName: `${applied.length} principal(s)`,
+          region: 'global',
+          summary: `Batch-scoped ${applied.length} IAM binding(s) to least-privilege roles atomically via setIamPolicy`,
+        });
+
+        return res.json({
+          ok: true,
+          action,
+          appliedCount: applied.length,
+          applied,
+          skippedProtected,
+          message: `Atomically scoped ${applied.length} IAM binding(s) to least-privilege roles${
+            skippedProtected.length > 0
+              ? ` (${skippedProtected.length} root owner binding(s) protected)`
+              : ''
+          }.`,
+        });
+      }
+
       return res.status(400).json({ error: `Unknown IAM action: ${action}` });
     } catch (err) {
       res.status(400).json({

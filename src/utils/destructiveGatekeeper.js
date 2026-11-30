@@ -1391,6 +1391,30 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/sovereign-iam/credentials/action')
     ) {
       const act = String(body.action || body.actionType || '').toUpperCase();
+      if (act === 'BATCH_DOWNGRADE_ROLES') {
+        const items = Array.isArray(body.items) ? body.items : [];
+        const preview = items
+          .slice(0, 4)
+          .map((i) => `${i.member} (${i.role} → ${i.newRole || 'roles/viewer'})`)
+          .join(', ');
+        return {
+          title: `Atomically Scope ${items.length} IAM Binding${items.length === 1 ? '' : 's'} to Least-Privilege Roles?`,
+          headerBadge: 'IAM Batch Least-Privilege Surgery Gatekeeper',
+          targetLabel: 'Selected Project IAM Bindings',
+          resourceKind: 'Project IAM Policy (cloudresourcemanager.googleapis.com/v1)',
+          targetName: `${items.length} IAM binding${items.length === 1 ? '' : 's'}`,
+          location: 'Global IAM',
+          projectId,
+          method: 'SET IAM POLICY',
+          endpoint: rawUrl,
+          confirmLabel: `Confirm & Scope ${items.length} Binding${items.length === 1 ? '' : 's'}`,
+          cancelToast: 'Batch IAM least-privilege surgery cancelled.',
+          laymanSummary: `In Plain English: Atomically replaces ${items.length} over-privileged IAM role binding(s) with their recommended least-privilege roles in a single ETag-protected setIamPolicy call. Your active Sovereign Project Owner identity is automatically protected by the Self-Lockout Guardrail.`,
+          whatHappensNext: `1. Calls POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:setIamPolicy (version 3, ETag-locked).\n2. Scopes: ${preview}${items.length > 4 ? ` (+${items.length - 4} more)` : ''}.\n3. Automatically skips any active human roles/owner binding and logs the change to the Flight Recorder.`,
+          costWarning: `ZERO COST ($0.00/MO): Hardening IAM bindings to least-privilege is 100% free.`,
+          impactWarning: `Selected principals will immediately lose their broader legacy roles and transition to the scoped least-privilege roles. Verify that no automated workload depends on the removed permissions before confirming.`,
+        };
+      }
       if (act === 'DELETE_SA_KEY' || act === 'EMERGENCY_REVOKE_ALL_SA_KEYS') {
         const target =
           body.keyName || body.keyId || body.serviceAccountEmail || 'IAM SA Key';

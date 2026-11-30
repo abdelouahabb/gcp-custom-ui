@@ -30,6 +30,7 @@ import {
   Search,
   ChevronDown,
   ChevronUp,
+  Download,
 } from 'lucide-react';
 
 // Helper: Decompose long Secret Manager IDs (e.g., cloudpulse-dlp-leaked-staging-secrets-env-aws_backup_access_key)
@@ -183,6 +184,96 @@ export default function SovereignTimeMachineIamStudio({
   const [wlmLocation, setWlmLocation] = useState('us-central1');
   const [newWlmEvalId, setNewWlmEvalId] = useState('cloudpulse-saif-posture-eval');
   const [newWlmEvalType, setNewWlmEvalType] = useState('OTHER');
+
+  // --- Batch IAM Least-Privilege Surgery State ---
+  const [selectedIamFindingIds, setSelectedIamFindingIds] = useState([]);
+  const [batchIamBusy, setBatchIamBusy] = useState(false);
+
+  const toggleSelectIamFinding = (findingId) => {
+    setSelectedIamFindingIds((prev) =>
+      prev.includes(findingId)
+        ? prev.filter((id) => id !== findingId)
+        : [...prev, findingId]
+    );
+  };
+
+  const handleExecuteBatchIamScope = async (selectedItems) => {
+    if (!projectId || !selectedItems.length) return;
+    setBatchIamBusy(true);
+    try {
+      const payloadItems = selectedItems.map((it) => ({
+        role: it.role,
+        member: it.member,
+        newRole: it.recommendedRole || 'roles/viewer',
+      }));
+      const res = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/sovereign/iam-surgeon/remediate`,
+        { action: 'BATCH_DOWNGRADE_ROLES', items: payloadItems }
+      );
+      setSelectedIamFindingIds([]);
+      if (onTriggerToast) {
+        onTriggerToast(
+          res.data?.message ||
+            `Atomically scoped ${res.data?.appliedCount || payloadItems.length} IAM binding(s).`
+        );
+      }
+      await fetchIamSurgeon();
+    } catch (err) {
+      if (err?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED') return;
+      if (onTriggerError) {
+        onTriggerError(
+          err.response?.data?.error ||
+            err.message ||
+            'Batch IAM least-privilege surgery failed.'
+        );
+      }
+    } finally {
+      setBatchIamBusy(false);
+    }
+  };
+
+  const handleExportLeastPrivilegeTerraform = (targetItems) => {
+    if (!targetItems.length) return;
+    const now = new Date().toISOString();
+    const blocks = targetItems.map((it, idx) => {
+      const safeKey = `${String(it.member || 'principal')
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .toLowerCase()
+        .slice(0, 36)}_${idx + 1}`;
+      return [
+        `# Replaces legacy binding: ${it.role} -> ${it.recommendedRole}`,
+        `resource "google_project_iam_member" "lp_${safeKey}" {`,
+        `  project = "${projectId}"`,
+        `  role    = "${it.recommendedRole}"`,
+        `  member  = "${it.member}"`,
+        `}`,
+      ].join('\n');
+    });
+    const hcl = [
+      `# CloudPulse 2026 — Least-Privilege IAM Terraform Blueprint`,
+      `# Project: ${projectId}`,
+      `# Generated: ${now}`,
+      `# Bindings: ${targetItems.length}`,
+      ``,
+      ...blocks,
+      ``,
+    ].join('\n');
+    const blob = new Blob([hcl], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `iam-least-privilege-${projectId}-${now.slice(0, 10)}.tf`;
+    a.click();
+    URL.revokeObjectURL(url);
+    if (onTriggerToast) {
+      onTriggerToast(
+        `Exported Least-Privilege Terraform blueprint (${targetItems.length} binding${
+          targetItems.length === 1 ? '' : 's'
+        }).`
+      );
+    }
+  };
 
   const requestCrossStudioNav = useCallback(
     (destinationLabel, targetDetail, onConfirmFn) => {
@@ -1629,6 +1720,90 @@ export default function SovereignTimeMachineIamStudio({
                 </div>
               </div>
 
+              {/* Batch Least-Privilege Surgery & Terraform Export Bar */}
+              {(() => {
+                const scopeableFindings = filteredFindings.filter(
+                  (it) =>
+                    !it.isProtectedRootOwner &&
+                    it.severity !== 'PROTECTED_OWNER' &&
+                    it.recommendedRole &&
+                    it.recommendedRole !== it.role
+                );
+                if (scopeableFindings.length === 0) return null;
+                const selectedScopeable = scopeableFindings.filter((it) =>
+                  selectedIamFindingIds.includes(it.findingId)
+                );
+                const allSelected =
+                  selectedScopeable.length === scopeableFindings.length &&
+                  scopeableFindings.length > 0;
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/60">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedIamFindingIds(
+                            allSelected
+                              ? []
+                              : scopeableFindings.map((it) => it.findingId)
+                          )
+                        }
+                        className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 font-bold cursor-pointer hover:border-amber-500/50"
+                      >
+                        {allSelected
+                          ? 'Clear Selection'
+                          : `Select All Scopeable (${scopeableFindings.length})`}
+                      </button>
+                      <span className="text-zinc-500 dark:text-zinc-400">
+                        {selectedScopeable.length} selected for atomic{' '}
+                        <code>setIamPolicy</code>
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleExportLeastPrivilegeTerraform(
+                            selectedScopeable.length > 0
+                              ? selectedScopeable
+                              : scopeableFindings
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-[11px] font-mono font-bold cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5 text-amber-500" />
+                        <span>
+                          Export Terraform (
+                          {selectedScopeable.length > 0
+                            ? selectedScopeable.length
+                            : scopeableFindings.length}
+                          )
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={batchIamBusy || selectedScopeable.length === 0}
+                        onClick={() =>
+                          handleExecuteBatchIamScope(selectedScopeable)
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-blue-600 hover:bg-blue-700 disabled:opacity-45 text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        {batchIamBusy ? (
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                        )}
+                        <span>
+                          {batchIamBusy
+                            ? 'Scoping Atomically...'
+                            : `Batch Scope Selected (${selectedScopeable.length})`}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* IAM Findings List (Compact & Scroll-Bounded in SPLIT mode so SA Vault stays visible) */}
               <div
                 className={`space-y-2 ${
@@ -1671,6 +1846,21 @@ export default function SovereignTimeMachineIamStudio({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
+                            {!isProtectedOwner &&
+                              item.recommendedRole &&
+                              item.recommendedRole !== item.role && (
+                                <input
+                                  type="checkbox"
+                                  checked={selectedIamFindingIds.includes(
+                                    item.findingId
+                                  )}
+                                  onChange={() =>
+                                    toggleSelectIamFinding(item.findingId)
+                                  }
+                                  title={`Select ${item.member} (${item.role} -> ${item.recommendedRole}) for atomic batch least-privilege remediation`}
+                                  className="w-3.5 h-3.5 rounded accent-amber-500 cursor-pointer shrink-0"
+                                />
+                              )}
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${badgeColor}`}
                             >
