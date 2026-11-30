@@ -98,6 +98,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
   const [applyingExclusion, setApplyingExclusion] = useState(false);
   const [exclusionReceipt, setExclusionReceipt] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+  const [showTfPreview, setShowTfPreview] = useState(false);
 
   const runScan = useCallback(
     async (withGemini = false) => {
@@ -166,14 +167,21 @@ export default function AutonomousFinOpsAutopilotMatrix({
     }
   };
 
-  const exportTerraformBundle = () => {
-    if (!report?.actions?.length) return;
-    const hcl = [
+  const buildTerraformBundle = () => {
+    if (!report?.actions?.length) return '';
+    return [
       `# CloudPulse 2026 — Autonomous FinOps Autopilot Remediation Bundle`,
-      `# Project: ${projectId} | Est. Monthly Savings: $${report.totalMonthlySavingsUsd}/mo`,
+      `# Project: ${projectId} | Scope: ${report.region === 'ALL' ? 'All Regions' : report.region} | Est. Monthly Savings: $${report.totalMonthlySavingsUsd}/mo`,
       '',
-      ...report.actions.map((a) => `# === ${a.engine}: ${a.title} ($${a.estMonthlySavingsUsd}/mo) ===\n${a.terraformHcl}\n`),
+      ...report.actions.map(
+        (a) => `# === ${a.engine}: ${a.title} ($${a.estMonthlySavingsUsd}/mo) ===\n${a.terraformHcl}\n`
+      ),
     ].join('\n');
+  };
+
+  const exportTerraformBundle = () => {
+    const hcl = buildTerraformBundle();
+    if (!hcl) return;
     const blob = new Blob([hcl], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -243,14 +251,28 @@ export default function AutonomousFinOpsAutopilotMatrix({
             <span>{scanning ? 'Scanning...' : 'Scan + Gemini 4 CFO Plan'}</span>
           </button>
           {report?.actions?.length > 0 && (
-            <button
-              type="button"
-              onClick={exportTerraformBundle}
-              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Export .tf
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setShowTfPreview((v) => !v)}
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                  showTfPreview
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                    : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                {showTfPreview ? 'Hide .tf Preview' : 'Preview .tf'}
+              </button>
+              <button
+                type="button"
+                onClick={exportTerraformBundle}
+                className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export .tf
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -313,6 +335,54 @@ export default function AutonomousFinOpsAutopilotMatrix({
           {!report.geminiPlan?.text && report.geminiError && (
             <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/35 text-xs font-mono text-red-700 dark:text-red-300">
               Gemini 4 CFO Plan could not be generated: {report.geminiError}
+            </div>
+          )}
+
+          {showTfPreview && report.actions?.length > 0 && (
+            <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <span>Terraform Remediation Preview — cloudpulse-finops-autopilot-{projectId}.tf</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(buildTerraformBundle());
+                      setCopiedId('tf-bundle');
+                      onShowToast?.('Copied Terraform .tf bundle to clipboard');
+                      setTimeout(() => setCopiedId(null), 1600);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  >
+                    {copiedId === 'tf-bundle' ? (
+                      <Check className="w-3 h-3 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                    <span>Copy .tf</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportTerraformBundle}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-bold cursor-pointer"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Save As .tf</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowTfPreview(false)}
+                    className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+              <pre className="p-3 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[11px] font-mono overflow-x-auto max-h-72 leading-relaxed">
+                {buildTerraformBundle()}
+              </pre>
             </div>
           )}
 
