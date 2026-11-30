@@ -9976,18 +9976,43 @@ function resolveFeatureExplanation(buttonEl) {
 export default function GlobalInnovationHoverExplainer() {
   const [hoverState, setHoverState] = useState(null);
   const timerRef = useRef(null);
+  const activeTargetRef = useRef(null);
+  const lastClosedAtRef = useRef(0);
+  const isOpenRef = useRef(false);
 
   useEffect(() => {
     const HOVER_SELECTOR =
       '[data-feature-id], [data-kpi-id], [data-hover-explain]';
+    // NN/g & Radix UI HoverCard ergonomics:
+    // - 650ms initial intent delay prevents accidental popups while passing the mouse over controls
+    // - 280ms warm delay when gliding directly from one already-open explainer to an adjacent sibling within 300ms
+    const OPEN_DELAY_MS = 650;
+    const WARM_OPEN_DELAY_MS = 280;
+    const WARM_WINDOW_MS = 300;
+
+    const closeHover = () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      if (isOpenRef.current) {
+        lastClosedAtRef.current = Date.now();
+        isOpenRef.current = false;
+      }
+      activeTargetRef.current = null;
+      setHoverState(null);
+    };
 
     const handleMouseOver = (e) => {
       const target = e.target?.closest?.(HOVER_SELECTOR);
       if (!target || target.closest?.('[data-no-hover-explainer]')) {
-        if (timerRef.current) clearTimeout(timerRef.current);
-        setHoverState(null);
+        closeHover();
         return;
       }
+
+      // Moving between child nodes inside the same target shouldn't reset the intent timer
+      if (activeTargetRef.current === target) return;
+      activeTargetRef.current = target;
 
       // Preserve and suppress native browser title so it doesn't overlap our custom popover
       const nativeTitle = target.getAttribute('title');
@@ -9999,7 +10024,7 @@ export default function GlobalInnovationHoverExplainer() {
       const rawInfo = resolveFeatureExplanation(target);
       const info = humanizeHoverExplanation(rawInfo);
       if (!info) {
-        setHoverState(null);
+        closeHover();
         return;
       }
 
@@ -10007,19 +10032,30 @@ export default function GlobalInnovationHoverExplainer() {
       if (rect.width === 0 && rect.height === 0) return;
 
       if (timerRef.current) clearTimeout(timerRef.current);
+
+      const isWarm =
+        isOpenRef.current || Date.now() - lastClosedAtRef.current <= WARM_WINDOW_MS;
+      const delay = isWarm ? WARM_OPEN_DELAY_MS : OPEN_DELAY_MS;
+
       timerRef.current = setTimeout(() => {
+        // Verify the pointer is still resting on the same target
+        if (activeTargetRef.current !== target || !target.isConnected) return;
+        const freshRect = target.getBoundingClientRect();
+        if (freshRect.width === 0 && freshRect.height === 0) return;
+
         const viewportW = window.innerWidth;
         const viewportH = window.innerHeight;
         const cardWidth = Math.min(352, viewportW - 24);
 
         // Center horizontally on the target, clamped cleanly to viewport edges
-        let left = rect.left + rect.width / 2 - cardWidth / 2;
+        let left = freshRect.left + freshRect.width / 2 - cardWidth / 2;
         left = Math.max(12, Math.min(left, viewportW - cardWidth - 12));
 
         // Prefer placing below unless too close to bottom of screen
-        const placeAbove = rect.bottom + 210 > viewportH && rect.top > 210;
-        const top = placeAbove ? rect.top - 10 : rect.bottom + 10;
+        const placeAbove = freshRect.bottom + 210 > viewportH && freshRect.top > 210;
+        const top = placeAbove ? freshRect.top - 10 : freshRect.bottom + 10;
 
+        isOpenRef.current = true;
         setHoverState({
           info,
           left,
@@ -10027,33 +10063,41 @@ export default function GlobalInnovationHoverExplainer() {
           placeAbove,
           cardWidth,
         });
-      }, 260);
+      }, delay);
     };
 
     const handleMouseOut = (e) => {
       const related = e.relatedTarget?.closest?.(HOVER_SELECTOR);
       if (!related) {
+        closeHover();
+      } else if (related !== activeTargetRef.current) {
         if (timerRef.current) clearTimeout(timerRef.current);
+        if (isOpenRef.current) {
+          lastClosedAtRef.current = Date.now();
+          isOpenRef.current = false;
+        }
+        activeTargetRef.current = null;
         setHoverState(null);
       }
     };
 
-    const handleScrollOrClick = () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      setHoverState(null);
+    const handleDismiss = () => {
+      closeHover();
     };
 
     document.addEventListener('mouseover', handleMouseOver, true);
     document.addEventListener('mouseout', handleMouseOut, true);
-    window.addEventListener('scroll', handleScrollOrClick, true);
-    window.addEventListener('mousedown', handleScrollOrClick, true);
+    window.addEventListener('scroll', handleDismiss, true);
+    window.addEventListener('mousedown', handleDismiss, true);
+    window.addEventListener('keydown', handleDismiss, true);
 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
       document.removeEventListener('mouseover', handleMouseOver, true);
       document.removeEventListener('mouseout', handleMouseOut, true);
-      window.removeEventListener('scroll', handleScrollOrClick, true);
-      window.removeEventListener('mousedown', handleScrollOrClick, true);
+      window.removeEventListener('scroll', handleDismiss, true);
+      window.removeEventListener('mousedown', handleDismiss, true);
+      window.removeEventListener('keydown', handleDismiss, true);
     };
   }, []);
 
