@@ -2286,6 +2286,7 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/wave15/logging-correlator') ||
       rawUrl.includes('/wave15/logging-ai-surgeon') ||
       rawUrl.includes('/wave15/tls-x509-inspector') ||
+      rawUrl.includes('/mcp/action-playbook') ||
       rawUrl.includes('/enterprise-personas/tribunal') ||
       rawUrl.includes('/enterprise-personas/zkp-verify') ||
       rawUrl.includes('/enterprise-personas/intent-compiler') ||

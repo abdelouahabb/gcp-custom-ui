@@ -75139,6 +75139,289 @@ Structure your response in clean Markdown with:
   }
 });
 
+// 5b. POST /api/project/:projectId/mcp/action-playbook
+// Executes live multi-tool MCP + GCP telemetry playbooks and returns 1-click actionable remediations
+app.post('/api/project/:projectId/mcp/action-playbook', async (req, res) => {
+  const { projectId } = req.params;
+  const { playbookId = 'ZERO_TRUST_SWEEP', region = 'us-central1' } = req.body || {};
+  const startedAt = Date.now();
+
+  try {
+    const token = await resolveRequestToken(req);
+    if (!token) {
+      return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
+    }
+
+    const probeMcpRpc = async (serverId, endpointUrl) => {
+      const t0 = Date.now();
+      try {
+        const rpcRes = await axios.post(
+          endpointUrl,
+          { jsonrpc: '2.0', id: `cp-${Date.now()}`, method: 'tools/list', params: {} },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'x-goog-user-project': projectId,
+              'Content-Type': 'application/json',
+              Accept: 'application/json, text/event-stream',
+            },
+            timeout: 4500,
+            validateStatus: () => true,
+          }
+        );
+        const tools = rpcRes.data?.result?.tools || [];
+        return {
+          serverId,
+          endpointUrl,
+          httpStatus: rpcRes.status,
+          mcpOnline: rpcRes.status >= 200 && rpcRes.status < 300 && !rpcRes.data?.error,
+          toolCount: Array.isArray(tools) ? tools.length : 0,
+          latencyMs: Date.now() - t0,
+        };
+      } catch (e) {
+        return {
+          serverId,
+          endpointUrl,
+          httpStatus: e.response?.status || 503,
+          mcpOnline: false,
+          toolCount: 0,
+          latencyMs: Date.now() - t0,
+        };
+      }
+    };
+
+    const actions = [];
+    const traceSteps = [];
+    let title = '';
+    let summary = '';
+
+    if (playbookId === 'ZERO_TRUST_SWEEP') {
+      title = 'Zero-Trust Perimeter & Identity Sweep (Compute + Storage + IAM MCP)';
+      const [mcpComp, mcpStore, fwRes, bucketsRes, iamRes] = await Promise.all([
+        probeMcpRpc('compute', 'https://compute.googleapis.com/mcp'),
+        probeMcpRpc('storage', 'https://storage.googleapis.com/mcp'),
+        gcpFetch(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/global/firewalls?maxResults=50`, token, projectId, { timeout: 8000 }).catch(() => ({ items: [] })),
+        gcpFetch(`https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(projectId)}&maxResults=40`, token, projectId, { timeout: 8000 }).catch(() => ({ items: [] })),
+        gcpFetch(`https://cloudresourcemanager.googleapis.com/v1/projects/${encodeURIComponent(projectId)}:getIamPolicy`, token, projectId, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: { options: { requestedPolicyVersion: 3 } }, timeout: 8000 }).catch(() => ({ bindings: [] })),
+      ]);
+      traceSteps.push(mcpComp, mcpStore);
+
+      const fws = Array.isArray(fwRes?.items) ? fwRes.items : [];
+      const openFws = fws.filter(
+        (fw) =>
+          !fw.disabled &&
+          fw.direction === 'INGRESS' &&
+          Array.isArray(fw.sourceRanges) &&
+          fw.sourceRanges.includes('0.0.0.0/0') &&
+          (fw.allowed || []).some((a) => a.IPProtocol === 'all' || !a.ports || a.ports.some((p) => ['22', '3389', '5432', '3306'].includes(String(p))))
+      );
+      for (const fw of openFws.slice(0, 5)) {
+        actions.push({
+          id: `fw-${fw.name}`,
+          severity: 'HIGH',
+          mcpSource: 'compute.googleapis.com/mcp',
+          title: `Lock Open Firewall "${fw.name}" to Cloud IAP`,
+          detail: `Ingress rule "${fw.name}" exposes admin/DB ports to 0.0.0.0/0.`,
+          cliCommand: `gcloud compute firewall-rules update ${fw.name} --project=${projectId} --source-ranges=35.235.240.0/20`,
+          targetTab: 'VPC_NETWORKS',
+          targetTabLabel: 'Open VPC Firewalls',
+        });
+      }
+
+      const buckets = Array.isArray(bucketsRes?.items) ? bucketsRes.items : [];
+      const noPap = buckets.filter((b) => b?.iamConfiguration?.publicAccessPrevention !== 'enforced');
+      for (const b of noPap.slice(0, 5)) {
+        actions.push({
+          id: `gcs-${b.name}`,
+          severity: 'MEDIUM',
+          mcpSource: 'storage.googleapis.com/mcp',
+          title: `Enforce Public Access Prevention on gs://${b.name}`,
+          detail: `Bucket gs://${b.name} has PAP set to "${b?.iamConfiguration?.publicAccessPrevention || 'inherited'}".`,
+          cliCommand: `gcloud storage buckets update gs://${b.name} --public-access-prevention`,
+          targetTab: 'STORAGE',
+          targetTabLabel: 'Open Storage Studio',
+        });
+      }
+
+      const bindings = Array.isArray(iamRes?.bindings) ? iamRes.bindings : [];
+      const pubBindings = bindings.filter((b) => (b.members || []).some((m) => m === 'allUsers' || m === 'allAuthenticatedUsers'));
+      for (const b of pubBindings.slice(0, 4)) {
+        actions.push({
+          id: `iam-${b.role}`,
+          severity: 'CRITICAL',
+          mcpSource: 'cloudresourcemanager / iam',
+          title: `Revoke Public Principal from ${b.role}`,
+          detail: `Role ${b.role} grants public access to allUsers/allAuthenticatedUsers.`,
+          cliCommand: `gcloud projects get-iam-policy ${projectId} --format="table(bindings.role,bindings.members)"`,
+          targetTab: 'SOVEREIGN_STUDIO',
+          targetTabLabel: 'Open IAM Surgeon',
+        });
+      }
+      summary = `Inspected ${fws.length} VPC firewalls, ${buckets.length} GCS buckets, and ${bindings.length} IAM bindings — found ${actions.length} actionable Zero-Trust fix(es).`;
+    } else if (playbookId === 'FINOPS_WASTE_AUDIT') {
+      title = 'FinOps Zombie & Lifecycle Waste Audit (Compute + Storage MCP)';
+      const [mcpComp, mcpStore, disksRes, bucketsRes, ipsRes] = await Promise.all([
+        probeMcpRpc('compute', 'https://compute.googleapis.com/mcp'),
+        probeMcpRpc('storage', 'https://storage.googleapis.com/mcp'),
+        gcpFetch(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/disks?maxResults=50`, token, projectId, { timeout: 8000 }).catch(() => ({ items: {} })),
+        gcpFetch(`https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(projectId)}&maxResults=40`, token, projectId, { timeout: 8000 }).catch(() => ({ items: [] })),
+        gcpFetch(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/addresses?maxResults=50`, token, projectId, { timeout: 8000 }).catch(() => ({ items: {} })),
+      ]);
+      traceSteps.push(mcpComp, mcpStore);
+
+      const unattachedDisks = [];
+      Object.values(disksRes?.items || {}).forEach((z) => {
+        (z?.disks || []).forEach((d) => {
+          if (!Array.isArray(d.users) || d.users.length === 0) unattachedDisks.push(d);
+        });
+      });
+      for (const d of unattachedDisks.slice(0, 5)) {
+        const zone = String(d.zone || '').split('/').pop();
+        actions.push({
+          id: `disk-${d.name}`,
+          severity: 'HIGH',
+          mcpSource: 'compute.googleapis.com/mcp',
+          title: `Delete Unattached Disk "${d.name}" (${d.sizeGb || '?'} GB)`,
+          detail: `Orphaned persistent disk in ${zone} with 0 attached VMs incurring monthly storage charges.`,
+          cliCommand: `gcloud compute disks delete ${d.name} --zone=${zone} --project=${projectId} --quiet`,
+          targetTab: 'FINOPS',
+          targetTabLabel: 'Open Zombie Executor',
+        });
+      }
+
+      const unusedIps = [];
+      Object.values(ipsRes?.items || {}).forEach((r) => {
+        (r?.addresses || []).forEach((ip) => {
+          if (ip.status === 'RESERVED') unusedIps.push(ip);
+        });
+      });
+      for (const ip of unusedIps.slice(0, 4)) {
+        const reg = String(ip.region || '').split('/').pop();
+        actions.push({
+          id: `ip-${ip.name}`,
+          severity: 'MEDIUM',
+          mcpSource: 'compute.googleapis.com/mcp',
+          title: `Release Unused Static IP "${ip.name}" (${ip.address})`,
+          detail: `Reserved static IP in ${reg} is not attached to any running VM or load balancer.`,
+          cliCommand: `gcloud compute addresses delete ${ip.name} --region=${reg} --project=${projectId} --quiet`,
+          targetTab: 'FINOPS',
+          targetTabLabel: 'Open Zombie Executor',
+        });
+      }
+
+      const buckets = Array.isArray(bucketsRes?.items) ? bucketsRes.items : [];
+      const noLifecycle = buckets.filter((b) => !(b?.lifecycle?.rule?.length > 0) && !b?.autoclass?.enabled);
+      for (const b of noLifecycle.slice(0, 5)) {
+        actions.push({
+          id: `lc-${b.name}`,
+          severity: 'MEDIUM',
+          mcpSource: 'storage.googleapis.com/mcp',
+          title: `Enable Autoclass / Lifecycle Tiering on gs://${b.name}`,
+          detail: `Bucket gs://${b.name} has 0 lifecycle rules and Autoclass disabled (paying 100% Standard rate).`,
+          cliCommand: `gcloud storage buckets update gs://${b.name} --enable-autoclass`,
+          targetTab: 'STORAGE',
+          targetTabLabel: 'Open Storage Studio',
+        });
+      }
+      summary = `Audited persistent disks, static IPs, and ${buckets.length} GCS buckets — found ${unattachedDisks.length} unattached disk(s), ${unusedIps.length} unused IP(s), and ${noLifecycle.length} bucket(s) without tiering.`;
+    } else if (playbookId === 'DATA_ESTATE_HEALTH') {
+      title = 'BigQuery & Data Estate Health (BigQuery + Storage MCP)';
+      const [mcpBq, mcpStore, dsRes, jobsRes, bucketsRes] = await Promise.all([
+        probeMcpRpc('bigquery', 'https://bigquery.googleapis.com/mcp'),
+        probeMcpRpc('storage', 'https://storage.googleapis.com/mcp'),
+        gcpFetch(`https://bigquery.googleapis.com/bigquery/v2/projects/${encodeURIComponent(projectId)}/datasets?maxResults=30`, token, projectId, { timeout: 8000 }).catch(() => ({ datasets: [] })),
+        gcpFetch(`https://bigquery.googleapis.com/bigquery/v2/projects/${encodeURIComponent(projectId)}/jobs?maxResults=25&projection=full`, token, projectId, { timeout: 8000 }).catch(() => ({ jobs: [] })),
+        gcpFetch(`https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(projectId)}&maxResults=30`, token, projectId, { timeout: 8000 }).catch(() => ({ items: [] })),
+      ]);
+      traceSteps.push(mcpBq, mcpStore);
+
+      const datasets = Array.isArray(dsRes?.datasets) ? dsRes.datasets : [];
+      const jobs = Array.isArray(jobsRes?.jobs) ? jobsRes.jobs : [];
+      const failedJobs = jobs.filter((j) => Boolean(j?.status?.errorResult));
+      for (const j of failedJobs.slice(0, 4)) {
+        const jid = j?.jobReference?.jobId || 'job';
+        actions.push({
+          id: `bq-job-${jid}`,
+          severity: 'HIGH',
+          mcpSource: 'bigquery.googleapis.com/mcp',
+          title: `Inspect Failed BigQuery Job (${jid.slice(0, 24)})`,
+          detail: j?.status?.errorResult?.message || 'Query execution error detected in recent jobs.',
+          cliCommand: `bq show -j --format=prettyjson ${projectId}:${jid}`,
+          targetTab: 'BIGQUERY_STUDIO',
+          targetTabLabel: 'Open BigQuery Studio',
+        });
+      }
+      if (datasets.length > 0) {
+        const topDs = datasets[0]?.datasetReference?.datasetId;
+        actions.push({
+          id: `bq-ds-${topDs}`,
+          severity: 'LOW',
+          mcpSource: 'bigquery.googleapis.com/mcp',
+          title: `Audit BigQuery Lineage & Cost-Spike Doctor (${datasets.length} dataset${datasets.length === 1 ? '' : 's'})`,
+          detail: `Active datasets include "${topDs}" across ${datasets.length} dataset(s) and ${(bucketsRes?.items || []).length} GCS bucket(s).`,
+          cliCommand: `bq ls --project_id=${projectId}`,
+          targetTab: 'BIGQUERY_STUDIO',
+          targetTabLabel: 'Open BigQuery Studio',
+        });
+      }
+      summary = `Scanned ${datasets.length} BigQuery dataset(s), ${jobs.length} recent job(s) (${failedJobs.length} failed), and ${(bucketsRes?.items || []).length} GCS bucket(s).`;
+    } else {
+      title = 'Cloud Run & Serverless Readiness Sweep (Cloud Run + Logging MCP)';
+      const [mcpRun, mcpLog, runRes] = await Promise.all([
+        probeMcpRpc('run', 'https://run.googleapis.com/mcp'),
+        probeMcpRpc('logging', 'https://logging.googleapis.com/mcp'),
+        gcpFetch(`https://run.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/services`, token, projectId, { timeout: 8000 }).catch(() => ({ services: [] })),
+      ]);
+      traceSteps.push(mcpRun, mcpLog);
+
+      const services = Array.isArray(runRes?.services) ? runRes.services : [];
+      for (const srv of services.slice(0, 6)) {
+        const shortName = String(srv.name || '').split('/').pop();
+        const loc = String(srv.name || '').split('/')[3] || region;
+        const minInst = Number(srv?.template?.scaling?.minInstanceCount || 0);
+        if (minInst > 0) {
+          actions.push({
+            id: `run-min-${shortName}`,
+            severity: 'MEDIUM',
+            mcpSource: 'run.googleapis.com/mcp',
+            title: `Scale "${shortName}" minInstances (${minInst} → 0) to Stop Idle Burn`,
+            detail: `Cloud Run service "${shortName}" in ${loc} keeps ${minInst} warm instance(s) billed 24/7.`,
+            cliCommand: `gcloud run services update ${shortName} --region=${loc} --project=${projectId} --min-instances=0 --quiet`,
+            targetTab: 'CLOUD_RUN',
+            targetTabLabel: 'Open Cloud Run Fleet',
+          });
+        } else {
+          actions.push({
+            id: `run-ok-${shortName}`,
+            severity: 'LOW',
+            mcpSource: 'run.googleapis.com/mcp',
+            title: `Inspect Live Service "${shortName}" (${loc})`,
+            detail: `Running at scale-to-zero (${srv.uri || 'no public URI'}).`,
+            cliCommand: `gcloud run services describe ${shortName} --region=${loc} --project=${projectId}`,
+            targetTab: 'CLOUD_RUN',
+            targetTabLabel: 'Open Cloud Run Fleet',
+          });
+        }
+      }
+      summary = `Probed Cloud Run & Cloud Logging MCP endpoints and inspected ${services.length} live Cloud Run service(s).`;
+    }
+
+    return res.json({
+      ok: true,
+      playbookId,
+      title,
+      summary,
+      projectId,
+      region,
+      traceSteps,
+      actions,
+      durationMs: Date.now() - startedAt,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || 'MCP action playbook failed.' });
+  }
+});
+
 // ============================================================================
 // ACTIONABLE CLOUD ARCHITECT MCP CONTROL PLANE (PILLARS 1–5)
 // 6. POST /api/project/:projectId/mcp/architect-doctor
