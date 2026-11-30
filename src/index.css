@@ -7,13 +7,13 @@
     font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     -webkit-tap-highlight-color: transparent;
-    background-color: var(--cp-bg-canvas, #f6f8fb);
+    background-color: var(--cp-bg-canvas, #eef2f7);
     color: #0f172a;
     text-rendering: optimizeLegibility;
   }
 
   .dark body {
-    background-color: var(--cp-bg-canvas, #080b11);
+    background-color: var(--cp-bg-canvas, #06090f);
     color: #e8eaed;
   }
 
@@ -1016,28 +1016,65 @@ body {
   padding: 0.65rem 0.9rem;
 }
 
+/* ============================================================================
+ * 3-LEVEL SURFACE ELEVATION & SECTION GROUPING SYSTEM
+ *   Level 0 (Canvas): #eef2f7 (light) / #06090f (dark)
+ *   Level 1 (Section Group Surface): #ffffff (light) / #0f1522 (dark)
+ *   Level 2 (Nested Inner Items): #f8fafc (light) / #161e2e (dark)
+ * Every top-level studio section becomes a unified grouped card surface so all
+ * inner headers, filters, KPIs, and rows visibly belong to the same group.
+ * ============================================================================ */
+
+#cloudpulse-main-workspace > div > div:is(.space-y-4, .space-y-5, .space-y-6) > :is(div, section):not(.fixed):not(.absolute):not([role="dialog"]):not([class*="bg-red-"]):not([class*="bg-amber-"]):not([class*="bg-emerald-"]):not([class*="bg-blue-"]) {
+  background-color: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 1rem;
+  padding: 1.35rem 1.5rem;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.dark #cloudpulse-main-workspace > div > div:is(.space-y-4, .space-y-5, .space-y-6) > :is(div, section):not(.fixed):not(.absolute):not([role="dialog"]):not([class*="bg-red-"]):not([class*="bg-amber-"]):not([class*="bg-emerald-"]):not([class*="bg-blue-"]):not([class*="border-white"]) {
+  background-color: #0f1522;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 1rem;
+  padding: 1.35rem 1.5rem;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36);
+}
+
+/* Nested inner sub-cards sit cleanly inside their parent section group */
+#cloudpulse-main-workspace > div > div:is(.space-y-4, .space-y-5, .space-y-6) > :is(div, section) div.rounded-xl.border:not(.overflow-x-auto):not(.overflow-hidden):not([class*="bg-amber-"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-blue-"]),
+#cloudpulse-main-workspace > div > div:is(.space-y-4, .space-y-5, .space-y-6) > :is(div, section) div.rounded-2xl.border:not(.overflow-x-auto):not(.overflow-hidden):not([class*="bg-amber-"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-blue-"]) {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.07);
+  box-shadow: none;
+}
+
+.dark #cloudpulse-main-workspace > div > div:is(.space-y-4, .space-y-5, .space-y-6) > :is(div, section) div.rounded-xl.border:not(.overflow-x-auto):not(.overflow-hidden):not([class*="border-amber-"]):not([class*="border-white"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-blue-"]),
+.dark #cloudpulse-main-workspace > div > div:is(.space-y-4, .space-y-5, .space-y-6) > :is(div, section) div.rounded-2xl.border:not(.overflow-x-auto):not(.overflow-hidden):not([class*="border-amber-"]):not([class*="border-white"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-blue-"]) {
+  background-color: #161e2e;
+  border-color: rgba(148, 163, 184, 0.12);
+  box-shadow: none;
+}
+
 /* Generous Card Cushioning & Refined Elevation across ALL cards (divs & sections) */
 #cloudpulse-main-workspace section.rounded-xl,
 #cloudpulse-main-workspace section.rounded-2xl,
 #cloudpulse-main-workspace div.rounded-xl.border:not(.overflow-x-auto):not(.overflow-hidden),
 #cloudpulse-main-workspace div.rounded-2xl.border:not(.overflow-x-auto):not(.overflow-hidden) {
-  padding: 1.35rem 1.5rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 1.25rem 1.4rem;
 }
 
 #cloudpulse-main-workspace div.rounded-lg.border.p-3,
 #cloudpulse-main-workspace div.rounded-lg.border.p-2\.5,
 #cloudpulse-main-workspace div.rounded-lg.border.p-2 {
-  padding: 1rem 1.15rem;
+  padding: 0.9rem 1.05rem;
 }
 
 .dark #cloudpulse-main-workspace section.rounded-xl:not([class*="border-amber-"]):not([class*="border-white"]),
 .dark #cloudpulse-main-workspace section.rounded-2xl:not([class*="border-amber-"]):not([class*="border-white"]),
 .dark #cloudpulse-main-workspace div.rounded-xl.border:not(.overflow-x-auto):not(.overflow-hidden):not([class*="border-amber-"]):not([class*="border-white"]),
 .dark #cloudpulse-main-workspace div.rounded-2xl.border:not(.overflow-x-auto):not(.overflow-hidden):not([class*="border-amber-"]):not([class*="border-white"]) {
-  background-color: #0e131e;
   border-color: rgba(148, 163, 184, 0.14);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
 }
 
 @media (min-width: 768px) {
