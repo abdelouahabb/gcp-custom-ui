@@ -2352,10 +2352,10 @@ export default function GoogleCloudRemoteMcpStudio({
             <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
               <div className="space-y-0.5">
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
-                  Live Workstation MCP Config Files &amp; Region Placeholder Doctor
+                  Zero-Overwrite IDE MCP Config Generator (Save As &amp; Copy JSON)
                 </div>
                 <div className="text-[11px] text-zinc-500">
-                  Merges {selectedExportServers.length} selected <code className="font-mono">*.googleapis.com/mcp</code> endpoints into your local config file after saving a timestamped <code className="font-mono">.bak</code> backup.
+                  Generates a clean, ready-to-use JSON config with {selectedExportServers.length} selected <code className="font-mono">*.googleapis.com/mcp</code> endpoints pinned to <code className="font-mono">{projectId}</code>. Download via browser <strong>Save As</strong> — never modifies or overwrites files on your workstation.
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2" data-action-toolbar="true">
@@ -2423,46 +2423,6 @@ export default function GoogleCloudRemoteMcpStudio({
                   <Download className="w-3.5 h-3.5 shrink-0" />
                   <span>Save As… ({selectedExportServers.length} MCP Servers)</span>
                 </button>
-                <button
-                  type="button"
-                  data-feature-id="MCP_ARCH_SYNC_LOCAL_IDE"
-                  disabled={syncingLocalIde}
-                  onClick={() => handleSyncLocalIde(syncTargetFileId)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                >
-                  <span>
-                    {syncingLocalIde
-                      ? 'Writing Local Disk...'
-                      : 'Inject Local Disk (localhost)'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      const r = await axios.post(
-                        `/api/project/${encodeURIComponent(projectId)}/mcp/local-ide-restore`,
-                        { targetFileId: syncTargetFileId }
-                      );
-                      setLocalIdeSyncResult({
-                        targetFileId: syncTargetFileId,
-                        targetPath: r.data?.targetPath,
-                        backupPath: r.data?.restoredFrom,
-                        addedOrUpdatedKeys: [],
-                        writtenContentPreview: r.data?.restoredContentPreview,
-                      });
-                      notify(`Restored ${r.data?.targetPath} from ${r.data?.restoredFrom}!`);
-                      await handleInspectLocalIde();
-                    } catch (e) {
-                      if (e?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED') return;
-                      notify(`Restore failed: ${e.response?.data?.error || e.message}`);
-                    }
-                  }}
-                  title="Restore the most recent timestamped .bak backup for the selected IDE config file"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-md border border-red-500/35 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-mono font-bold cursor-pointer whitespace-nowrap"
-                >
-                  <span>Restore Latest .bak</span>
-                </button>
               </div>
             </div>
 
@@ -2521,34 +2481,6 @@ export default function GoogleCloudRemoteMcpStudio({
                     )}
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {localIdeSyncResult.backupPath && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          try {
-                            const r = await axios.post(
-                              `/api/project/${encodeURIComponent(projectId)}/mcp/local-ide-restore`,
-                              {
-                                targetFileId: localIdeSyncResult.targetFileId,
-                                backupPath: localIdeSyncResult.backupPath,
-                              }
-                            );
-                            setLocalIdeSyncResult({
-                              ...localIdeSyncResult,
-                              writtenContentPreview: r.data?.restoredContentPreview,
-                            });
-                            notify(`Restored ${r.data?.targetPath} from ${r.data?.restoredFrom}!`);
-                            await handleInspectLocalIde();
-                          } catch (e) {
-                            if (e?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED') return;
-                            notify(`Restore failed: ${e.response?.data?.error || e.message}`);
-                          }
-                        }}
-                        className="px-2.5 py-1 rounded-md border border-red-500/35 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10.5px] font-mono font-bold cursor-pointer"
-                      >
-                        Restore .bak Backup
-                      </button>
-                    )}
                     {localIdeSyncResult.writtenContentPreview && (
                       <button
                         type="button"
