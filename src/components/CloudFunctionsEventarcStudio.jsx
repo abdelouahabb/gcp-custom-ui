@@ -1819,11 +1819,15 @@ main:
                   </button>
                   <button
                     type="button"
-                    disabled={triggerCategory === 'UNIVERSAL_AUDIT'}
+                    disabled={
+                      triggerCategory === 'UNIVERSAL_AUDIT' ||
+                      triggerCategory === 'BIGQUERY_AUDIT'
+                    }
                     title={
-                      triggerCategory === 'UNIVERSAL_AUDIT'
-                        ? 'Universal GCP Eventarc triggers (VM creation, IAM, GKE, SQL) require 2nd Gen (v2)'
-                        : 'Switch to 1st Gen (v1 Classic — uses legacy google.storage.object.* triggers)'
+                      triggerCategory === 'UNIVERSAL_AUDIT' ||
+                      triggerCategory === 'BIGQUERY_AUDIT'
+                        ? 'Cloud Audit Log triggers (BigQuery Audit & Universal GCP Eventarc) are only supported in 2nd Gen (v2)'
+                        : 'Switch to 1st Gen (v1 Classic — HTTP, Cloud Storage, Pub/Sub & Cron only)'
                     }
                     onClick={() => {
                       setFnGen('GEN_1');
@@ -1909,7 +1913,7 @@ main:
                     { id: 'GCS_OBJECT', label: 'Cloud Storage' },
                     { id: 'PUBSUB_TOPIC', label: 'Pub/Sub Topic' },
                     { id: 'CRON_SCHEDULE', label: 'Cron Schedule' },
-                    { id: 'BIGQUERY_AUDIT', label: 'BigQuery Audit' },
+                    { id: 'BIGQUERY_AUDIT', label: 'BigQuery Audit (v2)' },
                     { id: 'UNIVERSAL_AUDIT', label: 'Any GCP Audit (v2)' },
                   ].map((opt) => {
                     const active = triggerCategory === opt.id;
@@ -1921,7 +1925,11 @@ main:
                         aria-selected={active}
                         onClick={() => {
                           setTriggerCategory(opt.id);
-                          if (opt.id === 'UNIVERSAL_AUDIT' && fnGen === 'GEN_1') {
+                          if (
+                            (opt.id === 'UNIVERSAL_AUDIT' ||
+                              opt.id === 'BIGQUERY_AUDIT') &&
+                            fnGen === 'GEN_1'
+                          ) {
                             setFnGen('GEN_2');
                             setFnConcurrency(80);
                           }
