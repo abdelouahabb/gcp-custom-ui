@@ -2908,24 +2908,30 @@ export function classifyDestructiveAxiosConfig(config) {
     if (rawUrl.includes('/mcp/local-ide-sync')) {
       const targetFile = body.targetFileId || 'WORKSPACE_MCP_JSON';
       const count = Array.isArray(body.selectedServers) ? body.selectedServers.length : 0;
+      const targetLabelMap = {
+        WORKSPACE_MCP_JSON: 'Workspace .mcp.json',
+        GEMINI_CLI_SETTINGS: '~/.gemini/settings.json (Gemini CLI & Antigravity)',
+        CURSOR_GLOBAL_MCP: '~/.cursor/mcp.json (Cursor Global)',
+        CLAUDE_CODE_GLOBAL: '~/.claude.json (Claude Code Global)',
+      };
+      const friendlyTarget = targetLabelMap[targetFile] || targetFile;
       return {
-        gateType: 'ONE_TAP_CLOUD_ACTION',
         releaseTrack: 'GA',
-        title: `Sync & Inject ${count} Official GCP Remote MCP Server(s) into Local IDE Config (${targetFile})?`,
-        headerBadge: 'Workstation IDE Config Injector (Automatic .bak Backup)',
-        targetLabel: 'Local Workstation MCP Configuration File',
-        resourceKind: 'Local MCP JSON Config Merge + Region Placeholder Repair',
-        targetName: `${targetFile} (${count} Official *.googleapis.com/mcp servers)`,
-        location: 'Local Workstation',
+        title: `Modify Local Workstation IDE Config "${friendlyTarget}" (${count} MCP Servers)?`,
+        headerBadge: 'HIGH-RISK LOCAL WORKSTATION FILE WRITE GATEKEEPER',
+        targetLabel: 'Target Local Workstation Config File',
+        resourceKind: 'Local IDE MCP Configuration File (Disk Write)',
+        targetName: friendlyTarget,
+        location: 'Local Workstation Disk',
         projectId,
-        method: 'SYNC LOCAL IDE CONFIG',
+        method: 'OVERWRITE LOCAL CONFIG',
         endpoint: rawUrl,
-        confirmLabel: `Backup & Inject ${count} MCP Server(s)`,
-        cancelToast: 'Local IDE MCP config sync cancelled.',
-        laymanSummary: `In Plain English: Creates a timestamped .bak backup of your local IDE MCP config file, patches any broken $GCP_REGION placeholders, and merges ${count} official Google Cloud Remote MCP server(s) pinned to project "${projectId}".`,
-        whatHappensNext: `1. Writes a timestamped .bak backup copy of your existing MCP configuration file.\n2. Replaces any unreplaced $GCP_REGION / \${REGION} placeholders with "${body.region || 'us-central1'}".\n3. Merges the ${count} selected *.googleapis.com/mcp endpoints while preserving all your existing non-GCP MCP servers.`,
-        costWarning: `ZERO CLOUD COST ($0.00): Updating your local workstation MCP configuration file is completely free.`,
-        impactWarning: `Updates your local IDE MCP configuration file after saving a full .bak backup copy.`,
+        confirmLabel: `Confirm, Backup (.bak) & Write ${friendlyTarget}`,
+        cancelToast: 'Local IDE config write cancelled — no files were modified.',
+        laymanSummary: `WARNING: This writes directly to "${friendlyTarget}" on your local machine! A timestamped .bak backup is saved first, then ${count} Google Cloud Remote MCP server(s) are merged into mcpServers.`,
+        whatHappensNext: `1. Copies your existing "${friendlyTarget}" to a timestamped .bak backup file.\n2. Merges ${count} gcp-* entries into mcpServers pinned to project "${projectId}".\n3. Writes the updated JSON to "${friendlyTarget}" (you can roll back anytime with 1-Click Restore Backup).`,
+        costWarning: `ZERO CLOUD COST ($0.00): Local file modification only — no GCP billing impact.`,
+        impactWarning: `Modifies your live IDE configuration file ("${friendlyTarget}"). Misconfigured global IDE settings can affect Gemini CLI, Antigravity, Cursor, or Claude Code until restored from the .bak backup.`,
       };
     }
 

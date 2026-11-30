@@ -76138,6 +76138,52 @@ app.post('/api/project/:projectId/mcp/local-ide-sync', async (req, res) => {
   }
 });
 
+// 10b. POST /api/project/:projectId/mcp/local-ide-restore
+// Restores the latest timestamped .bak backup for a local IDE MCP config file
+app.post('/api/project/:projectId/mcp/local-ide-restore', async (req, res) => {
+  const { targetFileId = 'GEMINI_CLI_SETTINGS', backupPath: requestedBackup = '' } = req.body || {};
+  try {
+    const homeDir = os.homedir();
+    const targetPathMap = {
+      WORKSPACE_MCP_JSON: path.join(process.cwd(), '.mcp.json'),
+      GEMINI_CLI_SETTINGS: path.join(homeDir, '.gemini', 'settings.json'),
+      CURSOR_GLOBAL_MCP: path.join(homeDir, '.cursor', 'mcp.json'),
+      CLAUDE_CODE_GLOBAL: path.join(homeDir, '.claude.json'),
+    };
+    const targetPath = targetPathMap[targetFileId];
+    if (!targetPath) {
+      return res.status(400).json({ error: `Invalid targetFileId: ${targetFileId}` });
+    }
+    const dir = path.dirname(targetPath);
+    const base = path.basename(targetPath);
+    let chosenBackup = requestedBackup;
+    if (!chosenBackup || !chosenBackup.startsWith(`${targetPath}.bak-`) || !fs.existsSync(chosenBackup)) {
+      const candidates = fs.existsSync(dir)
+        ? fs
+            .readdirSync(dir)
+            .filter((f) => f.startsWith(`${base}.bak-`))
+            .sort()
+            .reverse()
+        : [];
+      if (candidates.length === 0) {
+        return res.status(404).json({ error: `No .bak backup found for ${targetPath}.` });
+      }
+      chosenBackup = path.join(dir, candidates[0]);
+    }
+    const backupContent = fs.readFileSync(chosenBackup, 'utf8');
+    fs.writeFileSync(targetPath, backupContent, 'utf8');
+    return res.json({
+      ok: true,
+      targetFileId,
+      targetPath,
+      restoredFrom: chosenBackup,
+      restoredContentPreview: backupContent,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // 11. POST /api/project/:projectId/mcp/stage-custom-cloudrun-mcp
 app.post('/api/project/:projectId/mcp/stage-custom-cloudrun-mcp', async (req, res) => {
   const { projectId } = req.params;

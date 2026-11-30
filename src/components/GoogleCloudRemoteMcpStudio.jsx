@@ -2380,8 +2380,35 @@ export default function GoogleCloudRemoteMcpStudio({
                   <span>
                     {syncingLocalIde
                       ? 'Backing up & Injecting MCP Servers...'
-                      : `1-Click Backup & Inject ${selectedExportServers.length} MCP Servers`}
+                      : `Backup & Inject ${selectedExportServers.length} MCP Servers`}
                   </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const r = await axios.post(
+                        `/api/project/${encodeURIComponent(projectId)}/mcp/local-ide-restore`,
+                        { targetFileId: syncTargetFileId }
+                      );
+                      setLocalIdeSyncResult({
+                        targetFileId: syncTargetFileId,
+                        targetPath: r.data?.targetPath,
+                        backupPath: r.data?.restoredFrom,
+                        addedOrUpdatedKeys: [],
+                        writtenContentPreview: r.data?.restoredContentPreview,
+                      });
+                      notify(`Restored ${r.data?.targetPath} from ${r.data?.restoredFrom}!`);
+                      await handleInspectLocalIde();
+                    } catch (e) {
+                      if (e?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED') return;
+                      notify(`Restore failed: ${e.response?.data?.error || e.message}`);
+                    }
+                  }}
+                  title="Restore the most recent timestamped .bak backup for the selected IDE config file"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-md border border-red-500/35 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-mono font-bold cursor-pointer whitespace-nowrap"
+                >
+                  <span>Restore Latest .bak</span>
                 </button>
               </div>
             </div>
@@ -2441,6 +2468,34 @@ export default function GoogleCloudRemoteMcpStudio({
                     )}
                   </div>
                   <div className="flex items-center gap-1.5">
+                    {localIdeSyncResult.backupPath && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const r = await axios.post(
+                              `/api/project/${encodeURIComponent(projectId)}/mcp/local-ide-restore`,
+                              {
+                                targetFileId: localIdeSyncResult.targetFileId,
+                                backupPath: localIdeSyncResult.backupPath,
+                              }
+                            );
+                            setLocalIdeSyncResult({
+                              ...localIdeSyncResult,
+                              writtenContentPreview: r.data?.restoredContentPreview,
+                            });
+                            notify(`Restored ${r.data?.targetPath} from ${r.data?.restoredFrom}!`);
+                            await handleInspectLocalIde();
+                          } catch (e) {
+                            if (e?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED') return;
+                            notify(`Restore failed: ${e.response?.data?.error || e.message}`);
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-md border border-red-500/35 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10.5px] font-mono font-bold cursor-pointer"
+                      >
+                        Restore .bak Backup
+                      </button>
+                    )}
                     {localIdeSyncResult.writtenContentPreview && (
                       <button
                         type="button"
