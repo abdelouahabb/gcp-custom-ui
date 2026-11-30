@@ -15180,6 +15180,215 @@ app.post('/api/project/:projectId/scc/vulnerabilities', async (req, res) => {
     };
     const zeroDayCount = findings.filter((f) => f.zeroDay || f.observedInTheWild).length;
 
+    // Live 4-Pillar Security Posture Score (0-100) + Ranked Blast-Radius Attack Paths
+    const fwFindings = findings.filter(
+      (f) => f.resourceType === 'VPC Firewall' || f.category === 'OPEN_FIREWALL_0_0_0_0' || /FIREWALL|NETWORK|VPC/i.test(f.category)
+    );
+    const iamFindings = findings.filter(
+      (f) => f.category === 'PUBLIC_IAM_PRINCIPAL_BINDING' || f.findingClass === 'TOXIC_COMBINATION' || /IAM|SERVICE_ACCOUNT|PRIVILEGE/i.test(f.category)
+    );
+    const dataFindings = findings.filter(
+      (f) => f.resourceType === 'Cloud Storage Bucket' || /BUCKET|STORAGE|BIGQUERY|SQL|KMS|SECRET/i.test(f.category)
+    );
+    const computeFindings = findings.filter(
+      (f) =>
+        !fwFindings.includes(f) &&
+        !iamFindings.includes(f) &&
+        !dataFindings.includes(f)
+    );
+
+    const calcPillarScore = (list) => {
+      let penalty = 0;
+      for (const f of list) {
+        if (f.severity === 'CRITICAL') penalty += 22;
+        else if (f.severity === 'HIGH') penalty += 12;
+        else if (f.severity === 'MEDIUM') penalty += 5;
+        else penalty += 2;
+        if (f.zeroDay || f.observedInTheWild) penalty += 15;
+      }
+      return Math.max(0, Math.min(100, Math.round(100 - Math.min(100, penalty))));
+    };
+
+    const pillars = {
+      perimeter: { label: 'Perimeter & Network', score: calcPillarScore(fwFindings), findings: fwFindings.length },
+      compute: { label: 'Compute & Supply Chain', score: calcPillarScore(computeFindings), findings: computeFindings.length },
+      identity: { label: 'Identity & IAM', score: calcPillarScore(iamFindings), findings: iamFindings.length },
+      data: { label: 'Data & Storage', score: calcPillarScore(dataFindings), findings: dataFindings.length },
+    };
+    const compositeScore = Math.round(
+      pillars.perimeter.score * 0.25 +
+        pillars.compute.score * 0.30 +
+        pillars.identity.score * 0.25 +
+        pillars.data.score * 0.20
+    );
+    const grade =
+      compositeScore >= 95
+        ? 'A+'
+        : compositeScore >= 88
+        ? 'A'
+        : compositeScore >= 78
+        ? 'B'
+        : compositeScore >= 65
+        ? 'C'
+        : compositeScore >= 50
+        ? 'D'
+        : 'F';
+
+    const attackPaths = [];
+    const vmCveFindings = computeFindings.filter((f) => String(f.resourceName || '').includes('/instances/') || /OS_VULNERABILITY/i.test(f.category));
+    const imgCveFindings = computeFindings.filter((f) => f.resourceType === 'Artifact Registry Image' || /CONTAINER_CVE/i.test(f.category));
+
+    if (fwFindings.length > 0 && vmCveFindings.length > 0) {
+      const topFw = fwFindings[0];
+      const uniqueVms = Array.from(new Set(vmCveFindings.map((f) => f.resourceShort))).slice(0, 4);
+      const maxCvss = Math.max(...vmCveFindings.map((f) => Number(f.cvssV3Score || 0)), 7.5);
+      attackPaths.push({
+        id: 'toxic-inet-fw-vm',
+        title: 'Toxic Combination: Public Internet (0.0.0.0/0) -> Vulnerable GCE Fleet',
+        severity: 'CRITICAL',
+        blastRadiusScore: Math.min(99, Math.round(75 + Math.min(24, vmCveFindings.length * 2 + fwFindings.length * 4))),
+        postureGainPts: Math.min(28, Math.round((100 - pillars.perimeter.score) * 0.25 + (100 - pillars.compute.score) * 0.15)),
+        maxCvss,
+        affectedResources: [topFw.resourceShort, ...uniqueVms],
+        hops: [
+          'Public Internet (0.0.0.0/0)',
+          `Firewall: ${topFw.resourceShort}${fwFindings.length > 1 ? ` (+${fwFindings.length - 1})` : ''}`,
+          `GCE VM: ${uniqueVms[0]}${uniqueVms.length > 1 ? ` (+${uniqueVms.length - 1})` : ''} (${vmCveFindings.length} CVEs)`,
+          'VM Service Account / Metadata Token',
+        ],
+        filterKeyword: uniqueVms[0] || 'OS_VULNERABILITY',
+        targetTab: 'VM_SSH',
+        targetTabLabel: 'Open VM Patcher',
+        gcloudCmd: `gcloud compute firewall-rules update ${topFw.resourceShort} --project=${projectId} --source-ranges=35.235.240.0/20`,
+        summary: `${fwFindings.length} open ingress firewall(s) expose admin/DB ports to 0.0.0.0/0 alongside ${vmCveFindings.length} active OS CVE(s) on ${uniqueVms.length} VM(s). Restrict ingress to Cloud IAP (35.235.240.0/20) and patch VMs immediately.`,
+      });
+    } else if (fwFindings.length > 0) {
+      const topFw = fwFindings[0];
+      attackPaths.push({
+        id: 'inet-open-fw',
+        title: `Open Ingress Perimeter: 0.0.0.0/0 Admin/DB Ports (${fwFindings.length} rule${fwFindings.length > 1 ? 's' : ''})`,
+        severity: 'HIGH',
+        blastRadiusScore: Math.min(90, 62 + fwFindings.length * 6),
+        postureGainPts: Math.max(4, Math.round((100 - pillars.perimeter.score) * 0.25)),
+        maxCvss: 7.5,
+        affectedResources: fwFindings.slice(0, 5).map((f) => f.resourceShort),
+        hops: [
+          'Public Internet (0.0.0.0/0)',
+          `VPC Firewall: ${topFw.resourceShort}${fwFindings.length > 1 ? ` (+${fwFindings.length - 1})` : ''}`,
+          'Project VPC Workloads (SSH/RDP/DB)',
+        ],
+        filterKeyword: 'OPEN_FIREWALL_0_0_0_0',
+        targetTab: 'CLOUD_SOC',
+        targetTabLabel: 'Open Cloud SOC',
+        gcloudCmd: `gcloud compute firewall-rules update ${topFw.resourceShort} --project=${projectId} --source-ranges=35.235.240.0/20`,
+        summary: `${fwFindings.length} ingress firewall rule(s) allow unrestricted 0.0.0.0/0 traffic to sensitive management or database ports.`,
+      });
+    }
+
+    if (iamFindings.length > 0) {
+      const topIam = iamFindings[0];
+      attackPaths.push({
+        id: 'public-iam-escalation',
+        title: `Identity Blast-Radius: Public / Over-Privileged IAM (${iamFindings.length} finding${iamFindings.length > 1 ? 's' : ''})`,
+        severity: 'CRITICAL',
+        blastRadiusScore: Math.min(98, 82 + iamFindings.length * 5),
+        postureGainPts: Math.max(6, Math.round((100 - pillars.identity.score) * 0.25)),
+        maxCvss: Math.max(...iamFindings.map((f) => Number(f.cvssV3Score || 0)), 9.1),
+        affectedResources: iamFindings.slice(0, 5).map((f) => f.resourceShort),
+        hops: [
+          'Unauthenticated / Broad Principal',
+          `IAM Binding: ${topIam.resourceShort}`,
+          `Project Control Plane (${projectId})`,
+        ],
+        filterKeyword: topIam.resourceShort || 'PUBLIC_IAM',
+        targetTab: 'SOVEREIGN_STUDIO',
+        targetTabLabel: 'Open IAM Surgeon',
+        gcloudCmd: `gcloud projects get-iam-policy ${projectId} --format="table(bindings.role,bindings.members)"`,
+        summary: topIam.description || `Detected ${iamFindings.length} high-risk IAM principal binding(s) capable of project-wide privilege escalation.`,
+      });
+    }
+
+    if (dataFindings.length > 0) {
+      const topBucket = dataFindings[0];
+      attackPaths.push({
+        id: 'gcs-public-exfil',
+        title: `Data Exfiltration Surface: ${dataFindings.length} Bucket${dataFindings.length > 1 ? 's' : ''} Missing Public Access Prevention`,
+        severity: 'MEDIUM',
+        blastRadiusScore: Math.min(82, 46 + dataFindings.length * 5),
+        postureGainPts: Math.max(3, Math.round((100 - pillars.data.score) * 0.20)),
+        maxCvss: 5.3,
+        affectedResources: dataFindings.slice(0, 5).map((f) => f.resourceShort),
+        hops: [
+          'Misconfigured Bucket ACL / IAM',
+          `GCS Bucket: gs://${topBucket.resourceShort}${dataFindings.length > 1 ? ` (+${dataFindings.length - 1})` : ''}`,
+          'Public Object Exposure / Exfiltration',
+        ],
+        filterKeyword: 'BUCKET_PUBLIC_ACCESS',
+        targetTab: 'STORAGE',
+        targetTabLabel: 'Open Storage Studio',
+        gcloudCmd: `gcloud storage buckets update gs://${topBucket.resourceShort} --public-access-prevention`,
+        summary: `${dataFindings.length} Cloud Storage bucket(s) do not enforce Public Access Prevention (PAP), leaving objects vulnerable to accidental public ACL grants.`,
+      });
+    }
+
+    if (vmCveFindings.length > 0 && fwFindings.length === 0) {
+      const uniqueVms = Array.from(new Set(vmCveFindings.map((f) => f.resourceShort))).slice(0, 4);
+      const maxCvss = Math.max(...vmCveFindings.map((f) => Number(f.cvssV3Score || 0)), 6.5);
+      attackPaths.push({
+        id: 'compute-cve-drift',
+        title: `Compute Fleet OS Patch Drift (${vmCveFindings.length} CVEs across ${uniqueVms.length} VM${uniqueVms.length > 1 ? 's' : ''})`,
+        severity: maxCvss >= 9.0 ? 'CRITICAL' : maxCvss >= 7.0 ? 'HIGH' : 'MEDIUM',
+        blastRadiusScore: Math.min(88, 52 + vmCveFindings.length * 2),
+        postureGainPts: Math.max(4, Math.round((100 - pillars.compute.score) * 0.30)),
+        maxCvss,
+        affectedResources: uniqueVms,
+        hops: [
+          'Unpatched OS Package(s)',
+          `GCE VM: ${uniqueVms[0]}${uniqueVms.length > 1 ? ` (+${uniqueVms.length - 1})` : ''}`,
+          'Local Privilege Escalation / Lateral Movement',
+        ],
+        filterKeyword: uniqueVms[0] || 'OS_VULNERABILITY',
+        targetTab: 'VM_SSH',
+        targetTabLabel: 'Open VM Patcher',
+        gcloudCmd: `gcloud compute os-config patch-jobs execute --project=${projectId} --instance-filter-all --dry-run`,
+        summary: `${vmCveFindings.length} unpatched OS Config CVE(s) detected on running GCE instances (max CVSS ${maxCvss.toFixed(1)}).`,
+      });
+    }
+
+    if (imgCveFindings.length > 0) {
+      const uniqueImgs = Array.from(new Set(imgCveFindings.map((f) => f.resourceShort))).slice(0, 4);
+      const maxCvss = Math.max(...imgCveFindings.map((f) => Number(f.cvssV3Score || 0)), 6.0);
+      attackPaths.push({
+        id: 'supply-chain-img-cve',
+        title: `Container Supply-Chain Exposure (${imgCveFindings.length} CVEs in ${uniqueImgs.length} image${uniqueImgs.length > 1 ? 's' : ''})`,
+        severity: maxCvss >= 9.0 ? 'CRITICAL' : maxCvss >= 7.0 ? 'HIGH' : 'MEDIUM',
+        blastRadiusScore: Math.min(86, 48 + imgCveFindings.length * 2),
+        postureGainPts: Math.max(3, Math.round((100 - pillars.compute.score) * 0.15)),
+        maxCvss,
+        affectedResources: uniqueImgs,
+        hops: [
+          'Vulnerable Base Image Layer',
+          `Artifact Registry: ${uniqueImgs[0]}${uniqueImgs.length > 1 ? ` (+${uniqueImgs.length - 1})` : ''}`,
+          'Cloud Run / GKE Runtime Container',
+        ],
+        filterKeyword: 'CONTAINER_CVE',
+        targetTab: 'CLOUD_RUN',
+        targetTabLabel: 'Open Cloud Run',
+        gcloudCmd: `gcloud artifacts docker images list --project=${projectId} --limit=15`,
+        summary: `${imgCveFindings.length} Artifact Registry container vulnerability occurrence(s) detected (max CVSS ${maxCvss.toFixed(1)}). Rebuild with patched base layers.`,
+      });
+    }
+
+    attackPaths.sort((a, b) => b.blastRadiusScore - a.blastRadiusScore);
+
+    const postureSummary = {
+      score: compositeScore,
+      grade,
+      pillars,
+      attackPaths,
+      recoverablePts: Math.min(100 - compositeScore, attackPaths.reduce((s, p) => s + (p.postureGainPts || 0), 0)),
+    };
+
     // Deduplicated 3-Layer Attack-Path Topology Graph (Entry Surface -> Deduplicated Resources -> Remediation Layer)
     const mermaidLines = ['flowchart LR'];
     if (findings.length > 0) {
@@ -15272,6 +15481,7 @@ app.post('/api/project/:projectId/scc/vulnerabilities', async (req, res) => {
       severityCounts,
       classCounts,
       zeroDayCount,
+      postureSummary,
       findings,
       mermaidGraph: mermaidLines.join('\n'),
       durationMs: Date.now() - startedAt,
