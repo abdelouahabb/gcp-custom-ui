@@ -9922,27 +9922,28 @@ function resolveFeatureExplanation(buttonEl) {
     };
   }
 
-  const domCtx = extractButtonDomContext(buttonEl);
-  const rawCleanLabel = rawText.slice(0, 95) || rawTitle.slice(0, 80);
-  const cleanLabel =
-    rawCleanLabel.length >= 2
-      ? rawCleanLabel
-      : inferIconOrSingleCharButtonLabel(rawText, rawTitle, domCtx);
+  // Only render a hover card for elements that actually have a real descriptive `title`
+  // when no bespoke `data-feature-id` or explicit curated rule matched.
+  // Never synthesize generic boilerplate hover cards on plain utility buttons.
+  const trimmedTitle = String(rawTitle || '').trim();
+  if (trimmedTitle.length < 24) {
+    return null;
+  }
 
+  const rawCleanLabel = rawText.slice(0, 80) || trimmedTitle.slice(0, 80);
   const isMutating =
     /create|deploy|provision|delete|destroy|remove|sweep|patch|repair|fix|arm|park|wake|rollback|migrate|clone|execute|invoke|enable|disable|rotate|quarantine/i.test(
-      `${cleanLabel} ${rawTitle}`
-    ) && !/read-only|preview|inspect|view|open|filter|copy|export|download|simulate|dry-run|probe|validate|workbench|close|dismiss/i.test(cleanLabel);
+      `${rawCleanLabel} ${trimmedTitle}`
+    ) && !/read-only|preview|inspect|view|open|filter|copy|export|download|simulate|dry-run|probe|validate|workbench|close|dismiss/i.test(rawCleanLabel);
 
-  return synthesizeRealUseCaseExplanation(
-    buttonEl,
-    cleanLabel,
-    rawText,
-    rawTitle,
-    `${cleanLabel} ${rawTitle}`.toLowerCase(),
-    isMutating,
-    domCtx
-  );
+  return {
+    badge: isMutating ? 'LIVE GCP ACTION' : 'QUICK TIP',
+    title: rawCleanLabel,
+    whatItDoes: trimmedTitle,
+    enterpriseValue: '',
+    gcpApis: '',
+    safetyMode: isMutating ? 'LIVE_MUTATION' : 'READ_ONLY',
+  };
 }
 
 /**
