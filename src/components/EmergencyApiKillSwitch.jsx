@@ -1011,7 +1011,7 @@ export default function EmergencyApiKillSwitch({
             </span>
             {mcpVerification && (
               <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">
-                ✓ MCP Verified: cloudbilling ({mcpVerification.billingLatencyMs}ms) · cloudquotas ({mcpVerification.quotasLatencyMs}ms)
+                MCP Verified: cloudbilling ({mcpVerification.billingLatencyMs}ms) · cloudquotas ({mcpVerification.quotasLatencyMs}ms)
               </span>
             )}
           </div>
@@ -1289,7 +1289,7 @@ export default function EmergencyApiKillSwitch({
                           handleQuickArmServiceSpendCap(srv, quickCapAmountUsd)
                         }
                         disabled={busySpendCapKey === `ARM:${srv.name}`}
-                        className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer"
+                        className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer"
                       >
                         {busySpendCapKey === `ARM:${srv.name}`
                           ? 'Arming...'
@@ -1628,7 +1628,7 @@ export default function EmergencyApiKillSwitch({
                 </span>
               ) : (
                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">
-                  ✓ 0 HTTP 429 Quota Bottlenecks ({quotaRadar?.totalQuotasTracked || 0} Limits Monitored)
+                  0 HTTP 429 Quota Bottlenecks ({quotaRadar?.totalQuotasTracked || 0} Limits Monitored)
                 </span>
               )}
             </div>

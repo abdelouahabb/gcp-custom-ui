@@ -1302,7 +1302,7 @@ export default function SovereignTimeMachineIamStudio({
                 label: 'SHA-256 Time-Machine & Drift',
                 badge: tmData
                   ? tmData.inSync
-                    ? 'SYNCED ✓'
+                    ? 'SYNCED '
                     : `${tmData.drifts?.length || 0} DRIFTS`
                   : 'Merkle Diff',
                 tip: 'Seal SHA-256 Merkle-signed snapshots of VMs, Cloud Run, Storage, BigQuery, Firewalls & IAM, detect out-of-band console tampering, and heal drift in 1 tap',
@@ -1769,7 +1769,7 @@ export default function SovereignTimeMachineIamStudio({
                                       )
                                     }
                                     title={`Review & approve scoping ${item.member} from ${item.role} to least-privilege ${item.recommendedRole}`}
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                                   >
                                     <ShieldCheck className="w-3.5 h-3.5" />
                                     <span>
@@ -2068,7 +2068,7 @@ export default function SovereignTimeMachineIamStudio({
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <span className="text-[10.5px] font-mono text-zinc-400">
-                    ✓ Once created, this Service Account is immediately selectable in **Cloud Run**, **Compute VM**, **GKE**, and **Provision Resource** (`iam.serviceAccounts.actAs`).
+                    Once created, this Service Account is immediately selectable in **Cloud Run**, **Compute VM**, **GKE**, and **Provision Resource** (`iam.serviceAccounts.actAs`).
                   </span>
                   <button
                     type="submit"
@@ -2140,7 +2140,7 @@ export default function SovereignTimeMachineIamStudio({
                     }
                   }}
                   title="Bind resource-level roles/iam.serviceAccountUser (iam.serviceAccounts.actAs) on this Service Account so you can deploy Cloud Run, VM, and GKE workloads with it"
-                  className="w-full h-[36px] px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-40 flex items-center justify-center gap-1"
+                  className="w-full h-[36px] px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-40 flex items-center justify-center gap-1"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">Grant `actAs`</span>
@@ -2187,7 +2187,7 @@ export default function SovereignTimeMachineIamStudio({
 
               {(iamData?.userManagedKeys || []).length === 0 ? (
                 <div className="p-3 rounded-lg bg-white dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-400">
-                  ✓ Zero static Service Account `.json` keys currently active. Click **"Create & Download `.json` Key"** above if you need a downloadable key file, or test revoking a stolen key!
+                  Zero static Service Account `.json` keys currently active. Click **"Create & Download `.json` Key"** above if you need a downloadable key file, or test revoking a stolen key!
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-2">
@@ -2206,7 +2206,7 @@ export default function SovereignTimeMachineIamStudio({
                           </span>
                           {k.hasVaultPrivateKey && (
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                              ✓ Full Private `.json` in Session Vault
+                              Full Private `.json` in Session Vault
                             </span>
                           )}
                         </div>
@@ -2353,7 +2353,7 @@ export default function SovereignTimeMachineIamStudio({
                               }
                             )
                           }
-                          className="px-2.5 py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-[11px] font-mono font-bold cursor-pointer inline-flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[11px] font-mono font-bold cursor-pointer inline-flex items-center gap-1"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Revoke Token...</span>
@@ -2423,7 +2423,7 @@ export default function SovereignTimeMachineIamStudio({
                             : 'bg-red-600/20 text-red-700 dark:text-red-300 border-red-500/40 hover:bg-red-600/30'
                         }`}
                       >
-                        {sa.disabled ? '✓ Re-Enable SA...' : 'Freeze SA...'}
+                        {sa.disabled ? 'Re-Enable SA...' : 'Freeze SA...'}
                       </button>
                     </div>
                   ))}
@@ -2471,7 +2471,7 @@ export default function SovereignTimeMachineIamStudio({
                   <button
                     type="submit"
                     disabled={wifBusy || !githubRepoSlug.trim()}
-                    className="w-full h-[36px] px-3 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-mono font-extrabold cursor-pointer"
+                    className="w-full h-[36px] px-3 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs font-mono font-extrabold cursor-pointer"
                   >
                     {wifBusy
                       ? 'Provisioning OIDC Pool...'
@@ -2484,7 +2484,7 @@ export default function SovereignTimeMachineIamStudio({
                 <div className="p-3 rounded-xl bg-emerald-500/10 dark:bg-emerald-950/25 border border-emerald-500/40 space-y-2 text-xs font-mono">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-extrabold text-emerald-700 dark:text-emerald-300">
-                      ✓ Keyless OIDC Provider Ready for `{wifResult.githubRepo}` → `{wifResult.serviceAccountEmail}`
+                      Keyless OIDC Provider Ready for `{wifResult.githubRepo}` → `{wifResult.serviceAccountEmail}`
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {wifResult.gcloudCliScript && (
@@ -2509,7 +2509,7 @@ export default function SovereignTimeMachineIamStudio({
                             'GitHub Actions OIDC YAML snippet'
                           )
                         }
-                        className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold cursor-pointer"
                       >
                         Copy GitHub Actions `.yml` Snippet
                       </button>
@@ -2525,7 +2525,7 @@ export default function SovereignTimeMachineIamStudio({
                           key={idx}
                           className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px]"
                         >
-                          ✓ {st}
+                          {st}
                         </span>
                       ))}
                     </div>
@@ -2678,7 +2678,7 @@ export default function SovereignTimeMachineIamStudio({
                             onClick={() => setApprovalCustomRole(r)}
                             className={`px-2.5 py-1 rounded-md text-[11px] font-mono cursor-pointer border ${
                               approvalCustomRole === r
-                                ? 'bg-emerald-600 text-white border-emerald-400 font-bold'
+                                ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500 font-bold'
                                 : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:border-emerald-500/40'
                             }`}
                           >
@@ -2737,13 +2737,13 @@ export default function SovereignTimeMachineIamStudio({
                       Boolean(remediatingId)
                     }
                     onClick={handleConfirmIamRemediate}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-mono font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-mono font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer disabled:opacity-40"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>
                       {remediatingId
                         ? 'Applying Approved Change...'
-                        : '✓ Approve & Execute IAM Change'}
+                        : 'Approve & Execute IAM Change'}
                     </span>
                   </button>
                 </div>
@@ -2801,7 +2801,7 @@ export default function SovereignTimeMachineIamStudio({
                   }`}
                 >
                   {tmData?.inSync
-                    ? '✓ ZERO OUT-OF-BAND DRIFT (100% MERKLE MATCH)'
+                    ? 'ZERO OUT-OF-BAND DRIFT (100% MERKLE MATCH)'
                     : `${tmData?.drifts?.length || 0} CONFIGURATION DRIFTS DETECTED`}
                 </span>
               </div>
@@ -2857,7 +2857,7 @@ export default function SovereignTimeMachineIamStudio({
                     disabled={tmActionBusy}
                     onClick={() => handleTimeMachineAction('HEAL_DRIFT')}
                     title="Reconcile and heal all detected configuration drift back to the signed SHA-256 baseline snapshot"
-                    className="flex-1 px-2.5 py-1.5 rounded-[8px] bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-bold cursor-pointer"
+                    className="flex-1 px-2.5 py-1.5 rounded-[8px] bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-mono font-bold cursor-pointer"
                   >
                     1-Tap Heal Drift to Baseline
                   </button>
@@ -2937,7 +2937,7 @@ export default function SovereignTimeMachineIamStudio({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
                     <div className="p-2.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
                       <div className="text-[10px] text-emerald-400 font-bold mb-0.5">
-                        ✓ SIGNED SNAPSHOT BASELINE (EXPECTED)
+                        SIGNED SNAPSHOT BASELINE (EXPECTED)
                       </div>
                       <div className="break-all">{d.beforeValue}</div>
                     </div>
@@ -3492,7 +3492,7 @@ export default function SovereignTimeMachineIamStudio({
                                 onClick={() =>
                                   handleHealBrokenSecretRef(br, 'POINT_TO_LATEST')
                                 }
-                                className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold cursor-pointer"
                               >
                                 Heal: Point to `latest`
                               </button>
@@ -3642,16 +3642,21 @@ export default function SovereignTimeMachineIamStudio({
                         return (
                           <div
                             key={s.name}
-                            className={`rounded-[10px] border transition-all duration-300 overflow-hidden ${
+                            className={`relative rounded-[10px] border transition-all duration-300 overflow-hidden ${
                               isShreddedKey
-                                ? 'border-emerald-500 bg-emerald-500/10 opacity-60 scale-[0.99]'
+                                ? 'border-emerald-500/40 bg-emerald-500/10 opacity-60 scale-[0.99] select-none pointer-events-none'
                                 : isDeletingKey
-                                ? 'border-red-500 bg-red-500/10 dark:bg-red-950/30 ring-1 ring-red-500/50 animate-pulse'
+                                ? 'border-red-500/40 bg-red-500/5 dark:bg-red-950/20 opacity-55 grayscale select-none pointer-events-none'
                                 : isExpanded
-                                ? 'border-blue-500/60 bg-zinc-50/90 dark:bg-zinc-900/90 shadow-md'
+                                ? 'border-amber-500/60 bg-zinc-50/90 dark:bg-zinc-900/90 shadow-md'
                                 : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 hover:border-zinc-300 dark:hover:border-zinc-700'
                             }`}
                           >
+                            {isDeletingKey && (
+                              <div className="absolute top-0 left-0 right-0 h-1 bg-red-500/20 overflow-hidden">
+                                <div className="h-full w-full bg-red-500 animate-pulse" />
+                              </div>
+                            )}
                             {/* LIVE VISUAL DELETION BANNER WHEN DELETING OR SHREDDED */}
                             {(isDeletingKey || isShreddedKey) && (
                               <div
@@ -3669,7 +3674,7 @@ export default function SovereignTimeMachineIamStudio({
                                   )}
                                   <span className="truncate">
                                     {isShreddedKey
-                                      ? `✓ KEY "${meta.primaryTitle}" (${s.secretId}) & ALL VERSIONS PERMANENTLY DELETED FROM SECRET MANAGER`
+                                      ? `KEY "${meta.primaryTitle}" (${s.secretId}) & ALL VERSIONS PERMANENTLY DELETED FROM SECRET MANAGER`
                                       : `DELETING SECRET KEY "${meta.primaryTitle}" & ALL VERSIONS FROM SECRET MANAGER...`}
                                   </span>
                                 </div>
@@ -3765,7 +3770,7 @@ export default function SovereignTimeMachineIamStudio({
                                   className={`w-[96px] h-7 px-2 rounded text-[10.5px] font-mono font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors ${
                                     peekInfo
                                       ? 'bg-blue-600 text-white'
-                                      : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                                      : 'bg-blue-600 hover:bg-blue-700 text-white'
                                   } disabled:opacity-50`}
                                 >
                                   {peekInfo ? (
@@ -4206,7 +4211,7 @@ export default function SovereignTimeMachineIamStudio({
                                           key={mem}
                                           className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono"
                                         >
-                                          ✓ {mem}
+                                          {mem}
                                         </span>
                                       ))}
                                     </div>
@@ -4245,7 +4250,7 @@ export default function SovereignTimeMachineIamStudio({
                                       onClick={() =>
                                         handleGrantSecretAccessor(s.secretId)
                                       }
-                                      className="px-3 py-1.5 rounded-[7px] bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[11px] font-mono font-bold cursor-pointer shrink-0"
+                                      className="px-3 py-1.5 rounded-[7px] bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[11px] font-mono font-bold cursor-pointer shrink-0"
                                     >
                                       {grantBusy
                                         ? 'Binding IAM...'
@@ -4809,7 +4814,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                                       justification: pamGrantJustification,
                                     })
                                   }
-                                  className="px-2 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer"
+                                  className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
                                 >
                                   Approve
                                 </button>
@@ -5067,7 +5072,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                           </div>
                         ) : (
                           <div className="text-[10px] text-emerald-500 font-bold">
-                            ✓ All SAIF Baseline Controls Enforced (PAP + UBLA + Versioning + Soft-Delete)
+                            All SAIF Baseline Controls Enforced (PAP + UBLA + Versioning + Soft-Delete)
                           </div>
                         )}
                       </div>
@@ -5150,7 +5155,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                               evaluationId: ev.evaluationId,
                             })
                           }
-                          className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold cursor-pointer"
                         >
                           Run Evaluation →
                         </button>

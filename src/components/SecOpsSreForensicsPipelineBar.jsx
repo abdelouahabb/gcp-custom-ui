@@ -502,7 +502,7 @@ export default function SecOpsSreForensicsPipelineBar({
             onClick={() => setPlaybookDrawerOpen((prev) => !prev)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
               playbookDrawerOpen
-                ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500 shadow-sm'
                 : 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/30'
             }`}
           >
@@ -564,7 +564,7 @@ export default function SecOpsSreForensicsPipelineBar({
                 <button
                   type="button"
                   onClick={() => onSelectTab('INNOVATION_LAB', 'TERRAFORM')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Full Reverse-Terraform & `imports.tf` Studio ↗</span>
@@ -587,7 +587,7 @@ export default function SecOpsSreForensicsPipelineBar({
                 onClick={() => setSelectedArtifactTab('iamZeroTrustTf')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
                   selectedArtifactTab === 'iamZeroTrustTf'
-                    ? 'bg-rose-600 text-white'
+                    ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                 }`}
               >
@@ -598,7 +598,7 @@ export default function SecOpsSreForensicsPipelineBar({
                 onClick={() => setSelectedArtifactTab('soarQuarantineSh')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
                   selectedArtifactTab === 'soarQuarantineSh'
-                    ? 'bg-rose-600 text-white'
+                    ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                 }`}
               >
@@ -609,7 +609,7 @@ export default function SecOpsSreForensicsPipelineBar({
                 onClick={() => setSelectedArtifactTab('sreSloBurnAlertYaml')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
                   selectedArtifactTab === 'sreSloBurnAlertYaml'
-                    ? 'bg-rose-600 text-white'
+                    ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                 }`}
               >
@@ -646,7 +646,7 @@ export default function SecOpsSreForensicsPipelineBar({
                     activeArtifactContent
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download {activeArtifactFilename}</span>
@@ -701,7 +701,7 @@ export default function SecOpsSreForensicsPipelineBar({
                   <span
                     className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-mono font-extrabold shrink-0 ${
                       isHighlighted
-                        ? 'bg-rose-600 text-white'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                         : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
                     }`}
                   >
@@ -757,7 +757,7 @@ export default function SecOpsSreForensicsPipelineBar({
                     title={`Jump directly to ${
                       STUDIO_TAB_LABELS[stage.targetTab] || stage.shortTitle
                     }`}
-                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-600 hover:text-white text-rose-600 dark:text-rose-400 text-[10px] font-mono font-bold transition-colors shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-600 dark:text-rose-400 text-[10px] font-mono font-bold transition-colors shrink-0 cursor-pointer"
                   >
                     <span>Go</span>
                     <ArrowRight className="w-2.5 h-2.5" />
@@ -805,7 +805,7 @@ export default function SecOpsSreForensicsPipelineBar({
                       });
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>
@@ -870,7 +870,7 @@ export default function SecOpsSreForensicsPipelineBar({
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-mono font-bold transition-all cursor-pointer ${
                         mermaidExpanded
                           ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700'
-                          : 'bg-rose-600 hover:bg-rose-500 text-white shadow-sm'
+                          : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
                       }`}
                     >
                       <span>
@@ -892,7 +892,7 @@ export default function SecOpsSreForensicsPipelineBar({
                           onClick={() => setMermaidViewMode('VISUAL')}
                           className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold transition-colors cursor-pointer ${
                             mermaidViewMode === 'VISUAL'
-                              ? 'bg-rose-600 text-white shadow-sm'
+                              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500 shadow-sm'
                               : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
                           }`}
                         >
@@ -903,7 +903,7 @@ export default function SecOpsSreForensicsPipelineBar({
                           onClick={() => setMermaidViewMode('CODE')}
                           className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold transition-colors cursor-pointer ${
                             mermaidViewMode === 'CODE'
-                              ? 'bg-rose-600 text-white shadow-sm'
+                              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500 shadow-sm'
                               : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
                           }`}
                         >
@@ -1006,7 +1006,7 @@ export default function SecOpsSreForensicsPipelineBar({
                     className="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-bold cursor-pointer"
                   >
                     {copiedKey === `cli-${activeStage.id}`
-                      ? '✓ Copied CLI'
+                      ? 'Copied CLI'
                       : 'Copy CLI'}
                   </button>
                   {activeStage.stepNumber < 6 && (
@@ -1021,7 +1021,7 @@ export default function SecOpsSreForensicsPipelineBar({
                           setSelectedStageId(nextStage.id);
                         }
                       }}
-                      className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold cursor-pointer"
                     >
                       Next: Step {activeStage.stepNumber + 1} →
                     </button>

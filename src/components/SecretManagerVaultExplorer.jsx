@@ -627,22 +627,27 @@ export default function SecretManagerVaultExplorer({
             return (
               <div
                 key={sid}
-                className={`p-3 rounded-xl border space-y-2.5 transition-all duration-300 ${
+                className={`relative overflow-hidden p-3 rounded-xl border space-y-2.5 transition-all duration-300 ${
                   isShreddedKey
-                    ? 'border-emerald-500 bg-emerald-500/10 opacity-60 scale-[0.99]'
+                    ? 'border-emerald-500/40 bg-emerald-500/10 opacity-60 scale-[0.99] select-none pointer-events-none'
                     : isDeletingKey
-                    ? 'border-red-500 bg-red-500/10 dark:bg-red-950/30 ring-1 ring-red-500/50 animate-pulse'
+                    ? 'border-red-500/40 bg-red-500/5 dark:bg-red-950/20 opacity-55 grayscale select-none pointer-events-none'
                     : isHighlighted
-                    ? 'bg-emerald-500/5 border-emerald-500/50'
+                    ? 'bg-amber-500/5 border-amber-500/50'
                     : 'bg-zinc-50/70 dark:bg-zinc-950/80 border-zinc-200 dark:border-zinc-800'
                 }`}
               >
+                {isDeletingKey && (
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-red-500/20 overflow-hidden">
+                    <div className="h-full w-full bg-red-500 animate-pulse" />
+                  </div>
+                )}
                 {(isDeletingKey || isShreddedKey) && (
                   <div
                     className={`px-2.5 py-1.5 rounded flex items-center justify-between gap-2 text-[10.5px] font-bold border ${
                       isShreddedKey
                         ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-red-500/20 border-red-500/40 text-red-700 dark:text-red-300'
+                        : 'bg-red-500/15 border-red-500/35 text-red-700 dark:text-red-300'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -653,7 +658,7 @@ export default function SecretManagerVaultExplorer({
                       )}
                       <span className="truncate">
                         {isShreddedKey
-                          ? `✓ KEY "${primaryKeyTitle}" (${sid}) PERMANENTLY DELETED FROM SECRET MANAGER`
+                          ? `KEY "${primaryKeyTitle}" (${sid}) PERMANENTLY DELETED FROM SECRET MANAGER`
                           : `DELETING SECRET KEY "${primaryKeyTitle}" & ALL VERSIONS FROM SECRET MANAGER...`}
                       </span>
                     </div>
@@ -759,10 +764,10 @@ export default function SecretManagerVaultExplorer({
                         }))
                       }
                       title="Mint a new SecretVersion (:addVersion) and optionally disable old versions ($0.00/mo)"
-                      className={`w-[84px] h-7 px-2 rounded text-[10px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap ${
+                      className={`w-[84px] h-7 px-2 rounded text-[10px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap border ${
                         rotEditor.open
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                          ? 'bg-blue-600 text-white border-blue-500'
+                          : 'bg-zinc-100 dark:bg-[#1a2130] hover:bg-zinc-200 dark:hover:bg-[#242e42] text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-[#323d56]'
                       }`}
                     >
                       <RefreshCw className="w-3 h-3 shrink-0" />

@@ -1303,7 +1303,7 @@ Format your response with clear Markdown headings:${
             <button
               type="button"
               onClick={() => setActivePillar('DEFCON1_LOCKDOWN')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-extrabold transition-colors cursor-pointer"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>Defcon-1 Lockdown</span>
@@ -1449,7 +1449,7 @@ Format your response with clear Markdown headings:${
                     );
                   }}
                   disabled={aiLoading}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <Sparkles className="w-3 h-3 shrink-0" />
                   <span>Gemini SOC Triage</span>
@@ -1538,7 +1538,7 @@ Format your response with clear Markdown headings:${
                       } to clipboard!`,
                     });
                   }}
-                  className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer"
                 >
                   Copy HCL
                 </button>
@@ -1757,7 +1757,7 @@ Format your response with clear Markdown headings:${
                     })
                   }
                   disabled={Boolean(actionBusy) || !quarantineIpInput.trim()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   <span>
@@ -1959,7 +1959,7 @@ Format your response with clear Markdown headings:${
                                 })
                               }
                               disabled={Boolean(actionBusy)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-500 text-white text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
                             >
                               <Lock className="w-3 h-3" />
                               <span>Quarantine {chain.callerIp}/32</span>
@@ -2231,7 +2231,7 @@ Format your response with clear Markdown headings:${
                             })
                           }
                           disabled={Boolean(actionBusy)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-extrabold cursor-pointer disabled:opacity-50"
                         >
                           <Lock className="w-3.5 h-3.5" />
                           <span>
@@ -2252,7 +2252,7 @@ Format your response with clear Markdown headings:${
                             })
                           }
                           disabled={Boolean(actionBusy)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
                           <span>Re-Verify Zero-Trust Lock</span>
@@ -2382,7 +2382,7 @@ Format your response with clear Markdown headings:${
                                 })
                               }
                               disabled={Boolean(actionBusy)}
-                              className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                              className="px-2.5 py-1 rounded border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10px] font-bold cursor-pointer disabled:opacity-50"
                             >
                               Disable .json Key
                             </button>
@@ -2739,7 +2739,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-mono font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         {actionBusy === 'ENABLE_VERTEX_AI_FOR_SOC' ? (
                           'Enabling Vertex AI...'
@@ -2880,7 +2880,7 @@ Format your response with clear Markdown headings:${
                     title="Mode 1 (Recommended on http://localhost): Seals your API key inside a non-extractable Browser WebCrypto AES-256-GCM enclave and calls https://generativelanguage.googleapis.com directly over HTTPS TLS 1.3. Zero bytes of your API key ever traverse local HTTP!"
                     className={`px-3 py-1.5 rounded-md text-[11px] font-bold border transition-all cursor-pointer ${
                       aiTransportMode === 'BROWSER_DIRECT_TLS13'
-                        ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500 shadow-sm'
                         : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:border-emerald-500/50'
                     }`}
                   >
@@ -2925,7 +2925,7 @@ Format your response with clear Markdown headings:${
                   data-feature-id="SOC_AI_ASK_COMMANDER_BTN"
                   onClick={() => handleRunAiCommander('CUSTOM_FORENSIC_QUERY')}
                   disabled={aiLoading}
-                  className="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
+                  className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   {aiLoading ? 'Analyzing...' : 'Ask Incident Commander →'}
                 </button>
@@ -3379,7 +3379,7 @@ Format your response with clear Markdown headings:${
                             })
                           }
                           disabled={Boolean(actionBusy)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                         >
                           <Lock className="w-3.5 h-3.5" />
                           <span>
@@ -3579,8 +3579,8 @@ Format your response with clear Markdown headings:${
                     disabled={Boolean(actionBusy)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-extrabold cursor-pointer disabled:opacity-50 ${
                       sa.disabled
-                        ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                        : 'bg-red-600 hover:bg-red-500 text-white'
+                        ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                        : 'border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400'
                     }`}
                   >
                     {sa.disabled ? (
@@ -3634,7 +3634,7 @@ Format your response with clear Markdown headings:${
                         `gcloud iam workload-identity-pools list --location=global --project=${projectId}`
                       )
                     }
-                    className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer"
                   >
                     Verify Zero WIF Surface CLI
                   </button>
@@ -3801,7 +3801,7 @@ Format your response with clear Markdown headings:${
                           type="button"
                           onClick={handleRunGuardianReconcile}
                           disabled={guardianReconcileLoading}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
                         >
                           <ShieldCheck className="w-3 h-3" />
                           <span>1-Click Self-Heal Project</span>
@@ -3880,7 +3880,7 @@ Format your response with clear Markdown headings:${
                   })
                 }
                 disabled={Boolean(actionBusy)}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-red-600 hover:bg-red-500 text-white text-sm font-extrabold shadow-lg shadow-red-600/30 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-sm font-extrabold shadow-lg shadow-red-600/30 cursor-pointer disabled:opacity-50"
               >
                 <Lock className="w-4 h-4" />
                 <span>
@@ -3937,7 +3937,7 @@ Format your response with clear Markdown headings:${
                 type="button"
                 onClick={handleRunGuardianReconcile}
                 disabled={guardianReconcileLoading}
-                className="w-full py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                className="w-full py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
               >
                 Run Stage 2 Only
               </button>
@@ -3957,7 +3957,7 @@ Format your response with clear Markdown headings:${
                   })
                 }
                 disabled={Boolean(actionBusy)}
-                className="w-full py-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
               >
                 Run Stage 3 Only
               </button>
@@ -3998,7 +3998,7 @@ Format your response with clear Markdown headings:${
                   })
                 }
                 disabled={Boolean(actionBusy)}
-                className="w-full py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
               >
                 Run Stage 5 Only
               </button>
@@ -4083,7 +4083,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10px] font-bold cursor-pointer disabled:opacity-50"
                       >
                         <Trash2 className="w-3 h-3" />
                         <span>Sever Escalation Edge</span>
@@ -4098,7 +4098,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
                       >
                         <ShieldCheck className="w-3 h-3" />
                         <span>Seal in IAM Vault</span>
@@ -4158,7 +4158,7 @@ Format your response with clear Markdown headings:${
                     })
                   }
                   disabled={Boolean(actionBusy)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>
@@ -4358,7 +4358,7 @@ Format your response with clear Markdown headings:${
                               })
                             }
                             disabled={Boolean(actionBusy)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
                           >
                             <Lock className="w-3 h-3" />
                             <span>Revoke Public allUsers</span>
@@ -4491,8 +4491,8 @@ Format your response with clear Markdown headings:${
                           disabled={Boolean(actionBusy)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold cursor-pointer disabled:opacity-50 ${
                             ds.isPublicAcl
-                              ? 'bg-red-600 hover:bg-red-500 text-white'
-                              : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                              ? 'border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400'
+                              : 'bg-blue-600 hover:bg-blue-700 text-white'
                           }`}
                         >
                           <Lock className="w-3 h-3" />
@@ -4795,7 +4795,7 @@ Format your response with clear Markdown headings:${
               type="button"
               onClick={() => handleRunAiRedTeamAudit(customRedTeamPrompt)}
               disabled={aiRedTeamLoading || !customRedTeamPrompt.trim()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-extrabold cursor-pointer disabled:opacity-50"
             >
               <Zap className="w-3.5 h-3.5" />
               <span>Fire Custom Adversarial Payload</span>
@@ -5057,7 +5057,7 @@ Format your response with clear Markdown headings:${
                       })
                     }
                     disabled={Boolean(actionBusy)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>
@@ -5140,7 +5140,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         1-Tap Enable PGA
                       </button>
@@ -5480,7 +5480,7 @@ Format your response with clear Markdown headings:${
                   })
                 }
                 disabled={Boolean(actionBusy)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>
@@ -5505,7 +5505,7 @@ Format your response with clear Markdown headings:${
                     })
                   }
                   disabled={Boolean(actionBusy)}
-                  className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   Create Immutable-Tag Repository Now
                 </button>
@@ -5593,7 +5593,7 @@ Format your response with clear Markdown headings:${
                 type="button"
                 onClick={handleRunGuardianReconcile}
                 disabled={guardianReconcileLoading}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>
@@ -5876,7 +5876,7 @@ Format your response with clear Markdown headings:${
                       policyName: 'cloudpulse-soc-ips-waf-armor',
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>
@@ -5989,7 +5989,7 @@ Format your response with clear Markdown headings:${
                               sig.status === 'IPS_QUARANTINED'
                                 ? 'bg-emerald-500/20 text-emerald-500'
                                 : isCrit
-                                ? 'bg-rose-600 text-white'
+                                ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                                 : 'bg-amber-500/20 text-amber-400'
                             }`}
                           >
@@ -6114,7 +6114,7 @@ Format your response with clear Markdown headings:${
                                     }
                                   )
                                 }
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
                               >
                                 <Shield className="w-3 h-3 shrink-0" />
                                 <span>{sig.remediationLabel}</span>
@@ -6185,7 +6185,7 @@ Format your response with clear Markdown headings:${
                             sid: sup.sid,
                           })
                         }
-                        className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer shrink-0"
+                        className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer shrink-0"
                       >
                         Restore SID
                       </button>
@@ -6232,7 +6232,7 @@ Format your response with clear Markdown headings:${
                   type="button"
                   disabled={dpiSimLoading}
                   onClick={handleRunIpsDpiSimulation}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-lg shadow-rose-600/20"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-lg shadow-rose-600/20"
                 >
                   <Zap className="w-3.5 h-3.5" />
                   <span>
@@ -6253,7 +6253,7 @@ Format your response with clear Markdown headings:${
                   onClick={() => handleSelectDpiPreset(preset)}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
                     dpiPresetId === preset.id
-                      ? 'bg-rose-600 text-white border-rose-400'
+                      ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500'
                       : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'
                   }`}
                 >
@@ -6471,7 +6471,7 @@ Format your response with clear Markdown headings:${
                                     }
                                   )
                                 }
-                                className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-extrabold cursor-pointer"
+                                className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer"
                               >
                                 Shun {dpiSourceIp}/32 at L3 VPC (P-100 DENY)
                               </button>
@@ -6590,7 +6590,7 @@ Format your response with clear Markdown headings:${
                           description: `CloudPulse OWASP CRS v3.3 ${waf.title}`,
                         })
                       }
-                      className="flex-1 px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                      className="flex-1 px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       {waf.armed ? 'Re-Sync Rule' : 'Arm Rule'}
                     </button>
@@ -6605,7 +6605,7 @@ Format your response with clear Markdown headings:${
                             priority: waf.priority,
                           })
                         }
-                        className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 hover:text-white text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 hover:text-white text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
                       >
                         Remove
                       </button>
@@ -6659,8 +6659,8 @@ Format your response with clear Markdown headings:${
                   }
                   className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer shrink-0 ${
                     ipsIdsRadar.egressC2KillSwitch?.armed
-                      ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-rose-600 hover:text-white'
-                      : 'bg-rose-600 hover:bg-rose-500 text-white'
+                      ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-blue-600 hover:text-white'
+                      : 'bg-blue-600 hover:bg-blue-700 text-white'
                   }`}
                 >
                   {ipsIdsRadar.egressC2KillSwitch?.armed
@@ -6715,7 +6715,7 @@ Format your response with clear Markdown headings:${
                       action: 'ENABLE_ALL_FIREWALL_HIT_LOGGING',
                     })
                   }
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shrink-0 disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer shrink-0 disabled:opacity-50"
                 >
                   1-Click Enable All Firewall Hit Logs
                 </button>
@@ -6786,7 +6786,7 @@ Format your response with clear Markdown headings:${
                       policyName: 'cloudpulse-soc-ips-waf-armor',
                     })
                   }
-                  className="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   + Provision OWASP IPS Policy
                 </button>
@@ -6849,7 +6849,7 @@ Format your response with clear Markdown headings:${
                     onClick={() => setIpsArtifactTab('SURICATA_RULES')}
                     className={`px-2 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
                       ipsArtifactTab === 'SURICATA_RULES'
-                        ? 'bg-rose-600 text-white'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
                     }`}
                   >
@@ -6860,7 +6860,7 @@ Format your response with clear Markdown headings:${
                     onClick={() => setIpsArtifactTab('CLOUD_ARMOR_TF')}
                     className={`px-2 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
                       ipsArtifactTab === 'CLOUD_ARMOR_TF'
-                        ? 'bg-rose-600 text-white'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
                     }`}
                   >
@@ -6871,7 +6871,7 @@ Format your response with clear Markdown headings:${
                     onClick={() => setIpsArtifactTab('NGFW_CLOUD_IDS_SH')}
                     className={`px-2 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
                       ipsArtifactTab === 'NGFW_CLOUD_IDS_SH'
-                        ? 'bg-rose-600 text-white'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
                     }`}
                   >
@@ -6882,7 +6882,7 @@ Format your response with clear Markdown headings:${
                     onClick={() => setIpsArtifactTab('EBPF_XDP_C')}
                     className={`px-2 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
                       ipsArtifactTab === 'EBPF_XDP_C'
-                        ? 'bg-rose-600 text-white'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
                     }`}
                   >
@@ -6907,7 +6907,7 @@ Format your response with clear Markdown headings:${
                       message: `Copied ${ipsArtifactTab} artifact to clipboard!`,
                     });
                   }}
-                  className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer"
                 >
                   Copy Artifact
                 </button>
