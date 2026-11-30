@@ -15,6 +15,9 @@ import {
   DollarSign,
   Filter,
   Building2,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 
 function getDaysUntil(dateStr) {
@@ -1365,8 +1368,26 @@ export default function BillingAccountCreditGuardian({
     }
   }, [summary, onGrantsSummaryChange]);
 
+  const [grantSort, setGrantSort] = useState({ key: 'expirationDate', dir: 'asc' });
+
+  const toggleGrantSort = (key) => {
+    setGrantSort((prev) =>
+      prev.key === key
+        ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+        : {
+            key,
+            dir:
+              key === 'remaining' ||
+              key === 'initial' ||
+              key === 'percentRemaining'
+                ? 'desc'
+                : 'asc',
+          }
+    );
+  };
+
   const filteredGrants = useMemo(() => {
-    return enrichedGrants.filter((g) => {
+    const filtered = enrichedGrants.filter((g) => {
       const m = g.metrics;
       if (statusFilter === 'EXPIRING_SOON') {
         if (
@@ -1391,7 +1412,58 @@ export default function BillingAccountCreditGuardian({
       }
       return true;
     });
-  }, [enrichedGrants, statusFilter, searchFilter]);
+
+    const { key, dir } = grantSort;
+    const mult = dir === 'asc' ? 1 : -1;
+    const statusRank = (g) => {
+      const s = g.metrics?.status;
+      if (s === 'CRITICAL_EXPIRY') return 0;
+      if (s === 'WARNING_EXPIRY') return 1;
+      if (!g.metrics?.isExpired) return 2;
+      return 3;
+    };
+
+    return [...filtered].sort((a, b) => {
+      let cmp = 0;
+      switch (key) {
+        case 'name':
+          cmp = String(a.name || '').localeCompare(String(b.name || ''));
+          break;
+        case 'status':
+          cmp = statusRank(a) - statusRank(b);
+          break;
+        case 'percentRemaining':
+          cmp =
+            (a.metrics?.isExpired ? -1 : Number(a.metrics?.remainingPct ?? 0)) -
+            (b.metrics?.isExpired ? -1 : Number(b.metrics?.remainingPct ?? 0));
+          break;
+        case 'remaining':
+          cmp = Number(a.metrics?.remaining ?? 0) - Number(b.metrics?.remaining ?? 0);
+          break;
+        case 'initial':
+          cmp = Number(a.initialAmountUsd ?? 0) - Number(b.initialAmountUsd ?? 0);
+          break;
+        case 'startDate':
+          cmp = String(a.startDate || '9999-12-31').localeCompare(
+            String(b.startDate || '9999-12-31')
+          );
+          break;
+        case 'expirationDate':
+          cmp = String(a.expirationDate || '9999-12-31').localeCompare(
+            String(b.expirationDate || '9999-12-31')
+          );
+          break;
+        case 'creditApplication':
+          cmp = String(a.creditApplication || '').localeCompare(
+            String(b.creditApplication || '')
+          );
+          break;
+        default:
+          cmp = 0;
+      }
+      return cmp * mult;
+    });
+  }, [enrichedGrants, statusFilter, searchFilter, grantSort]);
 
   const bqCreditExportSql = useMemo(() => {
     const cleanAcct = (
@@ -3082,15 +3154,46 @@ ORDER BY
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/60 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
-                  <th className="py-2.5 px-4">Credit name</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3">Percent remaining</th>
-                  <th className="py-2.5 px-3 text-right">Remaining value</th>
-                  <th className="py-2.5 px-3 text-right">Original value</th>
-                  <th className="py-2.5 px-3">Start date</th>
-                  <th className="py-2.5 px-3">End date</th>
-                  <th className="py-2.5 px-4">Credit application type</th>
+                <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/60 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 select-none">
+                  {[
+                    { key: 'name', label: 'Credit name', cls: 'py-2.5 px-4 text-left' },
+                    { key: 'status', label: 'Status', cls: 'py-2.5 px-3 text-left' },
+                    { key: 'percentRemaining', label: 'Percent remaining', cls: 'py-2.5 px-3 text-left' },
+                    { key: 'remaining', label: 'Remaining value', cls: 'py-2.5 px-3 text-right' },
+                    { key: 'initial', label: 'Original value', cls: 'py-2.5 px-3 text-right' },
+                    { key: 'startDate', label: 'Start date', cls: 'py-2.5 px-3 text-left' },
+                    { key: 'expirationDate', label: 'End date', cls: 'py-2.5 px-3 text-left' },
+                    { key: 'creditApplication', label: 'Credit application type', cls: 'py-2.5 px-4 text-left' },
+                  ].map((col) => {
+                    const active = grantSort.key === col.key;
+                    const isRight = col.cls.includes('text-right');
+                    return (
+                      <th key={col.key} className={col.cls}>
+                        <button
+                          type="button"
+                          onClick={() => toggleGrantSort(col.key)}
+                          className={`inline-flex items-center gap-1 cursor-pointer transition-colors hover:text-zinc-950 dark:hover:text-zinc-100 whitespace-nowrap ${
+                            isRight ? 'flex-row-reverse' : ''
+                          } ${
+                            active
+                              ? 'text-amber-600 dark:text-amber-400 font-extrabold'
+                              : ''
+                          }`}
+                        >
+                          <span>{col.label}</span>
+                          {active ? (
+                            grantSort.dir === 'asc' ? (
+                              <ArrowUp className="w-3 h-3 shrink-0" />
+                            ) : (
+                              <ArrowDown className="w-3 h-3 shrink-0" />
+                            )
+                          ) : (
+                            <ArrowUpDown className="w-3 h-3 opacity-45 shrink-0" />
+                          )}
+                        </button>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
