@@ -23,7 +23,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
   onShowToast,
   onShowError,
 }) {
-  const [region, setRegion] = useState('us-central1');
+  const [region, setRegion] = useState('ALL');
   const [scanning, setScanning] = useState(false);
   const [report, setReport] = useState(null);
   const [engineFilter, setEngineFilter] = useState('ALL');
@@ -47,9 +47,13 @@ export default function AutonomousFinOpsAutopilotMatrix({
         );
         setReport(data);
         if (withGemini) {
-          onShowToast?.(
-            `Autonomous FinOps + Gemini 4 CFO Plan ready ($${data.totalMonthlySavingsUsd}/mo savings identified).`
-          );
+          if (data.geminiPlan?.text) {
+            onShowToast?.(
+              `Gemini 4 CFO Plan ready (${data.region === 'ALL' ? 'All Regions' : data.region} · $${data.totalMonthlySavingsUsd}/mo savings identified).`
+            );
+          } else if (data.geminiError) {
+            onShowError?.(`Gemini 4 CFO Plan error: ${data.geminiError}`);
+          }
         }
       } catch (err) {
         onShowError?.(
@@ -145,10 +149,12 @@ export default function AutonomousFinOpsAutopilotMatrix({
             onChange={(e) => setRegion(e.target.value)}
             className="px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 font-mono text-xs text-zinc-900 dark:text-zinc-100"
           >
+            <option value="ALL">All Regions</option>
             <option value="us-central1">us-central1</option>
             <option value="us-east1">us-east1</option>
             <option value="europe-west1">europe-west1</option>
             <option value="europe-west4">europe-west4</option>
+            <option value="asia-southeast1">asia-southeast1</option>
           </select>
           <button
             type="button"
@@ -227,11 +233,20 @@ export default function AutonomousFinOpsAutopilotMatrix({
             <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-1 text-xs">
               <div className="text-[10.5px] font-mono font-bold uppercase text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span>Gemini 4 Executive CFO Action Plan ({report.geminiPlan.modelUsed})</span>
+                <span>
+                  Gemini 4 Executive CFO Action Plan ({report.geminiPlan.modelUsed} ·{' '}
+                  {report.region === 'ALL' ? 'All Regions' : report.region})
+                </span>
               </div>
               <div className="text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap leading-relaxed">
                 {report.geminiPlan.text}
               </div>
+            </div>
+          )}
+
+          {!report.geminiPlan?.text && report.geminiError && (
+            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/35 text-xs font-mono text-red-700 dark:text-red-300">
+              Gemini 4 CFO Plan could not be generated: {report.geminiError}
             </div>
           )}
 

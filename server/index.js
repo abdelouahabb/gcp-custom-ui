@@ -15875,8 +15875,24 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
   } = req.body || {};
 
   const startedAt = Date.now();
-  const safeRegion = String(region || 'us-central1').replace(/[^a-z0-9-]/gi, '') || 'us-central1';
-  const safeBqLoc = String(bqLocation || 'US').replace(/[^a-zA-Z0-9-]/g, '') || 'US';
+  const rawRegion = String(region || 'ALL').trim();
+  const isAllRegions = !rawRegion || rawRegion.toUpperCase() === 'ALL';
+  const safeRegion = isAllRegions
+    ? 'ALL'
+    : rawRegion.replace(/[^a-z0-9-]/gi, '') || 'us-central1';
+  const sparkRegion = isAllRegions ? 'us-central1' : safeRegion;
+  const derivedBqLoc = isAllRegions
+    ? 'US'
+    : safeRegion.startsWith('europe-')
+    ? 'EU'
+    : safeRegion.startsWith('asia-')
+    ? safeRegion
+    : 'US';
+  const safeBqLoc =
+    String(bqLocation && bqLocation !== 'US' ? bqLocation : derivedBqLoc).replace(
+      /[^a-zA-Z0-9-]/g,
+      ''
+    ) || 'US';
 
   try {
     const { token } = await resolveRequestAuth(req);
@@ -15942,13 +15958,13 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
           }
         ).catch(() => null),
         gcpFetch(
-          `https://dataproc.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/regions/${encodeURIComponent(safeRegion)}/clusters`,
+          `https://dataproc.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/regions/${encodeURIComponent(sparkRegion)}/clusters`,
           token,
           projectId,
           { timeout: 8000 }
         ).catch(() => ({ clusters: [] })),
         gcpFetch(
-          `https://dataproc.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(safeRegion)}/batches?pageSize=20`,
+          `https://dataproc.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(sparkRegion)}/batches?pageSize=20`,
           token,
           projectId,
           { timeout: 8000 }
@@ -16007,25 +16023,33 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
     const loggingHasExclusions = defaultExclusions.length > 0;
     const loggingPotentialSaveUsd = loggingHasExclusions ? 0 : 35;
 
-    // 4. Compute VMs & Unattached Disks
+    // 4. Compute VMs & Unattached Disks (filtered by selected region unless ALL)
     const allVms = [];
-    Object.values(computeVmsRes?.items || {}).forEach((z) => {
+    Object.entries(computeVmsRes?.items || {}).forEach(([scopeKey, z]) => {
+      const zoneName = scopeKey.replace(/^zones\//, '');
+      if (!isAllRegions && !zoneName.startsWith(`${safeRegion}-`) && zoneName !== safeRegion) return;
       if (Array.isArray(z?.instances)) allVms.push(...z.instances);
     });
     const runningNonSpotVms = allVms.filter(
       (v) => v.status === 'RUNNING' && v?.scheduling?.provisioningModel !== 'SPOT'
     );
     const allDisks = [];
-    Object.values(computeDisksRes?.items || {}).forEach((z) => {
+    Object.entries(computeDisksRes?.items || {}).forEach(([scopeKey, z]) => {
+      const zoneName = scopeKey.replace(/^zones\//, '');
+      if (!isAllRegions && !zoneName.startsWith(`${safeRegion}-`) && zoneName !== safeRegion) return;
       if (Array.isArray(z?.disks)) allDisks.push(...z.disks);
     });
     const unattachedDisks = allDisks.filter((d) => !Array.isArray(d.users) || d.users.length === 0);
     const unattachedGb = unattachedDisks.reduce((sum, d) => sum + Number(d.sizeGb || 0), 0);
     const computePotentialSaveUsd = Number((unattachedGb * 0.1 + runningNonSpotVms.length * 24).toFixed(2));
 
-    // 5. AlloyDB & Cloud SQL
-    const alloyClusters = Array.isArray(alloyRes?.clusters) ? alloyRes.clusters : [];
-    const sqlInstances = Array.isArray(sqlRes?.items) ? sqlRes.items : [];
+    // 5. AlloyDB & Cloud SQL (filtered by selected region unless ALL)
+    const alloyClusters = (Array.isArray(alloyRes?.clusters) ? alloyRes.clusters : []).filter(
+      (c) => isAllRegions || String(c.name || '').includes(`/locations/${safeRegion}/`)
+    );
+    const sqlInstances = (Array.isArray(sqlRes?.items) ? sqlRes.items : []).filter(
+      (i) => isAllRegions || String(i.region || '').toLowerCase() === safeRegion.toLowerCase()
+    );
     const runnableSql = sqlInstances.filter((i) => i.state === 'RUNNABLE');
     const dbPotentialSaveUsd = Number((runnableSql.length * 38).toFixed(2));
 
@@ -16120,9 +16144,10 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
     };
 
     let geminiPlan = null;
+    let geminiError = null;
     if (withGemini) {
       const cleanModel = String(geminiModel || 'gemini-4-neon').trim();
-      const prompt = `You are a Principal Google Cloud FinOps Architect. Based strictly on this live 5-engine telemetry for project "${projectId}", write a crisp 3-bullet executive cost-kill action plan with estimated monthly savings:\nEngines: ${JSON.stringify(engines)}\nActions: ${JSON.stringify(actions.map((a) => ({ title: a.title, savings: a.estMonthlySavingsUsd })))}`;
+      const prompt = `You are a Principal Google Cloud FinOps Architect. Based strictly on this live 5-engine telemetry for project "${projectId}" (scope: ${safeRegion}, BigQuery location: ${safeBqLoc}), write a crisp 3-bullet executive cost-kill action plan with estimated monthly savings:\nEngines: ${JSON.stringify(engines)}\nActions: ${JSON.stringify(actions.map((a) => ({ title: a.title, savings: a.estMonthlySavingsUsd })))}`;
       const urls = [
         `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/global/publishers/google/models/${encodeURIComponent(cleanModel)}:generateContent`,
         `https://us-central1-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/us-central1/publishers/google/models/${encodeURIComponent(cleanModel)}:generateContent`,
@@ -16134,17 +16159,27 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
             headers: { 'Content-Type': 'application/json' },
             body: {
               contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.2, maxOutputTokens: 360 },
+              generationConfig: {
+                temperature: 0.2,
+                maxOutputTokens: 2048,
+              },
             },
-            timeout: 20000,
+            timeout: 25000,
           });
-          const text = gRes?.candidates?.[0]?.content?.parts?.map((p) => p?.text || '').join('').trim();
+          const parts = gRes?.candidates?.[0]?.content?.parts || [];
+          const text = parts
+            .filter((p) => !p?.thought && typeof p?.text === 'string')
+            .map((p) => p.text)
+            .join('')
+            .trim();
           if (text) {
             geminiPlan = { modelUsed: cleanModel, text };
+            geminiError = null;
             break;
           }
-        } catch {
-          // next endpoint
+          geminiError = `Model "${cleanModel}" returned empty output (finishReason: ${gRes?.candidates?.[0]?.finishReason || 'unknown'}).`;
+        } catch (gErr) {
+          geminiError = gErr?.message || `Vertex AI call failed for ${cleanModel}.`;
         }
       }
     }
@@ -16154,11 +16189,13 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
       action: 'SCAN',
       projectId,
       region: safeRegion,
+      bqLocation: safeBqLoc,
       totalMonthlySavingsUsd,
       totalAnnualSavingsUsd: Number((totalMonthlySavingsUsd * 12).toFixed(2)),
       engines,
       actions,
       geminiPlan,
+      geminiError,
       durationMs: Date.now() - startedAt,
     });
   } catch (err) {
