@@ -1888,7 +1888,7 @@ export default function CloudStorageStudio({
                         isDeletingBucket
                           ? 'overflow-hidden border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none pointer-events-none'
                           : isSelected
-                          ? 'bg-amber-50/70 dark:bg-[#1f1a10] border-2 border-amber-500/85 ring-1 ring-amber-500/30 shadow-lg shadow-black/20 cursor-pointer'
+                          ? 'bg-amber-50/70 dark:bg-[#171c26] border-2 border-amber-500 dark:!border-white ring-2 ring-amber-500/25 dark:ring-white/30 shadow-lg shadow-black/30 cursor-pointer'
                           : isCheckedForBatch
                           ? 'bg-blue-500/[0.03] border-blue-500/60 cursor-pointer'
                           : 'bg-white dark:bg-zinc-900/70 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40 cursor-pointer'
