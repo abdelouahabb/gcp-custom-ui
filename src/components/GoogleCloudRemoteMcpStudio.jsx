@@ -2818,32 +2818,94 @@ export default function GoogleCloudRemoteMcpStudio({
                     </div>
                   )}
 
-                  {/* Arguments Editor */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
-                      <span className="font-bold text-zinc-700 dark:text-zinc-300">
-                        JSON-RPC <code className="font-mono">params.arguments</code> Payload:
-                      </span>
-                      <button
-                        type="button"
-                        data-feature-id="MCP_RESET_TOOL_ARGS_DEFAULT"
-                        onClick={() =>
-                          setToolArgsJson(
-                            JSON.stringify(activeToolObj.defaultArguments || {}, null, 2)
-                          )
-                        }
-                        className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                      >
-                        Reset to {projectId} Defaults
-                      </button>
-                    </div>
-                    <textarea
-                      rows={5}
-                      value={toolArgsJson}
-                      onChange={(e) => setToolArgsJson(e.target.value)}
-                      className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
+                  {/* IDE-Grade JSON-RPC Arguments Payload Editor */}
+                  {(() => {
+                    let jsonErr = '';
+                    let keyCount = 0;
+                    try {
+                      const parsed = JSON.parse(toolArgsJson || '{}');
+                      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        keyCount = Object.keys(parsed).length;
+                      }
+                    } catch (e) {
+                      jsonErr = e?.message || 'Invalid JSON syntax';
+                    }
+                    return (
+                      <div className="rounded-xl border border-zinc-300 dark:border-zinc-700 overflow-hidden bg-zinc-50 dark:bg-[#0b101b]">
+                        <div className="px-3 py-2 bg-zinc-100 dark:bg-[#131a29] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-extrabold text-zinc-800 dark:text-zinc-200">
+                              JSON-RPC <code className="text-amber-600 dark:text-amber-300">params.arguments</code>
+                            </span>
+                            {jsonErr ? (
+                              <span
+                                title={jsonErr}
+                                className="px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/35 text-red-600 dark:text-red-400 text-[9.5px] font-bold"
+                              >
+                                Invalid JSON
+                              </span>
+                            ) : (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold">
+                                Valid JSON · {keyCount} {keyCount === 1 ? 'field' : 'fields'}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={Boolean(jsonErr)}
+                              onClick={() => {
+                                try {
+                                  setToolArgsJson(
+                                    JSON.stringify(JSON.parse(toolArgsJson || '{}'), null, 2)
+                                  );
+                                } catch {
+                                  // ignore
+                                }
+                              }}
+                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+                            >
+                              Format
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                copyToClipboard(toolArgsJson, 'JSON-RPC params.arguments')
+                              }
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                            >
+                              <Copy className="w-2.5 h-2.5" />
+                              <span>Copy</span>
+                            </button>
+                            <button
+                              type="button"
+                              data-feature-id="MCP_RESET_TOOL_ARGS_DEFAULT"
+                              onClick={() =>
+                                setToolArgsJson(
+                                  JSON.stringify(activeToolObj.defaultArguments || {}, null, 2)
+                                )
+                              }
+                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                            >
+                              Reset Defaults
+                            </button>
+                          </div>
+                        </div>
+                        <textarea
+                          rows={6}
+                          spellCheck={false}
+                          value={toolArgsJson}
+                          onChange={(e) => setToolArgsJson(e.target.value)}
+                          className="w-full bg-transparent px-3 py-2.5 text-xs font-mono leading-relaxed text-zinc-900 dark:text-emerald-300 focus:outline-none resize-y"
+                        />
+                        {jsonErr && (
+                          <div className="px-3 py-1.5 border-t border-red-500/30 bg-red-500/10 text-[10.5px] font-mono text-red-600 dark:text-red-400">
+                            Syntax Error: {jsonErr}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Destructive Safety Gate Warning if triggered */}
                   {destructivePending && (
