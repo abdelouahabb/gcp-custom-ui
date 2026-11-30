@@ -2367,6 +2367,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   <option value="WORKSPACE_MCP_JSON">Target: Workspace .mcp.json</option>
                   <option value="GEMINI_CLI_SETTINGS">Target: ~/.gemini/settings.json</option>
                   <option value="CURSOR_GLOBAL_MCP">Target: ~/.cursor/mcp.json</option>
+                  <option value="CLAUDE_CODE_GLOBAL">Target: ~/.claude.json (Claude Code Global)</option>
                 </select>
                 <button
                   type="button"
@@ -2386,10 +2387,17 @@ export default function GoogleCloudRemoteMcpStudio({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {(localIdeReport?.fileReports || []).map((file) => (
+              {(localIdeReport?.fileReports || []).map((file) => {
+                const isSelectedTarget = syncTargetFileId === file.id;
+                return (
                 <div
                   key={file.id}
-                  className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
+                  onClick={() => setSyncTargetFileId(file.id)}
+                  className={`p-3 rounded-xl border space-y-1.5 cursor-pointer transition-all ${
+                    isSelectedTarget
+                      ? 'border-2 border-amber-500 dark:!border-white bg-amber-50/70 dark:bg-[#171c26]'
+                      : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/45'
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
@@ -2415,7 +2423,8 @@ export default function GoogleCloudRemoteMcpStudio({
                     </div>
                   )}
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {localIdeSyncResult && (

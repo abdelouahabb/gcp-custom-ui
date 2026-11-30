@@ -76061,6 +76061,7 @@ app.post('/api/project/:projectId/mcp/local-ide-sync', async (req, res) => {
       WORKSPACE_MCP_JSON: path.join(process.cwd(), '.mcp.json'),
       GEMINI_CLI_SETTINGS: path.join(homeDir, '.gemini', 'settings.json'),
       CURSOR_GLOBAL_MCP: path.join(homeDir, '.cursor', 'mcp.json'),
+      CLAUDE_CODE_GLOBAL: path.join(homeDir, '.claude.json'),
     };
     const targetPath =
       targetPathMap[targetFileId] || targetPathMap.WORKSPACE_MCP_JSON;
