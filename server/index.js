@@ -38157,7 +38157,7 @@ app.post('/api/ai-vault/configure', (req, res) => {
   const {
     encryptedKeyBase64,
     apiKey: legacyPlainKey,
-    model = 'gemini-3.8-flash',
+    model = 'gemini-4-neon',
   } = req.body || {};
 
   let resolvedKey = '';
@@ -45813,7 +45813,7 @@ app.post(
   async (req, res) => {
     const { projectId } = req.params;
     const {
-      model = 'gemini-3.8-flash',
+      model = 'gemini-4-neon',
       preferredProvider = 'AUTO',
       prompt = '',
       sloBurnRadar = {},
@@ -74971,7 +74971,7 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
   const {
     prompt = 'Audit my live project storage buckets, BigQuery datasets, billing status, and recent audit logs via Google Cloud Remote MCP servers and recommend next steps.',
     region = 'us-central1',
-    model = 'gemini-3.8-flash',
+    model = 'gemini-4-neon',
     preferredProvider = 'AUTO',
     encryptedKeyBase64 = '',
     inlineApiKey = '',
@@ -78998,7 +78998,7 @@ app.post('/api/project/:projectId/wave13/optimus-swarm-debate', async (req, res)
   const { projectId } = req.params;
   const {
     councilTopic = 'Evaluate my live project for FinOps waste elimination, Zero-Trust perimeter hardening, and multi-region SRE failover resilience.',
-    model = 'gemini-3.8-flash',
+    model = 'gemini-4-neon',
     preferredProvider = 'AUTO',
   } = req.body || {};
   const t0 = Date.now();
@@ -89023,7 +89023,7 @@ app.get('/api/soc/fleet-matrix', async (req, res) => {
 app.post('/api/project/:projectId/soc/ai-commander', async (req, res) => {
   const { projectId } = req.params;
   const {
-    model = 'gemini-3.8-flash',
+    model = 'gemini-4-neon',
     focusArea = 'FULL_SOC_TRIAGE',
     customQuestion = '',
     preferredProvider = 'AUTO', // 'AUTO' | 'AI_STUDIO_KEY' | 'VERTEX_AI_OAUTH'
@@ -93122,7 +93122,7 @@ app.post(
     const { projectId } = req.params;
     const {
       intentPrompt = 'Lock project to strict Zero-Trust & $0.00/mo Always-Free invariance',
-      model = 'gemini-3.8-flash',
+      model = 'gemini-4-neon',
       region = 'us-central1',
     } = req.body || {};
 
@@ -94284,7 +94284,7 @@ app.post(
     const { projectId } = req.params;
     const {
       topic = 'Zero-Trust Perimeter Hardening vs. Developer Velocity & $0.00/mo Idle FinOps Invariance',
-      model = 'gemini-3.8-flash',
+      model = 'gemini-4-neon',
       region = 'us-central1',
     } = req.body || {};
 
@@ -98858,7 +98858,7 @@ app.post('/api/project/:projectId/startup-10x/gemini-mentor', async (req, res) =
   const { projectId } = req.params;
   const {
     geminiApiKey = '',
-    model = 'gemini-3.8-flash',
+    model = 'gemini-4-neon',
     preferredProvider = 'AUTO',
     creditTierUsd = 100000,
     auditSummary = {},

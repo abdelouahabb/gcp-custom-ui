@@ -735,7 +735,8 @@ export default function GoogleCloudRemoteMcpStudio({
   const [agentPrompt, setAgentPrompt] = useState(
     'Inspect my live Cloud Billing status, Cloud Storage buckets, BigQuery datasets, and recent Cloud Audit logs via official Google Cloud Remote MCP servers, and search Google Developer Knowledge for 2026 MCP security best practices.'
   );
-  const [agentModel, setAgentModel] = useState('gemini-3.8-flash');
+  const [agentModel, setAgentModel] = useState('gemini-4-neon');
+  const [onlineOnlyFilter, setOnlineOnlyFilter] = useState(false);
   const { models: sharedGeminiModels, selectModel: selectSharedModel } =
     useSharedGeminiModels(agentModel, setAgentModel);
   const [agentPreferredProvider, setAgentPreferredProvider] = useState('AUTO');
@@ -1196,6 +1197,9 @@ export default function GoogleCloudRemoteMcpStudio({
   const filteredServers = useMemo(() => {
     const list = catalog?.servers || [];
     return list.filter((s) => {
+      if (onlineOnlyFilter && !s.online) {
+        return false;
+      }
       if (categoryFilter !== 'ALL' && s.category !== categoryFilter) {
         return false;
       }
@@ -1210,7 +1214,7 @@ export default function GoogleCloudRemoteMcpStudio({
       }
       return true;
     });
-  }, [catalog?.servers, categoryFilter, searchQuery]);
+  }, [catalog?.servers, categoryFilter, searchQuery, onlineOnlyFilter]);
 
   const activeToolObj = useMemo(() => {
     return (
@@ -1719,7 +1723,7 @@ export default function GoogleCloudRemoteMcpStudio({
                           </div>
                           {rows.length === 0 ? (
                             <div className="text-[11px] text-zinc-300 py-1">
-                              ✓ Probe succeeded with 0 registered entries in project{' '}
+                              Probe succeeded with 0 registered entries in project{' '}
                               <span className="text-blue-300 font-bold">{projectId}</span> (clean state verified).
                             </div>
                           ) : (
@@ -2348,6 +2352,18 @@ export default function GoogleCloudRemoteMcpStudio({
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={() => setOnlineOnlyFilter((prev) => !prev)}
+              title="Toggle to show only MCP endpoints currently verified online"
+              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                onlineOnlyFilter
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+              }`}
+            >
+              {onlineOnlyFilter ? 'Online Only' : 'All Status'}
+            </button>
           </div>
 
           {/* Server List — Expands dynamically to 100% of the right workbench height on lg+ (zero dead gray gap) */}
@@ -2368,7 +2384,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     onClick={() => fetchToolsForServer(srv.id)}
                     className={`p-3 rounded-xl border transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-amber-500 bg-amber-500/12 dark:bg-amber-500/15 shadow-sm'
+                        ? 'border-2 border-amber-500 dark:!border-white bg-amber-50/70 dark:bg-[#171c26] dark:ring-2 dark:ring-white/25 shadow-sm'
                         : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/50 hover:border-amber-500/45'
                     }`}
                   >
@@ -2428,6 +2444,34 @@ export default function GoogleCloudRemoteMcpStudio({
                 <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">
                   tools/list: {serverToolsData.latencyMs}ms ({serverToolsData.toolCount || 0} tools)
                 </span>
+              )}
+              {serverToolsData?.endpointUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const snippet = JSON.stringify(
+                      {
+                        mcpServers: {
+                          [`gcp-${selectedServerId || 'remote'}`]: {
+                            type: 'http',
+                            url: serverToolsData.endpointUrl,
+                            headers: {
+                              'x-goog-user-project': projectId,
+                            },
+                          },
+                        },
+                      },
+                      null,
+                      2
+                    );
+                    copyToClipboard(snippet, `mcp.json (${selectedServerId})`);
+                  }}
+                  title="Copy ready-to-paste .mcp.json configuration for Antigravity, Cursor, or Claude Code"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[11px] font-mono font-bold cursor-pointer"
+                >
+                  <Copy className="w-3 h-3 text-amber-500" />
+                  <span>Copy mcp.json</span>
+                </button>
               )}
             </div>
           </div>
@@ -2599,7 +2643,7 @@ export default function GoogleCloudRemoteMcpStudio({
                         <button
                           type="button"
                           onClick={() => handleInvokeMcpTool(true)}
-                          className="px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-mono font-extrabold cursor-pointer"
+                          className="px-3 py-1.5 rounded-md border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 text-xs font-mono font-extrabold cursor-pointer"
                         >
                           Confirm &amp; Execute Destructive MCP Tool
                         </button>
