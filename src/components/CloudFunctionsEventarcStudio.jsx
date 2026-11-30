@@ -400,6 +400,68 @@ export default function CloudFunctionsEventarcStudio({
   const [gcsEventType, setGcsEventType] = useState(
     'google.cloud.storage.object.v1.finalized'
   );
+
+  const GCS_EVENTS_GEN2 = [
+    {
+      id: 'google.cloud.storage.object.v1.finalized',
+      label: 'Object Finalized / Created (v2 Eventarc · v1.finalized)',
+    },
+    {
+      id: 'google.cloud.storage.object.v1.deleted',
+      label: 'Object Permanently Deleted (v2 Eventarc · v1.deleted)',
+    },
+    {
+      id: 'google.cloud.storage.object.v1.archived',
+      label: 'Object Archived / Versioned (v2 Eventarc · v1.archived)',
+    },
+    {
+      id: 'google.cloud.storage.object.v1.metadataUpdated',
+      label: 'Object Metadata Updated (v2 Eventarc · v1.metadataUpdated)',
+    },
+  ];
+  const GCS_EVENTS_GEN1 = [
+    {
+      id: 'google.storage.object.finalize',
+      label: 'Object Finalize / Create (v1 Legacy · object.finalize)',
+    },
+    {
+      id: 'google.storage.object.delete',
+      label: 'Object Delete (v1 Legacy · object.delete)',
+    },
+    {
+      id: 'google.storage.object.archive',
+      label: 'Object Archive (v1 Legacy · object.archive)',
+    },
+    {
+      id: 'google.storage.object.metadataUpdate',
+      label: 'Object Metadata Update (v1 Legacy · object.metadataUpdate)',
+    },
+  ];
+  const mapGcsEventForGen = (currentEv, targetGen) => {
+    const v2ToV1 = {
+      'google.cloud.storage.object.v1.finalized': 'google.storage.object.finalize',
+      'google.cloud.storage.object.v1.deleted': 'google.storage.object.delete',
+      'google.cloud.storage.object.v1.archived': 'google.storage.object.archive',
+      'google.cloud.storage.object.v1.metadataUpdated': 'google.storage.object.metadataUpdate',
+    };
+    const v1ToV2 = Object.fromEntries(
+      Object.entries(v2ToV1).map(([k, v]) => [v, k])
+    );
+    if (targetGen === 'GEN_1') {
+      return (
+        v2ToV1[currentEv] ||
+        (currentEv?.startsWith('google.storage.object.')
+          ? currentEv
+          : 'google.storage.object.finalize')
+      );
+    }
+    return (
+      v1ToV2[currentEv] ||
+      (currentEv?.startsWith('google.cloud.storage.object.v1.')
+        ? currentEv
+        : 'google.cloud.storage.object.v1.finalized')
+    );
+  };
   const [triggerBucket, setTriggerBucket] = useState('');
   const [triggerTopic, setTriggerTopic] = useState('orders-events-topic');
   const [cronSchedule, setCronSchedule] = useState('*/15 * * * *');
@@ -630,8 +692,8 @@ functions.cloudEvent('${fnEntryPoint}', async (cloudEvent) => {
       const b = triggerBucket || `${projectId}-ingest-bucket`;
       triggerFlags =
         fnGen === 'GEN_1'
-          ? ` \\\n  --trigger-bucket="${b}"`
-          : ` \\\n  --trigger-event-filters="type=${gcsEventType}" \\\n  --trigger-event-filters="bucket=${b}"`;
+          ? ` \\\n  --trigger-resource="${b}" \\\n  --trigger-event="${mapGcsEventForGen(gcsEventType, 'GEN_1')}"`
+          : ` \\\n  --trigger-event-filters="type=${mapGcsEventForGen(gcsEventType, 'GEN_2')}" \\\n  --trigger-event-filters="bucket=${b}"`;
     } else if (triggerCategory === 'PUBSUB_TOPIC') {
       triggerFlags = ` \\\n  --trigger-topic="${triggerTopic || 'orders-events-topic'}"`;
     } else if (triggerCategory === 'BIGQUERY_AUDIT') {
@@ -1735,37 +1797,47 @@ main:
                 <span className="text-xs font-extrabold uppercase tracking-wider font-mono text-zinc-800 dark:text-zinc-200">
                   Step 3 — Configure Function & Eventarc Filter
                 </span>
-                <div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100 dark:bg-zinc-900">
+                <div
+                  role="tablist"
+                  aria-label="Cloud Functions Generation"
+                  className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100 dark:bg-zinc-900"
+                >
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={fnGen === 'GEN_2'}
                     onClick={() => {
                       setFnGen('GEN_2');
                       setFnConcurrency(80);
+                      setGcsEventType((prev) => mapGcsEventForGen(prev, 'GEN_2'));
                     }}
                     className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold cursor-pointer ${
                       fnGen === 'GEN_2'
-                        ? 'bg-emerald-600 text-white'
-                        : 'text-zinc-500'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/50'
+                        : 'text-zinc-500 border border-transparent'
                     }`}
                   >
                     2nd Gen (v2 · Eventarc · -78% Cost)
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={fnGen === 'GEN_1'}
                     disabled={triggerCategory === 'UNIVERSAL_AUDIT'}
                     title={
                       triggerCategory === 'UNIVERSAL_AUDIT'
                         ? 'Universal GCP Eventarc triggers (VM creation, IAM, GKE, SQL) require 2nd Gen (v2)'
-                        : 'Switch to 1st Gen (v1)'
+                        : 'Switch to 1st Gen (v1 Classic — uses legacy google.storage.object.* triggers)'
                     }
                     onClick={() => {
                       setFnGen('GEN_1');
                       setFnConcurrency(1);
+                      setGcsEventType((prev) => mapGcsEventForGen(prev, 'GEN_1'));
                     }}
                     className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold cursor-pointer disabled:opacity-40 ${
                       fnGen === 'GEN_1'
-                        ? 'bg-amber-500 text-zinc-950'
-                        : 'text-zinc-500'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/50'
+                        : 'text-zinc-500 border border-transparent'
                     }`}
                   >
                     1st Gen (v1 Classic)
@@ -1915,18 +1987,24 @@ main:
 
                   <div className="min-w-0">
                     <label className="block text-[11px] font-mono text-amber-600 dark:text-amber-300 mb-1 truncate whitespace-nowrap">
-                      Storage Lifecycle Event
+                      Storage Lifecycle Event (
+                      {fnGen === 'GEN_1'
+                        ? 'v1 Legacy google.storage.object.*'
+                        : 'v2 Eventarc CloudEvent'}
+                      )
                     </label>
                     <select
-                      value={gcsEventType}
+                      value={mapGcsEventForGen(gcsEventType, fnGen)}
                       onChange={(e) => setGcsEventType(e.target.value)}
                       className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
                     >
-                      {activeRecipe.eventSubtypes.map((st) => (
-                        <option key={st.id} value={st.id}>
-                          {st.label}
-                        </option>
-                      ))}
+                      {(fnGen === 'GEN_1' ? GCS_EVENTS_GEN1 : GCS_EVENTS_GEN2).map(
+                        (st) => (
+                          <option key={st.id} value={st.id}>
+                            {st.label}
+                          </option>
+                        )
+                      )}
                     </select>
                   </div>
                 </div>
