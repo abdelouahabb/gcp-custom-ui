@@ -48985,6 +48985,145 @@ app.post('/api/project/:projectId/functions/test-event', async (req, res) => {
   });
 });
 
+// Live Google Cloud Eventarc v2 Providers & Official Event Types Catalog
+app.get('/api/project/:projectId/eventarc/providers', async (req, res) => {
+  const { projectId } = req.params;
+  const location = String(req.query?.location || 'us-central1').replace(/[^a-z0-9-]/gi, '') || 'us-central1';
+
+  const OFFICIAL_V2_PROVIDERS_FALLBACK = [
+    {
+      id: 'storage.googleapis.com',
+      displayName: 'Cloud Storage',
+      eventTypes: [
+        { type: 'google.cloud.storage.object.v1.finalized', description: 'Sent when a new object is created (or an existing object is overwritten).', filteringAttributes: ['bucket'] },
+        { type: 'google.cloud.storage.object.v1.deleted', description: 'Sent when an object has been permanently deleted.', filteringAttributes: ['bucket'] },
+        { type: 'google.cloud.storage.object.v1.archived', description: 'Sent when a live version of an object is archived or deleted.', filteringAttributes: ['bucket'] },
+        { type: 'google.cloud.storage.object.v1.metadataUpdated', description: 'Sent when the metadata of an existing object changes.', filteringAttributes: ['bucket'] },
+      ],
+    },
+    {
+      id: 'pubsub.googleapis.com',
+      displayName: 'Cloud Pub/Sub',
+      eventTypes: [
+        { type: 'google.cloud.pubsub.topic.v1.messagePublished', description: 'Sent when a message is published to a Pub/Sub topic.', filteringAttributes: ['topic'] },
+      ],
+    },
+    {
+      id: 'firestore.googleapis.com',
+      displayName: 'Cloud Firestore',
+      eventTypes: [
+        { type: 'google.cloud.firestore.document.v1.created', description: 'Sent when a new Firestore document is created.', filteringAttributes: ['database', 'document'] },
+        { type: 'google.cloud.firestore.document.v1.updated', description: 'Sent when an existing Firestore document is updated.', filteringAttributes: ['database', 'document'] },
+        { type: 'google.cloud.firestore.document.v1.deleted', description: 'Sent when a Firestore document is deleted.', filteringAttributes: ['database', 'document'] },
+        { type: 'google.cloud.firestore.document.v1.written', description: 'Sent when a Firestore document is created, updated, or deleted.', filteringAttributes: ['database', 'document'] },
+      ],
+    },
+    {
+      id: 'cloudaudit.googleapis.com',
+      displayName: 'Cloud Audit Logs (BigQuery, Compute, IAM, GKE, SQL, AlloyDB, Vertex AI)',
+      eventTypes: [
+        { type: 'google.cloud.audit.log.v1.written', description: 'Matches any GCP serviceName + methodName written to Cloud Audit Logs (e.g., BigQuery InsertJob, Compute instances.insert, IAM SetIamPolicy, GKE CreateCluster, Cloud SQL instances.update, AlloyDB clusters.create).', filteringAttributes: ['serviceName', 'methodName', 'resourceName'] },
+      ],
+    },
+    {
+      id: 'cloudbuild.googleapis.com',
+      displayName: 'Cloud Build',
+      eventTypes: [
+        { type: 'google.cloud.cloudbuild.build.v1.statusChanged', description: 'Sent when a Cloud Build build status changes (QUEUED, WORKING, SUCCESS, FAILURE).', filteringAttributes: [] },
+      ],
+    },
+    {
+      id: 'firebase.googleapis.com',
+      displayName: 'Firebase (Auth, RTDB & Remote Config)',
+      eventTypes: [
+        { type: 'google.firebase.auth.user.v1.created', description: 'Sent when a new Firebase Auth user account is created.', filteringAttributes: [] },
+        { type: 'google.firebase.auth.user.v1.deleted', description: 'Sent when a Firebase Auth user account is deleted.', filteringAttributes: [] },
+        { type: 'google.firebase.database.ref.v1.written', description: 'Sent when data is created, updated, or deleted in Firebase Realtime Database.', filteringAttributes: ['instance', 'ref'] },
+        { type: 'google.firebase.remoteconfig.remoteConfig.v1.updated', description: 'Sent when a Firebase Remote Config template is updated.', filteringAttributes: [] },
+      ],
+    },
+    {
+      id: 'scheduler.googleapis.com',
+      displayName: 'Cloud Scheduler / Workflows / Eventarc Custom',
+      eventTypes: [
+        { type: 'google.cloud.scheduler.job.v1.executed', description: 'Triggered on a cron schedule via Cloud Scheduler.', filteringAttributes: ['job'] },
+        { type: 'google.cloud.workflows.execution.v1.finished', description: 'Sent when a Cloud Workflows execution completes.', filteringAttributes: [] },
+      ],
+    },
+    {
+      id: 'dataplex.googleapis.com',
+      displayName: 'Dataform, Dataplex & BigLake',
+      eventTypes: [
+        { type: 'google.cloud.dataplex.lake.v1.created', description: 'Sent when a Dataplex lake is created.', filteringAttributes: [] },
+        { type: 'google.cloud.dataplex.zone.v1.created', description: 'Sent when a Dataplex zone is created.', filteringAttributes: [] },
+      ],
+    },
+  ];
+
+  try {
+    const token = await resolveRequestToken(req);
+    if (!token) {
+      return res.json({
+        ok: true,
+        source: 'OFFICIAL_CATALOG_FALLBACK',
+        eventarcApiEnabled: false,
+        location,
+        totalProviders: OFFICIAL_V2_PROVIDERS_FALLBACK.length,
+        totalEventTypes: OFFICIAL_V2_PROVIDERS_FALLBACK.reduce((s, p) => s + p.eventTypes.length, 0),
+        providers: OFFICIAL_V2_PROVIDERS_FALLBACK,
+      });
+    }
+
+    const liveRes = await gcpFetch(
+      `https://eventarc.googleapis.com/v1/projects/${encodeURIComponent(
+        projectId
+      )}/locations/${encodeURIComponent(location)}/providers?pageSize=200`,
+      token,
+      projectId,
+      { timeout: 8000 }
+    );
+    const rawProviders = Array.isArray(liveRes?.providers) ? liveRes.providers : [];
+    const normalized = rawProviders
+      .map((p) => {
+        const shortId = String(p.name || '').split('/').pop() || p.displayName || 'provider';
+        return {
+          id: shortId,
+          displayName: p.displayName || shortId,
+          eventTypes: (Array.isArray(p.eventTypes) ? p.eventTypes : []).map((et) => ({
+            type: et.type || '',
+            description: et.description || '',
+            filteringAttributes: (Array.isArray(et.filteringAttributes) ? et.filteringAttributes : []).map(
+              (a) => a.attribute || String(a)
+            ),
+          })),
+        };
+      })
+      .filter((p) => p.eventTypes.length > 0)
+      .sort((a, b) => a.displayName.localeCompare(b.displayName));
+
+    return res.json({
+      ok: true,
+      source: 'LIVE_EVENTARC_API',
+      eventarcApiEnabled: true,
+      location,
+      totalProviders: normalized.length,
+      totalEventTypes: normalized.reduce((s, p) => s + p.eventTypes.length, 0),
+      providers: normalized.length > 0 ? normalized : OFFICIAL_V2_PROVIDERS_FALLBACK,
+    });
+  } catch (err) {
+    return res.json({
+      ok: true,
+      source: 'OFFICIAL_CATALOG_FALLBACK',
+      eventarcApiEnabled: false,
+      apiNote: err?.message || 'eventarc.googleapis.com is not enabled yet on this project.',
+      location,
+      totalProviders: OFFICIAL_V2_PROVIDERS_FALLBACK.length,
+      totalEventTypes: OFFICIAL_V2_PROVIDERS_FALLBACK.reduce((s, p) => s + p.eventTypes.length, 0),
+      providers: OFFICIAL_V2_PROVIDERS_FALLBACK,
+    });
+  }
+});
+
 app.delete(
   '/api/project/:projectId/functions/:location/:name',
   async (req, res) => {

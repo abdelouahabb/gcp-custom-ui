@@ -484,6 +484,59 @@ export default function CloudFunctionsEventarcStudio({
   const [testEventResult, setTestEventResult] = useState(null);
   const testEventResultRef = useRef(null);
 
+  // Live Google Cloud Eventarc v2 Providers & Event Types Catalog
+  const [eventarcCatalog, setEventarcCatalog] = useState(null);
+  const [loadingEventarcCatalog, setLoadingEventarcCatalog] = useState(false);
+  const [selectedV2ProviderId, setSelectedV2ProviderId] = useState('storage.googleapis.com');
+  const [enablingEventarcApi, setEnablingEventarcApi] = useState(false);
+
+  const fetchEventarcCatalog = useCallback(async () => {
+    if (!projectId) return;
+    setLoadingEventarcCatalog(true);
+    try {
+      const res = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/eventarc/providers?location=${encodeURIComponent(
+          fnRegion || 'us-central1'
+        )}`
+      );
+      setEventarcCatalog(res.data);
+      const list = Array.isArray(res.data?.providers) ? res.data.providers : [];
+      if (list.length > 0 && !list.some((p) => p.id === selectedV2ProviderId)) {
+        setSelectedV2ProviderId(list[0].id);
+      }
+    } catch {
+      // non-fatal
+    } finally {
+      setLoadingEventarcCatalog(false);
+    }
+  }, [projectId, fnRegion, selectedV2ProviderId]);
+
+  useEffect(() => {
+    fetchEventarcCatalog();
+  }, [fetchEventarcCatalog]);
+
+  const handleEnableEventarcApi = async () => {
+    if (!projectId) return;
+    setEnablingEventarcApi(true);
+    try {
+      await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/apis/enable`,
+        { serviceName: 'eventarc.googleapis.com' }
+      );
+      if (onShowToast) {
+        onShowToast('Enabled eventarc.googleapis.com! Refreshing live v2 providers catalog...');
+      }
+      await fetchEventarcCatalog();
+    } catch (err) {
+      if (err?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED') return;
+      if (onShowToast) {
+        onShowToast(err?.response?.data?.error || 'Failed to enable eventarc.googleapis.com');
+      }
+    } finally {
+      setEnablingEventarcApi(false);
+    }
+  };
+
   // v1 vs v2 Affordability Calculator State
   const [simRps, setSimRps] = useState(40);
   const [simDurationMs, setSimDurationMs] = useState(250);
@@ -1946,6 +1999,135 @@ main:
                   })}
                 </div>
               </div>
+
+              {/* Google Cloud Console Eventarc v2 Providers & Official Event Types Browser */}
+              {fnGen === 'GEN_2' && eventarcCatalog?.providers?.length > 0 && (() => {
+                const providers = eventarcCatalog.providers || [];
+                const activeProv =
+                  providers.find((p) => p.id === selectedV2ProviderId) || providers[0];
+                const evTypes = activeProv?.eventTypes || [];
+                const selectedType =
+                  evTypes.find((et) => et.type === customEventType || et.type === gcsEventType) ||
+                  evTypes[0];
+                return (
+                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-mono font-extrabold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
+                          Google Cloud Eventarc v2 Event Catalog
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold border ${
+                            eventarcCatalog.eventarcApiEnabled
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                              : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35'
+                          }`}
+                        >
+                          {eventarcCatalog.eventarcApiEnabled
+                            ? `Live Eventarc API · ${eventarcCatalog.totalProviders} Providers · ${eventarcCatalog.totalEventTypes} Events`
+                            : `Official v2 Catalog · ${eventarcCatalog.totalProviders} Providers · ${eventarcCatalog.totalEventTypes} Events`}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {!eventarcCatalog.eventarcApiEnabled && (
+                          <button
+                            type="button"
+                            disabled={enablingEventarcApi}
+                            onClick={handleEnableEventarcApi}
+                            className="px-2 py-0.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[10px] font-mono font-bold cursor-pointer"
+                          >
+                            {enablingEventarcApi
+                              ? 'Enabling...'
+                              : 'Enable Live Eventarc API'}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={loadingEventarcCatalog}
+                          onClick={fetchEventarcCatalog}
+                          className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[10px] font-mono text-zinc-600 dark:text-zinc-300 cursor-pointer"
+                        >
+                          {loadingEventarcCatalog ? 'Loading...' : 'Refresh'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="min-w-0">
+                        <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+                          Event Provider ({providers.length} available in {fnRegion})
+                        </label>
+                        <select
+                          value={activeProv?.id || ''}
+                          onChange={(e) => {
+                            const nextId = e.target.value;
+                            setSelectedV2ProviderId(nextId);
+                            const nextProv = providers.find((p) => p.id === nextId);
+                            const firstEv = nextProv?.eventTypes?.[0]?.type;
+                            if (firstEv) {
+                              if (firstEv.startsWith('google.cloud.storage.object.')) {
+                                setTriggerCategory('GCS_OBJECT');
+                                setGcsEventType(firstEv);
+                              } else if (firstEv.startsWith('google.cloud.pubsub.')) {
+                                setTriggerCategory('PUBSUB_TOPIC');
+                              } else {
+                                setTriggerCategory('UNIVERSAL_AUDIT');
+                                setCustomEventType(firstEv);
+                              }
+                            }
+                          }}
+                          className="w-full h-[34px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        >
+                          {providers.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.displayName} ({p.eventTypes.length})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="min-w-0">
+                        <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+                          Official v2 Event Type (`--trigger-event-filters=&quot;type=...&quot;`)
+                        </label>
+                        <select
+                          value={selectedType?.type || ''}
+                          onChange={(e) => {
+                            const ev = e.target.value;
+                            if (ev.startsWith('google.cloud.storage.object.')) {
+                              setTriggerCategory('GCS_OBJECT');
+                              setGcsEventType(ev);
+                            } else if (ev.startsWith('google.cloud.pubsub.')) {
+                              setTriggerCategory('PUBSUB_TOPIC');
+                            } else {
+                              setTriggerCategory('UNIVERSAL_AUDIT');
+                              setCustomEventType(ev);
+                            }
+                          }}
+                          className="w-full h-[34px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        >
+                          {evTypes.map((et) => (
+                            <option key={et.type} value={et.type}>
+                              {et.type}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {selectedType && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
+                        <span className="leading-snug">{selectedType.description}</span>
+                        {selectedType.filteringAttributes?.length > 0 && (
+                          <span className="shrink-0 text-amber-600 dark:text-amber-300">
+                            Filters: {selectedType.filteringAttributes.join(', ')}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Dynamic Trigger-Specific Fields */}
               {triggerCategory === 'UNIVERSAL_AUDIT' && (
