@@ -1433,8 +1433,8 @@ main:
 
           {/* Step 2: Interactive 4-Stage "How Eventarc Actually Works" Visual Pipeline X-Ray */}
           <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-blue-500/30 space-y-3 text-zinc-900 dark:text-zinc-100">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="space-y-0.5">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
                   <span className="text-xs font-extrabold font-mono uppercase tracking-wider text-amber-700 dark:text-amber-300">
