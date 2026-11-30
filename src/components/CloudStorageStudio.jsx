@@ -117,6 +117,55 @@ export default function CloudStorageStudio({
   const [activeSubTab, setActiveSubTab] = useState(
     normalizeStorageSubTab(initialSubTab) || 'BUCKETS'
   );
+  const [showScoreBreakdown, setShowScoreBreakdown] = useState(false);
+
+  const getBucketScoreBreakdown = (b) => {
+    if (!b) return [];
+    const hasLifecycleOrAutoclass =
+      (Array.isArray(b.lifecycleRules) && b.lifecycleRules.length > 0) ||
+      Boolean(b.autoclassEnabled);
+    const hasDataProtection =
+      Boolean(b.versioningEnabled) ||
+      Number(b.softDeleteSeconds || 0) > 0 ||
+      Number(b.retentionPeriodSeconds || 0) > 0;
+    return [
+      {
+        id: 'public-iam',
+        label: 'No Public IAM (allUsers / allAuthenticatedUsers)',
+        passed: !b.isPublicIam,
+        penalty: 35,
+        shortFail: 'Public IAM',
+      },
+      {
+        id: 'pap',
+        label: 'Public Access Prevention (PAP) Enforced',
+        passed: b.publicAccessPrevention === 'enforced',
+        penalty: 20,
+        shortFail: 'PAP Inherited',
+      },
+      {
+        id: 'ubla',
+        label: 'Uniform Bucket-Level Access (UBLA) Enabled',
+        passed: Boolean(b.uniformBucketLevelAccess),
+        penalty: 15,
+        shortFail: 'Legacy ACLs',
+      },
+      {
+        id: 'lifecycle',
+        label: 'Lifecycle Tiering Rules or Autoclass Enabled',
+        passed: hasLifecycleOrAutoclass,
+        penalty: 15,
+        shortFail: 'No Lifecycle/Autoclass',
+      },
+      {
+        id: 'protection',
+        label: 'Object Versioning, WORM Retention, or Soft-Delete Active',
+        passed: hasDataProtection,
+        penalty: 10,
+        shortFail: 'No Versioning/Soft-Delete',
+      },
+    ];
+  };
 
   useEffect(() => {
     if (typeof onSubTabChange === 'function') {
@@ -1520,9 +1569,21 @@ export default function CloudStorageStudio({
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] uppercase text-zinc-400">
-                Bucket Zero-Trust Score
+            <button
+              type="button"
+              onClick={() => setShowScoreBreakdown((prev) => !prev)}
+              title="Click to inspect the exact 5-check formula behind this Zero-Trust & FinOps bucket score"
+              className={`p-2.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border text-left transition-colors cursor-pointer ${
+                showScoreBreakdown
+                  ? 'border-amber-500 ring-1 ring-amber-500/35'
+                  : 'border-zinc-200 dark:border-zinc-800 hover:border-amber-500/45'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1 text-[10px] uppercase text-zinc-400">
+                <span>Bucket Zero-Trust Score</span>
+                <span className="text-amber-500 font-bold normal-case">
+                  {showScoreBreakdown ? 'Hide ▴' : 'Why? ▾'}
+                </span>
               </div>
               <div
                 className={`text-sm font-extrabold mt-0.5 ${
@@ -1534,11 +1595,15 @@ export default function CloudStorageStudio({
                 {selectedBucket?.postureScore ?? fleetStats.avgPosture}/100
               </div>
               <div className="text-[10px] text-zinc-500 truncate">
-                {selectedBucket
-                  ? `PAP ${selectedBucket.publicAccessPrevention === 'enforced' ? 'Enforced' : 'Inherited'} · ${selectedBucket.uniformBucketLevelAccess ? 'Uniform IAM' : 'Legacy ACL'}`
-                  : `${fleetStats.unhardenedCount} bucket(s) need PAP/UBLA`}
+                {(() => {
+                  const targetB = selectedBucket || buckets[0];
+                  if (!targetB) return `${fleetStats.unhardenedCount} bucket(s) need PAP/UBLA`;
+                  const failed = getBucketScoreBreakdown(targetB).filter((c) => !c.passed);
+                  if (failed.length === 0) return 'All 5 Zero-Trust & FinOps checks passed';
+                  return failed.map((c) => `-${c.penalty} ${c.shortFail}`).join(' · ');
+                })()}
               </div>
-            </div>
+            </button>
 
             <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-zinc-200 dark:border-zinc-800">
               <div className="text-[10px] uppercase text-zinc-400">
@@ -1574,6 +1639,55 @@ export default function CloudStorageStudio({
             </div>
           </div>
         )}
+
+        {/* Transparent 5-Check Zero-Trust & FinOps Score Breakdown Panel */}
+        {showScoreBreakdown && activeSubTab !== 'OBJECTS' && (() => {
+          const targetB = selectedBucket || buckets[0];
+          const checks = getBucketScoreBreakdown(targetB);
+          const totalDeductions = checks
+            .filter((c) => !c.passed)
+            .reduce((s, c) => s + c.penalty, 0);
+          return (
+            <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-amber-500/40 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                  Live Score Formula{targetB ? ` — gs://${targetB.name}` : ''}:{' '}
+                  <span className="text-amber-600 dark:text-amber-400">
+                    100 {totalDeductions > 0 ? `- ${totalDeductions}` : '- 0'} ={' '}
+                    {targetB?.postureScore ?? fleetStats.avgPosture}/100
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowScoreBreakdown(false)}
+                  className="text-[10.5px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+                {checks.map((c) => (
+                  <div
+                    key={c.id}
+                    className={`p-2 rounded-lg border text-[10.5px] font-mono space-y-1 ${
+                      c.passed
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+                        : 'bg-amber-500/10 border-amber-500/35 text-amber-800 dark:text-amber-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-extrabold">
+                      <span>{c.passed ? 'PASS' : 'DEDUCTION'}</span>
+                      <span>{c.passed ? '0 pts' : `-${c.penalty} pts`}</span>
+                    </div>
+                    <div className="text-[10px] leading-snug opacity-90">
+                      {c.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Live GCP Billing Catalog & Variable Rate Bar (Hidden on Object Workbench to maximize IDE viewport) */}
@@ -1805,15 +1919,36 @@ export default function CloudStorageStudio({
                         </div>
                       </div>
 
-                      <div
-                        className={`px-2.5 py-1 rounded-xl text-xs font-extrabold border ${
-                          b.postureScore >= 85
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
-                            : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30'
-                        }`}
-                      >
-                        {b.postureScore}/100
-                      </div>
+                      {(() => {
+                        const failedChecks = getBucketScoreBreakdown(b).filter((c) => !c.passed);
+                        const scoreTooltip =
+                          failedChecks.length === 0
+                            ? '100/100: All 5 Zero-Trust & FinOps checks passed (No Public IAM, PAP Enforced, UBLA, Lifecycle/Autoclass, Data Protection).'
+                            : `Starts at 100 · Deductions: ${failedChecks
+                                .map((c) => `-${c.penalty} (${c.label})`)
+                                .join('; ')}`;
+                        return (
+                          <div className="flex flex-col items-end gap-1 shrink-0">
+                            <div
+                              title={scoreTooltip}
+                              className={`px-2.5 py-1 rounded-xl text-xs font-extrabold border cursor-help ${
+                                b.postureScore >= 85
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
+                                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30'
+                              }`}
+                            >
+                              {b.postureScore}/100
+                            </div>
+                            {failedChecks.length > 0 && (
+                              <div className="text-[9.5px] font-mono text-amber-600 dark:text-amber-400 text-right">
+                                {failedChecks
+                                  .map((c) => `-${c.penalty} ${c.shortFail}`)
+                                  .join(' · ')}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {/* Governance Badges */}
