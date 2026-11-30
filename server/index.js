@@ -56572,14 +56572,20 @@ function normalizeIsoDateString(rawDateStr) {
     .replace(/[\u00a0\u202f]/g, ' ')
     .trim();
   if (!cleaned || cleaned === '—' || cleaned === '-') return null;
+  // Never treat pure numbers, percentages, or currency values as dates
+  if (/^[$€£¥+-]?\d+(?:[.,]\d+)?%?$/.test(cleaned)) return null;
   const isoPrefix = cleaned.match(/^(\d{4}-\d{2}-\d{2})/);
   if (isoPrefix) return isoPrefix[1];
+  const slashYmd = cleaned.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+  if (slashYmd) {
+    return `${slashYmd[1]}-${slashYmd[2].padStart(2, '0')}-${slashYmd[3].padStart(2, '0')}`;
+  }
   const parsedWithNoon = new Date(`${cleaned} 12:00:00 UTC`);
-  if (!Number.isNaN(parsedWithNoon.getTime())) {
+  if (!Number.isNaN(parsedWithNoon.getTime()) && parsedWithNoon.getUTCFullYear() >= 2015 && parsedWithNoon.getUTCFullYear() <= 2040) {
     return parsedWithNoon.toISOString().slice(0, 10);
   }
   const parsedDirect = new Date(cleaned);
-  if (!Number.isNaN(parsedDirect.getTime())) {
+  if (!Number.isNaN(parsedDirect.getTime()) && parsedDirect.getUTCFullYear() >= 2015 && parsedDirect.getUTCFullYear() <= 2040) {
     return parsedDirect.toISOString().slice(0, 10);
   }
   return null;
@@ -56641,36 +56647,90 @@ function parseConsoleCreditsText(rawText = '') {
     }
   }
 
-  // 2. First-class parser for Google Cloud Console Billing Credits CSV export:
-  // Header: Credit name,Status,Currency,Percent remaining,Remaining value,Original value,Start date,End date,Credit application type
+  // 2. First-class header-aware parser for Google Cloud Console Billing Credits CSV export
+  // Supports both 9-column and 12-column exports (including Type, Credit ID, Scope, Start date, End date, Credit application type)
   const rawLines = text
+    .replace(/^\uFEFF/, '')
     .replace(/\r/g, '\n')
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
 
+  let colMap = null;
+  const headerLineIdx = rawLines.findIndex((l) =>
+    /^Credit\s*name\s*,/i.test(l)
+  );
+  if (headerLineIdx >= 0) {
+    const hdrCols = splitCsvLine(rawLines[headerLineIdx]).map((h) =>
+      h.toLowerCase().replace(/\s+/g, ' ').trim()
+    );
+    const findIdx = (...patterns) =>
+      hdrCols.findIndex((h) => patterns.some((rx) => rx.test(h)));
+    colMap = {
+      nameIdx: findIdx(/^credit\s*name$/),
+      statusIdx: findIdx(/^status$/),
+      currencyIdx: findIdx(/^currency$/),
+      pctIdx: findIdx(/^percent\s*remaining$/),
+      remIdx: findIdx(/^remaining\s*value$/),
+      origIdx: findIdx(/^original\s*value$/),
+      typeIdx: findIdx(/^type$/),
+      creditIdIdx: findIdx(/^credit\s*id$/),
+      scopeIdx: findIdx(/^scope$/),
+      startIdx: findIdx(/^start\s*date$/),
+      endIdx: findIdx(/^end\s*date$|^expir/),
+      appIdx: findIdx(/^credit\s*application/),
+    };
+  }
+
   const csvGrants = [];
   for (let i = 0; i < rawLines.length; i += 1) {
+    if (i === headerLineIdx) continue;
     const line = rawLines[i];
     if (!line.includes(',')) continue;
     if (/^Credit\s*name\s*,\s*Status/i.test(line)) continue;
 
     const cols = splitCsvLine(line);
-    // Expected columns:
-    // [0] Credit name, [1] Status, [2] Currency, [3] Percent remaining,
-    // [4] Remaining value, [5] Original value, [6] Start date, [7] End date, [8] Credit application type
     if (cols.length >= 8) {
-      const cName = cols[0];
-      const cStatus = cols[1];
+      const nameIdx = colMap?.nameIdx >= 0 ? colMap.nameIdx : 0;
+      const statusIdx = colMap?.statusIdx >= 0 ? colMap.statusIdx : 1;
+      const cName = cols[nameIdx] || '';
+      const cStatus = cols[statusIdx] || '';
       if (/^(Available|Expired|Expiring\b|Depleted)/i.test(cStatus)) {
         const hasCurrencyCol =
-          /^(\$|[A-Z]{3}|€|£|¥)$/i.test(cols[2]) || cols.length >= 9;
-        const pctIdx = hasCurrencyCol ? 3 : 2;
-        const remIdx = hasCurrencyCol ? 4 : 3;
-        const origIdx = hasCurrencyCol ? 5 : 4;
-        const startIdx = hasCurrencyCol ? 6 : 5;
-        const endIdx = hasCurrencyCol ? 7 : 6;
-        const appIdx = hasCurrencyCol ? 8 : 7;
+          colMap?.currencyIdx >= 0
+            ? true
+            : /^(\$|[A-Z]{3}|€|£|¥)$/i.test(cols[2]) || cols.length >= 9;
+        const is12Col = !colMap && cols.length >= 11;
+        const pctIdx = colMap?.pctIdx >= 0 ? colMap.pctIdx : hasCurrencyCol ? 3 : 2;
+        const remIdx = colMap?.remIdx >= 0 ? colMap.remIdx : hasCurrencyCol ? 4 : 3;
+        const origIdx = colMap?.origIdx >= 0 ? colMap.origIdx : hasCurrencyCol ? 5 : 4;
+        const typeIdx = colMap?.typeIdx >= 0 ? colMap.typeIdx : is12Col ? 6 : -1;
+        const creditIdIdx = colMap?.creditIdIdx >= 0 ? colMap.creditIdIdx : is12Col ? 7 : -1;
+        const scopeIdx = colMap?.scopeIdx >= 0 ? colMap.scopeIdx : is12Col ? 8 : -1;
+        const startIdx =
+          colMap?.startIdx >= 0
+            ? colMap.startIdx
+            : is12Col
+            ? 9
+            : hasCurrencyCol
+            ? 6
+            : 5;
+        const endIdx =
+          colMap?.endIdx >= 0
+            ? colMap.endIdx
+            : is12Col
+            ? 10
+            : hasCurrencyCol
+            ? 7
+            : 6;
+        const appIdx =
+          colMap?.appIdx >= 0
+            ? colMap.appIdx
+            : is12Col
+            ? 11
+            : hasCurrencyCol
+            ? 8
+            : 7;
 
         const pctRemaining = Number(
           String(cols[pctIdx] || '0').replace(/[,%$]/g, '')
@@ -56681,8 +56741,20 @@ function parseConsoleCreditsText(rawText = '') {
         const initialAmountUsd = Number(
           String(cols[origIdx] || '0').replace(/[,$]/g, '')
         );
-        const startDate = normalizeIsoDateString(cols[startIdx]);
+
+        let startDate = normalizeIsoDateString(cols[startIdx]);
         let expirationDate = normalizeIsoDateString(cols[endIdx]);
+
+        // Defensive fallback: if dates weren't at expected indexes, scan for ISO/date cells in the row
+        if (!startDate || !expirationDate) {
+          const detectedDates = cols
+            .slice(4)
+            .map((cell) => normalizeIsoDateString(cell))
+            .filter(Boolean);
+          if (!startDate && detectedDates.length >= 1) startDate = detectedDates[0];
+          if (!expirationDate && detectedDates.length >= 2) expirationDate = detectedDates[1];
+        }
+
         const expDaysMatch = String(cStatus || '').match(/expiring\s+in\s+(\d+)\s+day/i);
         if (!expirationDate && expDaysMatch) {
           expirationDate = new Date(
@@ -56691,24 +56763,34 @@ function parseConsoleCreditsText(rawText = '') {
             .toISOString()
             .slice(0, 10);
         }
+
         const creditApplication =
           String(cols[appIdx] || 'Net pricing').trim() || 'Net pricing';
+        const scopeVal =
+          scopeIdx >= 0 && cols[scopeIdx]
+            ? String(cols[scopeIdx]).trim()
+            : 'Billing account';
 
         const typeMatch = cName.match(
           /\b(CREDIT_TYPE_[A-Z0-9_]+|RESELLER_MARGIN|PROMOTIONAL|FREE_TRIAL)\b/i
         );
+        const rawTypeCol = typeIdx >= 0 ? String(cols[typeIdx] || '').trim() : '';
         const grantType = typeMatch
           ? typeMatch[1].toUpperCase()
           : /monthly/i.test(cName)
           ? 'CREDIT_TYPE_MONTHLY'
           : /annual/i.test(cName)
           ? 'CREDIT_TYPE_ANNUAL'
+          : rawTypeCol
+          ? rawTypeCol.toUpperCase().replace(/\s+/g, '_')
           : 'PROMOTIONAL';
 
+        const rawCreditId =
+          creditIdIdx >= 0 ? String(cols[creditIdIdx] || '').trim() : '';
         const codeMatch = cName.match(/([0-9]{7,14})\s*$/);
-        const creditCode = codeMatch
-          ? codeMatch[1]
-          : `csv-${csvGrants.length + 1}`;
+        const creditCode =
+          rawCreditId ||
+          (codeMatch ? codeMatch[1] : `csv-${csvGrants.length + 1}`);
 
         if (initialAmountUsd > 0 || remainingAmountUsd > 0) {
           csvGrants.push({
@@ -56722,7 +56804,7 @@ function parseConsoleCreditsText(rawText = '') {
             initialAmountUsd,
             grantType,
             creditCode,
-            scope: 'Billing account',
+            scope: scopeVal,
             startDate,
             expirationDate,
             creditApplication,
