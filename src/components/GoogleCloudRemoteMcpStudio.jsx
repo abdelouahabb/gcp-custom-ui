@@ -864,15 +864,15 @@ export default function GoogleCloudRemoteMcpStudio({
     });
     setLocalIdeSyncResult({
       targetFileId: syncTargetFileId,
-      targetPath: `Validated & Ready to Save As "${outFileName}" (${appendedKeys.length} appended, ${preservedKeys.length} preserved)`,
+      targetPath: `In-Memory Merged Draft for "${outFileName}" — NOT saved to disk yet (${appendedKeys.length} appended, ${preservedKeys.length} preserved)`,
       backupPath: null,
       addedOrUpdatedKeys: appendedKeys,
       writtenContentPreview: mergedJsonStr,
     });
     notify(
       errors.length === 0
-        ? `Stage 2 & 3 (Append + Validate): Passed! ${appendedKeys.length} new GCP MCP server(s) appended, ${preservedKeys.length} existing preserved.`
-        : `Validation caught ${errors.length} issue(s) — inspect before saving.`
+        ? `Stage 2 (Merge Preview Ready — Not Saved Yet): ${appendedKeys.length} new GCP MCP server(s) appended, ${preservedKeys.length} existing preserved. Click "3. Save As…" to download.`
+        : `JSON check caught ${errors.length} issue(s) — inspect before saving.`
     );
   };
 
@@ -2508,10 +2508,10 @@ export default function GoogleCloudRemoteMcpStudio({
             <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
               <div className="space-y-0.5">
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
-                  3-Stage Safe IDE Config Merger: Read Existing → Append GCP MCPs → Validate &amp; Save As
+                  3-Stage Safe IDE Config Merger: Read Existing → Merge &amp; Preview Draft → Save As
                 </div>
                 <div className="text-[11px] text-zinc-500">
-                  Load your existing <code className="font-mono">.mcp.json</code> / <code className="font-mono">settings.json</code> / <code className="font-mono">.claude.json</code>, non-destructively append {selectedExportServers.length} selected <code className="font-mono">gcp-*</code> servers without touching existing keys, validate the JSON, and download via <strong>Save As</strong>.
+                  Read-only on disk: load your existing <code className="font-mono">.mcp.json</code> / <code className="font-mono">settings.json</code> / <code className="font-mono">.claude.json</code>, preview {selectedExportServers.length} appended <code className="font-mono">gcp-*</code> servers in browser memory without touching existing keys, then download via <strong>3. Save As…</strong>.
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2" data-action-toolbar="true">
@@ -2549,10 +2549,14 @@ export default function GoogleCloudRemoteMcpStudio({
                 <button
                   type="button"
                   onClick={handleAppendAndValidateConfig}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold cursor-pointer whitespace-nowrap"
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md text-xs font-mono cursor-pointer whitespace-nowrap ${
+                    appendedValidation?.valid
+                      ? 'border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-bold'
+                      : 'bg-blue-600 hover:bg-blue-700 text-white font-extrabold'
+                  }`}
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>2. Append &amp; Validate ({selectedExportServers.length})</span>
+                  <Layers className="w-3.5 h-3.5 shrink-0" />
+                  <span>2. Merge &amp; Preview ({selectedExportServers.length})</span>
                 </button>
                 <button
                   type="button"
@@ -2572,12 +2576,16 @@ export default function GoogleCloudRemoteMcpStudio({
                     a.download = fileName;
                     a.click();
                     URL.revokeObjectURL(url);
-                    notify(`Saved validated "${fileName}" via browser Save As.`);
+                    notify(`Downloaded "${fileName}" via browser Save As.`);
                   }}
                   disabled={appendedValidation && !appendedValidation.valid}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-45 text-zinc-900 dark:text-zinc-100 text-xs font-mono font-bold cursor-pointer whitespace-nowrap"
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md disabled:opacity-45 text-xs font-mono cursor-pointer whitespace-nowrap ${
+                    appendedValidation?.valid
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white font-extrabold'
+                      : 'border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold'
+                  }`}
                 >
-                  <Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <Download className="w-3.5 h-3.5 shrink-0" />
                   <span>3. Save As…</span>
                 </button>
               </div>
@@ -2587,20 +2595,29 @@ export default function GoogleCloudRemoteMcpStudio({
               <div
                 className={`p-3 rounded-xl border text-xs font-mono flex flex-wrap items-center justify-between gap-2 ${
                   appendedValidation.valid
-                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-800 dark:text-emerald-200'
+                    ? 'bg-blue-500/10 border-blue-500/35 text-blue-900 dark:text-blue-200'
                     : 'bg-red-500/10 border-red-500/35 text-red-700 dark:text-red-300'
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-extrabold">
-                    {appendedValidation.valid ? 'VALIDATION PASSED' : 'VALIDATION FAILED'}
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                      appendedValidation.valid
+                        ? 'bg-blue-500/15 border-blue-500/40 text-blue-700 dark:text-blue-300'
+                        : 'bg-red-500/15 border-red-500/40 text-red-700 dark:text-red-300'
+                    }`}
+                  >
+                    {appendedValidation.valid
+                      ? 'DRAFT READY · NOT SAVED TO DISK'
+                      : 'JSON CHECK FAILED'}
                   </span>
                   <span>
-                    Appended <strong>{appendedValidation.appendedKeys.length}</strong> new server(s) · Preserved{' '}
+                    Previewing <strong>+{appendedValidation.appendedKeys.length}</strong> new server(s) · Preserving{' '}
                     <strong>{appendedValidation.preservedKeys.length}</strong> existing server(s)
                     {appendedValidation.skippedExistingKeys.length > 0
                       ? ` · Skipped ${appendedValidation.skippedExistingKeys.length} already configured`
-                      : ''}
+                      : ''}{' '}
+                    — click <strong>3. Save As…</strong> to download.
                   </span>
                 </div>
                 {loadedConfigMeta && (
@@ -2609,10 +2626,11 @@ export default function GoogleCloudRemoteMcpStudio({
                     onClick={() => {
                       setLoadedConfigMeta(null);
                       setAppendedValidation(null);
+                      setLocalIdeSyncResult(null);
                     }}
                     className="text-[10.5px] underline cursor-pointer"
                   >
-                    Clear Loaded File
+                    Clear Draft
                   </button>
                 )}
               </div>
@@ -2679,7 +2697,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     <div className="text-[10.5px] text-zinc-600 dark:text-zinc-300">
                       {loadedConfigMeta.existingTopKeys.length} top-level key(s) ·{' '}
                       {loadedConfigMeta.existingServerKeys.length} existing MCP server(s) preserved · Click{' '}
-                      <strong>2. Append &amp; Validate</strong> to merge {selectedExportServers.length} GCP MCP server(s).
+                      <strong>2. Merge &amp; Preview</strong> to draft {selectedExportServers.length} appended GCP MCP server(s) in memory.
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
