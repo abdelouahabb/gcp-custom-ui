@@ -2054,10 +2054,10 @@ main:
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
                       <div className="min-w-0">
-                        <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
-                          Event Provider ({providers.length} available in {fnRegion})
+                        <label className="block text-[10.5px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap">
+                          Event Provider ({providers.length} in {fnRegion})
                         </label>
                         <select
                           value={activeProv?.id || ''}
@@ -2089,8 +2089,11 @@ main:
                       </div>
 
                       <div className="min-w-0">
-                        <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
-                          Official v2 Event Type (`--trigger-event-filters=&quot;type=...&quot;`)
+                        <label
+                          title='--trigger-event-filters="type=..."'
+                          className="block text-[10.5px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        >
+                          Official v2 Event Type
                         </label>
                         <select
                           value={selectedType?.type || ''}
