@@ -753,14 +753,17 @@ functions.cloudEvent('${fnEntryPoint}', async (cloudEvent) => {
       triggerFlags = ` \\\n  --trigger-event-filters="type=google.cloud.audit.log.v1.written" \\\n  --trigger-event-filters="serviceName=bigquery.googleapis.com" \\\n  --trigger-event-filters="methodName=google.cloud.bigquery.v2.JobService.InsertJob"`;
     } else if (triggerCategory === 'UNIVERSAL_AUDIT') {
       const evType = customEventType || 'google.cloud.audit.log.v1.written';
+      const trimmedPattern = String(resourceNamePattern || '').trim();
+      const patternAttr = evType.startsWith('google.cloud.firestore.')
+        ? 'document'
+        : 'resourceName';
+      const pathPatternLine = trimmedPattern
+        ? ` \\\n  --trigger-event-filters-path-pattern="${patternAttr}=${trimmedPattern}"`
+        : '';
       if (evType === 'google.cloud.audit.log.v1.written') {
-        const pathPatternLine =
-          resourceNamePattern && resourceNamePattern.trim()
-            ? ` \\\n  --trigger-event-filters-path-pattern="resourceName=${resourceNamePattern.trim()}"`
-            : '';
         triggerFlags = ` \\\n  --trigger-event-filters="type=google.cloud.audit.log.v1.written" \\\n  --trigger-event-filters="serviceName=${auditServiceName}" \\\n  --trigger-event-filters="methodName=${auditMethodName}"${pathPatternLine}`;
       } else {
-        triggerFlags = ` \\\n  --trigger-event-filters="type=${evType}"`;
+        triggerFlags = ` \\\n  --trigger-event-filters="type=${evType}"${pathPatternLine}`;
       }
     } else if (triggerCategory === 'CRON_SCHEDULE') {
       triggerFlags = ` \\\n  --trigger-topic="${fnName}-cron-topic"`;
