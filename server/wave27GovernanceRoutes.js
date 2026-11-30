@@ -759,66 +759,17 @@ Respond concisely in Markdown with 3 sections:
   });
 
   // ============================================================================
-  // 4. FINOPS IDLE-ZOMBIE EXECUTOR (LIVE SCAN & SAFE REMEDIATION)
+  // 4. FINOPS IDLE-ZOMBIE EXECUTOR (LIVE 7-ENGINE SINGLE & MULTI-PROJECT SWEEP + 1-CLICK ACTIONS)
   // ============================================================================
-  app.post('/api/project/:projectId/wave27/zombie-reaper', async (req, res) => {
-    const projectId = sanitizeProjectId(req.params.projectId);
-    if (!projectId) return res.status(400).json({ error: 'Invalid projectId' });
-
-    const token = await resolveToken(getLocalOrMetadataAccessToken);
-    if (!token) return res.status(401).json({ error: 'Missing active GCP OAuth2 token.' });
-
-    const action = String(req.body?.action || 'SCAN').toUpperCase();
-
-    if (action === 'DELETE_DISK') {
-      const zone = sanitizeIdentifier(req.body?.zone);
-      const name = sanitizeIdentifier(req.body?.name);
-      if (!zone || !name) return res.status(400).json({ error: 'zone and name are required.' });
-      const r = await gSend(
-        'DELETE',
-        `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/zones/${encodeURIComponent(zone)}/disks/${encodeURIComponent(name)}`,
-        token
-      );
-      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to delete disk "${name}": ${r.error}` });
-      return res.json({ ok: true, action, name, zone, operation: r.data?.name || 'submitted' });
-    }
-
-    if (action === 'RELEASE_IP') {
-      const region = sanitizeIdentifier(req.body?.region);
-      const name = sanitizeIdentifier(req.body?.name);
-      if (!region || !name) return res.status(400).json({ error: 'region and name are required.' });
-      const r = await gSend(
-        'DELETE',
-        `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/regions/${encodeURIComponent(region)}/addresses/${encodeURIComponent(name)}`,
-        token
-      );
-      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to release IP "${name}": ${r.error}` });
-      return res.json({ ok: true, action, name, region, operation: r.data?.name || 'submitted' });
-    }
-
-    if (action === 'STOP_VM') {
-      const zone = sanitizeIdentifier(req.body?.zone);
-      const name = sanitizeIdentifier(req.body?.name);
-      if (!zone || !name) return res.status(400).json({ error: 'zone and name are required.' });
-      const r = await gSend(
-        'POST',
-        `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/zones/${encodeURIComponent(zone)}/instances/${encodeURIComponent(name)}/stop`,
-        token,
-        {}
-      );
-      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to stop VM "${name}": ${r.error}` });
-      return res.json({ ok: true, action, name, zone, operation: r.data?.name || 'submitted' });
-    }
-
-    // Default: SCAN (read-only) — 7-Engine Live Zombie Sweep
+  async function scanSingleProjectZombies(targetProj, token) {
     const [disksRes, addrsRes, vmsRes, sqlRes, runRes, snapsRes, bucketsRes] = await Promise.all([
-      gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/disks`, token),
-      gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/addresses`, token),
-      gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/instances`, token),
-      gGet(`https://sqladmin.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances`, token),
-      gGet(`https://run.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/services`, token),
-      gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/global/snapshots?maxResults=100`, token),
-      gGet(`https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(projectId)}`, token),
+      gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProj)}/aggregated/disks`, token),
+      gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProj)}/aggregated/addresses`, token),
+      gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProj)}/aggregated/instances`, token),
+      gGet(`https://sqladmin.googleapis.com/v1/projects/${encodeURIComponent(targetProj)}/instances`, token),
+      gGet(`https://run.googleapis.com/v2/projects/${encodeURIComponent(targetProj)}/locations/-/services`, token),
+      gGet(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProj)}/global/snapshots?maxResults=100`, token),
+      gGet(`https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(targetProj)}`, token),
     ]);
 
     const zombies = [];
@@ -831,7 +782,8 @@ Respond concisely in Markdown with 3 sections:
           const diskType = shortName(d.type);
           const monthlyUsd = estimateDiskMonthlyUsd(diskType, d.sizeGb);
           zombies.push({
-            id: `disk:${zone}:${d.name}`,
+            id: `${targetProj}:disk:${zone}:${d.name}`,
+            projectId: targetProj,
             resourceType: 'UNATTACHED_DISK',
             label: 'Unattached Persistent Disk',
             name: d.name,
@@ -841,7 +793,8 @@ Respond concisely in Markdown with 3 sections:
             monthlySavingsUsd: monthlyUsd,
             remediationAction: 'DELETE_DISK',
             remediationLabel: 'Delete Disk',
-            gcloudCmd: `gcloud compute disks delete ${d.name} --zone=${zone} --project=${projectId} --quiet`,
+            destructive: true,
+            gcloudCmd: `gcloud compute disks delete ${d.name} --zone=${zone} --project=${targetProj} --quiet`,
           });
         }
       }
@@ -853,7 +806,8 @@ Respond concisely in Markdown with 3 sections:
       for (const a of scopeVal.addresses || []) {
         if (a.status === 'RESERVED' && a.addressType === 'EXTERNAL') {
           zombies.push({
-            id: `ip:${region}:${a.name}`,
+            id: `${targetProj}:ip:${region}:${a.name}`,
+            projectId: targetProj,
             resourceType: 'UNUSED_STATIC_IP',
             label: 'Unused Static External IP',
             name: a.name,
@@ -863,7 +817,8 @@ Respond concisely in Markdown with 3 sections:
             monthlySavingsUsd: 7.3,
             remediationAction: 'RELEASE_IP',
             remediationLabel: 'Release IP',
-            gcloudCmd: `gcloud compute addresses delete ${a.name} --region=${region} --project=${projectId} --quiet`,
+            destructive: true,
+            gcloudCmd: `gcloud compute addresses delete ${a.name} --region=${region} --project=${targetProj} --quiet`,
           });
         }
       }
@@ -878,7 +833,8 @@ Respond concisely in Markdown with 3 sections:
         if (vm.status === 'TERMINATED' || vm.status === 'STOPPED') {
           const diskGb = (vm.disks || []).reduce((acc, d) => acc + Number(d.diskSizeGb || 10), 0);
           zombies.push({
-            id: `stopped-vm:${zone}:${vm.name}`,
+            id: `${targetProj}:stopped-vm:${zone}:${vm.name}`,
+            projectId: targetProj,
             resourceType: 'STOPPED_VM_STORAGE',
             label: 'Stopped VM (Billing Storage)',
             name: vm.name,
@@ -886,9 +842,10 @@ Respond concisely in Markdown with 3 sections:
             zone,
             detail: `${shortName(vm.machineType)} · ${vm.status} · ~${diskGb} GB attached boot/data disks`,
             monthlySavingsUsd: +(diskGb * 0.04).toFixed(2),
-            remediationAction: null,
-            remediationLabel: 'Inspect in VM Studio',
-            gcloudCmd: `gcloud compute instances delete ${vm.name} --zone=${zone} --project=${projectId}`,
+            remediationAction: 'DELETE_VM',
+            remediationLabel: 'Delete VM',
+            destructive: true,
+            gcloudCmd: `gcloud compute instances delete ${vm.name} --zone=${zone} --project=${targetProj} --quiet`,
           });
         }
       }
@@ -896,35 +853,39 @@ Respond concisely in Markdown with 3 sections:
 
     // 4. Live Compute Idle-Resource Recommender (first 3 zones)
     const idleZones = Array.from(seenZones).slice(0, 3);
-    const recResults = await Promise.all(
-      idleZones.map((z) =>
-        gGet(
-          `https://recommender.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(z)}/recommenders/google.compute.instance.IdleResourceRecommender/recommendations`,
-          token
+    if (idleZones.length > 0) {
+      const recResults = await Promise.all(
+        idleZones.map((z) =>
+          gGet(
+            `https://recommender.googleapis.com/v1/projects/${encodeURIComponent(targetProj)}/locations/${encodeURIComponent(z)}/recommenders/google.compute.instance.IdleResourceRecommender/recommendations`,
+            token
+          )
         )
-      )
-    );
-    recResults.forEach((r, idx) => {
-      const z = idleZones[idx];
-      for (const rec of r.data?.recommendations || []) {
-        const units = Number(rec.primaryImpact?.costProjection?.cost?.units || 0);
-        const monthlyUsd = Math.abs(units);
-        const vmName = shortName(rec.content?.overview?.resourceName || rec.name);
-        zombies.push({
-          id: `idle-vm:${z}:${vmName}`,
-          resourceType: 'IDLE_RUNNING_VM',
-          label: 'Idle Running VM (Recommender)',
-          name: vmName,
-          location: z,
-          zone: z,
-          detail: rec.description || 'Compute Recommender detected sustained idle CPU/network',
-          monthlySavingsUsd: +monthlyUsd.toFixed(2),
-          remediationAction: 'STOP_VM',
-          remediationLabel: 'Stop VM',
-          gcloudCmd: `gcloud compute instances stop ${vmName} --zone=${z} --project=${projectId}`,
-        });
-      }
-    });
+      );
+      recResults.forEach((r, idx) => {
+        const z = idleZones[idx];
+        for (const rec of r.data?.recommendations || []) {
+          const units = Number(rec.primaryImpact?.costProjection?.cost?.units || 0);
+          const monthlyUsd = Math.abs(units);
+          const vmName = shortName(rec.content?.overview?.resourceName || rec.name);
+          zombies.push({
+            id: `${targetProj}:idle-vm:${z}:${vmName}`,
+            projectId: targetProj,
+            resourceType: 'IDLE_RUNNING_VM',
+            label: 'Idle Running VM (Recommender)',
+            name: vmName,
+            location: z,
+            zone: z,
+            detail: rec.description || 'Compute Recommender detected sustained idle CPU/network',
+            monthlySavingsUsd: +monthlyUsd.toFixed(2),
+            remediationAction: 'STOP_VM',
+            remediationLabel: 'Stop VM',
+            destructive: false,
+            gcloudCmd: `gcloud compute instances stop ${vmName} --zone=${z} --project=${targetProj} --quiet`,
+          });
+        }
+      });
+    }
 
     // 5. Cloud SQL instances (flag runnable dev/sandbox instances with activationPolicy ALWAYS)
     for (const inst of sqlRes.data?.items || []) {
@@ -932,7 +893,8 @@ Respond concisely in Markdown with 3 sections:
         const tier = inst.settings?.tier || 'db-f1-micro';
         const estMonthly = tier.includes('micro') ? 9.5 : tier.includes('small') ? 28.0 : 95.0;
         zombies.push({
-          id: `sql:${inst.region}:${inst.name}`,
+          id: `${targetProj}:sql:${inst.region}:${inst.name}`,
+          projectId: targetProj,
           resourceType: 'ALWAYS_ON_SQL',
           label: 'Always-On Cloud SQL Instance',
           name: inst.name,
@@ -940,9 +902,10 @@ Respond concisely in Markdown with 3 sections:
           region: inst.region || 'global',
           detail: `${inst.databaseVersion || 'SQL'} · ${tier} · activationPolicy=ALWAYS`,
           monthlySavingsUsd: estMonthly,
-          remediationAction: null,
-          remediationLabel: 'Stop via gcloud',
-          gcloudCmd: `gcloud sql instances patch ${inst.name} --activation-policy=NEVER --project=${projectId}`,
+          remediationAction: 'STOP_SQL',
+          remediationLabel: 'Stop SQL',
+          destructive: false,
+          gcloudCmd: `gcloud sql instances patch ${inst.name} --activation-policy=NEVER --project=${targetProj} --quiet`,
         });
       }
     }
@@ -956,7 +919,8 @@ Respond concisely in Markdown with 3 sections:
         const name = parts[5] || srv.name;
         const estMonthly = +(minInst * 18.5).toFixed(2);
         zombies.push({
-          id: `run:${region}:${name}`,
+          id: `${targetProj}:run:${region}:${name}`,
+          projectId: targetProj,
           resourceType: 'WARM_CLOUD_RUN',
           label: 'Warm Idle Cloud Run Service',
           name,
@@ -964,9 +928,10 @@ Respond concisely in Markdown with 3 sections:
           region,
           detail: `minInstanceCount=${minInst} (billed 24/7 even at 0 req/s)`,
           monthlySavingsUsd: estMonthly,
-          remediationAction: null,
-          remediationLabel: 'Scale to 0 via gcloud',
-          gcloudCmd: `gcloud run services update ${name} --region=${region} --min-instances=0 --project=${projectId} --quiet`,
+          remediationAction: 'SCALE_RUN_ZERO',
+          remediationLabel: 'Scale to 0',
+          destructive: false,
+          gcloudCmd: `gcloud run services update ${name} --region=${region} --min-instances=0 --project=${targetProj} --quiet`,
         });
       }
     }
@@ -980,16 +945,18 @@ Respond concisely in Markdown with 3 sections:
         const gb = Math.max(1, Math.round(Number(snap.storageBytes || 0) / 1073741824) || Number(snap.diskSizeGb || 10));
         const estMonthly = +(gb * 0.05).toFixed(2);
         zombies.push({
-          id: `snap:global:${snap.name}`,
+          id: `${targetProj}:snap:global:${snap.name}`,
+          projectId: targetProj,
           resourceType: 'AGING_SNAPSHOT',
           label: 'Aging Disk Snapshot (>30d)',
           name: snap.name,
           location: 'global',
           detail: `${ageDays} days old · ~${gb} GB snapshot storage`,
           monthlySavingsUsd: estMonthly,
-          remediationAction: null,
-          remediationLabel: 'Delete via gcloud',
-          gcloudCmd: `gcloud compute snapshots delete ${snap.name} --project=${projectId} --quiet`,
+          remediationAction: 'DELETE_SNAPSHOT',
+          remediationLabel: 'Delete Snapshot',
+          destructive: true,
+          gcloudCmd: `gcloud compute snapshots delete ${snap.name} --project=${targetProj} --quiet`,
         });
       }
     }
@@ -1000,26 +967,24 @@ Respond concisely in Markdown with 3 sections:
       const hasAutoclass = Boolean(b.autoclass?.enabled);
       if (!hasLifecycle && !hasAutoclass) {
         zombies.push({
-          id: `bucket:${b.location || 'global'}:${b.name}`,
+          id: `${targetProj}:bucket:${b.location || 'global'}:${b.name}`,
+          projectId: targetProj,
           resourceType: 'UNLIFECYCLED_BUCKET',
           label: 'Unlifecycled Storage Bucket',
           name: b.name,
           location: b.location || 'global',
           detail: `${b.storageClass || 'STANDARD'} · 0 lifecycle rules & Autoclass off`,
           monthlySavingsUsd: 3.6,
-          remediationAction: null,
-          remediationLabel: 'Enable Autoclass via gcloud',
-          gcloudCmd: `gcloud storage buckets update gs://${b.name} --enable-autoclass --project=${projectId} --quiet`,
+          remediationAction: 'ENABLE_BUCKET_AUTOCLASS',
+          remediationLabel: 'Enable Autoclass',
+          destructive: false,
+          gcloudCmd: `gcloud storage buckets update gs://${b.name} --enable-autoclass --project=${targetProj} --quiet`,
         });
       }
     }
 
-    zombies.sort((a, b) => b.monthlySavingsUsd - a.monthlySavingsUsd);
-    const totalMonthlySavingsUsd = +zombies.reduce((acc, z) => acc + Number(z.monthlySavingsUsd || 0), 0).toFixed(2);
-
-    return res.json({
-      projectId,
-      checkedAt: new Date().toISOString(),
+    return {
+      projectId: targetProj,
       apiStatus: {
         computeDisks: classifyApiResult(disksRes),
         computeAddresses: classifyApiResult(addrsRes),
@@ -1029,13 +994,172 @@ Respond concisely in Markdown with 3 sections:
         computeSnapshots: classifyApiResult(snapsRes),
         cloudStorage: classifyApiResult(bucketsRes),
       },
+      zombies,
+    };
+  }
+
+  app.post('/api/project/:projectId/wave27/zombie-reaper', async (req, res) => {
+    const projectId = sanitizeProjectId(req.params.projectId);
+    if (!projectId) return res.status(400).json({ error: 'Invalid projectId' });
+
+    const token = await resolveToken(getLocalOrMetadataAccessToken);
+    if (!token) return res.status(401).json({ error: 'Missing active GCP OAuth2 token.' });
+
+    const action = String(req.body?.action || 'SCAN').toUpperCase();
+    const targetProjectId = sanitizeProjectId(req.body?.targetProjectId) || projectId;
+
+    if (action === 'DELETE_DISK') {
+      const zone = sanitizeIdentifier(req.body?.zone);
+      const name = sanitizeIdentifier(req.body?.name);
+      if (!zone || !name) return res.status(400).json({ error: 'zone and name are required.' });
+      const r = await gSend(
+        'DELETE',
+        `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProjectId)}/zones/${encodeURIComponent(zone)}/disks/${encodeURIComponent(name)}`,
+        token
+      );
+      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to delete disk "${name}": ${r.error}` });
+      return res.json({ ok: true, action, name, zone, projectId: targetProjectId, operation: r.data?.name || 'submitted' });
+    }
+
+    if (action === 'RELEASE_IP') {
+      const region = sanitizeIdentifier(req.body?.region);
+      const name = sanitizeIdentifier(req.body?.name);
+      if (!region || !name) return res.status(400).json({ error: 'region and name are required.' });
+      const r = await gSend(
+        'DELETE',
+        `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProjectId)}/regions/${encodeURIComponent(region)}/addresses/${encodeURIComponent(name)}`,
+        token
+      );
+      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to release IP "${name}": ${r.error}` });
+      return res.json({ ok: true, action, name, region, projectId: targetProjectId, operation: r.data?.name || 'submitted' });
+    }
+
+    if (action === 'STOP_VM') {
+      const zone = sanitizeIdentifier(req.body?.zone);
+      const name = sanitizeIdentifier(req.body?.name);
+      if (!zone || !name) return res.status(400).json({ error: 'zone and name are required.' });
+      const r = await gSend(
+        'POST',
+        `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProjectId)}/zones/${encodeURIComponent(zone)}/instances/${encodeURIComponent(name)}/stop`,
+        token,
+        {}
+      );
+      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to stop VM "${name}": ${r.error}` });
+      return res.json({ ok: true, action, name, zone, projectId: targetProjectId, operation: r.data?.name || 'submitted' });
+    }
+
+    if (action === 'DELETE_VM') {
+      const zone = sanitizeIdentifier(req.body?.zone);
+      const name = sanitizeIdentifier(req.body?.name);
+      if (!zone || !name) return res.status(400).json({ error: 'zone and name are required.' });
+      const r = await gSend(
+        'DELETE',
+        `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProjectId)}/zones/${encodeURIComponent(zone)}/instances/${encodeURIComponent(name)}`,
+        token
+      );
+      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to delete VM "${name}": ${r.error}` });
+      return res.json({ ok: true, action, name, zone, projectId: targetProjectId, operation: r.data?.name || 'submitted' });
+    }
+
+    if (action === 'STOP_SQL') {
+      const name = sanitizeIdentifier(req.body?.name);
+      if (!name) return res.status(400).json({ error: 'Cloud SQL instance name is required.' });
+      const r = await gSend(
+        'PATCH',
+        `https://sqladmin.googleapis.com/v1/projects/${encodeURIComponent(targetProjectId)}/instances/${encodeURIComponent(name)}`,
+        token,
+        { settings: { activationPolicy: 'NEVER' } }
+      );
+      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to stop Cloud SQL "${name}": ${r.error}` });
+      return res.json({ ok: true, action, name, projectId: targetProjectId, operation: r.data?.name || 'submitted' });
+    }
+
+    if (action === 'SCALE_RUN_ZERO') {
+      const region = sanitizeIdentifier(req.body?.region);
+      const name = sanitizeIdentifier(req.body?.name);
+      if (!region || !name) return res.status(400).json({ error: 'region and Cloud Run service name are required.' });
+      const r = await gSend(
+        'PATCH',
+        `https://run.googleapis.com/v2/projects/${encodeURIComponent(targetProjectId)}/locations/${encodeURIComponent(region)}/services/${encodeURIComponent(name)}?updateMask=template.scaling.minInstanceCount`,
+        token,
+        { template: { scaling: { minInstanceCount: 0 } } }
+      );
+      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to scale Cloud Run "${name}" to 0: ${r.error}` });
+      return res.json({ ok: true, action, name, region, projectId: targetProjectId, operation: r.data?.name || 'submitted' });
+    }
+
+    if (action === 'DELETE_SNAPSHOT') {
+      const name = sanitizeIdentifier(req.body?.name);
+      if (!name) return res.status(400).json({ error: 'Snapshot name is required.' });
+      const r = await gSend(
+        'DELETE',
+        `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProjectId)}/global/snapshots/${encodeURIComponent(name)}`,
+        token
+      );
+      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to delete snapshot "${name}": ${r.error}` });
+      return res.json({ ok: true, action, name, projectId: targetProjectId, operation: r.data?.name || 'submitted' });
+    }
+
+    if (action === 'ENABLE_BUCKET_AUTOCLASS') {
+      const name = sanitizeIdentifier(req.body?.name);
+      if (!name) return res.status(400).json({ error: 'Bucket name is required.' });
+      const r = await gSend(
+        'PATCH',
+        `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(name)}`,
+        token,
+        { autoclass: { enabled: true } }
+      );
+      if (!r.ok) return res.status(r.status || 500).json({ error: `Failed to enable Autoclass on "${name}": ${r.error}` });
+      return res.json({ ok: true, action, name, projectId: targetProjectId, operation: 'autoclass-enabled' });
+    }
+
+    // Default: SCAN (single project or ALL_PROJECTS)
+    const scope = String(req.body?.scope || 'PROJECT').toUpperCase();
+    let projectsToScan = [projectId];
+    if (scope === 'ALL_PROJECTS') {
+      const projRes = await gGet(
+        'https://cloudresourcemanager.googleapis.com/v1/projects?filter=lifecycleState:ACTIVE&pageSize=20',
+        token
+      );
+      const discoveredIds = (projRes.data?.projects || [])
+        .map((p) => sanitizeProjectId(p.projectId))
+        .filter(Boolean);
+      if (discoveredIds.length > 0) {
+        const unique = Array.from(new Set([projectId, ...discoveredIds])).slice(0, 15);
+        projectsToScan = unique;
+      }
+    }
+
+    const allZombies = [];
+    let primaryApiStatus = null;
+    for (let i = 0; i < projectsToScan.length; i += 5) {
+      const batch = projectsToScan.slice(i, i + 5);
+      const batchResults = await Promise.all(
+        batch.map((pid) => scanSingleProjectZombies(pid, token).catch(() => ({ projectId: pid, apiStatus: {}, zombies: [] })))
+      );
+      for (const r of batchResults) {
+        if (r.projectId === projectId) primaryApiStatus = r.apiStatus;
+        allZombies.push(...(r.zombies || []));
+      }
+    }
+
+    allZombies.sort((a, b) => b.monthlySavingsUsd - a.monthlySavingsUsd);
+    const totalMonthlySavingsUsd = +allZombies.reduce((acc, z) => acc + Number(z.monthlySavingsUsd || 0), 0).toFixed(2);
+
+    return res.json({
+      projectId,
+      scope,
+      scannedProjectsCount: projectsToScan.length,
+      scannedProjects: projectsToScan,
+      checkedAt: new Date().toISOString(),
+      apiStatus: primaryApiStatus || {},
       summary: {
-        totalZombies: zombies.length,
-        actionableCount: zombies.filter((z) => !!z.remediationAction).length,
+        totalZombies: allZombies.length,
+        actionableCount: allZombies.filter((z) => !!z.remediationAction).length,
         totalMonthlySavingsUsd,
         totalAnnualSavingsUsd: +(totalMonthlySavingsUsd * 12).toFixed(2),
       },
-      zombies,
+      zombies: allZombies,
     });
   });
 

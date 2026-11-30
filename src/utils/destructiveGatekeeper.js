@@ -5377,6 +5377,7 @@ export function classifyDestructiveAxiosConfig(config) {
       const zAct = String(body.action || '').toUpperCase();
       const zName = body.name || 'resource';
       const zLoc = body.zone || body.region || 'global';
+      const zProj = body.targetProjectId || projectId;
       const saveStr = body.monthlySavingsUsd ? `~$${Number(body.monthlySavingsUsd).toFixed(2)}/mo` : 'ongoing idle spend';
       if (zAct === 'DELETE_DISK') {
         return {
@@ -5386,15 +5387,15 @@ export function classifyDestructiveAxiosConfig(config) {
           resourceKind: 'Compute Engine Disk (compute.googleapis.com/v1)',
           targetName: zName,
           location: zLoc,
-          projectId,
+          projectId: zProj,
           method: 'DELETE DISK',
           endpoint: rawUrl,
           confirmLabel: `Confirm & Delete Disk "${zName}"`,
           cancelToast: `Disk "${zName}" deletion cancelled.`,
-          laymanSummary: `In Plain English: Permanently deletes the unattached Persistent Disk "${zName}" in ${zLoc}, saving ${saveStr}. Any data on this disk that is not snapshotted will be permanently lost.`,
-          whatHappensNext: `Calls DELETE compute.googleapis.com/compute/v1/projects/${projectId}/zones/${zLoc}/disks/${zName}.`,
+          laymanSummary: `In Plain English: Permanently deletes the unattached Persistent Disk "${zName}" in ${zLoc} (${zProj}), saving ${saveStr}. Any data on this disk that is not snapshotted will be permanently lost.`,
+          whatHappensNext: `Calls DELETE compute.googleapis.com/compute/v1/projects/${zProj}/zones/${zLoc}/disks/${zName}.`,
           costWarning: `FINOPS SAVINGS (${saveStr}): Stops monthly persistent disk storage billing immediately.`,
-          impactWarning: `IRREVERSIBLE: Permanently destroys disk "${zName}" in ${zLoc} (${projectId}).`,
+          impactWarning: `IRREVERSIBLE: Permanently destroys disk "${zName}" in ${zLoc} (${zProj}).`,
         };
       }
       if (zAct === 'RELEASE_IP') {
@@ -5405,13 +5406,13 @@ export function classifyDestructiveAxiosConfig(config) {
           resourceKind: 'Compute Engine Address (compute.googleapis.com/v1)',
           targetName: zName,
           location: zLoc,
-          projectId,
+          projectId: zProj,
           method: 'RELEASE STATIC IP',
           endpoint: rawUrl,
           confirmLabel: `Confirm & Release IP "${zName}"`,
           cancelToast: `Static IP "${zName}" release cancelled.`,
-          laymanSummary: `In Plain English: Releases the unused static external IP "${zName}" in ${zLoc} back to Google Cloud, immediately saving $7.30/mo.`,
-          whatHappensNext: `Calls DELETE compute.googleapis.com/compute/v1/projects/${projectId}/regions/${zLoc}/addresses/${zName}.`,
+          laymanSummary: `In Plain English: Releases the unused static external IP "${zName}" in ${zLoc} (${zProj}) back to Google Cloud, immediately saving $7.30/mo.`,
+          whatHappensNext: `Calls DELETE compute.googleapis.com/compute/v1/projects/${zProj}/regions/${zLoc}/addresses/${zName}.`,
           costWarning: `FINOPS SAVINGS ($7.30/mo): Eliminates Google Cloud's unused external static IP charge.`,
           impactWarning: `The reserved IP address cannot be reclaimed once released.`,
         };
@@ -5426,15 +5427,116 @@ export function classifyDestructiveAxiosConfig(config) {
           resourceKind: 'Compute Engine VM (compute.googleapis.com/v1)',
           targetName: zName,
           location: zLoc,
-          projectId,
+          projectId: zProj,
           method: 'STOP VM',
           endpoint: rawUrl,
           confirmLabel: `Stop VM "${zName}"`,
           cancelToast: `Stop VM "${zName}" cancelled.`,
-          laymanSummary: `In Plain English: Gracefully stops the idle Compute Engine VM "${zName}" in ${zLoc} to stop vCPU/RAM billing (${saveStr}) while keeping its boot disk intact so you can restart it anytime.`,
-          whatHappensNext: `Calls POST compute.googleapis.com/compute/v1/projects/${projectId}/zones/${zLoc}/instances/${zName}/stop.`,
+          laymanSummary: `In Plain English: Gracefully stops the idle Compute Engine VM "${zName}" in ${zLoc} (${zProj}) to stop vCPU/RAM billing (${saveStr}) while keeping its boot disk intact so you can restart it anytime.`,
+          whatHappensNext: `Calls POST compute.googleapis.com/compute/v1/projects/${zProj}/zones/${zLoc}/instances/${zName}/stop.`,
           costWarning: `FINOPS SAVINGS (${saveStr}): Immediately halts vCPU/memory charges; boot disk storage remains preserved.`,
           impactWarning: `Any running processes or ephemeral external IP on "${zName}" will stop.`,
+        };
+      }
+      if (zAct === 'DELETE_VM') {
+        return {
+          title: `Permanently Delete Stopped VM "${zName}" (${zLoc})?`,
+          headerBadge: 'FinOps Zombie Executor — Delete Stopped VM',
+          targetLabel: 'Target Stopped VM Instance',
+          resourceKind: 'Compute Engine VM (compute.googleapis.com/v1)',
+          targetName: zName,
+          location: zLoc,
+          projectId: zProj,
+          method: 'DELETE VM',
+          endpoint: rawUrl,
+          confirmLabel: `Confirm & Delete VM "${zName}"`,
+          cancelToast: `Delete VM "${zName}" cancelled.`,
+          laymanSummary: `In Plain English: Permanently deletes the stopped VM "${zName}" in ${zLoc} (${zProj}) and its auto-delete boot disk to stop ongoing disk storage charges (${saveStr}).`,
+          whatHappensNext: `Calls DELETE compute.googleapis.com/compute/v1/projects/${zProj}/zones/${zLoc}/instances/${zName}.`,
+          costWarning: `FINOPS SAVINGS (${saveStr}): Stops persistent boot disk storage billing.`,
+          impactWarning: `IRREVERSIBLE: Permanently deletes VM "${zName}" and any auto-delete disks.`,
+        };
+      }
+      if (zAct === 'STOP_SQL') {
+        return {
+          gateType: 'ONE_TAP_CLOUD_ACTION',
+          releaseTrack: 'GA',
+          title: `Stop Always-On Cloud SQL Instance "${zName}"?`,
+          headerBadge: 'FinOps Zombie Executor — Hibernate Cloud SQL',
+          targetLabel: 'Target Cloud SQL Instance',
+          resourceKind: 'Cloud SQL Instance (sqladmin.googleapis.com/v1)',
+          targetName: zName,
+          location: zLoc,
+          projectId: zProj,
+          method: 'STOP CLOUD SQL',
+          endpoint: rawUrl,
+          confirmLabel: `Stop SQL "${zName}"`,
+          cancelToast: `Stop Cloud SQL "${zName}" cancelled.`,
+          laymanSummary: `In Plain English: Sets activationPolicy=NEVER on Cloud SQL instance "${zName}" (${zProj}) to stop vCPU/RAM billing (${saveStr}) while preserving all databases and backups so you can restart it anytime.`,
+          whatHappensNext: `Calls PATCH sqladmin.googleapis.com/v1/projects/${zProj}/instances/${zName} with activationPolicy=NEVER.`,
+          costWarning: `FINOPS SAVINGS (${saveStr}): Halts hourly Cloud SQL compute billing; storage and backups remain intact.`,
+          impactWarning: `Applications connected to "${zName}" will lose database connectivity until restarted.`,
+        };
+      }
+      if (zAct === 'SCALE_RUN_ZERO') {
+        return {
+          gateType: 'ONE_TAP_CLOUD_ACTION',
+          releaseTrack: 'GA',
+          title: `Scale Cloud Run Service "${zName}" to min-instances=0?`,
+          headerBadge: 'FinOps Zombie Executor — Scale-to-Zero',
+          targetLabel: 'Target Cloud Run Service',
+          resourceKind: 'Cloud Run Service (run.googleapis.com/v2)',
+          targetName: zName,
+          location: zLoc,
+          projectId: zProj,
+          method: 'SCALE TO 0',
+          endpoint: rawUrl,
+          confirmLabel: `Scale "${zName}" to 0`,
+          cancelToast: `Scale-to-zero for "${zName}" cancelled.`,
+          laymanSummary: `In Plain English: Updates "${zName}" in ${zLoc} (${zProj}) to minInstanceCount=0 so it bills $0.00 when idle (saving ${saveStr}) and wakes automatically on incoming HTTP requests.`,
+          whatHappensNext: `Calls PATCH run.googleapis.com/v2/projects/${zProj}/locations/${zLoc}/services/${zName} (minInstanceCount=0).`,
+          costWarning: `FINOPS SAVINGS (${saveStr}): Eliminates 24/7 warm idle instance billing.`,
+          impactWarning: `First request after idle periods may experience a brief cold start.`,
+        };
+      }
+      if (zAct === 'DELETE_SNAPSHOT') {
+        return {
+          title: `Permanently Delete Aging Snapshot "${zName}"?`,
+          headerBadge: 'FinOps Zombie Executor — Delete Disk Snapshot',
+          targetLabel: 'Target Disk Snapshot',
+          resourceKind: 'Compute Engine Snapshot (compute.googleapis.com/v1)',
+          targetName: zName,
+          location: 'global',
+          projectId: zProj,
+          method: 'DELETE SNAPSHOT',
+          endpoint: rawUrl,
+          confirmLabel: `Confirm & Delete Snapshot "${zName}"`,
+          cancelToast: `Snapshot "${zName}" deletion cancelled.`,
+          laymanSummary: `In Plain English: Permanently deletes the >30-day-old disk snapshot "${zName}" in ${zProj}, saving ${saveStr}.`,
+          whatHappensNext: `Calls DELETE compute.googleapis.com/compute/v1/projects/${zProj}/global/snapshots/${zName}.`,
+          costWarning: `FINOPS SAVINGS (${saveStr}): Stops monthly snapshot storage billing.`,
+          impactWarning: `IRREVERSIBLE: Snapshot "${zName}" cannot be recovered once deleted.`,
+        };
+      }
+      if (zAct === 'ENABLE_BUCKET_AUTOCLASS') {
+        return {
+          gateType: 'ONE_TAP_CLOUD_ACTION',
+          releaseTrack: 'GA',
+          title: `Enable Cloud Storage Autoclass on "${zName}"?`,
+          headerBadge: 'FinOps Zombie Executor — Storage Autoclass',
+          targetLabel: 'Target Cloud Storage Bucket',
+          resourceKind: 'Cloud Storage Bucket (storage.googleapis.com/v1)',
+          targetName: zName,
+          location: zLoc,
+          projectId: zProj,
+          method: 'ENABLE AUTOCLASS',
+          endpoint: rawUrl,
+          confirmLabel: `Enable Autoclass on "${zName}"`,
+          cancelToast: `Autoclass update on "${zName}" cancelled.`,
+          laymanSummary: `In Plain English: Enables Cloud Storage Autoclass on bucket "${zName}" (${zProj}) so cold objects automatically transition to cheaper Nearline/Coldline/Archive tiers with zero data deletion (saving ${saveStr}).`,
+          whatHappensNext: `Calls PATCH storage.googleapis.com/storage/v1/b/${zName} with { autoclass: { enabled: true } }.`,
+          costWarning: `FINOPS SAVINGS (${saveStr}): Automatically tiers down infrequently accessed objects without deleting data.`,
+          impactWarning: `Non-destructive optimization; all objects remain accessible immediately.`,
         };
       }
     }
