@@ -1793,36 +1793,32 @@ main:
           {/* Step 3: Function & Trigger Configuration Form + Starter Code */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-7 p-4 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-3.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-extrabold uppercase tracking-wider font-mono text-zinc-800 dark:text-zinc-200">
-                  Step 3 — Configure Function & Eventarc Filter
+                  Step 3 — Configure Function &amp; Trigger
                 </span>
                 <div
-                  role="tablist"
+                  data-action-toolbar="true"
                   aria-label="Cloud Functions Generation"
-                  className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100 dark:bg-zinc-900"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100 dark:bg-zinc-900 shrink-0"
                 >
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={fnGen === 'GEN_2'}
                     onClick={() => {
                       setFnGen('GEN_2');
                       setFnConcurrency(80);
                       setGcsEventType((prev) => mapGcsEventForGen(prev, 'GEN_2'));
                     }}
-                    className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold cursor-pointer ${
+                    className={`h-7 px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap border transition-colors cursor-pointer ${
                       fnGen === 'GEN_2'
-                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/50'
-                        : 'text-zinc-500 border border-transparent'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500/60'
+                        : 'bg-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 border-transparent'
                     }`}
                   >
-                    2nd Gen (v2 · Eventarc · -78% Cost)
+                    2nd Gen (v2 · Eventarc)
                   </button>
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={fnGen === 'GEN_1'}
                     disabled={triggerCategory === 'UNIVERSAL_AUDIT'}
                     title={
                       triggerCategory === 'UNIVERSAL_AUDIT'
@@ -1834,10 +1830,10 @@ main:
                       setFnConcurrency(1);
                       setGcsEventType((prev) => mapGcsEventForGen(prev, 'GEN_1'));
                     }}
-                    className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold cursor-pointer disabled:opacity-40 ${
+                    className={`h-7 px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap border transition-colors cursor-pointer disabled:opacity-40 ${
                       fnGen === 'GEN_1'
-                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/50'
-                        : 'text-zinc-500 border border-transparent'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500/60'
+                        : 'bg-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 border-transparent'
                     }`}
                   >
                     1st Gen (v1 Classic)
