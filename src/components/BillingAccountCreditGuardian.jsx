@@ -1494,21 +1494,37 @@ ORDER BY
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <button
             type="button"
+            onClick={handleOpenConsoleAndWatchDownloads}
+            className="h-9 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all"
+            title="Opens Google Cloud Console Billing Credits page and watches ~/Downloads for 60s to auto-ingest the exported CSV"
+          >
+            {watchingDownloads ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                <span>Watching ~/Downloads…</span>
+              </>
+            ) : (
+              <span>1. Open Credits &amp; Auto-Watch ↗</span>
+            )}
+          </button>
+
+          <button
+            type="button"
             data-feature-id="FINOPS_AUTO_GRAB_CSV"
             onClick={() => handleAutoGrabCreditsCsv()}
             disabled={autoGrabbingCsv}
-            className="h-9 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all"
-            title='Clicks button[id$="billingtest-download-credits-csv"] via CDP (if enabled) and auto-ingests the latest Credits CSV from ~/Downloads or ~/Desktop'
+            className="h-9 px-3 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all"
+            title='Ingests the latest Google Cloud Console Credits CSV from ~/Downloads or ~/Desktop'
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 shrink-0 ${
+              className={`w-3.5 h-3.5 text-emerald-500 shrink-0 ${
                 autoGrabbingCsv ? 'animate-spin' : ''
               }`}
             />
             <span>
               {autoGrabbingCsv
                 ? 'Auto-Grabbing CSV...'
-                : 'Auto-Grab Downloaded CSV'}
+                : '2. Auto-Grab Downloaded CSV'}
             </span>
           </button>
 
