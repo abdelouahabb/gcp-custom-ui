@@ -17,6 +17,74 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
+function renderInlineMarkdown(text) {
+  const tokens = String(text || '').split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
+  return tokens.map((tok, idx) => {
+    if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
+      return (
+        <strong key={idx} className="font-bold text-zinc-950 dark:text-white">
+          {tok.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (tok.startsWith('`') && tok.endsWith('`') && tok.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 rounded bg-zinc-900/10 dark:bg-white/10 font-mono text-[11px] text-amber-900 dark:text-amber-200"
+        >
+          {tok.slice(1, -1)}
+        </code>
+      );
+    }
+    if (tok.startsWith('*') && tok.endsWith('*') && tok.length > 2) {
+      return (
+        <em key={idx} className="italic text-zinc-700 dark:text-zinc-300">
+          {tok.slice(1, -1)}
+        </em>
+      );
+    }
+    return tok;
+  });
+}
+
+function FormattedGeminiMarkdown({ text }) {
+  const lines = String(text || '').split(/\r?\n/);
+  return (
+    <div className="space-y-1.5 text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={idx} className="h-1" />;
+        const headingMatch = line.match(/^#{1,3}\s+(.*)$/);
+        if (headingMatch) {
+          return (
+            <div
+              key={idx}
+              className="text-sm font-extrabold text-zinc-950 dark:text-white pt-1"
+            >
+              {renderInlineMarkdown(headingMatch[1])}
+            </div>
+          );
+        }
+        const bulletMatch = line.match(/^([-*•]|\d+\.)\s+(.*)$/);
+        if (bulletMatch) {
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-1">
+              <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0 mt-0.5">
+                {bulletMatch[1].endsWith('.') ? bulletMatch[1] : '•'}
+              </span>
+              <div className="min-w-0 flex-1">
+                {renderInlineMarkdown(bulletMatch[2])}
+              </div>
+            </div>
+          );
+        }
+        return <p key={idx}>{renderInlineMarkdown(line)}</p>;
+      })}
+    </div>
+  );
+}
+
 export default function AutonomousFinOpsAutopilotMatrix({
   projectId,
   onRunInShell,
@@ -238,9 +306,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
                   {report.region === 'ALL' ? 'All Regions' : report.region})
                 </span>
               </div>
-              <div className="text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap leading-relaxed">
-                {report.geminiPlan.text}
-              </div>
+              <FormattedGeminiMarkdown text={report.geminiPlan.text} />
             </div>
           )}
 
