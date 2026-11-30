@@ -1967,7 +1967,7 @@ main:
                     { id: 'PUBSUB_TOPIC', label: 'Pub/Sub Topic' },
                     { id: 'CRON_SCHEDULE', label: 'Cron Schedule' },
                     { id: 'BIGQUERY_AUDIT', label: 'BigQuery Audit (v2)' },
-                    { id: 'UNIVERSAL_AUDIT', label: 'Any GCP Audit (v2)' },
+                    { id: 'UNIVERSAL_AUDIT', label: 'Eventarc v2 Catalog / Any GCP Event' },
                   ].map((opt) => {
                     const active = triggerCategory === opt.id;
                     return (
@@ -2000,8 +2000,10 @@ main:
                 </div>
               </div>
 
-              {/* Google Cloud Console Eventarc v2 Providers & Official Event Types Browser */}
-              {fnGen === 'GEN_2' && eventarcCatalog?.providers?.length > 0 && (() => {
+              {/* Google Cloud Console Eventarc v2 Providers & Official Event Types Browser (only shown when Eventarc v2 Catalog trigger is selected) */}
+              {fnGen === 'GEN_2' &&
+                triggerCategory === 'UNIVERSAL_AUDIT' &&
+                eventarcCatalog?.providers?.length > 0 && (() => {
                 const providers = eventarcCatalog.providers || [];
                 const activeProv =
                   providers.find((p) => p.id === selectedV2ProviderId) || providers[0];
