@@ -1434,25 +1434,51 @@ main:
           {/* Step 2: Interactive 4-Stage "How Eventarc Actually Works" Visual Pipeline X-Ray */}
           <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-blue-500/30 space-y-3 text-zinc-900 dark:text-zinc-100">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                <span className="text-xs font-extrabold font-mono uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                  Step 2 — Visual Eventarc X-Ray: How Your Trigger Actually Works Under the Hood
-                </span>
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                  <span className="text-xs font-extrabold font-mono uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                    Step 2 — Visual Eventarc X-Ray: How Your Trigger Actually Works Under the Hood
+                  </span>
+                </div>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {(() => {
+                    const deployedMatch = functionsList.find(
+                      (f) => f.name === fnName && f.uri
+                    );
+                    if (deployedMatch) {
+                      return `Target "${deployedMatch.name}" is live — clicking the test button sends a real authenticated CloudEvents v1.0 HTTPS POST directly to ${deployedMatch.uri}.`;
+                    }
+                    return triggerCategory === 'PUBSUB_TOPIC'
+                      ? `Pre-deploy probe: publishes a real CloudEvents v1.0 test message to Pub/Sub topic "${triggerTopic}", verifies IAM publish access, and generates a replayable curl command.`
+                      : `Pre-deploy probe: writes a real CloudEvents v1.0 trace entry to Cloud Logging (cloudpulse-eventarc-trace), validates your exact JSON payload contract, and generates a replayable curl command for local/Cloud Run testing.`;
+                  })()}
+                </p>
               </div>
-              <button
-                type="button"
-                disabled={Boolean(testingFn)}
-                onClick={() => handleTestCloudEvent(null)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-50"
-              >
-                <Play className="w-3.5 h-3.5" />
-                <span>
-                  {testingFn
-                    ? 'Firing CloudEvent...'
-                    : 'Fire Live Test CloudEvent Through Pipeline'}
-                </span>
-              </button>
+              {(() => {
+                const deployedMatch = functionsList.find(
+                  (f) => f.name === fnName && f.uri
+                );
+                return (
+                  <button
+                    type="button"
+                    disabled={Boolean(testingFn)}
+                    onClick={() => handleTestCloudEvent(deployedMatch || null)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-50 shrink-0"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>
+                      {testingFn
+                        ? 'Running Live Probe...'
+                        : deployedMatch
+                        ? `Invoke Live Function (${deployedMatch.name})`
+                        : triggerCategory === 'PUBSUB_TOPIC'
+                        ? 'Test CloudEvent → Live Pub/Sub Topic'
+                        : 'Validate CloudEvent Contract & Logging Probe'}
+                    </span>
+                  </button>
+                );
+              })()}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -1611,6 +1637,33 @@ main:
                           View in Cloud Logging ↗
                         </a>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const env = testEventResult.cloudEventEnvelope || {};
+                          const deployedMatch = functionsList.find(
+                            (f) => f.name === fnName && f.uri
+                          );
+                          const targetUrl = deployedMatch?.uri || 'http://localhost:8080';
+                          const curlCmd = [
+                            `curl -X POST "${targetUrl}" \\`,
+                            `  -H "Content-Type: application/json" \\`,
+                            `  -H "ce-id: ${env.id || testEventResult.eventId}" \\`,
+                            `  -H "ce-specversion: 1.0" \\`,
+                            `  -H "ce-type: ${env.type || ''}" \\`,
+                            `  -H "ce-source: ${env.source || ''}" \\`,
+                            `  -H "ce-subject: ${env.subject || ''}" \\`,
+                            ...(deployedMatch?.uri
+                              ? [`  -H "Authorization: Bearer $(gcloud auth print-identity-token)" \\`]
+                              : []),
+                            `  -d '${JSON.stringify(env.data || {})}'`,
+                          ].join('\n');
+                          copyText(curlCmd, 'CLOUDEVENT_CURL');
+                        }}
+                        className="px-2 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-mono font-bold cursor-pointer"
+                      >
+                        Copy Replay curl
+                      </button>
                       <button
                         type="button"
                         onClick={() =>
