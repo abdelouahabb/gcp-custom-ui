@@ -320,6 +320,8 @@ export default function VpcNetworksAndFirewalls({
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState('ALL'); // 'ALL' | 'ALLOW' | 'DENY' | 'INGRESS' | 'EGRESS' | 'EXPOSED' | 'DISABLED'
   const [selectedVpcFilter, setSelectedVpcFilter] = useState('ALL');
+  const [expandedSubnetsVpc, setExpandedSubnetsVpc] = useState(null);
+  const [fwLayoutMode, setFwLayoutMode] = useState('LIST'); // 'LIST' | 'GRID'
   const [activeSubPanel, setActiveSubPanel] = useState('NONE'); // 'NONE' | 'STUDIO' | 'SIMULATOR'
 
   // Firewall Studio (Create / In-Place Edit) state
@@ -2448,17 +2450,17 @@ export default function VpcNetworksAndFirewalls({
         </div>
       )}
 
-      {/* 4. Main Layout: Left Column VPC Networks (4 cols) + Right Column Full Firewall Rules Matrix (8 cols) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Live VPC Networks & Regional Subnets */}
-        <div className="xl:col-span-4 space-y-3">
+      {/* 4. Main Layout: 100% Full-Width Compact VPC Strip + 100% Full-Width Live VPC Firewall Rules Matrix */}
+      <div className="space-y-5">
+        {/* Top Compact Full-Width VPC Networks Strip */}
+        <div className="space-y-2.5">
           <div className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1 flex items-center justify-between">
             <span>VPC Networks ({vpcs.length})</span>
             <span className="font-mono text-[11px]">global/networks</span>
           </div>
 
           {vpcs.length === 0 ? (
-            <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 text-center space-y-2">
+            <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 text-center space-y-2">
               <Network className="w-6 h-6 text-zinc-400 mx-auto" />
               <div className="text-sm font-bold">
                 No VPC Networks Found in{' '}
@@ -2469,55 +2471,100 @@ export default function VpcNetworksAndFirewalls({
               </p>
             </div>
           ) : (
-            vpcs.map((vpc) => {
-              const delKey = `VPC Network:${vpc.name}`;
-              const tracker = operationTrackers[`vpc:${vpc.name}`];
-              const isSelectedFilter = selectedVpcFilter === vpc.name;
-              const rulesForVpc = enrichedFirewalls.filter(
-                (f) => f.network === vpc.name
-              ).length;
+            <div
+              className={
+                vpcs.length === 1
+                  ? 'grid grid-cols-1 gap-3'
+                  : vpcs.length === 2
+                  ? 'grid grid-cols-1 lg:grid-cols-2 gap-3'
+                  : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3'
+              }
+            >
+              {vpcs.map((vpc) => {
+                const tracker = operationTrackers[`vpc:${vpc.name}`];
+                const isSelectedFilter = selectedVpcFilter === vpc.name;
+                const isSubnetsExpanded = expandedSubnetsVpc === vpc.name;
+                const rulesForVpc = enrichedFirewalls.filter(
+                  (f) => f.network === vpc.name
+                ).length;
 
-              return (
-                <div
-                  key={vpc.id}
-                  className={`bg-white dark:bg-[#202124] border rounded-xl p-4 shadow-sm transition-all space-y-3 ${
-                    isSelectedFilter
-                      ? 'border-blue-500 ring-1 ring-blue-500/30'
-                      : 'border-zinc-200 dark:border-zinc-800'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                        <span className="text-sm font-bold font-mono text-zinc-950 dark:text-zinc-50">
-                          {vpc.name}
-                        </span>
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                          {vpc.autoCreateSubnetworks
-                            ? 'AUTO SUBNETS'
-                            : 'CUSTOM SUBNETS'}
-                        </span>
+                return (
+                  <div
+                    key={vpc.id}
+                    className={`relative overflow-hidden bg-white dark:bg-[#202124] border rounded-xl px-4 py-3 shadow-sm transition-all space-y-2.5 ${
+                      tracker
+                        ? 'border-red-500/40 bg-red-500/5 opacity-55 grayscale select-none pointer-events-none'
+                        : isSelectedFilter
+                        ? 'border-amber-500 ring-1 ring-amber-500/35 bg-amber-500/[0.03]'
+                        : 'border-zinc-200 dark:border-zinc-800'
+                    }`}
+                  >
+                    {tracker && (
+                      <div className="absolute top-0 left-0 right-0 h-1 bg-red-500/20 overflow-hidden">
+                        <div className="h-full w-full bg-red-500 animate-pulse" />
                       </div>
-                      <div className="flex items-center gap-2 mt-1 text-[10px] font-mono text-zinc-500 flex-wrap">
-                        <span>BGP: {vpc.routingMode}</span>
-                        <span>·</span>
-                        <span>MTU: {vpc.mtu}</span>
-                        <span>·</span>
-                        <button
-                          type="button"
-                          data-feature-id="VPC_NET_FILTER_RULES"
-                          onClick={() =>
-                            setSelectedVpcFilter(
-                              isSelectedFilter ? 'ALL' : vpc.name
-                            )
-                          }
-                          className="text-blue-500 hover:underline font-bold cursor-pointer"
-                        >
-                          {rulesForVpc} Firewall Rules{' '}
-                          {isSelectedFilter ? '(Filtered)' : ''}
-                        </button>
-                        <span>·</span>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Globe className="w-4 h-4 text-amber-500 shrink-0" />
+                          <span
+                            className={`text-sm font-bold font-mono ${
+                              tracker
+                                ? 'line-through text-red-500'
+                                : 'text-zinc-950 dark:text-zinc-50'
+                            }`}
+                          >
+                            {vpc.name}
+                          </span>
+                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                            {vpc.autoCreateSubnetworks
+                              ? 'AUTO SUBNETS'
+                              : 'CUSTOM SUBNETS'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-500 flex-wrap">
+                          <span>BGP: {vpc.routingMode}</span>
+                          <span>·</span>
+                          <span>MTU: {vpc.mtu}</span>
+                          <span>·</span>
+                          <button
+                            type="button"
+                            data-feature-id="VPC_NET_FILTER_RULES"
+                            onClick={() =>
+                              setSelectedVpcFilter(
+                                isSelectedFilter ? 'ALL' : vpc.name
+                              )
+                            }
+                            className={`px-2 py-0.5 rounded-md border text-[10.5px] font-bold cursor-pointer transition-colors ${
+                              isSelectedFilter
+                                ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                                : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-blue-600 dark:text-blue-400 hover:border-amber-500/40'
+                            }`}
+                          >
+                            {rulesForVpc} Firewall Rules
+                            {isSelectedFilter ? ' (Filtered)' : ''}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedSubnetsVpc(
+                                isSubnetsExpanded ? null : vpc.name
+                              )
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-bold cursor-pointer hover:border-amber-500/40"
+                          >
+                            <Layers className="w-3 h-3 text-zinc-400" />
+                            <span>
+                              {vpc.subnetsCount || 0} Subnets{' '}
+                              {isSubnetsExpanded ? '▴' : '▾'}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
                           data-feature-id="VPC_NET_SOC_EGRESS_AUDIT"
@@ -2532,80 +2579,71 @@ export default function VpcNetworksAndFirewalls({
                               onSelectTab('CLOUD_SOC');
                             }
                           }}
-                          className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[11px] font-mono font-bold cursor-pointer"
                         >
-                          <Shield className="w-3 h-3 shrink-0" />
-                          <span>SOC Egress &amp; PGA Audit &rarr;</span>
+                          <Shield className="w-3 h-3 text-amber-500 shrink-0" />
+                          <span>SOC Egress Audit &rarr;</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-feature-id="VPC_NET_DELETE"
+                          disabled={Boolean(tracker)}
+                          onClick={() =>
+                            handleConfirmDelete('VPC Network', vpc.name)
+                          }
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-2.5 py-1 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          {tracker ? (
+                            <RefreshCw className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3 h-3" />
+                          )}
+                          <span>{tracker ? 'Deleting...' : 'Delete'}</span>
                         </button>
                       </div>
                     </div>
 
-                    <div>
-                      <button
-                        type="button"
-                        data-feature-id="VPC_NET_DELETE"
-                        disabled={Boolean(tracker)}
-                        onClick={() =>
-                          handleConfirmDelete('VPC Network', vpc.name)
-                        }
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 px-2 py-1 rounded-md transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                        <span>{tracker ? 'Deleting...' : 'Delete'}</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {tracker && (
-                    <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                      <div className="flex justify-between text-[10px] font-mono text-blue-400">
-                        <span>{tracker.stepLabel}</span>
-                        <span>{tracker.progress}%</span>
+                    {tracker && (
+                      <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1">
+                        <div className="flex justify-between text-[10px] font-mono text-red-500">
+                          <span>{tracker.stepLabel}</span>
+                          <span>{tracker.progress}%</span>
+                        </div>
+                        <div className="w-full h-1.5 bg-zinc-100 dark:bg-zinc-900 rounded-full overflow-hidden">
+                          <div
+                            style={{ width: `${tracker.progress}%` }}
+                            className="h-full bg-red-500 transition-all duration-300"
+                          />
+                        </div>
                       </div>
-                      <div className="w-full h-1.5 bg-zinc-50 dark:bg-zinc-900 rounded-full overflow-hidden">
-                        <div
-                          style={{ width: `${tracker.progress}%` }}
-                          className="h-full bg-blue-500 transition-all duration-300"
-                        />
-                      </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* Regional Subnets Pills */}
-                  <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800">
-                    <div className="text-[11px] text-zinc-500 mb-1.5 flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-                      <span>
-                        Attached Subnetworks ({vpc.subnetsCount || 0} regional
-                        subnets):
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
-                      {(vpc.subnetworks || []).slice(0, 12).map((sub, i) => (
-                        <span
-                          key={`${sub.region}-${i}`}
-                          className="text-[10px] font-mono bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 px-2 py-0.5 rounded-full"
-                        >
-                          {sub.region}
-                        </span>
-                      ))}
-                      {(vpc.subnetworks || []).length > 12 && (
-                        <span className="text-[10px] font-mono text-zinc-400 px-1.5 py-0.5">
-                          +{(vpc.subnetworks || []).length - 12} more
-                        </span>
-                      )}
-                    </div>
+                    {/* Collapsible Regional Subnets Drawer (keeps VPC bar ultra-compact by default) */}
+                    {isSubnetsExpanded && (
+                      <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                        <div className="flex flex-wrap gap-1.5">
+                          {(vpc.subnetworks || []).map((sub, i) => (
+                            <span
+                              key={`${sub.region}-${i}`}
+                              className="text-[10px] font-mono bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 px-2 py-0.5 rounded-full"
+                            >
+                              {sub.region}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </div>
 
-        {/* Right Column: Full-Fledged Firewall Policy Matrix (ALLOW & DENY, INGRESS & EGRESS) */}
+        {/* 100% Full-Width Firewall Policy Matrix (ALLOW & DENY, INGRESS & EGRESS) */}
         <div
           id="live-vpc-firewall-rules-section"
-          className="xl:col-span-8 space-y-3"
+          className="w-full space-y-3"
         >
           <div className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1 flex items-center justify-between flex-wrap gap-2">
             <span className="flex items-center gap-1.5 text-zinc-900 dark:text-zinc-100 font-extrabold">
@@ -2725,6 +2763,32 @@ export default function VpcNetworksAndFirewalls({
                 ))}
               </select>
 
+              <div
+                role="tablist"
+                aria-label="Firewall rules layout"
+                className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-0.5"
+              >
+                {[
+                  { id: 'LIST', label: '1-Col Full' },
+                  { id: 'GRID', label: '2-Col Grid' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={fwLayoutMode === opt.id}
+                    onClick={() => setFwLayoutMode(opt.id)}
+                    className={`px-2 py-1 rounded-md text-[11px] font-mono font-bold cursor-pointer transition-colors ${
+                      fwLayoutMode === opt.id
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/40'
+                        : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 border border-transparent'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
               {(filterMode !== 'ALL' || selectedVpcFilter !== 'ALL' || searchQuery.trim() !== '') && (
                 <button
                   type="button"
@@ -2754,7 +2818,13 @@ export default function VpcNetworksAndFirewalls({
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div
+              className={
+                fwLayoutMode === 'GRID'
+                  ? 'grid grid-cols-1 xl:grid-cols-2 gap-3'
+                  : 'space-y-2.5'
+              }
+            >
               {filteredFirewalls.map((fw) => {
                 const delKey = `VPC Firewall Rule:${fw.name}`;
                 const tracker = operationTrackers[`fw:${fw.name}`];
