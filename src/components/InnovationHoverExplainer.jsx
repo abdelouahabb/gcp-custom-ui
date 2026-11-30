@@ -9988,14 +9988,14 @@ export default function GlobalInnovationHoverExplainer() {
       timerRef.current = setTimeout(() => {
         const viewportW = window.innerWidth;
         const viewportH = window.innerHeight;
-        const cardWidth = Math.min(380, viewportW - 24);
+        const cardWidth = Math.min(352, viewportW - 24);
 
-        // Center horizontally on the button, clamped to viewport edges
+        // Center horizontally on the target, clamped cleanly to viewport edges
         let left = rect.left + rect.width / 2 - cardWidth / 2;
         left = Math.max(12, Math.min(left, viewportW - cardWidth - 12));
 
-        // Prefer placing below the button unless too close to bottom of screen
-        const placeAbove = rect.bottom + 240 > viewportH && rect.top > 240;
+        // Prefer placing below unless too close to bottom of screen
+        const placeAbove = rect.bottom + 210 > viewportH && rect.top > 210;
         const top = placeAbove ? rect.top - 10 : rect.bottom + 10;
 
         setHoverState({
@@ -10005,7 +10005,7 @@ export default function GlobalInnovationHoverExplainer() {
           placeAbove,
           cardWidth,
         });
-      }, 350);
+      }, 260);
     };
 
     const handleMouseOut = (e) => {
@@ -10052,11 +10052,11 @@ export default function GlobalInnovationHoverExplainer() {
         transform: placeAbove ? 'translateY(-100%)' : 'none',
         zIndex: 9999,
       }}
-      className="pointer-events-none rounded-xl border border-zinc-300 dark:border-[#2a344a] bg-white/98 dark:bg-[#0e121b]/98 backdrop-blur-md text-zinc-900 dark:text-zinc-100 shadow-2xl overflow-hidden text-xs transition-opacity duration-150"
+      className="pointer-events-none rounded-xl border border-zinc-200 dark:border-zinc-600/80 bg-white dark:bg-[#141a26] ring-1 ring-black/5 dark:ring-white/10 text-zinc-900 dark:text-zinc-100 shadow-[0_18px_45px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_55px_rgba(0,0,0,0.68)] overflow-hidden text-xs"
     >
       {/* Semantic 2px Top Accent Strip */}
       <div
-        className={`h-0.5 w-full ${
+        className={`h-[2px] w-full ${
           isMutation
             ? 'bg-amber-500'
             : isSimulation
@@ -10064,74 +10064,66 @@ export default function GlobalInnovationHoverExplainer() {
             : 'bg-emerald-500'
         }`}
       />
-      <div className="p-3.5 space-y-2.5">
-        {/* Top Badge & Safety Mode */}
+      <div className="p-3 space-y-2">
+        {/* Top Row: Category Badge & Crisp Safety Pill */}
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 text-[10px] font-mono font-extrabold uppercase tracking-wider min-w-0">
-            <Sparkles className="w-3 h-3 shrink-0" />
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 text-[9.5px] font-mono font-bold uppercase tracking-wider min-w-0">
+            <Sparkles className="w-2.5 h-2.5 text-amber-500 shrink-0" />
             <span className="truncate">{info.badge}</span>
           </span>
           <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold shrink-0 ${
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold shrink-0 border ${
               isMutation
-                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40'
                 : isSimulation
-                ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30'
-                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/35'
+                : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
             }`}
           >
             {isMutation ? (
               <>
-                <ShieldCheck className="w-3 h-3 shrink-0" />
-                <span>Makes a Live Change</span>
+                <ShieldCheck className="w-2.5 h-2.5 shrink-0" />
+                <span>Live Change</span>
               </>
             ) : isSimulation ? (
               <>
-                <Info className="w-3 h-3 shrink-0" />
-                <span>Safe What-If Preview</span>
+                <Info className="w-2.5 h-2.5 shrink-0" />
+                <span>Preview</span>
               </>
             ) : (
               <>
-                <CheckCircle2 className="w-3 h-3 shrink-0" />
-                <span>Safe to Click (Read-Only)</span>
+                <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />
+                <span>Read-Only</span>
               </>
             )}
           </span>
         </div>
 
-        {/* Full Un-truncated Feature Title */}
-        <div className="text-xs font-extrabold text-zinc-900 dark:text-white leading-snug tracking-tight">
+        {/* Title */}
+        <div className="text-[12.5px] font-extrabold text-zinc-950 dark:text-white leading-snug tracking-tight">
           {info.title}
         </div>
 
-        {/* 1. In Simple Terms (What Clicking This Does) */}
-        <div className="space-y-0.5">
-          <div className="text-[10px] font-mono font-bold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1">
-            <Info className="w-3 h-3 shrink-0" />
-            <span>In Simple Terms (What Clicking This Does)</span>
-          </div>
-          <p className="text-[11px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
-            {info.whatItDoes}
-          </p>
-        </div>
+        {/* Direct Concise Explanation */}
+        <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+          {info.whatItDoes}
+        </p>
 
-        {/* 2. Why This Helps You (Money, Time & Safety) */}
+        {/* Compact Impact Callout */}
         {info.enterpriseValue && (
-          <div className="p-2 rounded-lg bg-zinc-50 dark:bg-[#090c12] border border-zinc-200 dark:border-[#1e2638] space-y-0.5">
-            <div className="text-[10px] font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
-              Why This Helps You (Money, Time &amp; Safety)
-            </div>
-            <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              {info.enterpriseValue}
-            </p>
+          <div className="px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-[#0d121c] border border-zinc-200/80 dark:border-zinc-800 text-[10.5px] text-zinc-600 dark:text-zinc-300 leading-snug">
+            <span className="font-mono font-bold uppercase text-[9.5px] text-emerald-700 dark:text-emerald-400 mr-1.5">
+              Impact:
+            </span>
+            <span>{info.enterpriseValue}</span>
           </div>
         )}
 
-        {/* 3. Under the Hood (GCP APIs & CLI) */}
+        {/* Compact GCP APIs Footer */}
         {info.gcpApis && (
-          <div className="pt-1.5 border-t border-zinc-200 dark:border-[#1e2638] flex items-center gap-1.5 text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
-            <Terminal className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
-            <span className="truncate">Under the Hood: {info.gcpApis}</span>
+          <div className="pt-1.5 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center gap-1.5 text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+            <Terminal className="w-3 h-3 text-blue-500 dark:text-blue-400 shrink-0" />
+            <span className="truncate">{info.gcpApis}</span>
           </div>
         )}
       </div>
