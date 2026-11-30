@@ -5841,24 +5841,6 @@ function CloudPulseCockpit() {
                               onGrantsSummaryChange={setGdeSummary}
                             />
                           </div>
-                          <SortableKpiRow
-                            summary={overview?.summary}
-                            fetchLatencyMs={overview?.fetchLatencyMs}
-                            isSyncing={loadingOverview}
-                            onRefreshOverview={() =>
-                              fetchProjectOverview(selectedProjectId, {
-                                force: true,
-                              })
-                            }
-                            onNavigateTab={handleNavigateStudioTab}
-                            onScrollToApis={handleScrollToApisWithSpotlight}
-                          />
-                          <TelemetryCharts
-                            telemetry={overview?.telemetry}
-                            projectId={selectedProjectId}
-                            onOpenCopilot={handleOpenCopilotWithPrompt}
-                            onSelectTab={handleNavigateStudioTab}
-                          />
                         </div>
                       ),
                     },

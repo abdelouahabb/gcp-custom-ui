@@ -1369,6 +1369,7 @@ export default function BillingAccountCreditGuardian({
   }, [summary, onGrantsSummaryChange]);
 
   const [grantSort, setGrantSort] = useState({ key: 'expirationDate', dir: 'asc' });
+  const [guardianView, setGuardianView] = useState('CREDITS_SPEND'); // 'CREDITS_SPEND' | 'BUDGETS_CAPS' | 'HARVESTER' | 'FREE_TIER_EGRESS'
 
   const toggleGrantSort = (key) => {
     setGrantSort((prev) =>
@@ -1551,13 +1552,6 @@ ORDER BY
               >
                 {billingInfo.billingEnabled ? 'BILLING ACTIVE' : 'UNLINKED / CLOSED'}
               </span>
-              {idbStats.synced && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
-                  INDEXEDDB SYNCED ({idbStats.accountsCount} accts ·{' '}
-                  {idbStats.budgetsCount} budgets · {idbStats.grantsCount} grants ·{' '}
-                  {idbStats.ledgerRowsCount} rows)
-                </span>
-              )}
             </div>
             <p className="text-xs text-zinc-500">
               Export your <strong>Remaining Bonus</strong> CSV from Cloud Console (Step 1 auto-watches <code className="font-mono">~/Downloads</code>), grab or upload it, and expiration countdowns calculate automatically.
@@ -1863,160 +1857,227 @@ ORDER BY
         </div>
       )}
 
-      {/* 4 Dynamically Calculated KPI Cards: Remaining Bonus, Nearest Expiry Countdown, Monthly Benefits / Budgets, Required Burn */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-        <div className="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/30 space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">
-            <span>REMAINING BONUS (FROM CSV)</span>
-            <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+      {/* 4 Airy Executive KPI Hero Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {/* Card 1: Remaining Bonus */}
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#141a26] border border-zinc-200/90 dark:border-zinc-800 shadow-sm flex flex-col justify-between gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+              Remaining Bonus
+            </span>
+            <span className="w-8 h-8 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center">
+              <DollarSign className="w-4 h-4" />
+            </span>
           </div>
           {summary.totalInitialUsd > 0 ? (
-            <>
-              <div className="text-xl font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
-                {fmtCreditUsd(summary.totalRemainingUsd)}
-                <span className="text-xs font-normal text-zinc-500 ml-1.5">
-                  / {fmtCreditUsd(summary.totalInitialUsd)}
+            <div className="space-y-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-extrabold tracking-tight tabular-nums text-zinc-950 dark:text-white">
+                  {fmtCreditUsd(summary.totalRemainingUsd)}
+                </span>
+                <span className="text-xs text-zinc-400 tabular-nums">
+                  of {fmtCreditUsd(summary.totalInitialUsd, 0)}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
-                <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
-                  {summary.activeCount} active grant(s)
-                  {summary.monthlyBenefitCount > 0
-                    ? ` · incl. ${summary.monthlyBenefitCount}× monthly (${fmtCreditUsd(
-                        summary.monthlyBenefitRemainingUsd
-                      )})`
-                    : ''}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <label className="px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold cursor-pointer">
-                    Upload CSV
-                    <input
-                      type="file"
-                      accept=".csv,text/csv,text/plain"
-                      onChange={handleUploadCreditsCsvFile}
-                      className="hidden"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleClearConsoleCredits}
-                    className="px-1.5 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 text-[10px] font-mono font-bold cursor-pointer"
-                  >
-                    Reset
-                  </button>
-                </div>
+              <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.max(
+                        4,
+                        Math.round(
+                          (summary.totalRemainingUsd /
+                            Math.max(1, summary.totalInitialUsd)) *
+                            100
+                        )
+                      )
+                    )}%`,
+                  }}
+                />
               </div>
-              <div className="text-[10px] font-mono text-amber-700 dark:text-amber-400 pt-0.5">
+              <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
                 {hideCreditsInGde
-                  ? 'GDE Mode Active: Remaining credit balances are masked on screen'
-                  : 'Upload fresh Credits CSV frequently to update balance · Expiry dates auto-calculated'}
+                  ? 'Privacy Shield active'
+                  : `${summary.activeCount} active grant${summary.activeCount === 1 ? '' : 's'}${
+                      summary.monthlyBenefitCount > 0
+                        ? ` · ${summary.monthlyBenefitCount}× monthly`
+                        : ''
+                    }`}
               </div>
-            </>
+            </div>
           ) : (
-            <>
-              <div className="text-sm font-mono font-bold text-amber-600 dark:text-amber-400">
-                Upload Remaining Bonus CSV above
+            <div className="space-y-1">
+              <div className="text-lg font-bold text-zinc-800 dark:text-zinc-200">
+                Not synced yet
               </div>
-              <div className="text-[11px] font-mono text-zinc-500">
-                Upload your GCP Billing Credits CSV frequently to track Remaining Bonus
+              <div className="text-xs text-zinc-500">
+                Click Step 1 above to auto-import CSV
               </div>
-            </>
+            </div>
           )}
         </div>
 
-        <div className="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-mono text-amber-700 dark:text-amber-400 font-bold">
-            <span>
-              {summary.nearestExpiryDays !== null
-                ? `EXPIRING IN ${summary.nearestExpiryDays} DAYS`
-                : 'NEAREST GRANT EXPIRATION'}
+        {/* Card 2: Next Expiration */}
+        {(() => {
+          const isSoon =
+            summary.nearestExpiryDays !== null && summary.nearestExpiryDays <= 30;
+          return (
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#141a26] border border-zinc-200/90 dark:border-zinc-800 shadow-sm flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                  Next Expiration
+                </span>
+                <span
+                  className={`w-8 h-8 rounded-lg inline-flex items-center justify-center ${
+                    isSoon
+                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                      : 'bg-blue-500/12 text-blue-600 dark:text-blue-400'
+                  }`}
+                >
+                  <AlertTriangle className="w-4 h-4" />
+                </span>
+              </div>
+              {summary.nearestExpiryGrant ? (
+                <div className="space-y-1">
+                  <div className="flex items-baseline gap-2">
+                    <span
+                      className={`text-2xl font-extrabold tracking-tight tabular-nums ${
+                        isSoon
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-zinc-950 dark:text-white'
+                      }`}
+                    >
+                      {summary.nearestExpiryDays}d
+                    </span>
+                    <span className="text-xs text-zinc-400 tabular-nums">
+                      ({fmtCreditUsd(summary.nearestExpiryGrant.metrics.remaining)})
+                    </span>
+                  </div>
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                    Ends {formatHumanDate(summary.nearestExpiryGrant.expirationDate)} ·{' '}
+                    {summary.nearestExpiryGrant.name}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <div className="text-lg font-bold text-zinc-800 dark:text-zinc-200">
+                    All clear
+                  </div>
+                  <div className="text-xs text-zinc-500">
+                    No active expiring grants detected
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* Card 3: Live Cloud Billing Net Spend */}
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#141a26] border border-zinc-200/90 dark:border-zinc-800 shadow-sm flex flex-col justify-between gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+              Live Net Spend
             </span>
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-          </div>
-          {summary.nearestExpiryGrant ? (
-            <>
-              <div className="text-xl font-mono font-extrabold text-amber-600 dark:text-amber-400">
-                {fmtCreditUsd(summary.nearestExpiryGrant.metrics.remaining)}
-                <span className="text-xs font-normal text-zinc-500 ml-1.5">
-                  ({summary.nearestExpiryDays}d left)
-                </span>
-              </div>
-              <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 truncate">
-                {summary.nearestExpiryGrant.name} · Ends{' '}
-                {formatHumanDate(summary.nearestExpiryGrant.expirationDate)}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="text-sm font-mono font-bold text-amber-600 dark:text-amber-400">
-                Awaiting Console Credits Sync
-              </div>
-              <div className="text-[11px] font-mono text-zinc-500">
-                Calculates exact days left & expiry warning
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500">
-            <span>MONTHLY BENEFITS & LIVE BUDGETS</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-blue-500" />
-          </div>
-          <div className="text-xl font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
-            {summary.monthlyBenefitCount > 0 ? (
-              <>
-                {summary.monthlyBenefitCount} ×{' '}
-                {fmtCreditUsd(
-                  summary.monthlyBenefitRemainingUsd /
-                    summary.monthlyBenefitCount
-                )}
-                <span className="text-xs font-normal text-zinc-500 ml-1.5">
-                  ({fmtCreditUsd(summary.monthlyBenefitRemainingUsd)} USD)
-                </span>
-              </>
-            ) : (
-              <>
-                {liveCostMetrics.billingBudgets.length} Budget
-                {liveCostMetrics.billingBudgets.length === 1 ? '' : 's'}
-                <span className="text-xs font-normal text-zinc-500 ml-1.5">
-                  (`billingbudgets.googleapis.com`)
-                </span>
-              </>
-            )}
-          </div>
-          <div className="text-[11px] font-mono text-zinc-500 truncate">
-            {summary.expiredCount > 0
-              ? `${summary.expiredCount} expired grant(s) (${fmtCreditUsd(
-                  summary.expiredUnusedUsd
-                )} unused)`
-              : `${liveCostMetrics.billingBudgets.length} live budget rule(s) active`}
-          </div>
-        </div>
-
-        <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500">
-            <span>REQUIRED BURN BEFORE EXPIRY</span>
-            <TrendingDown className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div className="text-xl font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
-            {summary.nearestExpiryGrant
-              ? fmtCreditUsd(
-                  summary.nearestExpiryGrant.metrics.requiredDailyBurnToUseAll
-                )
-              : '$0.00'}
-            /day
-            <span className="text-xs font-normal text-zinc-500 ml-1.5">
-              (now ${dailyBurnUsd.toFixed(2)}/d)
+            <span className="w-8 h-8 rounded-lg bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 inline-flex items-center justify-center">
+              <CheckCircle2 className="w-4 h-4" />
             </span>
           </div>
-          <div className="text-[11px] font-mono text-zinc-500">
-            Target daily spend to use expiring grant before end date
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-extrabold tracking-tight tabular-nums text-zinc-950 dark:text-white">
+                {fmtCreditUsd(liveCostMetrics.netSubtotalUsd || 0)}
+              </span>
+              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">
+                {fmtCreditUsd(Math.abs(liveCostMetrics.totalCreditsUsd || 0))} offset
+              </span>
+            </div>
+            <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+              {fmtCreditUsd(liveCostMetrics.grossUsageUsd || 0)} gross ·{' '}
+              {liveCostMetrics.billingBudgets.length} active budget
+              {liveCostMetrics.billingBudgets.length === 1 ? '' : 's'}
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Daily Run-Rate & Pace */}
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#141a26] border border-zinc-200/90 dark:border-zinc-800 shadow-sm flex flex-col justify-between gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+              Current Daily Pace
+            </span>
+            <span className="w-8 h-8 rounded-lg bg-cyan-500/12 text-cyan-600 dark:text-cyan-400 inline-flex items-center justify-center">
+              <TrendingDown className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-extrabold tracking-tight tabular-nums text-zinc-950 dark:text-white">
+                ${dailyBurnUsd.toFixed(2)}
+                <span className="text-sm font-medium text-zinc-400">/day</span>
+              </span>
+            </div>
+            <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+              {summary.nearestExpiryGrant
+                ? `Target ${fmtCreditUsd(
+                    summary.nearestExpiryGrant.metrics.requiredDailyBurnToUseAll
+                  )}/day to use next expiring grant`
+                : `~$${(dailyBurnUsd * 30).toFixed(2)}/mo estimated run-rate`}
+            </div>
           </div>
         </div>
       </div>
 
+      {/* Focused Sub-View Navigation Bar (Progressive Disclosure — 1 Calm Workspace at a Time) */}
+      <div
+        className="flex flex-wrap items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3"
+        data-action-toolbar="true"
+      >
+        {[
+          {
+            id: 'CREDITS_SPEND',
+            label: `Credits & Live Spend (${enrichedGrants.length})`,
+          },
+          {
+            id: 'BUDGETS_CAPS',
+            label: `Budgets & Spend Caps (${liveCostMetrics.billingBudgets.length})`,
+          },
+          {
+            id: 'HARVESTER',
+            label:
+              summary.nearestExpiryGrant &&
+              summary.nearestExpiryGrant.metrics.daysLeft !== null &&
+              summary.nearestExpiryGrant.metrics.daysLeft <=
+                summary.nearestExpiryGrant.metrics.alertThreshold
+                ? `Expiring Harvester (${summary.nearestExpiryGrant.metrics.daysLeft}d)`
+                : 'Expiring Harvester',
+          },
+          {
+            id: 'FREE_TIER_EGRESS',
+            label: 'Free Tier, Egress & CLI',
+          },
+        ].map((tab) => {
+          const active = guardianView === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setGuardianView(tab.id)}
+              className={`h-8 px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                active
+                  ? 'bg-amber-500 text-zinc-950 shadow-sm'
+                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Live Cloud Billing Budget API Spend Cap & Dual-Defense Studio (`billingbudgets.googleapis.com/v1`) */}
+      {guardianView === 'BUDGETS_CAPS' && (
       <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3.5 font-mono">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -2586,12 +2647,14 @@ ORDER BY
           </div>
         )}
       </div>
+      )}
 
       {/* Dynamic Urgent Warning Banner + "Use-It-Or-Lose-It" Expiring Credit Harvester & Pre-Expiry Auto-Shutdown Guardrail */}
-      {summary.nearestExpiryGrant &&
+      {guardianView === 'HARVESTER' && (
+        summary.nearestExpiryGrant &&
         summary.nearestExpiryGrant.metrics.daysLeft !== null &&
         summary.nearestExpiryGrant.metrics.daysLeft <=
-          summary.nearestExpiryGrant.metrics.alertThreshold && (
+          summary.nearestExpiryGrant.metrics.alertThreshold ? (
           <div className="rounded-xl p-4 border bg-amber-500/10 border-amber-500/30 text-amber-950 dark:text-amber-200 space-y-3.5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="space-y-1">
@@ -3095,9 +3158,24 @@ ORDER BY
               </div>
             )}
           </div>
-        )}
+        ) : (
+          <div className="p-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 text-center space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="w-4 h-4" />
+              <span>All Active Grants Are Healthy</span>
+            </div>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              {summary.nearestExpiryGrant
+                ? `Your nearest expiring grant (${summary.nearestExpiryGrant.name}) still has ${summary.nearestExpiryGrant.metrics.daysLeft} days remaining — no urgent credit harvesting needed right now.`
+                : 'No grants are approaching expiration.'}
+            </p>
+          </div>
+        )
+      )}
 
       {/* Active Promotional Credit Grant Ledger Table */}
+      {guardianView === 'CREDITS_SPEND' && (
+      <div className="space-y-5">
       {filteredGrants.length > 0 && (
         <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-[#131314]">
           <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 bg-zinc-50/70 dark:bg-[#202124]">
@@ -3455,8 +3533,12 @@ ORDER BY
           </div>
         </div>
       )}
+      </div>
+      )}
 
       {/* WAVE 10: LIVE CROSS-REGION EGRESS & STOPPED-RESOURCE LEFTOVER RADAR */}
+      {guardianView === 'FREE_TIER_EGRESS' && (
+      <div className="space-y-5">
       <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5">
@@ -3976,6 +4058,8 @@ ORDER BY
           </pre>
         </div>
       </div>
+      </div>
+      )}
     </div>
   );
 }
