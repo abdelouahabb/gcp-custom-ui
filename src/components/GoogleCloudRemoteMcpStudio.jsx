@@ -720,6 +720,128 @@ export default function GoogleCloudRemoteMcpStudio({
   const [playbookResult, setPlaybookResult] = useState(null);
   const [showAgentRegistryDrawer, setShowAgentRegistryDrawer] = useState(false);
 
+  // Pillar 3: Client-side Read -> Append -> Validate -> Save As workflow (cloud-hosted safe)
+  const [loadedConfigMeta, setLoadedConfigMeta] = useState(null); // { fileName, rawJson, existingTopKeys, existingServerKeys }
+  const [appendedValidation, setAppendedValidation] = useState(null); // { valid, errors, appendedKeys, preservedKeys, mergedJsonStr, fileName }
+
+  const handleLoadExistingIdeConfigFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = String(reader.result || '{}');
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          notify(`"${file.name}" is not a valid JSON object.`);
+          return;
+        }
+        const existingServerKeys =
+          parsed.mcpServers && typeof parsed.mcpServers === 'object'
+            ? Object.keys(parsed.mcpServers)
+            : [];
+        setLoadedConfigMeta({
+          fileName: file.name,
+          parsed,
+          existingTopKeys: Object.keys(parsed),
+          existingServerKeys,
+        });
+        setAppendedValidation(null);
+        notify(
+          `Stage 1 (Read): Loaded "${file.name}" (${Object.keys(parsed).length} top-level keys, ${existingServerKeys.length} existing MCP servers).`
+        );
+      } catch (err) {
+        notify(`Failed to parse "${file.name}": ${err.message}`);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleAppendAndValidateConfig = () => {
+    const baseObj = loadedConfigMeta?.parsed
+      ? JSON.parse(JSON.stringify(loadedConfigMeta.parsed))
+      : {};
+    if (!baseObj.mcpServers || typeof baseObj.mcpServers !== 'object') {
+      baseObj.mcpServers = {};
+    }
+
+    const impSa =
+      mintedSaResult?.serviceAccountEmail ||
+      (doctorData?.agentServiceAccount?.alreadyProvisioned
+        ? doctorData.agentServiceAccount.recommendedEmail
+        : '');
+
+    const preservedKeys = Object.keys(baseObj.mcpServers);
+    const appendedKeys = [];
+    const skippedExistingKeys = [];
+    const errors = [];
+
+    (selectedExportServers || []).forEach((srvId) => {
+      const serverKey = `gcp-${srvId}`;
+      if (Object.prototype.hasOwnProperty.call(baseObj.mcpServers, serverKey)) {
+        skippedExistingKeys.push(serverKey);
+        return;
+      }
+      const cat = (catalog?.servers || []).find((s) => s.id === srvId);
+      const endpointUrl = cat?.endpointUrl || `https://${srvId}.googleapis.com/mcp`;
+      if (!endpointUrl.startsWith('https://')) {
+        errors.push(`Invalid endpoint URL for ${serverKey}: ${endpointUrl}`);
+      }
+      const headers = { 'x-goog-user-project': projectId };
+      if (impSa) headers['x-gcp-agent-identity'] = impSa;
+      baseObj.mcpServers[serverKey] = { httpUrl: endpointUrl, headers };
+      appendedKeys.push(serverKey);
+    });
+
+    const mergedJsonStr = `${JSON.stringify(baseObj, null, 2)}\n`;
+    try {
+      const reParsed = JSON.parse(mergedJsonStr);
+      if (loadedConfigMeta?.existingTopKeys) {
+        for (const k of loadedConfigMeta.existingTopKeys) {
+          if (!Object.prototype.hasOwnProperty.call(reParsed, k)) {
+            errors.push(`Top-level key "${k}" was lost during merge.`);
+          }
+        }
+      }
+      if (!reParsed.mcpServers || typeof reParsed.mcpServers !== 'object') {
+        errors.push('Merged JSON is missing mcpServers object.');
+      }
+    } catch (e) {
+      errors.push(`JSON round-trip validation failed: ${e.message}`);
+    }
+
+    const fileMap = {
+      WORKSPACE_MCP_JSON: 'mcp.json',
+      GEMINI_CLI_SETTINGS: 'settings.json',
+      CURSOR_GLOBAL_MCP: 'mcp.json',
+      CLAUDE_CODE_GLOBAL: 'claude.json',
+    };
+    const outFileName = loadedConfigMeta?.fileName || fileMap[syncTargetFileId] || 'mcp.json';
+
+    setAppendedValidation({
+      valid: errors.length === 0,
+      errors,
+      appendedKeys,
+      preservedKeys,
+      skippedExistingKeys,
+      mergedJsonStr,
+      fileName: outFileName,
+    });
+    setLocalIdeSyncResult({
+      targetFileId: syncTargetFileId,
+      targetPath: `Validated & Ready to Save As "${outFileName}" (${appendedKeys.length} appended, ${preservedKeys.length} preserved)`,
+      backupPath: null,
+      addedOrUpdatedKeys: appendedKeys,
+      writtenContentPreview: mergedJsonStr,
+    });
+    notify(
+      errors.length === 0
+        ? `Stage 2 & 3 (Append + Validate): Passed! ${appendedKeys.length} new GCP MCP server(s) appended, ${preservedKeys.length} existing preserved.`
+        : `Validation caught ${errors.length} issue(s) — inspect before saving.`
+    );
+  };
+
   const handleRunMcpPlaybook = async (playbookId) => {
     if (!projectId) return;
     setRunningPlaybookId(playbookId);
@@ -2352,10 +2474,10 @@ export default function GoogleCloudRemoteMcpStudio({
             <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
               <div className="space-y-0.5">
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
-                  Zero-Overwrite IDE MCP Config Generator (Save As &amp; Copy JSON)
+                  3-Stage Safe IDE Config Merger: Read Existing → Append GCP MCPs → Validate &amp; Save As
                 </div>
                 <div className="text-[11px] text-zinc-500">
-                  Generates a clean, ready-to-use JSON config with {selectedExportServers.length} selected <code className="font-mono">*.googleapis.com/mcp</code> endpoints pinned to <code className="font-mono">{projectId}</code>. Download via browser <strong>Save As</strong> — never modifies or overwrites files on your workstation.
+                  Load your existing <code className="font-mono">.mcp.json</code> / <code className="font-mono">settings.json</code> / <code className="font-mono">.claude.json</code>, non-destructively append {selectedExportServers.length} selected <code className="font-mono">gcp-*</code> servers without touching existing keys, validate the JSON, and download via <strong>Save As</strong>.
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2" data-action-toolbar="true">
@@ -2369,34 +2491,37 @@ export default function GoogleCloudRemoteMcpStudio({
                   <option value="CURSOR_GLOBAL_MCP">Target: ~/.cursor/mcp.json</option>
                   <option value="CLAUDE_CODE_GLOBAL">Target: ~/.claude.json (Claude Code Global)</option>
                 </select>
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer whitespace-nowrap">
+                  <FileCode2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <span>
+                    {loadedConfigMeta
+                      ? `1. Loaded: ${loadedConfigMeta.fileName}`
+                      : '1. Load Existing Config…'}
+                  </span>
+                  <input
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={handleLoadExistingIdeConfigFile}
+                    className="hidden"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={handleAppendAndValidateConfig}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold cursor-pointer whitespace-nowrap"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>2. Append &amp; Validate ({selectedExportServers.length})</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {
-                    const mcpServers = {};
-                    const impSa =
-                      mintedSaResult?.serviceAccountEmail ||
-                      (doctorData?.agentServiceAccount?.alreadyProvisioned
-                        ? doctorData.agentServiceAccount.recommendedEmail
-                        : '');
-                    (selectedExportServers || []).forEach((srvId) => {
-                      const cat = (catalog?.servers || []).find((s) => s.id === srvId);
-                      const endpointUrl =
-                        cat?.endpointUrl || `https://${srvId}.googleapis.com/mcp`;
-                      const headers = { 'x-goog-user-project': projectId };
-                      if (impSa) headers['x-gcp-agent-identity'] = impSa;
-                      mcpServers[`gcp-${srvId}`] = {
-                        httpUrl: endpointUrl,
-                        headers,
-                      };
-                    });
-                    const fileMap = {
-                      WORKSPACE_MCP_JSON: 'mcp.json',
-                      GEMINI_CLI_SETTINGS: 'gemini-settings.json',
-                      CURSOR_GLOBAL_MCP: 'cursor-mcp.json',
-                      CLAUDE_CODE_GLOBAL: 'claude.json',
-                    };
-                    const fileName = fileMap[syncTargetFileId] || 'mcp.json';
-                    const jsonStr = `${JSON.stringify({ mcpServers }, null, 2)}\n`;
+                    const jsonStr = appendedValidation?.mergedJsonStr;
+                    if (!jsonStr) {
+                      handleAppendAndValidateConfig();
+                      return;
+                    }
+                    const fileName = appendedValidation.fileName || 'mcp.json';
                     const blob = new Blob([jsonStr], {
                       type: 'application/json;charset=utf-8',
                     });
@@ -2406,25 +2531,51 @@ export default function GoogleCloudRemoteMcpStudio({
                     a.download = fileName;
                     a.click();
                     URL.revokeObjectURL(url);
-                    setLocalIdeSyncResult({
-                      targetFileId: syncTargetFileId,
-                      targetPath: `Downloaded ${fileName} (Save As — zero disk overwrite)`,
-                      backupPath: null,
-                      addedOrUpdatedKeys: Object.keys(mcpServers),
-                      writtenContentPreview: jsonStr,
-                    });
-                    notify(
-                      `Saved ${Object.keys(mcpServers).length} Official GCP MCP Server(s) as "${fileName}" (safe browser download).`
-                    );
+                    notify(`Saved validated "${fileName}" via browser Save As.`);
                   }}
-                  title="Safely download the generated MCP JSON config via browser Save As (works both hosted on Cloud Run and locally, never overwrites existing files)"
-                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold cursor-pointer whitespace-nowrap"
+                  disabled={appendedValidation && !appendedValidation.valid}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-45 text-zinc-900 dark:text-zinc-100 text-xs font-mono font-bold cursor-pointer whitespace-nowrap"
                 >
-                  <Download className="w-3.5 h-3.5 shrink-0" />
-                  <span>Save As… ({selectedExportServers.length} MCP Servers)</span>
+                  <Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <span>3. Save As…</span>
                 </button>
               </div>
             </div>
+
+            {appendedValidation && (
+              <div
+                className={`p-3 rounded-xl border text-xs font-mono flex flex-wrap items-center justify-between gap-2 ${
+                  appendedValidation.valid
+                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-800 dark:text-emerald-200'
+                    : 'bg-red-500/10 border-red-500/35 text-red-700 dark:text-red-300'
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-extrabold">
+                    {appendedValidation.valid ? 'VALIDATION PASSED' : 'VALIDATION FAILED'}
+                  </span>
+                  <span>
+                    Appended <strong>{appendedValidation.appendedKeys.length}</strong> new server(s) · Preserved{' '}
+                    <strong>{appendedValidation.preservedKeys.length}</strong> existing server(s)
+                    {appendedValidation.skippedExistingKeys.length > 0
+                      ? ` · Skipped ${appendedValidation.skippedExistingKeys.length} already configured`
+                      : ''}
+                  </span>
+                </div>
+                {loadedConfigMeta && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoadedConfigMeta(null);
+                      setAppendedValidation(null);
+                    }}
+                    className="text-[10.5px] underline cursor-pointer"
+                  >
+                    Clear Loaded File
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {(localIdeReport?.fileReports || []).map((file) => {
