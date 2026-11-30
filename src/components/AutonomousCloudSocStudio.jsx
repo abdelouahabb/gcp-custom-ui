@@ -1667,7 +1667,7 @@ Format your response with clear Markdown headings:${
                 role="tab"
                 aria-selected={isActive}
                 data-soc-pillar={p.id}
-                title={p.subtitle || p.title}
+                data-feature-id={`SOC_PILLAR_${p.id}`}
                 onClick={() => setActivePillar(p.id)}
                 className={`w-full h-9 px-2.5 rounded-[7px] text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-2 ${
                   isActive

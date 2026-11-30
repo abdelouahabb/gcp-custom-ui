@@ -2255,6 +2255,216 @@ export const INNOVATION_FEATURE_GUIDE = {
     gcpApis: 'logging.googleapis.com · securitycenter · modelarmor.googleapis.com',
     safetyMode: 'READ_ONLY',
   },
+  SOC_PILLAR_KILL_CHAINS: {
+    badge: 'SOC PILLAR 01 · KILL-CHAINS & SOAR',
+    title: 'MITRE ATT&CK Kill-Chains & /32 IP Quarantine',
+    whatItDoes:
+      'Correlates live Cloud Audit Logs (Admin Activity & Data Access) into multi-stage MITRE ATT&CK behavioral kill-chains and lets you deploy 1-click Priority-100 DENY /32 IP quarantine firewall rules.',
+    enterpriseValue:
+      'Detects active lateral movement and neutralizes malicious external IPs in seconds with full Ed25519 forensic receipts.',
+    gcpApis: 'logging.googleapis.com/v2 · compute.googleapis.com/v1/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_TOXIC_GRAPH: {
+    badge: 'SOC PILLAR 02 · TOXIC COMBINATIONS',
+    title: 'Toxic Combinations Attack-Path Graph',
+    whatItDoes:
+      'Cross-references 0.0.0.0/0 exposed VPC firewalls, public Cloud Run services, over-privileged runtime Service Accounts, and crown-jewel data stores to surface exploitable toxic paths.',
+    enterpriseValue:
+      'Focuses remediation on real multi-hop breach paths rather than isolated low-impact alerts.',
+    gcpApis: 'compute · run · iam · storage · bigquery',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_SUPPLY_CHAIN: {
+    badge: 'SOC PILLAR 03 · SUPPLY CHAIN & KEYS',
+    title: 'Supply-Chain Digest Drift & Static SA Key Disabler',
+    whatItDoes:
+      'Audits Cloud Run/GKE deployments for unpinned :latest tags vs immutable @sha256 digests, verifies Secret Manager mounts, and exposes 1-click static .json Service Account key disabling.',
+    enterpriseValue:
+      'Eliminates mutable container tag injection and leaked long-lived JSON credential risks.',
+    gcpApis: 'run.googleapis.com · iam.googleapis.com · secretmanager.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_CANARY_GRID: {
+    badge: 'SOC PILLAR 04 · $0/MO DECEPTION GRID',
+    title: '$0/mo Canary Deception & Tripwire Grid',
+    whatItDoes:
+      'Deploys and monitors zero-cost honey-secrets, decoy Service Accounts, and VPC recon tripwires that trigger high-fidelity alerts the instant an attacker probes them.',
+    enterpriseValue:
+      'Provides near-zero false-positive intrusion detection across your project at $0.00/mo.',
+    gcpApis: 'secretmanager · iam · compute/firewalls · logging',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_AI_COMMANDER: {
+    badge: 'SOC PILLAR 05 · GEMINI 4 SOC COMMANDER',
+    title: 'Gemini SOC Commander & Ed25519 Forensic Ledger',
+    whatItDoes:
+      'Streams live SOC telemetry into Gemini 4 (Vertex AI or Zero-Sniffing WebCrypto Enclave) to synthesize executive incident briefings, gcloud containment scripts, and RFC 8032 Ed25519-signed forensic receipts.',
+    enterpriseValue:
+      'Produces court-ready, cryptographically verifiable incident timelines and containment playbooks in seconds.',
+    gcpApis: 'aiplatform.googleapis.com (Gemini 4) · WebCrypto Ed25519',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_IAM_TIME_MACHINE: {
+    badge: 'SOC PILLAR 06 · IAM TIME-MACHINE',
+    title: 'IAM Policy Time-Machine & Atomic Rollback',
+    whatItDoes:
+      'Captures signed SHA-256 / etag snapshots of your project IAM policy, diffs live out-of-band privilege drift, and performs 1-click atomic setIamPolicy rollbacks.',
+    enterpriseValue:
+      'Instantly reverses unauthorized IAM privilege escalations with zero manual JSON editing.',
+    gcpApis: 'cloudresourcemanager.googleapis.com/v1 (:getIamPolicy / :setIamPolicy)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_EXFILTRATION_RADAR: {
+    badge: 'SOC PILLAR 07 · EXFILTRATION & LOG TAMPERING',
+    title: 'Exfiltration Radar & Audit Log Tampering Detector',
+    whatItDoes:
+      'Inspects Cloud Logging sinks, exclusion filters, and GCS Public Access Prevention (PAP) settings to catch stealth log suppression or unauthorized data export channels.',
+    enterpriseValue:
+      'Prevents attackers from blinding your SIEM or exfiltrating data through misconfigured sinks and public buckets.',
+    gcpApis: 'logging.googleapis.com/v2/sinks · storage.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_WIF_IDENTITY_FREEZE: {
+    badge: 'SOC PILLAR 08 · WIF & SA FREEZE',
+    title: 'Workload Identity Federation & 1-Click SA Freeze',
+    whatItDoes:
+      'Audits keyless OIDC Workload Identity Pools/Providers and gives responders a 1-click kill-switch to freeze or unfreeze compromised Service Accounts immediately.',
+    enterpriseValue:
+      'Contains compromised automation identities within seconds while accelerating keyless OIDC adoption.',
+    gcpApis: 'iam.googleapis.com/v1 (workloadIdentityPools & serviceAccounts:disable)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_FLEET_SOC_MATRIX: {
+    badge: 'SOC PILLAR 09 · MULTI-PROJECT FEDERATION',
+    title: 'Multi-Project SOC Posture Federation Matrix',
+    whatItDoes:
+      'Aggregates live security posture telemetry across all accessible GCP projects in your estate into a single comparative risk matrix.',
+    enterpriseValue:
+      'Gives CISOs and SecOps leads instant visibility into which projects have the highest blast radius.',
+    gcpApis: 'cloudresourcemanager · compute · iam · storage (multi-project)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_DEFCON1_LOCKDOWN: {
+    badge: 'SOC PILLAR 10 · DEFCON-1 LOCKDOWN',
+    title: 'Defcon-1 5-Stage Atomic Perimeter Lockdown',
+    whatItDoes:
+      'Stages a coordinated 5-step emergency containment plan (Ingress Lockdown, SA Key Revocation, Bucket PAP Seal, Audit Snapshot, and Quarantine Rules) behind explicit confirmation guardrails.',
+    enterpriseValue:
+      'Enables decisive, repeatable breach containment during a severe active incident.',
+    gcpApis: 'compute/firewalls · iam · storage · cloudresourcemanager',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_IAM_ESCALATION_SOLVER: {
+    badge: 'SOC PILLAR 11 · IAM ESCALATION SOLVER',
+    title: 'Transitive IAM Privilege Escalation Solver',
+    whatItDoes:
+      'Graphs transitive privilege-escalation edges (iam.serviceAccounts.actAs, getAccessToken, setIamPolicy, deploymentmanager) and provides 1-click edge severing.',
+    enterpriseValue:
+      'Uncovers hidden indirect paths that let low-privilege accounts escalate to Project Owner.',
+    gcpApis: 'cloudresourcemanager.googleapis.com/v1 · iam.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_VM_METADATA_SHIELDED: {
+    badge: 'SOC PILLAR 12 · VM vTPM & METADATA',
+    title: 'VM Shielded vTPM, OS Login & 169.254.169.254 Forensics',
+    whatItDoes:
+      'Audits GCE instances for Shielded VM vTPM/Integrity Monitoring, OS Login enforcement, serial-port backdoors, legacy metadata v0.1, and project-wide SSH key sprawl.',
+    enterpriseValue:
+      'Hardens Compute Engine hosts against SSRF metadata token theft and rootkit persistence.',
+    gcpApis: 'compute.googleapis.com/compute/v1/aggregated/instances',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_TLS_HEADER_DEEP_PROBE: {
+    badge: 'SOC PILLAR 13 · LIVE TLS 1.3 & HEADERS',
+    title: 'Live TLS 1.3 X.509 Handshake & Security Header Prober',
+    whatItDoes:
+      'Executes real TLS socket handshakes and HTTP header probes against your live Cloud Run/endpoint URLs to verify TLS 1.3, certificate expiry, HSTS, CSP, and unauthenticated access posture.',
+    enterpriseValue:
+      'Catches expiring certificates, weak ciphers, and missing browser security headers before scanners or attackers do.',
+    gcpApis: 'Node TLS Socket Probe · run.googleapis.com/v2',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_DATA_DLP_SECRET_HYGIENE: {
+    badge: 'SOC PILLAR 14 · BIGQUERY DLP & SECRETS',
+    title: 'BigQuery PII/DLP Schema Classifier & Secret Rotation',
+    whatItDoes:
+      'Scans BigQuery dataset schemas and ACLs for unmasked PII columns (SSN, email, IBAN, credit cards) and stale Secret Manager versions with 1-click rotation.',
+    enterpriseValue:
+      'Prevents GDPR/DORA data-governance violations and ensures cryptographic key hygiene.',
+    gcpApis: 'bigquery.googleapis.com/v2 · secretmanager.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_PURPLE_TEAM_BAS_ARENA: {
+    badge: 'SOC PILLAR 15 · PURPLE-TEAM BAS',
+    title: 'Purple-Team Breach & Attack Simulation (BAS) Stopwatch',
+    whatItDoes:
+      'Runs safe, read-only 4-stage MITRE ATT&CK telemetry probes and measures real end-to-end Cloud Audit Log ingestion latency in milliseconds.',
+    enterpriseValue:
+      'Proves your detection pipeline actually fires and quantifies real SIEM detection latency.',
+    gcpApis: 'logging.googleapis.com/v2 · cloudresourcemanager · iam',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_AI_RED_TEAM_FIREWALL: {
+    badge: 'SOC PILLAR 16 · AI RED-TEAM & MODEL ARMOR',
+    title: 'AI Red-Team & Vertex Model Armor Arena',
+    whatItDoes:
+      'Tests live Gemini/Vertex AI endpoints against prompt injection, jailbreaks, SSRF payloads, and IAM tool-call hijacking with Model Armor policy scoring.',
+    enterpriseValue:
+      'Hardens production GenAI applications and agentic workflows against OWASP LLM Top 10 attacks.',
+    gcpApis: 'aiplatform.googleapis.com · modelarmor.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_DNS_EGRESS_KMS_FORENSICS: {
+    badge: 'SOC PILLAR 17 · DNSSEC, EGRESS & KMS',
+    title: 'DNSSEC, VPC Egress Route Hijack & KMS Forensics',
+    whatItDoes:
+      'Audits Cloud DNS zones for DNSSEC, inspects VPC routes for 0.0.0.0/0 egress hijack risks, checks Private Google Access (PGA), and verifies Cloud KMS key rotation schedules.',
+    enterpriseValue:
+      'Secures outbound network paths, DNS integrity, and customer-managed encryption keys (CMEK).',
+    gcpApis: 'dns.googleapis.com · compute/routes · cloudkms.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_API_SURFACE_MINIMIZER: {
+    badge: 'SOC PILLAR 18 · API SURFACE MINIMIZER',
+    title: 'API Attack-Surface Scorer & Unused API Disabler',
+    whatItDoes:
+      'Scores all enabled Google Cloud APIs via serviceusage.googleapis.com, flags high-risk unused APIs, and lets you disable unnecessary attack surface in 1 click.',
+    enterpriseValue:
+      'Shrinks blast radius by shutting down unmonitored APIs that attackers could abuse for lateral movement.',
+    gcpApis: 'serviceusage.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_ARTIFACT_VULN_ATTESTOR: {
+    badge: 'SOC PILLAR 19 · ARTIFACT & BINARY AUTH',
+    title: 'Artifact Registry Digest Audit & Binary Authorization',
+    whatItDoes:
+      'Inspects Artifact Registry container repositories, Container Analysis vulnerability occurrences, and Binary Authorization attestation policies.',
+    enterpriseValue:
+      'Ensures only signed, verified, vulnerability-checked container images reach production.',
+    gcpApis: 'artifactregistry.googleapis.com · containeranalysis · binaryauthorization',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_AUTONOMOUS_SELF_HEALING_GUARDIAN: {
+    badge: 'SOC PILLAR 20 · 12-INVARIANT GUARDIAN',
+    title: '12-Invariant Zero-Trust Self-Healing Guardian',
+    whatItDoes:
+      'Continuously evaluates 12 live Zero-Trust security invariants across IAM, Firewalls, Storage, Compute, and Logging and reconciles drifted controls on demand.',
+    enterpriseValue:
+      'Eliminates configuration drift by enforcing a deterministic Zero-Trust baseline across the project.',
+    gcpApis: 'compute · iam · storage · logging · secretmanager',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_CLOUD_IDS_IPS_WAF: {
+    badge: 'SOC PILLAR 21 · CLOUD IDS / IPS & WAF',
+    title: 'Cloud IDS / IPS, Suricata 7.0 & Cloud Armor WAF',
+    whatItDoes:
+      'Inspects Cloud IDS endpoints, Cloud Armor L7 WAF security policies, OWASP ModSecurity rules, and automated IP auto-shun SOAR rules.',
+    enterpriseValue:
+      'Delivers deep packet inspection and Layer-7 DDoS/SQLi/XSS protection at the Google Cloud edge.',
+    gcpApis: 'ids.googleapis.com · compute.googleapis.com/v1/securityPolicies',
+    safetyMode: 'READ_ONLY',
+  },
   SRE_WAR_ROOM: {
     badge: '12-PILLAR INCIDENT COMMAND',
     title: 'SRE Incident War-Room — 14.4x SLO Burn Gate, Synthetic Prober & VPC-SC Perimeter',
