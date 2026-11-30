@@ -2149,9 +2149,10 @@ main:
                             '/projects/*/zones/*/instances/prod-*'
                         )
                       }
-                      className="text-[10px] font-mono text-blue-400 hover:underline cursor-pointer"
+                      className="text-[10.5px] font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                      title="Populates an example Eventarc resourceName wildcard filter (--trigger-event-filters-path-pattern) so the function only fires on matching resources instead of the entire project"
                     >
-                      + Fill Sample Path Wildcard ({activeAdvPreset?.samplePathPattern || '/projects/*/zones/*/instances/*'})
+                      Insert Example Filter (e.g. prod-*)
                     </button>
                   </div>
 
