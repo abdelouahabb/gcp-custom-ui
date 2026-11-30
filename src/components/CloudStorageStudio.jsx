@@ -1569,41 +1569,90 @@ export default function CloudStorageStudio({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowScoreBreakdown((prev) => !prev)}
-              title="Click to inspect the exact 5-check formula behind this Zero-Trust & FinOps bucket score"
-              className={`p-2.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border text-left transition-colors cursor-pointer ${
-                showScoreBreakdown
-                  ? 'border-amber-500 ring-1 ring-amber-500/35'
-                  : 'border-zinc-200 dark:border-zinc-800 hover:border-amber-500/45'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-1 text-[10px] uppercase text-zinc-400">
-                <span>Bucket Zero-Trust Score</span>
-                <span className="text-amber-500 font-bold normal-case">
-                  {showScoreBreakdown ? 'Hide ▴' : 'Why? ▾'}
-                </span>
-              </div>
+            <div className="relative group">
               <div
-                className={`text-sm font-extrabold mt-0.5 ${
-                  (selectedBucket?.postureScore ?? fleetStats.avgPosture) >= 85
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-amber-500'
+                onClick={() => setShowScoreBreakdown((prev) => !prev)}
+                className={`p-2.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border text-left transition-colors cursor-help ${
+                  showScoreBreakdown
+                    ? 'border-amber-500 ring-1 ring-amber-500/35'
+                    : 'border-zinc-200 dark:border-zinc-800 group-hover:border-amber-500/50'
                 }`}
               >
-                {selectedBucket?.postureScore ?? fleetStats.avgPosture}/100
+                <div className="flex items-center justify-between gap-1 text-[10px] uppercase text-zinc-400">
+                  <span>Bucket Zero-Trust Score</span>
+                  <span className="text-amber-500 font-bold normal-case">
+                    Hover Formula
+                  </span>
+                </div>
+                <div
+                  className={`text-sm font-extrabold mt-0.5 ${
+                    (selectedBucket?.postureScore ?? fleetStats.avgPosture) >= 85
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-amber-500'
+                  }`}
+                >
+                  {selectedBucket?.postureScore ?? fleetStats.avgPosture}/100
+                </div>
+                <div className="text-[10px] text-zinc-500 truncate">
+                  {(() => {
+                    const targetB = selectedBucket || buckets[0];
+                    if (!targetB) return `${fleetStats.unhardenedCount} bucket(s) need PAP/UBLA`;
+                    const failed = getBucketScoreBreakdown(targetB).filter((c) => !c.passed);
+                    if (failed.length === 0) return 'All 5 Zero-Trust & FinOps checks passed';
+                    return failed.map((c) => `-${c.penalty} ${c.shortFail}`).join(' · ');
+                  })()}
+                </div>
               </div>
-              <div className="text-[10px] text-zinc-500 truncate">
-                {(() => {
-                  const targetB = selectedBucket || buckets[0];
-                  if (!targetB) return `${fleetStats.unhardenedCount} bucket(s) need PAP/UBLA`;
-                  const failed = getBucketScoreBreakdown(targetB).filter((c) => !c.passed);
-                  if (failed.length === 0) return 'All 5 Zero-Trust & FinOps checks passed';
-                  return failed.map((c) => `-${c.penalty} ${c.shortFail}`).join(' · ');
-                })()}
-              </div>
-            </button>
+
+              {/* Real Floating Hover Informative Card */}
+              {(() => {
+                const targetB = selectedBucket || buckets[0];
+                if (!targetB) return null;
+                const checks = getBucketScoreBreakdown(targetB);
+                const totalDeductions = checks
+                  .filter((c) => !c.passed)
+                  .reduce((s, c) => s + c.penalty, 0);
+                return (
+                  <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 sm:left-auto sm:right-0 top-full mt-2 z-50 w-80 sm:w-96 p-3.5 rounded-xl bg-white dark:bg-[#141720] border border-zinc-200 dark:border-zinc-700 shadow-2xl space-y-2.5 pointer-events-none">
+                    <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2 font-mono">
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-amber-500">
+                          Zero-Trust &amp; FinOps Formula
+                        </div>
+                        <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate max-w-[220px]">
+                          gs://{targetB.name}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-black text-zinc-900 dark:text-zinc-100">
+                          {targetB.postureScore}/100
+                        </div>
+                        <div className="text-[10px] text-zinc-500">
+                          100 {totalDeductions > 0 ? `- ${totalDeductions}` : '- 0'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5 font-mono text-[10.5px]">
+                      {checks.map((c) => (
+                        <div
+                          key={c.id}
+                          className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg border ${
+                            c.passed
+                              ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-800 dark:text-emerald-200'
+                              : 'bg-amber-500/10 border-amber-500/35 text-amber-800 dark:text-amber-200'
+                          }`}
+                        >
+                          <span className="leading-snug">{c.label}</span>
+                          <span className="font-extrabold shrink-0">
+                            {c.passed ? 'PASS' : `-${c.penalty}`}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
 
             <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-zinc-200 dark:border-zinc-800">
               <div className="text-[10px] uppercase text-zinc-400">
@@ -1823,15 +1872,7 @@ export default function CloudStorageStudio({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {[...buckets]
-                  .sort((a, b) =>
-                    a.name === selectedBucket?.name
-                      ? -1
-                      : b.name === selectedBucket?.name
-                      ? 1
-                      : 0
-                  )
-                  .map((b) => {
+                {buckets.map((b) => {
                   const isSelected = selectedBucket?.name === b.name;
                   const isCheckedForBatch = selectedBucketNames.includes(b.name);
                   const isDeletingBucket = busyKey === `delete-${b.name}`;
@@ -1843,9 +1884,9 @@ export default function CloudStorageStudio({
                     <div
                       key={b.name}
                       onClick={() => !isDeletingBucket && handleSelectActiveBucket(b.name)}
-                      className={`relative overflow-hidden p-4 rounded-2xl border transition-all space-y-3 font-mono ${
+                      className={`relative p-4 rounded-2xl border transition-all space-y-3 font-mono ${
                         isDeletingBucket
-                          ? 'border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none pointer-events-none'
+                          ? 'overflow-hidden border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none pointer-events-none'
                           : isSelected
                           ? 'bg-amber-500/[0.06] border-amber-500 ring-1 ring-amber-500/40 shadow-md cursor-pointer'
                           : isCheckedForBatch
@@ -1920,17 +1961,15 @@ export default function CloudStorageStudio({
                       </div>
 
                       {(() => {
-                        const failedChecks = getBucketScoreBreakdown(b).filter((c) => !c.passed);
-                        const scoreTooltip =
-                          failedChecks.length === 0
-                            ? '100/100: All 5 Zero-Trust & FinOps checks passed (No Public IAM, PAP Enforced, UBLA, Lifecycle/Autoclass, Data Protection).'
-                            : `Starts at 100 · Deductions: ${failedChecks
-                                .map((c) => `-${c.penalty} (${c.label})`)
-                                .join('; ')}`;
+                        const allChecks = getBucketScoreBreakdown(b);
+                        const failedChecks = allChecks.filter((c) => !c.passed);
+                        const totalDed = failedChecks.reduce((s, c) => s + c.penalty, 0);
                         return (
-                          <div className="flex flex-col items-end gap-1 shrink-0">
+                          <div
+                            className="relative group/score flex flex-col items-end gap-1 shrink-0"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             <div
-                              title={scoreTooltip}
                               className={`px-2.5 py-1 rounded-xl text-xs font-extrabold border cursor-help ${
                                 b.postureScore >= 85
                                   ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
@@ -1946,6 +1985,35 @@ export default function CloudStorageStudio({
                                   .join(' · ')}
                               </div>
                             )}
+
+                            {/* Real Floating Hover Informative Card per Bucket */}
+                            <div className="invisible opacity-0 group-hover/score:visible group-hover/score:opacity-100 transition-all duration-150 absolute right-0 top-full mt-2 z-50 w-80 p-3 rounded-xl bg-white dark:bg-[#141720] border border-zinc-200 dark:border-zinc-700 shadow-2xl space-y-2 pointer-events-none text-left">
+                              <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-1.5">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500">
+                                  Score Breakdown
+                                </span>
+                                <span className="text-[11px] font-black text-zinc-900 dark:text-zinc-100">
+                                  100 {totalDed > 0 ? `- ${totalDed}` : '- 0'} = {b.postureScore}/100
+                                </span>
+                              </div>
+                              <div className="space-y-1 text-[10px]">
+                                {allChecks.map((c) => (
+                                  <div
+                                    key={c.id}
+                                    className={`flex items-center justify-between gap-2 px-2 py-1 rounded-md border ${
+                                      c.passed
+                                        ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-800 dark:text-emerald-200'
+                                        : 'bg-amber-500/10 border-amber-500/35 text-amber-800 dark:text-amber-200'
+                                    }`}
+                                  >
+                                    <span className="leading-snug">{c.label}</span>
+                                    <span className="font-extrabold shrink-0">
+                                      {c.passed ? 'PASS' : `-${c.penalty}`}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
                           </div>
                         );
                       })()}
