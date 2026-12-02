@@ -38504,7 +38504,7 @@ async function executeLiveDualEngineGemini({
             contents: [{ role: 'user', parts: [{ text: promptText }] }],
             generationConfig: {
               temperature,
-              maxOutputTokens: Math.max(Number(maxOutputTokens) || 2048, 2048),
+              maxOutputTokens: Math.max(Number(maxOutputTokens) || 8192, 8192),
             },
           },
           timeout: timeoutMs,
@@ -75595,8 +75595,8 @@ Structure your response in clean Markdown with:
       inlineApiKey,
       promptText,
       temperature: 0.2,
-      maxOutputTokens: 2048,
-      timeoutMs: 45000,
+      maxOutputTokens: 8192,
+      timeoutMs: 60000,
     });
 
     return res.json({

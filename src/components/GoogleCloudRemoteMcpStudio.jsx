@@ -3815,8 +3815,8 @@ export default function GoogleCloudRemoteMcpStudio({
                 <code className="font-mono">storage</code>,{' '}
                 <code className="font-mono">bigquery</code>,{' '}
                 <code className="font-mono">logging</code>, and{' '}
-                <code className="font-mono">developerknowledge</code> Remote MCP servers via
-                JSON-RPC 2.0 and grounds live Gemini inference (Keyless Vertex AI OAuth2 or Sealed AI Studio Key — zero synthetic fallback).
+                <code className="font-mono">cloudquotas</code> Remote MCP servers via
+                JSON-RPC 2.0 and grounds live Gemini 4 inference (Keyless Vertex AI OAuth2 or Sealed AI Studio Key — zero synthetic fallback).
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -3884,11 +3884,7 @@ export default function GoogleCloudRemoteMcpStudio({
               type="submit"
               data-feature-id="MCP_EXECUTE_GROUNDED_REVIEW"
               disabled={runningAgent}
-              className={`inline-flex items-center gap-2 rounded-md text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 ${
-                agentPreferredProvider === 'VERTEX_AI_OAUTH'
-                  ? 'bg-emerald-600 hover:bg-emerald-500'
-                  : 'bg-blue-600 hover:bg-blue-500'
-              }`}
+              className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>
