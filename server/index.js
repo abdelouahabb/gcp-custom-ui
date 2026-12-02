@@ -74219,7 +74219,13 @@ function getOrInitMcpLedger(projectId) {
   return mcpInvocationLedgerStore.get(projectId);
 }
 
-function synthesizeMcpDefaultArguments(tool, projectId, region = 'us-central1', serverId = '') {
+function synthesizeMcpDefaultArguments(
+  tool,
+  projectId,
+  region = 'us-central1',
+  serverId = '',
+  detectedZone = ''
+) {
   const props = tool?.inputSchema?.properties || {};
   const required = new Set(tool?.inputSchema?.required || []);
   const toolName = String(tool?.name || '');
@@ -74238,7 +74244,7 @@ function synthesizeMcpDefaultArguments(tool, projectId, region = 'us-central1', 
     } else if (key === 'region' || key === 'location') {
       args[key] = region;
     } else if (key === 'zone') {
-      args[key] = `${region}-a`;
+      args[key] = detectedZone || `${region}-a`;
     } else if (key === 'parent') {
       if (serverId === 'cloudbilling' && !required.has('parent')) {
         // Do not filter top-level billing accounts by project parent
@@ -74622,6 +74628,33 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
       mcpToolSchemaCache.set(`${serverId}:${projectId}`, rawTools);
     }
 
+    // For Compute MCP, dynamically discover the actual live zone of a running (or existing) VM
+    // so list_instances / get_instance pre-fills the real zone instead of assuming `${region}-a`.
+    let detectedZone = '';
+    if (serverId === 'compute') {
+      try {
+        const agg = await gcpFetch(
+          `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/instances?maxResults=50`,
+          token,
+          projectId,
+          { timeout: 3000 }
+        );
+        let fallbackZone = '';
+        for (const [scopeKey, scopeVal] of Object.entries(agg?.items || {})) {
+          const z = scopeKey.replace(/^zones\//, '');
+          const list = scopeVal?.instances || [];
+          if (list.length > 0 && !fallbackZone) fallbackZone = z;
+          if (list.some((vm) => vm.status === 'RUNNING')) {
+            detectedZone = z;
+            break;
+          }
+        }
+        if (!detectedZone) detectedZone = fallbackZone;
+      } catch {
+        // ignore if compute API is disabled or slow
+      }
+    }
+
     const tools = rawTools.map((t) => ({
       name: t.name,
       description: t.description || '',
@@ -74636,7 +74669,8 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
         t,
         projectId,
         region,
-        serverId || ''
+        serverId || '',
+        detectedZone
       ),
     }));
 
