@@ -24,9 +24,9 @@
 
 ---
 
-## Beat 1 · "The USB-C for AI" — Live Tool Discovery (`tools/list`) [~1.5 min]
+## Beat 1: What is MCP? Live Tool Discovery (tools/list) [~1.5 min]
 
-- **Click in Demo Director**: **Run Beat 1: Discover BigQuery MCP Tools**
+- **Click in Demo Director**: **`Run Beat 1: Discover BigQuery MCP Tools`**
 - **What happens live**: Sends a real JSON-RPC 2.0 `tools/list` request to `https://bigquery.googleapis.com/mcp` and scrolls to the live Tool Workbench.
 - **What to point out to attendees**:
   - Notice we did **not** install a BigQuery plugin or write an SDK wrapper.
@@ -35,39 +35,39 @@
 
 ---
 
-## Beat 2 · "Zero Local Servers, Real IAM" — Live `tools/call` [~1.5 min]
+## Beat 2: Zero Local Servers, Real IAM (tools/call) [~1.5 min]
 
-- **Click in Demo Director**: **Run Beat 2: Open Cloud Storage MCP Call**
-- **What happens live**: Probes `https://storage.googleapis.com/storage/mcp` (`200 OK`) and loads a read-only `tools/call` (`list_buckets`) in the JSON-RPC workbench. Click **Execute Live**.
+- **Click in Demo Director**: **`Next →`** → **`Run Beat 2: Open Cloud Storage MCP Call`** → then click **`Invoke MCP tools/call (list_buckets) on <projectId>`**
+- **What happens live**: Probes `https://storage.googleapis.com/storage/mcp` (`200 OK`) and executes `list_buckets` live in the JSON-RPC workbench.
 - **What to point out to attendees**:
   - Look at the exact JSON-RPC 2.0 request and live GCP response.
   - **What is `x-goog-user-project`?** Because a human OAuth2 token (ADC / `gcloud auth`) isn't bound to one single GCP project (you may belong to 10+ projects), the HTTP header `x-goog-user-project: <project-id>` tells Google Cloud **which project to charge API quota and billing to** and **which project's enabled APIs to check** — with **zero JSON private keys on disk**, while Google Cloud IAM enforces your exact permissions at the API boundary.
 
 ---
 
-## Beat 3 · "From Raw Telemetry to Action" — 4-Server Parallel Playbook [~2 min]
+## Beat 3: From Telemetry to Action (Multi-Server Playbook) [~2 min]
 
-- **Click in Demo Director**: **Run Beat 3: Execute 4-Server FinOps Playbook** (or Zero-Trust Security Playbook)
-- **What happens live**: Fires parallel JSON-RPC 2.0 `tools/call` requests across 4 official `*.googleapis.com/mcp` servers simultaneously (`cloudbilling`, `storage`, `logging`, `bigquery`) and synthesizes actionable remediation cards.
+- **Click in Demo Director**: **`Next →`** → **`Run Beat 3: Execute FinOps MCP Playbook`**
+- **What happens live**: Fires parallel JSON-RPC 2.0 `tools/call` requests across Compute + Storage MCP endpoints (`FINOPS_WASTE_AUDIT`) and synthesizes actionable remediation cards.
 - **What to point out to attendees**:
-  - One uniform protocol across Billing, Storage, Logging, and BigQuery.
+  - One uniform protocol across Google Cloud services.
   - Because MCP returns structured payloads, our app (or an AI agent) turns live multi-service telemetry into concrete, prioritized actions in seconds.
 
 ---
 
-## Beat 4 · "Zero-Hallucination SRE" — Gemini 4 + 5 Live MCP Servers [~2.5 min]
+## Beat 4: Zero-Hallucination SRE (Gemini 4 + 5 MCP Servers) [~2.5 min]
 
-- **Click in Demo Director**: **Run Beat 4: Gemini 4 Grounded Multi-MCP Review**
-- **What happens live**: Invokes **Gemini 4 (`gemini-4-neon`)** grounded strictly on live JSON-RPC outputs from 5 official Remote MCP servers (`cloudbilling`, `storage`, `bigquery`, `logging`, `developerknowledge`).
+- **Click in Demo Director**: **`Next →`** → **`Run Beat 4: Gemini 4 Grounded Multi-MCP Review`**
+- **What happens live**: Invokes **Gemini 4 (`gemini-4-neon`)** grounded strictly on live JSON-RPC outputs from 5 official Remote MCP servers (`cloudbilling`, `storage`, `bigquery`, `logging`, `cloudquotas`).
 - **What to point out to attendees**:
-  - An LLM alone guesses from training data; **Gemini 4 + Remote MCP** inspects your *actual* live project right now, plus official Google Developer Knowledge docs via `developerknowledge.googleapis.com/mcp`, producing a zero-hallucination architectural review.
+  - An LLM alone guesses from training data; **Gemini 4 + Remote MCP** inspects your *actual* live project right now, producing a zero-hallucination architectural review.
 
 ---
 
-## Beat 5 · "Take It Home in 30 Seconds" — Safe Zero-Overwrite IDE Merger [~1.5 min]
+## Beat 5: Take It Home in 30s (Safe IDE Config Merger) [~1.5 min]
 
-- **Click in Demo Director**: **Run Beat 5: Open Safe IDE Config Merger**
-- **What happens live**: Opens **Pillar 3 (`3-Stage Safe IDE Config Merger`)**, auto-reads your local IDE config (`.mcp.json`, `~/.gemini/settings.json`, `~/.cursor/mcp.json`, or `~/.claude.json`), previews the existing JSON, then click **2. Merge & Preview** → **3. Save As…**.
+- **Click in Demo Director**: **`Next →`** → **`Run Beat 5: Open Safe IDE Config Merger`**
+- **Then click in order**: **`1. Auto-Read Existing`** (or click an existing IDE card) → **`2. Merge & Preview (8)`** → point to **`3. Save As…`**.
 - **What to point out to attendees**:
   - Every developer in the room can wire Google Cloud Remote MCP into Gemini CLI, Antigravity, Cursor, or Claude Code in 30 seconds.
   - Notice the safety-first design: **Read → Merge & Preview in browser memory → Save As** (never blindly overwrites existing IDE settings).
