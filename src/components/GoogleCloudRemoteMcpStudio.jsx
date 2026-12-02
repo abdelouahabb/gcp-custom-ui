@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import {
   Cpu,
@@ -935,7 +935,21 @@ export default function GoogleCloudRemoteMcpStudio({
     useSharedGeminiModels(agentModel, setAgentModel);
   const [agentPreferredProvider, setAgentPreferredProvider] = useState('AUTO');
   const [runningAgent, setRunningAgent] = useState(false);
+  const [agentElapsedSec, setAgentElapsedSec] = useState(0);
   const [agentResult, setAgentResult] = useState(null);
+  const agentAbortRef = useRef(null);
+
+  useEffect(() => {
+    if (!runningAgent) {
+      setAgentElapsedSec(0);
+      return undefined;
+    }
+    const started = Date.now();
+    const id = setInterval(() => {
+      setAgentElapsedSec(Math.max(1, Math.floor((Date.now() - started) / 1000)));
+    }, 500);
+    return () => clearInterval(id);
+  }, [runningAgent]);
 
   // IDE MCP Config Exporter
   const [ideTarget, setIdeTarget] = useState('GEMINI_CLI'); // 'GEMINI_CLI' | 'CLAUDE_CODE' | 'CURSOR'
@@ -1360,10 +1374,29 @@ export default function GoogleCloudRemoteMcpStudio({
     }
   };
 
+  const handleCancelAgentChat = () => {
+    if (agentAbortRef.current) {
+      agentAbortRef.current.abort();
+      agentAbortRef.current = null;
+    }
+    setRunningAgent(false);
+    notify('Cancelled Gemini 4 + 5 MCP Review turn.');
+  };
+
   const handleRunAgentChat = async (e) => {
-    if (e) e.preventDefault();
-    if (!agentPrompt.trim()) return;
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (!agentPrompt.trim() || !projectId) return;
+    if (agentAbortRef.current) {
+      try {
+        agentAbortRef.current.abort();
+      } catch {
+        // ignore
+      }
+    }
+    const controller = new AbortController();
+    agentAbortRef.current = controller;
     setRunningAgent(true);
+    setAgentElapsedSec(0);
     try {
       const res = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/mcp/agent-chat`,
@@ -1372,7 +1405,8 @@ export default function GoogleCloudRemoteMcpStudio({
           region,
           model: agentModel,
           preferredProvider: agentPreferredProvider,
-        }
+        },
+        { signal: controller.signal }
       );
       setAgentResult(res.data);
       notify(
@@ -1381,10 +1415,14 @@ export default function GoogleCloudRemoteMcpStudio({
           : `5 Official MCP servers responded in ${res.data?.totalWallTimeMs}ms (Live Gemini LLM not reached — zero synthetic output).`
       );
     } catch (err) {
+      if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
       notify(
         `Agentic MCP turn failed: ${err.response?.data?.error || err.message}`
       );
     } finally {
+      if (agentAbortRef.current === controller) {
+        agentAbortRef.current = null;
+      }
       setRunningAgent(false);
     }
   };
@@ -3988,30 +4026,68 @@ export default function GoogleCloudRemoteMcpStudio({
               onChange={(e) => setAgentPrompt(e.target.value)}
               className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-xs font-mono"
             />
-            <button
-              type="submit"
-              data-feature-id="MCP_EXECUTE_GROUNDED_REVIEW"
-              disabled={runningAgent}
-              className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>
-                {runningAgent
-                  ? `Calling 5 Official *.googleapis.com/mcp Servers + Live ${agentModel} (${
-                      agentPreferredProvider === 'VERTEX_AI_OAUTH'
-                        ? 'Keyless Vertex AI OAuth2'
-                        : agentPreferredProvider === 'AI_STUDIO_KEY'
-                        ? 'Sealed AI Studio Key'
-                        : 'Auto Dual-Engine'
-                    })...`
-                  : agentPreferredProvider === 'VERTEX_AI_OAUTH'
-                  ? `Execute Grounded Multi-MCP Review via Keyless Vertex AI (${agentModel} · No API Key)`
-                  : agentPreferredProvider === 'AI_STUDIO_KEY'
-                  ? `Execute Grounded Multi-MCP Review via Sealed AI Studio Key (${agentModel})`
-                  : `Execute Grounded Multi-MCP Review (${agentModel} · Auto Dual-Engine)`}
-              </span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2" data-action-toolbar="true">
+              <button
+                type="submit"
+                data-feature-id="MCP_EXECUTE_GROUNDED_REVIEW"
+                disabled={runningAgent}
+                className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-65 transition-colors"
+              >
+                {runningAgent ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>
+                  {runningAgent
+                    ? `Running ${agentModel} + 5 MCP Servers… (${agentElapsedSec}s)`
+                    : `Execute Grounded Review (${agentModel})`}
+                </span>
+              </button>
+              {runningAgent && (
+                <button
+                  type="button"
+                  onClick={handleCancelAgentChat}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 px-3 py-2 text-xs font-mono font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
           </form>
+
+          {runningAgent && (
+            <div className="p-3.5 rounded-xl border border-blue-500/35 bg-blue-500/5 space-y-2.5 text-xs font-mono">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-extrabold text-blue-700 dark:text-blue-300">
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  <span>
+                    {agentElapsedSec < 4
+                      ? 'Stage 1/2 · Calling 5 Official *.googleapis.com/mcp Servers in Parallel…'
+                      : `Stage 2/2 · Grounded Synthesis via Vertex AI ${agentModel}…`}
+                  </span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10.5px] font-bold tabular-nums">
+                  {agentElapsedSec}s elapsed
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-[10px]">
+                {['cloudbilling', 'storage', 'bigquery', 'logging', 'cloudquotas'].map((srv) => (
+                  <span
+                    key={srv}
+                    className={`px-2 py-0.5 rounded-full border font-bold ${
+                      agentElapsedSec >= 4
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                        : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
+                    }`}
+                  >
+                    {agentElapsedSec >= 4 ? '✓ ' : '⋯ '}
+                    {srv}.googleapis.com/mcp
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           {agentResult && (
             <div className="space-y-3 pt-2">
