@@ -1269,6 +1269,7 @@ export default function GoogleCloudRemoteMcpStudio({
     setToolArgsJson(JSON.stringify(toolObj.defaultArguments || {}, null, 2));
     setToolCallResult(null);
     setDestructivePending(null);
+    setWireEnvelopeView('TOOLS_CALL');
   };
 
   const handleInvokeMcpTool = async (confirmDestructive = false) => {
@@ -3323,10 +3324,22 @@ export default function GoogleCloudRemoteMcpStudio({
                       Tool: <span className="text-blue-600 dark:text-blue-400">{activeToolObj.name}</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
-                      <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">
+                      <span
+                        className={`px-2 py-0.5 rounded-full font-bold border ${
+                          activeToolObj.annotations?.readOnlyHint
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                            : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-transparent'
+                        }`}
+                      >
                         readOnlyHint: {String(Boolean(activeToolObj.annotations?.readOnlyHint))}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">
+                      <span
+                        className={`px-2 py-0.5 rounded-full font-bold border ${
+                          activeToolObj.annotations?.destructiveHint
+                            ? 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/40'
+                            : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-transparent'
+                        }`}
+                      >
                         destructiveHint: {String(Boolean(activeToolObj.annotations?.destructiveHint))}
                       </span>
                       <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">
@@ -3516,16 +3529,23 @@ export default function GoogleCloudRemoteMcpStudio({
                   {/* Live MCP JSON-RPC 2.0 Wire Envelope Inspector (Shows why 1 protocol works across all 48 GCP services) */}
                   <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 overflow-hidden">
                     <div className="px-3 py-2 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-100/80 dark:bg-zinc-900/90">
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0 flex-wrap">
                         <Code2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                         <span className="text-[10.5px] font-mono font-extrabold text-zinc-800 dark:text-zinc-200">
-                          MCP Wire Protocol (Same Envelope Across All 48 GCP Services)
+                          MCP Wire Protocol
                         </span>
+                        {activeToolObj.annotations?.destructiveHint && (
+                          <span className="px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/35 text-red-600 dark:text-red-400 text-[9.5px] font-mono font-extrabold">
+                            DESTRUCTIVE · HUMAN GATE
+                          </span>
+                        )}
                       </div>
                       <div className="inline-flex rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-0.5 text-[10px] font-mono font-bold" data-action-toolbar="true">
                         {[
-                          { id: 'TOOLS_LIST', label: 'tools/list' },
-                          { id: 'TOOLS_CALL', label: 'tools/call' },
+                          ...(!activeToolObj.annotations?.destructiveHint
+                            ? [{ id: 'TOOLS_LIST', label: 'tools/list (Discovery)' }]
+                            : []),
+                          { id: 'TOOLS_CALL', label: `tools/call (${activeToolObj.name})` },
                           { id: 'HIDDEN', label: 'Hide' },
                         ].map((tab) => (
                           <button
@@ -3533,7 +3553,9 @@ export default function GoogleCloudRemoteMcpStudio({
                             type="button"
                             onClick={() => setWireEnvelopeView(tab.id)}
                             className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
-                              wireEnvelopeView === tab.id
+                              (activeToolObj.annotations?.destructiveHint && wireEnvelopeView === 'TOOLS_LIST'
+                                ? 'TOOLS_CALL'
+                                : wireEnvelopeView) === tab.id
                                 ? 'bg-amber-500 text-zinc-950'
                                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                             }`}
@@ -3550,8 +3572,12 @@ export default function GoogleCloudRemoteMcpStudio({
                       } catch {
                         parsedArgs = {};
                       }
+                      const effectiveWireView =
+                        activeToolObj.annotations?.destructiveHint && wireEnvelopeView === 'TOOLS_LIST'
+                          ? 'TOOLS_CALL'
+                          : wireEnvelopeView;
                       const envelope =
-                        wireEnvelopeView === 'TOOLS_LIST'
+                        effectiveWireView === 'TOOLS_LIST'
                           ? { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }
                           : {
                               jsonrpc: '2.0',
@@ -3594,7 +3620,11 @@ export default function GoogleCloudRemoteMcpStudio({
                       data-feature-id="MCP_INVOKE_TOOL_CALL"
                       disabled={callingTool}
                       onClick={() => handleInvokeMcpTool(false)}
-                      className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                      className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 ${
+                        activeToolObj.annotations?.destructiveHint
+                          ? 'border border-red-500/45 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400'
+                          : 'bg-blue-600 hover:bg-blue-500 text-white'
+                      }`}
                     >
                       <Play className="w-3.5 h-3.5" />
                       <span>
@@ -3876,10 +3906,10 @@ export default function GoogleCloudRemoteMcpStudio({
         )}
       </div>
 
-      {/* SECTION 3: GEMINI 4 + OFFICIAL REMOTE MCP TOOL-CALLING AGENT & IDE CONFIG EXPORTER */}
-      <div id="mcp-demo-gemini" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left 7 Cols: Gemini Agentic MCP Tool-Calling Console */}
-        <div className="lg:col-span-7 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 space-y-3">
+      {/* SECTION 3: GEMINI 4 + OFFICIAL REMOTE MCP TOOL-CALLING AGENT (FULL WIDTH) */}
+      <div id="mcp-demo-gemini" className="scroll-mt-24 space-y-6">
+        {/* Full-Width: Gemini Agentic MCP Tool-Calling Console */}
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
@@ -4056,8 +4086,8 @@ export default function GoogleCloudRemoteMcpStudio({
           )}
         </div>
 
-        {/* Right 5 Cols: 1-Click IDE MCP Config Bundle Exporter */}
-        <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 space-y-3">
+        {/* Standalone Full-Width Section: 1-Click IDE MCP Config Bundle Exporter */}
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
