@@ -724,6 +724,7 @@ export default function GoogleCloudRemoteMcpStudio({
   // Interactive 5-Beat Live Stage Demo Mode ("What is MCP & Why Google Cloud Remote MCP?")
   const [demoModeOpen, setDemoModeOpen] = useState(false);
   const [demoBeatIdx, setDemoBeatIdx] = useState(0);
+  const [wireEnvelopeView, setWireEnvelopeView] = useState('TOOLS_CALL'); // 'TOOLS_LIST' | 'TOOLS_CALL' | 'HIDDEN'
 
   const scrollToMcpSection = (elId) => {
     setTimeout(() => {
@@ -1636,6 +1637,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 '"Notice we installed zero plugins. One HTTPS POST to bigquery.googleapis.com/mcp returns live self-describing tools and tells the AI which calls are read-only safe vs destructive."',
               ctaLabel: 'Run Beat 1: Discover BigQuery MCP Tools',
               run: () => {
+                setWireEnvelopeView('TOOLS_LIST');
                 fetchToolsForServer('bigquery');
                 scrollToMcpSection('mcp-demo-workbench');
               },
@@ -1650,6 +1652,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 '"Let’s inspect storage.googleapis.com/storage/mcp and execute list_buckets live. Notice the x-goog-user-project header: since your personal OAuth2 login can access many GCP projects, this header tells Google which project to attribute quota and billing to — while GCP IAM enforces your exact permissions."',
               ctaLabel: 'Run Beat 2: Open Cloud Storage MCP Call',
               run: () => {
+                setWireEnvelopeView('TOOLS_CALL');
                 fetchToolsForServer('storage');
                 scrollToMcpSection('mcp-demo-workbench');
               },
@@ -3509,6 +3512,81 @@ export default function GoogleCloudRemoteMcpStudio({
                       </div>
                     </div>
                   )}
+
+                  {/* Live MCP JSON-RPC 2.0 Wire Envelope Inspector (Shows why 1 protocol works across all 48 GCP services) */}
+                  <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 overflow-hidden">
+                    <div className="px-3 py-2 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-100/80 dark:bg-zinc-900/90">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Code2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <span className="text-[10.5px] font-mono font-extrabold text-zinc-800 dark:text-zinc-200">
+                          MCP Wire Protocol (Same Envelope Across All 48 GCP Services)
+                        </span>
+                      </div>
+                      <div className="inline-flex rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-0.5 text-[10px] font-mono font-bold" data-action-toolbar="true">
+                        {[
+                          { id: 'TOOLS_LIST', label: 'tools/list' },
+                          { id: 'TOOLS_CALL', label: 'tools/call' },
+                          { id: 'HIDDEN', label: 'Hide' },
+                        ].map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setWireEnvelopeView(tab.id)}
+                            className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                              wireEnvelopeView === tab.id
+                                ? 'bg-amber-500 text-zinc-950'
+                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    {wireEnvelopeView !== 'HIDDEN' && (() => {
+                      let parsedArgs = {};
+                      try {
+                        parsedArgs = JSON.parse(toolArgsJson || '{}');
+                      } catch {
+                        parsedArgs = {};
+                      }
+                      const envelope =
+                        wireEnvelopeView === 'TOOLS_LIST'
+                          ? { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }
+                          : {
+                              jsonrpc: '2.0',
+                              id: 2,
+                              method: 'tools/call',
+                              params: {
+                                name: activeToolObj.name,
+                                arguments: parsedArgs,
+                              },
+                            };
+                      return (
+                        <div className="p-3 space-y-2 text-[11px] font-mono">
+                          <div className="flex flex-wrap items-center gap-2 text-[10.5px]">
+                            <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 font-extrabold">
+                              POST
+                            </span>
+                            <code className="text-zinc-900 dark:text-zinc-100 font-bold break-all">
+                              {serverToolsData?.endpointUrl || `https://${selectedServerId}.googleapis.com/mcp`}
+                            </code>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-500 dark:text-zinc-400">
+                            <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+                              Authorization: Bearer &lt;OAuth2&gt;
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold">
+                              x-goog-user-project: {projectId}
+                            </span>
+                          </div>
+                          <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[11px] overflow-x-auto max-h-40 leading-relaxed">
+                            {JSON.stringify(envelope, null, 2)}
+                          </pre>
+                        </div>
+                      );
+                    })()}
+                  </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button
