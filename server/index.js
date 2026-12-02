@@ -74490,6 +74490,10 @@ function synthesizeMcpDefaultArguments(
         serverId === 'compute' &&
         toolName.includes('instance') &&
         !toolName.includes('group') &&
+        !toolName.includes('template') &&
+        !toolName.includes('managed') &&
+        !tool?.annotations?.destructiveHint &&
+        !/^(delete_|stop_|reset_|create_)/i.test(toolName) &&
         locHints?.computeInstanceName
       ) {
         args[key] = locHints.computeInstanceName;
@@ -74513,11 +74517,27 @@ function synthesizeMcpDefaultArguments(
       args[key] = locHints.billingAccountName;
     } else if (key === 'permissions' && serverId === 'cloudbilling' && toolName === 'test_iam_permissions') {
       args[key] = ['billing.accounts.get'];
-    } else if (key === 'instance' && serverId === 'compute' && locHints?.computeInstanceName) {
+    } else if (
+      key === 'instance' &&
+      serverId === 'compute' &&
+      locHints?.computeInstanceName &&
+      !tool?.annotations?.destructiveHint &&
+      !/^(delete_|stop_|reset_|create_)/i.test(toolName)
+    ) {
       args[key] = locHints.computeInstanceName;
-    } else if ((key === 'bucketName' || key === 'bucket') && locHints?.storageBucketName && toolName !== 'create_bucket') {
+    } else if (
+      (key === 'bucketName' || key === 'bucket') &&
+      locHints?.storageBucketName &&
+      !tool?.annotations?.destructiveHint &&
+      !/^(create_|delete_)/i.test(toolName)
+    ) {
       args[key] = locHints.storageBucketName;
-    } else if ((key === 'objectName' || key === 'object') && locHints?.storageObjectName) {
+    } else if (
+      (key === 'objectName' || key === 'object') &&
+      locHints?.storageObjectName &&
+      !tool?.annotations?.destructiveHint &&
+      !/^(delete_|write_)/i.test(toolName)
+    ) {
       args[key] = locHints.storageObjectName;
     } else if ((key === 'datasetId' || key === 'dataset_id') && locHints?.bqDatasetId) {
       args[key] = locHints.bqDatasetId;
