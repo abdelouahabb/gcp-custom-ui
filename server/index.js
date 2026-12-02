@@ -74219,6 +74219,112 @@ function getOrInitMcpLedger(projectId) {
   return mcpInvocationLedgerStore.get(projectId);
 }
 
+const mcpLocationHintsCache = new Map(); // projectId -> { ts, hints }
+
+async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 'us-central1') {
+  const cached = mcpLocationHintsCache.get(projectId);
+  if (cached && Date.now() - cached.ts < 30000) {
+    return cached.hints;
+  }
+
+  const hints = {
+    computeZone: '',
+    computeRegion: '',
+    runRegion: '',
+    gkeLocation: '',
+    alloydbRegion: '',
+    sqlRegion: '',
+    primaryRegion: fallbackRegion || 'us-central1',
+  };
+
+  try {
+    const [vmsRes, runRes, gkeRes, alloyRes, sqlRes] = await Promise.all([
+      gcpFetch(
+        `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/instances?maxResults=50`,
+        token,
+        projectId,
+        { timeout: 2500 }
+      ).catch(() => null),
+      gcpFetch(
+        `https://run.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/services`,
+        token,
+        projectId,
+        { timeout: 2500 }
+      ).catch(() => null),
+      gcpFetch(
+        `https://container.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/-/clusters`,
+        token,
+        projectId,
+        { timeout: 2500 }
+      ).catch(() => null),
+      gcpFetch(
+        `https://alloydb.googleapis.com/v1beta/projects/${encodeURIComponent(projectId)}/locations/-/clusters`,
+        token,
+        projectId,
+        { timeout: 2500 }
+      ).catch(() => null),
+      gcpFetch(
+        `https://sqladmin.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances`,
+        token,
+        projectId,
+        { timeout: 2500 }
+      ).catch(() => null),
+    ]);
+
+    // 1. Compute Engine live zone & region
+    let fallbackVmZone = '';
+    for (const [scopeKey, scopeVal] of Object.entries(vmsRes?.items || {})) {
+      const z = scopeKey.replace(/^zones\//, '');
+      const list = scopeVal?.instances || [];
+      if (list.length > 0 && !fallbackVmZone) fallbackVmZone = z;
+      if (list.some((vm) => vm.status === 'RUNNING')) {
+        hints.computeZone = z;
+        break;
+      }
+    }
+    if (!hints.computeZone && fallbackVmZone) hints.computeZone = fallbackVmZone;
+    if (hints.computeZone) {
+      hints.computeRegion = hints.computeZone.replace(/-[a-z]$/, '');
+    }
+
+    // 2. Cloud Run live region
+    const firstRun = (runRes?.services || [])[0];
+    if (firstRun?.name) {
+      const parts = String(firstRun.name).split('/');
+      if (parts[3]) hints.runRegion = parts[3];
+    }
+
+    // 3. GKE live location
+    const firstGke = (gkeRes?.clusters || [])[0];
+    if (firstGke?.location) hints.gkeLocation = firstGke.location;
+
+    // 4. AlloyDB live region
+    const firstAlloy = (alloyRes?.clusters || [])[0];
+    if (firstAlloy?.name) {
+      const parts = String(firstAlloy.name).split('/');
+      if (parts[3]) hints.alloydbRegion = parts[3];
+    }
+
+    // 5. Cloud SQL live region
+    const firstSql = (sqlRes?.items || [])[0];
+    if (firstSql?.region) hints.sqlRegion = firstSql.region;
+
+    hints.primaryRegion =
+      hints.computeRegion ||
+      hints.runRegion ||
+      hints.sqlRegion ||
+      hints.alloydbRegion ||
+      (hints.gkeLocation ? hints.gkeLocation.replace(/-[a-z]$/, '') : '') ||
+      fallbackRegion ||
+      'us-central1';
+  } catch {
+    // keep safe fallbacks
+  }
+
+  mcpLocationHintsCache.set(projectId, { ts: Date.now(), hints });
+  return hints;
+}
+
 function synthesizeMcpDefaultArguments(
   tool,
   projectId,
@@ -74628,32 +74734,19 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
       mcpToolSchemaCache.set(`${serverId}:${projectId}`, rawTools);
     }
 
-    // For Compute MCP, dynamically discover the actual live zone of a running (or existing) VM
-    // so list_instances / get_instance pre-fills the real zone instead of assuming `${region}-a`.
-    let detectedZone = '';
-    if (serverId === 'compute') {
-      try {
-        const agg = await gcpFetch(
-          `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/instances?maxResults=50`,
-          token,
-          projectId,
-          { timeout: 3000 }
-        );
-        let fallbackZone = '';
-        for (const [scopeKey, scopeVal] of Object.entries(agg?.items || {})) {
-          const z = scopeKey.replace(/^zones\//, '');
-          const list = scopeVal?.instances || [];
-          if (list.length > 0 && !fallbackZone) fallbackZone = z;
-          if (list.some((vm) => vm.status === 'RUNNING')) {
-            detectedZone = z;
-            break;
-          }
-        }
-        if (!detectedZone) detectedZone = fallbackZone;
-      } catch {
-        // ignore if compute API is disabled or slow
-      }
-    }
+    // Dynamically discover actual live zones & regions across Compute, Cloud Run, GKE, AlloyDB, and Cloud SQL
+    // so every regional/zonal MCP tool pre-fills the real location where resources live instead of assuming defaults.
+    const locHints = await detectProjectMcpLocationHints(projectId, token, region);
+    const effectiveRegionByServer = {
+      compute: locHints.computeRegion || locHints.primaryRegion,
+      run: locHints.runRegion || locHints.primaryRegion,
+      container: locHints.gkeLocation || locHints.primaryRegion,
+      alloydb: locHints.alloydbRegion || locHints.primaryRegion,
+      sqladmin: locHints.sqlRegion || locHints.primaryRegion,
+      cloudsql: locHints.sqlRegion || locHints.primaryRegion,
+    };
+    const effectiveRegion = effectiveRegionByServer[serverId] || locHints.primaryRegion || region;
+    const detectedZone = locHints.computeZone || `${effectiveRegion}-a`;
 
     const tools = rawTools.map((t) => ({
       name: t.name,
@@ -74668,7 +74761,7 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
       defaultArguments: synthesizeMcpDefaultArguments(
         t,
         projectId,
-        region,
+        effectiveRegion,
         serverId || '',
         detectedZone
       ),
@@ -74845,6 +74938,10 @@ app.post('/api/project/:projectId/mcp/run-triage-chain', async (req, res) => {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
 
+    const locHints = await detectProjectMcpLocationHints(projectId, token, region);
+    const runEffectiveRegion = locHints.runRegion || locHints.primaryRegion || region;
+    const primaryEffectiveRegion = locHints.primaryRegion || region;
+
     const chains = {
       SRE_INCIDENT_ROOT_CAUSE: {
         title: '360° Autonomous SRE Outage, Trace & Log Triage Chain',
@@ -74854,7 +74951,7 @@ app.post('/api/project/:projectId/mcp/run-triage-chain', async (req, res) => {
             serverId: 'run',
             endpointUrl: 'https://run.googleapis.com/mcp',
             toolName: 'list_services',
-            arguments: { project: projectId, region },
+            arguments: { project: projectId, region: runEffectiveRegion },
           },
           {
             stepId: 'audit_logs',
@@ -74951,8 +75048,7 @@ app.post('/api/project/:projectId/mcp/run-triage-chain', async (req, res) => {
             toolName: 'execute_sql_readonly',
             arguments: {
               projectId,
-              query:
-                "SELECT @@project_id AS project_id, 'us-central1' AS region, 'BigQuery Remote MCP (JSON-RPC 2.0)' AS mcp_engine, CURRENT_TIMESTAMP() AS server_timestamp, 1 AS health_check",
+              query: `SELECT @@project_id AS project_id, '${primaryEffectiveRegion}' AS region, 'BigQuery Remote MCP (JSON-RPC 2.0)' AS mcp_engine, CURRENT_TIMESTAMP() AS server_timestamp, 1 AS health_check`,
             },
           },
           {
