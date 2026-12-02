@@ -74239,11 +74239,13 @@ async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 
     alloydbClusterName: '',
     sqlRegion: '',
     sqlInstanceName: '',
+    storageBucketName: '',
+    bqDatasetId: '',
     primaryRegion: fallbackRegion || 'us-central1',
   };
 
   try {
-    const [vmsRes, runRes, gkeRes, alloyRes, sqlRes] = await Promise.all([
+    const [vmsRes, runRes, gkeRes, alloyRes, sqlRes, bucketsRes, bqDsRes] = await Promise.all([
       gcpFetch(
         `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/instances?maxResults=50`,
         token,
@@ -74270,6 +74272,18 @@ async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 
       ).catch(() => null),
       gcpFetch(
         `https://sqladmin.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances`,
+        token,
+        projectId,
+        { timeout: 2500 }
+      ).catch(() => null),
+      gcpFetch(
+        `https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(projectId)}&maxResults=10`,
+        token,
+        projectId,
+        { timeout: 2500 }
+      ).catch(() => null),
+      gcpFetch(
+        `https://bigquery.googleapis.com/bigquery/v2/projects/${encodeURIComponent(projectId)}/datasets?maxResults=10`,
         token,
         projectId,
         { timeout: 2500 }
@@ -74326,6 +74340,16 @@ async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 
     const firstSql = (sqlRes?.items || [])[0];
     if (firstSql?.region) hints.sqlRegion = firstSql.region;
     if (firstSql?.name) hints.sqlInstanceName = firstSql.name;
+
+    // 6. Cloud Storage first live bucket
+    const firstBucket = (bucketsRes?.items || [])[0];
+    if (firstBucket?.name) hints.storageBucketName = firstBucket.name;
+
+    // 7. BigQuery first live dataset
+    const firstDs = (bqDsRes?.datasets || [])[0];
+    if (firstDs?.datasetReference?.datasetId) {
+      hints.bqDatasetId = firstDs.datasetReference.datasetId;
+    }
 
     hints.primaryRegion =
       hints.computeRegion ||
@@ -74419,6 +74443,10 @@ function synthesizeMcpDefaultArguments(
       }
     } else if (key === 'instance' && serverId === 'compute' && locHints?.computeInstanceName) {
       args[key] = locHints.computeInstanceName;
+    } else if ((key === 'bucketName' || key === 'bucket') && locHints?.storageBucketName && toolName !== 'create_bucket') {
+      args[key] = locHints.storageBucketName;
+    } else if ((key === 'datasetId' || key === 'dataset_id') && locHints?.bqDatasetId) {
+      args[key] = locHints.bqDatasetId;
     } else if (key === 'query') {
       if (serverId === 'bigquery') {
         args[key] =
