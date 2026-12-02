@@ -1647,24 +1647,24 @@ export default function GoogleCloudRemoteMcpStudio({
               takeaway:
                 'Google hosts official Remote MCP endpoints at https://<service>.googleapis.com/mcp. Every tools/call uses standard OAuth2 + real GCP IAM + x-goog-user-project — zero JSON keys on disk.',
               whatToSay:
-                '"Let’s inspect cloudbilling.googleapis.com/mcp and execute a live tools/call. If your IAM role cannot access billing, Google Cloud IAM blocks the MCP call at the API boundary."',
-              ctaLabel: 'Run Beat 2: Open Cloud Billing MCP Call',
+                '"Let’s inspect storage.googleapis.com/mcp and execute a live list_buckets tools/call. If your IAM role cannot view buckets, Google Cloud IAM blocks the MCP call at the API boundary."',
+              ctaLabel: 'Run Beat 2: Open Cloud Storage MCP Call',
               run: () => {
-                fetchToolsForServer('cloudbilling');
+                fetchToolsForServer('storage');
                 scrollToMcpSection('mcp-demo-workbench');
               },
             },
             {
               num: 3,
-              title: 'From Telemetry to Action (4-Server Playbook)',
+              title: 'From Telemetry to Action (Multi-Server Playbook)',
               duration: '2 min',
               takeaway:
-                'Because every Google Cloud service speaks the exact same MCP protocol, you can orchestrate Billing, Storage, Logging, and BigQuery in parallel and generate instant remediation actions.',
+                'Because every Google Cloud service speaks the exact same MCP protocol, you can sweep Compute, Storage, BigQuery, and Logging in parallel and generate instant remediation actions.',
               whatToSay:
-                '"Now let’s fire 4 official *.googleapis.com/mcp servers in parallel in one click and turn raw live cloud telemetry into prioritized FinOps actions."',
-              ctaLabel: 'Run Beat 3: Execute 4-Server FinOps Playbook',
+                '"Now let’s run a live multi-server MCP playbook in one click to turn live cloud telemetry into prioritized FinOps & lifecycle actions."',
+              ctaLabel: 'Run Beat 3: Execute FinOps MCP Playbook',
               run: () => {
-                handleRunMcpPlaybook('FINOPS_COST_PULSE');
+                handleRunMcpPlaybook('FINOPS_WASTE_AUDIT');
                 scrollToMcpSection('mcp-demo-playbooks');
               },
             },

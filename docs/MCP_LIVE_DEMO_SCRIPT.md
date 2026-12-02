@@ -37,8 +37,8 @@
 
 ## Beat 2 · "Zero Local Servers, Real IAM" — Live `tools/call` [~1.5 min]
 
-- **Click in Demo Director**: **Run Beat 2: Inspect Cloud Billing MCP**
-- **What happens live**: Probes `https://cloudbilling.googleapis.com/mcp` and loads a read-only `tools/call` (`get_project_billing_info`) in the JSON-RPC workbench. Click **Execute Live**.
+- **Click in Demo Director**: **Run Beat 2: Open Cloud Storage MCP Call**
+- **What happens live**: Probes `https://storage.googleapis.com/storage/mcp` (`200 OK`) and loads a read-only `tools/call` (`list_buckets`) in the JSON-RPC workbench. Click **Execute Live**.
 - **What to point out to attendees**:
   - Look at the exact JSON-RPC 2.0 request and live GCP response.
   - Authentication uses your live OAuth2 token + `x-goog-user-project` header — **zero JSON private keys on disk**, and if your IAM user doesn't have permission to touch a resource, Google Cloud IAM blocks the MCP call at the API layer.

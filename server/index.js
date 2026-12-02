@@ -38504,10 +38504,7 @@ async function executeLiveDualEngineGemini({
             contents: [{ role: 'user', parts: [{ text: promptText }] }],
             generationConfig: {
               temperature,
-              maxOutputTokens,
-              thinkingConfig: {
-                thinkingBudget: isProRequested ? 512 : 128,
-              },
+              maxOutputTokens: Math.max(Number(maxOutputTokens) || 2048, 2048),
             },
           },
           timeout: timeoutMs,
