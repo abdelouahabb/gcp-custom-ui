@@ -1645,9 +1645,9 @@ export default function GoogleCloudRemoteMcpStudio({
               title: 'Zero Local Servers, Real IAM (tools/call)',
               duration: '1.5 min',
               takeaway:
-                'Google hosts official Remote MCP endpoints at https://<service>.googleapis.com/mcp. Every tools/call uses standard OAuth2 + real GCP IAM + x-goog-user-project — zero JSON keys on disk.',
+                'Google hosts official Remote MCP endpoints at https://<service>.googleapis.com/mcp. Every tools/call uses your live OAuth2 token + real GCP IAM + the x-goog-user-project header (which tells Google which project owns the API quota & billing for your user token — zero JSON keys on disk).',
               whatToSay:
-                '"Let’s inspect storage.googleapis.com/mcp and execute a live list_buckets tools/call. If your IAM role cannot view buckets, Google Cloud IAM blocks the MCP call at the API boundary."',
+                '"Let’s inspect storage.googleapis.com/storage/mcp and execute list_buckets live. Notice the x-goog-user-project header: since your personal OAuth2 login can access many GCP projects, this header tells Google which project to attribute quota and billing to — while GCP IAM enforces your exact permissions."',
               ctaLabel: 'Run Beat 2: Open Cloud Storage MCP Call',
               run: () => {
                 fetchToolsForServer('storage');

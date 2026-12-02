@@ -74221,10 +74221,15 @@ function getOrInitMcpLedger(projectId) {
 
 const mcpLocationHintsCache = new Map(); // projectId -> { ts, hints }
 
-async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 'us-central1') {
+async function detectProjectMcpLocationHints(
+  projectId,
+  token,
+  fallbackRegion = 'us-central1',
+  callerEmail = ''
+) {
   const cached = mcpLocationHintsCache.get(projectId);
   if (cached && Date.now() - cached.ts < 30000) {
-    return cached.hints;
+    return { ...cached.hints, callerEmail: callerEmail || cached.hints.callerEmail || '' };
   }
 
   const hints = {
@@ -74240,12 +74245,16 @@ async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 
     sqlRegion: '',
     sqlInstanceName: '',
     storageBucketName: '',
+    storageObjectName: '',
     bqDatasetId: '',
+    bqTableId: '',
+    billingAccountName: '',
+    callerEmail: callerEmail || '',
     primaryRegion: fallbackRegion || 'us-central1',
   };
 
   try {
-    const [vmsRes, runRes, gkeRes, alloyRes, sqlRes, bucketsRes, bqDsRes] = await Promise.all([
+    const [vmsRes, runRes, gkeRes, alloyRes, sqlRes, bucketsRes, bqDsRes, billRes] = await Promise.all([
       gcpFetch(
         `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/instances?maxResults=50`,
         token,
@@ -74284,6 +74293,12 @@ async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 
       ).catch(() => null),
       gcpFetch(
         `https://bigquery.googleapis.com/bigquery/v2/projects/${encodeURIComponent(projectId)}/datasets?maxResults=10`,
+        token,
+        projectId,
+        { timeout: 2500 }
+      ).catch(() => null),
+      gcpFetch(
+        `https://cloudbilling.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/billingInfo`,
         token,
         projectId,
         { timeout: 2500 }
@@ -74341,14 +74356,45 @@ async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 
     if (firstSql?.region) hints.sqlRegion = firstSql.region;
     if (firstSql?.name) hints.sqlInstanceName = firstSql.name;
 
-    // 6. Cloud Storage first live bucket
+    // 6. Cloud Storage first live bucket & first object
     const firstBucket = (bucketsRes?.items || [])[0];
     if (firstBucket?.name) hints.storageBucketName = firstBucket.name;
 
-    // 7. BigQuery first live dataset
+    // 7. BigQuery first live dataset & first table
     const firstDs = (bqDsRes?.datasets || [])[0];
     if (firstDs?.datasetReference?.datasetId) {
       hints.bqDatasetId = firstDs.datasetReference.datasetId;
+    }
+
+    // 8. Linked Billing Account
+    if (billRes?.billingAccountName) {
+      hints.billingAccountName = billRes.billingAccountName;
+    }
+
+    // Secondary fast parallel lookup for first table & first storage object
+    const [firstObjRes, firstTblRes] = await Promise.all([
+      hints.storageBucketName
+        ? gcpFetch(
+            `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(hints.storageBucketName)}/o?maxResults=5`,
+            token,
+            projectId,
+            { timeout: 2000 }
+          ).catch(() => null)
+        : Promise.resolve(null),
+      hints.bqDatasetId
+        ? gcpFetch(
+            `https://bigquery.googleapis.com/bigquery/v2/projects/${encodeURIComponent(projectId)}/datasets/${encodeURIComponent(hints.bqDatasetId)}/tables?maxResults=5`,
+            token,
+            projectId,
+            { timeout: 2000 }
+          ).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+    if (firstObjRes?.items?.[0]?.name) {
+      hints.storageObjectName = firstObjRes.items[0].name;
+    }
+    if (firstTblRes?.tables?.[0]?.tableReference?.tableId) {
+      hints.bqTableId = firstTblRes.tables[0].tableReference.tableId;
     }
 
     hints.primaryRegion =
@@ -74404,9 +74450,17 @@ function synthesizeMcpDefaultArguments(
       } else if (serverId === 'logging' && toolName === 'list_buckets') {
         args[key] = `projects/${projectId}/locations/global`;
       } else if (serverId === 'recommender') {
-        args[key] = `projects/${projectId}/locations/${region}/recommenders/google.compute.instance.MachineTypeRecommender`;
+        if (toolName.includes('insight')) {
+          args[key] = `projects/${projectId}/locations/global/insightTypes/google.iam.policy.Insight`;
+        } else {
+          args[key] = `projects/${projectId}/locations/${region}/recommenders/google.compute.instance.MachineTypeRecommender`;
+        }
       } else if (serverId === 'cloudquotas') {
-        args[key] = `projects/${projectId}/locations/global/services/compute.googleapis.com`;
+        if (toolName.includes('preference')) {
+          args[key] = `projects/${projectId}/locations/global`;
+        } else {
+          args[key] = `projects/${projectId}/locations/global/services/compute.googleapis.com`;
+        }
       } else if (
         serverId === 'servicehealth' ||
         serverId === 'networkmanagement' ||
@@ -74426,33 +74480,72 @@ function synthesizeMcpDefaultArguments(
     } else if (key === 'name' && required.has('name')) {
       if (toolName === 'get_project_billing_info' || toolName === 'list_project_billing_info') {
         args[key] = `projects/${projectId}`;
+      } else if (serverId === 'cloudbilling' && toolName === 'get_billing_account' && locHints?.billingAccountName) {
+        args[key] = locHints.billingAccountName;
       } else if (toolName === 'get_quota_adjuster_settings') {
         args[key] = `projects/${projectId}/locations/global/quotaAdjusterSettings`;
-      } else if (serverId === 'compute' && toolName.includes('instance') && locHints?.computeInstanceName) {
+      } else if (serverId === 'logging' && toolName === 'get_bucket') {
+        args[key] = `projects/${projectId}/locations/global/buckets/_Default`;
+      } else if (
+        serverId === 'compute' &&
+        toolName.includes('instance') &&
+        !toolName.includes('group') &&
+        locHints?.computeInstanceName
+      ) {
         args[key] = locHints.computeInstanceName;
-      } else if (serverId === 'run' && toolName.includes('service') && locHints?.runServiceName) {
-        args[key] = `projects/${projectId}/locations/${region}/services/${locHints.runServiceName}`;
-      } else if (serverId === 'container' && toolName.includes('cluster') && locHints?.gkeClusterName) {
+      } else if (serverId === 'run' && toolName === 'get_service' && locHints?.runServiceName) {
+        args[key] = locHints.runServiceName;
+      } else if (serverId === 'container' && toolName === 'get_cluster' && locHints?.gkeClusterName) {
         args[key] = `projects/${projectId}/locations/${region}/clusters/${locHints.gkeClusterName}`;
-      } else if (serverId === 'alloydb' && toolName.includes('cluster') && locHints?.alloydbClusterName) {
+      } else if (serverId === 'alloydb' && toolName === 'get_cluster' && locHints?.alloydbClusterName) {
         args[key] = `projects/${projectId}/locations/${region}/clusters/${locHints.alloydbClusterName}`;
       } else if ((serverId === 'sqladmin' || serverId === 'cloudsql') && locHints?.sqlInstanceName) {
         args[key] = locHints.sqlInstanceName;
-      } else if (desc.includes('projects/{project}') || desc.includes('projects/')) {
+      } else if (
+        serverId === 'monitoring' &&
+        (toolName === 'list_timeseries' || toolName === 'list_alert_policies')
+      ) {
+        args[key] = `projects/${projectId}`;
+      } else if (desc.includes('projects/{project}') && !toolName.startsWith('get_alert')) {
         args[key] = `projects/${projectId}`;
       }
+    } else if (key === 'resource' && serverId === 'cloudbilling' && locHints?.billingAccountName) {
+      args[key] = locHints.billingAccountName;
+    } else if (key === 'permissions' && serverId === 'cloudbilling' && toolName === 'test_iam_permissions') {
+      args[key] = ['billing.accounts.get'];
     } else if (key === 'instance' && serverId === 'compute' && locHints?.computeInstanceName) {
       args[key] = locHints.computeInstanceName;
     } else if ((key === 'bucketName' || key === 'bucket') && locHints?.storageBucketName && toolName !== 'create_bucket') {
       args[key] = locHints.storageBucketName;
+    } else if ((key === 'objectName' || key === 'object') && locHints?.storageObjectName) {
+      args[key] = locHints.storageObjectName;
     } else if ((key === 'datasetId' || key === 'dataset_id') && locHints?.bqDatasetId) {
       args[key] = locHints.bqDatasetId;
+    } else if ((key === 'tableId' || key === 'table_id') && locHints?.bqTableId) {
+      args[key] = locHints.bqTableId;
+    } else if (key === 'names' && serverId === 'developerknowledge' && toolName === 'get_documents') {
+      args[key] = ['documents/docs.cloud.google.com/mcp/overview'];
+    } else if (key === 'analysisQuery' && serverId === 'cloudasset') {
+      args[key] = {
+        scope: `projects/${projectId}`,
+        accessSelector: {
+          permissions: ['resourcemanager.projects.get'],
+        },
+      };
+    } else if (key === 'filter' && serverId === 'monitoring' && toolName === 'list_timeseries') {
+      args[key] = 'metric.type="compute.googleapis.com/instance/cpu/utilization"';
+    } else if (key === 'interval' && serverId === 'monitoring' && toolName === 'list_timeseries') {
+      args[key] = { startTime: oneHourAgoIso, endTime: nowIso };
+    } else if (key === 'view' && serverId === 'monitoring' && toolName === 'list_timeseries') {
+      args[key] = 'HEADERS';
     } else if (key === 'query') {
       if (serverId === 'bigquery') {
         args[key] =
-          "SELECT @@project_id AS project_id, 'us-central1' AS region, 'BigQuery Remote MCP (JSON-RPC 2.0)' AS mcp_engine, CURRENT_TIMESTAMP() AS server_timestamp, 1 AS health_check";
+          `SELECT @@project_id AS project_id, '${region}' AS region, 'BigQuery Remote MCP (JSON-RPC 2.0)' AS mcp_engine, CURRENT_TIMESTAMP() AS server_timestamp, 1 AS health_check`;
       } else if (serverId === 'developerknowledge') {
         args[key] = 'Cloud Run Gen2 GPU and minimum instances configuration';
+      } else if (serverId === 'monitoring') {
+        args[key] = 'up';
       } else {
         args[key] = '';
       }
@@ -74462,7 +74555,7 @@ function synthesizeMcpDefaultArguments(
       args[key] = nowIso;
     } else if (key === 'accessTuple' && serverId === 'policytroubleshooter') {
       args[key] = {
-        principal: `${projectId}@appspot.gserviceaccount.com`,
+        principal: locHints?.callerEmail || `${projectId}@appspot.gserviceaccount.com`,
         fullResourceName: `//cloudresourcemanager.googleapis.com/projects/${projectId}`,
         permission: 'resourcemanager.projects.get',
       };
@@ -74643,7 +74736,7 @@ app.get('/api/project/:projectId/mcp/catalog', async (req, res) => {
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -74762,7 +74855,7 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
   const { serverId, customEndpointUrl, region = 'us-central1' } = req.body || {};
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -74795,7 +74888,7 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
 
     // Dynamically discover actual live zones & regions across Compute, Cloud Run, GKE, AlloyDB, and Cloud SQL
     // so every regional/zonal MCP tool pre-fills the real location where resources live instead of assuming defaults.
-    const locHints = await detectProjectMcpLocationHints(projectId, token, region);
+    const locHints = await detectProjectMcpLocationHints(projectId, token, region, callerEmail);
     const effectiveRegionByServer = {
       compute: locHints.computeRegion || locHints.primaryRegion,
       run: locHints.runRegion || locHints.primaryRegion,
@@ -74855,7 +74948,7 @@ app.post('/api/project/:projectId/mcp/call-tool', async (req, res) => {
   } = req.body || {};
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -74993,12 +75086,12 @@ app.post('/api/project/:projectId/mcp/run-triage-chain', async (req, res) => {
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
 
-    const locHints = await detectProjectMcpLocationHints(projectId, token, region);
+    const locHints = await detectProjectMcpLocationHints(projectId, token, region, callerEmail);
     const runEffectiveRegion = locHints.runRegion || locHints.primaryRegion || region;
     const primaryEffectiveRegion = locHints.primaryRegion || region;
 
@@ -75367,7 +75460,7 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -78856,7 +78949,7 @@ app.post('/api/project/:projectId/wave13/starlink-failover-execute', async (req,
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -79394,7 +79487,7 @@ app.post('/api/project/:projectId/wave13/neuralink-materialize', async (req, res
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -79723,7 +79816,7 @@ app.post('/api/project/:projectId/wave13/optimus-swarm-debate', async (req, res)
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -79940,7 +80033,7 @@ app.post('/api/project/:projectId/wave13/blackbox-seal', async (req, res) => {
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -80073,7 +80166,7 @@ app.get('/api/project/:projectId/wave14/time-travel-tables', async (req, res) =>
   const { projectId } = req.params;
   const t0 = Date.now();
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -80136,7 +80229,7 @@ app.post('/api/project/:projectId/wave14/bigquery-time-travel', async (req, res)
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -80509,7 +80602,7 @@ app.get('/api/project/:projectId/wave14/self-healing-audit', async (req, res) =>
   const { projectId } = req.params;
   const t0 = Date.now();
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -80533,7 +80626,7 @@ app.post('/api/project/:projectId/wave14/self-healing-remediate', async (req, re
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -80743,7 +80836,7 @@ app.get('/api/project/:projectId/wave14/iam-blast-radius', async (req, res) => {
   const { projectId } = req.params;
   const t0 = Date.now();
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -80873,7 +80966,7 @@ app.post('/api/project/:projectId/wave14/iam-ai-hardening', async (req, res) => 
   const { focusPrincipal = '' } = req.body || {};
   const t0 = Date.now();
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -80942,7 +81035,7 @@ app.post('/api/project/:projectId/wave14/quantum-envelope-seal', async (req, res
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -81088,7 +81181,7 @@ app.post('/api/project/:projectId/wave14/quantum-envelope-decrypt', async (req, 
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -81204,7 +81297,7 @@ app.post('/api/project/:projectId/wave14/quantum-envelope-tamper-verify', async 
     req.body || {};
   const t0 = Date.now();
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -81413,7 +81506,7 @@ app.post('/api/project/:projectId/wave15/bigquery-anomaly-vector', async (req, r
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -81646,7 +81739,7 @@ app.post('/api/project/:projectId/wave15/bigquery-anomaly-ai-brief', async (req,
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -81709,7 +81802,7 @@ app.get('/api/project/:projectId/wave15/supply-chain-provenance', async (req, re
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -81903,7 +81996,7 @@ app.post('/api/project/:projectId/wave15/attest-slsa-provenance', async (req, re
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -82132,7 +82225,7 @@ app.post('/api/project/:projectId/wave15/logging-correlator', async (req, res) =
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
@@ -82260,7 +82353,7 @@ app.post('/api/project/:projectId/wave15/logging-ai-surgeon', async (req, res) =
   const t0 = Date.now();
 
   try {
-    const { token } = await getLocalOrMetadataAccessToken();
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }

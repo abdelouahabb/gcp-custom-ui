@@ -41,7 +41,7 @@
 - **What happens live**: Probes `https://storage.googleapis.com/storage/mcp` (`200 OK`) and loads a read-only `tools/call` (`list_buckets`) in the JSON-RPC workbench. Click **Execute Live**.
 - **What to point out to attendees**:
   - Look at the exact JSON-RPC 2.0 request and live GCP response.
-  - Authentication uses your live OAuth2 token + `x-goog-user-project` header — **zero JSON private keys on disk**, and if your IAM user doesn't have permission to touch a resource, Google Cloud IAM blocks the MCP call at the API layer.
+  - **What is `x-goog-user-project`?** Because a human OAuth2 token (ADC / `gcloud auth`) isn't bound to one single GCP project (you may belong to 10+ projects), the HTTP header `x-goog-user-project: <project-id>` tells Google Cloud **which project to charge API quota and billing to** and **which project's enabled APIs to check** — with **zero JSON private keys on disk**, while Google Cloud IAM enforces your exact permissions at the API boundary.
 
 ---
 
