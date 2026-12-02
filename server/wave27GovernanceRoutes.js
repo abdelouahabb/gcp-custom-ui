@@ -115,7 +115,7 @@ async function callVertexGemini4(projectId, token, promptText, preferredModel = 
         token,
         {
           contents: [{ role: 'user', parts: [{ text: promptText }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 1400 },
+          generationConfig: { temperature: 0.2, maxOutputTokens: 8192 },
         },
         undefined,
         25000

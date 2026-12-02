@@ -549,7 +549,7 @@ export function registerAlloydbDbaasRoutes(app, deps) {
               contents: [{ role: 'user', parts: [{ text: userContent }] }],
               generationConfig: {
                 temperature: 0.15,
-                maxOutputTokens: 4096,
+                maxOutputTokens: 8192,
                 responseMimeType: 'application/json',
               },
             },

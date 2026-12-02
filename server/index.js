@@ -14380,7 +14380,7 @@ User Request: ${cleanPrompt}`;
       preferredProvider: String(preferredProvider || 'AUTO').toUpperCase(),
       promptText: fullPrompt,
       temperature: 0.15,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192,
       timeoutMs: 25000,
     });
 
@@ -14812,7 +14812,7 @@ app.post('/api/project/:projectId/scc/vulnerabilities', async (req, res) => {
               headers: { 'Content-Type': 'application/json' },
               body: {
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.15, maxOutputTokens: 520 },
+                generationConfig: { temperature: 0.15, maxOutputTokens: 8192 },
               },
               timeout: 20000,
             });
@@ -15858,7 +15858,7 @@ app.post('/api/project/:projectId/sre/agentic-commander', async (req, res) => {
             headers: { 'Content-Type': 'application/json' },
             body: {
               contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.15, maxOutputTokens: 420 },
+              generationConfig: { temperature: 0.15, maxOutputTokens: 8192 },
             },
             timeout: 20000,
           });
@@ -16237,7 +16237,7 @@ app.post('/api/project/:projectId/finops/autopilot-matrix', async (req, res) => 
               contents: [{ role: 'user', parts: [{ text: prompt }] }],
               generationConfig: {
                 temperature: 0.2,
-                maxOutputTokens: 2048,
+                maxOutputTokens: 8192,
               },
             },
             timeout: 25000,
@@ -16455,7 +16455,7 @@ LIMIT 40`;
             headers: { 'Content-Type': 'application/json' },
             body: {
               contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.2, maxOutputTokens: 380 },
+              generationConfig: { temperature: 0.2, maxOutputTokens: 8192 },
             },
             timeout: 20000,
           });
@@ -16786,7 +16786,7 @@ User question: ${prompt}`;
             headers: { 'Content-Type': 'application/json' },
             body: {
               contents: [{ role: 'user', parts: [{ text: sysPrompt }] }],
-              generationConfig: { temperature: 0.1, maxOutputTokens: 512 },
+              generationConfig: { temperature: 0.1, maxOutputTokens: 8192 },
             },
             timeout: 20000,
           });
@@ -17404,7 +17404,7 @@ app.post('/api/project/:projectId/data-fabric/rag-loop', async (req, res) => {
           headers: { 'Content-Type': 'application/json' },
           body: {
             contents: [{ role: 'user', parts: [{ text: promptText }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 320 },
+            generationConfig: { temperature: 0.2, maxOutputTokens: 8192 },
           },
           timeout: 20000,
         });
@@ -19430,7 +19430,7 @@ Return ONLY a valid JSON object with this exact schema:
       inlineApiKey: geminiApiKey,
       promptText: prompt,
       temperature: 0.15,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192,
       timeoutMs: 45000,
     });
 
@@ -25693,7 +25693,7 @@ Return ONLY a compact JSON object with keys: {"lql": "...", "explanation": "..."
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.1,
-            maxOutputTokens: 256,
+            maxOutputTokens: 8192,
             responseMimeType: 'application/json',
           },
         },
@@ -25753,7 +25753,7 @@ Return ONLY a compact JSON object with keys: {"lql": "...", "explanation": "..."
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.1,
-            maxOutputTokens: 256,
+            maxOutputTokens: 8192,
             responseMimeType: 'application/json',
           },
         },
@@ -30658,7 +30658,7 @@ Answer the operator's question concisely in markdown with exact gcloud/bq remedi
           )}:generateContent?key=${encodeURIComponent(vaultEntry.apiKey)}`,
           {
             contents: [{ role: 'user', parts: [{ text: sysPrompt }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 512 },
+            generationConfig: { temperature: 0.2, maxOutputTokens: 8192 },
           },
           { timeout: 8000 }
         );
@@ -38356,7 +38356,7 @@ async function executeLiveDualEngineGemini({
   inlineApiKey = '',
   promptText = '',
   temperature = 0.2,
-  maxOutputTokens = 2048,
+  maxOutputTokens = 8192,
   timeoutMs = 45000,
 }) {
   const t0 = Date.now();
@@ -38440,7 +38440,7 @@ async function executeLiveDualEngineGemini({
               contents: [{ role: 'user', parts: [{ text: promptText }] }],
               generationConfig: {
                 temperature,
-                maxOutputTokens,
+                maxOutputTokens: Math.max(Number(maxOutputTokens) || 8192, 8192),
               },
             },
             { timeout: timeoutMs }
@@ -38608,7 +38608,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
     inlineApiKey,
     promptText: `${systemContext}\n\nEngineer Request: ${prompt}`,
     temperature: 0.25,
-    maxOutputTokens: 4096,
+    maxOutputTokens: 8192,
     timeoutMs: 45000,
   });
 
@@ -45971,7 +45971,7 @@ Structure your Markdown response with:
         preferredProvider,
         promptText,
         temperature: 0.2,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 8192,
         timeoutMs: 45000,
       });
 
@@ -65164,7 +65164,7 @@ app.post(
             model: selectedModel,
             promptText: redactedPrompt,
             temperature: 0.2,
-            maxOutputTokens: 256,
+            maxOutputTokens: 8192,
             timeoutMs: 25000,
           });
           liveModelResponseText =
@@ -78438,7 +78438,7 @@ app.post('/api/project/:projectId/wave12/flight-director', async (req, res) => {
       preferredProvider: req.body?.preferredProvider || 'AUTO',
       promptText,
       temperature: 0.15,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192,
       timeoutMs: 45000,
     });
 
@@ -79930,7 +79930,7 @@ app.post('/api/project/:projectId/wave13/optimus-swarm-debate', async (req, res)
       preferredProvider,
       promptText,
       temperature: 0.2,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192,
       timeoutMs: 45000,
     });
 
@@ -81000,7 +81000,7 @@ Do NOT use any emojis.`;
       preferredProvider: req.body?.preferredProvider || 'AUTO',
       promptText,
       temperature: 0.2,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192,
       timeoutMs: 45000,
     });
 
@@ -81773,7 +81773,7 @@ app.post('/api/project/:projectId/wave15/bigquery-anomaly-ai-brief', async (req,
       preferredProvider: req.body?.preferredProvider || 'AUTO',
       promptText: prompt,
       temperature: 0.2,
-      maxOutputTokens: 1800,
+      maxOutputTokens: 8192,
       timeoutMs: 45000,
     });
 
@@ -82386,7 +82386,7 @@ app.post('/api/project/:projectId/wave15/logging-ai-surgeon', async (req, res) =
       preferredProvider: req.body?.preferredProvider || 'AUTO',
       promptText: prompt,
       temperature: 0.2,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192,
       timeoutMs: 45000,
     });
 
@@ -89972,7 +89972,7 @@ Format your response with clear Markdown headings:${
                 contents: [{ role: 'user', parts: [{ text: promptText }] }],
                 generationConfig: {
                   temperature: 0.2,
-                  maxOutputTokens: 2048,
+                  maxOutputTokens: 8192,
                 },
               },
               { timeout: 35000 }
@@ -90037,7 +90037,7 @@ Format your response with clear Markdown headings:${
               contents: [{ role: 'user', parts: [{ text: promptText }] }],
               generationConfig: {
                 temperature: 0.2,
-                maxOutputTokens: 2048,
+                maxOutputTokens: 8192,
                 thinkingConfig: {
                   thinkingBudget: isProRequested ? 512 : 128,
                 },
@@ -94144,7 +94144,7 @@ Live Resource Inventory:
 
 Provide a concise, high-signal Markdown Executive Architecture Verdict & Terraform Guardrail Commentary (3 short sections: 1. Intent & Risk Verdict, 2. Key Persona Guardrails Enforced, 3. Rollout & Verification CLI).`,
         temperature: 0.2,
-        maxOutputTokens: 1536,
+        maxOutputTokens: 8192,
         timeoutMs: 45000,
       });
 
@@ -95196,7 +95196,7 @@ Write a high-signal Markdown War-Room Transcript with:
 2. **Adversarial Cross-Examination & Trade-Off Resolution** (how the council resolves cost vs. security vs. reliability without compromise).
 3. **Binding Unanimous Council Decree & 3-Step CLI Execution Order** for project \`${projectId}\`.`,
         temperature: 0.25,
-        maxOutputTokens: 1600,
+        maxOutputTokens: 8192,
         timeoutMs: 45000,
       });
 
@@ -99713,7 +99713,7 @@ Return ONLY a valid JSON object with this exact schema:
       inlineApiKey: geminiApiKey,
       promptText: prompt,
       temperature: 0.2,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192,
       timeoutMs: 45000,
     });
 

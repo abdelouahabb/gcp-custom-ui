@@ -876,10 +876,11 @@ function tryParseJson(text) {
   }
 }
 
-async function callGemini({ projectId, region, model, token, prompt, systemInstruction, requireJson, maxOutputTokens = 2048 }) {
+async function callGemini({ projectId, region, model, token, prompt, systemInstruction, requireJson, maxOutputTokens = 8192 }) {
+  const effectiveMaxTokens = Math.max(Number(maxOutputTokens) || 8192, 8192);
   const body = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { maxOutputTokens, temperature: 0.4, ...(requireJson ? { responseMimeType: 'application/json' } : {}) },
+    generationConfig: { maxOutputTokens: effectiveMaxTokens, temperature: 0.4, ...(requireJson ? { responseMimeType: 'application/json' } : {}) },
   };
   if (systemInstruction) body.systemInstruction = { parts: [{ text: systemInstruction }] };
 
