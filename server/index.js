@@ -74230,10 +74230,15 @@ async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 
   const hints = {
     computeZone: '',
     computeRegion: '',
+    computeInstanceName: '',
     runRegion: '',
+    runServiceName: '',
     gkeLocation: '',
+    gkeClusterName: '',
     alloydbRegion: '',
+    alloydbClusterName: '',
     sqlRegion: '',
+    sqlInstanceName: '',
     primaryRegion: fallbackRegion || 'us-central1',
   };
 
@@ -74271,43 +74276,56 @@ async function detectProjectMcpLocationHints(projectId, token, fallbackRegion = 
       ).catch(() => null),
     ]);
 
-    // 1. Compute Engine live zone & region
+    // 1. Compute Engine live zone, region & instance name
     let fallbackVmZone = '';
+    let fallbackVmName = '';
     for (const [scopeKey, scopeVal] of Object.entries(vmsRes?.items || {})) {
       const z = scopeKey.replace(/^zones\//, '');
       const list = scopeVal?.instances || [];
-      if (list.length > 0 && !fallbackVmZone) fallbackVmZone = z;
-      if (list.some((vm) => vm.status === 'RUNNING')) {
+      if (list.length > 0 && !fallbackVmZone) {
+        fallbackVmZone = z;
+        fallbackVmName = list[0]?.name || '';
+      }
+      const runningVm = list.find((vm) => vm.status === 'RUNNING');
+      if (runningVm) {
         hints.computeZone = z;
+        hints.computeInstanceName = runningVm.name || '';
         break;
       }
     }
-    if (!hints.computeZone && fallbackVmZone) hints.computeZone = fallbackVmZone;
+    if (!hints.computeZone && fallbackVmZone) {
+      hints.computeZone = fallbackVmZone;
+      hints.computeInstanceName = fallbackVmName;
+    }
     if (hints.computeZone) {
       hints.computeRegion = hints.computeZone.replace(/-[a-z]$/, '');
     }
 
-    // 2. Cloud Run live region
+    // 2. Cloud Run live region & service name
     const firstRun = (runRes?.services || [])[0];
     if (firstRun?.name) {
       const parts = String(firstRun.name).split('/');
       if (parts[3]) hints.runRegion = parts[3];
+      if (parts[5]) hints.runServiceName = parts[5];
     }
 
-    // 3. GKE live location
+    // 3. GKE live location & cluster name
     const firstGke = (gkeRes?.clusters || [])[0];
     if (firstGke?.location) hints.gkeLocation = firstGke.location;
+    if (firstGke?.name) hints.gkeClusterName = firstGke.name;
 
-    // 4. AlloyDB live region
+    // 4. AlloyDB live region & cluster name
     const firstAlloy = (alloyRes?.clusters || [])[0];
     if (firstAlloy?.name) {
       const parts = String(firstAlloy.name).split('/');
       if (parts[3]) hints.alloydbRegion = parts[3];
+      if (parts[5]) hints.alloydbClusterName = parts[5];
     }
 
-    // 5. Cloud SQL live region
+    // 5. Cloud SQL live region & instance name
     const firstSql = (sqlRes?.items || [])[0];
     if (firstSql?.region) hints.sqlRegion = firstSql.region;
+    if (firstSql?.name) hints.sqlInstanceName = firstSql.name;
 
     hints.primaryRegion =
       hints.computeRegion ||
@@ -74330,7 +74348,8 @@ function synthesizeMcpDefaultArguments(
   projectId,
   region = 'us-central1',
   serverId = '',
-  detectedZone = ''
+  detectedZone = '',
+  locHints = {}
 ) {
   const props = tool?.inputSchema?.properties || {};
   const required = new Set(tool?.inputSchema?.required || []);
@@ -74385,9 +74404,21 @@ function synthesizeMcpDefaultArguments(
         args[key] = `projects/${projectId}`;
       } else if (toolName === 'get_quota_adjuster_settings') {
         args[key] = `projects/${projectId}/locations/global/quotaAdjusterSettings`;
-      } else {
+      } else if (serverId === 'compute' && toolName.includes('instance') && locHints?.computeInstanceName) {
+        args[key] = locHints.computeInstanceName;
+      } else if (serverId === 'run' && toolName.includes('service') && locHints?.runServiceName) {
+        args[key] = `projects/${projectId}/locations/${region}/services/${locHints.runServiceName}`;
+      } else if (serverId === 'container' && toolName.includes('cluster') && locHints?.gkeClusterName) {
+        args[key] = `projects/${projectId}/locations/${region}/clusters/${locHints.gkeClusterName}`;
+      } else if (serverId === 'alloydb' && toolName.includes('cluster') && locHints?.alloydbClusterName) {
+        args[key] = `projects/${projectId}/locations/${region}/clusters/${locHints.alloydbClusterName}`;
+      } else if ((serverId === 'sqladmin' || serverId === 'cloudsql') && locHints?.sqlInstanceName) {
+        args[key] = locHints.sqlInstanceName;
+      } else if (desc.includes('projects/{project}') || desc.includes('projects/')) {
         args[key] = `projects/${projectId}`;
       }
+    } else if (key === 'instance' && serverId === 'compute' && locHints?.computeInstanceName) {
+      args[key] = locHints.computeInstanceName;
     } else if (key === 'query') {
       if (serverId === 'bigquery') {
         args[key] =
@@ -74763,7 +74794,8 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
         projectId,
         effectiveRegion,
         serverId || '',
-        detectedZone
+        detectedZone,
+        locHints
       ),
     }));
 
