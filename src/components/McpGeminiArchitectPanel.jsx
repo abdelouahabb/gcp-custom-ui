@@ -28,38 +28,125 @@ const AGENT_SCOPE_SERVERS = [
   { id: 'monitoring', label: 'Monitoring' },
 ];
 
+function fmtDur(ms) {
+  const n = Number(ms || 0);
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}s`;
+  return `${n}ms`;
+}
+
+function fmtTok(n) {
+  const v = Number(n || 0);
+  if (v >= 1000) return `${(v / 1000).toFixed(1)}k tok`;
+  return v > 0 ? `${v} tok` : '';
+}
+
 function buildRunMermaidCode(runObj, fallbackModel, projectId) {
   const turns = runObj?.reactTurns || [];
   if (turns.length === 0) return '';
+  const safe = (str) => String(str || '').replace(/["\r\n[\]()]/g, ' ').trim();
+  const modelShort = safe(runObj?.resolvedModelId || fallbackModel || 'Gemini 4');
+  const totalWallMs = Number(runObj?.totalWallTimeMs || 0);
+  const totalMcpWallMs = turns.reduce(
+    (sum, t) =>
+      sum +
+      (Number(t.mcpParallelWallMs || 0) ||
+        Math.max(0, ...(t.toolCalls || []).map((c) => Number(c.latencyMs || 0)))),
+    0
+  );
+  const mcpPct = totalWallMs > 0 ? Math.min(100, Math.round((totalMcpWallMs / totalWallMs) * 100)) : 0;
+  const llmPct = Math.max(0, 100 - mcpPct);
+  const safeToolsCount = (runObj?.discoveredCatalog || []).reduce(
+    (sum, s) => sum + Number(s.readOnlyToolsCount || 0),
+    0
+  );
+
   const lines = ['flowchart LR'];
-  const safeLabel = (str) => String(str || '').replace(/["\r\n[\]()]/g, ' ').trim();
-  lines.push(`  USER["Architect Prompt (${safeLabel(projectId)})"]`);
-  let prevNode = 'USER';
+  lines.push(`  subgraph Stage0["1. Request & Live MCP Discovery"]`);
+  lines.push(`    USER["Architect Prompt: ${safe(projectId)}"]`);
+  if (safeToolsCount > 0) {
+    lines.push(`    DISC["Live tools/list: ${safeToolsCount} Safe Read-Only Tools"]`);
+  }
+  lines.push('  end');
+
+  let prevNodes = [safeToolsCount > 0 ? 'DISC' : 'USER'];
+  if (safeToolsCount > 0) {
+    lines.push('  USER -->|Scoped Servers| DISC');
+  }
+
+  let stageNum = 2;
   turns.forEach((t, tIdx) => {
-    const turnNode = `T${tIdx + 1}`;
-    const modelShort = safeLabel(runObj?.resolvedModelId || fallbackModel || 'Gemini 4');
-    lines.push(`  ${turnNode}["Turn ${t.turnNumber}: ${modelShort} (${safeLabel(t.action)})"]`);
-    lines.push(`  ${prevNode} --> ${turnNode}`);
     const calls = t.toolCalls || [];
+    const llmStr = t.llmLatencyMs ? fmtDur(t.llmLatencyMs) : '';
+    const tokStr = t.tokenUsage?.totalTokens ? fmtTok(t.tokenUsage.totalTokens) : '';
+    const turnMeta = [llmStr, tokStr].filter(Boolean).join(' · ');
+    const turnNode = `T${tIdx + 1}`;
+
     if (calls.length > 0) {
-      const mergeNode = `OBS${tIdx + 1}`;
-      lines.push(`  ${mergeNode}["Live MCP Observations T${t.turnNumber}"]`);
+      const mcpWall =
+        Number(t.mcpParallelWallMs || 0) ||
+        Math.max(0, ...calls.map((c) => Number(c.latencyMs || 0)));
+      lines.push(
+        `  subgraph TurnPlan_${tIdx + 1}["${stageNum}. Gemini Turn ${t.turnNumber} Planning${turnMeta ? ` · ${turnMeta}` : ''}"]`
+      );
+      lines.push(
+        `    ${turnNode}["${modelShort}: Chose ${calls.length} Parallel MCP Tool${calls.length === 1 ? '' : 's'}"]`
+      );
+      lines.push('  end');
+      stageNum++;
+
+      prevNodes.forEach((pn) => {
+        lines.push(`  ${pn} -->|${tIdx === 0 ? 'Advertised Schemas' : 'Live Ground Truth'}| ${turnNode}`);
+      });
+
+      lines.push(
+        `  subgraph TurnMcp_${tIdx + 1}["${stageNum}. Live Google Cloud MCP Calls · Parallel ${fmtDur(mcpWall)}"]`
+      );
+      const nextPrev = [];
       calls.forEach((tc, cIdx) => {
         const callNode = `C${tIdx + 1}_${cIdx + 1}`;
         const statusTxt = tc.ok ? 'OK' : `HTTP ${tc.httpStatus || 500}`;
         lines.push(
-          `  ${callNode}["${safeLabel(tc.serverId)}: ${safeLabel(tc.toolName)} ${tc.latencyMs || 0}ms ${statusTxt}"]`
+          `    ${callNode}["${safe(tc.serverId)}: ${safe(tc.toolName)} · ${fmtDur(tc.latencyMs)} ${statusTxt}"]`
         );
-        lines.push(`  ${turnNode} --> ${callNode}`);
-        lines.push(`  ${callNode} --> ${mergeNode}`);
+        nextPrev.push(callNode);
       });
-      prevNode = mergeNode;
+      lines.push('  end');
+      stageNum++;
+
+      nextPrev.forEach((cn) => {
+        lines.push(`  ${turnNode} -->|JSON-RPC tools/call| ${cn}`);
+      });
+      prevNodes = nextPrev;
     } else {
-      prevNode = turnNode;
+      lines.push(
+        `  subgraph FinalSynth["${stageNum}. Grounded Executive Synthesis${turnMeta ? ` · ${turnMeta}` : ''}"]`
+      );
+      lines.push(
+        `    ${turnNode}["${modelShort} Report · Total ${fmtDur(totalWallMs)} · MCP ${mcpPct}% vs LLM ${llmPct}%"]`
+      );
+      lines.push('  end');
+      stageNum++;
+
+      prevNodes.forEach((pn) => {
+        lines.push(`  ${pn} -->|Live Ground Truth| ${turnNode}`);
+      });
+      prevNodes = [turnNode];
     }
   });
-  lines.push(`  REPORT["Grounded Executive Report (${runObj?.totalWallTimeMs || 0}ms)"]`);
-  lines.push(`  ${prevNode} --> REPORT`);
+
+  // If last turn was CALL_TOOLS without a separate FINAL_ANSWER turn, attach final report node
+  const lastTurn = turns[turns.length - 1];
+  if (lastTurn && lastTurn.action !== 'FINAL_ANSWER') {
+    lines.push(`  subgraph FinalReport["${stageNum}. Grounded Executive Report"]`);
+    lines.push(
+      `    REPORT["${modelShort} Report · Total ${fmtDur(totalWallMs)} · MCP ${mcpPct}% vs LLM ${llmPct}%"]`
+    );
+    lines.push('  end');
+    prevNodes.forEach((pn) => {
+      lines.push(`  ${pn} -->|Live Ground Truth| REPORT`);
+    });
+  }
+
   return lines.join('\n');
 }
 

@@ -77283,6 +77283,7 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
 - To finish immediately:
   {"action":"FINAL_ANSWER","thought":"1-sentence summary","markdown":"### Executive Estate & FinOps Summary (${projectId})\\n..."}`;
 
+        const turnLlmT0 = Date.now();
         const llmRes = await executeLiveDualEngineGemini({
           projectId,
           token,
@@ -77295,11 +77296,17 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
           maxOutputTokens: isLastTurn ? 8192 : 2048,
           timeoutMs: isLastTurn ? 55000 : 35000,
         });
+        const turnLlmMs = Date.now() - turnLlmT0;
+        const turnTokens = {
+          promptTokens: Number(llmRes.tokenUsage?.promptTokens || 0),
+          outputTokens: Number(llmRes.tokenUsage?.outputTokens || 0),
+          totalTokens: Number(llmRes.tokenUsage?.totalTokens || 0),
+        };
         lastLlmRes = llmRes;
         if (llmRes.tokenUsage) {
-          totalTokenUsage.promptTokens += Number(llmRes.tokenUsage.promptTokens || 0);
-          totalTokenUsage.outputTokens += Number(llmRes.tokenUsage.outputTokens || 0);
-          totalTokenUsage.totalTokens += Number(llmRes.tokenUsage.totalTokens || 0);
+          totalTokenUsage.promptTokens += turnTokens.promptTokens;
+          totalTokenUsage.outputTokens += turnTokens.outputTokens;
+          totalTokenUsage.totalTokens += turnTokens.totalTokens;
         }
 
         if (!llmRes.isLiveLlm) {
@@ -77314,6 +77321,9 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
             turnNumber: turn,
             action: 'FINAL_ANSWER',
             thought,
+            llmLatencyMs: turnLlmMs,
+            tokenUsage: turnTokens,
+            mcpParallelWallMs: 0,
             toolCalls: [],
           });
           break;
@@ -77328,6 +77338,9 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
             turnNumber: turn,
             action: 'FINAL_ANSWER',
             thought,
+            llmLatencyMs: turnLlmMs,
+            tokenUsage: turnTokens,
+            mcpParallelWallMs: 0,
             toolCalls: [],
           });
           break;
@@ -77357,6 +77370,9 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
             turnNumber: turn,
             action: 'FINAL_ANSWER',
             thought,
+            llmLatencyMs: turnLlmMs,
+            tokenUsage: turnTokens,
+            mcpParallelWallMs: 0,
             toolCalls: [],
           });
           break;
@@ -77370,6 +77386,7 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
           plannedCalls: validCalls.map((vc) => ({ serverId: vc.serverId, toolName: vc.toolName })),
         });
 
+        const mcpWallT0 = Date.now();
         const turnTraces = await Promise.all(
           validCalls.map(async (vc) => {
             const trace = await execSingleMcpTool({ ...vc, source: `GEMINI_REACT_T${turn}` });
@@ -77385,11 +77402,15 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
             return trace;
           })
         );
+        const mcpParallelWallMs = Date.now() - mcpWallT0;
         allMcpTraces.push(...turnTraces);
         reactTurns.push({
           turnNumber: turn,
           action: 'CALL_TOOLS',
           thought: decision.thought || `Dynamically invoking ${turnTraces.length} MCP tool(s).`,
+          llmLatencyMs: turnLlmMs,
+          tokenUsage: turnTokens,
+          mcpParallelWallMs,
           toolCalls: turnTraces,
         });
       }
