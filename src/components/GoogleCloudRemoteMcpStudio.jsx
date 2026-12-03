@@ -808,8 +808,9 @@ export default function GoogleCloudRemoteMcpStudio({
   // Interactive 5-Beat Live Stage Demo Mode ("What is MCP & Why Google Cloud Remote MCP?")
   const [demoModeOpen, setDemoModeOpen] = useState(false);
   const [demoBeatIdx, setDemoBeatIdx] = useState(0);
-  const [wireEnvelopeView, setWireEnvelopeView] = useState('TOOLS_CALL'); // 'TOOLS_LIST' | 'TOOLS_CALL' | 'HIDDEN'
-  const [showToolsListRawResponse, setShowToolsListRawResponse] = useState(false);
+  const [wireEnvelopeView, setWireEnvelopeView] = useState('TOOLS_CALL'); // 'INITIALIZE' | 'TOOLS_LIST' | 'TOOLS_CALL' | 'HIDDEN'
+  const [showToolsListRawResponse, setShowToolsListRawResponse] = useState(true);
+  const [showAdvertisementTrace, setShowAdvertisementTrace] = useState(false);
 
   const scrollToMcpSection = (elId) => {
     setTimeout(() => {
@@ -3357,10 +3358,25 @@ export default function GoogleCloudRemoteMcpStudio({
               </h3>
             </div>
             <div className="flex items-center gap-2 text-xs font-mono">
-              {serverToolsData?.latencyMs && (
-                <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">
-                  tools/list: {serverToolsData.latencyMs}ms ({serverToolsData.toolCount || 0} tools)
-                </span>
+              {serverToolsData?.latencyMs !== undefined && (
+                <button
+                  type="button"
+                  data-feature-id="MCP_INSPECT_ADVERTISEMENT_BTN"
+                  onClick={() => setShowAdvertisementTrace((v) => !v)}
+                  title="Inspect how this MCP server advertises capabilities (initialize) and tool schemas (tools/list) over JSON-RPC 2.0"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border font-bold cursor-pointer transition-colors ${
+                    showAdvertisementTrace
+                      ? 'border-amber-500 bg-amber-500 text-zinc-950'
+                      : 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20'
+                  }`}
+                >
+                  <Code2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {showAdvertisementTrace
+                      ? 'Hide Advertisement Wire'
+                      : `Advertisement (initialize + tools/list): ${serverToolsData.latencyMs}ms · ${serverToolsData.toolCount || 0} tools`}
+                  </span>
+                </button>
               )}
               {serverToolsData?.endpointUrl && (
                 <button
@@ -3392,6 +3408,142 @@ export default function GoogleCloudRemoteMcpStudio({
               )}
             </div>
           </div>
+
+          {showAdvertisementTrace && serverToolsData && (
+            <div className="rounded-xl border border-amber-500/40 bg-zinc-50 dark:bg-zinc-950/90 p-3.5 space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div className="text-[10px] font-mono font-extrabold uppercase text-amber-700 dark:text-amber-400">
+                    HOW MCP SERVER ADVERTISEMENT WORKS (LIVE 3-STEP PROTOCOL LIFECYCLE)
+                  </div>
+                  <p className="text-xs text-zinc-700 dark:text-zinc-300 mt-0.5">
+                    Before any <code className="font-mono font-bold">tools/call</code> happens, the MCP client discovers what the server can do in two live JSON-RPC 2.0 calls:
+                    {' '}<strong>1)</strong> <code className="font-mono font-bold">initialize</code> advertises server capabilities (<code className="font-mono">tools</code> vs <code className="font-mono">resources</code>/<code className="font-mono">prompts</code>), and
+                    {' '}<strong>2)</strong> <code className="font-mono font-bold">tools/list</code> advertises every tool&apos;s <code className="font-mono">name</code>, <code className="font-mono">description</code>, JSON <code className="font-mono">inputSchema</code> (exact arguments required from the client), and safety <code className="font-mono">annotations</code>.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyToClipboard(
+                      JSON.stringify(
+                        {
+                          step1_initialize: {
+                            request: serverToolsData.initializeWire?.wireRequest || null,
+                            response: serverToolsData.initializeWire?.wireResponse || serverToolsData.initializeWire?.rawJsonRpc || null,
+                          },
+                          step2_tools_list: {
+                            request: serverToolsData.wireRequest || null,
+                            response: serverToolsData.wireResponse || serverToolsData.rawJsonRpc || null,
+                          },
+                        },
+                        null,
+                        2
+                      ),
+                      'Full MCP Advertisement Trace (initialize + tools/list)'
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer shrink-0"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>Copy Full Advertisement JSON</span>
+                </button>
+              </div>
+
+              {/* 3-Step Visual Summary Strip */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] font-mono">
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 space-y-1">
+                  <div className="font-extrabold text-amber-700 dark:text-amber-400">
+                    1. initialize (Handshake)
+                  </div>
+                  <div className="text-zinc-600 dark:text-zinc-400 text-[10.5px]">
+                    Protocol:{' '}
+                    <strong className="text-zinc-900 dark:text-zinc-100">
+                      {serverToolsData.initializeWire?.protocolVersion || '2025-03-26'}
+                    </strong>
+                    <br />
+                    Server:{' '}
+                    <strong className="text-zinc-900 dark:text-zinc-100">
+                      {serverToolsData.initializeWire?.serverInfo?.name || 'StatelessServer'} ({serverToolsData.initializeWire?.serverInfo?.version || 'ESF'})
+                    </strong>
+                    <br />
+                    Advertised:{' '}
+                    <strong className="text-emerald-600 dark:text-emerald-400">
+                      {serverToolsData.initializeWire?.capabilities
+                        ? Object.keys(serverToolsData.initializeWire.capabilities).join(', ')
+                        : 'tools'}
+                    </strong>
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 space-y-1">
+                  <div className="font-extrabold text-blue-600 dark:text-blue-400">
+                    2. tools/list (Advertisement)
+                  </div>
+                  <div className="text-zinc-600 dark:text-zinc-400 text-[10.5px]">
+                    Returned <strong className="text-zinc-900 dark:text-zinc-100">{serverToolsData.toolCount || 0} tools</strong> in{' '}
+                    <strong className="text-zinc-900 dark:text-zinc-100">{serverToolsData.latencyMs}ms</strong>. Each tool carries its exact <code className="font-mono">inputSchema</code> &amp; <code className="font-mono">annotations</code>.
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 space-y-1">
+                  <div className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                    3. tools/call (Execution)
+                  </div>
+                  <div className="text-zinc-600 dark:text-zinc-400 text-[10.5px]">
+                    The client picks a tool from <code className="font-mono">tools/list</code> and sends <code className="font-mono">tools/call</code> with <code className="font-mono">params.name</code> + validated <code className="font-mono">params.arguments</code>.
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Raw initialize + tools/list Payloads */}
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-2.5">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-950 overflow-hidden">
+                  <div className="px-2.5 py-1.5 border-b border-zinc-800 bg-zinc-900 text-[10px] font-mono font-extrabold text-amber-400 flex items-center justify-between gap-2">
+                    <span>STEP 1 · LIVE initialize (REQUEST &rarr; RESPONSE)</span>
+                    <span className="text-zinc-400">
+                      HTTP {serverToolsData.initializeWire?.httpStatus || 200} · {serverToolsData.initializeWire?.latencyMs || 0}ms
+                    </span>
+                  </div>
+                  <pre className="p-2.5 text-[10.5px] font-mono text-amber-200 overflow-x-auto max-h-64 whitespace-pre-wrap leading-relaxed">
+                    {JSON.stringify(
+                      {
+                        clientRequest: serverToolsData.initializeWire?.wireRequest || {
+                          method: 'POST',
+                          url: serverToolsData.endpointUrl,
+                          body: { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {} } },
+                        },
+                        serverResponse: serverToolsData.initializeWire?.rawJsonRpc || null,
+                      },
+                      null,
+                      2
+                    )}
+                  </pre>
+                </div>
+
+                <div className="rounded-lg border border-zinc-800 bg-zinc-950 overflow-hidden">
+                  <div className="px-2.5 py-1.5 border-b border-zinc-800 bg-zinc-900 text-[10px] font-mono font-extrabold text-sky-400 flex items-center justify-between gap-2">
+                    <span>STEP 2 · LIVE tools/list (REQUEST &rarr; FULL ADVERTISED CATALOG)</span>
+                    <span className="text-zinc-400">
+                      HTTP {serverToolsData.httpStatus || 200} · {serverToolsData.latencyMs || 0}ms
+                    </span>
+                  </div>
+                  <pre className="p-2.5 text-[10.5px] font-mono text-sky-200 overflow-x-auto max-h-64 whitespace-pre-wrap leading-relaxed">
+                    {JSON.stringify(
+                      {
+                        clientRequest: serverToolsData.wireRequest || {
+                          method: 'POST',
+                          url: serverToolsData.endpointUrl,
+                          body: { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
+                        },
+                        serverResponse: serverToolsData.rawJsonRpc || null,
+                      },
+                      null,
+                      2
+                    )}
+                  </pre>
+                </div>
+              </div>
+            </div>
+          )}
 
           {loadingTools ? (
             <div className="py-12 text-center text-xs font-mono text-zinc-500 flex items-center justify-center gap-2">
@@ -3663,12 +3815,11 @@ export default function GoogleCloudRemoteMcpStudio({
                           </span>
                         )}
                       </div>
-                      <div className="inline-flex rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-0.5 text-[10px] font-mono font-bold" data-action-toolbar="true">
+                      <div className="inline-flex flex-wrap rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-0.5 text-[10px] font-mono font-bold" data-action-toolbar="true">
                         {[
-                          ...(!activeToolObj.annotations?.destructiveHint
-                            ? [{ id: 'TOOLS_LIST', label: 'tools/list (Discovery)' }]
-                            : []),
-                          { id: 'TOOLS_CALL', label: `tools/call (${activeToolObj.name})` },
+                          { id: 'INITIALIZE', label: '1. initialize (Handshake)' },
+                          { id: 'TOOLS_LIST', label: '2. tools/list (Discovery)' },
+                          { id: 'TOOLS_CALL', label: `3. tools/call (${activeToolObj.name})` },
                           { id: 'HIDDEN', label: 'Hide' },
                         ].map((tab) => (
                           <button
@@ -3676,9 +3827,7 @@ export default function GoogleCloudRemoteMcpStudio({
                             type="button"
                             onClick={() => setWireEnvelopeView(tab.id)}
                             className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
-                              (activeToolObj.annotations?.destructiveHint && wireEnvelopeView === 'TOOLS_LIST'
-                                ? 'TOOLS_CALL'
-                                : wireEnvelopeView) === tab.id
+                              wireEnvelopeView === tab.id
                                 ? 'bg-amber-500 text-zinc-950'
                                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                             }`}
@@ -3695,22 +3844,35 @@ export default function GoogleCloudRemoteMcpStudio({
                       } catch {
                         parsedArgs = {};
                       }
-                      const effectiveWireView =
-                        activeToolObj.annotations?.destructiveHint && wireEnvelopeView === 'TOOLS_LIST'
-                          ? 'TOOLS_CALL'
-                          : wireEnvelopeView;
+                      const effectiveWireView = wireEnvelopeView;
                       const envelope =
-                        effectiveWireView === 'TOOLS_LIST'
-                          ? { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }
-                          : {
+                        effectiveWireView === 'INITIALIZE'
+                          ? serverToolsData?.initializeWire?.wireRequest?.body || {
                               jsonrpc: '2.0',
-                              id: 2,
-                              method: 'tools/call',
+                              id: 1,
+                              method: 'initialize',
                               params: {
-                                name: activeToolObj.name,
-                                arguments: parsedArgs,
+                                protocolVersion: '2025-03-26',
+                                capabilities: {},
+                                clientInfo: { name: 'cloudpulse-mcp-client', version: '3.0.0' },
                               },
-                            };
+                            }
+                          : effectiveWireView === 'TOOLS_LIST'
+                            ? serverToolsData?.wireRequest?.body || {
+                                jsonrpc: '2.0',
+                                id: 2,
+                                method: 'tools/list',
+                                params: {},
+                              }
+                            : {
+                                jsonrpc: '2.0',
+                                id: 3,
+                                method: 'tools/call',
+                                params: {
+                                  name: activeToolObj.name,
+                                  arguments: parsedArgs,
+                                },
+                              };
                       return (
                         <div className="p-3 space-y-2 text-[11px] font-mono">
                           <div className="flex flex-wrap items-center gap-2 text-[10.5px]">
@@ -3738,6 +3900,38 @@ export default function GoogleCloudRemoteMcpStudio({
                           <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[11px] overflow-x-auto max-h-48 leading-relaxed">
                             {JSON.stringify(envelope, null, 2)}
                           </pre>
+                          {effectiveWireView === 'INITIALIZE' && serverToolsData?.initializeWire?.rawJsonRpc && (
+                            <div className="space-y-1.5 pt-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono">
+                                <span className="font-extrabold text-amber-700 dark:text-amber-400">
+                                  Server Capability Advertisement Response (HTTP {serverToolsData.initializeWire.httpStatus} · {serverToolsData.initializeWire.latencyMs}ms):
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    copyToClipboard(
+                                      JSON.stringify(
+                                        {
+                                          mcpClientToServerRequest: serverToolsData.initializeWire.wireRequest || envelope,
+                                          mcpServerToClientResponse: serverToolsData.initializeWire.wireResponse || serverToolsData.initializeWire.rawJsonRpc,
+                                        },
+                                        null,
+                                        2
+                                      ),
+                                      'Full initialize MCP wire exchange'
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                                >
+                                  <Copy className="w-3 h-3" />
+                                  <span>Copy Full initialize Wire</span>
+                                </button>
+                              </div>
+                              <pre className="p-2.5 rounded-lg bg-zinc-950 text-amber-200 border border-zinc-800 text-[11px] overflow-x-auto max-h-60 whitespace-pre-wrap leading-relaxed">
+                                {JSON.stringify(serverToolsData.initializeWire.rawJsonRpc, null, 2)}
+                              </pre>
+                            </div>
+                          )}
                           {effectiveWireView === 'TOOLS_LIST' && serverToolsData?.rawJsonRpc && (
                             <div className="space-y-1.5 pt-1">
                               <div className="flex flex-wrap items-center justify-between gap-2">

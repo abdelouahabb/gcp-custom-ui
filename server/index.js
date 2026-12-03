@@ -74916,14 +74916,34 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
         .json({ error: 'Valid https://*.googleapis.com/mcp endpointUrl is required.' });
     }
 
-    const rpcRes = await invokeGoogleRemoteMcpJsonRpc({
-      endpointUrl,
-      method: 'tools/list',
-      params: {},
-      token,
-      projectId,
-      timeoutMs: 10000,
-    });
+    const [initRes, rpcRes] = await Promise.all([
+      invokeGoogleRemoteMcpJsonRpc({
+        endpointUrl,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-03-26',
+          capabilities: {},
+          clientInfo: { name: 'cloudpulse-mcp-client', version: '3.0.0' },
+        },
+        token,
+        projectId,
+        timeoutMs: 8000,
+      }).catch((err) => ({
+        httpStatus: 500,
+        latencyMs: 0,
+        data: { error: { message: err.message } },
+        wireRequest: null,
+        wireResponse: null,
+      })),
+      invokeGoogleRemoteMcpJsonRpc({
+        endpointUrl,
+        method: 'tools/list',
+        params: {},
+        token,
+        projectId,
+        timeoutMs: 10000,
+      }),
+    ]);
 
     const rawTools = rpcRes.data?.result?.tools || [];
     if (serverId && rawTools.length > 0) {
@@ -74974,6 +74994,17 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
       toolCount: tools.length,
       tools,
       rpcError: rpcRes.data?.error || null,
+      initializeWire: {
+        ok: initRes.httpStatus === 200 && !initRes.data?.error,
+        httpStatus: initRes.httpStatus,
+        latencyMs: initRes.latencyMs,
+        protocolVersion: initRes.data?.result?.protocolVersion || null,
+        serverInfo: initRes.data?.result?.serverInfo || null,
+        capabilities: initRes.data?.result?.capabilities || null,
+        wireRequest: initRes.wireRequest,
+        wireResponse: initRes.wireResponse,
+        rawJsonRpc: initRes.data,
+      },
       wireRequest: rpcRes.wireRequest,
       wireResponse: rpcRes.wireResponse,
       rawJsonRpc: rpcRes.data,
