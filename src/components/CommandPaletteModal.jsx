@@ -301,12 +301,12 @@ export default function CommandPaletteModal({
         }
       },
       {
-        id: 'open-gcloud-590-wave3-frontier',
+        id: 'open-gcloud-594-frontier',
         category: '2026 Innovation Lab (Star)',
-        title: 'Open [GA/BETA/ALPHA] Google Cloud SDK 591.0.0 Frontier Lab (Wave 1–3: 8-Pillar Probe, Agent Registry, Model Armor, Cluster Director & Compliance Manager)',
-        subtitle: 'Execute 8-Pillar SDK 591.0.0 Live Probe across Cluster Director, NetApp QoS, Database Center, Quotas, Audit Manager, Observability, Orchestration Pipelines & Compliance Manager + SDK 588→590.0.0→591.0.0 Promotion Ledger',
-        keywords: 'gcloud 590 591.0.0 ga alpha beta wave 3 cluster director lustre netapp storage qos database center cloud quotas adjuster preferences audit manager observability orchestration pipelines compliance manager worker pools',
-        badge: 'GCLOUD 591.0.0',
+        title: 'Open [GA/BETA/ALPHA] Google Cloud SDK 594.0.0 CLI Lab (AlloyDB z4d LSSD, SQL Blue-Green, Iceberg Views & Worker Pools)',
+        subtitle: 'Interactive SDK 594.0.0 CLI Workbench across AlloyDB Autoscaler & z4d LSSD, Cloud SQL Blue-Green GA, BigLake Iceberg Views, Cloud Run Worker Pools Scaling, GKE Ambient Mesh & App Hub Design Center',
+        keywords: 'gcloud 594 594.0.0 592 591 ga alpha beta alloydb z4d blue green biglake iceberg views worker pools gke ambient mesh service health fault testing design center lustre',
+        badge: 'GCLOUD 594.0.0',
         badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
         icon: Cpu,
         run: () => {
@@ -315,12 +315,26 @@ export default function CommandPaletteModal({
         }
       },
       {
+        id: 'open-wave16-dr-gameday',
+        category: '2026 Innovation Lab (Star)',
+        title: 'Open Multi-Region DR GameDay & RTO/RPO Blackout Prover',
+        subtitle: 'Evaluate single-region SPOFs across live assets, seal Ed25519 + SHA-256 GameDay Audit Receipts, and provision a US Multi-Region DR Vault',
+        keywords: 'wave 16 dr disaster recovery gameday blackout outage rto rpo spof multi region failover vault',
+        badge: 'DR GAMEDAY',
+        badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+        icon: Globe,
+        run: () => {
+          onSelectTab('INNOVATION_LAB', 'WAVE16_ENTERPRISE_MOONSHOT');
+          onClose();
+        }
+      },
+      {
         id: 'open-wave15-dyson-moonshot',
         category: '2026 Innovation Lab (Star)',
-        title: 'Open Wave 15 Moonshot — BigQuery Anomaly SQL, SLSA v1.0 Provenance, Log Surgeon (RCA) & TLS 1.3 Inspector',
-        subtitle: 'Live BigQuery Standard SQL Z-Score & Cosine Vector CTE, Cloud Build + Artifact Registry SHA-256 SLSA v1.0 DSSE Attestor, Live logging.googleapis.com Correlator + Gemini 4 Neon RCA & Real TLS 1.3 X.509 Handshake Inspector',
-        keywords: 'wave 15 moonshot bigquery vector cosine similarity zscore anomaly sql slsa provenance in-toto dsse artifact registry cloud build logging entries list gemini rca surgeon tls 1.3 x509 certificate cipher',
-        badge: 'WAVE 15 · SLSA & RCA',
+        title: 'Open Anomaly SQL & TLS 1.3 X.509 Lab — BigQuery Z-Score/Vector SQL & Live Socket Cert Inspector',
+        subtitle: 'Live BigQuery Standard SQL Z-Score, IQR & Cosine Vector CTE Engine + Real TCP/TLS 1.3 X.509 Certificate Chain, SANs & Expiry Inspector',
+        keywords: 'wave 15 bigquery vector cosine similarity zscore anomaly sql tls 1.3 x509 certificate cipher san expiration socket',
+        badge: 'ANOMALY & X.509',
         badgeColor: 'text-blue-700 dark:text-blue-300 bg-blue-500/15 border-blue-500/30',
         icon: Database,
         run: () => {
@@ -331,10 +345,10 @@ export default function CommandPaletteModal({
       {
         id: 'open-wave14-quantum-doctor',
         category: '2026 Innovation Lab (Star)',
-        title: 'Open Wave 14 Quantum Doctor — BigQuery Time-Travel Recovery, Self-Healing Drift Auto-Fix, IAM Graph & PQC Vault',
-        subtitle: 'Live BigQuery FOR SYSTEM_TIME AS OF SQL Diff, Automated GCS/BQ/Secret REST PATCH Remediation, Live getIamPolicy Permission Graph & X25519 + SHAKE256 + AES-256-GCM Secret Manager Vault',
-        keywords: 'wave 14 quantum doctor pqc x25519 shake256 hkdf aes-256-gcm secret manager bigquery time travel point in time recovery for system_time as of self healing config drift remediation iam permission blast radius graph getiampolicy',
-        badge: 'WAVE 14 · DRIFT & PQC',
+        title: 'Open Hybrid Post-Quantum Secrets Vault — X25519 + SHAKE256 + AES-256-GCM Secret Manager',
+        subtitle: 'Seal, fetch, decrypt, and 1-bit tamper-test X25519 ECDH + SHAKE256 Lattice KDF + AES-256-GCM + Ed25519 envelopes in GCP Secret Manager',
+        keywords: 'wave 14 post quantum pqc x25519 shake256 hkdf aes-256-gcm ed25519 secret manager envelope vault tamper proof',
+        badge: 'PQC VAULT',
         badgeColor: 'text-blue-700 dark:text-blue-300 bg-blue-500/15 border-blue-500/30',
         icon: Key,
         run: () => {
@@ -345,10 +359,10 @@ export default function CommandPaletteModal({
       {
         id: 'open-wave13-starlink-neuralink',
         category: '2026 Innovation Lab (Star)',
-        title: 'Open Wave 13 Starlink & Neuralink — Multi-Region TLS 1.3 Probe, Natural-Language DAG Builder & Ed25519 Audit Ledger',
-        subtitle: '6-Region Live HTTPS/TLS Probe + BigQuery Heartbeat Streamer, Neuralink Prompt-to-Schema 4-Node DAG Builder, Optimus 3-Agent Review & Ed25519 Signed Audit Trail',
-        keywords: 'wave 13 starlink orbital laser subsea fiber neuralink thought to cloud multi region tls 1.3 latency probe natural language schema dag compiler builder optimus 3 agent review board ed25519 audit trail signature',
-        badge: 'WAVE 13 · TLS & DAG',
+        title: 'Open Global Edge & Prompt-to-DAG Studio — 10-Region Control-Plane Probe & NL-to-DAG Compiler',
+        subtitle: '10-Region Live DNS/TLS 1.3 Control-Plane Probe + US/EU BigQuery Geo-Standby Streamer, and Natural-Language Prompt-to-4-Node GCP DAG Compiler',
+        keywords: 'wave 13 global edge multi region tls 1.3 latency probe geo standby natural language schema dag compiler terraform',
+        badge: 'EDGE & DAG',
         badgeColor: 'text-blue-700 dark:text-blue-300 bg-blue-500/15 border-blue-500/30',
         icon: Globe,
         run: () => {
@@ -359,11 +373,11 @@ export default function CommandPaletteModal({
       {
         id: 'open-wave12-roadster',
         category: '2026 Innovation Lab (Star)',
-        title: 'Open Wave 12 Roadster Flight Deck — FSD Drift Reconciler, Cross-Project Teleporter & 12-Way Parallel MCP Probe',
-        subtitle: 'Closed-Loop FSD Cloud Drift Reconciler (SHA-256 Receipts), Zero-Gravity Cross-Project Resource Migrator (BQ/GCS/Secrets), Ludicrous 12-Service Parallel MCP Probe & Gemini 4 Neon Flight Director',
-        keywords: 'wave 12 roadster spacex fsd autopilot drift reconciler self healing merkle sha256 zero gravity cross project teleporter migrator copy bigquery bucket secret ludicrous megacast 12 way parallel mcp probe',
-        badge: 'WAVE 12 · FSD & MCP',
-        badgeColor: 'text-red-700 dark:text-red-300 bg-red-500/15 border-red-500/30',
+        title: 'Open Autonomous Drift & Migration Deck — Closed-Loop Drift Reconciler & 5-Mode Cross-Project Migrator',
+        subtitle: 'Closed-Loop Cloud Drift Reconciler (SHA-256 Receipts) and 5-Mode Cross-Project Resource Migrator (BQ/GCS/Secrets/Cloud Run/VPC Firewalls)',
+        keywords: 'wave 12 autopilot drift reconciler self healing merkle sha256 cross project teleporter migrator copy bigquery bucket secret firewall',
+        badge: 'DRIFT & TELEPORT',
+        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
         icon: Rocket,
         run: () => {
           onSelectTab('INNOVATION_LAB', 'WAVE12_ROADSTER');
@@ -373,28 +387,14 @@ export default function CommandPaletteModal({
       {
         id: 'open-wave11-moonshot',
         category: '2026 Innovation Lab (Star)',
-        title: 'Open Wave 11 Moonshot Studio — Cloud Deploy Canary Pipelines, Firestore NoSQL, Quota Optimizer & Multi-Project Matrix',
-        subtitle: 'Live clouddeploy.googleapis.com, firestore.googleapis.com, Active Assist Recommender, 18-Studio Stress Audit & Executive HTML Report',
-        keywords: 'wave 11 moonshot cloud deploy canary pipeline firestore nosql document recommender quota multi project compare stress audit dossier dockerfile',
-        badge: 'WAVE 11 · DEPLOY & DB',
+        title: 'Open Release & Multi-Project Studio — Cloud Deploy Canary Pipelines, Firestore NoSQL & Quota Optimizer',
+        subtitle: 'Live clouddeploy.googleapis.com, firestore.googleapis.com, Active Assist Recommender, Multi-Project Matrix & Executive HTML Report',
+        keywords: 'wave 11 cloud deploy canary pipeline firestore nosql document recommender quota multi project compare dossier',
+        badge: 'DEPLOY & QUOTAS',
         badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
         icon: Rocket,
         run: () => {
           onSelectTab('INNOVATION_LAB', 'WAVE11_MOONSHOT');
-          onClose();
-        }
-      },
-      {
-        id: 'open-quantum-nexus',
-        category: '2026 Innovation Lab (Star)',
-        title: 'Open 2026 Quantum Nexus — 5-in-1 Cloud Resilience Suite (Blast-Radius, State Rollback, FinOps, PR Mirror & Honey-Grid)',
-        subtitle: 'Launch all 5 world-first resilience & governance modules inside the 2026 Innovation Lab',
-        keywords: 'quantum nexus resilience suite causal blast radius rollback snapshot finops arbitrage circuit breaker ephemeral pr preview shadow traffic mirror honey token canary tripwire',
-        badge: 'QUANTUM NEXUS · 5-IN-1',
-        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 dark:bg-blue-500/25 border-amber-500/40',
-        icon: Sparkles,
-        run: () => {
-          onSelectTab('INNOVATION_LAB', 'QUANTUM_NEXUS');
           onClose();
         }
       },
@@ -519,26 +519,12 @@ export default function CommandPaletteModal({
         }
       },
       {
-        id: 'open-security',
-        category: '2026 Revolutionary Suite',
-        title: 'Run Zero-Trust Security & IAM Service Account Scanner',
-        subtitle: 'Detect open 0.0.0.0/0 SSH/RDP firewalls and audit IAM Service Accounts',
-        keywords: 'security iam audit firewall zero trust scan vulnerability 0.0.0.0',
-        badge: 'SECURITY',
-        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
-        icon: ShieldAlert,
-        run: () => {
-          onSelectTab('INNOVATION_LAB', 'SECURITY');
-          onClose();
-        }
-      },
-      {
         id: 'open-finops-radar',
         category: '2026 Revolutionary Suite',
-        title: 'Open Live Wallet Burn-Rate Radar ($/hr & $/mo Breakdown)',
-        subtitle: 'Inspect real-time hourly & monthly cost per VM, GPU, Cloud Run, and Disk',
-        keywords: 'burn rate cost price radar billing hourly monthly wallet',
-        badge: 'LIVE $/HR',
+        title: 'Open Night-Mode Compute Scheduler & Residual Floor Breakdown',
+        subtitle: 'Automate Cloud Scheduler cron hibernation + Compute Instance Schedules and inspect $/hr & $/mo breakdown',
+        keywords: 'burn rate cost price radar billing hourly monthly night cron scheduler sleep',
+        badge: 'NIGHT CRON',
         badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
         icon: DollarSign,
         run: () => {
@@ -562,25 +548,25 @@ export default function CommandPaletteModal({
       },
       {
         id: 'open-zombie-hunter',
-        category: 'Wave 2 Engineer Wishlist',
-        title: 'Run Zombie Resource Hunter — Idle & Orphaned Disk / Static IP Cleaner',
-        subtitle: 'Detect unattached Persistent Disks, unused Static External IPs ($7.30/mo), and idle resources',
-        keywords: 'zombie hunter idle orphan disk unused static ip clean waste save money',
-        badge: 'ZOMBIE HUNTER',
+        category: 'FinOps & Sleep Mode',
+        title: 'Run FinOps Zombie Resource Reaper — Unattached Disk, Static IP & Idle VM Cleaner',
+        subtitle: 'Detect unattached Persistent Disks, unused Static External IPs ($7.30/mo), and idle VMs in FinOps Studio',
+        keywords: 'zombie hunter reaper idle orphan disk unused static ip clean waste save money',
+        badge: 'ZOMBIE REAPER',
         badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
         icon: ShieldAlert,
         run: () => {
-          onSelectTab('INNOVATION_LAB', 'ZOMBIES');
+          onSelectTab('ZOMBIE_HUNTER');
           onClose();
         }
       },
       {
         id: 'open-teleport-diff-carbon',
         category: 'Wave 2 Engineer Wishlist',
-        title: '1-Tap Cross-Region Teleporter — Cloud Run Migrator, Carbon CFE% & Visual Config Diff',
-        subtitle: 'Clone services to 98% Carbon-Free regions (Montréal/Finland) or diff two services side-by-side',
-        keywords: 'teleport clone region migrate carbon green cfe diff compare revision',
-        badge: 'TELEPORT & DIFF',
+        title: '40-Region Carbon CFE% & GPU SKU Matrix — GreenOps & Regional Pricing Gatekeeper',
+        subtitle: 'Compare Carbon-Free Energy CFE%, tier pricing, and NVIDIA L4/H100/A100 GPU availability across 40 regions',
+        keywords: 'teleport clone region migrate carbon green cfe gpu l4 h100 a100 pricing',
+        badge: 'CARBON & GPU',
         badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
         icon: Globe,
         run: () => {

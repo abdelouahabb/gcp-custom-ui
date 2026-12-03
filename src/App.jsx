@@ -534,17 +534,14 @@ function CloudPulseCockpit() {
     BENCHMARK: 'Cross-Cloud Latency & Throughput Benchmark',
     FINOPS_SLEEP: 'Dev/Staging Night & Weekend Sleep Scheduler',
     FIVE_PERSONA_COUNCIL: '10-Persona Enterprise Launch Council',
-    GCLOUD_ALPHA_BETA: 'Google Cloud SDK Frontier & Alpha/Beta Lab',
-    QUANTUM_NEXUS: 'Post-Quantum KMS & Sovereign Nexus',
-    SECURITY: 'Zero-Trust Perimeter & Ransomware X-Ray',
-    TELEPORT_DIFF: 'Cross-Region Config & Drift Diff',
-    ZOMBIES: 'Idle Compute & Unattached Disk Sweeper',
-    WAVE11_MOONSHOT: 'Wave 11 Moonshot Engineering Lab',
-    WAVE12_ROADSTER: 'Roadster Flight Deck & Sub-ms Telemetry',
-    WAVE13_STARLINK_NEURALINK: 'Edge LEO & Neural Telemetry Bridge',
-    WAVE14_QUANTUM_DOCTOR: 'Quantum Time-Travel & Incident Doctor',
-    WAVE15_DYSON_MOONSHOT: 'Supply Chain, Logging & TLS Inspector',
-    WAVE16_ENTERPRISE_MOONSHOT: 'Enterprise FinOps, DR GameDay & SQL Surgeon',
+    GCLOUD_ALPHA_BETA: 'Google Cloud SDK 594.0.0 CLI Lab',
+    TELEPORT_DIFF: '40-Region Carbon CFE% & GPU SKU Matrix',
+    WAVE11_MOONSHOT: 'Release & Multi-Project Studio',
+    WAVE12_ROADSTER: 'Autonomous Drift & Cross-Project Migrator',
+    WAVE13_STARLINK_NEURALINK: 'Global Edge & Prompt-to-DAG Studio',
+    WAVE14_QUANTUM_DOCTOR: 'Hybrid Post-Quantum Secrets Vault',
+    WAVE15_DYSON_MOONSHOT: 'Anomaly SQL & TLS 1.3 X.509 Lab',
+    WAVE16_ENTERPRISE_MOONSHOT: 'Multi-Region DR GameDay Prover',
     ALL: 'All Recoverable Resources',
     CLOUD_RUN: 'Soft-Deleted Cloud Run Services',
     COMPUTE_VM: 'Stopped / Terminated GCE VMs',
@@ -1018,7 +1015,7 @@ function CloudPulseCockpit() {
       WAVE16_ENTERPRISE_MOONSHOT: 'WAVE16_ENTERPRISE_MOONSHOT',
       FIVE_PERSONA_COUNCIL: 'FIVE_PERSONA_COUNCIL',
       GCLOUD_ALPHA_BETA: 'GCLOUD_ALPHA_BETA',
-      QUANTUM_NEXUS: 'QUANTUM_NEXUS',
+      QUANTUM_NEXUS: 'TOPOLOGY',
       FINOPS_SLEEP: 'FINOPS_SLEEP',
       TELEPORT_DIFF: 'TELEPORT_DIFF',
       X3: 'X3',
@@ -2580,7 +2577,7 @@ function CloudPulseCockpit() {
       group: 'COMMAND',
       label: '2026 Innovation',
       isStar: true,
-      tip: '24 Beyond-Console Enterprise Tools: Pre-Crime 30-Day Billing Forecaster, Dream Stack Compiler, Wave 16 Moonshot, 2026 Quantum Nexus (Resilience Suite), Night-Mode Sleep, Reverse-Terraform, Storage RAM DLP, Cold-Start Surgeon & AES-256-GCM Gemini 3.8 Vault',
+      tip: '15 Zero-Overlap Beyond-Console Studios: Pre-Crime 30-Day Billing Forecaster, Dream Stack Compiler, DR GameDay Prover, Post-Quantum Vault, Closed-Loop Drift & Cross-Project Migrator, 10-Persona War-Room, SDK 594.0.0 CLI Lab, Reverse-Terraform + C4 Mermaid & Cold-Start Surgeon',
       icon: Sparkles,
     },
     {
@@ -2731,7 +2728,7 @@ function CloudPulseCockpit() {
       group: 'SECURITY_SRE',
       label: 'Cloud SOC',
       isStar: true,
-      tip: 'Wave 16 Next-Gen Autonomous Google Cloud SOC & SOAR War-Room ($0/mo SIEM Tax): Live cloudaudit MITRE ATT&CK Kill-Chains, 3-Vector Toxic Combinations Graph, @sha256 Supply-Chain & .json Key Disabler, $0/mo Active Canary Deception Grid, and Gemini 3.8/3.1 Incident Commander + Ed25519 Ledger',
+      tip: 'Autonomous Google Cloud SOC & SOAR War-Room ($0/mo SIEM Tax): Live cloudaudit MITRE ATT&CK Kill-Chains, 3-Vector Toxic Combinations Graph, @sha256 Supply-Chain & .json Key Disabler, $0/mo Active Canary Deception Grid, and Gemini 4 Incident Commander + Ed25519 Ledger',
       icon: GcpSecurityIcon,
     },
     {
@@ -3279,20 +3276,20 @@ function CloudPulseCockpit() {
                 <span>10-Persona Board</span>
               </button>
 
-              {/* 1-Click [GA/BETA/ALPHA] gcloud 592.0.0 Frontier Lab Launcher */}
+              {/* 1-Click [GA/BETA/ALPHA] gcloud 594.0.0 Frontier Lab Launcher */}
               <button
                 type="button"
                 onClick={() =>
                   handleNavigateStudioTab('INNOVATION_LAB', 'GCLOUD_ALPHA_BETA', {
-                    targetLabel: '2026 Innovation Lab → gcloud SDK 592.0.0 Frontier Lab',
-                    badgeText: 'gcloud SDK 592.0.0 Lab',
+                    targetLabel: '2026 Innovation Lab → gcloud SDK 594.0.0 CLI Lab',
+                    badgeText: 'gcloud SDK 594.0.0 Lab',
                   })
                 }
-                title="Open [GA/BETA/ALPHA] gcloud 592.0.0 Frontier Lab"
+                title="Open [GA/BETA/ALPHA] gcloud SDK 594.0.0 CLI Lab"
                 className="inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
-                <span>SDK 592.0.0 Lab</span>
+                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                <span>SDK 594.0.0 Lab</span>
               </button>
 
               {/* 1-Click 30-Day Cloud Recycle Bin Launcher */}
@@ -4464,7 +4461,7 @@ function CloudPulseCockpit() {
                 <div className="space-y-4">
                   <CollapsibleArchitecturePipelineBar
                     label="2026 Beyond-Console Innovation & Multi-Cloud Chain"
-                    chainSummary="Reverse-Terraform · Blast-Radius · DLP X-Ray · Gcloud 592"
+                    chainSummary="Reverse-Terraform · 4-Layer Topology · DR GameDay · Gcloud 594"
                   >
                     <MultiCloudGlobalParityPipelineBar
                       projectId={selectedProjectId}

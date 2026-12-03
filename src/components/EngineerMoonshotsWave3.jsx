@@ -3425,156 +3425,6 @@ LIMIT 50;`;
   }
 
   // ==========================================================================
-  // RENDER X5: GLOBAL ANYCAST USER-EXPERIENCE & EDGE LATENCY MATRIX
-  // ==========================================================================
-  if (activeTab === 'X5') {
-    const anycastCdnProvisionSh = [
-      '#!/usr/bin/env bash',
-      `# CloudPulse X5 Global Anycast Cloud CDN + Serverless NEG Provisioning Script`,
-      `# Origin Region: ${selectedOriginRegion} | Project: ${projectId}`,
-      'set -euo pipefail',
-      `gcloud compute network-endpoint-groups create cloudpulse-edge-neg-${selectedOriginRegion} --region=${selectedOriginRegion} --network-endpoint-type=serverless --cloud-run-service=${activeService?.name || 'cloudpulse-api'} --project=${projectId}`,
-      `gcloud compute backend-services create cloudpulse-anycast-backend --global --enable-cdn --cache-mode=CACHE_ALL_STATIC --project=${projectId}`,
-      `gcloud compute backend-services add-backend cloudpulse-anycast-backend --global --network-endpoint-group=cloudpulse-edge-neg-${selectedOriginRegion} --network-endpoint-group-region=${selectedOriginRegion} --project=${projectId}`,
-    ].join('\n');
-
-    return (
-      <div className="space-y-4">
-        <div className="p-5 rounded-2xl bg-blue-50/60 dark:bg-blue-500/[0.08] border border-blue-500/30 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-blue-500/20 text-blue-600 dark:text-blue-300 border border-blue-500/40">
-                MOONSHOT X5 · 12-METROPOLIS SPEED-OF-LIGHT UX MATRIX
-              </span>
-              <h3 className="text-base font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
-                <Globe className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
-                <span>
-                  Global Client-to-Region Fiber RTT + Anycast Edge Load Balancer
-                  Simulator
-                </span>
-              </h3>
-              <p className="text-xs text-zinc-500 mt-0.5">
-                Calculates real optical-fiber round-trip time, TLS 1.3 handshake,
-                and compute TTFB from 12 world population hubs to your active
-                GCP region—and previews the instant speedup from Google Global
-                Anycast Cloud CDN.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <select
-                value={selectedOriginRegion}
-                onChange={(e) => setSelectedOriginRegion(e.target.value)}
-                title="Select the primary GCP origin region hosting your backend service to calculate fiber-optic round-trip latency from 12 global cities"
-                className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-              >
-                {GCP_GLOBAL_REGIONS.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    Origin: {r.id} ({r.name})
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                data-feature-id="MOONSHOT_X5_TOGGLE_ANYCAST_CDN_BTN"
-                onClick={() => setEnableGlobalAnycastCdn((v) => !v)}
-                title="Simulate terminating client TLS 1.3 handshakes at Google's nearest Global Anycast Edge PoP (Cloud Load Balancing + Cloud CDN) instead of traversing transoceanic fiber to the origin"
-                className={`px-3.5 py-2 rounded-md text-xs font-mono font-extrabold border cursor-pointer transition-all ${
-                  enableGlobalAnycastCdn
-                    ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
-                    : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
-                }`}
-              >
-                {enableGlobalAnycastCdn
-                  ? 'Global Anycast Edge CDN: ENABLED'
-                  : 'Toggle Global Anycast Edge CDN'}
-              </button>
-
-              {onRunInShell && (
-                <button
-                  type="button"
-                  data-feature-id="MOONSHOT_X5_INSPECT_ANYCAST_SHELL_BTN"
-                  onClick={() =>
-                    onRunInShell(
-                      `gcloud compute backend-services list --global --project=${projectId}`
-                    )
-                  }
-                  className="px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold cursor-pointer inline-flex items-center gap-1"
-                >
-                  <Terminal className="w-3.5 h-3.5" />
-                  <span>$ Inspect Anycast CDN in Cloud Shell</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                data-feature-id="MOONSHOT_X5_DOWNLOAD_ANYCAST_SH_BTN"
-                onClick={() =>
-                  handleDownloadFile(
-                    `anycast-cdn-${selectedOriginRegion}-${projectId}.sh`,
-                    anycastCdnProvisionSh,
-                    'text/x-shellscript;charset=utf-8'
-                  )
-                }
-                className="px-3 py-2 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer inline-flex items-center gap-1"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download anycast-cdn.sh</span>
-              </button>
-
-              {onSelectStudioTab && (
-                <button
-                  type="button"
-                  data-feature-id="MOONSHOT_X5_OPEN_GLOBAL_MAP_BTN"
-                  onClick={() => onSelectStudioTab('GLOBAL_MAP')}
-                  className="px-3 py-2 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-xs font-mono font-bold cursor-pointer"
-                >
-                  Open 40-Region Global Map →
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono">
-            {latencyMatrix.rows.map((hub) => (
-              <div
-                key={hub.id}
-                className="p-3 rounded-xl bg-white/85 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-1"
-              >
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span>
-                    {hub.flag} {hub.city}
-                  </span>
-                  <span
-                    className={
-                      hub.activeLatencyMs <= 35
-                        ? 'text-emerald-500'
-                        : hub.activeLatencyMs <= 110
-                        ? 'text-blue-500'
-                        : 'text-amber-500'
-                    }
-                  >
-                    {hub.activeLatencyMs} ms
-                  </span>
-                </div>
-                <div className="text-[10px] text-zinc-500 flex items-center justify-between">
-                  <span>{hub.distKm.toLocaleString()} km</span>
-                  <span>
-                    {enableGlobalAnycastCdn
-                      ? `Saved -${hub.savedMs} ms via Edge PoP`
-                      : `Direct RTT (${hub.fiberRttMs} ms fiber)`}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ==========================================================================
   // RENDER X6: AES-256-GCM ENCRYPTED AI STUDIO BYOK VAULT (OPTION 3)
   // ==========================================================================
   return (
@@ -3589,7 +3439,7 @@ LIMIT 50;`;
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 text-emerald-400 border border-emerald-500/30">
                 {vaultStatus.configured
                   ? `SEALED IN RAM (${vaultStatus.maskedKey} · ${vaultStatus.keyFingerprint})`
-                  : 'ZERO-KEY DETERMINISTIC MODE (SEAL KEY TO UNLOCK LIVE GEMINI 3.8 FLASH / 3.1 PRO)'}
+                  : 'KEYLESS VERTEX AI READY (OR SEAL AI STUDIO KEY FOR GEMINI 4 NEON / GEMINI 4 CARBON)'}
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/15 text-blue-500 border border-blue-500/30">
                 ACTIVE ENGINE:{' '}
@@ -3609,7 +3459,7 @@ LIMIT 50;`;
               <Key className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               <span>
                 Zero-Sniffing WebCrypto Enclave &amp; Live Gemini 4 Neon /
-                3.1 Pro SRE Co-Architect
+                Gemini 4 Carbon SRE Co-Architect
               </span>
             </h3>
             <p className="text-xs text-zinc-500 mt-0.5">

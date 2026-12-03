@@ -488,36 +488,59 @@ function GroundedKnowledgeRichRenderer({ grounded }) {
 }
 
 const STUDIO_TABS = [
-  // CORE RUNTIME, AGENT IDENTITY & RESILIENCE
+  // WAVE 6: GOOGLE CLOUD SDK 594.0.0 (2026-11-17) 8 NEW GA/BETA UPGRADES
+  {
+    id: 'WAVE6_GCLOUD_594_UPGRADES',
+    wave: 'WAVE_6',
+    track: 'GA',
+    shortLabel: '[NEW SDK 594.0.0] 8 GA/Beta Upgrades (AlloyDB z4d LSSD, SQL Blue-Green GA, Iceberg Views, Worker Pools Scaling)',
+    subtitle: 'alloydb z4d-highmem-16-standardlssd · sql blue-green-deployments [GA] · biglake iceberg views [BETA] · run worker-pools --scaling · GKE --default-compute-class',
+    icon: Sparkles,
+    ownerStudioTab: 'ALLOYDB_STUDIO',
+    ownerStudioLabel: 'Open AlloyDB Mastery & Express Studio',
+  },
+  // WAVE 5: GOOGLE CLOUD SDK 592.0.0 (2026-11-03) 8 NEW GA/BETA UPGRADES
+  {
+    id: 'WAVE5_GCLOUD_592_UPGRADES',
+    wave: 'WAVE_5',
+    track: 'GA',
+    shortLabel: '[SDK 592.0.0] 8 GA Upgrades (AlloyDB Autoscaler, GKE Ambient Mesh, Backup-DR, DWS Spark)',
+    subtitle: 'alloydb --enable-autoscaler [GA] · sql reconcile-networking · GKE --enable-ambient-networking [GA] · backup-dr auto-protection [GA] · dataproc DWS',
+    icon: Sparkles,
+    ownerStudioTab: 'GKE_FINOPS',
+    ownerStudioLabel: 'Open GKE & Database Fleet Studios',
+  },
+  // WAVE 4: GOOGLE CLOUD SDK 591.0.0 (2026-10-27) 8 GA/BETA UPGRADES
+  {
+    id: 'WAVE4_GCLOUD_591_UPGRADES',
+    wave: 'WAVE_4',
+    track: 'GA',
+    shortLabel: '[SDK 591.0.0] 8 GA Upgrades (Skills, VM Agent-ID, GKE Live)',
+    subtitle: 'agent-registry skills/publishers/findings [GA] · VM --identity-type [GA] · GKE LIVE_UPDATE · LB Circuit Breakers · WIF Actor',
+    icon: FileCode2,
+    ownerStudioTab: 'VM_SSH',
+    ownerStudioLabel: 'Open Compute Engine VM & Agent Identity Studio',
+  },
+  // 8-PILLAR OBSERVABILITY, ORCHESTRATION & AI
+  {
+    id: 'WAVE3_GCLOUD_590_SUITE',
+    wave: 'WAVE_3',
+    track: 'ALPHA_AND_BETA',
+    shortLabel: '[SDK 590→594] 8-Pillar Observability, Orchestration & AI',
+    subtitle: 'observability · orchestration-pipelines · compliance-manager · gemini · vector-search · IPAM',
+    icon: Terminal,
+    ownerStudioTab: 'DATA_ENGINEER_STUDIO',
+    ownerStudioLabel: 'Open Data Engineering & Orchestration Studio',
+  },
   {
     id: 'BETA_CLOUD_RUN',
     wave: 'WAVE_1',
     track: 'BETA',
     shortLabel: '[BETA/GA] Cloud Run 4-Primitive Lab',
-    subtitle: 'worker-pools · multi-region-services · --public [NEW 592] · compose [GA] · instances',
+    subtitle: 'worker-pools · multi-region-services · --public [GA] · compose [GA] · instances',
     icon: Server,
     ownerStudioTab: 'CLOUD_RUN',
     ownerStudioLabel: 'Open Cloud Run Fleet & Compose Studio',
-  },
-  {
-    id: 'ALPHA_AGENT_MCP',
-    wave: 'WAVE_1',
-    track: 'GA',
-    shortLabel: '[GA 592.0.0] Agent Registry, Skills & Identity Control Plane',
-    subtitle: 'gcloud agent-registry mcp-servers · agents · skills --scanning-policy [GA 592] · publishers · findings',
-    icon: Cpu,
-    ownerStudioTab: 'MCP_HUB',
-    ownerStudioLabel: 'Open Dedicated MCP Servers Studio (48 Servers)',
-  },
-  {
-    id: 'ALPHA_PAM_TROUBLESHOOT',
-    wave: 'WAVE_1',
-    track: 'GA',
-    shortLabel: '[GA 592.0.0] PAM JIT IAM & 403 Troubleshooter',
-    subtitle: 'gcloud pam entitlements/grants [GA] · gcloud policy-troubleshoot iam [GA]',
-    icon: KeyRound,
-    ownerStudioTab: 'SOVEREIGN_STUDIO',
-    ownerStudioLabel: 'Open Sovereign IAM & JIT Surgeon',
   },
   {
     id: 'ALPHA_HEALTH_FAULT',
@@ -539,36 +562,15 @@ const STUDIO_TABS = [
     ownerStudioTab: 'AWS_AZURE_PARITY',
     ownerStudioLabel: 'Open Multi-Cloud Parity Suite',
   },
-  // AI SAFETY, QUOTAS, COMPLIANCE & HYPERCOMPUTER
-  {
-    id: 'WAVE2_MODEL_ARMOR',
-    wave: 'WAVE_2',
-    track: 'GA',
-    shortLabel: '[GA 592.0.0] Model Armor LLM Firewall & Safety Floor',
-    subtitle: 'gcloud model-armor templates · floorsettings · sanitize-user-prompt [GA]',
-    icon: ShieldAlert,
-    ownerStudioTab: 'CLOUD_SOC',
-    ownerStudioLabel: 'Open Cloud SOC & Model Armor Shield',
-  },
   {
     id: 'WAVE2_DEV_KNOWLEDGE_TOPOLOGY',
     wave: 'WAVE_2',
     track: 'GA',
-    shortLabel: '[GA 592.0.0] Grounded Dev Knowledge & App Topology',
-    subtitle: 'gcloud developer-knowledge answer-query · apphub MULTI_REGIONAL [592] · design-center [GA]',
+    shortLabel: '[GA] Grounded Dev Knowledge & App Hub Design Center',
+    subtitle: 'gcloud developer-knowledge answer-query · apphub MULTI_REGIONAL · design-center [GA]',
     icon: Globe,
     ownerStudioTab: 'SRE_WAR_ROOM',
     ownerStudioLabel: 'Open SRE War-Room Topology',
-  },
-  {
-    id: 'WAVE2_BETA_CLOUD_QUOTAS',
-    wave: 'WAVE_2',
-    track: 'BETA',
-    shortLabel: '[GA/BETA] Cloud Quotas Autonomous Adjuster & Caps',
-    subtitle: 'gcloud quotas preferences & info [GA] · beta quotas adjuster [BETA]',
-    icon: Activity,
-    ownerStudioTab: 'FINOPS',
-    ownerStudioLabel: 'Open FinOps & Quota Guardrails',
   },
   {
     id: 'WAVE2_AUDIT_DELIVERY_TRUST',
@@ -584,55 +586,11 @@ const STUDIO_TABS = [
     id: 'WAVE2_AI_HYPERCOMPUTER_HPC',
     wave: 'WAVE_2',
     track: 'GA',
-    shortLabel: '[GA 592.0.0] AI Hypercomputer Cluster Director & Lustre',
+    shortLabel: '[GA] AI Hypercomputer Cluster Director & Lustre',
     subtitle: 'gcloud cluster-director clusters [GA] · gcloud lustre [GA] · mldiagnostics',
     icon: Sparkles,
     ownerStudioTab: 'WAVE9_STUDIO',
     ownerStudioLabel: 'Open AI & Supply Chain Studio',
-  },
-  // 8-PILLAR OBSERVABILITY, ORCHESTRATION & AI
-  {
-    id: 'WAVE3_GCLOUD_590_SUITE',
-    wave: 'WAVE_3',
-    track: 'ALPHA_AND_BETA',
-    shortLabel: '[SDK 590→592] 8-Pillar Observability, Orchestration & AI',
-    subtitle: 'observability · orchestration-pipelines · compliance-manager · gemini · vector-search · IPAM',
-    icon: Terminal,
-    ownerStudioTab: 'DATA_ENGINEER_STUDIO',
-    ownerStudioLabel: 'Open Data Engineering & Orchestration Studio',
-  },
-  // WAVE 4: GOOGLE CLOUD SDK 591.0.0 (2026-10-27) 8 GA/BETA UPGRADES
-  {
-    id: 'WAVE4_GCLOUD_591_UPGRADES',
-    wave: 'WAVE_4',
-    track: 'GA',
-    shortLabel: '[SDK 591.0.0] 8 GA Upgrades (Skills, VM Agent-ID, GKE Live)',
-    subtitle: 'agent-registry skills/publishers/findings [GA] · VM --identity-type [GA] · GKE LIVE_UPDATE · LB Circuit Breakers · WIF Actor',
-    icon: FileCode2,
-    ownerStudioTab: 'VM_SSH',
-    ownerStudioLabel: 'Open Compute Engine VM & Agent Identity Studio',
-  },
-  // NEW WAVE 5: GOOGLE CLOUD SDK 592.0.0 (2026-11-03) 8 NEW GA/BETA UPGRADES
-  {
-    id: 'WAVE5_GCLOUD_592_UPGRADES',
-    wave: 'WAVE_5',
-    track: 'GA',
-    shortLabel: '[SDK 592.0.0] 8 GA Upgrades (AlloyDB Autoscaler, GKE Ambient Mesh, Backup-DR, DWS Spark)',
-    subtitle: 'alloydb --enable-autoscaler [GA] · sql reconcile-networking · GKE --enable-ambient-networking [GA] · backup-dr auto-protection [GA] · dataproc DWS',
-    icon: Sparkles,
-    ownerStudioTab: 'GKE_FINOPS',
-    ownerStudioLabel: 'Open GKE & Database Fleet Studios',
-  },
-  // NEW WAVE 6: GOOGLE CLOUD SDK 594.0.0 (2026-11-17) 8 NEW GA/BETA UPGRADES
-  {
-    id: 'WAVE6_GCLOUD_594_UPGRADES',
-    wave: 'WAVE_6',
-    track: 'GA',
-    shortLabel: '[NEW SDK 594.0.0] 8 GA/Beta Upgrades (AlloyDB z4d LSSD, SQL Blue-Green GA, Iceberg Views, Worker Pools Scaling)',
-    subtitle: 'alloydb z4d-highmem-16-standardlssd · sql blue-green-deployments [GA] · biglake iceberg views [BETA] · run worker-pools --scaling · GKE --default-compute-class',
-    icon: Sparkles,
-    ownerStudioTab: 'ALLOYDB_STUDIO',
-    ownerStudioLabel: 'Open AlloyDB Mastery & Express Studio',
   },
 ];
 
@@ -643,7 +601,7 @@ export default function GcloudAlphaBetaStudio({
   onSelectStudioTab,
   onOpenHealthAndDrift,
 }) {
-  const [activeSubTab, setActiveSubTab] = useState('BETA_CLOUD_RUN');
+  const [activeSubTab, setActiveSubTab] = useState('WAVE6_GCLOUD_594_UPGRADES');
   const [waveFilter, setWaveFilter] = useState('ALL');
   const [trackFilter, setTrackFilter] = useState('ALL');
   const [region, setRegion] = useState('us-central1');
@@ -765,11 +723,26 @@ export default function GcloudAlphaBetaStudio({
   useEffect(() => {
     const handleSelectSubTab = (evt) => {
       const nextSub = evt?.detail?.subTab;
-      if (nextSub) {
-        setWaveFilter('ALL');
-        setTrackFilter('ALL');
-        setActiveSubTab(nextSub);
+      if (!nextSub) return;
+      if (nextSub === 'ALPHA_AGENT_MCP' && onSelectStudioTab) {
+        onSelectStudioTab('MCP_HUB');
+        return;
       }
+      if (nextSub === 'ALPHA_PAM_TROUBLESHOOT' && onSelectStudioTab) {
+        onSelectStudioTab('SRE_WAR_ROOM');
+        return;
+      }
+      if (nextSub === 'WAVE2_MODEL_ARMOR' && onSelectStudioTab) {
+        onSelectStudioTab('CLOUD_SOC');
+        return;
+      }
+      if (nextSub === 'WAVE2_BETA_CLOUD_QUOTAS' && onSelectStudioTab) {
+        onSelectStudioTab('INNOVATION_LAB', 'WAVE11_MOONSHOT');
+        return;
+      }
+      setWaveFilter('ALL');
+      setTrackFilter('ALL');
+      setActiveSubTab(nextSub);
     };
     window.addEventListener('cloudpulse:alpha-beta-subtab', handleSelectSubTab);
     return () =>
@@ -777,7 +750,7 @@ export default function GcloudAlphaBetaStudio({
         'cloudpulse:alpha-beta-subtab',
         handleSelectSubTab
       );
-  }, []);
+  }, [onSelectStudioTab]);
 
   const executeAlphaBetaAction = async (actionKey, payload = {}) => {
     if (!projectId) return;
@@ -1952,7 +1925,7 @@ export default function GcloudAlphaBetaStudio({
       </div>
 
       {/* Sub-Tab Switcher with Explicit [GA], [BETA], and [ALPHA] Flags (Uniform h-24 Bento Grid) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
         {visibleTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.id;
@@ -1964,8 +1937,8 @@ export default function GcloudAlphaBetaStudio({
               onClick={() => setActiveSubTab(tab.id)}
               className={`w-full h-24 text-left p-3 rounded-md border transition-all cursor-pointer flex flex-col justify-between ${
                 isActive
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                  : 'bg-white dark:bg-[#202124] text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50'
+                  ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                  : 'bg-white dark:bg-[#202124] text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
@@ -2006,7 +1979,7 @@ export default function GcloudAlphaBetaStudio({
                 <div
                   className={`text-[10px] font-mono mt-0.5 truncate ${
                     isActive
-                      ? 'text-zinc-300 dark:text-zinc-600'
+                      ? 'text-zinc-900/80'
                       : 'text-zinc-500 dark:text-zinc-400'
                   }`}
                 >

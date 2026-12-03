@@ -30,30 +30,16 @@ const FLIGHT_DECK_TABS = [
   {
     id: 'AUTOPILOT_FSD',
     step: '01',
-    title: 'FSD Cloud Autopilot — Automated Drift Reconciler',
+    title: 'Closed-Loop Drift Reconciler',
     subtitle: '6-Vector Telemetry · 8 Self-Healing Actions · Batch Reconcile',
     icon: ShieldCheck,
   },
   {
     id: 'ZERO_GRAVITY_TELEPORTER',
     step: '02',
-    title: 'Zero-Gravity Teleporter — 5-Mode Migrator',
+    title: '5-Mode Cross-Project Migrator',
     subtitle: 'BQ · GCS · Secrets · Cloud Run · VPC Firewall Teleport',
     icon: Rocket,
-  },
-  {
-    id: 'LUDICROUS_MEGACAST',
-    step: '03',
-    title: 'Ludicrous Megacast — 12-Service Parallel MCP Probe',
-    subtitle: '12 Concurrent *.googleapis.com/mcp Lanes · JSON-RPC Inspector',
-    icon: Zap,
-  },
-  {
-    id: 'FLIGHT_DIRECTOR',
-    step: '04',
-    title: 'Gemini 4 Neon Flight Director — Ops Advisor',
-    subtitle: 'Live Telemetry + Developer Knowledge MCP Briefing',
-    icon: Sparkles,
   },
 ];
 
@@ -431,19 +417,6 @@ export default function Wave12RoadsterFlightDeckStudio({
   const [teleportReceipt, setTeleportReceipt] = useState(null);
   const [teleportHistory, setTeleportHistory] = useState([]);
 
-  // Module 03: Ludicrous-Mode 12-Way Megacast State
-  const [missionQuery, setMissionQuery] = useState(
-    'cloud run zero trust autoscaling best practices'
-  );
-  const [megacastData, setMegacastData] = useState(null);
-  const [runningMegacast, setRunningMegacast] = useState(false);
-  const [expandedLaneId, setExpandedLaneId] = useState(null);
-
-  // Module 04: Flight Director State
-  const [missionBrief, setMissionBrief] = useState(MISSION_PRESETS[0].brief);
-  const [directorResult, setDirectorResult] = useState(null);
-  const [runningDirector, setRunningDirector] = useState(false);
-
   const notify = useCallback(
     (msg) => {
       if (onShowToast) onShowToast(msg);
@@ -716,88 +689,6 @@ export default function Wave12RoadsterFlightDeckStudio({
     }
   };
 
-  const handleRunLudicrousMegacast = useCallback(
-    async (customQuery) => {
-      if (!projectId) return;
-      const q =
-        typeof customQuery === 'string' && customQuery.trim()
-          ? customQuery.trim()
-          : missionQuery;
-      setRunningMegacast(true);
-      try {
-        const res = await axios.post(
-          `/api/project/${encodeURIComponent(projectId)}/wave12/ludicrous-megacast`,
-          { missionQuery: q }
-        );
-        setMegacastData(res.data);
-        notify(
-          `Ludicrous 12-Way Megacast completed in ${res.data?.wallClockMs}ms (${res.data?.speedupMultiplier}x parallel speedup)!`
-        );
-      } catch (err) {
-        notify(
-          `Megacast notice: ${err.response?.data?.error || err.message}`
-        );
-      } finally {
-        setRunningMegacast(false);
-      }
-    },
-    [projectId, missionQuery, notify]
-  );
-
-  // Auto-run 12-service Megacast when user opens Tab 03 for the first time
-  useEffect(() => {
-    if (
-      activeTab === 'LUDICROUS_MEGACAST' &&
-      !megacastData &&
-      !runningMegacast &&
-      projectId
-    ) {
-      handleRunLudicrousMegacast();
-    }
-  }, [activeTab, megacastData, runningMegacast, projectId, handleRunLudicrousMegacast]);
-
-  const handleRunFlightDirector = useCallback(
-    async (e) => {
-      if (e) e.preventDefault();
-      if (!projectId) return;
-      setRunningDirector(true);
-      try {
-        const res = await axios.post(
-          `/api/project/${encodeURIComponent(projectId)}/wave12/flight-director`,
-          {
-            missionBrief,
-            model: getSharedActiveModel(),
-            preferredProvider: getSharedPreferredProvider(),
-          }
-        );
-        setDirectorResult(res.data);
-        notify(`Flight Director Mission Briefing synthesized (${res.data?.latencyMs}ms)`);
-      } catch (err) {
-        notify(
-          `Flight Director notice: ${err.response?.data?.error || err.message}`
-        );
-      } finally {
-        setRunningDirector(false);
-      }
-    },
-    [projectId, missionBrief, notify]
-  );
-
-  const handleExportDirectorMarkdown = useCallback(() => {
-    if (!directorResult?.briefingMarkdown) return;
-    const header = `# CloudPulse 2026 Wave 12 Flight Director Briefing\n- **Project**: \`${projectId}\`\n- **Engine**: \`${directorResult.engineUsed}\`\n- **State SHA-256**: \`${directorResult.stateSha256}\`\n- **Generated At**: \`${new Date().toISOString()}\`\n\n---\n\n`;
-    const blob = new Blob([header + directorResult.briefingMarkdown], {
-      type: 'text/markdown',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `cloudpulse-wave12-flight-briefing-${projectId}-${Date.now()}.md`;
-    a.click();
-    URL.revokeObjectURL(url);
-    notify(`Exported Flight Director Markdown Briefing (.md)`);
-  }, [directorResult, projectId, notify]);
-
   const inv = autopilotData?.inventorySummary || {};
   const allManeuvers = autopilotData?.maneuvers || [];
   const safeBatchManeuvers = allManeuvers.filter((m) => m.safeBatchEligible);
@@ -833,29 +724,27 @@ export default function Wave12RoadsterFlightDeckStudio({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-blue-600 text-white">
-                AUTONOMOUS DRIFT &amp; MIGRATION DECK (8-MANEUVER RECONCILER · 5-MODE TELEPORTER · 12-WAY MCP PROBE)
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-amber-500 text-zinc-950">
+                AUTONOMOUS DRIFT &amp; MIGRATION DECK (8-MANEUVER RECONCILER · 5-MODE TELEPORTER)
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700">
-                100% LIVE GCP REST + 12-LANE MCP TELEMETRY
+                100% LIVE GCP REST · SHA-256 STATE RECEIPTS
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-              <Rocket className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
+              <Rocket className="w-5 h-5 text-amber-500 shrink-0" />
               <span>
-                Autonomous Drift &amp; Migration Deck — Closed-Loop Drift Reconciler, 5-Mode Cross-Project Migrator &amp; 12-Way MCP Probe
+                Autonomous Drift &amp; Migration Deck — Closed-Loop Drift Reconciler &amp; 5-Mode Cross-Project Migrator
               </span>
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 max-w-4xl">
               Continuous closed-loop SRE &amp; FinOps drift remediation with cryptographic{' '}
-              <code className="font-mono font-bold">SHA-256</code> state receipts, server-side
+              <code className="font-mono font-bold">SHA-256</code> state receipts and server-side
               cross-project resource migration across all{' '}
               <strong className="font-bold">
                 {(teleportInventory?.activeProjects || []).length || 1} active GCP projects
               </strong>
-              , and a 12-service concurrent{' '}
-              <code className="font-mono font-bold">*.googleapis.com/mcp</code> latency
-              waterfall.
+              .
             </p>
           </div>
 
@@ -938,8 +827,8 @@ export default function Wave12RoadsterFlightDeckStudio({
           </div>
         </div>
 
-        {/* 4-Tab Equal-Sized Bento Flight Selector */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+        {/* 2-Tab Equal-Sized Bento Flight Selector */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
           {FLIGHT_DECK_TABS.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
@@ -951,8 +840,8 @@ export default function Wave12RoadsterFlightDeckStudio({
                 onClick={() => setActiveTab(t.id)}
                 className={`p-3 rounded-md border text-left transition-all flex items-start gap-2.5 cursor-pointer ${
                   active
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                    : 'bg-white/90 dark:bg-zinc-900/90 border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-blue-500/50'
+                    ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                    : 'bg-white/90 dark:bg-zinc-900/90 border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-amber-500/50'
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -962,7 +851,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                   </div>
                   <div
                     className={`text-[10px] mt-0.5 truncate ${
-                      active ? 'text-blue-100' : 'text-zinc-500 dark:text-zinc-400'
+                      active ? 'text-zinc-900/80' : 'text-zinc-500 dark:text-zinc-400'
                     }`}
                   >
                     {t.subtitle}
@@ -1536,349 +1425,6 @@ export default function Wave12RoadsterFlightDeckStudio({
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 03: LUDICROUS-MODE 12-WAY PARALLEL MCP & REST MEGACAST */}
-      {activeTab === 'LUDICROUS_MEGACAST' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
-                  12 CONCURRENT OFFICIAL *.GOOGLEAPIS.COM/MCP LANES · JSON-RPC 2.0 INSPECTOR
-                </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-extrabold">
-                  <Zap className="w-3 h-3 shrink-0" />
-                  Direct HTTPS JSON-RPC 2.0 · No gcloud Required
-                </span>
-              </div>
-              <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-                12-Service Parallel MCP Probe &amp; Latency Waterfall
-              </h3>
-              <p className="text-xs text-zinc-500">
-                Fires 12 authenticated JSON-RPC 2.0 requests simultaneously across Billing,
-                Storage, BigQuery, Compute, Cloud Run, GKE, IAM, Logging, Monitoring,
-                Recommender, Resource Manager, and Developer Knowledge MCP servers. Click any
-                lane to inspect its raw JSON-RPC 2.0 payload and copy its <code className="font-mono">curl</code> command.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              disabled={runningMegacast}
-              onClick={() => handleRunLudicrousMegacast()}
-              className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              <span>
-                {runningMegacast
-                  ? 'Firing 12 Concurrent MCP Lanes...'
-                  : 'Run 12-Service Parallel MCP Probe'}
-              </span>
-            </button>
-          </div>
-
-          {/* Interactive Lane L12 Developer Knowledge MCP Query Bar */}
-          <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-              <span className="font-extrabold text-zinc-800 dark:text-zinc-200">
-                Lane L12 Live Developer Knowledge MCP Query (<code className="text-blue-500">developerknowledge.googleapis.com/mcp</code>):
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {MEGACAST_QUERY_PRESETS.map((qPreset) => (
-                  <button
-                    key={qPreset}
-                    type="button"
-                    onClick={() => {
-                      setMissionQuery(qPreset);
-                      handleRunLudicrousMegacast(qPreset);
-                    }}
-                    className="px-2 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
-                  >
-                    {qPreset}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={missionQuery}
-                onChange={(e) => setMissionQuery(e.target.value)}
-                placeholder="Enter Google Cloud architecture or troubleshooting query for Lane L12..."
-                className="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono"
-              />
-              <button
-                type="button"
-                disabled={runningMegacast}
-                onClick={() => handleRunLudicrousMegacast(missionQuery)}
-                className="px-3.5 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
-              >
-                Probe 12 Lanes
-              </button>
-            </div>
-          </div>
-
-          {megacastData && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-zinc-500">Ludicrous Parallel Burst</div>
-                  <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
-                    {megacastData.wallClockMs}ms Wall Time
-                  </div>
-                </div>
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-zinc-500">Sequential Equivalent</div>
-                  <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
-                    {megacastData.sequentialSumMs}ms Sum
-                  </div>
-                </div>
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-zinc-500">Sonic-Boom Speedup</div>
-                  <div className="text-base font-extrabold text-blue-600 dark:text-blue-400">
-                    {megacastData.speedupMultiplier}x Faster
-                  </div>
-                </div>
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-zinc-500">Endpoints Responded</div>
-                  <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
-                    {megacastData.onlineLanes} / {megacastData.totalLanes} Online
-                  </div>
-                </div>
-              </div>
-
-              {/* 12-Lane Waterfall Gantt Matrix with Expandable JSON-RPC Inspector */}
-              <div className="space-y-2">
-                {(megacastData.lanes || []).map((lane) => {
-                  const maxMs = Math.max(500, megacastData.wallClockMs || 1000);
-                  const widthPct = Math.min(
-                    100,
-                    Math.max(8, Math.round(((lane.latencyMs || 50) / maxMs) * 100))
-                  );
-                  const isExpanded = expandedLaneId === lane.laneId;
-                  return (
-                    <div
-                      key={lane.laneId}
-                      className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2 font-mono text-xs"
-                    >
-                      <div
-                        onClick={() =>
-                          setExpandedLaneId((prev) =>
-                            prev === lane.laneId ? null : lane.laneId
-                          )
-                        }
-                        className="flex flex-wrap items-center justify-between gap-2 cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold">
-                            {lane.laneId}
-                          </span>
-                          <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
-                            {lane.label}
-                          </span>
-                          <span className="text-[10px] text-zinc-400 hidden sm:inline">
-                            ({lane.endpointUrl})
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[10.5px]">
-                          <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">
-                            {lane.badge}
-                          </span>
-                          <span className="text-zinc-500">
-                            {lane.latencyMs}ms (HTTP {lane.httpStatus})
-                          </span>
-                          {isExpanded ? (
-                            <ChevronUp className="w-3.5 h-3.5 text-zinc-400" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
-                          )}
-                        </div>
-                      </div>
-                      <div className="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            lane.ok ? 'bg-blue-600' : 'bg-zinc-400 dark:bg-zinc-600'
-                          }`}
-                          style={{ width: `${widthPct}%` }}
-                        />
-                      </div>
-                      <div className="text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
-                        {lane.preview}
-                      </div>
-
-                      {isExpanded && (
-                        <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[10.5px] font-bold text-blue-600 dark:text-blue-400">
-                              JSON-RPC 2.0 Envelope &amp; Live Response Preview
-                            </span>
-                            {lane.curlCommand && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  copyText(
-                                    lane.curlCommand,
-                                    `Copied JSON-RPC curl for ${lane.laneId}`
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-900 dark:bg-zinc-800 text-zinc-200 text-[10.5px] font-bold cursor-pointer"
-                              >
-                                <Copy className="w-3 h-3" />
-                                <span>Copy JSON-RPC curl</span>
-                              </button>
-                            )}
-                          </div>
-                          {lane.rawResultPreview && (
-                            <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 text-[10.5px] overflow-x-auto max-h-48 whitespace-pre-wrap">
-                              {lane.rawResultPreview}
-                            </pre>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 04: GEMINI 3.8 FLASH GROUNDED FLIGHT DIRECTOR */}
-      {activeTab === 'FLIGHT_DIRECTOR' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
-                VERTEX AI GEMINI 3.8 FLASH + DEVELOPER KNOWLEDGE MCP + AUTOPILOT SHA-256
-              </div>
-              <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
-                Grounded Flight Director Mission Briefing
-              </h3>
-              <p className="text-xs text-zinc-500">
-                Combines your live 6-vector Autopilot telemetry and official Google Cloud
-                documentation into an actionable mission plan.
-              </p>
-            </div>
-            {directorResult?.briefingMarkdown && (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    copyText(
-                      directorResult.briefingMarkdown,
-                      'Copied Flight Director Markdown Briefing'
-                    )
-                  }
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold cursor-pointer"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Briefing</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleExportDirectorMarkdown}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-mono font-bold cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Export Briefing (.md)</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          <ZeroSniffingWebCryptoEnclaveBar
-            projectId={projectId}
-            onShowToast={notify}
-            compact
-          />
-
-          <div className="flex flex-wrap gap-1.5">
-            {MISSION_PRESETS.map((pr) => (
-              <button
-                key={pr.label}
-                type="button"
-                onClick={() => setMissionBrief(pr.brief)}
-                className="px-2.5 py-1 rounded-md bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10.5px] font-mono font-bold cursor-pointer"
-              >
-                {pr.label}
-              </button>
-            ))}
-          </div>
-
-          <form onSubmit={handleRunFlightDirector} className="space-y-2.5">
-            <textarea
-              rows={3}
-              value={missionBrief}
-              onChange={(e) => setMissionBrief(e.target.value)}
-              className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-xs font-mono"
-            />
-            <button
-              type="submit"
-              disabled={runningDirector}
-              className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>
-                {runningDirector
-                  ? 'Synthesizing Grounded Flight Briefing...'
-                  : 'Generate Grounded Flight Director Briefing'}
-              </span>
-            </button>
-          </form>
-
-          {directorResult && (
-            <div className="space-y-3 pt-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${
-                      directorResult.isLiveLlm
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                        : 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/40'
-                    }`}
-                  >
-                    {directorResult.isLiveLlm
-                      ? `LIVE GEMINI LLM (${directorResult.executionMode})`
-                      : 'LIVE GEMINI LLM NOT REACHED (ZERO SYNTHETIC OUTPUT)'}
-                  </span>
-                  <span>Engine: {directorResult.engineUsed}</span>
-                  {directorResult.tokenUsage?.totalTokens > 0 && (
-                    <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold">
-                      Tokens: {directorResult.tokenUsage.promptTokens} in +{' '}
-                      {directorResult.tokenUsage.outputTokens} out ={' '}
-                      {directorResult.tokenUsage.totalTokens} total
-                    </span>
-                  )}
-                </div>
-                <span>
-                  Latency: {directorResult.latencyMs}ms · SHA-256:{' '}
-                  {(directorResult.stateSha256 || '').slice(0, 14)}...
-                </span>
-              </div>
-              {directorResult.isLiveLlm && directorResult.briefingMarkdown ? (
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 max-h-[480px] overflow-y-auto">
-                  <RoadsterMarkdownView
-                    content={directorResult.briefingMarkdown}
-                    onCopy={copyText}
-                  />
-                </div>
-              ) : (
-                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2 text-xs font-mono">
-                  <div className="font-extrabold text-rose-600 dark:text-rose-300">
-                    Live Gemini Inference Did Not Complete (Zero Synthetic Fallback Policy)
-                  </div>
-                  {(directorResult.diagnostics || []).map((d, i) => (
-                    <div key={i} className="text-zinc-700 dark:text-zinc-300">
-                      • {d}
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           )}
         </div>

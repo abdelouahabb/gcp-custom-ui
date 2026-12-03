@@ -2806,7 +2806,7 @@ export default function AwsAzureEnvySuiteStudio({
               'Configures a multi-model Vertex AI Model Garden router (`Gemini 4 Carbon -> Gemini 4 Neon -> Claude 3.7 Sonnet on Vertex AI`), runs Cloud Data Loss Prevention (Sensitive Data Protection / DLP) PII redaction + Prompt-Injection interception before model invocation, and enforces a daily USD token spend cap.',
             gcpServicesInvolved: [
               { name: 'Wave 16 Cloud SOC (Ed25519 AI Model-Armor)', tab: 'CLOUD_SOC' },
-              { name: '2026 Innovation (Model Armor & -80% Cache)', tab: 'INNOVATION_LAB', subTab: 'MODEL_ARMOR_FINOPS' },
+              { name: 'Startup 10X (-80% Context Caching)', tab: 'STARTUP_10X' },
               { name: 'Vertex AI & Model Garden Studio', tab: 'VERTEX_AI_STUDIO' },
               { name: 'Cloud Run AI Gateway Endpoint', tab: 'CLOUD_RUN' },
             ],

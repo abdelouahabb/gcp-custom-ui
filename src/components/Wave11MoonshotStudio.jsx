@@ -863,8 +863,8 @@ export default function Wave11MoonshotStudio({
                 onClick={() => setActiveSubTab(tab.id)}
                 className={`w-full p-3 rounded-md border text-left transition-all flex items-start gap-2.5 cursor-pointer ${
                   isActive
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                    : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50'
+                    ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                    : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -875,7 +875,7 @@ export default function Wave11MoonshotStudio({
                   <div
                     className={`text-[10px] font-mono mt-0.5 truncate ${
                       isActive
-                        ? 'text-blue-100'
+                        ? 'text-zinc-900/80'
                         : 'text-zinc-500 dark:text-zinc-400'
                     }`}
                   >

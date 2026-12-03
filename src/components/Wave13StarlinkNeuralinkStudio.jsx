@@ -26,30 +26,16 @@ const SINGULARITY_TABS = [
   {
     id: 'STARLINK_ORBITAL_MESH',
     step: '01',
-    title: 'Starlink Orbital Mesh — 10-Region TLS 1.3 & Geo-Failover Matrix',
-    subtitle: '10 Global Corridors · Live TLS 1.3 Probe · US/EU Geo-Standby',
+    title: '10-Region Control-Plane Socket Matrix & Geo-Failover',
+    subtitle: '10 Global Corridors · Live DNS/TLS 1.3 Probe · US/EU Geo-Standby',
     icon: Globe,
   },
   {
     id: 'NEURALINK_THOUGHT_COMPILER',
     step: '02',
-    title: 'Neuralink Thought-to-Cloud — 8-Preset Prompt-to-DAG & Terraform',
+    title: 'Prompt-to-Cloud DAG & Terraform Bootstrap Compiler',
     subtitle: '1-Sentence Intent -> 4-Node Live GCP DAG + main.tf Exporter',
     icon: Cpu,
-  },
-  {
-    id: 'OPTIMUS_AUTONOMOUS_COUNCIL',
-    step: '03',
-    title: 'Optimus 5-Agent Council — FinOps, SecOps, SRE, AI & Crypto Board',
-    subtitle: '5-Agent Swarm · Dual-Engine Gemini 4 Neon / 3.1 Pro Debate',
-    icon: Sparkles,
-  },
-  {
-    id: 'CRYPTO_BLACKBOX_LEDGER',
-    step: '04',
-    title: 'Cryptographic Black-Box — Ed25519 Ledger & Tamper Proof Verifier',
-    subtitle: 'RFC 8032 Signatures · 1-Bit Tamper Test · HTML/JSON Dossier',
-    icon: Lock,
   },
 ];
 
@@ -686,14 +672,14 @@ export default function Wave13StarlinkNeuralinkStudio({
               )}
             </div>
             <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
-              Global Edge &amp; Prompt-to-DAG Studio — 10-Region TLS 1.3 Matrix, 8-Preset Prompt-to-DAG Builder, 5-Agent Optimus Board &amp; Ed25519 Ledger
+              Global Edge &amp; Prompt-to-DAG Studio — 10-Region Control-Plane Matrix &amp; 8-Preset Prompt-to-DAG Compiler
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 max-w-4xl">
-              Execute real DNS + TLS 1.3 + HTTPS REST probes across 10 intercontinental Google Cloud control planes, broadcast failover heartbeats into US &amp; EU BigQuery Geo-Standbys, compile natural-language prompts into live 4-node DAGs + Terraform HCL, convene a 5-Agent Optimus Council over Vertex AI Gemini 4 Neon / 3.1 Pro, and verify RFC 8032 Ed25519 tamper resistance.
+              Execute real DNS + TLS 1.3 + HTTPS REST probes across 10 intercontinental Google Cloud control planes, broadcast failover heartbeats into US &amp; EU BigQuery Geo-Standbys, and compile natural-language prompts into live 4-node DAGs + Terraform HCL.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
             <div className="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 text-center">
               <div className="text-[10px] font-mono uppercase text-zinc-400">
                 Fastest Region
@@ -720,20 +706,12 @@ export default function Wave13StarlinkNeuralinkStudio({
                 {compiledDag?.schemaFields?.length || 7} Live Columns
               </div>
             </div>
-            <div className="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 text-center">
-              <div className="text-[10px] font-mono uppercase text-zinc-400">
-                Ed25519 Blocks
-              </div>
-              <div className="text-xs font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
-                {ledgerData?.chainLength || 1} Verified
-              </div>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Equal-Sized 4-Column Bento Sub-Navigation */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Equal-Sized 2-Column Bento Sub-Navigation */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {SINGULARITY_TABS.map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -745,16 +723,16 @@ export default function Wave13StarlinkNeuralinkStudio({
               onClick={() => setActiveTab(t.id)}
               className={`h-20 p-3.5 rounded-md border text-left transition-all flex flex-col justify-between cursor-pointer ${
                 active
-                  ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                  : 'bg-white dark:bg-zinc-900/90 border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-blue-500/50'
+                  ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                  : 'bg-white dark:bg-zinc-900/90 border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-amber-500/50'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold ${
                     active
-                      ? 'bg-black/25 text-blue-100'
-                      : 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
+                      ? 'bg-black/15 text-zinc-950'
+                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                   }`}
                 >
                   MODULE {t.step}
@@ -765,7 +743,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 <div className="text-xs font-extrabold truncate">{t.title}</div>
                 <div
                   className={`text-[10px] truncate ${
-                    active ? 'text-blue-100/90' : 'text-zinc-500 dark:text-zinc-400'
+                    active ? 'text-zinc-900/80' : 'text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
                   {t.subtitle}
@@ -859,13 +837,15 @@ export default function Wave13StarlinkNeuralinkStudio({
                     Query Heartbeats in BigQuery Studio →
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('CRYPTO_BLACKBOX_LEDGER')}
-                  className="px-3 py-1.5 rounded-md bg-emerald-600 text-white text-[11px] font-mono font-bold cursor-pointer"
-                >
-                  Inspect Ed25519 Block
-                </button>
+                {onSelectStudioTab && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectStudioTab('CLOUD_SOC')}
+                    className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-bold cursor-pointer"
+                  >
+                    Open Cloud SOC Ed25519 Ledger →
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -1391,310 +1371,6 @@ export default function Wave13StarlinkNeuralinkStudio({
                     : `Materialize 4-Node DAG Live on ${projectId}`}
                 </span>
               </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =================================================================== */}
-      {/* MODULE 03: OPTIMUS 5-AGENT AUTONOMOUS COUNCIL DEBATE                */}
-      {/* =================================================================== */}
-      {activeTab === 'OPTIMUS_AUTONOMOUS_COUNCIL' && (
-        <div className="space-y-5">
-          <ZeroSniffingWebCryptoEnclaveBar
-            projectId={projectId}
-            selectedModel={councilModel}
-            onSelectModel={setCouncilModel}
-            preferredProvider={councilProvider}
-            onSelectProvider={setCouncilProvider}
-            lastEngineUsed={councilData?.engineUsed}
-            lastTokenUsage={councilData?.tokenUsage}
-            onShowToast={onShowToast}
-          />
-
-          <form
-            onSubmit={handleRunOptimusCouncil}
-            className="p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 space-y-4"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>
-                    Optimus 5-Agent Autonomous Council (FinOps Hawk · Zero-Trust Sentinel · SRE Prime · Lakehouse AI · Crypto Auditor)
-                  </span>
-                </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Convenes 5 specialized autonomous agents over your live project telemetry and synthesizes a signed Consensus Resolution via {councilModel}.
-                </p>
-              </div>
-              <button
-                type="submit"
-                disabled={runningCouncil}
-                className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold flex items-center gap-2 shrink-0 cursor-pointer"
-              >
-                <Zap className="w-3.5 h-3.5" />
-                <span>
-                  {runningCouncil
-                    ? `Convening 5-Agent Council (${councilModel})...`
-                    : 'Convene Optimus 5-Agent Debate'}
-                </span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-              {OPTIMUS_DEBATE_TOPICS.map((t, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setCouncilTopic(t)}
-                  className={`p-2.5 rounded-md border text-left text-[11px] font-medium transition-all cursor-pointer ${
-                    councilTopic === t
-                      ? 'border-amber-500 bg-amber-500/10 text-zinc-900 dark:text-white font-bold'
-                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400'
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-          </form>
-
-          {councilData?.agents && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {councilData.agents.map((ag) => (
-                <div
-                  key={ag.agentId}
-                  className="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 flex flex-col justify-between gap-3"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-extrabold">
-                        {ag.verdict}
-                      </span>
-                      <span className="text-sm font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
-                        {ag.score}/100
-                      </span>
-                    </div>
-                    <div className="text-xs font-extrabold text-zinc-900 dark:text-white">
-                      {ag.codename}
-                    </div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                      {ag.focus}
-                    </div>
-                    <ul className="space-y-1.5 pt-1">
-                      {(ag.findings || []).map((f, fIdx) => (
-                        <li
-                          key={fIdx}
-                          className="text-xs text-zinc-700 dark:text-zinc-300 flex items-start gap-2"
-                        >
-                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px] font-mono">
-                    <code className="truncate text-zinc-500 max-w-[180px]">
-                      {ag.recommendedCli}
-                    </code>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {onRunInShell && (
-                        <button
-                          type="button"
-                          onClick={() => onRunInShell(ag.recommendedCli)}
-                          className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer"
-                        >
-                          Shell
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => copyText(ag.recommendedCli)}
-                        className="text-amber-600 dark:text-amber-400 font-bold hover:underline cursor-pointer"
-                      >
-                        Copy CLI
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {councilData?.consensusMarkdown && (
-            <div className="p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-mono font-extrabold uppercase text-amber-600 dark:text-amber-400">
-                  Signed 5-Agent Council Consensus Resolution ({councilData.engineUsed})
-                </span>
-                <button
-                  type="button"
-                  onClick={() => copyText(councilData.consensusMarkdown)}
-                  className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 flex items-center gap-1 cursor-pointer"
-                >
-                  <Copy className="w-3 h-3" />
-                  <span>Copy Markdown</span>
-                </button>
-              </div>
-              <NeuralinkMarkdownView
-                content={councilData.consensusMarkdown}
-                onCopy={copyText}
-              />
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* =================================================================== */}
-      {/* MODULE 04: CRYPTOGRAPHIC Ed25519 BLACK-BOX FLIGHT RECORDER          */}
-      {/* =================================================================== */}
-      {activeTab === 'CRYPTO_BLACKBOX_LEDGER' && (
-        <div className="space-y-5">
-          <div className="p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 space-y-4">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-emerald-500" />
-                  <span>
-                    Ed25519 (RFC 8032) Asymmetric Digital Signature, 1-Bit Tamper-Rejection Verifier &amp; SHA-256 Hash-Chained Ledger
-                  </span>
-                </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Every block is cryptographically linked to its parent (<code>prevBlockHash -&gt; blockHash</code>) and signed with Node.js <code>crypto.sign(null, blockHash, ed25519PrivateKey)</code>.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-mono font-extrabold">
-                  {ledgerData?.allSignaturesValid
-                    ? `ALL ${ledgerData?.chainLength || 0} Ed25519 SIGNATURES VERIFIED`
-                    : 'VERIFYING CHAIN...'}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleRunTamperVerification}
-                  disabled={runningTamperProof}
-                  className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer"
-                >
-                  {runningTamperProof
-                    ? 'Testing 1-Bit Tamper...'
-                    : 'Run 1-Bit Tamper-Rejection Proof'}
-                </button>
-                <button
-                  type="button"
-                  onClick={exportSignedLedgerHtml}
-                  className="px-3 py-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold flex items-center gap-1 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Export .HTML Dossier</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={fetchBlackBoxLedger}
-                  disabled={loadingLedger}
-                  className="px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
-                >
-                  Re-Verify Chain
-                </button>
-              </div>
-            </div>
-
-            {tamperProofResult && (
-              <div className="p-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 space-y-1.5 text-xs font-mono">
-                <div className="font-extrabold text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>{tamperProofResult.proofSummary}</span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] text-zinc-700 dark:text-zinc-300 pt-1">
-                  <div className="truncate">
-                    <strong>Authentic SHA-256 (Verified=true):</strong>{' '}
-                    <code>{tamperProofResult.authenticBlockHash}</code>
-                  </div>
-                  <div className="truncate">
-                    <strong>1-Bit Mutated Hash (Verified=false):</strong>{' '}
-                    <code>{tamperProofResult.simulatedTamperedHash}</code>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <form
-              onSubmit={handleSealBlackBoxBlock}
-              className="flex flex-col sm:flex-row gap-2.5"
-            >
-              <input
-                type="text"
-                value={attestationNote}
-                onChange={(e) => setAttestationNote(e.target.value)}
-                placeholder="Enter compliance attestation note to seal with Ed25519..."
-                className="flex-1 px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
-              />
-              <button
-                type="submit"
-                disabled={sealingBlock}
-                className="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold flex items-center gap-2 shrink-0 cursor-pointer"
-              >
-                <Key className="w-3.5 h-3.5" />
-                <span>
-                  {sealingBlock
-                    ? 'Sealing Live State...'
-                    : 'Seal Live Project State Block (Ed25519)'}
-                </span>
-              </button>
-            </form>
-
-            {ledgerData?.publicKeyPem && (
-              <div className="p-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] font-mono">
-                <div className="truncate text-zinc-600 dark:text-zinc-400">
-                  <strong className="text-zinc-900 dark:text-white">
-                    Active Session Ed25519 Public Key (SPKI PEM):
-                  </strong>{' '}
-                  {ledgerData.publicKeyPem.replace(/\n/g, ' ')}
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    copyText(JSON.stringify(ledgerData, null, 2))
-                  }
-                  className="text-emerald-600 dark:text-emerald-400 font-bold shrink-0 hover:underline cursor-pointer"
-                >
-                  Copy Full Signed Ledger JSON
-                </button>
-              </div>
-            )}
-
-            <div className="space-y-2.5">
-              {(ledgerData?.blocks || []).map((blk) => (
-                <div
-                  key={blk.blockId}
-                  className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 space-y-1.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-extrabold">
-                        BLOCK #{blk.blockIndex} · {blk.eventType}
-                      </span>
-                      <span className="text-xs font-bold text-zinc-900 dark:text-white">
-                        {blk.summary}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                      {blk.verified ? 'Ed25519 VERIFIED' : 'INVALID'} · {blk.timestamp}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 pt-1">
-                    <div className="truncate">
-                      <strong>prevHash:</strong> {blk.prevBlockHash}
-                    </div>
-                    <div className="truncate">
-                      <strong>blockHash (SHA-256):</strong> {blk.blockHash}
-                    </div>
-                    <div className="truncate">
-                      <strong>Ed25519 Sig:</strong> {blk.ed25519SignatureHex}
-                    </div>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
