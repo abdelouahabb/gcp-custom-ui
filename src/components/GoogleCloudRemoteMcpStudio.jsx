@@ -45,6 +45,28 @@ const CATEGORY_LABELS = {
   AI_AGENT_PLATFORM: 'AI Agents & Dev Knowledge',
 };
 
+const MCP_SERVER_TO_NATIVE_STUDIO = {
+  bigquery: { tab: 'BIGQUERY_STUDIO', label: 'BigQuery Studio' },
+  storage: { tab: 'CLOUD_STORAGE', label: 'Cloud Storage Studio' },
+  compute: { tab: 'VM_SSH', label: 'VM Fleet & SSH' },
+  run: { tab: 'CLOUD_RUN', label: 'Cloud Run Fleet' },
+  container: { tab: 'GKE_STUDIO', label: 'GKE Kubernetes Studio' },
+  cloudbilling: { tab: 'FINOPS', label: 'FinOps & Billing' },
+  cloudquotas: { tab: 'FINOPS', label: 'FinOps & Quotas' },
+  recommender: { tab: 'FINOPS', label: 'FinOps Autopilot' },
+  logging: { tab: 'LOGS_SHELL', label: 'Chrono-Log & Shell' },
+  monitoring: { tab: 'LOGS_SHELL', label: 'Observability Hub' },
+  alloydb: { tab: 'ALLOYDB_STUDIO', label: 'AlloyDB Studio' },
+  sqladmin: { tab: 'CLOUD_SQL_STUDIO', label: 'Cloud SQL Studio' },
+  cloudsql: { tab: 'CLOUD_SQL_STUDIO', label: 'Cloud SQL Studio' },
+  iam: { tab: 'SRE_WAR_ROOM', label: 'SRE & IAM War Room' },
+  policytroubleshooter: { tab: 'SRE_WAR_ROOM', label: 'SRE & IAM War Room' },
+  securitycenter: { tab: 'SRE_WAR_ROOM', label: 'SCC Vulnerability Hub' },
+  cloudfunctions: { tab: 'FUNCTIONS_STUDIO', label: 'Cloud Functions Studio' },
+  dataproc: { tab: 'MANAGED_SPARK_STUDIO', label: 'Managed Spark Studio' },
+  biglake: { tab: 'BIGLAKE_STUDIO', label: 'BigLake Iceberg Studio' },
+};
+
 const TRIAGE_CHAINS = [
   {
     id: 'SRE_INCIDENT_ROOT_CAUSE',
@@ -1559,6 +1581,38 @@ export default function GoogleCloudRemoteMcpStudio({
     handleInspectLocalIde();
     fetchMcpLedger();
   }, [fetchMcpCatalog, fetchToolsForServer, handleRunArchitectDoctor, handleInspectLocalIde, fetchMcpLedger]);
+
+  // Listen for cross-studio / Command Palette deep-links into specific MCP servers or sub-sections
+  useEffect(() => {
+    const applyDeepLink = (detail) => {
+      if (!detail || typeof detail !== 'object') return;
+      if (detail.serverId) {
+        fetchToolsForServer(detail.serverId);
+      }
+      if (detail.openCustomUrl) {
+        setShowCustomMcpBar(true);
+      }
+      if (detail.openAdvertisement) {
+        setShowAdvertisementTrace(true);
+      }
+      if (detail.sectionId) {
+        setTimeout(() => {
+          const el = document.getElementById(detail.sectionId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 160);
+      }
+    };
+
+    if (window.__cloudpulsePendingMcpDeepLink) {
+      const pending = window.__cloudpulsePendingMcpDeepLink;
+      window.__cloudpulsePendingMcpDeepLink = null;
+      applyDeepLink(pending);
+    }
+
+    const onDeepLink = (ev) => applyDeepLink(ev?.detail);
+    window.addEventListener('cloudpulse:mcp-deep-link', onDeepLink);
+    return () => window.removeEventListener('cloudpulse:mcp-deep-link', onDeepLink);
+  }, [fetchToolsForServer]);
 
   const handleSelectTool = (toolObj) => {
     setSelectedToolName(toolObj.name);
@@ -3764,7 +3818,18 @@ export default function GoogleCloudRemoteMcpStudio({
                 Interactive MCP Tool Schema Inspector &amp; Live <code className="font-mono">tools/call</code> Executor
               </h3>
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+              {onNavigateToStudio && MCP_SERVER_TO_NATIVE_STUDIO[selectedServerId] && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateToStudio(MCP_SERVER_TO_NATIVE_STUDIO[selectedServerId].tab)}
+                  title={`Jump directly to ${MCP_SERVER_TO_NATIVE_STUDIO[selectedServerId].label} in CloudPulse`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[11px] font-mono font-bold cursor-pointer"
+                >
+                  <ExternalLink className="w-3 h-3 shrink-0" />
+                  <span>Open {MCP_SERVER_TO_NATIVE_STUDIO[selectedServerId].label}</span>
+                </button>
+              )}
               {serverToolsData?.latencyMs !== undefined && (
                 <button
                   type="button"

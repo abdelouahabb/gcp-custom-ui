@@ -1447,6 +1447,20 @@ function CloudPulseCockpit() {
     ]
   );
 
+  // Listen for cross-studio "Inspect via Official MCP" deep-links from any studio bar
+  useEffect(() => {
+    const onNavigateMcpServer = (ev) => {
+      const detail = ev?.detail || {};
+      window.__cloudpulsePendingMcpDeepLink = detail;
+      executeNavigateStudioTab('MCP_HUB');
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('cloudpulse:mcp-deep-link', { detail }));
+      }, 120);
+    };
+    window.addEventListener('cloudpulse:navigate-mcp-server', onNavigateMcpServer);
+    return () => window.removeEventListener('cloudpulse:navigate-mcp-server', onNavigateMcpServer);
+  }, [executeNavigateStudioTab]);
+
   // Listen for custom focus events across Pipeline Bars & Studios so intra-studio deep-links also spotlight their target
   useEffect(() => {
     const handleStartupFocus = (evt) => {

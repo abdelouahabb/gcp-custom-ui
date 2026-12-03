@@ -513,7 +513,52 @@ export default function StudioGcpAdvantageBar({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {(() => {
+            const domainKey = String(studioDomain || '').toUpperCase();
+            const domainToMcpServer = {
+              STORAGE: 'storage',
+              CLOUD_STORAGE: 'storage',
+              BIGQUERY: 'bigquery',
+              BIGQUERY_STUDIO: 'bigquery',
+              VPC: 'compute',
+              VM: 'compute',
+              COMPUTE: 'compute',
+              CLOUD_RUN: 'run',
+              RUN: 'run',
+              GKE: 'container',
+              FINOPS: 'cloudbilling',
+              BILLING: 'cloudbilling',
+              LOGS: 'logging',
+              OBSERVABILITY: 'logging',
+              ALLOYDB: 'alloydb',
+              CLOUD_SQL: 'sqladmin',
+              SQL: 'sqladmin',
+              FUNCTIONS: 'cloudfunctions',
+              SPARK: 'dataproc',
+              BIGLAKE: 'biglake',
+              IAM: 'iam',
+              SRE: 'iam',
+              SECURITY: 'securitycenter',
+            };
+            const targetMcpId = domainToMcpServer[domainKey];
+            if (!targetMcpId) return null;
+            return (
+              <button
+                type="button"
+                onClick={() => {
+                  const detail = { serverId: targetMcpId, sectionId: 'mcp-demo-workbench' };
+                  window.__cloudpulsePendingMcpDeepLink = detail;
+                  window.dispatchEvent(new CustomEvent('cloudpulse:navigate-mcp-server', { detail }));
+                }}
+                title={`Jump directly to Official Remote MCP Studio with ${targetMcpId}.googleapis.com/mcp pre-selected`}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+              >
+                <Zap className="w-3 h-3 shrink-0" />
+                <span>Inspect via {targetMcpId} MCP</span>
+              </button>
+            );
+          })()}
           <button
             type="button"
             disabled={loading}

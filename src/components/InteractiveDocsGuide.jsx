@@ -2363,6 +2363,36 @@ const DOC_SECTIONS = [
     billingImpact:
       'All discovery/audit endpoints are read-only ($0.00). Mutating actions (Log Exclusion PATCH, Disk Delete, IP Release, VM Stop, PAM Grant, and Vertex AI Impact Brief) are gated by bespoke plain-English confirmation modals.',
   },
+  {
+    id: 'wave28-google-remote-mcp-studio-suite',
+    wave: 'Wave 28 · Official Remote MCP Wire, ReAct SSE & OpenAPI 3.1 SDK',
+    title:
+      '64. Wave 28 MCP Suite — Live Advertisement Wire Trace, Schema Form Builder, Custom HTTPS Probe, Gemini 4 ReAct SSE, ECharts Benchmark & OpenAPI 3.1 SDK Codegen',
+    badge: 'MCP_HUB · JSON-RPC 2.0 · SSE · OPENAPI 3.1 · TS/PY/GO SDK',
+    badgeColor:
+      'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35',
+    icon: Cpu,
+    targetTab: 'MCP_HUB',
+    problemSolved:
+      'Makes Google Cloud Official Remote MCP 100% transparent end-to-end: reveals the live initialize + tools/list server advertisement wire, eliminates manual JSON editing via schema-driven forms with live GCP resource pickers, proves autonomous Gemini 4 ReAct tool-calling over live SSE, benchmarks the MCP estate, and compiles live MCP contracts into OpenAPI 3.1, Postman v2.1, typed TS/Python/Go SDKs, and CI/CD tests.',
+    howItWorks: [
+      'Live Advertisement & Full Wire Transparency (GoogleCloudRemoteMcpStudio.jsx · POST /mcp/tools-list & /mcp/call-tool): Executes initialize + tools/list in parallel, exposes the exact split Client->Server (redacted Bearer + x-goog-user-project) and Server->Client Raw JSON-RPC 2.0 envelope, and links directly to each native CloudPulse studio.',
+      'Schema-Driven Form Builder & Live Resource Pickers (McpSchemaFormBuilder.jsx): Auto-generates typed controls from advertised JSON inputSchema with grouped GCP Region/Zone/Location dropdowns and live project buckets, datasets, tables, VMs, and Cloud Run services.',
+      'Custom HTTPS MCP Server Inspector (POST /mcp/custom-probe): Connects to any Cloud Run or third-party Streamable HTTP MCP URL (SSRF-guarded) to run live initialize + ping + tools/list + tools/call.',
+      'Gemini 4 Autonomous ReAct Loop + Real-Time SSE & Multi-Run .md Dossier (McpGeminiArchitectPanel.jsx · POST /mcp/agent-chat stream=true): Streams live tools/list discovery, Gemini thoughts, and dynamic read-only tools/call hops with 2/3-turn depth selection, auto-synced MCP scope checkboxes, collapsed Mermaid call-flow graph, and single/all-run Markdown dossier export.',
+      'Live MCP Latency & Tool-Safety Benchmark (McpBenchmarkMatrix.jsx · POST /mcp/benchmark) + Wire Audit Timeline (McpWireAuditTimeline.jsx · GET /mcp/ledger): ECharts latency & safety posture comparison plus session wire ledger with 1-click Workbench replay.',
+      'MCP-to-OpenAPI 3.1 Compiler, Typed SDK Codegen & CI Contract Suite (McpSwaggerOpenApiStudio.jsx · GET /mcp/openapi.json & /mcp/postman.json): Compiles any MCP server into OpenAPI 3.1.0, Postman v2.1, typed TypeScript/Python/Go clients, live Swagger Try-It-Out, and a read-only CI Contract Test Suite + GitHub Actions YAML.',
+    ],
+    apisUsed: [
+      'POST /api/project/:id/mcp/tools-list (parallel initialize + tools/list + liveResources)',
+      'POST /api/project/:id/mcp/custom-probe (initialize + ping + tools/list)',
+      'POST /api/project/:id/mcp/agent-chat (stream=true SSE + Vertex AI Gemini 4)',
+      'POST /api/project/:id/mcp/benchmark (parallel ping + initialize + tools/list)',
+      'GET /api/project/:id/mcp/ledger | /mcp/openapi.json | /mcp/postman.json',
+    ],
+    billingImpact:
+      'MCP discovery, benchmarking, OpenAPI compilation, and read-only tools/call incur $0.00 extra API fees. Destructive tools (destructiveHint=true) are blocked by a 409 Human-in-the-Loop Safety Gate.',
+  },
 ];
 
 export default function InteractiveDocsGuide({

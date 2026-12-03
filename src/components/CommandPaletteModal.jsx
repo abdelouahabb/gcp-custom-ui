@@ -844,13 +844,98 @@ export default function CommandPaletteModal({
         id: 'open-mcp-servers-hub',
         category: 'AI & Developer Tools',
         title: 'Open 2026 Google Cloud Official Remote MCP Servers Hub (48 Endpoints · 505 Tools)',
-        subtitle: 'Live JSON-RPC 2.0 tools/list & tools/call workbench, 4-server triage chains, Gemini MCP Agent & 1-click IDE config exporter',
+        subtitle: 'Live JSON-RPC 2.0 initialize + tools/list + tools/call workbench, Schema Form Builder, Gemini 4 ReAct SSE & OpenAPI 3.1 SDK Codegen',
         keywords: 'mcp model context protocol servers json-rpc tools list call gemini claude cursor bigquery gke run',
         badge: '48 MCP SERVERS',
         badgeColor: 'text-blue-700 dark:text-blue-300 bg-blue-500/15 border-blue-500/30',
         icon: Cpu,
         run: () => {
           onSelectTab('MCP_HUB');
+          onClose();
+        }
+      },
+      {
+        id: 'open-mcp-swagger-sdk-codegen',
+        category: 'AI & Developer Tools',
+        title: 'Open MCP Swagger / OpenAPI 3.1 Studio, Typed SDK Codegen (TS/Py/Go) & CI Contract Suite',
+        subtitle: 'Compile live tools/list into OpenAPI 3.1.0, Postman v2.1, typed TS/Python/Go client SDKs & live CI/CD contract tests',
+        keywords: 'mcp swagger openapi 3.1 postman sdk codegen typescript python go ci contract test github actions',
+        badge: 'OPENAPI + SDK',
+        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+        icon: Cpu,
+        run: () => {
+          const detail = { sectionId: 'mcp-swagger-openapi-studio' };
+          window.__cloudpulsePendingMcpDeepLink = detail;
+          onSelectTab('MCP_HUB');
+          setTimeout(() => window.dispatchEvent(new CustomEvent('cloudpulse:mcp-deep-link', { detail })), 120);
+          onClose();
+        }
+      },
+      {
+        id: 'open-mcp-gemini-react-sse',
+        category: 'AI & Developer Tools',
+        title: 'Open Gemini 4 Autonomous ReAct MCP Architect (Live SSE + Multi-Run .md Dossier)',
+        subtitle: 'Multi-turn dynamic tools/list -> tools/call ReAct loop with 2/3-turn depth selector, SSE flight-card & combined Markdown dossier export',
+        keywords: 'mcp gemini 4 react loop sse streaming autonomous agent markdown dossier export',
+        badge: 'REACT + SSE',
+        badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+        icon: Cpu,
+        run: () => {
+          const detail = { sectionId: 'mcp-demo-gemini' };
+          window.__cloudpulsePendingMcpDeepLink = detail;
+          onSelectTab('MCP_HUB');
+          setTimeout(() => window.dispatchEvent(new CustomEvent('cloudpulse:mcp-deep-link', { detail })), 120);
+          onClose();
+        }
+      },
+      {
+        id: 'open-mcp-benchmark-matrix',
+        category: 'AI & Developer Tools',
+        title: 'Open Live MCP Latency & Tool-Safety Benchmark Matrix (ECharts)',
+        subtitle: 'Benchmark live ping + initialize + tools/list latencies and Read-Only vs Destructive safety ratios across GCP MCP servers',
+        keywords: 'mcp benchmark latency ping echarts safety ratio tools list',
+        badge: 'ECHARTS BENCH',
+        badgeColor: 'text-blue-700 dark:text-blue-300 bg-blue-500/15 border-blue-500/30',
+        icon: Cpu,
+        run: () => {
+          const detail = { sectionId: 'mcp-benchmark-matrix' };
+          window.__cloudpulsePendingMcpDeepLink = detail;
+          onSelectTab('MCP_HUB');
+          setTimeout(() => window.dispatchEvent(new CustomEvent('cloudpulse:mcp-deep-link', { detail })), 120);
+          onClose();
+        }
+      },
+      {
+        id: 'open-mcp-wire-audit-timeline',
+        category: 'AI & Developer Tools',
+        title: 'Open Live MCP Wire Audit Timeline & 1-Click Replay Ledger',
+        subtitle: 'Inspect every live initialize, tools/list, ping, tools/call & 409 Safety-Gate hit with full raw wire JSON and 1-click replay',
+        keywords: 'mcp wire audit timeline ledger replay json-rpc safety gate telemetry',
+        badge: 'WIRE AUDIT',
+        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+        icon: Cpu,
+        run: () => {
+          const detail = { sectionId: 'mcp-wire-audit-timeline' };
+          window.__cloudpulsePendingMcpDeepLink = detail;
+          onSelectTab('MCP_HUB');
+          setTimeout(() => window.dispatchEvent(new CustomEvent('cloudpulse:mcp-deep-link', { detail })), 120);
+          onClose();
+        }
+      },
+      {
+        id: 'open-mcp-custom-https-probe',
+        category: 'AI & Developer Tools',
+        title: 'Connect & Probe Custom HTTPS MCP Server URL (Cloud Run / Streamable HTTP)',
+        subtitle: 'Run live initialize + ping + tools/list against any custom HTTPS MCP endpoint with GCP OAuth2, Bearer, or Public auth',
+        keywords: 'mcp custom url cloud run probe streamable http external server',
+        badge: 'CUSTOM MCP',
+        badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+        icon: Cpu,
+        run: () => {
+          const detail = { sectionId: 'mcp-demo-workbench', openCustomUrl: true };
+          window.__cloudpulsePendingMcpDeepLink = detail;
+          onSelectTab('MCP_HUB');
+          setTimeout(() => window.dispatchEvent(new CustomEvent('cloudpulse:mcp-deep-link', { detail })), 120);
           onClose();
         }
       },

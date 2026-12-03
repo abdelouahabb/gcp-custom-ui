@@ -85,6 +85,19 @@ const KEYNOTE_STOPS = [
     ],
     objectionKiller: 'Q: "Does this pass European CISO review?" → A: Live 5-control CMEK/PAP/UBLA/IAM/Residency audit with zero hardcoded secrets.',
   },
+  {
+    id: 'GOOGLE_REMOTE_MCP_STUDIO',
+    durationMin: 2.0,
+    studioTab: 'MCP_HUB',
+    title: '7. Google Cloud Remote MCP Studio — Wire Transparency, ReAct SSE & OpenAPI 3.1 SDK Codegen',
+    headline: '48 Official *.googleapis.com/mcp Servers · Live initialize + tools/list · Gemini 4 Autonomous ReAct · TS/Py/Go SDKs',
+    talkingPoints: [
+      'Click "Advertisement (initialize + tools/list)" to prove Google ESF MCP servers self-advertise capabilities + JSON inputSchemas with zero local plugins.',
+      'Show Schema Form Builder with live auto-populated GCP Region/Zone and real project bucket/dataset dropdowns, then inspect the split Client→Server & Server→Client Raw JSON-RPC wire.',
+      'Run Gemini 4 Autonomous ReAct Architect (live SSE streaming, 2/3-turn depth, multi-run .md dossier export) and jump to MCP-to-OpenAPI 3.1 Studio to generate typed TS/Python/Go SDKs & run the live CI Contract Suite.',
+    ],
+    objectionKiller: 'Q: "Why do we need OpenAPI/Postman if we have the MCP Workbench UI?" → A: The Workbench is for humans exploring interactively; OpenAPI 3.1, Postman v2.1, Typed SDKs, and the CI Contract Suite plug MCP straight into Apigee, QA, and GitHub Actions.',
+  },
 ];
 
 export default function KeynoteAutopilotModal({
