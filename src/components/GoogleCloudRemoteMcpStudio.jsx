@@ -4441,7 +4441,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 Export Official GCP Remote MCP Config
               </h3>
             </div>
-            <div className="flex items-center gap-1.5" data-action-toolbar="true">
+            <div className="flex flex-wrap items-center gap-1.5" data-action-toolbar="true">
               {['GEMINI_CLI', 'CLAUDE_CODE', 'CURSOR'].map((t) => (
                 <button
                   key={t}
@@ -4450,7 +4450,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   onClick={() => setIdeTarget(t)}
                   className={`px-3 py-1.5 min-h-[34px] rounded-md text-xs font-mono font-bold cursor-pointer whitespace-nowrap ${
                     ideTarget === t
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-amber-500 text-zinc-950'
                       : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700'
                   }`}
                 >
@@ -4460,11 +4460,56 @@ export default function GoogleCloudRemoteMcpStudio({
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+            <span className="text-zinc-600 dark:text-zinc-400">
+              <strong className="text-zinc-900 dark:text-zinc-100">
+                {selectedExportServers.length}
+              </strong>{' '}
+              of {(catalog?.servers || []).length} official MCP servers selected
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5" data-action-toolbar="true">
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedExportServers([
+                    'bigquery',
+                    'storage',
+                    'run',
+                    'container',
+                    'logging',
+                    'cloudbilling',
+                    'policytroubleshooter',
+                    'developerknowledge',
+                  ])
+                }
+                className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold cursor-pointer"
+              >
+                Recommended (8)
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedExportServers((catalog?.servers || []).map((s) => s.id))
+                }
+                className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold cursor-pointer"
+              >
+                Select All ({(catalog?.servers || []).length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedExportServers([])}
+                className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-red-600 dark:text-red-400 font-bold cursor-pointer"
+              >
+                Clear All
+              </button>
+            </div>
+          </div>
+
           <div
-            className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1"
+            className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-1"
             data-action-toolbar="true"
           >
-            {(catalog?.servers || []).slice(0, 18).map((s) => {
+            {(catalog?.servers || []).map((s) => {
               const checked = selectedExportServers.includes(s.id);
               return (
                 <button
@@ -4475,10 +4520,10 @@ export default function GoogleCloudRemoteMcpStudio({
                   data-mcp-export-endpoint={s.endpointUrl}
                   data-mcp-export-checked={String(checked)}
                   onClick={() => toggleExportServer(s.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-md text-xs font-mono font-bold border cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-md text-xs font-mono font-bold border cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                     checked
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
+                      ? 'bg-amber-500 text-zinc-950 border-amber-500'
+                      : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
                   }`}
                 >
                   {checked ? (
@@ -4499,14 +4544,19 @@ export default function GoogleCloudRemoteMcpStudio({
           <button
             type="button"
             data-feature-id="MCP_COPY_IDE_CONFIG"
+            disabled={selectedExportServers.length === 0}
             onClick={() =>
               copyToClipboard(ideConfigJson, `${ideTarget} Remote MCP Config`)
             }
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-mono font-extrabold cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:bg-zinc-300 dark:disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-white px-3.5 py-2 text-xs font-mono font-extrabold cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" />
             <span>
-              Copy {ideTarget} Remote MCP Configuration ({selectedExportServers.length} Servers)
+              {selectedExportServers.length === 0
+                ? 'Select at least 1 MCP server above to export'
+                : `Copy ${ideTarget} Remote MCP Configuration (${selectedExportServers.length} Server${
+                    selectedExportServers.length === 1 ? '' : 's'
+                  })`}
             </span>
           </button>
         </div>
