@@ -2262,6 +2262,7 @@ export function classifyDestructiveAxiosConfig(config) {
         )) ||
       rawUrl.includes('/mcp/tools-list') ||
       rawUrl.includes('/mcp/custom-probe') ||
+      rawUrl.includes('/mcp/benchmark') ||
       rawUrl.includes('/mcp/run-triage-chain') ||
       rawUrl.includes('/mcp/agent-chat') ||
       rawUrl.includes('/mcp/call-tool') ||

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Sparkles,
   RefreshCw,
@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import ZeroSniffingWebCryptoEnclaveBar from './ZeroSniffingWebCryptoEnclaveBar';
+import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 
 const AGENT_SCOPE_SERVERS = [
   { id: 'cloudbilling', label: 'Billing' },
@@ -50,6 +51,7 @@ export default function McpGeminiArchitectPanel({
   reviewPresetPrompts,
   runningAgent,
   agentElapsedSec,
+  liveStreamEvents = [],
   onRunAgentChat,
   onCancelAgentChat,
   agentResult,
@@ -59,6 +61,41 @@ export default function McpGeminiArchitectPanel({
 }) {
   const [resultTab, setResultTab] = useState('REPORT'); // 'REPORT' | 'REACT_TRACE' | 'SCHEMA_CONTEXT'
   const [expandedHopKey, setExpandedHopKey] = useState(null);
+
+  const reactMermaidCode = useMemo(() => {
+    const turns = agentResult?.reactTurns || [];
+    if (turns.length === 0) return '';
+    const lines = ['flowchart LR'];
+    const safeLabel = (str) => String(str || '').replace(/["\r\n[\]()]/g, ' ').trim();
+    lines.push(`  USER["Architect Prompt (${safeLabel(projectId)})"]`);
+    let prevNode = 'USER';
+    turns.forEach((t, tIdx) => {
+      const turnNode = `T${tIdx + 1}`;
+      const modelShort = safeLabel(agentResult?.resolvedModelId || agentModel || 'Gemini 4');
+      lines.push(`  ${turnNode}["Turn ${t.turnNumber}: ${modelShort} (${safeLabel(t.action)})"]`);
+      lines.push(`  ${prevNode} --> ${turnNode}`);
+      const calls = t.toolCalls || [];
+      if (calls.length > 0) {
+        const mergeNode = `OBS${tIdx + 1}`;
+        lines.push(`  ${mergeNode}["Live MCP Observations T${t.turnNumber}"]`);
+        calls.forEach((tc, cIdx) => {
+          const callNode = `C${tIdx + 1}_${cIdx + 1}`;
+          const statusTxt = tc.ok ? 'OK' : `HTTP ${tc.httpStatus || 500}`;
+          lines.push(
+            `  ${callNode}["${safeLabel(tc.serverId)}: ${safeLabel(tc.toolName)} ${tc.latencyMs || 0}ms ${statusTxt}"]`
+          );
+          lines.push(`  ${turnNode} --> ${callNode}`);
+          lines.push(`  ${callNode} --> ${mergeNode}`);
+        });
+        prevNode = mergeNode;
+      } else {
+        prevNode = turnNode;
+      }
+    });
+    lines.push(`  REPORT["Grounded Executive Report (${agentResult?.totalWallTimeMs || 0}ms)"]`);
+    lines.push(`  ${prevNode} --> REPORT`);
+    return lines.join('\n');
+  }, [agentResult, agentModel, projectId]);
 
   const handleDownloadMarkdown = () => {
     if (!agentResult?.synthesis) return;
@@ -281,46 +318,70 @@ export default function McpGeminiArchitectPanel({
           </div>
         </form>
 
-        {/* Live Progress Flight-Card */}
+        {/* Live Real-Time SSE Streaming Flight-Card */}
         {runningAgent && (
           <div className="p-4 rounded-xl border border-blue-500/35 bg-blue-500/5 space-y-3 text-xs font-mono">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-extrabold text-blue-700 dark:text-blue-300">
                 <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
                 <span>
-                  {agentMode === 'REACT_AUTONOMOUS'
-                    ? agentElapsedSec < 3
-                      ? 'Phase 1/3 · Discovering live tools/list schemas across selected MCP servers…'
-                      : agentElapsedSec < 12
-                        ? `Phase 2/3 · Gemini 4 (${agentModel}) dynamically picking & chaining tools/call hops…`
-                        : `Phase 3/3 · Synthesizing executive report from live MCP ground truth…`
-                    : agentElapsedSec < 4
-                      ? 'Stage 1/2 · Calling 5 Official *.googleapis.com/mcp Servers in Parallel…'
-                      : `Stage 2/2 · Grounded Synthesis via Vertex AI ${agentModel}…`}
+                  {liveStreamEvents.length > 0
+                    ? liveStreamEvents[liveStreamEvents.length - 1]?.label ||
+                      `Streaming live MCP ReAct execution (${agentModel})…`
+                    : agentMode === 'REACT_AUTONOMOUS'
+                      ? 'Connecting live SSE stream · Discovering tools/list schemas…'
+                      : 'Connecting live SSE stream · Calling 5 Official MCP Servers…'}
                 </span>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[11px] font-bold tabular-nums">
-                {agentElapsedSec}s elapsed
+                LIVE SSE · {agentElapsedSec}s
               </span>
             </div>
-            <div className="flex flex-wrap gap-1.5 text-[10px]">
-              {(agentMode === 'REACT_AUTONOMOUS'
-                ? agentSelectedServers
-                : ['cloudbilling', 'storage', 'bigquery', 'logging', 'cloudquotas']
-              ).map((srv) => (
-                <span
-                  key={srv}
-                  className={`px-2 py-0.5 rounded-full border font-bold ${
-                    agentElapsedSec >= 4
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
-                      : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
-                  }`}
-                >
-                  {agentElapsedSec >= 4 ? '✓ ' : '⋯ '}
-                  {srv}.googleapis.com/mcp
-                </span>
-              ))}
-            </div>
+
+            {liveStreamEvents.length > 0 ? (
+              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                {liveStreamEvents.map((ev, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 text-[11px]"
+                  >
+                    <div className="flex items-start gap-2 min-w-0">
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${
+                          ev.tone === 'ok'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : ev.tone === 'warn'
+                              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                              : 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
+                        }`}
+                      >
+                        {ev.badge}
+                      </span>
+                      <span className="text-zinc-800 dark:text-zinc-200 break-words">
+                        {ev.label}
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-zinc-400 tabular-nums shrink-0">
+                      +{ev.tsMs || 0}ms
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-1.5 text-[10px]">
+                {(agentMode === 'REACT_AUTONOMOUS'
+                  ? agentSelectedServers
+                  : ['cloudbilling', 'storage', 'bigquery', 'logging', 'cloudquotas']
+                ).map((srv) => (
+                  <span
+                    key={srv}
+                    className="px-2 py-0.5 rounded-full border font-bold bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700"
+                  >
+                    ⋯ {srv}.googleapis.com/mcp
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -423,7 +484,14 @@ export default function McpGeminiArchitectPanel({
 
             {/* Tab 2: ReAct Reasoning & Live Tool Hops */}
             {resultTab === 'REACT_TRACE' && (
-              <div className="p-4 space-y-3 max-h-[540px] overflow-y-auto">
+              <div className="p-4 space-y-3 max-h-[580px] overflow-y-auto">
+                {reactMermaidCode && (
+                  <MermaidArchitectureDiagram
+                    code={reactMermaidCode}
+                    title={`Live MCP ReAct Call-Flow Graph (${reactTurns.length} turn${reactTurns.length === 1 ? '' : 's'} · ${totalToolHops} tool calls)`}
+                    defaultExpanded={false}
+                  />
+                )}
                 {reactTurns.map((turn) => (
                   <div
                     key={turn.turnNumber}

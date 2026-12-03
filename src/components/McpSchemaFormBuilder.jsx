@@ -80,16 +80,47 @@ function classifyGcpGeoField(fieldName, fieldType) {
   return null;
 }
 
+function classifyLiveResourceField(fieldName, fieldType, liveResources) {
+  if (fieldType !== 'string' || !liveResources || typeof liveResources !== 'object') return null;
+  const n = String(fieldName || '').toLowerCase();
+  if (['bucket', 'bucketname', 'bucket_name', 'bucketid', 'bucket_id'].includes(n) && (liveResources.buckets || []).length > 0) {
+    return { label: 'Live Buckets', items: liveResources.buckets };
+  }
+  if (['object', 'objectname', 'object_name'].includes(n) && (liveResources.objects || []).length > 0) {
+    return { label: 'Live Objects', items: liveResources.objects };
+  }
+  if (['dataset', 'datasetid', 'dataset_id'].includes(n) && (liveResources.datasets || []).length > 0) {
+    return { label: 'Live Datasets', items: liveResources.datasets };
+  }
+  if (['table', 'tableid', 'table_id'].includes(n) && (liveResources.tables || []).length > 0) {
+    return { label: 'Live Tables', items: liveResources.tables };
+  }
+  if (['instance', 'instancename', 'instance_name', 'instanceid', 'instance_id'].includes(n)) {
+    const merged = Array.from(new Set([...(liveResources.instances || []), ...(liveResources.sqlInstances || [])]));
+    if (merged.length > 0) return { label: 'Live Instances', items: merged };
+  }
+  if (['service', 'servicename', 'service_name'].includes(n) && (liveResources.runServices || []).length > 0) {
+    return { label: 'Live Cloud Run Services', items: liveResources.runServices };
+  }
+  if (['cluster', 'clustername', 'cluster_name', 'clusterid', 'cluster_id'].includes(n)) {
+    const merged = Array.from(new Set([...(liveResources.gkeClusters || []), ...(liveResources.alloydbClusters || [])]));
+    if (merged.length > 0) return { label: 'Live Clusters', items: merged };
+  }
+  return null;
+}
+
 /**
  * Schema-Driven Form Builder for MCP `inputSchema`
  * Auto-generates typed form controls from the server's advertised JSON Schema
- * (including GCP Region / Zone / Location <select> pickers) and stays 2-way synced with raw JSON.
+ * (including GCP Region / Zone / Location & Live Project Resource <select> pickers)
+ * and stays 2-way synced with raw JSON.
  */
 export default function McpSchemaFormBuilder({
   inputSchema,
   toolArgsJson,
   onChangeJson,
   defaultArguments,
+  liveResources = null,
 }) {
   const [editorMode, setEditorMode] = useState('FORM'); // 'FORM' | 'JSON'
 
@@ -260,16 +291,45 @@ export default function McpSchemaFormBuilder({
                     ))}
                   </select>
                 ) : (() => {
+                  const resMeta = classifyLiveResourceField(prop.name, prop.type, liveResources);
+                  if (resMeta) {
+                    const currentStr = val ? String(val) : '';
+                    const hasCustomCurrent = currentStr && !resMeta.items.includes(currentStr);
+                    return (
+                      <select
+                        value={currentStr}
+                        onChange={(e) => updateField(prop.name, e.target.value, 'string')}
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-emerald-500/45 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                      >
+                        <option value="">-- select {prop.name} ({resMeta.items.length} live) --</option>
+                        {hasCustomCurrent && (
+                          <option value={currentStr}>{currentStr} (current)</option>
+                        )}
+                        <optgroup label={resMeta.label}>
+                          {resMeta.items.map((item) => (
+                            <option key={item} value={item}>
+                              {item}
+                            </option>
+                          ))}
+                        </optgroup>
+                      </select>
+                    );
+                  }
                   const geoKind = classifyGcpGeoField(prop.name, prop.type);
                   if (!geoKind) return null;
                   const currentStr = val ? String(val) : '';
+                  const detectedList =
+                    geoKind === 'ZONE'
+                      ? liveResources?.detectedZones || []
+                      : liveResources?.detectedRegions || [];
                   const baseList =
                     geoKind === 'ZONE'
                       ? ALL_GCP_ZONES
                       : geoKind === 'REGION'
                         ? GCP_REGIONS
                         : ['global', '-', 'US', 'EU', ...GCP_REGIONS];
-                  const hasCustomCurrent = currentStr && !baseList.includes(currentStr);
+                  const hasCustomCurrent =
+                    currentStr && !baseList.includes(currentStr) && !detectedList.includes(currentStr);
                   return (
                     <select
                       value={currentStr}
@@ -279,6 +339,15 @@ export default function McpSchemaFormBuilder({
                       <option value="">-- select {geoKind.toLowerCase()} --</option>
                       {hasCustomCurrent && (
                         <option value={currentStr}>{currentStr} (current)</option>
+                      )}
+                      {detectedList.length > 0 && (
+                        <optgroup label="Detected in Project (Live)">
+                          {detectedList.map((d) => (
+                            <option key={`det-${d}`} value={d}>
+                              {d} (live)
+                            </option>
+                          ))}
+                        </optgroup>
                       )}
                       {geoKind === 'ZONE' ? (
                         Object.entries(GCP_ZONES_BY_REGION).map(([reg, zones]) => (

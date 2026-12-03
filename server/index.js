@@ -74251,6 +74251,19 @@ async function detectProjectMcpLocationHints(
     billingAccountName: '',
     callerEmail: callerEmail || '',
     primaryRegion: fallbackRegion || 'us-central1',
+    liveResources: {
+      buckets: [],
+      objects: [],
+      datasets: [],
+      tables: [],
+      instances: [],
+      runServices: [],
+      gkeClusters: [],
+      sqlInstances: [],
+      alloydbClusters: [],
+      detectedZones: [],
+      detectedRegions: [],
+    },
   };
 
   try {
@@ -74308,18 +74321,27 @@ async function detectProjectMcpLocationHints(
     // 1. Compute Engine live zone, region & instance name
     let fallbackVmZone = '';
     let fallbackVmName = '';
+    const vmNamesSet = new Set();
+    const detectedZonesSet = new Set();
+    const detectedRegionsSet = new Set();
     for (const [scopeKey, scopeVal] of Object.entries(vmsRes?.items || {})) {
       const z = scopeKey.replace(/^zones\//, '');
       const list = scopeVal?.instances || [];
+      if (list.length > 0) {
+        detectedZonesSet.add(z);
+        detectedRegionsSet.add(z.replace(/-[a-z]$/, ''));
+        list.forEach((vm) => {
+          if (vm?.name) vmNamesSet.add(vm.name);
+        });
+      }
       if (list.length > 0 && !fallbackVmZone) {
         fallbackVmZone = z;
         fallbackVmName = list[0]?.name || '';
       }
       const runningVm = list.find((vm) => vm.status === 'RUNNING');
-      if (runningVm) {
+      if (runningVm && !hints.computeZone) {
         hints.computeZone = z;
         hints.computeInstanceName = runningVm.name || '';
-        break;
       }
     }
     if (!hints.computeZone && fallbackVmZone) {
@@ -74405,6 +74427,30 @@ async function detectProjectMcpLocationHints(
       (hints.gkeLocation ? hints.gkeLocation.replace(/-[a-z]$/, '') : '') ||
       fallbackRegion ||
       'us-central1';
+
+    if (hints.runRegion) detectedRegionsSet.add(hints.runRegion);
+    if (hints.sqlRegion) detectedRegionsSet.add(hints.sqlRegion);
+    if (hints.alloydbRegion) detectedRegionsSet.add(hints.alloydbRegion);
+    if (hints.gkeLocation) detectedRegionsSet.add(hints.gkeLocation.replace(/-[a-z]$/, ''));
+    if (hints.primaryRegion) detectedRegionsSet.add(hints.primaryRegion);
+
+    hints.liveResources = {
+      buckets: (bucketsRes?.items || []).map((b) => b.name).filter(Boolean),
+      objects: (firstObjRes?.items || []).map((o) => o.name).filter(Boolean),
+      datasets: (bqDsRes?.datasets || []).map((d) => d?.datasetReference?.datasetId).filter(Boolean),
+      tables: (firstTblRes?.tables || []).map((t) => t?.tableReference?.tableId).filter(Boolean),
+      instances: Array.from(vmNamesSet),
+      runServices: (runRes?.services || [])
+        .map((s) => String(s.name || '').split('/')[5])
+        .filter(Boolean),
+      gkeClusters: (gkeRes?.clusters || []).map((c) => c.name).filter(Boolean),
+      sqlInstances: (sqlRes?.items || []).map((s) => s.name).filter(Boolean),
+      alloydbClusters: (alloyRes?.clusters || [])
+        .map((c) => String(c.name || '').split('/')[5])
+        .filter(Boolean),
+      detectedZones: Array.from(detectedZonesSet),
+      detectedRegions: Array.from(detectedRegionsSet),
+    };
   } catch {
     // keep safe fallbacks
   }
@@ -75072,6 +75118,7 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
       latencyMs: rpcRes.latencyMs,
       toolCount: tools.length,
       tools,
+      liveResources: locHints.liveResources || {},
       rpcError: rpcRes.data?.error || null,
       initializeWire: {
         ok: initRes.httpStatus === 200 && !initRes.data?.error,
@@ -75856,6 +75903,127 @@ app.post('/api/project/:projectId/mcp/custom-probe', async (req, res) => {
   }
 });
 
+// 4D. POST /api/project/:projectId/mcp/benchmark
+// Runs live parallel ping + initialize + tools/list benchmark across Google Cloud Remote MCP servers
+app.post('/api/project/:projectId/mcp/benchmark', async (req, res) => {
+  const { projectId } = req.params;
+  const { serverIds = null } = req.body || {};
+  const t0 = Date.now();
+  try {
+    const { token } = await getLocalOrMetadataAccessToken();
+    if (!token) {
+      return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
+    }
+    const targets = Array.isArray(serverIds) && serverIds.length > 0
+      ? GCP_OFFICIAL_REMOTE_MCP_SERVERS.filter((s) => serverIds.includes(s.id))
+      : GCP_OFFICIAL_REMOTE_MCP_SERVERS.filter((s) => s.probeByDefault);
+
+    const rows = await Promise.all(
+      targets.map(async (srv) => {
+        const [pingRes, initRes, listRes] = await Promise.all([
+          invokeGoogleRemoteMcpJsonRpc({
+            endpointUrl: srv.endpointUrl,
+            method: 'ping',
+            params: {},
+            token,
+            projectId,
+            timeoutMs: 6000,
+          }).catch((e) => ({ httpStatus: 500, latencyMs: 0, data: { error: { message: e.message } } })),
+          invokeGoogleRemoteMcpJsonRpc({
+            endpointUrl: srv.endpointUrl,
+            method: 'initialize',
+            params: {
+              protocolVersion: '2025-03-26',
+              capabilities: {},
+              clientInfo: { name: 'cloudpulse-benchmark', version: '3.0.0' },
+            },
+            token,
+            projectId,
+            timeoutMs: 6000,
+          }).catch((e) => ({ httpStatus: 500, latencyMs: 0, data: { error: { message: e.message } } })),
+          invokeGoogleRemoteMcpJsonRpc({
+            endpointUrl: srv.endpointUrl,
+            method: 'tools/list',
+            params: {},
+            token,
+            projectId,
+            timeoutMs: 7500,
+          }).catch((e) => ({ httpStatus: 500, latencyMs: 0, data: { error: { message: e.message } } })),
+        ]);
+
+        const tools = listRes.data?.result?.tools || [];
+        if (tools.length > 0) {
+          mcpToolSchemaCache.set(`${srv.id}:${projectId}`, tools);
+        }
+        const readOnlyCount = tools.filter((t) => t.annotations?.readOnlyHint).length;
+        const destructiveCount = tools.filter((t) => t.annotations?.destructiveHint).length;
+        const online = listRes.httpStatus === 200 && !listRes.data?.error;
+
+        recordMcpLedgerEvent(projectId, {
+          method: 'ping',
+          serverId: srv.id,
+          endpointUrl: srv.endpointUrl,
+          toolName: 'ping',
+          httpStatus: pingRes.httpStatus,
+          latencyMs: pingRes.latencyMs,
+          isError: pingRes.httpStatus !== 200,
+          readOnlyHint: true,
+          source: 'BENCHMARK',
+          preview: `Benchmark ping ${pingRes.latencyMs}ms · tools/list ${listRes.latencyMs}ms (${tools.length} tools)`,
+          wireRequest: pingRes.wireRequest,
+          wireResponse: pingRes.wireResponse,
+        });
+
+        return {
+          serverId: srv.id,
+          serverName: srv.name,
+          endpointUrl: srv.endpointUrl,
+          online,
+          pingMs: pingRes.httpStatus === 200 ? pingRes.latencyMs : 0,
+          initMs: initRes.httpStatus === 200 ? initRes.latencyMs : 0,
+          toolsListMs: listRes.httpStatus === 200 ? listRes.latencyMs : 0,
+          toolCount: tools.length,
+          readOnlyCount,
+          destructiveCount,
+          otherCount: Math.max(0, tools.length - readOnlyCount - destructiveCount),
+          protocolVersion: initRes.data?.result?.protocolVersion || null,
+          serverInfo: initRes.data?.result?.serverInfo || null,
+        };
+      })
+    );
+
+    const onlineRows = rows.filter((r) => r.online);
+    onlineRows.sort((a, b) => (a.toolsListMs || 99999) - (b.toolsListMs || 99999));
+    const avgPingMs = onlineRows.length
+      ? Math.round(onlineRows.reduce((s, r) => s + r.pingMs, 0) / onlineRows.length)
+      : 0;
+    const avgToolsListMs = onlineRows.length
+      ? Math.round(onlineRows.reduce((s, r) => s + r.toolsListMs, 0) / onlineRows.length)
+      : 0;
+
+    return res.json({
+      ok: true,
+      projectId,
+      benchmarkedAt: new Date().toISOString(),
+      wallTimeMs: Date.now() - t0,
+      summary: {
+        testedCount: rows.length,
+        onlineCount: onlineRows.length,
+        fastestServer: onlineRows[0]?.serverId || null,
+        fastestMs: onlineRows[0]?.toolsListMs || 0,
+        avgPingMs,
+        avgToolsListMs,
+        totalTools: onlineRows.reduce((s, r) => s + r.toolCount, 0),
+        totalReadOnly: onlineRows.reduce((s, r) => s + r.readOnlyCount, 0),
+        totalDestructive: onlineRows.reduce((s, r) => s + r.destructiveCount, 0),
+      },
+      rows: [...onlineRows, ...rows.filter((r) => !r.online)],
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // 5. POST /api/project/:projectId/mcp/agent-chat
 // Supports TWO live modes:
 //   - 'REACT_AUTONOMOUS' (default): Fetches live tools/list schemas from selected MCP servers,
@@ -75871,15 +76039,46 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
     mode = 'REACT_AUTONOMOUS', // 'REACT_AUTONOMOUS' | 'PARALLEL_FAST'
     selectedServers = ['cloudbilling', 'storage', 'bigquery', 'logging', 'cloudquotas'],
     maxTurns = 3,
+    stream = false,
     preferredProvider = 'AUTO',
     encryptedKeyBase64 = '',
     inlineApiKey = '',
   } = req.body || {};
   const t0 = Date.now();
+  const isStream = Boolean(stream);
+  const emitSse = (eventObj) => {
+    if (!isStream || res.writableEnded) return;
+    try {
+      res.write(`data: ${JSON.stringify({ ts: Date.now() - t0, ...eventObj })}\n\n`);
+      if (typeof res.flush === 'function') res.flush();
+    } catch {
+      // ignore client disconnect
+    }
+  };
+  const sendFinalPayload = (payload) => {
+    if (isStream) {
+      emitSse({ type: 'DONE', payload });
+      if (!res.writableEnded) res.end();
+      return;
+    }
+    return res.json(payload);
+  };
+
+  if (isStream) {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    if (typeof res.flushHeaders === 'function') res.flushHeaders();
+  }
 
   try {
     const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
     if (!token) {
+      if (isStream) {
+        emitSse({ type: 'ERROR', error: 'Not authenticated with Google Cloud.' });
+        return res.end();
+      }
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
 
@@ -76003,6 +76202,13 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
         .map((id) => GCP_OFFICIAL_REMOTE_MCP_SERVERS.find((s) => s.id === id))
         .filter(Boolean);
 
+      emitSse({
+        type: 'PHASE',
+        stage: 'DISCOVERY_START',
+        message: `Running live tools/list discovery across ${serverEntries.length} Google Cloud Remote MCP server(s)…`,
+        servers: serverEntries.map((s) => s.id),
+      });
+
       // Step 1: Discover live read-only tools via tools/list (using cache if warm, else live RPC)
       const locHints = await detectProjectMcpLocationHints(projectId, token, region, callerEmail).catch(() => ({
         primaryRegion: region,
@@ -76082,6 +76288,17 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
         }
       }
 
+      emitSse({
+        type: 'DISCOVERY_DONE',
+        servers: catalogEntries.map((s) => ({
+          serverId: s.serverId,
+          readOnlyToolsCount: s.readOnlyToolsCount,
+          filteredOutDestructive: s.filteredOutDestructive,
+          discoveryLatencyMs: s.discoveryLatencyMs,
+        })),
+        totalSafeTools: allowedToolMap.size,
+      });
+
       const compactCatalogText = catalogEntries
         .filter((s) => s.tools.length > 0)
         .map(
@@ -76105,6 +76322,12 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
       const clampedMaxTurns = Math.min(Math.max(Number(maxTurns) || 3, 1), 4);
 
       for (let turn = 1; turn <= clampedMaxTurns; turn++) {
+        emitSse({
+          type: 'TURN_START',
+          turnNumber: turn,
+          maxTurns: clampedMaxTurns,
+          message: `Turn ${turn}/${clampedMaxTurns} · Gemini 4 (${model}) reasoning over live MCP schemas…`,
+        });
         const observationText =
           reactTurns.length === 0
             ? 'No MCP tools called yet. Pick the most relevant 2-4 read-only tools to inspect live project ground truth first.'
@@ -76171,10 +76394,12 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
         const decision = extractJsonDecision(llmRes.text);
         if (!decision || decision.action === 'FINAL_ANSWER' || !Array.isArray(decision.calls) || decision.calls.length === 0) {
           finalSynthesis = decision?.markdown || llmRes.text || '';
+          const thought = decision?.thought || 'Synthesizing final grounded architect report from live MCP telemetry.';
+          emitSse({ type: 'TURN_THOUGHT', turnNumber: turn, action: 'FINAL_ANSWER', thought, plannedCalls: [] });
           reactTurns.push({
             turnNumber: turn,
             action: 'FINAL_ANSWER',
-            thought: decision?.thought || 'Synthesizing final grounded architect report from live MCP telemetry.',
+            thought,
             toolCalls: [],
           });
           break;
@@ -76198,19 +76423,39 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
 
         if (validCalls.length === 0) {
           finalSynthesis = decision?.markdown || llmRes.text || '';
+          const thought = decision?.thought || 'No additional valid read-only tools requested; finalizing report.';
+          emitSse({ type: 'TURN_THOUGHT', turnNumber: turn, action: 'FINAL_ANSWER', thought, plannedCalls: [] });
           reactTurns.push({
             turnNumber: turn,
             action: 'FINAL_ANSWER',
-            thought: decision?.thought || 'No additional valid read-only tools requested; finalizing report.',
+            thought,
             toolCalls: [],
           });
           break;
         }
 
+        emitSse({
+          type: 'TURN_THOUGHT',
+          turnNumber: turn,
+          action: 'CALL_TOOLS',
+          thought: decision.thought || `Dynamically invoking ${validCalls.length} MCP tool(s).`,
+          plannedCalls: validCalls.map((vc) => ({ serverId: vc.serverId, toolName: vc.toolName })),
+        });
+
         const turnTraces = await Promise.all(
-          validCalls.map((vc) =>
-            execSingleMcpTool({ ...vc, source: `GEMINI_REACT_T${turn}` })
-          )
+          validCalls.map(async (vc) => {
+            const trace = await execSingleMcpTool({ ...vc, source: `GEMINI_REACT_T${turn}` });
+            emitSse({
+              type: 'TOOL_RESULT',
+              turnNumber: turn,
+              serverId: trace.serverId,
+              toolName: trace.toolName,
+              ok: trace.ok,
+              httpStatus: trace.httpStatus,
+              latencyMs: trace.latencyMs,
+            });
+            return trace;
+          })
         );
         allMcpTraces.push(...turnTraces);
         reactTurns.push({
@@ -76223,6 +76468,10 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
 
       // If loop ended after tool calls without a final synthesis markdown, run one clean final synthesis turn
       if (!finalSynthesis && lastLlmRes?.isLiveLlm && allMcpTraces.length > 0) {
+        emitSse({
+          type: 'SYNTHESIS_START',
+          message: `Synthesizing executive report from ${allMcpTraces.length} live MCP tool call(s)…`,
+        });
         const groundingContext = allMcpTraces
           .map((t) => `[MCP Tool: ${t.endpointUrl} -> ${t.toolName} (${t.latencyMs}ms, ok=${t.ok})]\n${t.output}`)
           .join('\n\n');
@@ -76247,7 +76496,7 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
         finalSynthesis = synthRes.text || '';
       }
 
-      return res.json({
+      return sendFinalPayload({
         ok: Boolean(lastLlmRes?.isLiveLlm),
         mode: 'REACT_AUTONOMOUS',
         projectId,
@@ -76269,6 +76518,12 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
     }
 
     // === MODE B: FAST 5-SERVER PARALLEL SNAPSHOT ===
+    emitSse({
+      type: 'PHASE',
+      stage: 'PARALLEL_FAST_START',
+      message: 'Calling 5 official Google Cloud Remote MCP servers in parallel…',
+      servers: ['cloudbilling', 'storage', 'bigquery', 'logging', 'cloudquotas'],
+    });
     const mcpCalls = [
       {
         serverId: 'cloudbilling',
@@ -76310,8 +76565,24 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
     ];
 
     const mcpTraces = await Promise.all(
-      mcpCalls.map((c) => execSingleMcpTool({ ...c, source: 'GEMINI_PARALLEL_FAST' }))
+      mcpCalls.map(async (c) => {
+        const trace = await execSingleMcpTool({ ...c, source: 'GEMINI_PARALLEL_FAST' });
+        emitSse({
+          type: 'TOOL_RESULT',
+          turnNumber: 1,
+          serverId: trace.serverId,
+          toolName: trace.toolName,
+          ok: trace.ok,
+          httpStatus: trace.httpStatus,
+          latencyMs: trace.latencyMs,
+        });
+        return trace;
+      })
     );
+    emitSse({
+      type: 'SYNTHESIS_START',
+      message: `All 5 MCP servers responded — synthesizing grounded report via ${model}…`,
+    });
 
     const groundingContext = mcpTraces
       .map(
@@ -76346,7 +76617,7 @@ Structure your response in clean Markdown with:
       timeoutMs: 60000,
     });
 
-    return res.json({
+    return sendFinalPayload({
       ok: llmRes.isLiveLlm,
       mode: 'PARALLEL_FAST',
       projectId,
@@ -76373,6 +76644,11 @@ Structure your response in clean Markdown with:
       synthesis: llmRes.text,
     });
   } catch (err) {
+    if (isStream) {
+      emitSse({ type: 'ERROR', error: err.message });
+      if (!res.writableEnded) res.end();
+      return;
+    }
     return res.status(500).json({ error: err.message });
   }
 });

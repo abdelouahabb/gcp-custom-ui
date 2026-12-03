@@ -31,6 +31,8 @@ import ZeroSniffingWebCryptoEnclaveBar, {
 import McpSchemaFormBuilder from './McpSchemaFormBuilder';
 import McpWireAuditTimeline from './McpWireAuditTimeline';
 import McpGeminiArchitectPanel from './McpGeminiArchitectPanel';
+import McpBenchmarkMatrix from './McpBenchmarkMatrix';
+import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 
 const CATEGORY_LABELS = {
   ALL: 'All 48 Official MCP Servers',
@@ -836,6 +838,11 @@ export default function GoogleCloudRemoteMcpStudio({
   const [mcpLedgerData, setMcpLedgerData] = useState(null);
   const [loadingLedger, setLoadingLedger] = useState(false);
 
+  // Real-Time SSE Streaming Events & Live MCP Benchmark state
+  const [liveStreamEvents, setLiveStreamEvents] = useState([]);
+  const [benchmarkData, setBenchmarkData] = useState(null);
+  const [runningBenchmark, setRunningBenchmark] = useState(false);
+
   const scrollToMcpSection = (elId) => {
     setTimeout(() => {
       const el = document.getElementById(elId);
@@ -1591,6 +1598,26 @@ export default function GoogleCloudRemoteMcpStudio({
     notify('Cancelled Gemini 4 + 5 MCP Review turn.');
   };
 
+  const handleRunBenchmark = async () => {
+    if (!projectId) return;
+    setRunningBenchmark(true);
+    try {
+      const res = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/mcp/benchmark`,
+        {}
+      );
+      setBenchmarkData(res.data);
+      fetchMcpLedger();
+      notify(
+        `Benchmarked ${res.data?.summary?.onlineCount || 0}/${res.data?.summary?.testedCount || 0} live MCP servers (avg tools/list: ${res.data?.summary?.avgToolsListMs || 0}ms).`
+      );
+    } catch (err) {
+      notify(`MCP benchmark failed: ${err.response?.data?.error || err.message}`);
+    } finally {
+      setRunningBenchmark(false);
+    }
+  };
+
   const handleRunAgentChat = async (e) => {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     if (!agentPrompt.trim() || !projectId) return;
@@ -1605,33 +1632,130 @@ export default function GoogleCloudRemoteMcpStudio({
     agentAbortRef.current = controller;
     setRunningAgent(true);
     setAgentElapsedSec(0);
+    setLiveStreamEvents([]);
     try {
-      const res = await axios.post(
+      const resp = await fetch(
         `/api/project/${encodeURIComponent(projectId)}/mcp/agent-chat`,
         {
-          prompt: agentPrompt,
-          region,
-          model: agentModel,
-          mode: agentMode,
-          selectedServers: agentSelectedServers,
-          maxTurns: 3,
-          preferredProvider: agentPreferredProvider,
-        },
-        { signal: controller.signal }
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: agentPrompt,
+            region,
+            model: agentModel,
+            mode: agentMode,
+            selectedServers: agentSelectedServers,
+            maxTurns: 3,
+            stream: true,
+            preferredProvider: agentPreferredProvider,
+          }),
+          signal: controller.signal,
+        }
       );
-      setAgentResult(res.data);
-      fetchMcpLedger();
-      notify(
-        res.data?.isLiveLlm
-          ? `Live ${res.data?.resolvedModelId || agentModel} (${
-              res.data?.mode === 'REACT_AUTONOMOUS'
-                ? `${(res.data?.reactTurns || []).length} ReAct turns · ${(res.data?.mcpTraces || []).length} MCP calls`
-                : '5 Official MCP servers'
-            }) completed in ${res.data?.totalWallTimeMs}ms (${res.data?.tokenUsage?.totalTokens || 0} tokens).`
-          : `MCP servers responded in ${res.data?.totalWallTimeMs}ms (Live Gemini LLM not reached — zero synthetic output).`
-      );
+
+      const contentType = resp.headers.get('content-type') || '';
+      if (!resp.ok && !contentType.includes('text/event-stream')) {
+        const errBody = await resp.json().catch(() => ({}));
+        throw new Error(errBody.error || `HTTP ${resp.status}`);
+      }
+
+      if (contentType.includes('text/event-stream') && resp.body) {
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let finalPayload = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() || '';
+          for (const frame of frames) {
+            const dataLine = frame
+              .split('\n')
+              .find((ln) => ln.startsWith('data: '));
+            if (!dataLine) continue;
+            let ev;
+            try {
+              ev = JSON.parse(dataLine.slice(6));
+            } catch {
+              continue;
+            }
+            if (ev.type === 'PHASE') {
+              setLiveStreamEvents((prev) => [
+                ...prev,
+                { badge: 'PHASE', label: ev.message, tsMs: ev.ts, tone: 'info' },
+              ]);
+            } else if (ev.type === 'DISCOVERY_DONE') {
+              setLiveStreamEvents((prev) => [
+                ...prev,
+                {
+                  badge: 'tools/list',
+                  label: `Advertised ${ev.totalSafeTools} read-only tools across ${(ev.servers || []).length} live MCP servers`,
+                  tsMs: ev.ts,
+                  tone: 'ok',
+                },
+              ]);
+            } else if (ev.type === 'TURN_START') {
+              setLiveStreamEvents((prev) => [
+                ...prev,
+                { badge: `TURN ${ev.turnNumber}`, label: ev.message, tsMs: ev.ts, tone: 'info' },
+              ]);
+            } else if (ev.type === 'TURN_THOUGHT') {
+              const planned = (ev.plannedCalls || []).map((c) => `${c.serverId}:${c.toolName}`).join(', ');
+              setLiveStreamEvents((prev) => [
+                ...prev,
+                {
+                  badge: ev.action === 'FINAL_ANSWER' ? 'FINAL' : 'THOUGHT',
+                  label: planned ? `${ev.thought} -> [${planned}]` : ev.thought,
+                  tsMs: ev.ts,
+                  tone: 'warn',
+                },
+              ]);
+            } else if (ev.type === 'TOOL_RESULT') {
+              setLiveStreamEvents((prev) => [
+                ...prev,
+                {
+                  badge: 'tools/call',
+                  label: `${ev.serverId} -> ${ev.toolName} (${ev.latencyMs}ms · HTTP ${ev.httpStatus})`,
+                  tsMs: ev.ts,
+                  tone: ev.ok ? 'ok' : 'warn',
+                },
+              ]);
+            } else if (ev.type === 'SYNTHESIS_START') {
+              setLiveStreamEvents((prev) => [
+                ...prev,
+                { badge: 'GEMINI 4', label: ev.message, tsMs: ev.ts, tone: 'info' },
+              ]);
+            } else if (ev.type === 'DONE') {
+              finalPayload = ev.payload;
+            } else if (ev.type === 'ERROR') {
+              throw new Error(ev.error || 'SSE stream error');
+            }
+          }
+        }
+
+        if (finalPayload) {
+          setAgentResult(finalPayload);
+          fetchMcpLedger();
+          notify(
+            finalPayload.isLiveLlm
+              ? `Live ${finalPayload.resolvedModelId || agentModel} (${
+                  finalPayload.mode === 'REACT_AUTONOMOUS'
+                    ? `${(finalPayload.reactTurns || []).length} ReAct turns · ${(finalPayload.mcpTraces || []).length} MCP calls`
+                    : '5 Official MCP servers'
+                }) completed in ${finalPayload.totalWallTimeMs}ms (${finalPayload.tokenUsage?.totalTokens || 0} tokens).`
+              : `MCP servers responded in ${finalPayload.totalWallTimeMs}ms (Live Gemini LLM not reached — zero synthetic output).`
+          );
+        }
+      } else {
+        const data = await resp.json();
+        setAgentResult(data);
+        fetchMcpLedger();
+      }
     } catch (err) {
-      if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
+      if (err?.name === 'AbortError' || err?.code === 'ERR_CANCELED') return;
       notify(
         `Agentic MCP turn failed: ${err.response?.data?.error || err.message}`
       );
@@ -3884,6 +4008,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     toolArgsJson={toolArgsJson}
                     onChangeJson={setToolArgsJson}
                     defaultArguments={activeToolObj.defaultArguments}
+                    liveResources={serverToolsData?.liveResources}
                   />
 
                   {/* Destructive Safety Gate Warning if triggered */}
@@ -4364,6 +4489,28 @@ export default function GoogleCloudRemoteMcpStudio({
                 </div>
               </div>
             )}
+            {(chainResult.steps || []).length > 0 && (() => {
+              const safeTxt = (s) => String(s || '').replace(/["\r\n[\]()]/g, ' ').trim();
+              const lines = [
+                'flowchart LR',
+                `  ORCH["Triage Orchestrator (${safeTxt(chainResult.chainId || 'MCP')})"]`,
+                `  SYN["Unified Findings (${chainResult.totalWallTimeMs || 0}ms)"]`,
+              ];
+              (chainResult.steps || []).forEach((st, i) => {
+                const nid = `S${i + 1}`;
+                const okTxt = st.ok ? 'OK' : `HTTP ${st.httpStatus || 500}`;
+                lines.push(`  ${nid}["${safeTxt(st.serverId)}: ${safeTxt(st.toolName)} ${st.latencyMs || 0}ms ${okTxt}"]`);
+                lines.push(`  ORCH --> ${nid}`);
+                lines.push(`  ${nid} --> SYN`);
+              });
+              return (
+                <MermaidArchitectureDiagram
+                  code={lines.join('\n')}
+                  title={`Multi-Server MCP Triage Call Graph (${(chainResult.steps || []).length} parallel JSON-RPC calls)`}
+                  defaultExpanded={false}
+                />
+              );
+            })()}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {(chainResult.steps || []).map((st) => (
                 <div
@@ -4413,6 +4560,7 @@ export default function GoogleCloudRemoteMcpStudio({
           reviewPresetPrompts={REVIEW_PRESET_PROMPTS}
           runningAgent={runningAgent}
           agentElapsedSec={agentElapsedSec}
+          liveStreamEvents={liveStreamEvents}
           onRunAgentChat={handleRunAgentChat}
           onCancelAgentChat={handleCancelAgentChat}
           agentResult={agentResult}
@@ -4421,7 +4569,18 @@ export default function GoogleCloudRemoteMcpStudio({
           McpFormattedMarkdown={McpFormattedMarkdown}
         />
 
-        {/* SECTION 4: LIVE MCP WIRE AUDIT TIMELINE & 1-CLICK REPLAY */}
+        {/* SECTION 4: LIVE MCP LATENCY & TOOL-SAFETY BENCHMARK (ECHARTS) */}
+        <McpBenchmarkMatrix
+          benchmarkData={benchmarkData}
+          runningBenchmark={runningBenchmark}
+          onRunBenchmark={handleRunBenchmark}
+          onSelectServer={(srvId) => {
+            fetchToolsForServer(srvId);
+            scrollToMcpSection('mcp-demo-workbench');
+          }}
+        />
+
+        {/* SECTION 5: LIVE MCP WIRE AUDIT TIMELINE & 1-CLICK REPLAY */}
         <McpWireAuditTimeline
           ledgerData={mcpLedgerData}
           loading={loadingLedger}
