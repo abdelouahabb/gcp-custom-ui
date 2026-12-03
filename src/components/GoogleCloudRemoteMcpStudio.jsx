@@ -32,6 +32,7 @@ import McpSchemaFormBuilder from './McpSchemaFormBuilder';
 import McpWireAuditTimeline from './McpWireAuditTimeline';
 import McpGeminiArchitectPanel from './McpGeminiArchitectPanel';
 import McpBenchmarkMatrix from './McpBenchmarkMatrix';
+import McpSwaggerOpenApiStudio from './McpSwaggerOpenApiStudio';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 
 const CATEGORY_LABELS = {
@@ -4661,6 +4662,17 @@ export default function GoogleCloudRemoteMcpStudio({
           onRefresh={fetchMcpLedger}
           onReplayInWorkbench={handleReplayLedgerEntry}
           onCopy={copyToClipboard}
+        />
+
+        {/* SECTION 6: SWAGGER / OPENAPI 3.1 STUDIO & POSTMAN EXPORTER */}
+        <McpSwaggerOpenApiStudio
+          projectId={projectId}
+          region={region}
+          servers={catalog?.servers || []}
+          activeServerId={selectedServerId}
+          onCopy={copyToClipboard}
+          notify={notify}
+          onAfterLiveCall={fetchMcpLedger}
         />
 
         {/* Standalone Full-Width Section: 1-Click IDE MCP Config Bundle Exporter */}

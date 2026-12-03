@@ -76012,6 +76012,443 @@ app.post('/api/project/:projectId/mcp/benchmark', async (req, res) => {
   }
 });
 
+// 4E. GET /api/project/:projectId/mcp/openapi.json
+// Live MCP-to-OpenAPI 3.1.0 Compiler + CloudPulse MCP Bridge REST OpenAPI Spec
+app.get('/api/project/:projectId/mcp/openapi.json', async (req, res) => {
+  const { projectId } = req.params;
+  const serverId = String(req.query.serverId || 'bigquery').trim();
+  const scope = String(req.query.scope || 'ALL').toUpperCase(); // 'ALL' | 'MCP_SERVER' | 'BRIDGE'
+  const region = String(req.query.region || 'us-central1').trim();
+
+  try {
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
+    const catalogEntry =
+      GCP_OFFICIAL_REMOTE_MCP_SERVERS.find((s) => s.id === serverId) ||
+      GCP_OFFICIAL_REMOTE_MCP_SERVERS[0];
+    const endpointUrl = catalogEntry?.endpointUrl || `https://${serverId}.googleapis.com/mcp`;
+
+    let rawTools = mcpToolSchemaCache.get(`${serverId}:${projectId}`) || [];
+    if (rawTools.length === 0 && token && (scope === 'ALL' || scope === 'MCP_SERVER')) {
+      const rpcRes = await invokeGoogleRemoteMcpJsonRpc({
+        endpointUrl,
+        method: 'tools/list',
+        params: {},
+        token,
+        projectId,
+        timeoutMs: 9000,
+      }).catch(() => ({ data: null }));
+      rawTools = rpcRes.data?.result?.tools || [];
+      if (rawTools.length > 0) {
+        mcpToolSchemaCache.set(`${serverId}:${projectId}`, rawTools);
+      }
+    }
+
+    const locHints = token
+      ? await detectProjectMcpLocationHints(projectId, token, region, callerEmail).catch(() => ({
+          primaryRegion: region,
+        }))
+      : { primaryRegion: region };
+    const effectiveRegion = locHints.primaryRegion || region;
+    const detectedZone = locHints.computeZone || `${effectiveRegion}-a`;
+
+    const paths = {};
+
+    // 1. Compiled Live MCP Server Tools -> OpenAPI 3.1 Operations
+    if (scope === 'ALL' || scope === 'MCP_SERVER') {
+      // Protocol lifecycle endpoints (initialize, ping, tools/list)
+      paths['/mcp#initialize'] = {
+        post: {
+          tags: [`MCP Server: ${serverId}`],
+          operationId: `mcp_${serverId}_initialize`,
+          summary: `MCP Handshake (initialize) on ${serverId}`,
+          description: `Advertises protocolVersion, serverInfo, and capabilities from ${endpointUrl}.`,
+          'x-mcp-endpoint': endpointUrl,
+          'x-mcp-jsonrpc-method': 'initialize',
+          'x-mcp-annotations': { readOnlyHint: true, destructiveHint: false },
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { type: 'object' },
+                example: {
+                  jsonrpc: '2.0',
+                  id: 1,
+                  method: 'initialize',
+                  params: {
+                    protocolVersion: '2025-03-26',
+                    capabilities: {},
+                    clientInfo: { name: 'cloudpulse-openapi', version: '3.0.0' },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '200': { description: 'JSON-RPC 2.0 initialize capabilities result' },
+          },
+        },
+      };
+
+      paths['/mcp#tools_list'] = {
+        post: {
+          tags: [`MCP Server: ${serverId}`],
+          operationId: `mcp_${serverId}_tools_list`,
+          summary: `MCP Tool Advertisement (tools/list) on ${serverId}`,
+          description: `Returns all ${rawTools.length} advertised tools, JSON inputSchemas, and safety annotations from ${endpointUrl}.`,
+          'x-mcp-endpoint': endpointUrl,
+          'x-mcp-jsonrpc-method': 'tools/list',
+          'x-mcp-annotations': { readOnlyHint: true, destructiveHint: false },
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { type: 'object' },
+                example: { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
+              },
+            },
+          },
+          responses: {
+            '200': { description: 'JSON-RPC 2.0 tools/list catalog' },
+          },
+        },
+      };
+
+      rawTools.forEach((t) => {
+        const defaultArgs = synthesizeMcpDefaultArguments(
+          t,
+          projectId,
+          effectiveRegion,
+          serverId,
+          detectedZone,
+          locHints
+        );
+        const inputSchema = t.inputSchema || { type: 'object', properties: {} };
+        paths[`/mcp/tools/${t.name}`] = {
+          post: {
+            tags: [`MCP Server: ${serverId}`],
+            operationId: `mcp_${serverId}_${t.name}`,
+            summary: t.name,
+            description: t.description || `Invoke MCP tool "${t.name}" via JSON-RPC 2.0 tools/call on ${endpointUrl}.`,
+            'x-mcp-endpoint': endpointUrl,
+            'x-mcp-server-id': serverId,
+            'x-mcp-tool-name': t.name,
+            'x-mcp-jsonrpc-method': 'tools/call',
+            'x-mcp-annotations': {
+              readOnlyHint: Boolean(t.annotations?.readOnlyHint),
+              destructiveHint: Boolean(t.annotations?.destructiveHint),
+              idempotentHint: Boolean(t.annotations?.idempotentHint),
+            },
+            'x-mcp-default-arguments': defaultArgs,
+            parameters: [
+              {
+                name: 'x-goog-user-project',
+                in: 'header',
+                required: true,
+                schema: { type: 'string', default: projectId },
+                description: 'Google Cloud quota & billing project ID for OAuth2 Bearer calls.',
+              },
+            ],
+            requestBody: {
+              required: true,
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    required: ['jsonrpc', 'id', 'method', 'params'],
+                    properties: {
+                      jsonrpc: { type: 'string', enum: ['2.0'] },
+                      id: { type: 'integer', default: 1 },
+                      method: { type: 'string', enum: ['tools/call'] },
+                      params: {
+                        type: 'object',
+                        required: ['name', 'arguments'],
+                        properties: {
+                          name: { type: 'string', enum: [t.name] },
+                          arguments: inputSchema,
+                        },
+                      },
+                    },
+                  },
+                  example: {
+                    jsonrpc: '2.0',
+                    id: 1,
+                    method: 'tools/call',
+                    params: {
+                      name: t.name,
+                      arguments: defaultArgs,
+                    },
+                  },
+                },
+              },
+            },
+            responses: {
+              '200': { description: 'JSON-RPC 2.0 tools/call result' },
+              '409': { description: 'Blocked by Human-in-the-Loop Safety Gate (destructiveHint=true)' },
+            },
+          },
+        };
+      });
+    }
+
+    // 2. CloudPulse MCP Control Plane REST Bridge Endpoints
+    if (scope === 'ALL' || scope === 'BRIDGE') {
+      const bridgeSpecs = [
+        {
+          method: 'get',
+          path: `/api/project/${projectId}/mcp/catalog`,
+          summary: 'List & Probe 48 Official Google Cloud Remote MCP Servers',
+          readOnly: true,
+          exampleBody: null,
+        },
+        {
+          method: 'post',
+          path: `/api/project/${projectId}/mcp/tools-list`,
+          summary: 'Run Live initialize + tools/list Advertisement Discovery',
+          readOnly: true,
+          exampleBody: { serverId, region: effectiveRegion },
+        },
+        {
+          method: 'post',
+          path: `/api/project/${projectId}/mcp/call-tool`,
+          summary: 'Execute Live JSON-RPC 2.0 tools/call (with Safety Gate)',
+          readOnly: false,
+          exampleBody: { serverId: 'bigquery', toolName: 'list_dataset_ids', arguments: { projectId } },
+        },
+        {
+          method: 'post',
+          path: `/api/project/${projectId}/mcp/custom-probe`,
+          summary: 'Probe Custom HTTPS Streamable HTTP MCP Server (initialize + ping + tools/list)',
+          readOnly: true,
+          exampleBody: { endpointUrl: 'https://bigquery.googleapis.com/mcp', authMode: 'GCP_OAUTH' },
+        },
+        {
+          method: 'post',
+          path: `/api/project/${projectId}/mcp/benchmark`,
+          summary: 'Benchmark Online Google Cloud Remote MCP Servers (ping + initialize + tools/list)',
+          readOnly: true,
+          exampleBody: {},
+        },
+        {
+          method: 'get',
+          path: `/api/project/${projectId}/mcp/ledger`,
+          summary: 'Fetch Live Session MCP Wire Audit Timeline & Telemetry',
+          readOnly: true,
+          exampleBody: null,
+        },
+        {
+          method: 'post',
+          path: `/api/project/${projectId}/mcp/run-triage-chain`,
+          summary: 'Run 4-Server Autonomous Multi-MCP Triage Chain',
+          readOnly: true,
+          exampleBody: { chainId: 'FINOPS_COST_AND_STORAGE_AUDIT', region: effectiveRegion },
+        },
+        {
+          method: 'post',
+          path: `/api/project/${projectId}/mcp/agent-chat`,
+          summary: 'Run Gemini 4 Multi-Turn Autonomous ReAct MCP Architect (JSON or SSE stream)',
+          readOnly: true,
+          exampleBody: {
+            prompt: 'Review my BigQuery datasets and Cloud Storage buckets.',
+            mode: 'REACT_AUTONOMOUS',
+            selectedServers: ['bigquery', 'storage'],
+            model: 'gemini-4-neon',
+            stream: false,
+          },
+        },
+        {
+          method: 'post',
+          path: `/api/project/${projectId}/mcp/architect-doctor`,
+          summary: 'Audit MCP API Enablement, Quota Permissions & Agent SA Readiness',
+          readOnly: true,
+          exampleBody: { selectedServers: ['bigquery', 'storage', 'logging'] },
+        },
+        {
+          method: 'get',
+          path: `/api/project/${projectId}/mcp/openapi.json?serverId=${encodeURIComponent(serverId)}`,
+          summary: 'Download Live Compiled OpenAPI 3.1.0 Specification JSON',
+          readOnly: true,
+          exampleBody: null,
+        },
+        {
+          method: 'get',
+          path: `/api/project/${projectId}/mcp/postman.json?serverId=${encodeURIComponent(serverId)}`,
+          summary: 'Download Ready-to-Import Postman v2.1 Collection JSON',
+          readOnly: true,
+          exampleBody: null,
+        },
+      ];
+
+      bridgeSpecs.forEach((b) => {
+        paths[b.path] = {
+          [b.method]: {
+            tags: ['CloudPulse MCP Bridge REST API'],
+            summary: b.summary,
+            description: `Live CloudPulse Express endpoint for project "${projectId}".`,
+            'x-bridge-rest': true,
+            'x-read-only': b.readOnly,
+            ...(b.exampleBody !== null
+              ? {
+                  requestBody: {
+                    required: false,
+                    content: {
+                      'application/json': {
+                        schema: { type: 'object' },
+                        example: b.exampleBody,
+                      },
+                    },
+                  },
+                }
+              : {}),
+            responses: {
+              '200': { description: 'JSON response payload' },
+            },
+          },
+        };
+      });
+    }
+
+    const openApiDoc = {
+      openapi: '3.1.0',
+      info: {
+        title: `CloudPulse MCP OpenAPI 3.1 (${serverId} · ${projectId})`,
+        version: '3.0.0',
+        description: `Dynamically compiled from live JSON-RPC 2.0 tools/list advertisement on ${endpointUrl} plus CloudPulse MCP Control Plane REST endpoints.`,
+      },
+      servers: [
+        { url: endpointUrl, description: `Official Google Cloud Remote MCP (${serverId})` },
+        { url: 'http://localhost:4000', description: 'CloudPulse 2026 Local Bridge Server' },
+      ],
+      components: {
+        securitySchemes: {
+          bearerAuth: {
+            type: 'http',
+            scheme: 'bearer',
+            bearerFormat: 'Google OAuth2 Access Token',
+          },
+        },
+      },
+      security: [{ bearerAuth: [] }],
+      paths,
+    };
+
+    return res.json(openApiDoc);
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// 4F. GET /api/project/:projectId/mcp/postman.json
+// Exports a ready-to-import Postman v2.1 Collection for any Google Cloud Remote MCP server
+app.get('/api/project/:projectId/mcp/postman.json', async (req, res) => {
+  const { projectId } = req.params;
+  const serverId = String(req.query.serverId || 'bigquery').trim();
+  const region = String(req.query.region || 'us-central1').trim();
+
+  try {
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
+    const catalogEntry =
+      GCP_OFFICIAL_REMOTE_MCP_SERVERS.find((s) => s.id === serverId) ||
+      GCP_OFFICIAL_REMOTE_MCP_SERVERS[0];
+    const endpointUrl = catalogEntry?.endpointUrl || `https://${serverId}.googleapis.com/mcp`;
+
+    let rawTools = mcpToolSchemaCache.get(`${serverId}:${projectId}`) || [];
+    if (rawTools.length === 0 && token) {
+      const rpcRes = await invokeGoogleRemoteMcpJsonRpc({
+        endpointUrl,
+        method: 'tools/list',
+        params: {},
+        token,
+        projectId,
+        timeoutMs: 9000,
+      }).catch(() => ({ data: null }));
+      rawTools = rpcRes.data?.result?.tools || [];
+      if (rawTools.length > 0) {
+        mcpToolSchemaCache.set(`${serverId}:${projectId}`, rawTools);
+      }
+    }
+
+    const locHints = token
+      ? await detectProjectMcpLocationHints(projectId, token, region, callerEmail).catch(() => ({
+          primaryRegion: region,
+        }))
+      : { primaryRegion: region };
+    const effectiveRegion = locHints.primaryRegion || region;
+    const detectedZone = locHints.computeZone || `${effectiveRegion}-a`;
+
+    const commonHeaders = [
+      { key: 'Authorization', value: 'Bearer {{GCP_ACCESS_TOKEN}}' },
+      { key: 'Content-Type', value: 'application/json' },
+      { key: 'Accept', value: 'application/json, text/event-stream' },
+      { key: 'x-goog-user-project', value: '{{GCP_PROJECT_ID}}' },
+    ];
+
+    const makeItem = (name, bodyObj) => ({
+      name,
+      request: {
+        method: 'POST',
+        header: commonHeaders,
+        url: { raw: endpointUrl },
+        body: {
+          mode: 'raw',
+          raw: JSON.stringify(bodyObj, null, 2),
+          options: { raw: { language: 'json' } },
+        },
+      },
+    });
+
+    const items = [
+      makeItem('1. initialize (Handshake)', {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-03-26',
+          capabilities: {},
+          clientInfo: { name: 'postman-mcp-client', version: '1.0.0' },
+        },
+      }),
+      makeItem('2. ping (Liveness)', { jsonrpc: '2.0', id: 2, method: 'ping', params: {} }),
+      makeItem('3. tools/list (Discovery)', { jsonrpc: '2.0', id: 3, method: 'tools/list', params: {} }),
+      ...rawTools.map((t, idx) =>
+        makeItem(
+          `tools/call · ${t.name}${t.annotations?.destructiveHint ? ' [DESTRUCTIVE]' : ''}`,
+          {
+            jsonrpc: '2.0',
+            id: idx + 10,
+            method: 'tools/call',
+            params: {
+              name: t.name,
+              arguments: synthesizeMcpDefaultArguments(
+                t,
+                projectId,
+                effectiveRegion,
+                serverId,
+                detectedZone,
+                locHints
+              ),
+            },
+          }
+        )
+      ),
+    ];
+
+    return res.json({
+      info: {
+        name: `Google Cloud Remote MCP · ${serverId} (${projectId})`,
+        schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
+        description: `Auto-compiled from live ${endpointUrl} tools/list by CloudPulse 2026.`,
+      },
+      variable: [
+        { key: 'GCP_PROJECT_ID', value: projectId },
+        { key: 'GCP_ACCESS_TOKEN', value: '<run: gcloud auth print-access-token>' },
+      ],
+      item: items,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // 5. POST /api/project/:projectId/mcp/agent-chat
 // Supports TWO live modes:
 //   - 'REACT_AUTONOMOUS' (default): Fetches live tools/list schemas from selected MCP servers,
