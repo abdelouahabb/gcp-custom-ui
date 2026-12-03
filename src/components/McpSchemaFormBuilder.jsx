@@ -1,10 +1,89 @@
 import React, { useMemo, useState } from 'react';
 import { Code2, SlidersHorizontal, RotateCcw, AlertTriangle } from 'lucide-react';
 
+const GCP_REGIONS = [
+  'us-central1',
+  'us-east1',
+  'us-east4',
+  'us-east5',
+  'us-south1',
+  'us-west1',
+  'us-west2',
+  'us-west3',
+  'us-west4',
+  'northamerica-northeast1',
+  'northamerica-northeast2',
+  'southamerica-east1',
+  'southamerica-west1',
+  'europe-west1',
+  'europe-west2',
+  'europe-west3',
+  'europe-west4',
+  'europe-west6',
+  'europe-west8',
+  'europe-west9',
+  'europe-west10',
+  'europe-west12',
+  'europe-north1',
+  'europe-central2',
+  'europe-southwest1',
+  'me-central1',
+  'me-central2',
+  'me-west1',
+  'africa-south1',
+  'asia-east1',
+  'asia-east2',
+  'asia-northeast1',
+  'asia-northeast2',
+  'asia-northeast3',
+  'asia-south1',
+  'asia-south2',
+  'asia-southeast1',
+  'asia-southeast2',
+  'australia-southeast1',
+  'australia-southeast2',
+];
+
+const GCP_ZONES_BY_REGION = {
+  'us-central1': ['us-central1-a', 'us-central1-b', 'us-central1-c', 'us-central1-f'],
+  'us-east1': ['us-east1-b', 'us-east1-c', 'us-east1-d'],
+  'us-east4': ['us-east4-a', 'us-east4-b', 'us-east4-c'],
+  'us-east5': ['us-east5-a', 'us-east5-b', 'us-east5-c'],
+  'us-west1': ['us-west1-a', 'us-west1-b', 'us-west1-c'],
+  'us-west2': ['us-west2-a', 'us-west2-b', 'us-west2-c'],
+  'us-west4': ['us-west4-a', 'us-west4-b', 'us-west4-c'],
+  'europe-west1': ['europe-west1-b', 'europe-west1-c', 'europe-west1-d'],
+  'europe-west2': ['europe-west2-a', 'europe-west2-b', 'europe-west2-c'],
+  'europe-west3': ['europe-west3-a', 'europe-west3-b', 'europe-west3-c'],
+  'europe-west4': ['europe-west4-a', 'europe-west4-b', 'europe-west4-c'],
+  'europe-west6': ['europe-west6-a', 'europe-west6-b', 'europe-west6-c'],
+  'europe-west9': ['europe-west9-a', 'europe-west9-b', 'europe-west9-c'],
+  'europe-north1': ['europe-north1-a', 'europe-north1-b', 'europe-north1-c'],
+  'europe-central2': ['europe-central2-a', 'europe-central2-b', 'europe-central2-c'],
+  'asia-east1': ['asia-east1-a', 'asia-east1-b', 'asia-east1-c'],
+  'asia-northeast1': ['asia-northeast1-a', 'asia-northeast1-b', 'asia-northeast1-c'],
+  'asia-southeast1': ['asia-southeast1-a', 'asia-southeast1-b', 'asia-southeast1-c'],
+  'asia-south1': ['asia-south1-a', 'asia-south1-b', 'asia-south1-c'],
+  'australia-southeast1': ['australia-southeast1-a', 'australia-southeast1-b', 'australia-southeast1-c'],
+  'northamerica-northeast1': ['northamerica-northeast1-a', 'northamerica-northeast1-b', 'northamerica-northeast1-c'],
+  'southamerica-east1': ['southamerica-east1-a', 'southamerica-east1-b', 'southamerica-east1-c'],
+};
+
+const ALL_GCP_ZONES = Object.values(GCP_ZONES_BY_REGION).flat();
+
+function classifyGcpGeoField(fieldName, fieldType) {
+  if (fieldType !== 'string') return null;
+  const n = String(fieldName || '').toLowerCase();
+  if (n === 'zone' || n === 'zoneid' || n === 'zone_id') return 'ZONE';
+  if (n === 'region' || n === 'regionid' || n === 'region_id') return 'REGION';
+  if (n === 'location' || n === 'locationid' || n === 'location_id') return 'LOCATION';
+  return null;
+}
+
 /**
  * Schema-Driven Form Builder for MCP `inputSchema`
  * Auto-generates typed form controls from the server's advertised JSON Schema
- * and stays 2-way synced with the raw JSON arguments string.
+ * (including GCP Region / Zone / Location <select> pickers) and stays 2-way synced with raw JSON.
  */
 export default function McpSchemaFormBuilder({
   inputSchema,
@@ -171,7 +250,7 @@ export default function McpSchemaFormBuilder({
                   <select
                     value={val ?? ''}
                     onChange={(e) => updateField(prop.name, e.target.value, prop.type)}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 cursor-pointer"
                   >
                     <option value="">-- omit ({prop.name}) --</option>
                     {prop.enumValues.map((opt) => (
@@ -180,7 +259,63 @@ export default function McpSchemaFormBuilder({
                       </option>
                     ))}
                   </select>
-                ) : prop.type === 'boolean' ? (
+                ) : (() => {
+                  const geoKind = classifyGcpGeoField(prop.name, prop.type);
+                  if (!geoKind) return null;
+                  const currentStr = val ? String(val) : '';
+                  const baseList =
+                    geoKind === 'ZONE'
+                      ? ALL_GCP_ZONES
+                      : geoKind === 'REGION'
+                        ? GCP_REGIONS
+                        : ['global', '-', 'US', 'EU', ...GCP_REGIONS];
+                  const hasCustomCurrent = currentStr && !baseList.includes(currentStr);
+                  return (
+                    <select
+                      value={currentStr}
+                      onChange={(e) => updateField(prop.name, e.target.value, 'string')}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                    >
+                      <option value="">-- select {geoKind.toLowerCase()} --</option>
+                      {hasCustomCurrent && (
+                        <option value={currentStr}>{currentStr} (current)</option>
+                      )}
+                      {geoKind === 'ZONE' ? (
+                        Object.entries(GCP_ZONES_BY_REGION).map(([reg, zones]) => (
+                          <optgroup key={reg} label={reg}>
+                            {zones.map((z) => (
+                              <option key={z} value={z}>
+                                {z}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))
+                      ) : geoKind === 'LOCATION' ? (
+                        <>
+                          <optgroup label="Multi-Region / Wildcard">
+                            <option value="global">global</option>
+                            <option value="-">- (all locations)</option>
+                            <option value="US">US (multi-region)</option>
+                            <option value="EU">EU (multi-region)</option>
+                          </optgroup>
+                          <optgroup label="Google Cloud Regions">
+                            {GCP_REGIONS.map((r) => (
+                              <option key={r} value={r}>
+                                {r}
+                              </option>
+                            ))}
+                          </optgroup>
+                        </>
+                      ) : (
+                        GCP_REGIONS.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  );
+                })() || (prop.type === 'boolean' ? (
                   <label className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono cursor-pointer">
                     <input
                       type="checkbox"
@@ -228,7 +363,7 @@ export default function McpSchemaFormBuilder({
                     placeholder={prop.defaultVal !== undefined ? String(prop.defaultVal) : `Enter ${prop.name}...`}
                     className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
                   />
-                )}
+                ))}
 
                 {prop.description && (
                   <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-snug line-clamp-2">
