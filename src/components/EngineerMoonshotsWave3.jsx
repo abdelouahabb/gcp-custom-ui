@@ -2214,23 +2214,15 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
               {showDlpSecretManagerExplorer && (
                 <SecretManagerVaultExplorer
                   projectId={projectId}
-                  targetSecretProject={
+                  preferredSecretProject={
                     dlpRedactionReceipt?.secretManagerTargetProject || ''
                   }
-                  vaultedSecretsHint={dlpRedactionReceipt?.vaultedSecrets || []}
-                  rehydrateContext={
-                    dlpRedactionReceipt?.bucket &&
-                    dlpRedactionReceipt?.objectName
-                      ? {
-                          bucket: dlpRedactionReceipt.bucket,
-                          objectName: dlpRedactionReceipt.objectName,
-                        }
-                      : null
-                  }
-                  onRehydrated={() => {
-                    fetchDlpScan();
-                  }}
+                  highlightSecretIds={(dlpRedactionReceipt?.vaultedSecrets || []).map(
+                    (s) => s.secretId || s.name || s
+                  )}
+                  defaultFilterMode="DLP_VAULTED"
                   onShowToast={onShowToast}
+                  onShowError={onShowError}
                   onClose={() => setShowDlpSecretManagerExplorer(false)}
                 />
               )}
@@ -2381,13 +2373,10 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
           {showDlpSecretManagerExplorer && !dlpRedactionReceipt && (
             <SecretManagerVaultExplorer
               projectId={projectId}
-              targetSecretProject=""
-              vaultedSecretsHint={[]}
-              rehydrateContext={null}
-              onRehydrated={() => {
-                fetchDlpScan();
-              }}
+              preferredSecretProject=""
+              highlightSecretIds={[]}
               onShowToast={onShowToast}
+              onShowError={onShowError}
               onClose={() => setShowDlpSecretManagerExplorer(false)}
             />
           )}

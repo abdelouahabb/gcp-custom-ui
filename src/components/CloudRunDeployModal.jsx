@@ -28,7 +28,7 @@ export default function CloudRunDeployModal({ isOpen, onClose, projectId }) {
 
   const targetProj = projectId || 'YOUR_PROJECT_ID';
   const scriptCmd = `./deploy-cloud-run.sh --project ${targetProj} --region ${selectedRegion}`;
-  const deployCmd = `gcloud run deploy cloudpulse-2026 --source . --project=${targetProj} --region=${selectedRegion} --min-instances=0 --max-instances=5 --cpu-Idle --allow-unauthenticated`;
+  const deployCmd = `gcloud run deploy cloudpulse-2026 --source . --project=${targetProj} --region=${selectedRegion} --min-instances=0 --max-instances=5 --cpu-throttling --allow-unauthenticated --quiet`;
 
   const copyText = (text, idx) => {
     navigator.clipboard?.writeText(text);

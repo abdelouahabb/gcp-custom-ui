@@ -73428,21 +73428,21 @@ app.post('/api/project/:projectId/wave11/stress-audit', async (req, res) => {
     {
       studioId: 'STARTUP_10X',
       studioName: 'Startup 10X Mentor Studio (Runway, Burn Guardrails & Launch Readiness)',
-      endpoint: `/api/project/${encProj}/startup-10x/overview`,
+      endpoint: `/api/project/${encProj}/startup-10x/audit?creditTierUsd=25000`,
       targetStudioTab: 'STARTUP_10X',
     },
     {
       studioId: 'MCP_HUB',
       studioName: '48 Official Google Cloud Remote MCP Servers Hub',
-      endpoint: `/api/project/${encProj}/mcp/servers`,
+      endpoint: `/api/project/${encProj}/mcp/catalog?region=us-central1&probeAll=0`,
       targetStudioTab: 'MCP_HUB',
     },
     {
-      studioId: 'INNOVATION_QUANTUM',
-      studioName: '2026 Quantum Nexus (KMS, Enclaves & Blast-Radius)',
-      endpoint: `/api/project/${encProj}/quantum-nexus/overview`,
+      studioId: 'WAVE16_DR_GAMEDAY',
+      studioName: 'Multi-Region DR GameDay & RTO/RPO Blackout Prover',
+      endpoint: `/api/project/${encProj}/wave16/overview`,
       targetStudioTab: 'INNOVATION_LAB',
-      targetSubTab: 'QUANTUM_NEXUS',
+      targetSubTab: 'WAVE16_ENTERPRISE_MOONSHOT',
     },
     {
       studioId: 'CLOUD_STORAGE',
@@ -73520,7 +73520,7 @@ app.post('/api/project/:projectId/wave11/stress-audit', async (req, res) => {
     },
     {
       studioId: 'ALPHA_BETA_LAB',
-      studioName: '[ALPHA/BETA/GA] gcloud 591.0.0 Frontier Lab (Wave 1–4)',
+      studioName: '[ALPHA/BETA/GA] gcloud SDK 594.0.0 CLI Lab (Wave 1–6)',
       endpoint: `/api/project/${encProj}/alpha-beta/overview`,
       targetStudioTab: 'INNOVATION_LAB',
       targetSubTab: 'GCLOUD_ALPHA_BETA',
@@ -73540,14 +73540,14 @@ app.post('/api/project/:projectId/wave11/stress-audit', async (req, res) => {
     {
       studioId: 'RECYCLE_BIN',
       studioName: '30-Day Cloud Recycle Bin & Soft-Delete Recovery Vault',
-      endpoint: `/api/project/${encProj}/recycle-bin/overview`,
+      endpoint: `/api/project/${encProj}/recycle-bin`,
       targetStudioTab: 'RECYCLE_BIN',
     },
     {
-      studioId: 'ALIBABA_HUAWEI_PARITY',
-      studioName: 'Alibaba Cloud & Huawei Cloud Hyperscale Parity Studio',
-      endpoint: `/api/project/${encProj}/alibaba-huawei-parity/overview`,
-      targetStudioTab: 'ALIBABA_HUAWEI_PARITY',
+      studioId: 'AWS_AZURE_PARITY',
+      studioName: 'Multi-Cloud AWS, Azure, Alibaba & Huawei Parity Suite',
+      endpoint: `/api/project/${encProj}/aws-azure-parity/overview`,
+      targetStudioTab: 'AWS_AZURE_PARITY',
     },
     {
       studioId: 'WAVE11_MOONSHOT',

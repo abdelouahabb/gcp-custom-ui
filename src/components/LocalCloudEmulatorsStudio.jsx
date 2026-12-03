@@ -1145,10 +1145,27 @@ function BigtablePanel({ run, busy, running, em, projectId, toast, copy, copiedK
 
 export default function LocalCloudEmulatorsStudio({
   projectId,
+  initialSubTab = 'FLEET_CONTROL',
+  subTabNonce = 0,
+  onSubTabChange,
   onShowToast,
-  onNavigateStudio, // eslint-disable-line no-unused-vars
+  onShowError,
+  onNavigateStudio,
+  onNavigateTab,
+  onRunInShell,
 }) {
-  const [activeSubTab, setActiveSubTab] = useState('FLEET_CONTROL');
+  const navigateStudio = onNavigateStudio || onNavigateTab;
+  const [activeSubTab, setActiveSubTab] = useState(() =>
+    initialSubTab && SUB_TABS.some((t) => t.id === initialSubTab)
+      ? initialSubTab
+      : 'FLEET_CONTROL'
+  );
+
+  useEffect(() => {
+    if (initialSubTab && SUB_TABS.some((t) => t.id === initialSubTab)) {
+      setActiveSubTab(initialSubTab);
+    }
+  }, [initialSubTab, subTabNonce]);
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -1210,12 +1227,14 @@ export default function LocalCloudEmulatorsStudio({
         });
       } catch (err) {
         if (isCancelled(err)) return;
-        setLoadError(errorText(err, 'Failed to load local emulator fleet.'));
+        const msg = errorText(err, 'Failed to load local emulator fleet.');
+        setLoadError(msg);
+        if (!silent && onShowError) onShowError(msg);
       } finally {
         if (!silent) setLoading(false);
       }
     },
-    [projectId]
+    [projectId, onShowError]
   );
 
   useEffect(() => {
@@ -1233,6 +1252,7 @@ export default function LocalCloudEmulatorsStudio({
       const detail = ev?.detail || {};
       if (detail.subTab && SUB_TABS.some((t) => t.id === detail.subTab)) {
         setActiveSubTab(detail.subTab);
+        onSubTabChange?.(detail.subTab);
       }
       if (detail.emulatorType && EMULATOR_META[detail.emulatorType]) {
         setWorkbenchType(detail.emulatorType);
@@ -2341,6 +2361,26 @@ export default function LocalCloudEmulatorsStudio({
           >
             Copy Environment Bundle
           </Btn>
+          {onRunInShell && bundle.bash && (
+            <Btn
+              variant="secondary"
+              icon={Terminal}
+              onClick={() => onRunInShell(bundle.bash)}
+              featureId="EMU_BTN_SHELL_ENV_BUNDLE"
+            >
+              Export in Cloud Shell
+            </Btn>
+          )}
+          {navigateStudio && (
+            <Btn
+              variant="secondary"
+              icon={ArrowRight}
+              onClick={() => navigateStudio('FUNCTIONS_STUDIO')}
+              featureId="EMU_BTN_JUMP_CLOUD_PUBSUB"
+            >
+              Open Cloud Eventarc &amp; Pub/Sub Studio
+            </Btn>
+          )}
         </div>
       </Panel>
 

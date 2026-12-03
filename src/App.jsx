@@ -406,8 +406,10 @@ function CloudPulseCockpit() {
   const [storageTargetBucket, setStorageTargetBucket] = useState('');
   const [storageTargetObject, setStorageTargetObject] = useState('');
   const [recycleBinCategory, setRecycleBinCategory] = useState('ALL');
+  const [overviewSubTab, setOverviewSubTab] = useState('RESOURCES_KPIS');
+  const [logsShellSubTab, setLogsShellSubTab] = useState('CLOUD_LOGS_SHELL');
   const [bigQuerySubTab, setBigQuerySubTab] = useState('TABLES_SQL');
-  const [sreSubTab, setSreSubTab] = useState('SLO_BURN_AND_RCA');
+  const [sreSubTab, setSreSubTab] = useState('SLI_SLO_ATTAINMENT');
   const [finopsSubTab, setFinopsSubTab] = useState('BILLING_CREDITS');
   const [gkeSubTab, setGkeSubTab] = useState('FLEET_DEPLOY');
   const [functionsSubTab, setFunctionsSubTab] = useState('TRIGGER_WIZARD');
@@ -433,7 +435,7 @@ function CloudPulseCockpit() {
   const STUDIO_DISPLAY_NAMES = {
     OVERVIEW: 'Project Overview & Control Center',
     GLOBAL_MAP: '40-Region Global Subsea Map',
-    INNOVATION_LAB: '2026 Innovation Lab (16 Studios)',
+    INNOVATION_LAB: '2026 Innovation Lab (15 Studios)',
     STARTUP_10X: 'Startup 10X Mentor Studio',
     MCP_HUB: 'Google Cloud Remote MCP Hub',
     LOCAL_EMULATORS: 'Local Cloud Emulators Studio',
@@ -936,12 +938,20 @@ function CloudPulseCockpit() {
 
   const executeScrollToApisWithSpotlight = useCallback(() => {
     const prevTab = activeTabRef.current;
+    setOverviewSubTab('APIS_KILLSWITCH');
+    setStudioSubTabNonce((n) => n + 1);
     if (prevTab !== 'OVERVIEW') {
       setActiveTab('OVERVIEW');
     }
+    setTimeout(() => {
+      document
+        .getElementById('emergency-api-killswitch-section')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 90);
     triggerCrossUiSpotlight({
       fromTab: prevTab,
       targetTab: 'OVERVIEW',
+      targetSubTab: 'APIS_KILLSWITCH',
       targetElementId: 'emergency-api-killswitch-section',
       targetLabel: 'Project Overview → Emergency Paid API Kill-Switch',
       badgeText: 'Emergency Paid API Kill-Switch',
@@ -1191,6 +1201,7 @@ function CloudPulseCockpit() {
       return;
     }
     if (tabId === 'ZOMBIE_HUNTER') {
+      setFinopsSubTab('ZOMBIE_EXECUTOR');
       setActiveTab('FINOPS');
       setTimeout(() => {
         document
@@ -1205,6 +1216,7 @@ function CloudPulseCockpit() {
       triggerCrossUiSpotlight({
         fromTab: prevTab,
         targetTab: 'FINOPS',
+        targetSubTab: 'ZOMBIE_EXECUTOR',
         targetElementId: 'finops-zombie-reaper-section',
         targetLabel: 'FinOps Studio → Idle VM & Zombie Resource Reaper',
         badgeText: 'Zombie Resource Reaper',
@@ -1241,7 +1253,11 @@ function CloudPulseCockpit() {
       extraTarget
     );
 
-    if (resolvedSubTab && normalizedTab === 'SOVEREIGN_STUDIO') {
+    if (resolvedSubTab && normalizedTab === 'OVERVIEW') {
+      setOverviewSubTab(resolvedSubTab);
+    } else if (resolvedSubTab && normalizedTab === 'LOGS_SHELL') {
+      setLogsShellSubTab(resolvedSubTab);
+    } else if (resolvedSubTab && normalizedTab === 'SOVEREIGN_STUDIO') {
       setSovereignSubTab(resolvedSubTab);
     } else if (resolvedSubTab && normalizedTab === 'INNOVATION_LAB') {
       setInnovationSubTab(resolvedSubTab);
@@ -2267,6 +2283,8 @@ function CloudPulseCockpit() {
   const executeRunInShell = (cmd) => {
     const prevTab = activeTabRef.current;
     const cleanCmd = sanitizeExecutableCliForShell(cmd);
+    setLogsShellSubTab('CLOUD_LOGS_SHELL');
+    setStudioSubTabNonce((n) => n + 1);
     setShellSeedCommand(cleanCmd);
     setShellSeedNonce(Date.now());
     setActiveTab('LOGS_SHELL');
@@ -2302,6 +2320,8 @@ function CloudPulseCockpit() {
 
   const executeOpenInLogsExplorer = (spec) => {
     const prevTab = activeTabRef.current;
+    setLogsShellSubTab('CLOUD_LOGS_SHELL');
+    setStudioSubTabNonce((n) => n + 1);
     setLogExplorerSeedSpec({ ...spec, triggeredAt: Date.now() });
     if (spec?.gcloudCommand) {
       setShellSeedCommand(spec.gcloudCommand);
@@ -4198,6 +4218,12 @@ function CloudPulseCockpit() {
                   studioTitle="Project Overview & Control Center"
                   studioSubtitle="Live KPIs, active GCP resources, enabled APIs, and quick studio navigation."
                   defaultTabId="RESOURCES_KPIS"
+                  externalTabId={
+                    ['RESOURCES_KPIS', 'APIS_KILLSWITCH'].includes(overviewSubTab)
+                      ? overviewSubTab
+                      : undefined
+                  }
+                  externalTabNonce={studioSubTabNonce}
                   tabs={[
                     {
                       id: 'RESOURCES_KPIS',
@@ -4709,8 +4735,10 @@ function CloudPulseCockpit() {
                   studioSubtitle="Run Dry-Run cost-guarded SQL, inspect Dremel jobs, and trace live Data Lineage blast radius."
                   defaultTabId="SQL_WORKBENCH"
                   externalTabId={
-                    bigQuerySubTab === 'DATA_LINEAGE' || bigQuerySubTab === 'SQL_WORKBENCH'
-                      ? bigQuerySubTab
+                    bigQuerySubTab === 'DATA_LINEAGE'
+                      ? 'DATA_LINEAGE'
+                      : bigQuerySubTab
+                      ? 'SQL_WORKBENCH'
                       : undefined
                   }
                   externalTabNonce={studioSubTabNonce}
@@ -5183,6 +5211,14 @@ function CloudPulseCockpit() {
                   studioTitle="Sovereign IAM, KMS & Compliance Studio"
                   studioSubtitle="Zero-trust IAM time-machine snapshots, KMS/Secrets governance, and DORA/GDPR compliance blueprints."
                   defaultTabId="IAM_TIME_MACHINE"
+                  externalTabId={
+                    sovereignSubTab === 'COMPLIANCE_BLUEPRINT'
+                      ? 'COMPLIANCE_BLUEPRINT'
+                      : sovereignSubTab
+                      ? 'IAM_TIME_MACHINE'
+                      : undefined
+                  }
+                  externalTabNonce={studioSubTabNonce}
                   tabs={[
                     {
                       id: 'IAM_TIME_MACHINE',
@@ -5266,6 +5302,8 @@ function CloudPulseCockpit() {
                   externalTabId={
                     ['SLI_SLO_ATTAINMENT', 'WAR_ROOM_SLOS', 'SCC_VULNS', 'IAM_PAM_JIT', 'AGENTIC_COMMANDER'].includes(sreSubTab)
                       ? sreSubTab
+                      : sreSubTab
+                      ? 'WAR_ROOM_SLOS'
                       : undefined
                   }
                   externalTabNonce={studioSubTabNonce}
@@ -5821,6 +5859,8 @@ function CloudPulseCockpit() {
                   externalTabId={
                     ['BILLING_CREDITS', 'FINOPS_AUTOPILOT', 'LOGGING_FINOPS', 'ZOMBIE_EXECUTOR'].includes(finopsSubTab)
                       ? finopsSubTab
+                      : finopsSubTab === 'FINOPS_BILLING_RADAR'
+                      ? 'BILLING_CREDITS'
                       : undefined
                   }
                   externalTabNonce={studioSubTabNonce}
@@ -5968,6 +6008,12 @@ function CloudPulseCockpit() {
                   studioTitle="Cloud Logs, Shell & Local Action Audit"
                   studioSubtitle="Stream live GCP logs, run guarded Cloud Shell commands, and control your 10 MB rotating local action log."
                   defaultTabId="CLOUD_LOGS_SHELL"
+                  externalTabId={
+                    ['CLOUD_LOGS_SHELL', 'LOCAL_AUDIT_LOG'].includes(logsShellSubTab)
+                      ? logsShellSubTab
+                      : undefined
+                  }
+                  externalTabNonce={studioSubTabNonce}
                   tabs={[
                     {
                       id: 'CLOUD_LOGS_SHELL',

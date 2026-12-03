@@ -292,12 +292,14 @@ const LAYER_STYLES = [
 export default function MermaidArchitectureDiagram({
   code = '',
   chart = '',
+  mermaidDsl = '',
   title = 'Live C4 Mermaid Architecture Diagram (Reverse-Compiled)',
+  subtitle = '',
   defaultMode = 'VISUAL', // 'VISUAL' | 'SPLIT' | 'CODE'
   defaultExpanded = false,
   onCopy,
 }) {
-  const effectiveCode = code || chart || '';
+  const effectiveCode = code || chart || mermaidDsl || '';
   const [isExpanded, setIsExpanded] = useState(Boolean(defaultExpanded));
   const [viewMode, setViewMode] = useState(defaultMode);
   const [hoveredNodeId, setHoveredNodeId] = useState(null);
@@ -645,9 +647,16 @@ export default function MermaidArchitectureDiagram({
           title={isExpanded ? 'Click to collapse graph' : 'Click to expand graph'}
         >
           <Share2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-          <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-            {title}
-          </span>
+          <div className="min-w-0">
+            <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white truncate block group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              {title}
+            </span>
+            {subtitle && (
+              <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate block">
+                {subtitle}
+              </span>
+            )}
+          </div>
           <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 shrink-0">
             {parsed.layers.length} Layers · {parsed.nodes.length} Nodes ·{' '}
             {parsed.edges.length} Flows

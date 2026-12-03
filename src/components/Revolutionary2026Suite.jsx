@@ -1467,13 +1467,12 @@ export default function Revolutionary2026Suite({
         )}
       </div>
 
-      {/* FLAGSHIP MULTI-REGION DR GAMEDAY & SQL SURGEON */}
+      {/* FLAGSHIP MULTI-REGION DR GAMEDAY & RTO/RPO PROVER */}
       {subTab === 'WAVE16_ENTERPRISE_MOONSHOT' && (
         <Wave16EnterpriseMoonshotStudio
           projectId={projectId}
           onRunInShell={onRunInShell}
           onSelectStudioTab={onSelectStudioTab}
-          onOpenBigQuerySql={onOpenBigQuerySql}
           onShowToast={onShowToast}
           onShowError={onShowError}
         />
@@ -1490,13 +1489,12 @@ export default function Revolutionary2026Suite({
         />
       )}
 
-      {/* FLAGSHIP SELF-HEALING CLOUD DOCTOR & PITR STUDIO */}
+      {/* FLAGSHIP HYBRID POST-QUANTUM SECRETS VAULT */}
       {subTab === 'WAVE14_QUANTUM_DOCTOR' && (
         <Wave14QuantumTimeTravelDoctorStudio
           projectId={projectId}
           onRunInShell={onRunInShell}
           onSelectStudioTab={onSelectStudioTab}
-          onOpenBigQuerySql={onOpenBigQuerySql}
           onShowToast={onShowToast}
           onRefreshOverview={onRefreshOverview}
         />
