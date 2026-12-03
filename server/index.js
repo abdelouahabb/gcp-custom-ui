@@ -76705,7 +76705,7 @@ app.post('/api/project/:projectId/mcp/agent-iam-matrix', async (req, res) => {
         return 'logging.logEntries.list';
       }
       if (srvId === 'cloudbilling') {
-        return isDestructive ? 'billing.resourceAssociations.delete' : 'billing.resourceAssociations.list';
+        return isDestructive ? 'resourcemanager.projects.update' : 'resourcemanager.projects.get';
       }
       if (srvId === 'container') {
         return isDestructive ? 'container.clusters.delete' : 'container.clusters.list';
@@ -76713,7 +76713,7 @@ app.post('/api/project/:projectId/mcp/agent-iam-matrix', async (req, res) => {
       if (srvId === 'iam') {
         return isDestructive ? 'iam.serviceAccounts.delete' : 'iam.serviceAccounts.list';
       }
-      return isDestructive ? `${srvId}.resources.delete` : `${srvId}.resources.get`;
+      return isDestructive ? 'resourcemanager.projects.update' : 'resourcemanager.projects.get';
     };
 
     // 1. Discover live tools/list per server (warm cache or live RPC)
@@ -76752,23 +76752,39 @@ app.post('/api/project/:projectId/mcp/agent-iam-matrix', async (req, res) => {
     let evaluationMethod = 'testIamPermissions (Live OAuth2 Caller)';
 
     if (isCurrentUser) {
-      const permsList = Array.from(allPermissionsSet).slice(0, 95);
-      const testRes = await axios
-        .post(
-          `https://cloudresourcemanager.googleapis.com/v1/projects/${encodeURIComponent(projectId)}:testIamPermissions`,
-          { permissions: permsList },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json',
-              'x-goog-user-project': projectId,
-            },
-            timeout: 8000,
-            validateStatus: () => true,
-          }
+      // Test per-server permission batches in parallel so 1 unsupported permission never invalidates other servers
+      const permGroups = discovered.map(({ srv, rawTools }) =>
+        Array.from(
+          new Set(
+            rawTools.map((t) =>
+              inferToolPermission(srv.id, t.name, Boolean(t.annotations?.destructiveHint))
+            )
+          )
         )
-        .catch(() => ({ data: {} }));
-      (testRes.data?.permissions || []).forEach((p) => grantedPermissions.add(p));
+      ).filter((g) => g.length > 0);
+
+      const batchResults = await Promise.all(
+        permGroups.map((permsList) =>
+          axios
+            .post(
+              `https://cloudresourcemanager.googleapis.com/v1/projects/${encodeURIComponent(projectId)}:testIamPermissions`,
+              { permissions: permsList },
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  'Content-Type': 'application/json',
+                  'x-goog-user-project': projectId,
+                },
+                timeout: 8000,
+                validateStatus: () => true,
+              }
+            )
+            .catch(() => ({ data: {} }))
+        )
+      );
+      batchResults.forEach((r) => {
+        (r.data?.permissions || []).forEach((p) => grantedPermissions.add(p));
+      });
     } else {
       evaluationMethod = 'Live Project IAM Policy + Role Expansion';
       const memberTag = principal.includes(':') ? principal : `serviceAccount:${principal}`;
