@@ -173,15 +173,24 @@ export default function McpVisualPipeBuilder({
     const lines = ['flowchart LR'];
     srcSteps.forEach((st, i) => {
       const nid = `P${i + 1}`;
-      const ms = st.latencyMs !== undefined ? ` ${st.latencyMs}ms` : '';
-      lines.push(`  ${nid}["Step ${i + 1}: ${safe(st.serverId)} ${safe(st.toolName)}${ms}"]`);
+      const statusTxt =
+        st.ok === true ? 'OK' : st.ok === false ? `HTTP ${st.httpStatus || 500}` : 'READY';
+      const timingTxt = st.latencyMs !== undefined ? `${st.latencyMs}ms ${statusTxt}` : statusTxt;
+      lines.push(`  subgraph PipeStep_${i + 1}["${i + 1}. MCP Pipe Step ${i + 1} · ${safe(st.serverId)}"]`);
+      lines.push(`    ${nid}["${safe(st.serverId)}: ${safe(st.toolName)} · ${timingTxt}"]`);
+      lines.push('  end');
+    });
+    srcSteps.forEach((st, i) => {
       if (i > 0) {
+        const valPreview = st.pipedBinding?.value
+          ? ` = ${safe(String(st.pipedBinding.value).slice(0, 18))}`
+          : '';
         const edgeLbl = st.pipedBinding?.toArg
-          ? `pipe ${safe(st.pipedBinding.toArg)}`
+          ? `pipe ${safe(st.pipedBinding.toArg)}${valPreview}`
           : st.pipeToArg
             ? `pipe ${safe(st.pipeToArg)}`
-            : 'next';
-        lines.push(`  P${i} -->|${edgeLbl}| ${nid}`);
+            : 'next hop';
+        lines.push(`  P${i} -->|${edgeLbl}| P${i + 1}`);
       }
     });
     return lines.join('\n');

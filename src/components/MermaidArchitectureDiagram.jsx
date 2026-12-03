@@ -1042,16 +1042,25 @@ export default function MermaidArchitectureDiagram({
                   const isDimmed =
                     hoveredNodeId && !isHovered && !isConnected;
 
-                  const rawLabel = String(node.label || node.id);
-                  const line1 =
-                    rawLabel.length > 44
-                      ? rawLabel.slice(0, 44)
-                      : rawLabel;
-                  const line2 =
-                    rawLabel.length > 44
-                      ? rawLabel.slice(44, 88) +
-                        (rawLabel.length > 88 ? '…' : '')
-                      : '';
+                  const rawLabel = String(node.label || node.id).trim();
+                  let line1 = rawLabel;
+                  let line2 = '';
+                  if (rawLabel.includes(' · ')) {
+                    const idx = rawLabel.indexOf(' · ');
+                    line1 = rawLabel.slice(0, idx).trim();
+                    line2 = rawLabel.slice(idx + 3).trim();
+                  } else if (rawLabel.length > 36) {
+                    const splitAt = rawLabel.lastIndexOf(' ', 38);
+                    const cut = splitAt > 14 ? splitAt : 38;
+                    line1 = rawLabel.slice(0, cut).trim();
+                    line2 = rawLabel.slice(cut).trim();
+                  }
+                  if (line1.length > 42) line1 = `${line1.slice(0, 41)}…`;
+                  if (line2.length > 46) line2 = `${line2.slice(0, 45)}…`;
+
+                  const isRiskLabel = /\b(RISK|FAIL|ERROR|409|DESTRUCTIVE|BLOCKED)\b/i.test(rawLabel);
+                  const isOkLabel = /\b(OK|SAFE|ALLOW|PASS|ONLINE)\b/i.test(rawLabel);
+                  const line2Color = isRiskLabel ? '#fca5a5' : isOkLabel ? '#6ee7b7' : '#a1a1aa';
 
                   return (
                     <g
@@ -1134,7 +1143,7 @@ export default function MermaidArchitectureDiagram({
                         <text
                           x={node.x + 12}
                           y={node.y + 53}
-                          fill="#a1a1aa"
+                          fill={line2Color}
                           fontSize="10"
                           fontFamily="ui-monospace, monospace"
                         >

@@ -2910,7 +2910,7 @@ export default function GoogleCloudRemoteMcpStudio({
         )}
       </div>
 
-      {/* LIVE GOOGLE CLOUD REMOTE MCP ARCHITECTURE TOPOLOGY (COLLAPSED BY DEFAULT -> 1-CLICK SHOW GRAPH) */}
+      {/* LIVE GOOGLE CLOUD REMOTE MCP ARCHITECTURE TOPOLOGY (4 EXPLICIT SWIMLANES) */}
       {(() => {
         const safe = (v) => String(v || '').replace(/["\r\n[\]()]/g, ' ').trim();
         const onlineSrvs = (catalog?.servers || []).filter((s) => s.online).slice(0, 6);
@@ -2925,18 +2925,28 @@ export default function GoogleCloudRemoteMcpStudio({
               ];
         const lines = [
           'flowchart LR',
-          `  CLIENT["MCP Client: Antigravity / Gemini 4 / IDE"]`,
-          `  AUTH["OAuth2 Bearer + x-goog-user-project ${safe(projectId)}"]`,
-          `  GATE["409 Human-in-the-Loop Safety Gate"]`,
-          `  CLIENT -->|JSON-RPC 2.0 HTTPS| AUTH`,
-          `  AUTH -->|initialize + tools/list + tools/call| GATE`,
+          '  subgraph Tier1["1. MCP Clients & AI Agents"]',
+          '    CLIENT["Antigravity / Gemini 4 / IDE · Zero Local Plugins"]',
+          '  end',
+          '  subgraph Tier2["2. Zero-Trust Auth & Quota Boundary"]',
+          `    AUTH["OAuth2 Bearer + x-goog-user-project · ${safe(projectId)}"]`,
+          '  end',
+          '  subgraph Tier3["3. Governance & Safety Gate"]',
+          '    GATE["409 Human-in-the-Loop Gate · Read-Only vs Destructive"]',
+          '  end',
+          `  subgraph Tier4["4. Live Google Cloud Remote MCP Endpoints · ${catalog?.onlineServersCount || topNodes.length} Online"]`,
         ];
         topNodes.forEach((srv, idx) => {
           const nid = `MCP${idx + 1}`;
           lines.push(
-            `  ${nid}["${safe(srv.id)}.googleapis.com/mcp ${srv.toolCount || 0} tools"]`
+            `    ${nid}["${safe(srv.id)}.googleapis.com/mcp · ${srv.toolCount || 0} tools ONLINE"]`
           );
-          lines.push(`  GATE --> ${nid}`);
+        });
+        lines.push('  end');
+        lines.push('  CLIENT -->|JSON-RPC 2.0 HTTPS| AUTH');
+        lines.push('  AUTH -->|initialize + tools/list + tools/call| GATE');
+        topNodes.forEach((_, idx) => {
+          lines.push(`  GATE -->|Verified IAM Call| MCP${idx + 1}`);
         });
         return (
           <MermaidArchitectureDiagram
@@ -4704,22 +4714,35 @@ export default function GoogleCloudRemoteMcpStudio({
             )}
             {(chainResult.steps || []).length > 0 && (() => {
               const safeTxt = (s) => String(s || '').replace(/["\r\n[\]()]/g, ' ').trim();
+              const stepsArr = chainResult.steps || [];
               const lines = [
                 'flowchart LR',
-                `  ORCH["Triage Orchestrator (${safeTxt(chainResult.chainId || 'MCP')})"]`,
-                `  SYN["Unified Findings (${chainResult.totalWallTimeMs || 0}ms)"]`,
+                '  subgraph TriageStart["1. Multi-MCP Triage Orchestrator"]',
+                `    ORCH["${safeTxt(chainResult.chainId || 'MCP Triage')} · ${stepsArr.length} Parallel Calls"]`,
+                '  end',
+                `  subgraph TriageCalls["2. Live Remote MCP Execution · ${chainResult.totalWallTimeMs || 0}ms Wall"]`,
               ];
-              (chainResult.steps || []).forEach((st, i) => {
+              stepsArr.forEach((st, i) => {
                 const nid = `S${i + 1}`;
                 const okTxt = st.ok ? 'OK' : `HTTP ${st.httpStatus || 500}`;
-                lines.push(`  ${nid}["${safeTxt(st.serverId)}: ${safeTxt(st.toolName)} ${st.latencyMs || 0}ms ${okTxt}"]`);
-                lines.push(`  ORCH --> ${nid}`);
-                lines.push(`  ${nid} --> SYN`);
+                lines.push(
+                  `    ${nid}["${safeTxt(st.serverId)}: ${safeTxt(st.toolName)} · ${st.latencyMs || 0}ms ${okTxt}"]`
+                );
+              });
+              lines.push('  end');
+              lines.push('  subgraph TriageOut["3. Correlated Findings & Remediations"]');
+              lines.push(
+                `    SYN["Unified Triage Brief · ${(chainResult.actionableFindings || []).length} Actionable Findings"]`
+              );
+              lines.push('  end');
+              stepsArr.forEach((_, i) => {
+                lines.push(`  ORCH -->|JSON-RPC tools/call| S${i + 1}`);
+                lines.push(`  S${i + 1} -->|Live Ground Truth| SYN`);
               });
               return (
                 <MermaidArchitectureDiagram
                   code={lines.join('\n')}
-                  title={`Multi-Server MCP Triage Call Graph (${(chainResult.steps || []).length} parallel JSON-RPC calls)`}
+                  title={`Multi-Server MCP Triage Call Graph (${stepsArr.length} parallel JSON-RPC calls · ${chainResult.totalWallTimeMs || 0}ms)`}
                   defaultExpanded={false}
                 />
               );
