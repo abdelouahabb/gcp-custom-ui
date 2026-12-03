@@ -16,8 +16,10 @@ build/
 adc.json
 application_default_credentials.json
 
-# Logs & OS files
+# Logs, Playwright artifacts & OS files
 .cloudpulse-logs/
+test-results/
+playwright-report/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

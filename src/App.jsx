@@ -1,4 +1,11 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  lazy,
+  Suspense,
+} from 'react';
 import axios from 'axios';
 import { format } from 'date-fns';
 import {
@@ -70,22 +77,7 @@ import PersonaContextualHelper from './components/PersonaContextualHelper';
 import LogStreamerAndShell from './components/LogStreamerAndShell';
 import GeminiCopilotModal from './components/GeminiCopilotModal';
 import ResourceProvisionModal from './components/ResourceProvisionModal';
-import VmFleetAndSsh from './components/VmFleetAndSsh';
-import VpcNetworksAndFirewalls from './components/VpcNetworksAndFirewalls';
 import EmergencyApiKillSwitch from './components/EmergencyApiKillSwitch';
-import CloudRunFleetManager from './components/CloudRunFleetManager';
-import AlloyDbCloudRunBridgePanel from './components/AlloyDbCloudRunBridgePanel';
-import CloudFunctionsEventarcStudio from './components/CloudFunctionsEventarcStudio';
-import GkeFleetStudio from './components/GkeFleetStudio';
-import AlloyDbMasteryStudio from './components/AlloyDbMasteryStudio';
-import CloudStorageStudio from './components/CloudStorageStudio';
-import BigQueryStudio from './components/BigQueryStudio';
-import BigLakeIcebergStudio from './components/BigLakeIcebergStudio';
-import CloudSqlAndAlloyDbStudio from './components/CloudSqlAndAlloyDbStudio';
-import SovereignTimeMachineIamStudio from './components/SovereignTimeMachineIamStudio';
-import SreWarRoomPerimeterStudio from './components/SreWarRoomPerimeterStudio';
-import Wave9AiGkeSqlSupplyChainStudio from './components/Wave9AiGkeSqlSupplyChainStudio';
-import Wave10Frontier2026Studio from './components/Wave10Frontier2026Studio';
 import AuthOnboardingGate from './components/AuthOnboardingGate';
 import CloudRunDeployModal from './components/CloudRunDeployModal';
 import Revolutionary2026Suite, {
@@ -95,10 +87,6 @@ import CommandPaletteModal from './components/CommandPaletteModal';
 import OrbitalControlPlaneDrawer, {
   computeOrbitalTelemetry,
 } from './components/OrbitalControlPlaneDrawer';
-import InteractiveDocsGuide from './components/InteractiveDocsGuide';
-import GlobalNetworkWorldMap from './components/GlobalNetworkWorldMap';
-import DataEngineeringStudio from './components/DataEngineeringStudio';
-import ManagedSparkStudio from './components/ManagedSparkStudio';
 import BillingAccountCreditGuardian, {
   summarizeCreditLedger,
   syncAndAggregateBillingIndexedDb,
@@ -108,34 +96,118 @@ import GdeStreamerPrivacyShield, {
   redactTextForGdeMode,
 } from './components/GdeStreamerPrivacyShield';
 import LiveSpendingRadarPopover from './components/LiveSpendingRadarPopover';
-import AwsAzureEnvySuiteStudio from './components/AwsAzureEnvySuiteStudio';
-import GoogleCloudRemoteMcpStudio from './components/GoogleCloudRemoteMcpStudio';
-import LocalCloudEmulatorsStudio from './components/LocalCloudEmulatorsStudio';
-import CloudFlightDeckNexusStudio from './components/CloudFlightDeckNexusStudio';
-import AutonomousCloudSocStudio from './components/AutonomousCloudSocStudio';
 import StudioGcpAdvantageBar from './components/StudioGcpAdvantageBar';
 import GlobalInnovationHoverExplainer from './components/InnovationHoverExplainer';
-import Startup10xMentorStudio from './components/Startup10xMentorStudio';
-import CloudRecycleBinStudio from './components/CloudRecycleBinStudio';
 import EnterpriseStackPipelineBar from './components/EnterpriseStackPipelineBar';
 import DataLakehouseAiPipelineBar from './components/DataLakehouseAiPipelineBar';
 import SecOpsSreForensicsPipelineBar from './components/SecOpsSreForensicsPipelineBar';
 import OltpDatabaseContinuityBar from './components/OltpDatabaseContinuityBar';
 import FinOpsCostKillPipelineBar from './components/FinOpsCostKillPipelineBar';
-import AutonomousFinOpsAutopilotMatrix from './components/AutonomousFinOpsAutopilotMatrix';
-import AgenticIncidentCommanderPanel from './components/AgenticIncidentCommanderPanel';
-import SovereignComplianceBlueprintCompiler from './components/SovereignComplianceBlueprintCompiler';
 import KeynoteAutopilotModal from './components/KeynoteAutopilotModal';
-import SccVulnerabilityMissionControl from './components/SccVulnerabilityMissionControl';
-import LoggingFinOpsAuditorPanel from './components/LoggingFinOpsAuditorPanel';
-import FinOpsZombieExecutorPanel from './components/FinOpsZombieExecutorPanel';
-import BigQueryDataLineagePanel from './components/BigQueryDataLineagePanel';
-import IamPamGovernancePanel from './components/IamPamGovernancePanel';
-import SreSliSloCockpitPanel from './components/SreSliSloCockpitPanel';
 import StudioWorkspaceTabs from './components/StudioWorkspaceTabs';
 import SpatialOverviewHero from './components/SpatialOverviewHero';
 import FloatingSpatialDock from './components/FloatingSpatialDock';
 import LocalAuditLogPanel from './components/LocalAuditLogPanel';
+
+const VmFleetAndSsh = lazy(() => import('./components/VmFleetAndSsh'));
+const VpcNetworksAndFirewalls = lazy(() =>
+  import('./components/VpcNetworksAndFirewalls')
+);
+const CloudRunFleetManager = lazy(() =>
+  import('./components/CloudRunFleetManager')
+);
+const AlloyDbCloudRunBridgePanel = lazy(() =>
+  import('./components/AlloyDbCloudRunBridgePanel')
+);
+const CloudFunctionsEventarcStudio = lazy(() =>
+  import('./components/CloudFunctionsEventarcStudio')
+);
+const GkeFleetStudio = lazy(() => import('./components/GkeFleetStudio'));
+const AlloyDbMasteryStudio = lazy(() =>
+  import('./components/AlloyDbMasteryStudio')
+);
+const CloudStorageStudio = lazy(() =>
+  import('./components/CloudStorageStudio')
+);
+const BigQueryStudio = lazy(() => import('./components/BigQueryStudio'));
+const BigLakeIcebergStudio = lazy(() =>
+  import('./components/BigLakeIcebergStudio')
+);
+const CloudSqlAndAlloyDbStudio = lazy(() =>
+  import('./components/CloudSqlAndAlloyDbStudio')
+);
+const SovereignTimeMachineIamStudio = lazy(() =>
+  import('./components/SovereignTimeMachineIamStudio')
+);
+const SreWarRoomPerimeterStudio = lazy(() =>
+  import('./components/SreWarRoomPerimeterStudio')
+);
+const Wave9AiGkeSqlSupplyChainStudio = lazy(() =>
+  import('./components/Wave9AiGkeSqlSupplyChainStudio')
+);
+const Wave10Frontier2026Studio = lazy(() =>
+  import('./components/Wave10Frontier2026Studio')
+);
+const InteractiveDocsGuide = lazy(() =>
+  import('./components/InteractiveDocsGuide')
+);
+const GlobalNetworkWorldMap = lazy(() =>
+  import('./components/GlobalNetworkWorldMap')
+);
+const DataEngineeringStudio = lazy(() =>
+  import('./components/DataEngineeringStudio')
+);
+const ManagedSparkStudio = lazy(() =>
+  import('./components/ManagedSparkStudio')
+);
+const AwsAzureEnvySuiteStudio = lazy(() =>
+  import('./components/AwsAzureEnvySuiteStudio')
+);
+const GoogleCloudRemoteMcpStudio = lazy(() =>
+  import('./components/GoogleCloudRemoteMcpStudio')
+);
+const LocalCloudEmulatorsStudio = lazy(() =>
+  import('./components/LocalCloudEmulatorsStudio')
+);
+const CloudFlightDeckNexusStudio = lazy(() =>
+  import('./components/CloudFlightDeckNexusStudio')
+);
+const AutonomousCloudSocStudio = lazy(() =>
+  import('./components/AutonomousCloudSocStudio')
+);
+const Startup10xMentorStudio = lazy(() =>
+  import('./components/Startup10xMentorStudio')
+);
+const CloudRecycleBinStudio = lazy(() =>
+  import('./components/CloudRecycleBinStudio')
+);
+const AutonomousFinOpsAutopilotMatrix = lazy(() =>
+  import('./components/AutonomousFinOpsAutopilotMatrix')
+);
+const AgenticIncidentCommanderPanel = lazy(() =>
+  import('./components/AgenticIncidentCommanderPanel')
+);
+const SovereignComplianceBlueprintCompiler = lazy(() =>
+  import('./components/SovereignComplianceBlueprintCompiler')
+);
+const SccVulnerabilityMissionControl = lazy(() =>
+  import('./components/SccVulnerabilityMissionControl')
+);
+const LoggingFinOpsAuditorPanel = lazy(() =>
+  import('./components/LoggingFinOpsAuditorPanel')
+);
+const FinOpsZombieExecutorPanel = lazy(() =>
+  import('./components/FinOpsZombieExecutorPanel')
+);
+const BigQueryDataLineagePanel = lazy(() =>
+  import('./components/BigQueryDataLineagePanel')
+);
+const IamPamGovernancePanel = lazy(() =>
+  import('./components/IamPamGovernancePanel')
+);
+const SreSliSloCockpitPanel = lazy(() =>
+  import('./components/SreSliSloCockpitPanel')
+);
 import {
   GcpLogoIcon,
   GcpComputeEngineIcon,
@@ -4248,6 +4320,14 @@ function CloudPulseCockpit() {
               )}
 
               <div key={activeTab} className="cp-studio-enter">
+              <Suspense
+                fallback={
+                  <div className="p-8 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0f16] flex items-center justify-center gap-2.5 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                    <RefreshCw className="w-4 h-4 animate-spin text-amber-500" />
+                    <span>Loading studio workspace...</span>
+                  </div>
+                }
+              >
               {activeTab === 'OVERVIEW' && (
                 <StudioWorkspaceTabs
                   studioTitle="Project Overview & Control Center"
@@ -6290,6 +6370,7 @@ function CloudPulseCockpit() {
                   onOpenCommandPalette={() => setCommandPaletteOpen(true)}
                 />
               )}
+              </Suspense>
               </div>
           </>
         </main>
@@ -6571,7 +6652,9 @@ function CloudPulseCockpit() {
         isOpen={keynoteAutopilotOpen}
         onClose={() => setKeynoteAutopilotOpen(false)}
         projectId={selectedProjectId}
-        onNavigateTab={handleNavigateStudioTab}
+        onNavigateTab={(tabId, subTab) =>
+          handleNavigateStudioTab(tabId, subTab, null, { skipConfirm: true })
+        }
         onShowToast={showToast}
       />
 

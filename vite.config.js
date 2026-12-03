@@ -157,9 +157,14 @@ export default defineConfig(({ mode }) => {
               }
               return 'vendor-core';
             }
+            if (id.includes('src/utils/destructiveGatekeeper')) {
+              return 'core-gatekeeper';
+            }
             if (
               id.includes('src/components/AutonomousCloudSocStudio') ||
               id.includes('src/components/GoogleCloudRemoteMcpStudio') ||
+              id.includes('src/components/McpSwaggerOpenApiStudio') ||
+              id.includes('src/components/McpGeminiArchitectPanel') ||
               id.includes('src/components/SreWarRoomPerimeterStudio')
             ) {
               return 'studio-soc-mcp';
@@ -177,10 +182,66 @@ export default defineConfig(({ mode }) => {
             }
             if (
               id.includes('src/components/GlobalNetworkWorldMap') ||
+              id.includes('src/data/worldMapGeoPaths') ||
               id.includes('src/components/ZeroSniffingWebCryptoEnclaveBar') ||
               id.includes('src/components/MermaidArchitectureDiagram')
             ) {
               return 'studio-global-map';
+            }
+            if (
+              id.includes('src/components/AlloyDbMasteryStudio') ||
+              id.includes('src/components/AlloyDbCloudRunBridgePanel') ||
+              id.includes('src/components/AlloyDbDbaasWorkbench') ||
+              id.includes('src/components/AlloyDbBigQueryBridgePanel')
+            ) {
+              return 'studio-alloydb';
+            }
+            if (
+              id.includes('src/components/XtermWebSshTerminal') ||
+              id.includes('src/components/GcsObjectWorkbench')
+            ) {
+              return 'studio-xterm-gcs';
+            }
+            if (
+              id.includes('src/components/LocalCloudEmulatorsStudio') ||
+              id.includes('src/components/CloudFlightDeckNexusStudio') ||
+              id.includes('src/components/OpsFrontierPanels') ||
+              id.includes('src/components/CloudRecycleBinStudio')
+            ) {
+              return 'studio-nexus-emulators';
+            }
+            if (
+              id.includes('src/components/IcebergLakehousePlaybookMatrix') ||
+              id.includes('src/components/DataFabricMeshBridge') ||
+              id.includes('src/components/BigQueryPropertyGraphWorkbench') ||
+              id.includes('src/components/BigQueryDataLineagePanel')
+            ) {
+              return 'studio-lakehouse-fabric';
+            }
+            if (
+              id.includes('src/components/SccVulnerabilityMissionControl') ||
+              id.includes('src/components/AgenticIncidentCommanderPanel') ||
+              id.includes('src/components/SovereignComplianceBlueprintCompiler') ||
+              id.includes('src/components/AutonomousFinOpsAutopilotMatrix') ||
+              id.includes('src/components/LoggingFinOpsAuditorPanel') ||
+              id.includes('src/components/FinOpsZombieExecutorPanel') ||
+              id.includes('src/components/IamPamGovernancePanel') ||
+              id.includes('src/components/SreSliSloCockpitPanel')
+            ) {
+              return 'studio-wave27-governance';
+            }
+            if (
+              id.includes('src/components/EnterpriseStackPipelineBar') ||
+              id.includes('src/components/DataLakehouseAiPipelineBar') ||
+              id.includes('src/components/MultiCloudGlobalParityPipelineBar') ||
+              id.includes('src/components/GitOpsReleaseFactoryPipelineBar') ||
+              id.includes('src/components/SecOpsSreForensicsPipelineBar') ||
+              id.includes('src/components/FinOpsCostKillPipelineBar') ||
+              id.includes('src/components/OltpDatabaseContinuityBar') ||
+              id.includes('src/components/StudioGcpAdvantageBar') ||
+              id.includes('src/components/PersonaContextualHelper')
+            ) {
+              return 'studio-pipeline-bars';
             }
             if (id.includes('src/components/ResourceProvisionModal')) {
               return 'studio-provision-modal';
@@ -238,12 +299,12 @@ export default defineConfig(({ mode }) => {
               id.includes('src/components/Revolutionary2026Suite') ||
               id.includes('src/components/EngineerWishlistWave2') ||
               id.includes('src/components/AutonomousCloudBrain') ||
-              id.includes('src/components/Lab2026QuantumNexus') ||
               id.includes('src/components/Wave11MoonshotStudio') ||
               id.includes('src/components/Wave12RoadsterFlightDeckStudio') ||
               id.includes('src/components/Wave13StarlinkNeuralinkStudio') ||
               id.includes('src/components/Wave14QuantumTimeTravelDoctorStudio') ||
-              id.includes('src/components/Wave15DysonSupplyLoggingTlsStudio')
+              id.includes('src/components/Wave15DysonSupplyLoggingTlsStudio') ||
+              id.includes('src/components/Wave16EnterpriseMoonshotStudio')
             ) {
               return 'studio-innovation-lab';
             }
