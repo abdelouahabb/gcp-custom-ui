@@ -138,62 +138,35 @@ export default function McpGeminiArchitectPanel({
           </p>
         </div>
 
-        {/* Mode Switcher + Model/Engine Controls */}
-        <div className="flex flex-col items-end gap-2">
-          <div
-            className="inline-flex rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-0.5 text-[11px] font-mono font-bold"
-            data-action-toolbar="true"
+        {/* Clean Execution Mode Switcher (Engine & Active Model live in the unified enclave bar below) */}
+        <div
+          className="inline-flex rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-0.5 text-[11px] font-mono font-bold self-start"
+          data-action-toolbar="true"
+        >
+          <button
+            type="button"
+            onClick={() => setAgentMode('REACT_AUTONOMOUS')}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
+              agentMode === 'REACT_AUTONOMOUS'
+                ? 'bg-amber-500 text-zinc-950'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+            }`}
           >
-            <button
-              type="button"
-              onClick={() => setAgentMode('REACT_AUTONOMOUS')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
-                agentMode === 'REACT_AUTONOMOUS'
-                  ? 'bg-amber-500 text-zinc-950'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Autonomous ReAct Loop</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setAgentMode('PARALLEL_FAST')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
-                agentMode === 'PARALLEL_FAST'
-                  ? 'bg-amber-500 text-zinc-950'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5" />
-              <span>Fast 5-Server Snapshot</span>
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <select
-              value={agentPreferredProvider}
-              onChange={(e) => setAgentPreferredProvider(e.target.value)}
-              className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200"
-              title="Choose how Gemini executes live MCP-grounded inference"
-            >
-              <option value="AUTO">Engine: Auto (Vertex AI OAuth2 / AI Studio)</option>
-              <option value="VERTEX_AI_OAUTH">Engine: Keyless Vertex AI OAuth2</option>
-              <option value="AI_STUDIO_KEY">Engine: Sealed AI Studio Key</option>
-            </select>
-            <select
-              value={agentModel}
-              onChange={(e) => selectSharedModel(e.target.value)}
-              className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200"
-              title="Choose Gemini 4 model"
-            >
-              {sharedGeminiModels.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </div>
+            <Layers className="w-3.5 h-3.5" />
+            <span>Autonomous ReAct Loop</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAgentMode('PARALLEL_FAST')}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
+              agentMode === 'PARALLEL_FAST'
+                ? 'bg-amber-500 text-zinc-950'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span>Fast 5-Server Snapshot</span>
+          </button>
         </div>
       </div>
 

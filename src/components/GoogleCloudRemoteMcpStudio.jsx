@@ -3871,44 +3871,65 @@ export default function GoogleCloudRemoteMcpStudio({
             </div>
           ) : (
             <>
-              {/* Tool Selector Pills */}
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400">
-                  Available MCP Tools ({serverToolsData?.tools?.length || 0}):
-                </div>
-                <div
-                  className="flex flex-wrap gap-2 max-h-44 overflow-y-auto p-1"
-                  data-action-toolbar="true"
-                >
-                  {(serverToolsData?.tools || []).map((t) => {
-                    const active = selectedToolName === t.name;
-                    return (
-                      <button
-                        key={t.name}
-                        type="button"
-                        data-mcp-tool-name={t.name}
-                        data-mcp-tool-desc={t.description || ''}
-                        data-mcp-tool-readonly={String(Boolean(t.annotations?.readOnlyHint))}
-                        data-mcp-tool-destructive={String(Boolean(t.annotations?.destructiveHint))}
-                        data-mcp-tool-endpoint={serverToolsData?.endpointUrl || 'https://bigquery.googleapis.com/mcp'}
-                        onClick={() => handleSelectTool(t)}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 min-h-[34px] rounded-md text-xs font-mono font-bold border transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                          active
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700 hover:border-blue-500/50'
-                        }`}
-                      >
-                        <span
-                          className={`w-2 h-2 rounded-full shrink-0 ${
-                            active ? 'bg-white' : 'bg-blue-500'
-                          }`}
-                        />
-                        <span>{t.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {/* Grouped Single-Select MCP Tool Picker (<select>) */}
+              {(() => {
+                const allTools = serverToolsData?.tools || [];
+                const readOnlyTools = allTools.filter(
+                  (t) => t.annotations?.readOnlyHint && !t.annotations?.destructiveHint
+                );
+                const destructiveTools = allTools.filter((t) => t.annotations?.destructiveHint);
+                const otherTools = allTools.filter(
+                  (t) => !t.annotations?.readOnlyHint && !t.annotations?.destructiveHint
+                );
+                return (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label
+                      htmlFor="mcp-workbench-tool-select"
+                      className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 shrink-0"
+                    >
+                      MCP Tool ({allTools.length}):
+                    </label>
+                    <select
+                      id="mcp-workbench-tool-select"
+                      data-feature-id="MCP_TOOL_SELECT"
+                      value={selectedToolName}
+                      onChange={(e) => {
+                        const found = allTools.find((t) => t.name === e.target.value);
+                        if (found) handleSelectTool(found);
+                      }}
+                      className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    >
+                      {readOnlyTools.length > 0 && (
+                        <optgroup label={`Read-Only / Safe (${readOnlyTools.length})`}>
+                          {readOnlyTools.map((t) => (
+                            <option key={t.name} value={t.name}>
+                              [SAFE] {t.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {otherTools.length > 0 && (
+                        <optgroup label={`Standard / Mutating (${otherTools.length})`}>
+                          {otherTools.map((t) => (
+                            <option key={t.name} value={t.name}>
+                              [WRITE] {t.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {destructiveTools.length > 0 && (
+                        <optgroup label={`Destructive · Human-Gated (${destructiveTools.length})`}>
+                          {destructiveTools.map((t) => (
+                            <option key={t.name} value={t.name}>
+                              [DESTRUCTIVE] {t.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </select>
+                  </div>
+                );
+              })()}
 
               {/* Selected Tool Details & Annotations */}
               {activeToolObj && (
