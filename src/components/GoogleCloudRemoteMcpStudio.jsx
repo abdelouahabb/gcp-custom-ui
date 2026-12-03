@@ -2910,6 +2910,43 @@ export default function GoogleCloudRemoteMcpStudio({
         )}
       </div>
 
+      {/* LIVE GOOGLE CLOUD REMOTE MCP ARCHITECTURE TOPOLOGY (COLLAPSED BY DEFAULT -> 1-CLICK SHOW GRAPH) */}
+      {(() => {
+        const safe = (v) => String(v || '').replace(/["\r\n[\]()]/g, ' ').trim();
+        const onlineSrvs = (catalog?.servers || []).filter((s) => s.online).slice(0, 6);
+        const topNodes =
+          onlineSrvs.length > 0
+            ? onlineSrvs
+            : [
+                { id: 'bigquery', name: 'BigQuery MCP', toolCount: 9 },
+                { id: 'storage', name: 'Cloud Storage MCP', toolCount: 15 },
+                { id: 'compute', name: 'Compute Engine MCP', toolCount: 29 },
+                { id: 'logging', name: 'Cloud Logging MCP', toolCount: 6 },
+              ];
+        const lines = [
+          'flowchart LR',
+          `  CLIENT["MCP Client: Antigravity / Gemini 4 / IDE"]`,
+          `  AUTH["OAuth2 Bearer + x-goog-user-project ${safe(projectId)}"]`,
+          `  GATE["409 Human-in-the-Loop Safety Gate"]`,
+          `  CLIENT -->|JSON-RPC 2.0 HTTPS| AUTH`,
+          `  AUTH -->|initialize + tools/list + tools/call| GATE`,
+        ];
+        topNodes.forEach((srv, idx) => {
+          const nid = `MCP${idx + 1}`;
+          lines.push(
+            `  ${nid}["${safe(srv.id)}.googleapis.com/mcp ${srv.toolCount || 0} tools"]`
+          );
+          lines.push(`  GATE --> ${nid}`);
+        });
+        return (
+          <MermaidArchitectureDiagram
+            code={lines.join('\n')}
+            title={`Live Google Cloud Remote MCP Architecture Topology (${catalog?.onlineServersCount || topNodes.length} Online · ${catalog?.totalToolsDiscovered || 0} Tools)`}
+            defaultExpanded={false}
+          />
+        );
+      })()}
+
       {/* SECTION 0: CLOUD ARCHITECT ACTIONABLE MCP CONTROL PLANE (4-PILLAR OPERATIONAL COMMAND DECK) */}
       <div className="rounded-2xl border border-amber-500/35 bg-white dark:bg-[#202124] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">

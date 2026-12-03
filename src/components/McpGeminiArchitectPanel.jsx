@@ -674,7 +674,14 @@ export default function McpGeminiArchitectPanel({
 
             {/* Tab 1: Executive Report */}
             {resultTab === 'REPORT' && (
-              <div className="p-4">
+              <div className="p-4 space-y-3">
+                {reactMermaidCode && (
+                  <MermaidArchitectureDiagram
+                    code={reactMermaidCode}
+                    title={`Live MCP ReAct Call-Flow Graph (${reactTurns.length} turn${reactTurns.length === 1 ? '' : 's'} · ${totalToolHops} tool calls)`}
+                    defaultExpanded={false}
+                  />
+                )}
                 {agentResult.isLiveLlm && agentResult.synthesis ? (
                   <div className="max-h-[540px] overflow-y-auto pr-1">
                     <McpFormattedMarkdown content={agentResult.synthesis} onCopy={onCopy} />
