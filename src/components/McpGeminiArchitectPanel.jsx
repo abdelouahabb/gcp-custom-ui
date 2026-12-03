@@ -137,6 +137,8 @@ export default function McpGeminiArchitectPanel({
   setAgentPreferredProvider,
   agentMode,
   setAgentMode,
+  agentMaxTurns = 2,
+  setAgentMaxTurns,
   agentSelectedServers,
   onToggleAgentServer,
   onSetAgentServerScope,
@@ -450,6 +452,19 @@ export default function McpGeminiArchitectPanel({
                         : `Run Fast 5-Server Review (${agentModel})`}
                 </span>
               </button>
+              {agentMode === 'REACT_AUTONOMOUS' && setAgentMaxTurns && (
+                <select
+                  aria-label="ReAct Loop Reasoning Depth"
+                  data-feature-id="MCP_AGENT_DEPTH_SELECT"
+                  value={agentMaxTurns}
+                  onChange={(e) => setAgentMaxTurns(Number(e.target.value))}
+                  disabled={runningAgent}
+                  className="px-2.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer disabled:opacity-50"
+                >
+                  <option value={2}>Depth: 2 Turns · Fast (~15s · 1 tool round → Report)</option>
+                  <option value={3}>Depth: 3 Turns · Deep (~30s · 2-hop drill-down → Report)</option>
+                </select>
+              )}
               {runningAgent && (
                 <button
                   type="button"

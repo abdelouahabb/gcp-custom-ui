@@ -5491,6 +5491,16 @@ export const INNOVATION_FEATURE_GUIDE = {
     gcpApis: 'Client-side Multi-Run Markdown Dossier Compiler',
     safetyMode: 'READ_ONLY',
   },
+  MCP_AGENT_DEPTH_SELECT: {
+    badge: 'REACT REASONING DEPTH',
+    title: 'Choose ReAct Loop Depth: 2 Turns (Fast) vs 3 Turns (Deep 2-Hop Drill-Down)',
+    whatItDoes:
+      '2 Turns (Fast): Gemini 4 picks up to 4 MCP tools in parallel on Turn 1, then writes the final Markdown report on Turn 2. 3 Turns (Deep): adds an extra follow-up round so Gemini 4 can drill into specific buckets, datasets, or VMs discovered on Turn 1 before synthesizing.',
+    enterpriseValue:
+      'Lets you balance stage-demo speed (~15s) against multi-hop forensic investigation depth (~30s).',
+    gcpApis: 'POST /api/project/:id/mcp/agent-chat (maxTurns=2|3)',
+    safetyMode: 'READ_ONLY',
+  },
 
   // ============================================================================
   // GLOBAL NETWORK WORLD MAP — CONTINENT CAMERAS & TIME-MACHINE FILTERS

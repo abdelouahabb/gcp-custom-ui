@@ -76798,7 +76798,20 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
                 .join('\n\n');
 
         const isLastTurn = turn === clampedMaxTurns;
-        const reactPrompt = `You are an autonomous Google Cloud Principal SRE & Architect Agent running inside a LIVE JSON-RPC 2.0 MCP ReAct loop for project "${projectId}" (region: ${effectiveRegion}, zone: ${detectedZone}).
+        const reactPrompt = isLastTurn
+          ? `You are the CloudPulse 2026 Principal SRE & Cloud Architect Agent for project "${projectId}" (region: ${effectiveRegion}, zone: ${detectedZone}).
+
+USER REQUEST:
+${prompt}
+
+LIVE JSON-RPC 2.0 MCP TOOL OBSERVATIONS GATHERED:
+${observationText}
+
+Write the FINAL grounded architect report in clean, rich Markdown ONLY (do NOT wrap in JSON):
+1. ### Executive Estate & FinOps Summary (${projectId})
+2. ### Live Findings by Official MCP Server
+3. ### Recommended Remediation & Next-Step Commands (with \`\`\`bash code blocks)`
+          : `You are an autonomous Google Cloud Principal SRE & Architect Agent running inside a LIVE JSON-RPC 2.0 MCP ReAct loop for project "${projectId}" (region: ${effectiveRegion}, zone: ${detectedZone}).
 
 USER REQUEST:
 ${prompt}
@@ -76810,16 +76823,12 @@ OBSERVATIONS FROM PREVIOUS TURNS:
 ${observationText}
 
 INSTRUCTIONS (Turn ${turn}/${clampedMaxTurns}):
-${
-  isLastTurn
-    ? 'This is the FINAL turn. You MUST return {"action":"FINAL_ANSWER","thought":"...","markdown":"..."} synthesizing all live observations into a thorough Markdown report.'
-    : 'Decide whether you need to invoke 1 to 4 read-only MCP tools to gather live ground truth, OR if you already have sufficient live data to deliver the final answer.'
-}
+Decide whether you need to invoke 1 to 4 read-only MCP tools to gather live ground truth, OR if you already have sufficient live data to deliver the final answer. Keep your "thought" concise (1 sentence).
 Respond with STRICT VALID JSON ONLY (no prose outside JSON):
 - To call MCP tools:
-  {"action":"CALL_TOOLS","thought":"Explain why you are choosing these specific MCP tools","calls":[{"serverId":"storage","toolName":"list_buckets","arguments":{"projectId":"${projectId}"}}]}
-- To finish:
-  {"action":"FINAL_ANSWER","thought":"Summary of reasoning","markdown":"### Executive Estate & FinOps Summary (${projectId})\\n...\\n### Live Findings by Official MCP Server\\n...\\n### Recommended Remediation & Next-Step Commands\\n..."}`;
+  {"action":"CALL_TOOLS","thought":"1-sentence reason for choosing these tools","calls":[{"serverId":"storage","toolName":"list_buckets","arguments":{"projectId":"${projectId}"}}]}
+- To finish immediately:
+  {"action":"FINAL_ANSWER","thought":"1-sentence summary","markdown":"### Executive Estate & FinOps Summary (${projectId})\\n..."}`;
 
         const llmRes = await executeLiveDualEngineGemini({
           projectId,
@@ -76829,9 +76838,9 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
           encryptedKeyBase64,
           inlineApiKey,
           promptText: reactPrompt,
-          temperature: 0.15,
-          maxOutputTokens: 8192,
-          timeoutMs: 45000,
+          temperature: isLastTurn ? 0.2 : 0.1,
+          maxOutputTokens: isLastTurn ? 8192 : 2048,
+          timeoutMs: isLastTurn ? 55000 : 35000,
         });
         lastLlmRes = llmRes;
         if (llmRes.tokenUsage) {
@@ -76841,6 +76850,19 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
         }
 
         if (!llmRes.isLiveLlm) {
+          break;
+        }
+
+        if (isLastTurn) {
+          finalSynthesis = unwrapSynthesisMarkdown(llmRes.text || '');
+          const thought = 'Synthesizing final grounded Markdown report from live MCP telemetry.';
+          emitSse({ type: 'TURN_THOUGHT', turnNumber: turn, action: 'FINAL_ANSWER', thought, plannedCalls: [] });
+          reactTurns.push({
+            turnNumber: turn,
+            action: 'FINAL_ANSWER',
+            thought,
+            toolCalls: [],
+          });
           break;
         }
 

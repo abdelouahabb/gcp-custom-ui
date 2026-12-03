@@ -870,6 +870,7 @@ export default function GoogleCloudRemoteMcpStudio({
 
   // Autonomous Gemini 4 ReAct Loop & Server Scope state
   const [agentMode, setAgentMode] = useState('REACT_AUTONOMOUS'); // 'REACT_AUTONOMOUS' | 'PARALLEL_FAST'
+  const [agentMaxTurns, setAgentMaxTurns] = useState(2); // 2 (Fast 1-round) | 3 (Deep 2-hop drill-down)
   const [agentSelectedServers, setAgentSelectedServers] = useState([
     'cloudbilling',
     'storage',
@@ -1718,7 +1719,7 @@ export default function GoogleCloudRemoteMcpStudio({
             model: agentModel,
             mode: agentMode,
             selectedServers: agentSelectedServers,
-            maxTurns: 3,
+            maxTurns: agentMaxTurns,
             stream: true,
             preferredProvider: agentPreferredProvider,
           }),
@@ -4661,6 +4662,8 @@ export default function GoogleCloudRemoteMcpStudio({
           setAgentPreferredProvider={setAgentPreferredProvider}
           agentMode={agentMode}
           setAgentMode={setAgentMode}
+          agentMaxTurns={agentMaxTurns}
+          setAgentMaxTurns={setAgentMaxTurns}
           agentSelectedServers={agentSelectedServers}
           onToggleAgentServer={handleToggleAgentServer}
           onSetAgentServerScope={applyAgentServerScope}
