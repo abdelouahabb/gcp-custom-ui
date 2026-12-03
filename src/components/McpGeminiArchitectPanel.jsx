@@ -28,11 +28,104 @@ const AGENT_SCOPE_SERVERS = [
   { id: 'monitoring', label: 'Monitoring' },
 ];
 
+function buildRunMermaidCode(runObj, fallbackModel, projectId) {
+  const turns = runObj?.reactTurns || [];
+  if (turns.length === 0) return '';
+  const lines = ['flowchart LR'];
+  const safeLabel = (str) => String(str || '').replace(/["\r\n[\]()]/g, ' ').trim();
+  lines.push(`  USER["Architect Prompt (${safeLabel(projectId)})"]`);
+  let prevNode = 'USER';
+  turns.forEach((t, tIdx) => {
+    const turnNode = `T${tIdx + 1}`;
+    const modelShort = safeLabel(runObj?.resolvedModelId || fallbackModel || 'Gemini 4');
+    lines.push(`  ${turnNode}["Turn ${t.turnNumber}: ${modelShort} (${safeLabel(t.action)})"]`);
+    lines.push(`  ${prevNode} --> ${turnNode}`);
+    const calls = t.toolCalls || [];
+    if (calls.length > 0) {
+      const mergeNode = `OBS${tIdx + 1}`;
+      lines.push(`  ${mergeNode}["Live MCP Observations T${t.turnNumber}"]`);
+      calls.forEach((tc, cIdx) => {
+        const callNode = `C${tIdx + 1}_${cIdx + 1}`;
+        const statusTxt = tc.ok ? 'OK' : `HTTP ${tc.httpStatus || 500}`;
+        lines.push(
+          `  ${callNode}["${safeLabel(tc.serverId)}: ${safeLabel(tc.toolName)} ${tc.latencyMs || 0}ms ${statusTxt}"]`
+        );
+        lines.push(`  ${turnNode} --> ${callNode}`);
+        lines.push(`  ${callNode} --> ${mergeNode}`);
+      });
+      prevNode = mergeNode;
+    } else {
+      prevNode = turnNode;
+    }
+  });
+  lines.push(`  REPORT["Grounded Executive Report (${runObj?.totalWallTimeMs || 0}ms)"]`);
+  lines.push(`  ${prevNode} --> REPORT`);
+  return lines.join('\n');
+}
+
+function buildRunMarkdownDossier(runObj, projectId, fallbackModel, indexLabel = null) {
+  const headerTitle = indexLabel
+    ? `## Run ${indexLabel}: ${String(runObj.prompt || 'MCP Review').slice(0, 90)}`
+    : `# CloudPulse 2026 — Gemini 4 + Google Cloud Remote MCP Dossier (${projectId})`;
+  const lines = [
+    headerTitle,
+    '',
+    `- **Project:** \`${runObj.projectId || projectId}\``,
+    `- **Timestamp:** \`${runObj.ranAt || new Date().toISOString()}\``,
+    `- **Model / Engine:** \`${runObj.resolvedModelId || runObj.modelUsed || fallbackModel}\` (${runObj.executionMode || 'LIVE'})`,
+    `- **Mode:** \`${runObj.mode || 'REACT_AUTONOMOUS'}\``,
+    `- **Total Latency:** \`${runObj.totalWallTimeMs || 0}ms\``,
+    runObj.tokenUsage?.totalTokens
+      ? `- **Token Usage:** \`${runObj.tokenUsage.promptTokens} in + ${runObj.tokenUsage.outputTokens} out = ${runObj.tokenUsage.totalTokens} total\``
+      : null,
+    '',
+    '### Prompt',
+    `> ${String(runObj.prompt || '').replace(/\n/g, '\n> ')}`,
+    '',
+  ].filter((l) => l !== null);
+
+  const mermaid = buildRunMermaidCode(runObj, fallbackModel, projectId);
+  if (mermaid) {
+    lines.push('### Live MCP Execution Call Graph', '', '```mermaid', mermaid, '```', '');
+  }
+
+  const turns = runObj.reactTurns || [];
+  if (turns.length > 0) {
+    lines.push('### ReAct Reasoning & Live JSON-RPC 2.0 MCP Tool Calls', '');
+    turns.forEach((t) => {
+      lines.push(`#### Turn ${t.turnNumber} (\`${t.action}\`)`);
+      if (t.thought) lines.push(`- **Thought:** ${t.thought}`);
+      const calls = t.toolCalls || [];
+      if (calls.length > 0) {
+        lines.push('', '| MCP Server | Tool | Status | Latency | Arguments |', '| :--- | :--- | :--- | :--- | :--- |');
+        calls.forEach((tc) => {
+          const argsStr = JSON.stringify(tc.arguments || {}).replace(/\|/g, '\\|');
+          lines.push(
+            `| \`${tc.serverId}\` | \`${tc.toolName}\` | ${tc.ok ? 'OK' : `HTTP ${tc.httpStatus || 500}`} | ${tc.latencyMs || 0}ms | \`${argsStr}\` |`
+          );
+        });
+      }
+      lines.push('');
+    });
+  }
+
+  lines.push('### Gemini 4 Grounded Executive Report', '');
+  if (runObj.isLiveLlm && runObj.synthesis) {
+    lines.push(runObj.synthesis);
+  } else {
+    lines.push('_Live Gemini inference did not complete for this run (Zero Synthetic Fallback Policy)._');
+    (runObj.diagnostics || []).forEach((d) => lines.push(`- ${d}`));
+  }
+  lines.push('');
+  return lines.join('\n');
+}
+
 /**
  * Upgraded UX/UI for Section 3: Gemini 4 Live MCP Review & Tool-Calling Architect
  * Supports:
  *  - Mode 1: Autonomous Multi-Turn ReAct Loop (live tools/list -> Gemini 4 picks & chains tools/call hops)
  *  - Mode 2: Fast 5-Server Snapshot (parallel 1-shot grounding)
+ *  - Multi-Run Session History + Full Markdown Dossier Export (single run or all runs combined)
  */
 export default function McpGeminiArchitectPanel({
   projectId,
@@ -59,6 +152,9 @@ export default function McpGeminiArchitectPanel({
   onRunAgentChat,
   onCancelAgentChat,
   agentResult,
+  agentHistory = [],
+  onSelectHistoryRun,
+  onClearHistory,
   onCopy,
   notify,
   McpFormattedMarkdown,
@@ -66,51 +162,63 @@ export default function McpGeminiArchitectPanel({
   const [resultTab, setResultTab] = useState('REPORT'); // 'REPORT' | 'REACT_TRACE' | 'SCHEMA_CONTEXT'
   const [expandedHopKey, setExpandedHopKey] = useState(null);
 
-  const reactMermaidCode = useMemo(() => {
-    const turns = agentResult?.reactTurns || [];
-    if (turns.length === 0) return '';
-    const lines = ['flowchart LR'];
-    const safeLabel = (str) => String(str || '').replace(/["\r\n[\]()]/g, ' ').trim();
-    lines.push(`  USER["Architect Prompt (${safeLabel(projectId)})"]`);
-    let prevNode = 'USER';
-    turns.forEach((t, tIdx) => {
-      const turnNode = `T${tIdx + 1}`;
-      const modelShort = safeLabel(agentResult?.resolvedModelId || agentModel || 'Gemini 4');
-      lines.push(`  ${turnNode}["Turn ${t.turnNumber}: ${modelShort} (${safeLabel(t.action)})"]`);
-      lines.push(`  ${prevNode} --> ${turnNode}`);
-      const calls = t.toolCalls || [];
-      if (calls.length > 0) {
-        const mergeNode = `OBS${tIdx + 1}`;
-        lines.push(`  ${mergeNode}["Live MCP Observations T${t.turnNumber}"]`);
-        calls.forEach((tc, cIdx) => {
-          const callNode = `C${tIdx + 1}_${cIdx + 1}`;
-          const statusTxt = tc.ok ? 'OK' : `HTTP ${tc.httpStatus || 500}`;
-          lines.push(
-            `  ${callNode}["${safeLabel(tc.serverId)}: ${safeLabel(tc.toolName)} ${tc.latencyMs || 0}ms ${statusTxt}"]`
-          );
-          lines.push(`  ${turnNode} --> ${callNode}`);
-          lines.push(`  ${callNode} --> ${mergeNode}`);
-        });
-        prevNode = mergeNode;
-      } else {
-        prevNode = turnNode;
-      }
-    });
-    lines.push(`  REPORT["Grounded Executive Report (${agentResult?.totalWallTimeMs || 0}ms)"]`);
-    lines.push(`  ${prevNode} --> REPORT`);
-    return lines.join('\n');
-  }, [agentResult, agentModel, projectId]);
+  const reactMermaidCode = useMemo(
+    () => buildRunMermaidCode(agentResult, agentModel, projectId),
+    [agentResult, agentModel, projectId]
+  );
 
-  const handleDownloadMarkdown = () => {
-    if (!agentResult?.synthesis) return;
-    const blob = new Blob([agentResult.synthesis], { type: 'text/markdown;charset=utf-8' });
+  const triggerMarkdownDownload = (mdText, filename, toastMsg) => {
+    const blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `cloudpulse-mcp-architect-${projectId}-${Date.now()}.md`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
-    notify?.('Downloaded MCP Architect report (.md)');
+    notify?.(toastMsg);
+  };
+
+  const handleDownloadCurrentMarkdown = () => {
+    if (!agentResult) return;
+    const md = buildRunMarkdownDossier(agentResult, projectId, agentModel);
+    triggerMarkdownDownload(
+      md,
+      `cloudpulse-mcp-architect-${projectId}-${Date.now()}.md`,
+      'Downloaded full MCP Architect dossier (.md) with Mermaid graph & live tool evidence.'
+    );
+  };
+
+  const handleDownloadAllSessionMarkdown = () => {
+    if (agentHistory.length === 0) return;
+    const chronological = [...agentHistory].reverse();
+    const toc = chronological
+      .map(
+        (r, i) =>
+          `${i + 1}. **${String(r.prompt || 'MCP Review').slice(0, 85)}** (\`${r.resolvedModelId || r.modelUsed || agentModel}\` · ${(r.mcpTraces || []).length} MCP calls · ${r.totalWallTimeMs || 0}ms)`
+      )
+      .join('\n');
+    const body = chronological
+      .map((r, i) => buildRunMarkdownDossier(r, projectId, agentModel, i + 1))
+      .join('\n---\n\n');
+    const fullDoc = [
+      `# CloudPulse 2026 — Multi-Run Gemini 4 + Google Cloud Remote MCP Session Dossier`,
+      '',
+      `- **Project:** \`${projectId}\``,
+      `- **Exported At:** \`${new Date().toISOString()}\``,
+      `- **Total Runs Included:** \`${chronological.length}\``,
+      '',
+      '## Table of Contents',
+      toc,
+      '',
+      '---',
+      '',
+      body,
+    ].join('\n');
+    triggerMarkdownDownload(
+      fullDoc,
+      `cloudpulse-mcp-session-dossier-${projectId}-${chronological.length}runs.md`,
+      `Exported all ${chronological.length} Gemini 4 + MCP runs into 1 combined Markdown dossier (.md).`
+    );
   };
 
   const reactTurns = agentResult?.reactTurns || [];
@@ -425,6 +533,55 @@ export default function McpGeminiArchitectPanel({
           </div>
         )}
 
+        {/* Session Run History Bar + 1-Click Combined Markdown Dossier Export */}
+        {agentHistory.length > 0 && (
+          <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2 text-xs font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-extrabold text-zinc-700 dark:text-zinc-300">
+                Session Run History ({agentHistory.length} run{agentHistory.length === 1 ? '' : 's'})
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5" data-action-toolbar="true">
+                <button
+                  type="button"
+                  data-feature-id="MCP_EXPORT_SESSION_MD_BTN"
+                  onClick={handleDownloadAllSessionMarkdown}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export All {agentHistory.length} Run{agentHistory.length === 1 ? '' : 's'} (.md)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onClearHistory}
+                  className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:text-red-500 text-[10.5px] font-bold cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+              {agentHistory.map((run, idx) => {
+                const isSelected = agentResult?.runId === run.runId;
+                return (
+                  <button
+                    key={run.runId || idx}
+                    type="button"
+                    onClick={() => onSelectHistoryRun?.(run)}
+                    className={`px-2.5 py-1 rounded-md border text-[10.5px] font-bold cursor-pointer truncate max-w-[260px] transition-colors ${
+                      isSelected
+                        ? 'bg-amber-500 text-zinc-950 border-amber-500'
+                        : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/50'
+                    }`}
+                    title={run.prompt}
+                  >
+                    #{agentHistory.length - idx} · {String(run.prompt || 'Review').slice(0, 34)}…
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Upgraded Tabbed Result Workspace */}
         {agentResult && (
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-zinc-50/60 dark:bg-zinc-950/60">
@@ -477,25 +634,25 @@ export default function McpGeminiArchitectPanel({
                   </span>
                 )}
                 <span className="text-zinc-500 tabular-nums">{agentResult.totalWallTimeMs}ms</span>
+                <button
+                  type="button"
+                  data-feature-id="MCP_EXPORT_RUN_MD_BTN"
+                  onClick={handleDownloadCurrentMarkdown}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-extrabold cursor-pointer"
+                  title="Download full Markdown dossier (prompt + Mermaid graph + live MCP tool evidence + Gemini 4 report)"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Export Dossier .md</span>
+                </button>
                 {agentResult.synthesis && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => onCopy(agentResult.synthesis, 'MCP Architect Report')}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold cursor-pointer"
-                    >
-                      <Copy className="w-3 h-3" />
-                      <span>Copy</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadMarkdown}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold cursor-pointer"
-                    >
-                      <Download className="w-3 h-3" />
-                      <span>.md</span>
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => onCopy(buildRunMarkdownDossier(agentResult, projectId, agentModel), 'Full MCP Architect Markdown Dossier')}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold cursor-pointer"
+                  >
+                    <Copy className="w-3 h-3" />
+                    <span>Copy .md</span>
+                  </button>
                 )}
               </div>
             </div>

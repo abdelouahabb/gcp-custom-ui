@@ -5471,6 +5471,26 @@ export const INNOVATION_FEATURE_GUIDE = {
     gcpApis: 'Live MCP `tools/call` or CloudPulse Bridge REST API',
     safetyMode: 'READ_ONLY',
   },
+  MCP_EXPORT_RUN_MD_BTN: {
+    badge: 'FULL MARKDOWN DOSSIER EXPORT',
+    title: 'Export Current Gemini 4 + MCP Run as a Complete Markdown Dossier (.md)',
+    whatItDoes:
+      'Downloads a self-contained `.md` report containing your prompt, model/token telemetry, Mermaid call-flow graph, live JSON-RPC 2.0 `tools/call` evidence table, and the full Gemini 4 synthesis.',
+    enterpriseValue:
+      'Produces instant, auditable incident postmortems, architecture reviews, and PR documentation.',
+    gcpApis: 'Client-side Markdown Dossier Compiler',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_EXPORT_SESSION_MD_BTN: {
+    badge: 'MULTI-RUN SESSION DOSSIER',
+    title: 'Export All Session Gemini 4 + MCP Runs Into One Combined Markdown File (.md)',
+    whatItDoes:
+      'Compiles every Gemini 4 + MCP investigation run during your session into a single numbered Markdown dossier with a Table of Contents, Mermaid diagrams, tool evidence tables, and all syntheses.',
+    enterpriseValue:
+      'Lets architects run 5+ targeted MCP investigations and hand off a single unified executive document.',
+    gcpApis: 'Client-side Multi-Run Markdown Dossier Compiler',
+    safetyMode: 'READ_ONLY',
+  },
 
   // ============================================================================
   // GLOBAL NETWORK WORLD MAP — CONTINENT CAMERAS & TIME-MACHINE FILTERS

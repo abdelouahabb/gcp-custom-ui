@@ -867,6 +867,7 @@ export default function GoogleCloudRemoteMcpStudio({
 
   // Real-Time SSE Streaming Events & Live MCP Benchmark state
   const [liveStreamEvents, setLiveStreamEvents] = useState([]);
+  const [agentHistory, setAgentHistory] = useState([]);
   const [benchmarkData, setBenchmarkData] = useState(null);
   const [runningBenchmark, setRunningBenchmark] = useState(false);
 
@@ -1784,7 +1785,13 @@ export default function GoogleCloudRemoteMcpStudio({
         }
 
         if (finalPayload) {
-          setAgentResult(finalPayload);
+          const stamped = {
+            ...finalPayload,
+            runId: `run-${Date.now()}`,
+            ranAt: new Date().toISOString(),
+          };
+          setAgentResult(stamped);
+          setAgentHistory((prev) => [stamped, ...prev].slice(0, 25));
           fetchMcpLedger();
           notify(
             finalPayload.isLiveLlm
@@ -1798,7 +1805,13 @@ export default function GoogleCloudRemoteMcpStudio({
         }
       } else {
         const data = await resp.json();
-        setAgentResult(data);
+        const stamped = {
+          ...data,
+          runId: `run-${Date.now()}`,
+          ranAt: new Date().toISOString(),
+        };
+        setAgentResult(stamped);
+        setAgentHistory((prev) => [stamped, ...prev].slice(0, 25));
         fetchMcpLedger();
       }
     } catch (err) {
@@ -4641,6 +4654,12 @@ export default function GoogleCloudRemoteMcpStudio({
           onRunAgentChat={handleRunAgentChat}
           onCancelAgentChat={handleCancelAgentChat}
           agentResult={agentResult}
+          agentHistory={agentHistory}
+          onSelectHistoryRun={(runObj) => setAgentResult(runObj)}
+          onClearHistory={() => {
+            setAgentHistory([]);
+            notify('Cleared Gemini 4 + MCP session run history.');
+          }}
           onCopy={copyToClipboard}
           notify={notify}
           McpFormattedMarkdown={McpFormattedMarkdown}
