@@ -74719,6 +74719,9 @@ async function invokeGoogleRemoteMcpJsonRpc({
   token,
   projectId,
   timeoutMs = 10000,
+  authMode = 'GCP_OAUTH', // 'GCP_OAUTH' | 'BEARER' | 'NONE'
+  customBearerToken = '',
+  customHeaders = {},
 }) {
   const t0 = Date.now();
   const requestBody = {
@@ -74727,18 +74730,41 @@ async function invokeGoogleRemoteMcpJsonRpc({
     method,
     params,
   };
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json, text/event-stream',
+  };
+  const redactedHeaders = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json, text/event-stream',
+  };
+  if (authMode === 'GCP_OAUTH' && token) {
+    headers.Authorization = `Bearer ${token}`;
+    redactedHeaders.Authorization = 'Bearer <OAuth2-Access-Token>';
+    if (projectId) {
+      headers['x-goog-user-project'] = projectId;
+      redactedHeaders['x-goog-user-project'] = projectId;
+    }
+  } else if (authMode === 'BEARER' && customBearerToken) {
+    headers.Authorization = `Bearer ${customBearerToken}`;
+    redactedHeaders.Authorization = 'Bearer <Custom-Token-Redacted>';
+  }
+  if (customHeaders && typeof customHeaders === 'object') {
+    for (const [k, v] of Object.entries(customHeaders)) {
+      if (!k || v === undefined || v === null) continue;
+      const lower = String(k).toLowerCase();
+      if (lower === 'authorization') continue;
+      headers[k] = String(v);
+      redactedHeaders[k] = /key|token|secret/i.test(lower) ? '<Redacted>' : String(v);
+    }
+  }
   const resp = await axios.post(
     endpointUrl,
     requestBody,
     {
       timeout: timeoutMs,
       validateStatus: () => true,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/json, text/event-stream',
-        'x-goog-user-project': projectId,
-      },
+      headers,
     }
   );
   const latencyMs = Date.now() - t0;
@@ -74755,12 +74781,7 @@ async function invokeGoogleRemoteMcpJsonRpc({
     wireRequest: {
       httpMethod: 'POST',
       url: endpointUrl,
-      headers: {
-        Authorization: 'Bearer <OAuth2-Access-Token>',
-        'Content-Type': 'application/json',
-        Accept: 'application/json, text/event-stream',
-        'x-goog-user-project': projectId,
-      },
+      headers: redactedHeaders,
       body: requestBody,
     },
     wireResponse: {
@@ -74770,6 +74791,35 @@ async function invokeGoogleRemoteMcpJsonRpc({
       body: resp.data,
     },
   };
+}
+
+function recordMcpLedgerEvent(projectId, entry) {
+  try {
+    const ledger = getOrInitMcpLedger(projectId);
+    ledger.unshift({
+      invocationId: entry.invocationId || `mcp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: entry.timestamp || new Date().toISOString(),
+      method: entry.method || 'tools/call',
+      serverId: entry.serverId || 'custom',
+      endpointUrl: entry.endpointUrl || '',
+      toolName: entry.toolName || entry.method || 'tools/list',
+      arguments: entry.arguments || {},
+      httpStatus: entry.httpStatus ?? 200,
+      latencyMs: entry.latencyMs ?? 0,
+      isError: Boolean(entry.isError),
+      safetyGateBlocked: Boolean(entry.safetyGateBlocked),
+      readOnlyHint: Boolean(entry.readOnlyHint),
+      destructiveHint: Boolean(entry.destructiveHint),
+      source: entry.source || 'WORKBENCH',
+      missingServiceApi: entry.missingServiceApi || null,
+      preview: String(entry.preview || '').slice(0, 320),
+      wireRequest: entry.wireRequest || null,
+      wireResponse: entry.wireResponse || null,
+    });
+    if (ledger.length > 120) ledger.length = 120;
+  } catch {
+    // Non-fatal telemetry recording
+  }
 }
 
 // 1. GET /api/project/:projectId/mcp/catalog
@@ -74984,6 +75034,35 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
       ),
     }));
 
+    recordMcpLedgerEvent(projectId, {
+      method: 'initialize',
+      serverId: serverId || 'custom',
+      endpointUrl,
+      toolName: 'initialize',
+      httpStatus: initRes.httpStatus,
+      latencyMs: initRes.latencyMs,
+      isError: !(initRes.httpStatus === 200 && !initRes.data?.error),
+      readOnlyHint: true,
+      source: 'DISCOVERY',
+      preview: JSON.stringify(initRes.data?.result || initRes.data?.error || {}),
+      wireRequest: initRes.wireRequest,
+      wireResponse: initRes.wireResponse,
+    });
+    recordMcpLedgerEvent(projectId, {
+      method: 'tools/list',
+      serverId: serverId || 'custom',
+      endpointUrl,
+      toolName: 'tools/list',
+      httpStatus: rpcRes.httpStatus,
+      latencyMs: rpcRes.latencyMs,
+      isError: !(rpcRes.httpStatus === 200 && !rpcRes.data?.error),
+      readOnlyHint: true,
+      source: 'DISCOVERY',
+      preview: `Advertised ${tools.length} tool(s): ${tools.slice(0, 5).map((t) => t.name).join(', ')}`,
+      wireRequest: rpcRes.wireRequest,
+      wireResponse: rpcRes.wireResponse,
+    });
+
     return res.json({
       ok: rpcRes.httpStatus === 200 && !rpcRes.data?.error,
       projectId,
@@ -75023,6 +75102,8 @@ app.post('/api/project/:projectId/mcp/call-tool', async (req, res) => {
     toolName,
     arguments: toolArgs = {},
     confirmDestructive = false,
+    authMode = 'GCP_OAUTH',
+    customBearerToken = '',
   } = req.body || {};
 
   try {
@@ -75049,6 +75130,20 @@ app.post('/api/project/:projectId/mcp/call-tool', async (req, res) => {
     const isDestructive = Boolean(matchedTool?.annotations?.destructiveHint);
 
     if (isDestructive && !confirmDestructive) {
+      recordMcpLedgerEvent(projectId, {
+        method: 'tools/call',
+        serverId: serverId || 'custom',
+        endpointUrl,
+        toolName,
+        arguments: toolArgs,
+        httpStatus: 409,
+        latencyMs: 0,
+        isError: false,
+        safetyGateBlocked: true,
+        destructiveHint: true,
+        source: 'SAFETY_GATE',
+        preview: `Blocked by Human-in-the-Loop Safety Gate (destructiveHint=true on ${toolName})`,
+      });
       return res.status(409).json({
         ok: false,
         requiresConfirmation: true,
@@ -75069,6 +75164,8 @@ app.post('/api/project/:projectId/mcp/call-tool', async (req, res) => {
       token,
       projectId,
       timeoutMs: 15000,
+      authMode,
+      customBearerToken,
     });
 
     const resultObj = rpcRes.data?.result || {};
@@ -75117,6 +75214,7 @@ app.post('/api/project/:projectId/mcp/call-tool', async (req, res) => {
     const ledgerEntry = {
       invocationId: `mcp-call-${Date.now()}`,
       timestamp: new Date().toISOString(),
+      method: 'tools/call',
       serverId: serverId || 'custom',
       endpointUrl,
       toolName,
@@ -75124,17 +75222,19 @@ app.post('/api/project/:projectId/mcp/call-tool', async (req, res) => {
       httpStatus: rpcRes.httpStatus,
       latencyMs: rpcRes.latencyMs,
       isError: isRpcError,
+      safetyGateBlocked: false,
       readOnlyHint: Boolean(matchedTool?.annotations?.readOnlyHint),
       destructiveHint: isDestructive,
+      source: serverId === 'custom' ? 'CUSTOM_ENDPOINT' : 'WORKBENCH',
       missingServiceApi,
       preview: (
         (parsedContent ? JSON.stringify(parsedContent) : textContent) ||
         JSON.stringify(rpcRes.data?.error || {})
       ).slice(0, 280),
+      wireRequest: rpcRes.wireRequest,
+      wireResponse: rpcRes.wireResponse,
     };
-    const ledger = getOrInitMcpLedger(projectId);
-    ledger.unshift(ledgerEntry);
-    if (ledger.length > 60) ledger.length = 60;
+    recordMcpLedgerEvent(projectId, ledgerEntry);
 
     return res.json({
       ok: rpcRes.httpStatus === 200 && !isRpcError,
@@ -75527,15 +75627,250 @@ app.post('/api/project/:projectId/mcp/run-triage-chain', async (req, res) => {
   }
 });
 
+// 4B. GET /api/project/:projectId/mcp/ledger
+// Returns the live session MCP Wire Audit Timeline with summary metrics
+app.get('/api/project/:projectId/mcp/ledger', (req, res) => {
+  const { projectId } = req.params;
+  const ledger = getOrInitMcpLedger(projectId);
+  const totalCalls = ledger.length;
+  const byMethod = {
+    initialize: ledger.filter((e) => e.method === 'initialize').length,
+    'tools/list': ledger.filter((e) => e.method === 'tools/list').length,
+    'tools/call': ledger.filter((e) => (e.method || 'tools/call') === 'tools/call').length,
+    ping: ledger.filter((e) => e.method === 'ping').length,
+  };
+  const safetyGateBlocks = ledger.filter((e) => e.safetyGateBlocked).length;
+  const errorCount = ledger.filter((e) => e.isError).length;
+  const latencies = ledger.map((e) => Number(e.latencyMs || 0)).filter((n) => n > 0);
+  const avgLatencyMs = latencies.length
+    ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
+    : 0;
+  return res.json({
+    ok: true,
+    projectId,
+    summary: {
+      totalCalls,
+      byMethod,
+      safetyGateBlocks,
+      errorCount,
+      avgLatencyMs,
+    },
+    entries: ledger.slice(0, 100),
+  });
+});
+
+// 4C. POST /api/project/:projectId/mcp/custom-probe
+// Connects to any user-supplied HTTPS Streamable HTTP MCP endpoint (e.g., Cloud Run MCP server or 3rd-party MCP)
+// and runs live initialize + ping + tools/list in parallel.
+app.post('/api/project/:projectId/mcp/custom-probe', async (req, res) => {
+  const { projectId } = req.params;
+  const {
+    endpointUrl: rawUrl = '',
+    authMode = 'GCP_OAUTH', // 'GCP_OAUTH' | 'BEARER' | 'NONE'
+    customBearerToken = '',
+    region = 'us-central1',
+  } = req.body || {};
+
+  try {
+    const endpointUrl = String(rawUrl || '').trim();
+    if (!endpointUrl.startsWith('https://')) {
+      return res.status(400).json({
+        error: 'Custom MCP endpoint must start with https:// (e.g., https://my-mcp-server-xxxx.a.run.app/mcp).',
+      });
+    }
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(endpointUrl);
+    } catch {
+      return res.status(400).json({ error: 'Invalid HTTPS URL format.' });
+    }
+    if (/^(169\.254\.|metadata\.google\.internal|10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/i.test(parsedUrl.hostname)) {
+      return res.status(400).json({ error: 'Private/metadata hostnames are blocked for security.' });
+    }
+
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
+    if (authMode === 'GCP_OAUTH' && !token) {
+      return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
+    }
+
+    const [initRes, pingRes, listRes] = await Promise.all([
+      invokeGoogleRemoteMcpJsonRpc({
+        endpointUrl,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-03-26',
+          capabilities: {},
+          clientInfo: { name: 'cloudpulse-mcp-client', version: '3.0.0' },
+        },
+        token,
+        projectId,
+        timeoutMs: 9000,
+        authMode,
+        customBearerToken,
+      }).catch((err) => ({
+        httpStatus: 500,
+        latencyMs: 0,
+        data: { error: { message: err.message } },
+        wireRequest: null,
+        wireResponse: null,
+      })),
+      invokeGoogleRemoteMcpJsonRpc({
+        endpointUrl,
+        method: 'ping',
+        params: {},
+        token,
+        projectId,
+        timeoutMs: 6000,
+        authMode,
+        customBearerToken,
+      }).catch((err) => ({
+        httpStatus: 500,
+        latencyMs: 0,
+        data: { error: { message: err.message } },
+        wireRequest: null,
+        wireResponse: null,
+      })),
+      invokeGoogleRemoteMcpJsonRpc({
+        endpointUrl,
+        method: 'tools/list',
+        params: {},
+        token,
+        projectId,
+        timeoutMs: 10000,
+        authMode,
+        customBearerToken,
+      }),
+    ]);
+
+    const rawTools = listRes.data?.result?.tools || [];
+    if (rawTools.length > 0) {
+      mcpToolSchemaCache.set(`custom:${projectId}`, rawTools);
+    }
+
+    const locHints = token
+      ? await detectProjectMcpLocationHints(projectId, token, region, callerEmail).catch(() => ({ primaryRegion: region }))
+      : { primaryRegion: region };
+    const effectiveRegion = locHints.primaryRegion || region;
+    const detectedZone = locHints.computeZone || `${effectiveRegion}-a`;
+
+    const tools = rawTools.map((t) => ({
+      name: t.name,
+      description: t.description || '',
+      annotations: {
+        readOnlyHint: Boolean(t.annotations?.readOnlyHint),
+        destructiveHint: Boolean(t.annotations?.destructiveHint),
+        idempotentHint: Boolean(t.annotations?.idempotentHint),
+        openWorldHint: Boolean(t.annotations?.openWorldHint),
+      },
+      inputSchema: t.inputSchema || { type: 'object', properties: {} },
+      defaultArguments: synthesizeMcpDefaultArguments(
+        t,
+        projectId,
+        effectiveRegion,
+        'custom',
+        detectedZone,
+        locHints
+      ),
+    }));
+
+    recordMcpLedgerEvent(projectId, {
+      method: 'initialize',
+      serverId: 'custom',
+      endpointUrl,
+      toolName: 'initialize',
+      httpStatus: initRes.httpStatus,
+      latencyMs: initRes.latencyMs,
+      isError: !(initRes.httpStatus === 200 && !initRes.data?.error),
+      readOnlyHint: true,
+      source: 'CUSTOM_ENDPOINT',
+      preview: JSON.stringify(initRes.data?.result || initRes.data?.error || {}),
+      wireRequest: initRes.wireRequest,
+      wireResponse: initRes.wireResponse,
+    });
+    recordMcpLedgerEvent(projectId, {
+      method: 'ping',
+      serverId: 'custom',
+      endpointUrl,
+      toolName: 'ping',
+      httpStatus: pingRes.httpStatus,
+      latencyMs: pingRes.latencyMs,
+      isError: !(pingRes.httpStatus === 200 && !pingRes.data?.error),
+      readOnlyHint: true,
+      source: 'CUSTOM_ENDPOINT',
+      preview: JSON.stringify(pingRes.data?.result || pingRes.data?.error || {}),
+      wireRequest: pingRes.wireRequest,
+      wireResponse: pingRes.wireResponse,
+    });
+    recordMcpLedgerEvent(projectId, {
+      method: 'tools/list',
+      serverId: 'custom',
+      endpointUrl,
+      toolName: 'tools/list',
+      httpStatus: listRes.httpStatus,
+      latencyMs: listRes.latencyMs,
+      isError: !(listRes.httpStatus === 200 && !listRes.data?.error),
+      readOnlyHint: true,
+      source: 'CUSTOM_ENDPOINT',
+      preview: `Custom endpoint advertised ${tools.length} tool(s)`,
+      wireRequest: listRes.wireRequest,
+      wireResponse: listRes.wireResponse,
+    });
+
+    return res.json({
+      ok: listRes.httpStatus === 200 && !listRes.data?.error,
+      projectId,
+      serverId: 'custom',
+      isCustomEndpoint: true,
+      authMode,
+      endpointUrl,
+      httpStatus: listRes.httpStatus,
+      latencyMs: listRes.latencyMs,
+      toolCount: tools.length,
+      tools,
+      rpcError: listRes.data?.error || null,
+      initializeWire: {
+        ok: initRes.httpStatus === 200 && !initRes.data?.error,
+        httpStatus: initRes.httpStatus,
+        latencyMs: initRes.latencyMs,
+        protocolVersion: initRes.data?.result?.protocolVersion || null,
+        serverInfo: initRes.data?.result?.serverInfo || null,
+        capabilities: initRes.data?.result?.capabilities || null,
+        wireRequest: initRes.wireRequest,
+        wireResponse: initRes.wireResponse,
+        rawJsonRpc: initRes.data,
+      },
+      pingWire: {
+        ok: pingRes.httpStatus === 200 && !pingRes.data?.error,
+        httpStatus: pingRes.httpStatus,
+        latencyMs: pingRes.latencyMs,
+        wireRequest: pingRes.wireRequest,
+        wireResponse: pingRes.wireResponse,
+        rawJsonRpc: pingRes.data,
+      },
+      wireRequest: listRes.wireRequest,
+      wireResponse: listRes.wireResponse,
+      rawJsonRpc: listRes.data,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // 5. POST /api/project/:projectId/mcp/agent-chat
-// Executes live Google Cloud Remote MCP tools (readOnlyHint=true) and synthesizes
-// the grounded response via Dual-Engine Live Gemini (Keyless Vertex AI OAuth2 + Google AI Studio Vault — Zero Synthetic Fallback)
+// Supports TWO live modes:
+//   - 'REACT_AUTONOMOUS' (default): Fetches live tools/list schemas from selected MCP servers,
+//     feeds the real read-only tool catalog to Gemini 4, and runs a multi-turn ReAct loop (up to 3 turns)
+//     where Gemini 4 dynamically chooses & chains live JSON-RPC 2.0 tools/call hops itself.
+//   - 'PARALLEL_FAST': Runs 5 parallel read-only MCP calls then synthesizes in a single Gemini 4 turn.
 app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
   const { projectId } = req.params;
   const {
     prompt = 'Audit my live project storage buckets, BigQuery datasets, billing status, and recent audit logs via Google Cloud Remote MCP servers and recommend next steps.',
     region = 'us-central1',
     model = 'gemini-4-neon',
+    mode = 'REACT_AUTONOMOUS', // 'REACT_AUTONOMOUS' | 'PARALLEL_FAST'
+    selectedServers = ['cloudbilling', 'storage', 'bigquery', 'logging', 'cloudquotas'],
+    maxTurns = 3,
     preferredProvider = 'AUTO',
     encryptedKeyBase64 = '',
     inlineApiKey = '',
@@ -75548,7 +75883,392 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
 
-    // 1. Execute parallel read-only MCP tool calls to gather live ground truth
+    const extractJsonDecision = (rawText) => {
+      if (!rawText) return null;
+      const trimmed = String(rawText).trim();
+      const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const candidate = fenced ? fenced[1].trim() : trimmed;
+      try {
+        return JSON.parse(candidate);
+      } catch {
+        const firstBrace = candidate.indexOf('{');
+        const lastBrace = candidate.lastIndexOf('}');
+        if (firstBrace >= 0 && lastBrace > firstBrace) {
+          try {
+            return JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
+          } catch {
+            return null;
+          }
+        }
+        return null;
+      }
+    };
+
+    const execSingleMcpTool = async ({ serverId, endpointUrl, toolName, arguments: toolArgs = {}, source = 'GEMINI_AGENT' }) => {
+      try {
+        const rpcRes = await invokeGoogleRemoteMcpJsonRpc({
+          endpointUrl,
+          method: 'tools/call',
+          params: { name: toolName, arguments: toolArgs },
+          token,
+          projectId,
+          timeoutMs: 10000,
+        });
+        const resultObj = rpcRes.data?.result || {};
+        const textContent = (resultObj.content || [])
+          .map((item) => item.text || '')
+          .filter(Boolean)
+          .join('\n');
+        let parsedOutput = resultObj.structuredContent || null;
+        if (!parsedOutput && textContent) {
+          try {
+            parsedOutput = JSON.parse(textContent);
+          } catch {
+            parsedOutput = null;
+          }
+        }
+        const isTraceError = Boolean(resultObj.isError || rpcRes.data?.error);
+        parsedOutput = normalizeAndEnrichMcpToolPayload({
+          parsedContent: parsedOutput,
+          textContent,
+          httpStatus: rpcRes.httpStatus,
+          isError: isTraceError,
+          serverId,
+          endpointUrl,
+          toolName,
+          toolArgs,
+          projectId,
+          region,
+        });
+        const formattedOutput = parsedOutput
+          ? JSON.stringify(parsedOutput, null, 2)
+          : textContent || JSON.stringify(rpcRes.data?.error || {}, null, 2);
+
+        recordMcpLedgerEvent(projectId, {
+          method: 'tools/call',
+          serverId,
+          endpointUrl,
+          toolName,
+          arguments: toolArgs,
+          httpStatus: rpcRes.httpStatus,
+          latencyMs: rpcRes.latencyMs,
+          isError: isTraceError,
+          readOnlyHint: true,
+          source,
+          preview: formattedOutput.slice(0, 280),
+          wireRequest: rpcRes.wireRequest,
+          wireResponse: rpcRes.wireResponse,
+        });
+
+        return {
+          serverId,
+          endpointUrl,
+          toolName,
+          arguments: toolArgs,
+          ok: rpcRes.httpStatus === 200 && !isTraceError,
+          httpStatus: rpcRes.httpStatus,
+          latencyMs: rpcRes.latencyMs,
+          parsedOutput,
+          output: formattedOutput.slice(0, 2200),
+          rawJsonRpc: rpcRes.data,
+          wireRequest: rpcRes.wireRequest,
+          wireResponse: rpcRes.wireResponse,
+        };
+      } catch (e) {
+        return {
+          serverId,
+          endpointUrl,
+          toolName,
+          arguments: toolArgs,
+          ok: false,
+          httpStatus: 500,
+          latencyMs: 0,
+          parsedOutput: null,
+          output: e.message,
+          rawJsonRpc: { error: { message: e.message } },
+          wireRequest: null,
+          wireResponse: null,
+        };
+      }
+    };
+
+    // === MODE A: TRUE MULTI-TURN GEMINI 4 REACT LOOP (DYNAMIC tools/list -> tools/call) ===
+    if (String(mode).toUpperCase() === 'REACT_AUTONOMOUS') {
+      const targetServerIds = (Array.isArray(selectedServers) && selectedServers.length > 0
+        ? selectedServers
+        : ['cloudbilling', 'storage', 'bigquery', 'logging', 'cloudquotas']
+      ).slice(0, 6);
+
+      const serverEntries = targetServerIds
+        .map((id) => GCP_OFFICIAL_REMOTE_MCP_SERVERS.find((s) => s.id === id))
+        .filter(Boolean);
+
+      // Step 1: Discover live read-only tools via tools/list (using cache if warm, else live RPC)
+      const locHints = await detectProjectMcpLocationHints(projectId, token, region, callerEmail).catch(() => ({
+        primaryRegion: region,
+      }));
+      const effectiveRegion = locHints.primaryRegion || region;
+      const detectedZone = locHints.computeZone || `${effectiveRegion}-a`;
+
+      const catalogEntries = await Promise.all(
+        serverEntries.map(async (srv) => {
+          let rawTools = mcpToolSchemaCache.get(`${srv.id}:${projectId}`) || [];
+          let discoveryLatencyMs = 0;
+          if (rawTools.length === 0) {
+            const listRes = await invokeGoogleRemoteMcpJsonRpc({
+              endpointUrl: srv.endpointUrl,
+              method: 'tools/list',
+              params: {},
+              token,
+              projectId,
+              timeoutMs: 8000,
+            }).catch(() => ({ httpStatus: 500, latencyMs: 0, data: null }));
+            discoveryLatencyMs = listRes.latencyMs || 0;
+            rawTools = listRes.data?.result?.tools || [];
+            if (rawTools.length > 0) {
+              mcpToolSchemaCache.set(`${srv.id}:${projectId}`, rawTools);
+            }
+            recordMcpLedgerEvent(projectId, {
+              method: 'tools/list',
+              serverId: srv.id,
+              endpointUrl: srv.endpointUrl,
+              toolName: 'tools/list',
+              httpStatus: listRes.httpStatus || 500,
+              latencyMs: discoveryLatencyMs,
+              isError: !(listRes.httpStatus === 200),
+              readOnlyHint: true,
+              source: 'GEMINI_REACT_DISCOVERY',
+              preview: `Discovered ${rawTools.length} tools for Gemini 4 ReAct loop`,
+              wireRequest: listRes.wireRequest,
+              wireResponse: listRes.wireResponse,
+            });
+          }
+          // Enforce strict read-only safety boundary for autonomous tool calls
+          const safeTools = rawTools
+            .filter((t) => !t.annotations?.destructiveHint && (t.annotations?.readOnlyHint || /^(get|list|describe|query|execute_sql_readonly|search|fetch|read)/i.test(t.name)))
+            .map((t) => ({
+              serverId: srv.id,
+              endpointUrl: srv.endpointUrl,
+              name: t.name,
+              description: String(t.description || '').slice(0, 180),
+              required: Array.isArray(t.inputSchema?.required) ? t.inputSchema.required : [],
+              properties: Object.keys(t.inputSchema?.properties || {}),
+              exampleArgs: synthesizeMcpDefaultArguments(
+                t,
+                projectId,
+                effectiveRegion,
+                srv.id,
+                detectedZone,
+                locHints
+              ),
+            }));
+          return {
+            serverId: srv.id,
+            serverName: srv.name,
+            endpointUrl: srv.endpointUrl,
+            totalTools: rawTools.length,
+            readOnlyToolsCount: safeTools.length,
+            filteredOutDestructive: rawTools.length - safeTools.length,
+            discoveryLatencyMs,
+            tools: safeTools,
+          };
+        })
+      );
+
+      const allowedToolMap = new Map();
+      for (const srv of catalogEntries) {
+        for (const t of srv.tools) {
+          allowedToolMap.set(`${srv.serverId}:${t.name}`, t);
+        }
+      }
+
+      const compactCatalogText = catalogEntries
+        .filter((s) => s.tools.length > 0)
+        .map(
+          (s) =>
+            `### Server "${s.serverId}" (${s.endpointUrl})\n` +
+            s.tools
+              .slice(0, 10)
+              .map(
+                (t) =>
+                  `- ${t.name}: ${t.description} | args example: ${JSON.stringify(t.exampleArgs)}`
+              )
+              .join('\n')
+        )
+        .join('\n\n');
+
+      const reactTurns = [];
+      const allMcpTraces = [];
+      const totalTokenUsage = { promptTokens: 0, outputTokens: 0, totalTokens: 0 };
+      let finalSynthesis = '';
+      let lastLlmRes = null;
+      const clampedMaxTurns = Math.min(Math.max(Number(maxTurns) || 3, 1), 4);
+
+      for (let turn = 1; turn <= clampedMaxTurns; turn++) {
+        const observationText =
+          reactTurns.length === 0
+            ? 'No MCP tools called yet. Pick the most relevant 2-4 read-only tools to inspect live project ground truth first.'
+            : reactTurns
+                .map(
+                  (rt) =>
+                    `Turn ${rt.turnNumber} Thought: ${rt.thought}\n` +
+                    (rt.toolCalls || [])
+                      .map(
+                        (tc) =>
+                          `  -> [${tc.serverId}:${tc.toolName}] args=${JSON.stringify(tc.arguments)} (ok=${tc.ok}, ${tc.latencyMs}ms):\n${tc.output}`
+                      )
+                      .join('\n')
+                )
+                .join('\n\n');
+
+        const isLastTurn = turn === clampedMaxTurns;
+        const reactPrompt = `You are an autonomous Google Cloud Principal SRE & Architect Agent running inside a LIVE JSON-RPC 2.0 MCP ReAct loop for project "${projectId}" (region: ${effectiveRegion}, zone: ${detectedZone}).
+
+USER REQUEST:
+${prompt}
+
+ADVERTISED LIVE READ-ONLY MCP TOOLS (from real tools/list calls):
+${compactCatalogText}
+
+OBSERVATIONS FROM PREVIOUS TURNS:
+${observationText}
+
+INSTRUCTIONS (Turn ${turn}/${clampedMaxTurns}):
+${
+  isLastTurn
+    ? 'This is the FINAL turn. You MUST return {"action":"FINAL_ANSWER","thought":"...","markdown":"..."} synthesizing all live observations into a thorough Markdown report.'
+    : 'Decide whether you need to invoke 1 to 4 read-only MCP tools to gather live ground truth, OR if you already have sufficient live data to deliver the final answer.'
+}
+Respond with STRICT VALID JSON ONLY (no prose outside JSON):
+- To call MCP tools:
+  {"action":"CALL_TOOLS","thought":"Explain why you are choosing these specific MCP tools","calls":[{"serverId":"storage","toolName":"list_buckets","arguments":{"projectId":"${projectId}"}}]}
+- To finish:
+  {"action":"FINAL_ANSWER","thought":"Summary of reasoning","markdown":"### Executive Estate & FinOps Summary (${projectId})\\n...\\n### Live Findings by Official MCP Server\\n...\\n### Recommended Remediation & Next-Step Commands\\n..."}`;
+
+        const llmRes = await executeLiveDualEngineGemini({
+          projectId,
+          token,
+          model,
+          preferredProvider,
+          encryptedKeyBase64,
+          inlineApiKey,
+          promptText: reactPrompt,
+          temperature: 0.15,
+          maxOutputTokens: 8192,
+          timeoutMs: 45000,
+        });
+        lastLlmRes = llmRes;
+        if (llmRes.tokenUsage) {
+          totalTokenUsage.promptTokens += Number(llmRes.tokenUsage.promptTokens || 0);
+          totalTokenUsage.outputTokens += Number(llmRes.tokenUsage.outputTokens || 0);
+          totalTokenUsage.totalTokens += Number(llmRes.tokenUsage.totalTokens || 0);
+        }
+
+        if (!llmRes.isLiveLlm) {
+          break;
+        }
+
+        const decision = extractJsonDecision(llmRes.text);
+        if (!decision || decision.action === 'FINAL_ANSWER' || !Array.isArray(decision.calls) || decision.calls.length === 0) {
+          finalSynthesis = decision?.markdown || llmRes.text || '';
+          reactTurns.push({
+            turnNumber: turn,
+            action: 'FINAL_ANSWER',
+            thought: decision?.thought || 'Synthesizing final grounded architect report from live MCP telemetry.',
+            toolCalls: [],
+          });
+          break;
+        }
+
+        // Validate & execute the dynamic tool calls chosen by Gemini 4 in parallel
+        const validCalls = decision.calls
+          .slice(0, 4)
+          .map((c) => {
+            const key = `${c.serverId}:${c.toolName}`;
+            const meta = allowedToolMap.get(key);
+            if (!meta) return null;
+            return {
+              serverId: meta.serverId,
+              endpointUrl: meta.endpointUrl,
+              toolName: meta.name,
+              arguments: c.arguments && typeof c.arguments === 'object' ? c.arguments : meta.exampleArgs,
+            };
+          })
+          .filter(Boolean);
+
+        if (validCalls.length === 0) {
+          finalSynthesis = decision?.markdown || llmRes.text || '';
+          reactTurns.push({
+            turnNumber: turn,
+            action: 'FINAL_ANSWER',
+            thought: decision?.thought || 'No additional valid read-only tools requested; finalizing report.',
+            toolCalls: [],
+          });
+          break;
+        }
+
+        const turnTraces = await Promise.all(
+          validCalls.map((vc) =>
+            execSingleMcpTool({ ...vc, source: `GEMINI_REACT_T${turn}` })
+          )
+        );
+        allMcpTraces.push(...turnTraces);
+        reactTurns.push({
+          turnNumber: turn,
+          action: 'CALL_TOOLS',
+          thought: decision.thought || `Dynamically invoking ${turnTraces.length} MCP tool(s).`,
+          toolCalls: turnTraces,
+        });
+      }
+
+      // If loop ended after tool calls without a final synthesis markdown, run one clean final synthesis turn
+      if (!finalSynthesis && lastLlmRes?.isLiveLlm && allMcpTraces.length > 0) {
+        const groundingContext = allMcpTraces
+          .map((t) => `[MCP Tool: ${t.endpointUrl} -> ${t.toolName} (${t.latencyMs}ms, ok=${t.ok})]\n${t.output}`)
+          .join('\n\n');
+        const synthRes = await executeLiveDualEngineGemini({
+          projectId,
+          token,
+          model,
+          preferredProvider,
+          encryptedKeyBase64,
+          inlineApiKey,
+          promptText: `You are the CloudPulse 2026 Principal SRE & Cloud Architect Agent for project "${projectId}".\n\nUser Request:\n${prompt}\n\nLive JSON-RPC 2.0 MCP Tool Execution Ground Truth:\n${groundingContext}\n\nStructure your response in clean Markdown with:\n1. ### Executive Estate & FinOps Summary (${projectId})\n2. ### Live Findings by Official MCP Server\n3. ### Recommended Remediation & Next-Step Commands (with \`\`\`bash code blocks)`,
+          temperature: 0.2,
+          maxOutputTokens: 8192,
+          timeoutMs: 60000,
+        });
+        lastLlmRes = synthRes;
+        if (synthRes.tokenUsage) {
+          totalTokenUsage.promptTokens += Number(synthRes.tokenUsage.promptTokens || 0);
+          totalTokenUsage.outputTokens += Number(synthRes.tokenUsage.outputTokens || 0);
+          totalTokenUsage.totalTokens += Number(synthRes.tokenUsage.totalTokens || 0);
+        }
+        finalSynthesis = synthRes.text || '';
+      }
+
+      return res.json({
+        ok: Boolean(lastLlmRes?.isLiveLlm),
+        mode: 'REACT_AUTONOMOUS',
+        projectId,
+        prompt,
+        model: lastLlmRes?.selectedModel || model,
+        resolvedModelId: lastLlmRes?.resolvedModelId || model,
+        executionMode: lastLlmRes?.executionMode || 'NONE',
+        isLiveLlm: Boolean(lastLlmRes?.isLiveLlm),
+        modelUsed: lastLlmRes?.engineUsed || model,
+        tokenUsage: totalTokenUsage,
+        diagnostics: lastLlmRes?.diagnostics || [],
+        aiVaultStatus: lastLlmRes?.aiVaultStatus || null,
+        totalWallTimeMs: Date.now() - t0,
+        discoveredCatalog: catalogEntries,
+        reactTurns,
+        mcpTraces: allMcpTraces,
+        synthesis: finalSynthesis,
+      });
+    }
+
+    // === MODE B: FAST 5-SERVER PARALLEL SNAPSHOT ===
     const mcpCalls = [
       {
         serverId: 'cloudbilling',
@@ -75590,65 +76310,9 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
     ];
 
     const mcpTraces = await Promise.all(
-      mcpCalls.map(async (c) => {
-        try {
-          const rpcRes = await invokeGoogleRemoteMcpJsonRpc({
-            endpointUrl: c.endpointUrl,
-            method: 'tools/call',
-            params: { name: c.toolName, arguments: c.arguments },
-            token,
-            projectId,
-            timeoutMs: 9000,
-          });
-          const resultObj = rpcRes.data?.result || {};
-          const textContent = (resultObj.content || [])
-            .map((item) => item.text || '')
-            .filter(Boolean)
-            .join('\n');
-          let parsedOutput = resultObj.structuredContent || null;
-          if (!parsedOutput && textContent) {
-            try {
-              parsedOutput = JSON.parse(textContent);
-            } catch {
-              parsedOutput = null;
-            }
-          }
-          const isTraceError = Boolean(resultObj.isError || rpcRes.data?.error);
-          parsedOutput = normalizeAndEnrichMcpToolPayload({
-            parsedContent: parsedOutput,
-            textContent,
-            httpStatus: rpcRes.httpStatus,
-            isError: isTraceError,
-            serverId: c.serverId,
-            endpointUrl: c.endpointUrl,
-            toolName: c.toolName,
-            toolArgs: c.arguments,
-            projectId,
-            region,
-          });
-          const formattedOutput = parsedOutput
-            ? JSON.stringify(parsedOutput, null, 2)
-            : textContent || JSON.stringify(rpcRes.data?.error || {}, null, 2);
-          return {
-            ...c,
-            ok: rpcRes.httpStatus === 200 && !isTraceError,
-            latencyMs: rpcRes.latencyMs,
-            parsedOutput,
-            output: formattedOutput.slice(0, 1600),
-          };
-        } catch (e) {
-          return {
-            ...c,
-            ok: false,
-            latencyMs: 0,
-            parsedOutput: null,
-            output: e.message,
-          };
-        }
-      })
+      mcpCalls.map((c) => execSingleMcpTool({ ...c, source: 'GEMINI_PARALLEL_FAST' }))
     );
 
-    // 2. Call Live Dual-Engine Gemini (Keyless Vertex AI OAuth2 locations/global + AI Studio RAM Vault — Zero Synthetic Fallback)
     const groundingContext = mcpTraces
       .map(
         (t) =>
@@ -75684,6 +76348,7 @@ Structure your response in clean Markdown with:
 
     return res.json({
       ok: llmRes.isLiveLlm,
+      mode: 'PARALLEL_FAST',
       projectId,
       prompt,
       model: llmRes.selectedModel,
@@ -75695,6 +76360,15 @@ Structure your response in clean Markdown with:
       diagnostics: llmRes.diagnostics,
       aiVaultStatus: llmRes.aiVaultStatus,
       totalWallTimeMs: Date.now() - t0,
+      discoveredCatalog: [],
+      reactTurns: [
+        {
+          turnNumber: 1,
+          action: 'CALL_TOOLS',
+          thought: 'Executed 5 official read-only Google Cloud Remote MCP servers in parallel.',
+          toolCalls: mcpTraces,
+        },
+      ],
       mcpTraces,
       synthesis: llmRes.text,
     });

@@ -28,6 +28,9 @@ import {
 import ZeroSniffingWebCryptoEnclaveBar, {
   useSharedGeminiModels,
 } from './ZeroSniffingWebCryptoEnclaveBar';
+import McpSchemaFormBuilder from './McpSchemaFormBuilder';
+import McpWireAuditTimeline from './McpWireAuditTimeline';
+import McpGeminiArchitectPanel from './McpGeminiArchitectPanel';
 
 const CATEGORY_LABELS = {
   ALL: 'All 48 Official MCP Servers',
@@ -812,6 +815,27 @@ export default function GoogleCloudRemoteMcpStudio({
   const [showToolsListRawResponse, setShowToolsListRawResponse] = useState(true);
   const [showAdvertisementTrace, setShowAdvertisementTrace] = useState(false);
 
+  // Autonomous Gemini 4 ReAct Loop & Server Scope state
+  const [agentMode, setAgentMode] = useState('REACT_AUTONOMOUS'); // 'REACT_AUTONOMOUS' | 'PARALLEL_FAST'
+  const [agentSelectedServers, setAgentSelectedServers] = useState([
+    'cloudbilling',
+    'storage',
+    'bigquery',
+    'logging',
+    'cloudquotas',
+  ]);
+
+  // Custom HTTPS MCP Server Inspector state
+  const [showCustomMcpBar, setShowCustomMcpBar] = useState(false);
+  const [customMcpUrl, setCustomMcpUrl] = useState('');
+  const [customMcpAuthMode, setCustomMcpAuthMode] = useState('GCP_OAUTH'); // 'GCP_OAUTH' | 'BEARER' | 'NONE'
+  const [customMcpBearer, setCustomMcpBearer] = useState('');
+  const [probingCustomMcp, setProbingCustomMcp] = useState(false);
+
+  // Live MCP Wire Audit Timeline Ledger state
+  const [mcpLedgerData, setMcpLedgerData] = useState(null);
+  const [loadingLedger, setLoadingLedger] = useState(false);
+
   const scrollToMcpSection = (elId) => {
     setTimeout(() => {
       const el = document.getElementById(elId);
@@ -1357,12 +1381,103 @@ export default function GoogleCloudRemoteMcpStudio({
     }
   };
 
+  const fetchMcpLedger = useCallback(async () => {
+    if (!projectId) return;
+    setLoadingLedger(true);
+    try {
+      const res = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/mcp/ledger`
+      );
+      setMcpLedgerData(res.data);
+    } catch {
+      // Non-fatal
+    } finally {
+      setLoadingLedger(false);
+    }
+  }, [projectId]);
+
+  const handleToggleAgentServer = (srvId) => {
+    setAgentSelectedServers((prev) => {
+      if (prev.includes(srvId)) {
+        if (prev.length <= 1) return prev;
+        return prev.filter((id) => id !== srvId);
+      }
+      if (prev.length >= 6) {
+        notify('Maximum 6 MCP servers per ReAct discovery scope.');
+        return prev;
+      }
+      return [...prev, srvId];
+    });
+  };
+
+  const handleProbeCustomMcp = async (e) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (!projectId || !customMcpUrl.trim()) return;
+    setProbingCustomMcp(true);
+    setLoadingTools(true);
+    setSelectedServerId('custom');
+    setToolCallResult(null);
+    setDestructivePending(null);
+    try {
+      const res = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/mcp/custom-probe`,
+        {
+          endpointUrl: customMcpUrl.trim(),
+          authMode: customMcpAuthMode,
+          customBearerToken: customMcpAuthMode === 'BEARER' ? customMcpBearer : '',
+          region,
+        }
+      );
+      setServerToolsData(res.data);
+      const firstTool = (res.data?.tools || [])[0] || null;
+      if (firstTool) {
+        setSelectedToolName(firstTool.name);
+        setToolArgsJson(JSON.stringify(firstTool.defaultArguments || {}, null, 2));
+      } else {
+        setSelectedToolName('');
+        setToolArgsJson('{}');
+      }
+      setShowAdvertisementTrace(true);
+      fetchMcpLedger();
+      notify(
+        `Probed custom MCP server (${res.data?.toolCount || 0} tools, ping ${
+          res.data?.pingWire?.ok ? `${res.data.pingWire.latencyMs}ms` : 'N/A'
+        }).`
+      );
+    } catch (err) {
+      notify(
+        `Custom MCP probe failed: ${err.response?.data?.error || err.message}`
+      );
+    } finally {
+      setProbingCustomMcp(false);
+      setLoadingTools(false);
+    }
+  };
+
+  const handleReplayLedgerEntry = async (entry) => {
+    if (!entry) return;
+    scrollToMcpSection('mcp-demo-workbench');
+    if (entry.serverId === 'custom' && entry.endpointUrl) {
+      setCustomMcpUrl(entry.endpointUrl);
+      setShowCustomMcpBar(true);
+    } else if (entry.serverId && entry.serverId !== selectedServerId) {
+      await fetchToolsForServer(entry.serverId);
+    }
+    if (entry.toolName && entry.toolName !== 'tools/list' && entry.toolName !== 'initialize') {
+      setSelectedToolName(entry.toolName);
+      setToolArgsJson(JSON.stringify(entry.arguments || {}, null, 2));
+      setWireEnvelopeView('TOOLS_CALL');
+      notify(`Loaded "${entry.serverId} -> ${entry.toolName}" into Workbench for replay.`);
+    }
+  };
+
   useEffect(() => {
     fetchMcpCatalog(false);
     fetchToolsForServer('bigquery');
     handleRunArchitectDoctor();
     handleInspectLocalIde();
-  }, [fetchMcpCatalog, fetchToolsForServer, handleRunArchitectDoctor, handleInspectLocalIde]);
+    fetchMcpLedger();
+  }, [fetchMcpCatalog, fetchToolsForServer, handleRunArchitectDoctor, handleInspectLocalIde, fetchMcpLedger]);
 
   const handleSelectTool = (toolObj) => {
     setSelectedToolName(toolObj.name);
@@ -1392,6 +1507,11 @@ export default function GoogleCloudRemoteMcpStudio({
           toolName: selectedToolName,
           arguments: parsedArgs,
           confirmDestructive,
+          authMode: serverToolsData?.isCustomEndpoint ? customMcpAuthMode : 'GCP_OAUTH',
+          customBearerToken:
+            serverToolsData?.isCustomEndpoint && customMcpAuthMode === 'BEARER'
+              ? customMcpBearer
+              : '',
         },
         {
           validateStatus: (status) => status < 500,
@@ -1400,11 +1520,13 @@ export default function GoogleCloudRemoteMcpStudio({
 
       if (res.status === 409 && res.data?.requiresConfirmation) {
         setDestructivePending(res.data);
+        fetchMcpLedger();
         return;
       }
 
       setDestructivePending(null);
       setToolCallResult(res.data);
+      fetchMcpLedger();
       notify(
         `MCP tools/call "${selectedToolName}" completed in ${res.data?.latencyMs || 0}ms.`
       );
@@ -1490,15 +1612,23 @@ export default function GoogleCloudRemoteMcpStudio({
           prompt: agentPrompt,
           region,
           model: agentModel,
+          mode: agentMode,
+          selectedServers: agentSelectedServers,
+          maxTurns: 3,
           preferredProvider: agentPreferredProvider,
         },
         { signal: controller.signal }
       );
       setAgentResult(res.data);
+      fetchMcpLedger();
       notify(
         res.data?.isLiveLlm
-          ? `Live ${res.data?.resolvedModelId || agentModel} + 5 Official Google Cloud MCP servers completed in ${res.data?.totalWallTimeMs}ms (${res.data?.tokenUsage?.totalTokens || 0} tokens).`
-          : `5 Official MCP servers responded in ${res.data?.totalWallTimeMs}ms (Live Gemini LLM not reached — zero synthetic output).`
+          ? `Live ${res.data?.resolvedModelId || agentModel} (${
+              res.data?.mode === 'REACT_AUTONOMOUS'
+                ? `${(res.data?.reactTurns || []).length} ReAct turns · ${(res.data?.mcpTraces || []).length} MCP calls`
+                : '5 Official MCP servers'
+            }) completed in ${res.data?.totalWallTimeMs}ms (${res.data?.tokenUsage?.totalTokens || 0} tokens).`
+          : `MCP servers responded in ${res.data?.totalWallTimeMs}ms (Live Gemini LLM not reached — zero synthetic output).`
       );
     } catch (err) {
       if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
@@ -3240,10 +3370,75 @@ export default function GoogleCloudRemoteMcpStudio({
                 Click any server to run live JSON-RPC <code className="font-mono">tools/list</code>
               </p>
             </div>
-            <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono font-bold">
-              {filteredServers.length} shown
-            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowCustomMcpBar((v) => !v)}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-mono font-bold cursor-pointer transition-colors ${
+                  showCustomMcpBar
+                    ? 'border-amber-500 bg-amber-500 text-zinc-950'
+                    : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
+                }`}
+              >
+                <Globe className="w-3 h-3" />
+                <span>Custom URL</span>
+              </button>
+              <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono font-bold">
+                {filteredServers.length} shown
+              </span>
+            </div>
           </div>
+
+          {showCustomMcpBar && (
+            <form
+              onSubmit={handleProbeCustomMcp}
+              className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/5 space-y-2 shrink-0 text-xs font-mono"
+            >
+              <div className="flex items-center justify-between gap-2 text-[10.5px] font-extrabold text-amber-800 dark:text-amber-300">
+                <span>CUSTOM STREAMABLE HTTP MCP INSPECTOR (initialize + ping + tools/list)</span>
+              </div>
+              <input
+                type="url"
+                required
+                value={customMcpUrl}
+                onChange={(e) => setCustomMcpUrl(e.target.value)}
+                placeholder="https://my-mcp-server-xxxx.a.run.app/mcp"
+                className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs text-zinc-900 dark:text-zinc-100"
+              />
+              <div className="flex flex-wrap items-center gap-1.5">
+                <select
+                  value={customMcpAuthMode}
+                  onChange={(e) => setCustomMcpAuthMode(e.target.value)}
+                  className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-[11px] font-bold text-zinc-800 dark:text-zinc-200"
+                >
+                  <option value="GCP_OAUTH">Auth: GCP OAuth2 + x-goog-user-project</option>
+                  <option value="BEARER">Auth: Custom Bearer Token</option>
+                  <option value="NONE">Auth: None (Public MCP)</option>
+                </select>
+                <button
+                  type="submit"
+                  disabled={probingCustomMcp}
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  {probingCustomMcp ? (
+                    <RefreshCw className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <Play className="w-3 h-3" />
+                  )}
+                  <span>{probingCustomMcp ? 'Probing…' : 'Probe Server'}</span>
+                </button>
+              </div>
+              {customMcpAuthMode === 'BEARER' && (
+                <input
+                  type="password"
+                  value={customMcpBearer}
+                  onChange={(e) => setCustomMcpBearer(e.target.value)}
+                  placeholder="Paste Bearer token (never persisted, redacted in wire logs)"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs text-zinc-900 dark:text-zinc-100"
+                />
+              )}
+            </form>
+          )}
 
           {/* Compact Search + Category Dropdown Toolbar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
@@ -3683,94 +3878,13 @@ export default function GoogleCloudRemoteMcpStudio({
                     </div>
                   )}
 
-                  {/* IDE-Grade JSON-RPC Arguments Payload Editor */}
-                  {(() => {
-                    let jsonErr = '';
-                    let keyCount = 0;
-                    try {
-                      const parsed = JSON.parse(toolArgsJson || '{}');
-                      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                        keyCount = Object.keys(parsed).length;
-                      }
-                    } catch (e) {
-                      jsonErr = e?.message || 'Invalid JSON syntax';
-                    }
-                    return (
-                      <div className="rounded-xl border border-zinc-300 dark:border-zinc-700 overflow-hidden bg-zinc-50 dark:bg-[#0b101b]">
-                        <div className="px-3 py-2 bg-zinc-100 dark:bg-[#131a29] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-extrabold text-zinc-800 dark:text-zinc-200">
-                              JSON-RPC <code className="text-amber-600 dark:text-amber-300">params.arguments</code>
-                            </span>
-                            {jsonErr ? (
-                              <span
-                                title={jsonErr}
-                                className="px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/35 text-red-600 dark:text-red-400 text-[9.5px] font-bold"
-                              >
-                                Invalid JSON
-                              </span>
-                            ) : (
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold">
-                                Valid JSON · {keyCount} {keyCount === 1 ? 'field' : 'fields'}
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              disabled={Boolean(jsonErr)}
-                              onClick={() => {
-                                try {
-                                  setToolArgsJson(
-                                    JSON.stringify(JSON.parse(toolArgsJson || '{}'), null, 2)
-                                  );
-                                } catch {
-                                  // ignore
-                                }
-                              }}
-                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
-                            >
-                              Format
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                copyToClipboard(toolArgsJson, 'JSON-RPC params.arguments')
-                              }
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
-                            >
-                              <Copy className="w-2.5 h-2.5" />
-                              <span>Copy</span>
-                            </button>
-                            <button
-                              type="button"
-                              data-feature-id="MCP_RESET_TOOL_ARGS_DEFAULT"
-                              onClick={() =>
-                                setToolArgsJson(
-                                  JSON.stringify(activeToolObj.defaultArguments || {}, null, 2)
-                                )
-                              }
-                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
-                            >
-                              Reset Defaults
-                            </button>
-                          </div>
-                        </div>
-                        <textarea
-                          rows={6}
-                          spellCheck={false}
-                          value={toolArgsJson}
-                          onChange={(e) => setToolArgsJson(e.target.value)}
-                          className="w-full bg-transparent px-3 py-2.5 text-xs font-mono leading-relaxed text-zinc-900 dark:text-emerald-300 focus:outline-none resize-y"
-                        />
-                        {jsonErr && (
-                          <div className="px-3 py-1.5 border-t border-red-500/30 bg-red-500/10 text-[10.5px] font-mono text-red-600 dark:text-red-400">
-                            Syntax Error: {jsonErr}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
+                  {/* Schema-Driven Form Builder (Auto-Generated from inputSchema, 2-Way Synced with Raw JSON) */}
+                  <McpSchemaFormBuilder
+                    inputSchema={activeToolObj.inputSchema}
+                    toolArgsJson={toolArgsJson}
+                    onChangeJson={setToolArgsJson}
+                    defaultArguments={activeToolObj.defaultArguments}
+                  />
 
                   {/* Destructive Safety Gate Warning if triggered */}
                   {destructivePending && (
@@ -4280,223 +4394,41 @@ export default function GoogleCloudRemoteMcpStudio({
         )}
       </div>
 
-      {/* SECTION 3: GEMINI 4 + OFFICIAL REMOTE MCP TOOL-CALLING AGENT (FULL WIDTH) */}
+      {/* SECTION 3: GEMINI 4 + OFFICIAL REMOTE MCP TOOL-CALLING ARCHITECT (UPGRADED UX/UI + AUTONOMOUS REACT LOOP) */}
       <div id="mcp-demo-gemini" className="scroll-mt-24 space-y-6">
-        {/* Full-Width: Gemini Agentic MCP Tool-Calling Console */}
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 space-y-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
-                ZERO-HALLUCINATION AGENTIC SRE · VERTEX AI GEMINI 4 + 5 REMOTE MCP SERVERS
-              </div>
-              <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
-                Gemini 4 Live MCP Review &amp; Tool-Calling Architect
-              </h3>
-              <p className="text-xs text-zinc-500">
-                Autonomously invokes <code className="font-mono">cloudbilling</code>,{' '}
-                <code className="font-mono">storage</code>,{' '}
-                <code className="font-mono">bigquery</code>,{' '}
-                <code className="font-mono">logging</code>, and{' '}
-                <code className="font-mono">cloudquotas</code> Remote MCP servers via
-                JSON-RPC 2.0 and grounds live Gemini 4 inference (Keyless Vertex AI OAuth2 or Sealed AI Studio Key — zero synthetic fallback).
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <select
-                value={agentPreferredProvider}
-                onChange={(e) => setAgentPreferredProvider(e.target.value)}
-                className="px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200"
-                title="Choose how Gemini executes live MCP-grounded inference"
-              >
-                <option value="AUTO">Engine: Auto (Vertex AI OAuth2 / AI Studio Key)</option>
-                <option value="VERTEX_AI_OAUTH">Engine: Keyless Vertex AI OAuth2 Only</option>
-                <option value="AI_STUDIO_KEY">Engine: Sealed Google AI Studio Key Only</option>
-              </select>
-              <select
-                value={agentModel}
-                onChange={(e) => selectSharedModel(e.target.value)}
-                className="px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200"
-                title="Choose Gemini model for live MCP synthesis (or add a custom model below)"
-              >
-                {sharedGeminiModels.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+        <McpGeminiArchitectPanel
+          projectId={projectId}
+          agentModel={agentModel}
+          setAgentModel={setAgentModel}
+          selectSharedModel={selectSharedModel}
+          sharedGeminiModels={sharedGeminiModels}
+          agentPreferredProvider={agentPreferredProvider}
+          setAgentPreferredProvider={setAgentPreferredProvider}
+          agentMode={agentMode}
+          setAgentMode={setAgentMode}
+          agentSelectedServers={agentSelectedServers}
+          onToggleAgentServer={handleToggleAgentServer}
+          agentPrompt={agentPrompt}
+          setAgentPrompt={setAgentPrompt}
+          reviewPresetPrompts={REVIEW_PRESET_PROMPTS}
+          runningAgent={runningAgent}
+          agentElapsedSec={agentElapsedSec}
+          onRunAgentChat={handleRunAgentChat}
+          onCancelAgentChat={handleCancelAgentChat}
+          agentResult={agentResult}
+          onCopy={copyToClipboard}
+          notify={notify}
+          McpFormattedMarkdown={McpFormattedMarkdown}
+        />
 
-          <ZeroSniffingWebCryptoEnclaveBar
-            projectId={projectId}
-            selectedModel={agentModel}
-            onChangeModel={setAgentModel}
-            preferredProvider={agentPreferredProvider}
-            onChangePreferredProvider={setAgentPreferredProvider}
-            onShowToast={notify}
-            compact
-          />
-
-          <div
-            className="grid grid-cols-1 sm:grid-cols-2 gap-2"
-            data-action-toolbar="true"
-          >
-            {REVIEW_PRESET_PROMPTS.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                data-feature-id={preset.id}
-                onClick={() => setAgentPrompt(preset.prompt)}
-                className="inline-flex items-center gap-2 px-3 py-2 min-h-[36px] rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer transition-colors text-left"
-              >
-                <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-500" />
-                <span className="truncate">{preset.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <form onSubmit={handleRunAgentChat} className="space-y-2">
-            <textarea
-              rows={3}
-              value={agentPrompt}
-              onChange={(e) => setAgentPrompt(e.target.value)}
-              className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-xs font-mono"
-            />
-            <div className="flex flex-wrap items-center gap-2" data-action-toolbar="true">
-              <button
-                type="submit"
-                data-feature-id="MCP_EXECUTE_GROUNDED_REVIEW"
-                disabled={runningAgent}
-                className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-65 transition-colors"
-              >
-                {runningAgent ? (
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
-                ) : (
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                )}
-                <span>
-                  {runningAgent
-                    ? `Running ${agentModel} + 5 MCP Servers… (${agentElapsedSec}s)`
-                    : `Execute Grounded Review (${agentModel})`}
-                </span>
-              </button>
-              {runningAgent && (
-                <button
-                  type="button"
-                  onClick={handleCancelAgentChat}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 px-3 py-2 text-xs font-mono font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-              )}
-            </div>
-          </form>
-
-          {runningAgent && (
-            <div className="p-3.5 rounded-xl border border-blue-500/35 bg-blue-500/5 space-y-2.5 text-xs font-mono">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-extrabold text-blue-700 dark:text-blue-300">
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
-                  <span>
-                    {agentElapsedSec < 4
-                      ? 'Stage 1/2 · Calling 5 Official *.googleapis.com/mcp Servers in Parallel…'
-                      : `Stage 2/2 · Grounded Synthesis via Vertex AI ${agentModel}…`}
-                  </span>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10.5px] font-bold tabular-nums">
-                  {agentElapsedSec}s elapsed
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1.5 text-[10px]">
-                {['cloudbilling', 'storage', 'bigquery', 'logging', 'cloudquotas'].map((srv) => (
-                  <span
-                    key={srv}
-                    className={`px-2 py-0.5 rounded-full border font-bold ${
-                      agentElapsedSec >= 4
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
-                        : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
-                    }`}
-                  >
-                    {agentElapsedSec >= 4 ? '✓ ' : '⋯ '}
-                    {srv}.googleapis.com/mcp
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {agentResult && (
-            <div className="space-y-3 pt-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${
-                      agentResult.isLiveLlm
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                        : 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/40'
-                    }`}
-                  >
-                    {agentResult.isLiveLlm
-                      ? `LIVE GEMINI LLM (${agentResult.executionMode})`
-                      : 'LIVE GEMINI LLM NOT REACHED (ZERO SYNTHETIC OUTPUT)'}
-                  </span>
-                  <span>Engine: {agentResult.modelUsed}</span>
-                  {agentResult.tokenUsage?.totalTokens > 0 && (
-                    <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold">
-                      Tokens: {agentResult.tokenUsage.promptTokens} in +{' '}
-                      {agentResult.tokenUsage.outputTokens} out ={' '}
-                      {agentResult.tokenUsage.totalTokens} total
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span>Total Turn Latency: {agentResult.totalWallTimeMs}ms</span>
-                  {agentResult.synthesis && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyToClipboard(agentResult.synthesis, 'MCP Review Report')
-                      }
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
-                    >
-                      <Copy className="w-3 h-3" />
-                      <span>Copy Review</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(agentResult.mcpTraces || []).map((tr) => (
-                  <span
-                    key={`${tr.serverId}-${tr.toolName}`}
-                    className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
-                  >
-                    {tr.serverId}:{tr.toolName} ({tr.latencyMs}ms)
-                  </span>
-                ))}
-              </div>
-              {agentResult.isLiveLlm && agentResult.synthesis ? (
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 max-h-[460px] overflow-y-auto">
-                  <McpFormattedMarkdown
-                    content={agentResult.synthesis}
-                    onCopy={copyToClipboard}
-                  />
-                </div>
-              ) : (
-                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2 text-xs font-mono">
-                  <div className="font-extrabold text-rose-600 dark:text-rose-300">
-                    Live Gemini Inference Did Not Complete (Zero Synthetic Fallback Policy)
-                  </div>
-                  {(agentResult.diagnostics || []).map((diag, idx) => (
-                    <div key={idx} className="text-zinc-700 dark:text-zinc-300">
-                      • {diag}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        {/* SECTION 4: LIVE MCP WIRE AUDIT TIMELINE & 1-CLICK REPLAY */}
+        <McpWireAuditTimeline
+          ledgerData={mcpLedgerData}
+          loading={loadingLedger}
+          onRefresh={fetchMcpLedger}
+          onReplayInWorkbench={handleReplayLedgerEntry}
+          onCopy={copyToClipboard}
+        />
 
         {/* Standalone Full-Width Section: 1-Click IDE MCP Config Bundle Exporter */}
         <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 space-y-3">

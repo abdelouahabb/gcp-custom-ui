@@ -2261,6 +2261,7 @@ export function classifyDestructiveAxiosConfig(config) {
           String(body.action || '').toUpperCase()
         )) ||
       rawUrl.includes('/mcp/tools-list') ||
+      rawUrl.includes('/mcp/custom-probe') ||
       rawUrl.includes('/mcp/run-triage-chain') ||
       rawUrl.includes('/mcp/agent-chat') ||
       rawUrl.includes('/mcp/call-tool') ||
