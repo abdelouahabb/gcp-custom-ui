@@ -650,6 +650,7 @@ export default function McpSwaggerOpenApiStudio({
 
           <button
             type="button"
+            data-feature-id="MCP_SWAGGER_CI_SUITE_BTN"
             disabled={runningCiSuite}
             onClick={handleRunCiContractSuite}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-55"
@@ -665,6 +666,7 @@ export default function McpSwaggerOpenApiStudio({
           {specData && (
             <button
               type="button"
+              data-feature-id="MCP_SWAGGER_OPENAPI_DOWNLOAD"
               onClick={() =>
                 handleDownloadJson(specData, `cloudpulse-mcp-${targetServerId}-openapi-3.1.json`)
               }
@@ -677,6 +679,7 @@ export default function McpSwaggerOpenApiStudio({
 
           <button
             type="button"
+            data-feature-id="MCP_SWAGGER_POSTMAN_DOWNLOAD"
             onClick={handleDownloadPostman}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-mono font-extrabold cursor-pointer"
           >
@@ -710,6 +713,7 @@ export default function McpSwaggerOpenApiStudio({
               <button
                 key={tab.id}
                 type="button"
+                data-feature-id={tab.id === 'SDK_CODEGEN' ? 'MCP_SWAGGER_SDK_TAB' : undefined}
                 onClick={() => setViewTab(tab.id)}
                 className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
                   viewTab === tab.id
@@ -1005,6 +1009,7 @@ export default function McpSwaggerOpenApiStudio({
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
+                          data-feature-id="MCP_SWAGGER_TRY_IT_OUT"
                           disabled={isRunning}
                           onClick={() => handleTryItOut(op)}
                           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-55"

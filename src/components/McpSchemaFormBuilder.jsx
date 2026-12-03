@@ -202,6 +202,7 @@ export default function McpSchemaFormBuilder({
             <div className="inline-flex rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-0.5 text-[10.5px] font-mono font-bold">
               <button
                 type="button"
+                data-feature-id="MCP_SCHEMA_FORM_MODE"
                 onClick={() => setEditorMode('FORM')}
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded cursor-pointer transition-colors ${
                   effectiveMode === 'FORM'
@@ -214,6 +215,7 @@ export default function McpSchemaFormBuilder({
               </button>
               <button
                 type="button"
+                data-feature-id="MCP_SCHEMA_JSON_MODE"
                 onClick={() => setEditorMode('JSON')}
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded cursor-pointer transition-colors ${
                   effectiveMode === 'JSON'

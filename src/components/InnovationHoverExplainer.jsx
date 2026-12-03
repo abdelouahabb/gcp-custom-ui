@@ -5282,23 +5282,193 @@ export const INNOVATION_FEATURE_GUIDE = {
     safetyMode: 'READ_ONLY',
   },
   MCP_PAYLOAD_VIEW_RAW: {
-    badge: 'RAW JSON-RPC 2.0 WIRE PAYLOAD',
-    title: 'Inspect Raw JSON-RPC 2.0 Wire Response (`result.content` / `structuredContent`)',
+    badge: 'FULL CLIENT ↔ SERVER WIRE EXCHANGE',
+    title: 'Inspect Full Raw JSON-RPC 2.0 Wire Payload (Client Request + Server Response)',
     whatItDoes:
-      'Displays the exact unformatted JSON-RPC 2.0 response payload returned by `https://*.googleapis.com/mcp` for protocol debugging and schema inspection.',
+      'Displays both sides of the live MCP wire exchange: 1) MCP Client → Server outbound HTTP URL, headers (Authorization redacted + x-goog-user-project), and JSON-RPC request body; 2) MCP Server → Client full unmodified JSON-RPC 2.0 response envelope.',
     enterpriseValue:
-      'Gives agent developers full visibility into the underlying JSON-RPC 2.0 wire format.',
-    gcpApis: 'JSON-RPC 2.0 over HTTPS',
+      'Gives engineers 100% protocol transparency into exactly what the MCP client asks and what Google Cloud returns.',
+    gcpApis: 'JSON-RPC 2.0 over HTTPS (Streamable HTTP)',
     safetyMode: 'READ_ONLY',
   },
   MCP_COPY_PAYLOAD_BTN: {
     badge: 'COPY MCP JSON-RPC PAYLOAD',
     title: 'Copy Live MCP Tool Response Payload to Clipboard',
     whatItDoes:
-      'Copies the structured JSON or Markdown response returned by the official Google Cloud Remote MCP server directly to your clipboard.',
+      'Copies the structured JSON or full Client→Server + Server→Client wire exchange directly to your clipboard.',
     enterpriseValue:
       'Lets engineers paste live MCP ground-truth telemetry into incident tickets, PRs, or agent evaluation datasets.',
     gcpApis: 'Browser Clipboard API',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_INSPECT_ADVERTISEMENT_BTN: {
+    badge: 'LIVE MCP ADVERTISEMENT TRACE',
+    title: 'Inspect How MCP Server Advertisement Works (`initialize` + `tools/list`)',
+    whatItDoes:
+      'Opens the live 2-step server advertisement trace showing the real `initialize` capability handshake (`protocolVersion`, `serverInfo`, `capabilities`) side-by-side with the full raw `tools/list` catalog returned by Google Cloud.',
+    enterpriseValue:
+      'Makes MCP discovery 100% transparent — proves zero local plugins are needed and explains why Google Remote MCP focuses on `tools/*`.',
+    gcpApis: 'POST https://*.googleapis.com/mcp (initialize + tools/list)',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_TOOL_SELECT: {
+    badge: 'GROUPED MCP TOOL PICKER',
+    title: 'Select an Advertised MCP Tool (Grouped by Safety Annotation)',
+    whatItDoes:
+      'Lists every tool dynamically advertised by the active MCP server, grouped into `[SAFE]` Read-Only, `[WRITE]` Standard, and `[DESTRUCTIVE]` Human-Gated categories.',
+    enterpriseValue:
+      'Eliminates pill clutter on large servers (29+ tools) and makes tool safety posture obvious before invocation.',
+    gcpApis: 'MCP `tools/list` annotations (`readOnlyHint`, `destructiveHint`)',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_CUSTOM_URL_TOGGLE: {
+    badge: 'CUSTOM STREAMABLE HTTP MCP',
+    title: 'Connect & Probe Any Custom HTTPS MCP Server URL',
+    whatItDoes:
+      'Opens the Custom MCP Server Inspector so you can connect to your own Cloud Run MCP server or any third-party Streamable HTTP MCP endpoint with GCP OAuth2, custom Bearer token, or Public/No Auth.',
+    enterpriseValue:
+      'Lets teams validate custom enterprise MCP servers with live `initialize`, `ping`, `tools/list`, and `tools/call` before registering them in IDEs.',
+    gcpApis: 'POST https://<custom-mcp>/mcp (SSRF-guarded)',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_CUSTOM_PROBE_SUBMIT: {
+    badge: 'LIVE 3-METHOD MCP PROBE',
+    title: 'Run Live `initialize` + `ping` + `tools/list` Against Custom MCP Server',
+    whatItDoes:
+      'Fires parallel JSON-RPC 2.0 `initialize`, `ping`, and `tools/list` calls to your custom HTTPS MCP endpoint and loads its discovered tools directly into the Workbench.',
+    enterpriseValue:
+      'Verifies endpoint liveness, protocol version, and tool schemas in a single click.',
+    gcpApis: 'POST /api/project/:id/mcp/custom-probe',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_SCHEMA_FORM_MODE: {
+    badge: 'SCHEMA-DRIVEN FORM BUILDER',
+    title: 'Auto-Generated Typed Form from MCP `inputSchema` (2-Way Synced)',
+    whatItDoes:
+      'Renders typed inputs directly from the server’s advertised JSON `inputSchema`, including grouped GCP Region/Zone/Location dropdowns and live auto-populated dropdowns for your project’s real buckets, datasets, tables, VMs, and Cloud Run services.',
+    enterpriseValue:
+      'Eliminates hand-editing JSON and typos during live troubleshooting or stage demos while staying 2-way synced with Raw JSON.',
+    gcpApis: 'MCP `inputSchema` + Live GCP Resource Discovery',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_SCHEMA_JSON_MODE: {
+    badge: 'RAW JSON-RPC ARGUMENTS',
+    title: 'Edit Raw JSON-RPC `params.arguments` Directly',
+    whatItDoes:
+      'Switches the arguments editor to raw JSON with live syntax validation, 2-way synced with the Schema Form Builder.',
+    enterpriseValue:
+      'Supports complex nested JSON filters or SQL queries directly in the `tools/call` payload.',
+    gcpApis: 'JSON-RPC 2.0 `params.arguments`',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_AGENT_MODE_REACT: {
+    badge: 'AUTONOMOUS MULTI-TURN REACT + SSE',
+    title: 'Gemini 4 Autonomous ReAct Loop (Dynamic `tools/list` → `tools/call`)',
+    whatItDoes:
+      'Feeds live read-only `tools/list` schemas from your selected MCP servers into Gemini 4, streaming every Turn, Gemini Thought, and dynamically chosen `tools/call` hop in real time over Server-Sent Events (SSE).',
+    enterpriseValue:
+      'Demonstrates true autonomous agentic tool selection grounded in live GCP telemetry with strict read-only safety enforcement.',
+    gcpApis: 'POST /api/project/:id/mcp/agent-chat (stream=true SSE + Vertex AI Gemini 4)',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_AGENT_MODE_FAST: {
+    badge: 'FAST 1-SHOT GROUNDING',
+    title: 'Fast 5-Server Parallel MCP Snapshot',
+    whatItDoes:
+      'Executes a single parallel sweep across 5 official MCP servers (`cloudbilling`, `storage`, `bigquery`, `logging`, `cloudquotas`) and synthesizes a grounded Gemini 4 report in one turn.',
+    enterpriseValue:
+      'Ideal for ultra-fast executive briefs when you want predictable latency.',
+    gcpApis: 'POST /api/project/:id/mcp/agent-chat (mode=PARALLEL_FAST)',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_AGENT_SCOPE_GRID: {
+    badge: 'LIVE SCOPE ↔ PROMPT SYNC',
+    title: 'MCP Tool Discovery Scope (Auto-Synced with Gemini 4 Prompt)',
+    whatItDoes:
+      'Controls exactly which Google Cloud Remote MCP servers Gemini 4 is permitted to discover and call (up to 6). Checking or unchecking servers automatically updates the prompt so Gemini only investigates your chosen scope.',
+    enterpriseValue:
+      'Enforces least-privilege tool scoping for AI agents and keeps prompt intent 100% aligned with allowed MCP servers.',
+    gcpApis: 'MCP `tools/list` Read-Only Scope Filter',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_RUN_BENCHMARK_BTN: {
+    badge: 'ECHARTS LIVE MCP BENCHMARK',
+    title: 'Benchmark Online Google Cloud Remote MCP Servers (`ping` + `tools/list`)',
+    whatItDoes:
+      'Fires parallel live `ping`, `initialize`, and `tools/list` requests across flagship `*.googleapis.com/mcp` endpoints and renders ECharts comparisons of latency and Read-Only vs Destructive tool safety ratios.',
+    enterpriseValue:
+      'Gives platform architects objective latency and governance posture metrics across the GCP MCP estate.',
+    gcpApis: 'POST /api/project/:id/mcp/benchmark',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_LEDGER_REFRESH_BTN: {
+    badge: 'SESSION WIRE AUDIT TIMELINE',
+    title: 'Live MCP Wire Audit Ledger (`initialize`, `tools/list`, `ping`, `tools/call`)',
+    whatItDoes:
+      'Displays every live JSON-RPC 2.0 call and 409 Safety-Gate interception recorded during your session with full Client→Server and Server→Client wire inspection.',
+    enterpriseValue:
+      'Provides full forensic auditability of every action taken by humans or Gemini 4 agents.',
+    gcpApis: 'GET /api/project/:id/mcp/ledger',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_LEDGER_REPLAY_BTN: {
+    badge: '1-CLICK WIRE REPLAY',
+    title: 'Replay Recorded MCP `tools/call` in the Workbench',
+    whatItDoes:
+      'Loads this exact server, tool name, and JSON arguments straight back into the interactive Tool Workbench for immediate re-execution or debugging.',
+    enterpriseValue:
+      'Speeds up incident reproduction and agent prompt debugging.',
+    gcpApis: 'Workbench State Hydration',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_SWAGGER_CI_SUITE_BTN: {
+    badge: 'LIVE CI/CD CONTRACT VERIFICATION',
+    title: 'Run Read-Only MCP CI Contract Test Suite',
+    whatItDoes:
+      'Automatically verifies `initialize`, `tools/list`, and sample safe read-only `tools/call` operations on the selected MCP server while explicitly skipping `destructiveHint=true` tools, plus generates a copy-ready GitHub Actions YAML.',
+    enterpriseValue:
+      'Detects remote MCP schema drift in CI/CD before it breaks production AI agents.',
+    gcpApis: 'Live `initialize` + `tools/list` + Safe `tools/call` + GitHub Actions WIF',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_SWAGGER_OPENAPI_DOWNLOAD: {
+    badge: 'OPENAPI 3.1.0 COMPILER',
+    title: 'Download Compiled OpenAPI 3.1.0 Spec (`openapi.json`)',
+    whatItDoes:
+      'Compiles the selected MCP server’s live `tools/list` JSON schemas + CloudPulse MCP Bridge REST endpoints into a standard OpenAPI 3.1.0 JSON file.',
+    enterpriseValue:
+      'Lets governance, Apigee, Backstage, and QA teams import live MCP contracts into standard REST/API tooling.',
+    gcpApis: 'GET /api/project/:id/mcp/openapi.json',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_SWAGGER_POSTMAN_DOWNLOAD: {
+    badge: 'POSTMAN V2.1 EXPORTER',
+    title: 'Download Ready-to-Import Postman v2.1 Collection',
+    whatItDoes:
+      'Generates a Postman v2.1 JSON collection containing `initialize`, `ping`, `tools/list`, and every `tools/call` operation pre-filled with real project defaults and `x-goog-user-project` headers.',
+    enterpriseValue:
+      'Enables instant handoff to QA and backend engineers without requiring CloudPulse access.',
+    gcpApis: 'GET /api/project/:id/mcp/postman.json',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_SWAGGER_SDK_TAB: {
+    badge: 'ZERO-DEPENDENCY SDK CODEGEN',
+    title: 'Generate Typed TypeScript, Python & Go MCP Client SDKs',
+    whatItDoes:
+      'Compiles every advertised tool’s JSON `inputSchema` from the selected MCP server into a complete, copy-ready typed client class in TypeScript, Python (`google-auth`), or Go (`net/http`).',
+    enterpriseValue:
+      'Turns any live Google Cloud Remote MCP server into production-ready application code in one second.',
+    gcpApis: 'Client-side AST Codegen from Live `tools/list`',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_SWAGGER_TRY_IT_OUT: {
+    badge: 'LIVE SWAGGER EXECUTION',
+    title: 'Try It Out — Execute Live Operation Against GCP / Bridge',
+    whatItDoes:
+      'Executes the selected OpenAPI operation live with your edited JSON request body and displays the real HTTP status, latency, and JSON response inline.',
+    enterpriseValue:
+      'Combines interactive Swagger testing with real Google Cloud OAuth2 IAM enforcement.',
+    gcpApis: 'Live MCP `tools/call` or CloudPulse Bridge REST API',
     safetyMode: 'READ_ONLY',
   },
 

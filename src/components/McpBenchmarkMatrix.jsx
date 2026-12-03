@@ -170,6 +170,7 @@ export default function McpBenchmarkMatrix({
           )}
           <button
             type="button"
+            data-feature-id="MCP_RUN_BENCHMARK_BTN"
             disabled={runningBenchmark}
             onClick={onRunBenchmark}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-55"

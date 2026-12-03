@@ -98,6 +98,7 @@ export default function McpWireAuditTimeline({
 
         <button
           type="button"
+          data-feature-id="MCP_LEDGER_REFRESH_BTN"
           onClick={onRefresh}
           disabled={loading}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer disabled:opacity-50"
@@ -227,6 +228,7 @@ export default function McpWireAuditTimeline({
                     {(entry.method === 'tools/call' || !entry.method) && onReplayInWorkbench && (
                       <button
                         type="button"
+                        data-feature-id="MCP_LEDGER_REPLAY_BTN"
                         onClick={(ev) => {
                           ev.stopPropagation();
                           onReplayInWorkbench(entry);

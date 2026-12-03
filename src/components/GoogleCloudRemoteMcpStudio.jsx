@@ -3544,6 +3544,7 @@ export default function GoogleCloudRemoteMcpStudio({
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
+                data-feature-id="MCP_CUSTOM_URL_TOGGLE"
                 onClick={() => setShowCustomMcpBar((v) => !v)}
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-mono font-bold cursor-pointer transition-colors ${
                   showCustomMcpBar
@@ -3588,6 +3589,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 </select>
                 <button
                   type="submit"
+                  data-feature-id="MCP_CUSTOM_PROBE_SUBMIT"
                   disabled={probingCustomMcp}
                   className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
                 >

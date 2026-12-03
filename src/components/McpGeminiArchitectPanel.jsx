@@ -149,6 +149,7 @@ export default function McpGeminiArchitectPanel({
         >
           <button
             type="button"
+            data-feature-id="MCP_AGENT_MODE_REACT"
             onClick={() => setAgentMode('REACT_AUTONOMOUS')}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
               agentMode === 'REACT_AUTONOMOUS'
@@ -161,6 +162,7 @@ export default function McpGeminiArchitectPanel({
           </button>
           <button
             type="button"
+            data-feature-id="MCP_AGENT_MODE_FAST"
             onClick={() => setAgentMode('PARALLEL_FAST')}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
               agentMode === 'PARALLEL_FAST'
@@ -188,7 +190,10 @@ export default function McpGeminiArchitectPanel({
 
         {/* MCP Server Scope Selector (ReAct Mode) — Checkbox Cards synced live with Gemini Prompt */}
         {agentMode === 'REACT_AUTONOMOUS' && (
-          <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2.5">
+          <div
+            data-feature-id="MCP_AGENT_SCOPE_GRID"
+            className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2.5"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-extrabold text-zinc-800 dark:text-zinc-200">
