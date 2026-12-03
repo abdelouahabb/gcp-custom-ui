@@ -2834,7 +2834,7 @@ export default function VpcNetworksAndFirewalls({
             <div
               className={
                 fwLayoutMode === 'GRID'
-                  ? 'grid grid-cols-1 xl:grid-cols-2 gap-3'
+                  ? 'grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch'
                   : 'space-y-2.5'
               }
             >
@@ -2862,7 +2862,11 @@ export default function VpcNetworksAndFirewalls({
                   <div
                     id={`vpc-fw-card-${fw.name}`}
                     key={fw.id || fw.name}
-                    className={`bg-white dark:bg-[#202124] border rounded-xl p-4 shadow-sm transition-all space-y-3 ${
+                    className={`min-w-0 overflow-hidden bg-white dark:bg-[#202124] border rounded-xl p-4 shadow-sm transition-all space-y-3 ${
+                      fwLayoutMode === 'GRID'
+                        ? 'flex flex-col justify-between h-full'
+                        : ''
+                    } ${
                       isFocusedFromMap
                         ? 'border-sky-500 ring-2 ring-sky-500/40 bg-sky-500/[0.04]'
                         : fw.disabled
@@ -2875,8 +2879,14 @@ export default function VpcNetworksAndFirewalls({
                         : 'border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40'
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                      <div className="space-y-1.5">
+                    <div
+                      className={
+                        fwLayoutMode === 'GRID'
+                          ? 'flex flex-col justify-between gap-3 flex-1 min-w-0'
+                          : 'flex flex-col xl:flex-row xl:items-start justify-between gap-3 min-w-0'
+                      }
+                    >
+                      <div className="space-y-1.5 min-w-0 flex-1">
                         {/* Badges Row */}
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {isFocusedFromMap && (
@@ -3036,8 +3046,15 @@ export default function VpcNetworksAndFirewalls({
                         )}
                       </div>
 
-                      {/* Action Buttons Column: X-Ray on Map, Rule Logs, Lock to IAP, Restore Public, Enable/Disable Toggle, Edit, Delete */}
-                      <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                      {/* Action Buttons Toolbar: X-Ray on Map, Rule Logs, Lock to IAP, Restore Public, Enable/Disable Toggle, Edit, Delete */}
+                      <div
+                        data-action-toolbar="true"
+                        className={
+                          fwLayoutMode === 'GRID'
+                            ? 'flex items-center gap-1.5 flex-wrap pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80 min-w-0'
+                            : 'flex items-center gap-1.5 flex-wrap xl:justify-end min-w-0 xl:max-w-[46%]'
+                        }
+                      >
                         <button
                           type="button"
                           data-feature-id="VPC_FW_SEND_TO_SOC"

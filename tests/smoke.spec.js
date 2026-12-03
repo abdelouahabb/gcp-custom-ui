@@ -74,6 +74,20 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
       await expect(
         page.getByText(/40-Region Carbon CFE%/i).first()
       ).toBeVisible();
+
+      // 6. Verify VPC & Firewalls -> 2-Col Grid renders equal-width cards with zero horizontal overflow
+      await page.getByPlaceholder(/Filter .* studios/i).fill('VPC');
+      await page.locator('aside').getByText('VPC', { exact: true }).first().click();
+      await expect(
+        page.locator('#live-vpc-firewall-rules-section')
+      ).toBeVisible();
+      await page.getByRole('tab', { name: '2-Col Grid' }).click();
+      const hasOverflow = await page.evaluate(() => {
+        const sec = document.getElementById('live-vpc-firewall-rules-section');
+        const cards = [...(sec?.lastElementChild?.children || [])];
+        return cards.some((c) => c.scrollWidth > c.clientWidth + 1);
+      });
+      expect(hasOverflow).toBe(false);
     }
 
     expect(pageErrors).toEqual([]);
