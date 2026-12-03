@@ -76507,6 +76507,34 @@ app.post('/api/project/:projectId/mcp/agent-chat', async (req, res) => {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
 
+    const unwrapSynthesisMarkdown = (rawText) => {
+      if (!rawText) return '';
+      let s = String(rawText).trim();
+      const fencedJson = s.match(/^```(?:json)?\s*([\s\S]*?)```$/i);
+      const candidate = fencedJson ? fencedJson[1].trim() : s;
+      if (candidate.startsWith('{') && candidate.includes('"markdown"')) {
+        try {
+          const parsed = JSON.parse(candidate);
+          if (typeof parsed?.markdown === 'string' && parsed.markdown.trim()) {
+            s = parsed.markdown;
+          }
+        } catch {
+          const m = candidate.match(/"markdown"\s*:\s*"([\s\S]*)"\s*\}?\s*$/);
+          if (m && m[1]) {
+            s = m[1]
+              .replace(/\\n/g, '\n')
+              .replace(/\\t/g, '\t')
+              .replace(/\\"/g, '"')
+              .replace(/\\\\/g, '\\');
+          }
+        }
+      }
+      if (!s.includes('\n') && s.includes('\\n')) {
+        s = s.replace(/\\n/g, '\n');
+      }
+      return s.trim();
+    };
+
     const extractJsonDecision = (rawText) => {
       if (!rawText) return null;
       const trimmed = String(rawText).trim();
@@ -76818,7 +76846,7 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
 
         const decision = extractJsonDecision(llmRes.text);
         if (!decision || decision.action === 'FINAL_ANSWER' || !Array.isArray(decision.calls) || decision.calls.length === 0) {
-          finalSynthesis = decision?.markdown || llmRes.text || '';
+          finalSynthesis = unwrapSynthesisMarkdown(decision?.markdown || llmRes.text || '');
           const thought = decision?.thought || 'Synthesizing final grounded architect report from live MCP telemetry.';
           emitSse({ type: 'TURN_THOUGHT', turnNumber: turn, action: 'FINAL_ANSWER', thought, plannedCalls: [] });
           reactTurns.push({
@@ -76847,7 +76875,7 @@ Respond with STRICT VALID JSON ONLY (no prose outside JSON):
           .filter(Boolean);
 
         if (validCalls.length === 0) {
-          finalSynthesis = decision?.markdown || llmRes.text || '';
+          finalSynthesis = unwrapSynthesisMarkdown(decision?.markdown || llmRes.text || '');
           const thought = decision?.thought || 'No additional valid read-only tools requested; finalizing report.';
           emitSse({ type: 'TURN_THOUGHT', turnNumber: turn, action: 'FINAL_ANSWER', thought, plannedCalls: [] });
           reactTurns.push({

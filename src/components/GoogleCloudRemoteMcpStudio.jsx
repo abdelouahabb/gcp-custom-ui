@@ -171,7 +171,32 @@ function renderInlineMarkdownNodes(text, keyPrefix = 'inl') {
 
 function McpFormattedMarkdown({ content, onCopy }) {
   if (!content) return null;
-  const raw = String(content).replace(/\r\n/g, '\n');
+  let cleaned = String(content).replace(/\r\n/g, '\n').trim();
+  // Unwrap accidental JSON FINAL_ANSWER wrapper or escaped \n sequences so Markdown always renders cleanly
+  const fencedJson = cleaned.match(/^```(?:json)?\s*([\s\S]*?)```$/i);
+  const jsonCandidate = fencedJson ? fencedJson[1].trim() : cleaned;
+  if (jsonCandidate.startsWith('{') && jsonCandidate.includes('"markdown"')) {
+    try {
+      const parsed = JSON.parse(jsonCandidate);
+      if (typeof parsed?.markdown === 'string' && parsed.markdown.trim()) {
+        cleaned = parsed.markdown.replace(/\r\n/g, '\n').trim();
+      }
+    } catch {
+      const m = jsonCandidate.match(/"markdown"\s*:\s*"([\s\S]*)"\s*\}?\s*$/);
+      if (m && m[1]) {
+        cleaned = m[1]
+          .replace(/\\n/g, '\n')
+          .replace(/\\t/g, '\t')
+          .replace(/\\"/g, '"')
+          .replace(/\\\\/g, '\\')
+          .trim();
+      }
+    }
+  }
+  if (!cleaned.includes('\n') && cleaned.includes('\\n')) {
+    cleaned = cleaned.replace(/\\n/g, '\n');
+  }
+  const raw = cleaned;
 
   // Split by fenced code blocks ```lang ... ```
   const segments = [];
