@@ -79,28 +79,53 @@ const REVIEW_PRESET_PROMPTS = [
   {
     id: 'ESTATE_FINOPS',
     label: 'Review Full Estate & FinOps',
+    servers: ['cloudbilling', 'storage', 'bigquery', 'logging', 'cloudquotas'],
     prompt:
       'Review my live Cloud Billing status, Cloud Storage buckets, BigQuery datasets, and recent Cloud Audit logs via official Google Cloud Remote MCP servers, and recommend FinOps & security actions.',
   },
   {
     id: 'ZERO_TRUST_SECURITY',
     label: 'Review IAM & Zero-Trust Posture',
+    servers: ['storage', 'logging', 'compute', 'cloudbilling'],
     prompt:
       'Review my project IAM posture, public bucket exposure risks, and audit log anomalies via official Google Cloud Remote MCP servers and provide gcloud remediation commands.',
   },
   {
     id: 'DATA_LAKEHOUSE',
     label: 'Review BigQuery & Storage Lakehouse',
+    servers: ['bigquery', 'storage'],
     prompt:
       'Review my BigQuery datasets, Cloud Storage buckets, and partitioning/lifecycle best practices using official Google Cloud Remote MCP servers.',
   },
   {
     id: 'SRE_RELIABILITY',
     label: 'Review SRE Logs & Error Rate',
+    servers: ['logging', 'monitoring', 'run', 'compute'],
     prompt:
       'Review recent Cloud Logging entries, error patterns, and service health telemetry via official Google Cloud Remote MCP servers and suggest SRE reliability improvements.',
   },
 ];
+
+const SERVER_PROMPT_TOPICS = {
+  cloudbilling: 'Cloud Billing status & cost controls',
+  storage: 'Cloud Storage buckets & security posture',
+  bigquery: 'BigQuery datasets & analytics tables',
+  logging: 'recent Cloud Audit & application logs',
+  cloudquotas: 'GCP API quota utilization',
+  compute: 'Compute Engine VM instances',
+  run: 'Cloud Run services & revisions',
+  monitoring: 'Cloud Monitoring metrics & alerts',
+};
+
+function buildScopedMcpPrompt(serverIds = []) {
+  const topics = (serverIds || []).map((id) => SERVER_PROMPT_TOPICS[id]).filter(Boolean);
+  if (topics.length === 0) return '';
+  const listStr =
+    topics.length === 1
+      ? topics[0]
+      : `${topics.slice(0, -1).join(', ')}, and ${topics[topics.length - 1]}`;
+  return `Review my live ${listStr} via official Google Cloud Remote MCP servers and recommend concrete FinOps, security, and SRE next steps.`;
+}
 
 function renderInlineMarkdownNodes(text, keyPrefix = 'inl') {
   if (!text) return null;
@@ -826,6 +851,7 @@ export default function GoogleCloudRemoteMcpStudio({
     'logging',
     'cloudquotas',
   ]);
+  const [agentPromptIsCustom, setAgentPromptIsCustom] = useState(false);
 
   // Custom HTTPS MCP Server Inspector state
   const [showCustomMcpBar, setShowCustomMcpBar] = useState(false);
@@ -1403,18 +1429,38 @@ export default function GoogleCloudRemoteMcpStudio({
     }
   }, [projectId]);
 
+  const applyAgentServerScope = (nextServers) => {
+    setAgentSelectedServers(nextServers);
+    if (!agentPromptIsCustom) {
+      setAgentPrompt(buildScopedMcpPrompt(nextServers));
+    }
+  };
+
   const handleToggleAgentServer = (srvId) => {
-    setAgentSelectedServers((prev) => {
-      if (prev.includes(srvId)) {
-        if (prev.length <= 1) return prev;
-        return prev.filter((id) => id !== srvId);
-      }
-      if (prev.length >= 6) {
-        notify('Maximum 6 MCP servers per ReAct discovery scope.');
-        return prev;
-      }
-      return [...prev, srvId];
-    });
+    const exists = agentSelectedServers.includes(srvId);
+    if (exists) {
+      applyAgentServerScope(agentSelectedServers.filter((id) => id !== srvId));
+      return;
+    }
+    if (agentSelectedServers.length >= 6) {
+      notify('Maximum 6 MCP servers per ReAct discovery scope.');
+      return;
+    }
+    applyAgentServerScope([...agentSelectedServers, srvId]);
+  };
+
+  const handleSelectAgentPreset = (preset) => {
+    if (!preset) return;
+    if (Array.isArray(preset.servers) && preset.servers.length > 0) {
+      setAgentSelectedServers(preset.servers);
+    }
+    setAgentPrompt(preset.prompt);
+    setAgentPromptIsCustom(false);
+  };
+
+  const handleSyncPromptToScope = () => {
+    setAgentPrompt(buildScopedMcpPrompt(agentSelectedServers));
+    setAgentPromptIsCustom(false);
   };
 
   const handleProbeCustomMcp = async (e) => {
@@ -4576,8 +4622,15 @@ export default function GoogleCloudRemoteMcpStudio({
           setAgentMode={setAgentMode}
           agentSelectedServers={agentSelectedServers}
           onToggleAgentServer={handleToggleAgentServer}
+          onSetAgentServerScope={applyAgentServerScope}
+          onSelectAgentPreset={handleSelectAgentPreset}
+          agentPromptIsCustom={agentPromptIsCustom}
+          onSyncPromptToScope={handleSyncPromptToScope}
           agentPrompt={agentPrompt}
-          setAgentPrompt={setAgentPrompt}
+          setAgentPrompt={(val) => {
+            setAgentPrompt(val);
+            setAgentPromptIsCustom(true);
+          }}
           reviewPresetPrompts={REVIEW_PRESET_PROMPTS}
           runningAgent={runningAgent}
           agentElapsedSec={agentElapsedSec}

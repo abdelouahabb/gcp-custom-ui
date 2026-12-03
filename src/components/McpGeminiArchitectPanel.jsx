@@ -46,6 +46,10 @@ export default function McpGeminiArchitectPanel({
   setAgentMode,
   agentSelectedServers,
   onToggleAgentServer,
+  onSetAgentServerScope,
+  onSelectAgentPreset,
+  agentPromptIsCustom,
+  onSyncPromptToScope,
   agentPrompt,
   setAgentPrompt,
   reviewPresetPrompts,
@@ -182,45 +186,91 @@ export default function McpGeminiArchitectPanel({
           compact
         />
 
-        {/* MCP Server Scope Selector (ReAct Mode) */}
+        {/* MCP Server Scope Selector (ReAct Mode) — Checkbox Cards synced live with Gemini Prompt */}
         {agentMode === 'REACT_AUTONOMOUS' && (
-          <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2">
+          <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-              <span className="font-extrabold text-zinc-700 dark:text-zinc-300">
-                MCP Tool Discovery Scope ({agentSelectedServers.length}/6 servers max)
-              </span>
-              <span className="text-[10px] text-zinc-500">
-                Gemini 4 runs live <code className="font-mono">tools/list</code> on selected servers &amp; filters out destructive tools
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-extrabold text-zinc-800 dark:text-zinc-200">
+                  MCP Tool Discovery Scope ({agentSelectedServers.length}/6 servers)
+                </span>
+                <span className="text-[10px] text-zinc-500">
+                  {agentPromptIsCustom
+                    ? 'Custom prompt active'
+                    : 'Prompt auto-syncs to selected servers'}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5" data-action-toolbar="true">
+                {agentPromptIsCustom && agentSelectedServers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={onSyncPromptToScope}
+                    className="px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 font-bold text-[10.5px] hover:bg-amber-500/20 cursor-pointer"
+                  >
+                    Sync Prompt to Selected MCPs
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSetAgentServerScope?.([
+                      'cloudbilling',
+                      'storage',
+                      'bigquery',
+                      'logging',
+                      'cloudquotas',
+                    ])
+                  }
+                  className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 font-bold text-[10.5px] hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                >
+                  Default (5)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSetAgentServerScope?.([])}
+                  className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-red-600 dark:text-red-400 font-bold text-[10.5px] hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5" data-action-toolbar="true">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" data-action-toolbar="true">
               {AGENT_SCOPE_SERVERS.map((srv) => {
                 const active = agentSelectedServers.includes(srv.id);
+                const disabled = !active && agentSelectedServers.length >= 6;
                 return (
-                  <button
+                  <label
                     key={srv.id}
-                    type="button"
-                    onClick={() => onToggleAgentServer(srv.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border cursor-pointer transition-colors ${
+                    className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-mono transition-colors ${
                       active
-                        ? 'bg-amber-500 text-zinc-950 border-amber-500'
-                        : 'bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/50'
+                        ? 'border-amber-500 bg-amber-500/10 text-zinc-900 dark:text-zinc-100 cursor-pointer'
+                        : disabled
+                          ? 'border-zinc-200 dark:border-zinc-800 bg-zinc-100/60 dark:bg-zinc-950/40 text-zinc-400 cursor-not-allowed opacity-60'
+                          : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer'
                     }`}
                   >
-                    <span className={`w-1.5 h-1.5 rounded-full ${active ? 'bg-zinc-950' : 'bg-zinc-400'}`} />
-                    <span>{srv.label}</span>
-                    <span className="text-[9.5px] opacity-75">({srv.id})</span>
-                  </button>
+                    <input
+                      type="checkbox"
+                      checked={active}
+                      disabled={disabled}
+                      onChange={() => onToggleAgentServer(srv.id)}
+                      className="rounded border-zinc-400 accent-amber-500 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="font-extrabold truncate leading-tight">{srv.label}</div>
+                      <div className="text-[10px] text-zinc-500 truncate">{srv.id}</div>
+                    </div>
+                  </label>
                 );
               })}
             </div>
           </div>
         )}
 
-        {/* Compact Preset Prompt Chips */}
+        {/* Compact Preset Prompt Chips (Auto-syncs both MCP Scope + Prompt) */}
         <div className="space-y-1.5">
           <div className="text-[10.5px] font-mono font-bold uppercase text-zinc-500">
-            Quick Architect Briefs
+            Quick Architect Briefs (Auto-selects matching MCP servers)
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" data-action-toolbar="true">
             {reviewPresetPrompts.map((preset) => {
@@ -230,7 +280,9 @@ export default function McpGeminiArchitectPanel({
                   key={preset.label}
                   type="button"
                   data-feature-id={preset.id}
-                  onClick={() => setAgentPrompt(preset.prompt)}
+                  onClick={() =>
+                    onSelectAgentPreset ? onSelectAgentPreset(preset) : setAgentPrompt(preset.prompt)
+                  }
                   className={`inline-flex items-center gap-2 px-3 py-2 min-h-[38px] rounded-lg border text-xs font-mono font-bold cursor-pointer transition-colors text-left ${
                     isSelected
                       ? 'border-amber-500 bg-amber-500/10 text-amber-900 dark:text-amber-200'
@@ -251,7 +303,11 @@ export default function McpGeminiArchitectPanel({
             rows={3}
             value={agentPrompt}
             onChange={(e) => setAgentPrompt(e.target.value)}
-            placeholder="Ask Gemini 4 to investigate billing, storage, BigQuery datasets, logs, quotas, or compute across live Remote MCP servers..."
+            placeholder={
+              agentMode === 'REACT_AUTONOMOUS' && agentSelectedServers.length === 0
+                ? 'Select at least 1 MCP server above to scope your Gemini 4 review...'
+                : 'Ask Gemini 4 to investigate your selected Google Cloud Remote MCP servers...'
+            }
             className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
           />
           <div className="flex flex-wrap items-center justify-between gap-2" data-action-toolbar="true">
@@ -259,8 +315,12 @@ export default function McpGeminiArchitectPanel({
               <button
                 type="submit"
                 data-feature-id="MCP_EXECUTE_GROUNDED_REVIEW"
-                disabled={runningAgent}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-65 transition-colors shadow-sm"
+                disabled={
+                  runningAgent ||
+                  !agentPrompt.trim() ||
+                  (agentMode === 'REACT_AUTONOMOUS' && agentSelectedServers.length === 0)
+                }
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-zinc-300 dark:disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer transition-colors shadow-sm"
               >
                 {runningAgent ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
@@ -270,9 +330,11 @@ export default function McpGeminiArchitectPanel({
                 <span>
                   {runningAgent
                     ? `Running ${agentMode === 'REACT_AUTONOMOUS' ? 'ReAct Loop' : 'Snapshot'} (${agentModel}) · ${agentElapsedSec}s`
-                    : agentMode === 'REACT_AUTONOMOUS'
-                      ? `Run Autonomous ReAct Architect (${agentModel})`
-                      : `Run Fast 5-Server Review (${agentModel})`}
+                    : agentMode === 'REACT_AUTONOMOUS' && agentSelectedServers.length === 0
+                      ? 'Select at least 1 MCP server above'
+                      : agentMode === 'REACT_AUTONOMOUS'
+                        ? `Run Autonomous ReAct Architect (${agentSelectedServers.length} MCPs · ${agentModel})`
+                        : `Run Fast 5-Server Review (${agentModel})`}
                 </span>
               </button>
               {runningAgent && (
