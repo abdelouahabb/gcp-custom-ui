@@ -51,6 +51,11 @@ const gcpHttp = axios.create({
   timeout: 10000,
 });
 
+// Force IPv4 keep-alive agents on global axios as well so raw axios.post/get calls
+// (e.g. Remote MCP JSON-RPC to *.googleapis.com/mcp) never stall for 10s on dead IPv6 routes.
+axios.defaults.httpsAgent = ipv4HttpsAgent;
+axios.defaults.httpAgent = ipv4HttpAgent;
+
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 
@@ -75000,7 +75005,41 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
         .json({ error: 'Valid https://*.googleapis.com/mcp endpointUrl is required.' });
     }
 
-    const [initRes, rpcRes] = await Promise.all([
+    const invokeToolsListWithRetry = async () => {
+      try {
+        return await invokeGoogleRemoteMcpJsonRpc({
+          endpointUrl,
+          method: 'tools/list',
+          params: {},
+          token,
+          projectId,
+          timeoutMs: 15000,
+        });
+      } catch (firstErr) {
+        const cached = serverId ? mcpToolSchemaCache.get(`${serverId}:${projectId}`) : null;
+        if (cached && cached.length > 0) {
+          return {
+            httpStatus: 200,
+            latencyMs: 0,
+            data: { result: { tools: cached } },
+            wireRequest: null,
+            wireResponse: null,
+          };
+        }
+        return invokeGoogleRemoteMcpJsonRpc({
+          endpointUrl,
+          method: 'tools/list',
+          params: {},
+          token,
+          projectId,
+          timeoutMs: 18000,
+        }).catch(() => {
+          throw firstErr;
+        });
+      }
+    };
+
+    const [initRes, rpcRes, locHints] = await Promise.all([
       invokeGoogleRemoteMcpJsonRpc({
         endpointUrl,
         method: 'initialize',
@@ -75011,7 +75050,7 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
         },
         token,
         projectId,
-        timeoutMs: 8000,
+        timeoutMs: 12000,
       }).catch((err) => ({
         httpStatus: 500,
         latencyMs: 0,
@@ -75019,24 +75058,14 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
         wireRequest: null,
         wireResponse: null,
       })),
-      invokeGoogleRemoteMcpJsonRpc({
-        endpointUrl,
-        method: 'tools/list',
-        params: {},
-        token,
-        projectId,
-        timeoutMs: 10000,
-      }),
+      invokeToolsListWithRetry(),
+      detectProjectMcpLocationHints(projectId, token, region, callerEmail),
     ]);
 
     const rawTools = rpcRes.data?.result?.tools || [];
     if (serverId && rawTools.length > 0) {
       mcpToolSchemaCache.set(`${serverId}:${projectId}`, rawTools);
     }
-
-    // Dynamically discover actual live zones & regions across Compute, Cloud Run, GKE, AlloyDB, and Cloud SQL
-    // so every regional/zonal MCP tool pre-fills the real location where resources live instead of assuming defaults.
-    const locHints = await detectProjectMcpLocationHints(projectId, token, region, callerEmail);
     const effectiveRegionByServer = {
       compute: locHints.computeRegion || locHints.primaryRegion,
       run: locHints.runRegion || locHints.primaryRegion,
