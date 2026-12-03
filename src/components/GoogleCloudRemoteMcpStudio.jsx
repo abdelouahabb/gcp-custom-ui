@@ -407,10 +407,13 @@ function McpStructuredPayloadView({
   parsedContent,
   textContent,
   rawJsonRpc,
+  wireRequest,
+  wireResponse,
   onCopy,
   compact = false,
 }) {
   const [viewMode, setViewMode] = useState('FORMATTED'); // 'FORMATTED' | 'RAW'
+  const [expandFullRaw, setExpandFullRaw] = useState(false);
 
   const effectiveParsed = useMemo(() => {
     if (parsedContent && typeof parsedContent === 'object') return parsedContent;
@@ -427,12 +430,41 @@ function McpStructuredPayloadView({
     return null;
   }, [parsedContent, textContent]);
 
-  const rawString = useMemo(() => {
+  // Full unmodified JSON-RPC 2.0 server response envelope (never stripped to inner parsedContent)
+  const rawResponseBody = wireResponse?.body ?? rawJsonRpc ?? null;
+  const rawResponseString = useMemo(() => {
+    if (rawResponseBody !== null && rawResponseBody !== undefined) {
+      return typeof rawResponseBody === 'string'
+        ? rawResponseBody
+        : JSON.stringify(rawResponseBody, null, 2);
+    }
     if (effectiveParsed) return JSON.stringify(effectiveParsed, null, 2);
     if (textContent) return String(textContent);
-    if (rawJsonRpc) return JSON.stringify(rawJsonRpc, null, 2);
     return '';
-  }, [effectiveParsed, textContent, rawJsonRpc]);
+  }, [rawResponseBody, effectiveParsed, textContent]);
+
+  const rawRequestString = useMemo(() => {
+    if (!wireRequest) return '';
+    return JSON.stringify(wireRequest, null, 2);
+  }, [wireRequest]);
+
+  const copyPayloadString = useMemo(() => {
+    if (viewMode === 'RAW') {
+      if (wireRequest || wireResponse || rawJsonRpc) {
+        return JSON.stringify(
+          {
+            ...(wireRequest ? { mcpClientToServerRequest: wireRequest } : {}),
+            mcpServerToClientResponse: wireResponse || { body: rawResponseBody ?? effectiveParsed ?? textContent },
+          },
+          null,
+          2
+        );
+      }
+      return rawResponseString;
+    }
+    if (effectiveParsed) return JSON.stringify(effectiveParsed, null, 2);
+    return rawResponseString;
+  }, [viewMode, wireRequest, wireResponse, rawJsonRpc, rawResponseBody, effectiveParsed, textContent, rawResponseString]);
 
   // Extract array of items if the JSON object wraps a list (e.g. buckets, items, datasets, entries, results, services, recommendations)
   const structuredSummary = useMemo(() => {
@@ -486,27 +518,79 @@ function McpStructuredPayloadView({
             <span>Raw JSON-RPC</span>
           </button>
         </div>
-        {onCopy && rawString && (
-          <button
-            type="button"
-            data-feature-id="MCP_COPY_PAYLOAD_BTN"
-            onClick={() => onCopy(rawString, 'MCP response payload')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
-          >
-            <Copy className="w-3.5 h-3.5 shrink-0" />
-            <span>Copy</span>
-          </button>
-        )}
+        <div className="flex items-center gap-1.5">
+          {viewMode === 'RAW' && (
+            <button
+              type="button"
+              onClick={() => setExpandFullRaw((v) => !v)}
+              className="px-2.5 py-1.5 min-h-[32px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
+            >
+              {expandFullRaw ? 'Compact Height' : 'Expand Full'}
+            </button>
+          )}
+          {onCopy && copyPayloadString && (
+            <button
+              type="button"
+              data-feature-id="MCP_COPY_PAYLOAD_BTN"
+              onClick={() =>
+                onCopy(
+                  copyPayloadString,
+                  viewMode === 'RAW' ? 'Full MCP Raw JSON-RPC wire exchange' : 'MCP response payload'
+                )
+              }
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
+            >
+              <Copy className="w-3.5 h-3.5 shrink-0" />
+              <span>{viewMode === 'RAW' ? 'Copy Full Wire' : 'Copy'}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {viewMode === 'RAW' ? (
-        <pre
-          className={`p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap ${
-            compact ? 'max-h-44' : 'max-h-72'
-          }`}
-        >
-          {rawString}
-        </pre>
+        <div className="space-y-2.5">
+          {wireRequest && (
+            <div className="rounded-xl border border-amber-500/35 bg-zinc-950 overflow-hidden">
+              <div className="px-3 py-1.5 border-b border-zinc-800 bg-zinc-900/90 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono">
+                <span className="font-extrabold text-amber-400">
+                  1. MCP CLIENT &rarr; SERVER (OUTBOUND HTTP + JSON-RPC 2.0 REQUEST)
+                </span>
+                <span className="text-zinc-400 break-all">
+                  {wireRequest.httpMethod || 'POST'} {wireRequest.url}
+                </span>
+              </div>
+              <pre
+                className={`p-3 text-amber-200 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed ${
+                  expandFullRaw ? '' : compact ? 'max-h-44' : 'max-h-72'
+                }`}
+              >
+                {rawRequestString}
+              </pre>
+            </div>
+          )}
+          <div className="rounded-xl border border-emerald-500/35 bg-zinc-950 overflow-hidden">
+            <div className="px-3 py-1.5 border-b border-zinc-800 bg-zinc-900/90 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono">
+              <span className="font-extrabold text-emerald-400">
+                {wireRequest ? '2. ' : ''}MCP SERVER &rarr; CLIENT (FULL RAW JSON-RPC 2.0 RESPONSE)
+              </span>
+              {wireResponse && (
+                <span className="text-zinc-400">
+                  HTTP {wireResponse.httpStatus} · {wireResponse.latencyMs}ms
+                  {wireResponse.headers?.['content-type']
+                    ? ` · ${wireResponse.headers['content-type']}`
+                    : ''}
+                </span>
+              )}
+            </div>
+            <pre
+              className={`p-3 text-emerald-200 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed ${
+                expandFullRaw ? '' : compact ? 'max-h-56' : 'max-h-96'
+              }`}
+            >
+              {rawResponseString}
+            </pre>
+          </div>
+        </div>
       ) : structuredSummary ? (
         <div
           className={`p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2.5 overflow-y-auto ${
@@ -725,6 +809,7 @@ export default function GoogleCloudRemoteMcpStudio({
   const [demoModeOpen, setDemoModeOpen] = useState(false);
   const [demoBeatIdx, setDemoBeatIdx] = useState(0);
   const [wireEnvelopeView, setWireEnvelopeView] = useState('TOOLS_CALL'); // 'TOOLS_LIST' | 'TOOLS_CALL' | 'HIDDEN'
+  const [showToolsListRawResponse, setShowToolsListRawResponse] = useState(false);
 
   const scrollToMcpSection = (elId) => {
     setTimeout(() => {
@@ -3640,13 +3725,65 @@ export default function GoogleCloudRemoteMcpStudio({
                             <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
                               Authorization: Bearer &lt;OAuth2&gt;
                             </span>
+                            <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+                              Content-Type: application/json
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+                              Accept: application/json, text/event-stream
+                            </span>
                             <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold">
                               x-goog-user-project: {projectId}
                             </span>
                           </div>
-                          <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[11px] overflow-x-auto max-h-40 leading-relaxed">
+                          <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[11px] overflow-x-auto max-h-48 leading-relaxed">
                             {JSON.stringify(envelope, null, 2)}
                           </pre>
+                          {effectiveWireView === 'TOOLS_LIST' && serverToolsData?.rawJsonRpc && (
+                            <div className="space-y-1.5 pt-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setShowToolsListRawResponse((v) => !v)}
+                                  className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                                >
+                                  {showToolsListRawResponse
+                                    ? 'Hide Full Raw tools/list Server Response'
+                                    : `Show Full Raw tools/list Server Response (${serverToolsData.toolCount || 0} tools)`}
+                                </button>
+                                {showToolsListRawResponse && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      copyToClipboard(
+                                        JSON.stringify(
+                                          {
+                                            mcpClientToServerRequest: serverToolsData.wireRequest || envelope,
+                                            mcpServerToClientResponse: serverToolsData.wireResponse || {
+                                              httpStatus: serverToolsData.httpStatus,
+                                              latencyMs: serverToolsData.latencyMs,
+                                              body: serverToolsData.rawJsonRpc,
+                                            },
+                                          },
+                                          null,
+                                          2
+                                        ),
+                                        'Full tools/list MCP wire exchange'
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                                  >
+                                    <Copy className="w-3 h-3" />
+                                    <span>Copy Full tools/list Wire</span>
+                                  </button>
+                                )}
+                              </div>
+                              {showToolsListRawResponse && (
+                                <pre className="p-2.5 rounded-lg bg-zinc-950 text-sky-200 border border-zinc-800 text-[11px] overflow-x-auto max-h-96 whitespace-pre-wrap leading-relaxed">
+                                  {JSON.stringify(serverToolsData.rawJsonRpc, null, 2)}
+                                </pre>
+                              )}
+                            </div>
+                          )}
                         </div>
                       );
                     })()}
@@ -3745,6 +3882,8 @@ export default function GoogleCloudRemoteMcpStudio({
                     parsedContent={toolCallResult.parsedContent}
                     textContent={toolCallResult.textContent}
                     rawJsonRpc={toolCallResult.rawJsonRpc}
+                    wireRequest={toolCallResult.wireRequest}
+                    wireResponse={toolCallResult.wireResponse}
                     onCopy={copyToClipboard}
                   />
                 </div>
@@ -3934,6 +4073,9 @@ export default function GoogleCloudRemoteMcpStudio({
                   <McpStructuredPayloadView
                     parsedContent={st.parsedContent}
                     textContent={st.textContent || st.outputPreview}
+                    rawJsonRpc={st.rawJsonRpc}
+                    wireRequest={st.wireRequest}
+                    wireResponse={st.wireResponse}
                     onCopy={copyToClipboard}
                     compact
                   />

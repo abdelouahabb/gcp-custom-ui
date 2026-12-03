@@ -74721,14 +74721,15 @@ async function invokeGoogleRemoteMcpJsonRpc({
   timeoutMs = 10000,
 }) {
   const t0 = Date.now();
+  const requestBody = {
+    jsonrpc: '2.0',
+    id: Date.now(),
+    method,
+    params,
+  };
   const resp = await axios.post(
     endpointUrl,
-    {
-      jsonrpc: '2.0',
-      id: Date.now(),
-      method,
-      params,
-    },
+    requestBody,
     {
       timeout: timeoutMs,
       validateStatus: () => true,
@@ -74741,10 +74742,33 @@ async function invokeGoogleRemoteMcpJsonRpc({
     }
   );
   const latencyMs = Date.now() - t0;
+  const responseHeaders = {};
+  if (resp.headers && typeof resp.headers === 'object') {
+    for (const key of ['content-type', 'mcp-session-id', 'x-mcp-session-id', 'date', 'server']) {
+      if (resp.headers[key]) responseHeaders[key] = resp.headers[key];
+    }
+  }
   return {
     httpStatus: resp.status,
     latencyMs,
     data: resp.data,
+    wireRequest: {
+      httpMethod: 'POST',
+      url: endpointUrl,
+      headers: {
+        Authorization: 'Bearer <OAuth2-Access-Token>',
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        'x-goog-user-project': projectId,
+      },
+      body: requestBody,
+    },
+    wireResponse: {
+      httpStatus: resp.status,
+      latencyMs,
+      headers: responseHeaders,
+      body: resp.data,
+    },
   };
 }
 
@@ -74950,6 +74974,9 @@ app.post('/api/project/:projectId/mcp/tools-list', async (req, res) => {
       toolCount: tools.length,
       tools,
       rpcError: rpcRes.data?.error || null,
+      wireRequest: rpcRes.wireRequest,
+      wireResponse: rpcRes.wireResponse,
+      rawJsonRpc: rpcRes.data,
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
@@ -75091,6 +75118,8 @@ app.post('/api/project/:projectId/mcp/call-tool', async (req, res) => {
       textContent,
       parsedContent,
       rawJsonRpc: rpcRes.data,
+      wireRequest: rpcRes.wireRequest,
+      wireResponse: rpcRes.wireResponse,
       ledgerEntry,
     });
   } catch (err) {
@@ -75332,6 +75361,9 @@ app.post('/api/project/:projectId/mcp/run-triage-chain', async (req, res) => {
             isError: isStepError,
             parsedContent,
             textContent,
+            rawJsonRpc: rpcRes.data,
+            wireRequest: rpcRes.wireRequest,
+            wireResponse: rpcRes.wireResponse,
             outputPreview: formattedPreview.slice(0, 2400),
           };
         } catch (err) {
