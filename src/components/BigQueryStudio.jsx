@@ -340,14 +340,14 @@ export default function BigQueryStudio({
   const [selectedSchemaCols, setSelectedSchemaCols] = useState([]);
 
   // Sub-Tab 6: BigQuery AI (Gemini / Vector ScaNN / TimesFM) & Continuous SQL Streaming state
-  const [bqAiModel, setBqAiModel] = useState('gemini-3.8-flash');
+  const [bqAiModel, setBqAiModel] = useState('gemini-4-neon');
   const [bqEmbeddingModel, setBqEmbeddingModel] =
     useState('text-embedding-005');
 
   // Auto-upgrade any stale 'gemini-2.5-flash' state or Spanner-only 'Orders' SQL from prior HMR state
   useEffect(() => {
     if (bqAiModel === 'gemini-2.5-flash') {
-      setBqAiModel('gemini-3.8-flash');
+      setBqAiModel('gemini-4-neon');
     }
     setSqlInput((prev) => {
       if (typeof prev !== 'string') return prev;
@@ -371,7 +371,7 @@ ORDER BY committed_at DESC
 LIMIT 25;`;
       }
       return prev.includes('gemini-2.5-flash')
-        ? prev.replace(/gemini-2\.5-flash/g, 'gemini-3.8-flash')
+        ? prev.replace(/gemini-2\.5-flash/g, 'gemini-4-neon')
         : prev;
     });
     setQueryResult((prev) => {
@@ -394,7 +394,7 @@ LIMIT 25;`;
                 ...r,
                 ai_prompt_preview: r.ai_prompt_preview.replace(
                   /gemini-2\.5-flash/g,
-                  'gemini-3.8-flash'
+                  'gemini-4-neon'
                 ),
               }
             : r
@@ -3989,14 +3989,8 @@ LIMIT 25;`;
                 <option value="gemini-4-carbon">
                   gemini-4-carbon (Frontier Deep Reasoning SQL · 1M)
                 </option>
-                <option value="gemini-4-argon">
-                  gemini-4-argon (Balanced Frontier Thinking SQL · 1M)
-                </option>
-                <option value="gemini-3.8-flash">
-                  gemini-3.8-flash (Gen-3 Low-Latency SQL)
-                </option>
-                <option value="gemini-3.1-pro">
-                  gemini-3.1-pro (Gen-3 Deep Reasoning SQL)
+                <option value="gemini-3.8-flash-cyber">
+                  gemini-3.8-flash-cyber (Cybersecurity Defense SQL · Fairwind)
                 </option>
               </select>
             </div>

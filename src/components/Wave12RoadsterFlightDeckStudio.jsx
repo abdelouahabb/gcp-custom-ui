@@ -51,7 +51,7 @@ const FLIGHT_DECK_TABS = [
   {
     id: 'FLIGHT_DIRECTOR',
     step: '04',
-    title: 'Gemini 3.8 Flash Flight Director — Ops Advisor',
+    title: 'Gemini 4 Neon Flight Director — Ops Advisor',
     subtitle: 'Live Telemetry + Developer Knowledge MCP Briefing',
     icon: Sparkles,
   },

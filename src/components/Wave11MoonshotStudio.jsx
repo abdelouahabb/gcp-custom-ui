@@ -94,7 +94,7 @@ const FIRESTORE_DOC_PRESETS = [
     label: '3. AI Agent Session Memory',
     collection: 'cloudpulse_agent_memory',
     payload: {
-      agentId: 'gemini-3.8-flash-sre-commander',
+      agentId: 'gemini-4-neon-sre-commander',
       mcpServersConnected: 48,
       lastToolInvoked: 'compute.googleapis.com/firewalls.patch',
       tokenBudgetRemaining: 94200,

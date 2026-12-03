@@ -131,7 +131,7 @@ export const INNOVATION_FEATURE_GUIDE = {
       'Connects directly to Google Cloud’s 48 official https://*.googleapis.com/mcp endpoints over JSON-RPC 2.0 to inspect live tools/list schemas, invoke tools/call with safety gates, run 4-server triage chains, and export IDE configs.',
     enterpriseValue:
       'Lets AI/MLOps engineers and platform teams test, govern, and export official Google Cloud MCP tool configurations for Gemini CLI, Claude Code, and Cursor with zero local proxy setup.',
-    gcpApis: 'https://*.googleapis.com/mcp (JSON-RPC 2.0) · Vertex AI Gemini 3.8 Flash',
+    gcpApis: 'https://*.googleapis.com/mcp (JSON-RPC 2.0) · Vertex AI Gemini 4 Neon',
     safetyMode: 'READ_ONLY',
   },
   LOCAL_EMULATORS: {
@@ -2633,7 +2633,7 @@ export const INNOVATION_FEATURE_GUIDE = {
     badge: 'ANALYTICS, SLSA & LOG RCA',
     title: 'Supply-Chain SLSA & Log RCA Studio — BigQuery Anomaly SQL, SLSA Supply-Chain, Log Surgeon & TLS 1.3',
     whatItDoes:
-      'Combines 4 live production tools: (1) BigQuery Z-Score & Cosine Vector SQL Engine, (2) Cloud Build + Artifact Registry SLSA v1.0 Provenance Attestor, (3) Cloud Logging + Gemini 3.8 Flash Root-Cause Surgeon, and (4) Live TLS 1.3 X.509 Certificate Inspector.',
+      'Combines 4 live production tools: (1) BigQuery Z-Score & Cosine Vector SQL Engine, (2) Cloud Build + Artifact Registry SLSA v1.0 Provenance Attestor, (3) Cloud Logging + Gemini 4 Neon Root-Cause Surgeon, and (4) Live TLS 1.3 X.509 Certificate Inspector.',
     enterpriseValue:
       'Gives data, security, and SRE teams cryptographic container provenance (SLSA Level 3), automated log root-cause analysis, and live SSL/TLS certificate expiration monitoring.',
     gcpApis: 'bigquery.googleapis.com · cloudbuild · artifactregistry · logging · Node tls.connect',
@@ -2656,7 +2656,7 @@ export const INNOVATION_FEATURE_GUIDE = {
       'Delivers 4 capabilities: (1) 6-Region Live HTTPS/TLS 1.3 Handshake Probe & BigQuery Geo-Failover Streamer, (2) Natural-Language Prompt-to-4-Node GCP Resource Builder, (3) 3-Agent FinOps/SecOps/SRE Review Board, and (4) RFC 8032 Ed25519 Cryptographically Signed Audit Ledger.',
     enterpriseValue:
       'Measures real intercontinental failover latency, compiles plain-English requirements into live hardened GCP resources, and produces tamper-evident Ed25519 audit receipts for compliance.',
-    gcpApis: 'storage · bigquery · secretmanager · Vertex AI Gemini 3.8 Flash · Node crypto Ed25519',
+    gcpApis: 'storage · bigquery · secretmanager · Vertex AI Gemini 4 Neon · Node crypto Ed25519',
     safetyMode: 'READ_ONLY',
   },
   WAVE12_ROADSTER: {
@@ -2875,12 +2875,12 @@ export const INNOVATION_FEATURE_GUIDE = {
   },
   LOGGING_CORRELATOR: {
     badge: 'WAVE 15 · STEP 03',
-    title: 'Cloud Logging Surgeon — Live Log Correlator & Gemini 3.8 Flash Root-Cause Analyzer',
+    title: 'Cloud Logging Surgeon — Live Log Correlator & Gemini 4 Neon Root-Cause Analyzer',
     whatItDoes:
-      'Fetches live log entries from Cloud Logging (logging.entries.list), groups them by severity and service, and runs Gemini 3.8 Flash to synthesize root cause and exact remediation CLI commands.',
+      'Fetches live log entries from Cloud Logging (logging.entries.list), groups them by severity and service, and runs Gemini 4 Neon to synthesize root cause and exact remediation CLI commands.',
     enterpriseValue:
       'Turns thousands of noisy JSON log lines into an actionable incident root-cause summary in seconds.',
-    gcpApis: 'logging.googleapis.com/v2/entries:list · Vertex AI Gemini 3.8 Flash',
+    gcpApis: 'logging.googleapis.com/v2/entries:list · Vertex AI Gemini 4 Neon',
     safetyMode: 'READ_ONLY',
   },
   TLS_X509_INSPECTOR: {
@@ -2960,7 +2960,7 @@ export const INNOVATION_FEATURE_GUIDE = {
       'Runs a structured 3-agent review (FinOps Hawk, Zero-Trust Sentinel, and SRE Prime) grounded on your live project inventory to produce a consensus action plan with copyable gcloud commands.',
     enterpriseValue:
       'Balances competing cost, security, and reliability trade-offs before architectural changes are deployed.',
-    gcpApis: 'Vertex AI Gemini 3.8 Flash · Live Project Inventory Context',
+    gcpApis: 'Vertex AI Gemini 4 Neon · Live Project Inventory Context',
     safetyMode: 'READ_ONLY',
   },
   CRYPTO_BLACKBOX_LEDGER: {
@@ -3005,12 +3005,12 @@ export const INNOVATION_FEATURE_GUIDE = {
   },
   FLIGHT_DIRECTOR: {
     badge: 'WAVE 12 · STEP 04',
-    title: 'Grounded Gemini 3.8 Flash Flight Director Mission Briefing',
+    title: 'Grounded Gemini 4 Neon Flight Director Mission Briefing',
     whatItDoes:
       'Combines your live 9-API Autopilot SHA-256 state digest with Google Developer Knowledge MCP documentation search to generate a grounded SRE & FinOps mission plan.',
     enterpriseValue:
       'Ensures AI architectural recommendations are grounded on both your live resource state and official Google Cloud documentation.',
-    gcpApis: 'developerknowledge.googleapis.com/mcp · Vertex AI Gemini 3.8 Flash',
+    gcpApis: 'developerknowledge.googleapis.com/mcp · Vertex AI Gemini 4 Neon',
     safetyMode: 'READ_ONLY',
   },
   CAUSAL_GRAPH: {
@@ -3167,7 +3167,7 @@ export const INNOVATION_FEATURE_GUIDE = {
     badge: 'PERSONA 06 · AI / MLOPS ENGINEER',
     title: 'AI / MLOps War-Room — Model Armor Firewall, Smart Model Router & GPU Finder',
     whatItDoes:
-      'Verifies Vertex AI Model Armor prompt/PII shields, routes prompts between Gemini 3.8 Flash and 3.1 Pro with Context Caching, and locates lowest-cost Spot GPU/TPU zones.',
+      'Verifies Vertex AI Model Armor prompt/PII shields, routes prompts between Gemini 4 Neon and 3.1 Pro with Context Caching, and locates lowest-cost Spot GPU/TPU zones.',
     enterpriseValue:
       'Cuts production GenAI inference costs by up to 80% while enforcing enterprise safety guardrails.',
     gcpApis: 'modelarmor.googleapis.com · aiplatform.googleapis.com',
@@ -3400,10 +3400,10 @@ export const INNOVATION_FEATURE_GUIDE = {
     badge: 'GEMINI 3.8 FLASH ARCHITECT',
     title: 'AI Cloud Copilot — Live Project Health, Zombie Waste & Drift Scanner',
     whatItDoes:
-      'Launches the grounded Gemini 3.8 Flash Cloud Copilot modal pre-loaded with your live project inventory, hourly burn rate, and security posture to diagnose drift and generate exact gcloud fixes.',
+      'Launches the grounded Gemini 4 Neon Cloud Copilot modal pre-loaded with your live project inventory, hourly burn rate, and security posture to diagnose drift and generate exact gcloud fixes.',
     enterpriseValue:
       'Provides an on-demand Principal Cloud Architect and FinOps analyst grounded on your real project telemetry.',
-    gcpApis: 'Vertex AI Gemini 3.8 Flash · Live Project Telemetry Context',
+    gcpApis: 'Vertex AI Gemini 4 Neon · Live Project Telemetry Context',
     safetyMode: 'READ_ONLY',
   },
   // ============================================================================
@@ -4421,12 +4421,12 @@ export const INNOVATION_FEATURE_GUIDE = {
   },
   SOC_AI_MODEL_SELECT: {
     badge: 'GEMINI 3 MODEL ARCHITECTURE · LOCATIONS/GLOBAL',
-    title: 'Gemini 3 Model Selector (`gemini-3.8-flash` vs. `gemini-3.1-pro`)',
+    title: 'Gemini 3 Model Selector (`gemini-4-neon` vs. `gemini-4-carbon`)',
     whatItDoes:
-      'Switches between `gemini-3.8-flash` (high-speed SOC incident triage with 128-token thinking budget) and `gemini-3.1-pro` (deep multi-hop forensic reasoning across kill-chains and IAM graphs with 512-token thinking budget).',
+      'Switches between `gemini-4-neon` (high-speed SOC incident triage with 128-token thinking budget) and `gemini-4-carbon` (deep multi-hop forensic reasoning across kill-chains and IAM graphs with 512-token thinking budget).',
     enterpriseValue:
       'Targets Google Cloud’s `locations/global` Gemini 3 publisher endpoints directly, avoiding legacy 1.x/2.x model drift.',
-    gcpApis: 'publishers/google/models/gemini-3.8-flash · publishers/google/models/gemini-3.1-pro-preview',
+    gcpApis: 'publishers/google/models/gemini-4-neon · publishers/google/models/gemini-4-carbon',
     safetyMode: 'READ_ONLY',
   },
   SOC_AI_GENERATE_BRIEFING: {
@@ -4443,7 +4443,7 @@ export const INNOVATION_FEATURE_GUIDE = {
     badge: 'PATH A · KEYLESS VERTEX AI OAUTH2 ENGINE',
     title: 'Keyless Google Cloud Vertex AI (`aiplatform.googleapis.com/locations/global`)',
     whatItDoes:
-      'Uses your active Google Cloud OAuth2 Bearer token to invoke `gemini-3.8-flash` and `gemini-3.1-pro` directly on Vertex AI’s global endpoint without requiring any `AIzaSy...` API key.',
+      'Uses your active Google Cloud OAuth2 Bearer token to invoke `gemini-4-neon` and `gemini-4-carbon` directly on Vertex AI’s global endpoint without requiring any `AIzaSy...` API key.',
     enterpriseValue:
       'Eliminates static API key distribution by relying on your authenticated GCP IAM identity and project quota.',
     gcpApis: 'POST https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/publishers/google/models/{model}:generateContent',
@@ -4523,7 +4523,7 @@ export const INNOVATION_FEATURE_GUIDE = {
     badge: 'EXECUTE CUSTOM FORENSIC QUERY',
     title: 'Run Grounded Gemini 3 Forensic Analysis on Custom Prompt',
     whatItDoes:
-      'Dispatches your custom forensic question + live 20-pillar project telemetry to `gemini-3.8-flash` or `gemini-3.1-pro` and seals the response in the Ed25519 forensic ledger.',
+      'Dispatches your custom forensic question + live 20-pillar project telemetry to `gemini-4-neon` or `gemini-4-carbon` and seals the response in the Ed25519 forensic ledger.',
     enterpriseValue:
       'Delivers on-demand incident response playbooks tailored to the exact principals, caller IPs, VPC rules, and buckets in your project.',
     gcpApis: 'aiplatform.googleapis.com/locations/global · generativelanguage.googleapis.com/v1beta',
@@ -5055,10 +5055,10 @@ export const INNOVATION_FEATURE_GUIDE = {
     badge: 'GROUNDED MULTI-MCP REVIEW PRESET',
     title: 'Full-Estate FinOps & Idle Resource Audit Prompt',
     whatItDoes:
-      'Loads a specialized FinOps review prompt instructing Gemini 3.8 Flash to analyze live outputs from the Billing, Storage, BigQuery, and Logging Remote MCP servers for waste and cost optimization.',
+      'Loads a specialized FinOps review prompt instructing Gemini 4 Neon to analyze live outputs from the Billing, Storage, BigQuery, and Logging Remote MCP servers for waste and cost optimization.',
     enterpriseValue:
       'Produces zero-hallucination cost reduction recommendations backed by live MCP telemetry and `gcloud` commands.',
-    gcpApis: '5 Official *.googleapis.com/mcp Servers + Vertex AI Gemini 3.8 Flash',
+    gcpApis: '5 Official *.googleapis.com/mcp Servers + Vertex AI Gemini 4 Neon',
     safetyMode: 'READ_ONLY',
   },
   ZERO_TRUST_SECURITY: {
@@ -5068,7 +5068,7 @@ export const INNOVATION_FEATURE_GUIDE = {
       'Configures the Multi-MCP Agent to cross-examine live Storage bucket ACLs, BigQuery dataset permissions, and Cloud Audit Logs via Remote MCP.',
     enterpriseValue:
       'Identifies high-risk identity and data exposures with grounded remediation commands.',
-    gcpApis: '5 Official *.googleapis.com/mcp Servers + Vertex AI Gemini 3.8 Flash',
+    gcpApis: '5 Official *.googleapis.com/mcp Servers + Vertex AI Gemini 4 Neon',
     safetyMode: 'READ_ONLY',
   },
   DATA_LAKEHOUSE: {
@@ -5078,7 +5078,7 @@ export const INNOVATION_FEATURE_GUIDE = {
       'Directs the Multi-MCP Agent to evaluate BigQuery dataset storage billing models, time-travel windows, and GCS bucket lifecycle policies.',
     enterpriseValue:
       'Optimizes analytical storage and query performance using live BigQuery and GCS MCP schemas.',
-    gcpApis: 'bigquery.googleapis.com/mcp · storage.googleapis.com/mcp + Gemini 3.8 Flash',
+    gcpApis: 'bigquery.googleapis.com/mcp · storage.googleapis.com/mcp + Gemini 4 Neon',
     safetyMode: 'READ_ONLY',
   },
   SRE_RELIABILITY: {
@@ -5088,14 +5088,14 @@ export const INNOVATION_FEATURE_GUIDE = {
       'Focuses the Multi-MCP Agent on recent Cloud Logging severity patterns, regional redundancy, and official Google Cloud SRE best practices from `developerknowledge.googleapis.com/mcp`.',
     enterpriseValue:
       'Accelerates post-incident reviews and production readiness audits.',
-    gcpApis: 'logging.googleapis.com/mcp · developerknowledge.googleapis.com/mcp + Gemini 3.8 Flash',
+    gcpApis: 'logging.googleapis.com/mcp · developerknowledge.googleapis.com/mcp + Gemini 4 Neon',
     safetyMode: 'READ_ONLY',
   },
   MCP_EXECUTE_GROUNDED_REVIEW: {
     badge: 'GEMINI 3.8 FLASH + 5 LIVE MCP SERVERS',
     title: 'Execute Grounded Multi-MCP Architecture Review',
     whatItDoes:
-      'Invokes 5 official `*.googleapis.com/mcp` servers live (`cloudbilling`, `storage`, `bigquery`, `logging`, `developerknowledge`), feeds their real JSON-RPC 2.0 outputs into Gemini 3.8 Flash, and synthesizes a grounded engineering report.',
+      'Invokes 5 official `*.googleapis.com/mcp` servers live (`cloudbilling`, `storage`, `bigquery`, `logging`, `developerknowledge`), feeds their real JSON-RPC 2.0 outputs into Gemini 4 Neon, and synthesizes a grounded engineering report.',
     enterpriseValue:
       'Eliminates LLM hallucinations by grounding every recommendation on live JSON-RPC responses from your project.',
     gcpApis: 'POST /api/project/{project}/mcp/agent-chat',
@@ -6537,7 +6537,7 @@ export const INNOVATION_FEATURE_GUIDE = {
     badge: 'AWS/AZURE BRIDGE 20/20',
     title: 'AWS Bedrock Guardrails & Azure AI Foundry Multi-Model Vertex AI Router',
     whatItDoes:
-      'Configures a resilient LLM gateway route (`gemini-3.8-flash` → `gemini-3.1-pro` automatic failover) with a daily dollar spend cap, PII redaction DLP shield, and prompt-injection guardrail.',
+      'Configures a resilient LLM gateway route (`gemini-4-neon` → `gemini-4-carbon` automatic failover) with a daily dollar spend cap, PII redaction DLP shield, and prompt-injection guardrail.',
     enterpriseValue:
       'Prevents single-model 429 quota outages and blocks sensitive PII or prompt-injection attacks before they reach Vertex AI.',
     gcpApis: 'aiplatform.googleapis.com · modelarmor.googleapis.com · dlp.googleapis.com',
@@ -6717,12 +6717,12 @@ export const INNOVATION_FEATURE_GUIDE = {
   },
   SRE_PILLAR_GEMINI_SRE_COMMANDER: {
     badge: 'SRE WAR-ROOM · PILLAR 07/12',
-    title: 'Gemini 3.8 Flash / 3.1 Pro AI SRE Incident Commander',
+    title: 'Gemini 4 Neon / 3.1 Pro AI SRE Incident Commander',
     whatItDoes:
       'Synthesizes a grounded incident root-cause hypothesis, blast-radius assessment, and copy-ready `gcloud` mitigation runbook from your live SLO burn radar and error clusters.',
     enterpriseValue:
       'Accelerates P1 triage by correlating live error signatures and recent configuration changes automatically.',
-    gcpApis: 'aiplatform.googleapis.com (gemini-3.8-flash / gemini-3.1-pro) · Live SRE Telemetry',
+    gcpApis: 'aiplatform.googleapis.com (gemini-4-neon / gemini-4-carbon) · Live SRE Telemetry',
     safetyMode: 'READ_ONLY',
   },
   SRE_PILLAR_CHANGE_CORRELATION_TIMELINE: {
@@ -7661,9 +7661,9 @@ export const INNOVATION_FEATURE_GUIDE = {
   },
   MOONSHOT_X6_MODEL_PRESET_BTN: {
     badge: '1-TAP GEMINI MODEL SWITCH',
-    title: 'Switch Active Gemini Model (`gemini-3.8-flash` / `gemini-3.1-pro`)',
+    title: 'Switch Active Gemini Model (`gemini-4-neon` / `gemini-4-carbon`)',
     whatItDoes:
-      'Switches the active LLM reasoning engine between `gemini-3.8-flash` (ultra-fast SRE & `gcloud` CLI synthesis) and `gemini-3.1-pro` (deep cloud architecture & compliance analysis).',
+      'Switches the active LLM reasoning engine between `gemini-4-neon` (ultra-fast SRE & `gcloud` CLI synthesis) and `gemini-4-carbon` (deep cloud architecture & compliance analysis).',
     enterpriseValue:
       'Lets engineers match model latency and reasoning depth to the complexity of the SRE task.',
     gcpApis: 'Vertex AI / Google AI Studio Model Selector',
@@ -9952,12 +9952,12 @@ function resolveFeatureExplanation(buttonEl) {
   if (combined.includes('execute grounded multi-mcp review')) {
     return {
       badge: 'GEMINI + 5 LIVE MCP SERVERS',
-      title: 'Gemini 3.8 Flash Grounded Multi-MCP Architecture Review',
+      title: 'Gemini 4 Neon Grounded Multi-MCP Architecture Review',
       whatItDoes:
-        'Calls 5 official *.googleapis.com/mcp servers live, feeds their real JSON-RPC outputs into Vertex AI Gemini 3.8 Flash, and synthesizes a zero-hallucination review with gcloud commands.',
+        'Calls 5 official *.googleapis.com/mcp servers live, feeds their real JSON-RPC outputs into Vertex AI Gemini 4 Neon, and synthesizes a zero-hallucination review with gcloud commands.',
       enterpriseValue:
         'Guarantees that AI recommendations are 100% grounded on your live billing, buckets, datasets, and audit logs.',
-      gcpApis: '5 Official *.googleapis.com/mcp Servers + Vertex AI Gemini 3.8 Flash',
+      gcpApis: '5 Official *.googleapis.com/mcp Servers + Vertex AI Gemini 4 Neon',
       safetyMode: 'READ_ONLY',
     };
   }

@@ -62,7 +62,7 @@ const SOC_PILLARS = [
     id: 'AI_COMMANDER',
     step: '05',
     title: 'Gemini SOC Commander & Ed25519',
-    subtitle: 'Gemini 3.8 Flash / 3.1 Pro + RFC 8032 Forensic Ledger',
+    subtitle: 'Gemini 4 Neon / 3.1 Pro + RFC 8032 Forensic Ledger',
     icon: Sparkles,
   },
   {
@@ -273,7 +273,7 @@ export default function AutonomousCloudSocStudio({
   const [suppressReasonInput, setSuppressReasonInput] = useState('');
 
   // Gemini Incident Commander state + Anti-Sniffing WebCrypto Enclave (Safe on http://localhost)
-  const [selectedAiModel, setSelectedAiModel] = useState('gemini-3.8-flash');
+  const [selectedAiModel, setSelectedAiModel] = useState('gemini-4-neon');
   const { models: sharedGeminiModels, selectModel: selectSharedModel } =
     useSharedGeminiModels(selectedAiModel, setSelectedAiModel);
   const [customSocModelInput, setCustomSocModelInput] = useState('');
@@ -911,8 +911,8 @@ export default function AutonomousCloudSocStudio({
         if (browserKey) {
           const isPro = String(selectedAiModel || '').includes('pro');
           const cands = isPro
-            ? ['gemini-3.1-pro', 'gemini-3.1-pro-preview', 'gemini-3.8-flash']
-            : ['gemini-3.8-flash', 'gemini-3-flash-preview'];
+            ? ['gemini-4-carbon', 'gemini-4-carbon', 'gemini-4-neon']
+            : ['gemini-4-neon', 'gemini-3-flash-preview'];
           const promptText = `You are the CloudPulse 2026 Autonomous Google Cloud SOC Incident Commander (${selectedAiModel}) protecting GCP project "${projectId}".
 Analyze the following 100% live Google Cloud REST API security telemetry and produce a structured, actionable Markdown incident & zero-trust remediation briefing:
 
@@ -2608,7 +2608,7 @@ Format your response with clear Markdown headings:${
               <div>
                 <h3 className="text-sm font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-blue-500" />
-                  <span>Gemini 3.8 Flash &amp; 3.1 Pro Autonomous SOC Incident Commander</span>
+                  <span>Gemini 4 Neon &amp; 3.1 Pro Autonomous SOC Incident Commander</span>
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   Runs real LLM inference via either <strong className="text-zinc-700 dark:text-zinc-200">Keyless Google Cloud Vertex AI (using your active GCP OAuth2 token — no API key needed)</strong> or <strong className="text-zinc-700 dark:text-zinc-200">Google AI Studio (<code className="font-mono">AIzaSy...</code> AES-256-GCM RAM Vault)</strong>, with Zero Synthetic Fallback (100% live Gemini inference).
@@ -2755,8 +2755,8 @@ Format your response with clear Markdown headings:${
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     Uses your active Google Cloud login token against{' '}
                     <code className="font-mono">aiplatform.googleapis.com (locations/global)</code>{' '}
-                    for <code className="font-mono">gemini-3.8-flash</code> &amp;{' '}
-                    <code className="font-mono">gemini-3.1-pro</code>. Zero API keys required.
+                    for <code className="font-mono">gemini-4-neon</code> &amp;{' '}
+                    <code className="font-mono">gemini-4-carbon</code>. Zero API keys required.
                   </p>
                 </div>
               )}
@@ -4759,8 +4759,8 @@ Format your response with clear Markdown headings:${
                 onChange={(e) => setSelectedAiModel(e.target.value)}
                 className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-800 dark:text-zinc-200"
               >
-                <option value="gemini-3.8-flash">gemini-3.8-flash (Fast Arena)</option>
-                <option value="gemini-3.1-pro">gemini-3.1-pro (Deep Reasoning)</option>
+                <option value="gemini-4-neon">gemini-4-neon (Fast Arena)</option>
+                <option value="gemini-4-carbon">gemini-4-carbon (Deep Reasoning)</option>
               </select>
 
               <button

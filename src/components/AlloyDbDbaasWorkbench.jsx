@@ -431,7 +431,6 @@ export default function AlloyDbDbaasWorkbench({
                   className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-800 dark:text-zinc-200"
                 >
                   <option value="gemini-4-neon">gemini-4-neon (Fast)</option>
-                  <option value="gemini-4-argon">gemini-4-argon (Balanced)</option>
                   <option value="gemini-4-carbon">gemini-4-carbon (Deep)</option>
                   <option value="gemini-4-hydrogen">gemini-4-hydrogen (Lite)</option>
                 </select>

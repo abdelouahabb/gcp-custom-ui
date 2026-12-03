@@ -2900,7 +2900,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   legacy: 'Mosaic AI / Custom Batch LLM Inference',
                   gcpNative: 'BigQuery `AI.FORECAST` & `AI.GENERATE_TABLE`',
                   advantage:
-                    'Zero-infra SQL TVFs powered by Google `TimesFM` (forecasting) and `gemini-3.8-flash` (structured table generation) using `CONNECTION "DEFAULT"`.',
+                    'Zero-infra SQL TVFs powered by Google `TimesFM` (forecasting) and `gemini-4-neon` (structured table generation) using `CONNECTION "DEFAULT"`.',
                 },
                 {
                   code: 'P04',
@@ -3054,8 +3054,8 @@ print(df.dtypes)
 display(df.peek(5))`,
                 },
                 CELL_3_BQ_AI_ML: {
-                  badge: 'Zero-Infra Foundation Models (`AI.FORECAST` TimesFM + `AI.GENERATE_TABLE` Gemini 3.8 Flash)',
-                  why: 'Runs Google Research TimesFM time-series forecasting and Gemini 3.8 Flash structured table generation directly inside BigQuery SQL using Table-Valued Functions (TVFs) in the FROM clause and named `=>` arguments.',
+                  badge: 'Zero-Infra Foundation Models (`AI.FORECAST` TimesFM + `AI.GENERATE_TABLE` Gemini 4 Neon)',
+                  why: 'Runs Google Research TimesFM time-series forecasting and Gemini 4 Neon structured table generation directly inside BigQuery SQL using Table-Valued Functions (TVFs) in the FROM clause and named `=>` arguments.',
                   isSql: true,
                   code: `%%bqsql
 -- 1. Zero-Shot Time-Series Revenue Forecasting powered by Google TimesFM (AI.FORECAST TVF in FROM clause)
@@ -3072,10 +3072,10 @@ FROM AI.FORECAST(
   confidence_level => 0.95
 );
 
--- 2. Structured Generative AI Table Enrichment with Gemini 3.8 Flash (AI.GENERATE_TABLE TVF in FROM clause)
+-- 2. Structured Generative AI Table Enrichment with Gemini 4 Neon (AI.GENERATE_TABLE TVF in FROM clause)
 CREATE OR REPLACE MODEL \`${projectId}.${cleanTargetDs}.gemini_flash_lakehouse\`
 REMOTE WITH CONNECTION \`DEFAULT\`
-OPTIONS (endpoint = 'gemini-3.8-flash');
+OPTIONS (endpoint = 'gemini-4-neon');
 
 SELECT
   ${dedupKey},
@@ -3612,7 +3612,7 @@ WHERE 1=1${dltExpectNonNull ? `\n  AND ${dedupKey} IS NOT NULL AND ${orderByCol}
   }
   BRONZE_${cleanSourceTable.toUpperCase()} ||--|| SILVER_${cleanTargetTable.toUpperCase()} : "QUALIFY_ROW_NUMBER_${dedupKey}"
   SILVER_${cleanTargetTable.toUpperCase()} ||--o{ GOLD_TIMESFM_FORECAST : "AI.FORECAST_TimesFM"
-  SILVER_${cleanTargetTable.toUpperCase()} ||--o{ GOLD_GEMINI_ENRICHED : "AI.GENERATE_TABLE_gemini-3.8-flash"`}
+  SILVER_${cleanTargetTable.toUpperCase()} ||--o{ GOLD_GEMINI_ENRICHED : "AI.GENERATE_TABLE_gemini-4-neon"`}
           />
         </div>
       )}

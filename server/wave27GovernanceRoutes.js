@@ -99,7 +99,7 @@ async function gSend(method, url, token, body, params, timeoutMs = 15000) {
 }
 
 async function callVertexGemini4(projectId, token, promptText, preferredModel = 'gemini-4-neon') {
-  const candidates = [preferredModel, 'gemini-4-neon', 'gemini-4-argon', 'gemini-4-carbon'].filter(
+  const candidates = [preferredModel, 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen'].filter(
     (m, i, arr) => m && arr.indexOf(m) === i
   );
   const locations = ['global', 'us-central1'];

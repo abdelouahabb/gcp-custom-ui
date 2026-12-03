@@ -85,7 +85,7 @@ const PERSONA_META = {
     id: 'AI_MLOPS',
     badge: 'AI / MLOPS HELPER',
     roleTitle: 'AI / MLOps Engineer Contextual Helper',
-    subtitle: 'Model Armor Prompt/PII Firewall · Smart Router (gemini-3.8-flash / gemini-3.1-pro) · RAG Vector Sync · GPU/TPU Finder',
+    subtitle: 'Model Armor Prompt/PII Firewall · Smart Router (gemini-4-neon / gemini-4-carbon) · RAG Vector Sync · GPU/TPU Finder',
     accentBorder: 'border-zinc-200 dark:border-zinc-800',
     accentBg: 'bg-blue-500/10',
     accentText: 'text-blue-600 dark:text-blue-400',
@@ -1035,7 +1035,7 @@ export default function PersonaContextualHelper({
 
               <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-3.5 space-y-2">
                 <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                  Smart Router (`gemini-3.8-flash` + `gemini-3.1-pro`)
+                  Smart Router (`gemini-4-neon` + `gemini-4-carbon`)
                 </div>
                 <p className="text-[11px] text-zinc-500">
                   {aiMlOps.smartModelRouter?.routingRule}

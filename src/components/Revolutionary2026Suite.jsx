@@ -1291,7 +1291,7 @@ export default function Revolutionary2026Suite({
               badge: 'DRIFT & MIGRATE',
               label:
                 'Autonomous Drift & Migration Deck — Closed-Loop Drift Reconciler, Cross-Project Migrator & 12-Way MCP',
-              tip: 'Autonomous Drift & Migration Deck: Closed-Loop Cloud Drift Reconciler with SHA-256 state receipts, Cross-Project Resource Migrator (BigQuery + GCS + Secrets), 12-Service Parallel MCP Probe & Grounded Gemini 3.8 Flash Flight Director',
+              tip: 'Autonomous Drift & Migration Deck: Closed-Loop Cloud Drift Reconciler with SHA-256 state receipts, Cross-Project Resource Migrator (BigQuery + GCS + Secrets), 12-Service Parallel MCP Probe & Grounded Gemini 4 Neon Flight Director',
               icon: Rocket,
             },
             {
@@ -1318,7 +1318,7 @@ export default function Revolutionary2026Suite({
               badge: 'SLSA & RCA',
               label:
                 'Supply-Chain SLSA & Log RCA Studio — BigQuery Vector Anomaly SQL, SLSA v1.0 Attestor & Log Surgeon',
-              tip: 'Supply-Chain SLSA & Log RCA Studio: Live BigQuery Statistical Z-Score & Cosine Vector SQL Engine, Cloud Build + Artifact Registry SHA-256 SLSA v1.0 DSSE Provenance Attestor, Live Cloud Logging Correlator + Gemini 3.8 Flash Root-Cause Surgeon & Real TLS 1.3 X.509 Certificate Inspector',
+              tip: 'Supply-Chain SLSA & Log RCA Studio: Live BigQuery Statistical Z-Score & Cosine Vector SQL Engine, Cloud Build + Artifact Registry SHA-256 SLSA v1.0 DSSE Provenance Attestor, Live Cloud Logging Correlator + Gemini 4 Neon Root-Cause Surgeon & Real TLS 1.3 X.509 Certificate Inspector',
               icon: Database,
             },
             {

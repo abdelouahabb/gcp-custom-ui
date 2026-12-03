@@ -42,7 +42,7 @@ const WAVE15_TABS = [
     id: 'LOGGING_CORRELATOR',
     step: '03',
     title: 'Cloud Logging Surgeon — Root-Cause Analyzer (RCA)',
-    subtitle: 'Live entries:list + Gemini 3.8 Flash RCA',
+    subtitle: 'Live entries:list + Gemini 4 Neon RCA',
     icon: FileSearch,
   },
   {
@@ -273,7 +273,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
   const [dsseVerifyResult, setDsseVerifyResult] = useState(null);
   const [verifyingDsse, setVerifyingDsse] = useState(false);
 
-  // Module 03: Live Cloud Logging Root-Cause Correlator + Gemini 3.8 Flash Surgeon
+  // Module 03: Live Cloud Logging Root-Cause Correlator + Gemini 4 Neon Surgeon
   const [severityFilter, setSeverityFilter] = useState('ALL');
   const [resourceTypeFilter, setResourceTypeFilter] = useState('ALL');
   const [logSearchQuery, setLogSearchQuery] = useState('');
@@ -389,7 +389,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
       );
       setBqAiBrief(res.data);
       notify(
-        `Synthesized live Gemini 3.8 Flash Anomaly Forensics Brief (${res.data?.latencyMs}ms)!`
+        `Synthesized live Gemini 4 Neon Anomaly Forensics Brief (${res.data?.latencyMs}ms)!`
       );
     } catch (err) {
       notify(
@@ -524,7 +524,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
       );
       setLogAiReport(res.data);
       notify(
-        `Generated live Gemini 3.8 Flash Root-Cause & Remediation Report (${res.data?.latencyMs}ms)!`
+        `Generated live Gemini 4 Neon Root-Cause & Remediation Report (${res.data?.latencyMs}ms)!`
       );
     } catch (err) {
       notify(
@@ -581,7 +581,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
               Supply-Chain SLSA &amp; Log RCA Studio — BigQuery Vector/Anomaly SQL, SLSA v1.0 Supply-Chain Attestor, Cloud Logging Root-Cause Surgeon &amp; Live TLS 1.3 X.509 Inspector
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 max-w-4xl">
-              Execute real BigQuery Standard SQL CTEs computing statistical Z-scores and token cosine similarity on your live tables, inspect Cloud Build &amp; Artifact Registry container SHA-256 digests to sign Ed25519 DSSE SLSA v1.0 provenance statements, correlate live <code>logging.googleapis.com/v2/entries:list</code> streams with Gemini 3.8 Flash, and perform real TCP/TLS 1.3 X.509 certificate handshakes.
+              Execute real BigQuery Standard SQL CTEs computing statistical Z-scores and token cosine similarity on your live tables, inspect Cloud Build &amp; Artifact Registry container SHA-256 digests to sign Ed25519 DSSE SLSA v1.0 provenance statements, correlate live <code>logging.googleapis.com/v2/entries:list</code> streams with Gemini 4 Neon, and perform real TCP/TLS 1.3 X.509 certificate handshakes.
             </p>
           </div>
 
@@ -920,14 +920,14 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                   </pre>
                 </div>
 
-                {/* Live Gemini 3.8 Flash Anomaly Forensics Brief */}
+                {/* Live Gemini 4 Neon Anomaly Forensics Brief */}
                 <div className="p-4 rounded-xl border border-blue-500/30 bg-blue-500/5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="text-xs font-extrabold text-zinc-900 dark:text-white flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-blue-500" />
                         <span>
-                          Live Gemini 3.8 Flash Statistical Anomaly &amp; Vector Forensics Surgeon
+                          Live Gemini 4 Neon Statistical Anomaly &amp; Vector Forensics Surgeon
                         </span>
                       </div>
                       <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -944,7 +944,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                       <span>
                         {runningBqAi
                           ? 'Synthesizing Anomaly Brief...'
-                          : 'Synthesize Gemini 3.8 Flash Anomaly Brief'}
+                          : 'Synthesize Gemini 4 Neon Anomaly Brief'}
                       </span>
                     </button>
                   </div>
@@ -1556,7 +1556,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                   </span>
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Streams real project audit &amp; service logs directly from Google Cloud Logging, correlates severity, API method, and IAM principal bursts, and dispatches Vertex AI Gemini 3.8 Flash to synthesize a Root-Cause Analysis and copy-ready <code>gcloud logging</code> runbook.
+                  Streams real project audit &amp; service logs directly from Google Cloud Logging, correlates severity, API method, and IAM principal bursts, and dispatches Vertex AI Gemini 4 Neon to synthesize a Root-Cause Analysis and copy-ready <code>gcloud logging</code> runbook.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1600,8 +1600,8 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>
                     {runningLogAi
-                      ? 'Synthesizing Gemini 3.8 Flash RCA...'
-                      : 'Run Gemini 3.8 Flash Root-Cause Surgeon'}
+                      ? 'Synthesizing Gemini 4 Neon RCA...'
+                      : 'Run Gemini 4 Neon Root-Cause Surgeon'}
                   </span>
                 </button>
               </div>

@@ -110,7 +110,6 @@ export default function AgenticIncidentCommanderPanel({
             <option value="gemini-4-neon">gemini-4-neon</option>
             <option value="gemini-3.8-flash-cyber">gemini-3.8-flash-cyber</option>
             <option value="gemini-4-carbon">gemini-4-carbon</option>
-            <option value="gemini-4-argon">gemini-4-argon</option>
           </select>
           <button
             type="button"

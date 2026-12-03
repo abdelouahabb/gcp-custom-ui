@@ -174,8 +174,8 @@ export default function SreWarRoomPerimeterStudio({
     'severity>=ERROR'
   );
 
-  // Pillar 07: Gemini 3.8 Flash / 3.1 Pro SRE Commander State
-  const [aiModel, setAiModel] = useState('gemini-3.8-flash');
+  // Pillar 07: Gemini 4 Neon / 3.1 Pro SRE Commander State
+  const [aiModel, setAiModel] = useState('gemini-4-neon');
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiCommanderResult, setAiCommanderResult] = useState(null);
   const [aiCommanderLoading, setAiCommanderLoading] = useState(false);
@@ -718,7 +718,7 @@ export default function SreWarRoomPerimeterStudio({
       case 'CHAOS_GAME_DAY_LAB':
         return warRoomData?.drillActive ? 'DRILL ACTIVE' : '4 Scenarios';
       case 'GEMINI_SRE_COMMANDER':
-        return aiModel === 'gemini-3.1-pro' ? '3.1 Pro' : '3.8 Flash';
+        return aiModel === 'gemini-4-carbon' ? '3.1 Pro' : '3.8 Flash';
       case 'CHANGE_CORRELATION_TIMELINE':
         return `${timeline.length} Events`;
       case 'VPCSC_ZERO_EXFIL_ARCHITECT':
@@ -2266,7 +2266,7 @@ export default function SreWarRoomPerimeterStudio({
               <h3 className="text-sm font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-blue-500" />
                 <span>
-                  Gemini 3.8 Flash &amp; Gemini 3.1 Pro Autonomous SRE Incident Commander
+                  Gemini 4 Neon &amp; Gemini 4 Carbon Autonomous SRE Incident Commander
                 </span>
               </h3>
               <p className="text-xs text-zinc-500 mt-0.5">
@@ -2325,7 +2325,7 @@ export default function SreWarRoomPerimeterStudio({
               type="text"
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder="Ask Gemini 3.8 Flash / 3.1 Pro SRE Commander to analyze a spike or draft a runbook..."
+              placeholder="Ask Gemini 4 Neon / 3.1 Pro SRE Commander to analyze a spike or draft a runbook..."
               className="flex-1 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-mono text-zinc-900 dark:text-white"
             />
             <button

@@ -3025,7 +3025,7 @@ main:
           GCS_LARGE_PDF: {
             label: 'GCS Document Upload > 1 MB (Skip Empty/Temp Files)',
             celExpr: `message.type == "google.cloud.storage.object.v1.finalized" && message.data.name.endsWith(".pdf") && int(message.data.size) > 1048576`,
-            transformExpr: `{"eventId": message.id, "bucket": message.subject, "model": "gemini-3.8-flash", "receivedAt": message.time}`,
+            transformExpr: `{"eventId": message.id, "bucket": message.subject, "model": "gemini-4-neon", "receivedAt": message.time}`,
           },
           HIGH_VALUE_ORDER: {
             label: 'High-Value Order Event (> $1,000 USD FinOps Priority)',

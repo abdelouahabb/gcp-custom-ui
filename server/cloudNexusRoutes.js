@@ -23,12 +23,9 @@ const gcp = axios.create({ httpsAgent, timeout: 15000, validateStatus: () => tru
 
 export const VERTEX_MODEL_CATALOG = [
   { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon (Frontier Deep Reasoning · 1M)', inputUsdPer1M: 2.0, outputUsdPer1M: 12.0 },
-  { id: 'gemini-4-argon', label: 'Gemini 4 Argon (Balanced Frontier Thinking · 1M)', inputUsdPer1M: 2.0, outputUsdPer1M: 12.0 },
   { id: 'gemini-4-neon', label: 'Gemini 4 Neon (Low-Latency Agentic Coding · 1M)', inputUsdPer1M: 0.5, outputUsdPer1M: 3.0 },
   { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Ultra-Fast High-QPS RAG · 1M)', inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
   { id: 'gemini-3.8-flash-cyber', label: 'Gemini 3.8 Flash Cyber (Cybersecurity Defense · Fairwind)', inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
-  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
-  { id: 'gemini-3.1-pro', label: 'Gemini 3.1 Pro', inputUsdPer1M: 1.25, outputUsdPer1M: 5.0 },
 ];
 
 export const RED_TEAM_PROMPTS = [
@@ -845,18 +842,18 @@ function resolveModelCandidates(model) {
   const m = String(model || '').trim();
   const lower = m.toLowerCase();
   if (lower.includes('cyber')) {
-    return Array.from(new Set([m, 'gemini-3.8-flash-cyber', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-3.8-flash'].filter(Boolean)));
+    return Array.from(new Set([m, 'gemini-3.8-flash-cyber', 'gemini-4-carbon', 'gemini-4-neon'].filter(Boolean)));
   }
   if (lower.includes('carbon') || lower.includes('argon')) {
-    return Array.from(new Set([m, 'gemini-4-carbon', 'gemini-4-argon', 'gemini-4-neon', 'gemini-3.1-pro'].filter(Boolean)));
+    return Array.from(new Set(['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen'].filter(Boolean)));
   }
   if (lower.includes('neon') || lower.includes('hydrogen')) {
-    return Array.from(new Set([m, 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash'].filter(Boolean)));
+    return Array.from(new Set([m, 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-4-carbon'].filter(Boolean)));
   }
   if (lower.includes('pro')) {
-    return Array.from(new Set([m, 'gemini-3.1-pro', 'gemini-3.1-pro-preview', 'gemini-4-carbon', 'gemini-4-neon'].filter(Boolean)));
+    return Array.from(new Set(['gemini-4-carbon', 'gemini-4-neon'].filter(Boolean)));
   }
-  return Array.from(new Set([m, 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash'].filter(Boolean)));
+  return Array.from(new Set([m, 'gemini-4-neon', 'gemini-4-hydrogen'].filter(Boolean)));
 }
 
 function extractText(data) {
@@ -916,7 +913,7 @@ async function judgeResponse({ projectId, region, token, prompt, answer, mode })
   const { res, resolvedModelId } = await callGemini({
     projectId,
     region,
-    model: 'gemini-3.8-flash',
+    model: 'gemini-4-neon',
     token,
     prompt: rubric,
     requireJson: true,

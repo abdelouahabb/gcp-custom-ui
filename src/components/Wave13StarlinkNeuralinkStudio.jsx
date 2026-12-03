@@ -41,7 +41,7 @@ const SINGULARITY_TABS = [
     id: 'OPTIMUS_AUTONOMOUS_COUNCIL',
     step: '03',
     title: 'Optimus 5-Agent Council — FinOps, SecOps, SRE, AI & Crypto Board',
-    subtitle: '5-Agent Swarm · Dual-Engine Gemini 3.8 Flash / 3.1 Pro Debate',
+    subtitle: '5-Agent Swarm · Dual-Engine Gemini 4 Neon / 3.1 Pro Debate',
     icon: Sparkles,
   },
   {
@@ -116,7 +116,7 @@ const OPTIMUS_DEBATE_TOPICS = [
   'Evaluate my live project for FinOps waste elimination, Zero-Trust perimeter hardening, and multi-region SRE failover resilience.',
   'Design an aggressive $0-idle serverless scale-to-zero and GCS Autoclass storage arbitrage plan without sacrificing P99 latency.',
   'Audit all IAM Service Accounts, VPC firewall rules, and Cloud Storage buckets against strict SOC2 / ISO-27001 Zero-Trust controls.',
-  'Architect a 10-region US + EU BigQuery Lakehouse and Vertex AI Gemini 3.8 Flash context-caching topology with 65% physical storage compression.',
+  'Architect a 10-region US + EU BigQuery Lakehouse and Vertex AI Gemini 4 Neon context-caching topology with 65% physical storage compression.',
   'Verify Ed25519 RFC 8032 cryptographic provenance, 7-day GCS Soft-Delete ransomware protection, and zero-key Workload Identity Federation.',
   'Synthesize a 99.99% multi-region Cloud Run + BigQuery Geo-Standby disaster recovery runbook surviving a full continental fiber cut.',
 ];
@@ -373,7 +373,7 @@ export default function Wave13StarlinkNeuralinkStudio({
 
   // Module 03: Optimus 5-Agent Autonomous Council State
   const [councilTopic, setCouncilTopic] = useState(OPTIMUS_DEBATE_TOPICS[0]);
-  const [councilModel, setCouncilModel] = useState('gemini-3.8-flash');
+  const [councilModel, setCouncilModel] = useState('gemini-4-neon');
   const [councilProvider, setCouncilProvider] = useState('AUTO');
   const [councilData, setCouncilData] = useState(null);
   const [runningCouncil, setRunningCouncil] = useState(false);
@@ -689,7 +689,7 @@ export default function Wave13StarlinkNeuralinkStudio({
               Global Edge &amp; Prompt-to-DAG Studio — 10-Region TLS 1.3 Matrix, 8-Preset Prompt-to-DAG Builder, 5-Agent Optimus Board &amp; Ed25519 Ledger
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 max-w-4xl">
-              Execute real DNS + TLS 1.3 + HTTPS REST probes across 10 intercontinental Google Cloud control planes, broadcast failover heartbeats into US &amp; EU BigQuery Geo-Standbys, compile natural-language prompts into live 4-node DAGs + Terraform HCL, convene a 5-Agent Optimus Council over Vertex AI Gemini 3.8 Flash / 3.1 Pro, and verify RFC 8032 Ed25519 tamper resistance.
+              Execute real DNS + TLS 1.3 + HTTPS REST probes across 10 intercontinental Google Cloud control planes, broadcast failover heartbeats into US &amp; EU BigQuery Geo-Standbys, compile natural-language prompts into live 4-node DAGs + Terraform HCL, convene a 5-Agent Optimus Council over Vertex AI Gemini 4 Neon / 3.1 Pro, and verify RFC 8032 Ed25519 tamper resistance.
             </p>
           </div>
 

@@ -414,7 +414,6 @@ LIMIT 15`,
             <option value="gemini-4-neon">gemini-4-neon</option>
             <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
             <option value="gemini-4-carbon">gemini-4-carbon</option>
-            <option value="gemini-4-argon">gemini-4-argon</option>
           </select>
         </div>
 

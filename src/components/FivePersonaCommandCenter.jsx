@@ -201,7 +201,7 @@ export default function FivePersonaCommandCenter({
   const [intentPrompt, setIntentPrompt] = useState(
     'Lock project to strict Zero-Trust & $0.00/mo Always-Free invariance'
   );
-  const [intentModel, setIntentModel] = useState('gemini-3.8-flash');
+  const [intentModel, setIntentModel] = useState('gemini-4-neon');
   const [compiledIntentPlan, setCompiledIntentPlan] = useState(null);
   const [intentCompiling, setIntentCompiling] = useState(false);
   const [warRoomTopic, setWarRoomTopic] = useState(
@@ -1872,7 +1872,7 @@ export default function FivePersonaCommandCenter({
                 </div>
                 <div>
                   1. <strong>Live Inventory Grounding:</strong> Queries `compute.googleapis.com/compute/v1/projects/:id/global/firewalls`, `storage.googleapis.com/storage/v1/b`, and `run.googleapis.com/v2/projects/:id/locations/-/services` first so the compiler operates on your actual live GCP resource names.
-                  {' '}2. <strong>10-Persona AST + Gemini Synthesis:</strong> Evaluates your natural-language intent against all 10 specialist guardrails (using `gemini-3.8-flash` / `gemini-3.1-pro` when configured or deterministic AST policy synthesis) and outputs copy-ready Terraform HCL (`google_project_organization_policy`, `google_compute_firewall`, `google_storage_bucket`).
+                  {' '}2. <strong>10-Persona AST + Gemini Synthesis:</strong> Evaluates your natural-language intent against all 10 specialist guardrails (using `gemini-4-neon` / `gemini-4-carbon` when configured or deterministic AST policy synthesis) and outputs copy-ready Terraform HCL (`google_project_organization_policy`, `google_compute_firewall`, `google_storage_bucket`).
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1917,7 +1917,7 @@ export default function FivePersonaCommandCenter({
                 {[
                   'Lock project to strict Zero-Trust & $0.00/mo Always-Free invariance',
                   'Eliminate all public 0.0.0.0/0 ingress & enforce Cloud IAP (35.235.240.0/20)',
-                  'Architect multi-region Gemini 3.8 Flash + 3.1 Pro RAG Lakehouse',
+                  'Architect multi-region Gemini 4 Neon + 3.1 Pro RAG Lakehouse',
                   'Prepare SOC2 / ISO-27001 cryptographic compliance & Zero-Key OIDC',
                 ].map((preset) => (
                   <button
@@ -4022,7 +4022,7 @@ export default function FivePersonaCommandCenter({
                 <div className="bg-white dark:bg-[#202124] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-3 shadow-sm">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-extrabold text-zinc-900 dark:text-white">
-                      Smart Model Router (`gemini-3.8-flash` &amp; `gemini-3.1-pro`)
+                      Smart Model Router (`gemini-4-neon` &amp; `gemini-4-carbon`)
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-mono font-bold">
                       -80% CONTEXT CACHE

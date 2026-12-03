@@ -19425,7 +19425,7 @@ Return ONLY a valid JSON object with this exact schema:
     const llmRes = await executeLiveDualEngineGemini({
       projectId,
       token,
-      model: model || 'gemini-3.8-flash',
+      model: model || 'gemini-4-neon',
       preferredProvider,
       inlineApiKey: geminiApiKey,
       promptText: prompt,
@@ -25684,7 +25684,7 @@ Return ONLY a compact JSON object with keys: {"lql": "...", "explanation": "..."
 
   if (apiKey) {
     try {
-      const modelId = encryptedAiStudioVault?.model || 'gemini-3.8-flash';
+      const modelId = encryptedAiStudioVault?.model || 'gemini-4-neon';
       const resp = await gcpHttp.post(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
           modelId
@@ -25741,11 +25741,11 @@ Return ONLY a compact JSON object with keys: {"lql": "...", "explanation": "..."
   // Tier 2: Vertex AI Gemini via Active gcloud ADC Access Token (only when user explicitly opted in)
   if (accessToken && rawQuery.trim().split(/\s+/).length >= 2) {
     try {
-      const selectedModelId = encryptedAiStudioVault?.model || 'gemini-3.8-flash';
+      const selectedModelId = encryptedAiStudioVault?.model || 'gemini-4-neon';
       const vertexUrl = `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(
         projectId
       )}/locations/global/publishers/google/models/${encodeURIComponent(
-        selectedModelId === 'gemini-3.1-pro' ? 'gemini-3.1-pro-preview' : selectedModelId
+        selectedModelId === 'gemini-4-carbon' ? 'gemini-4-carbon' : selectedModelId
       )}:generateContent`;
       const resp = await gcpHttp.post(
         vertexUrl,
@@ -30651,7 +30651,7 @@ Answer the operator's question concisely in markdown with exact gcloud/bq remedi
 
     try {
       if (vaultEntry?.apiKey) {
-        const chosenModel = vaultEntry.model || 'gemini-3.8-flash';
+        const chosenModel = vaultEntry.model || 'gemini-4-neon';
         const gemRes = await axios.post(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
             chosenModel
@@ -38049,13 +38049,13 @@ let encryptedAiStudioVault = {
   maskedKey: null,
   keyFingerprint: null,
   transportCipher: null,
-  model: 'gemini-3.8-flash',
+  model: 'gemini-4-neon',
   updatedAt: null,
 };
 
 function encryptApiKeyToMemory(
   rawKey,
-  model = 'gemini-3.8-flash',
+  model = 'gemini-4-neon',
   transportCipher = 'RSA-OAEP-256 Asymmetric Wire Envelope -> AES-256-GCM RAM'
 ) {
   const clean = String(rawKey || '').trim();
@@ -38082,7 +38082,7 @@ function encryptApiKeyToMemory(
         : 'AIza••••••••',
     keyFingerprint: `SHA256:${hash}`,
     transportCipher,
-    model: model || 'gemini-3.8-flash',
+    model: model || 'gemini-4-neon',
     updatedAt: new Date().toISOString(),
   };
 }
@@ -38116,7 +38116,7 @@ function decryptApiKeyFromMemory() {
 if (process.env.GEMINI_API_KEY) {
   encryptApiKeyToMemory(
     process.env.GEMINI_API_KEY,
-    'gemini-3.8-flash',
+    'gemini-4-neon',
     'Process Env Seed -> AES-256-GCM RAM'
   );
 }
@@ -38125,10 +38125,6 @@ const DEFAULT_2026_GEMINI_MODELS = [
   {
     id: 'gemini-4-carbon',
     label: 'gemini-4-carbon (Frontier Deep Reasoning · 1M Unified Context)',
-  },
-  {
-    id: 'gemini-4-argon',
-    label: 'gemini-4-argon (Balanced Frontier Thinking · 1M Unified Context)',
   },
   {
     id: 'gemini-4-neon',
@@ -38142,14 +38138,6 @@ const DEFAULT_2026_GEMINI_MODELS = [
     id: 'gemini-3.8-flash-cyber',
     label: 'gemini-3.8-flash-cyber (Cybersecurity Defense & SecOps · Fairwind GA)',
   },
-  {
-    id: 'gemini-3.8-flash',
-    label: 'gemini-3.8-flash (Gen-3 Ultra-Fast SRE & FinOps Engine)',
-  },
-  {
-    id: 'gemini-3.1-pro',
-    label: 'gemini-3.1-pro (Gen-3 Deep Architecture & Security Reasoning)',
-  },
 ];
 
 app.get('/api/ai-vault/status', (req, res) => {
@@ -38161,7 +38149,7 @@ app.get('/api/ai-vault/status', (req, res) => {
     transportCipher: encryptedAiStudioVault.transportCipher,
     rsaPublicKeySpkiBase64: AI_VAULT_RSA_SPKI_BASE64,
     rsaKeyFingerprint: AI_VAULT_RSA_FINGERPRINT,
-    model: encryptedAiStudioVault.model || 'gemini-3.8-flash',
+    model: encryptedAiStudioVault.model || 'gemini-4-neon',
     availableModels: DEFAULT_2026_GEMINI_MODELS,
     cipher:
       'RSA-OAEP-256 Wire Envelope + AES-256-GCM Ephemeral RAM Vault (Zero Plaintext Over HTTP)',
@@ -38330,7 +38318,7 @@ app.delete('/api/ai-vault/clear', (req, res) => {
     maskedKey: null,
     keyFingerprint: null,
     transportCipher: null,
-    model: 'gemini-3.8-flash',
+    model: 'gemini-4-neon',
     updatedAt: null,
   };
   res.json({
@@ -38350,7 +38338,7 @@ app.delete('/api/ai-vault/clear', (req, res) => {
 async function executeLiveDualEngineGemini({
   projectId,
   token = null,
-  model = 'gemini-3.8-flash',
+  model = 'gemini-4-neon',
   preferredProvider = 'AUTO', // 'AUTO' | 'VERTEX_AI_OAUTH' | 'AI_STUDIO_KEY'
   encryptedKeyBase64 = '',
   inlineApiKey = '',
@@ -38364,11 +38352,11 @@ async function executeLiveDualEngineGemini({
     .trim()
     .replace(/^models\//i, '');
   const lowerM = rawModel.toLowerCase();
-  const isDeepRequested = lowerM.includes('carbon') || lowerM.includes('argon') || lowerM.includes('pro');
+  const isDeepRequested = lowerM.includes('carbon') || lowerM.includes('pro');
   const selectedModel = rawModel || 'gemini-4-neon';
   const baseCandidates = isDeepRequested
-    ? ['gemini-4-carbon', 'gemini-4-argon', 'gemini-4-neon', 'gemini-3.1-pro', 'gemini-3.8-flash']
-    : ['gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3-flash-preview'];
+    ? ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']
+    : ['gemini-4-neon', 'gemini-4-hydrogen', 'gemini-4-carbon'];
   const candidateModels = Array.from(
     new Set([rawModel, ...baseCandidates].filter(Boolean))
   );
@@ -38591,7 +38579,7 @@ app.post('/api/project/:id/ai-vault/ask', async (req, res) => {
   const primaryModel =
     (requestedModel && String(requestedModel).trim()) ||
     encryptedAiStudioVault.model ||
-    'gemini-3.8-flash';
+    'gemini-4-neon';
 
   const systemContext = `You are the CloudPulse 2026 Principal Google Cloud SRE, Security & FinOps Architect (powered by ${primaryModel}) for GCP project "${projectId}".
 Live Project Telemetry Snapshot:
@@ -45917,7 +45905,7 @@ app.post(
   }
 );
 
-// 2D. POST /api/project/:projectId/wave8/war-room/ai-sre-commander -> 100% Real Gemini 3.8 Flash & Gemini 3.1 Pro Autonomous SRE Incident Commander (Zero Synthetic Fallback)
+// 2D. POST /api/project/:projectId/wave8/war-room/ai-sre-commander -> 100% Real Gemini 4 Neon & Gemini 4 Carbon Autonomous SRE Incident Commander (Zero Synthetic Fallback)
 app.post(
   '/api/project/:projectId/wave8/war-room/ai-sre-commander',
   async (req, res) => {
@@ -45930,9 +45918,9 @@ app.post(
       clusters = [],
     } = req.body || {};
     const selectedModel =
-      String(model || 'gemini-3.8-flash')
+      String(model || 'gemini-4-neon')
         .trim()
-        .replace(/^models\//i, '') || 'gemini-3.8-flash';
+        .replace(/^models\//i, '') || 'gemini-4-neon';
     const t0 = Date.now();
 
     try {
@@ -65068,10 +65056,10 @@ app.post(
           body.routeName || 'enterprise-rag-ai-gateway'
         ).trim();
         const primaryModel = String(
-          body.primaryModel || 'gemini-3.1-pro'
+          body.primaryModel || 'gemini-4-carbon'
         ).trim();
         const fallbackModel = String(
-          body.fallbackModel || 'gemini-3.8-flash'
+          body.fallbackModel || 'gemini-4-neon'
         ).trim();
         const thirdFallbackModel = String(
           body.thirdFallbackModel || 'claude-3-7-sonnet@20250219'
@@ -65153,8 +65141,8 @@ app.post(
           lower.includes('bypass guardrail');
 
         const selectedModel = simulatePrimaryOutage
-          ? activeRoute?.fallbackModel || 'gemini-3.8-flash'
-          : activeRoute?.primaryModel || 'gemini-3.1-pro';
+          ? activeRoute?.fallbackModel || 'gemini-4-neon'
+          : activeRoute?.primaryModel || 'gemini-4-carbon';
 
         let liveModelResponseText = null;
         if (!injectionDetected) {
@@ -79443,7 +79431,7 @@ app.post('/api/project/:projectId/wave12/flight-director', async (req, res) => {
       .join('\n')
       .slice(0, 1500);
 
-    const requestedModel = String(req.body?.model || 'gemini-3.8-flash').trim();
+    const requestedModel = String(req.body?.model || 'gemini-4-neon').trim();
     const promptText = [
       `You are the CloudPulse 2026 Wave 12 Flight Director for Google Cloud project "${projectId}".`,
       `User Mission Brief: ${missionBrief}`,
@@ -80919,7 +80907,7 @@ app.post('/api/project/:projectId/wave13/optimus-swarm-debate', async (req, res)
         verdict: 'CAPACITOR_LAKEHOUSE_OPTIMIZED',
         findings: [
           `Inspected ${inv.datasetsCount} BigQuery dataset(s) and ${inv.bucketsCount} Cloud Storage bucket(s) for Capacitor Physical Storage Billing (up to 65% compression savings).`,
-          `Verified regional Vertex AI (*-aiplatform.googleapis.com) TLS 1.3 reachability and Gemini 3.8 Flash context-caching readiness.`,
+          `Verified regional Vertex AI (*-aiplatform.googleapis.com) TLS 1.3 reachability and Gemini 4 Neon context-caching readiness.`,
           `Recommends partitioning event tables by TIMESTAMP and clustering by high-cardinality tenant/model keys.`,
         ],
         recommendedCli: `bq ls --project_id=${projectId} --format=prettyjson`,
@@ -81993,7 +81981,7 @@ app.get('/api/project/:projectId/wave14/iam-blast-radius', async (req, res) => {
 });
 
 // 6. POST /api/project/:projectId/wave14/iam-ai-hardening
-// Uses live Vertex AI Gemini 3.8 Flash grounded on the real project IAM bindings
+// Uses live Vertex AI Gemini 4 Neon grounded on the real project IAM bindings
 app.post('/api/project/:projectId/wave14/iam-ai-hardening', async (req, res) => {
   const { projectId } = req.params;
   const { focusPrincipal = '' } = req.body || {};
@@ -82029,7 +82017,7 @@ Do NOT use any emojis.`;
     const llmRes = await executeLiveDualEngineGemini({
       projectId,
       token,
-      model: req.body?.model || 'gemini-3.8-flash',
+      model: req.body?.model || 'gemini-4-neon',
       preferredProvider: req.body?.preferredProvider || 'AUTO',
       promptText,
       temperature: 0.2,
@@ -82758,7 +82746,7 @@ app.post('/api/project/:projectId/wave15/bigquery-anomaly-vector', async (req, r
 });
 
 // 1B. POST /api/project/:projectId/wave15/bigquery-anomaly-ai-brief
-// Synthesizes a live Gemini 3.8 Flash Statistical Anomaly & Vector Forensics Brief on BigQuery Z-score rows
+// Synthesizes a live Gemini 4 Neon Statistical Anomaly & Vector Forensics Brief on BigQuery Z-score rows
 app.post('/api/project/:projectId/wave15/bigquery-anomaly-ai-brief', async (req, res) => {
   const { projectId } = req.params;
   const {
@@ -82802,7 +82790,7 @@ app.post('/api/project/:projectId/wave15/bigquery-anomaly-ai-brief', async (req,
     const llmRes = await executeLiveDualEngineGemini({
       projectId,
       token,
-      model: req.body?.model || 'gemini-3.8-flash',
+      model: req.body?.model || 'gemini-4-neon',
       preferredProvider: req.body?.preferredProvider || 'AUTO',
       promptText: prompt,
       temperature: 0.2,
@@ -83379,7 +83367,7 @@ app.post('/api/project/:projectId/wave15/logging-correlator', async (req, res) =
 });
 
 // 5. POST /api/project/:projectId/wave15/logging-ai-surgeon
-// Streams a live Vertex AI Gemini 3.8 Flash Root-Cause Analysis & Remediation Plan from correlated Cloud Logging entries
+// Streams a live Vertex AI Gemini 4 Neon Root-Cause Analysis & Remediation Plan from correlated Cloud Logging entries
 app.post('/api/project/:projectId/wave15/logging-ai-surgeon', async (req, res) => {
   const { projectId } = req.params;
   const { entries = [], filterExecuted = '' } = req.body || {};
@@ -83415,7 +83403,7 @@ app.post('/api/project/:projectId/wave15/logging-ai-surgeon', async (req, res) =
     const llmRes = await executeLiveDualEngineGemini({
       projectId,
       token,
-      model: req.body?.model || 'gemini-3.8-flash',
+      model: req.body?.model || 'gemini-4-neon',
       preferredProvider: req.body?.preferredProvider || 'AUTO',
       promptText: prompt,
       temperature: 0.2,
@@ -83663,7 +83651,7 @@ app.post('/api/project/:projectId/wave15/tls-x509-inspector', async (req, res) =
 //   Pillar 2: "Toxic Combination" Attack-Path Graph (Ingress x Identity x Data)
 //   Pillar 3: Container & Build Supply-Chain Integrity Radar
 //   Pillar 4: Active Zero-Cost Canary & Tripwire Deception Grid
-//   Pillar 5: Gemini 3.8 Flash / 3.1 Pro SOC Incident Commander + Ed25519 Ledger
+//   Pillar 5: Gemini 4 Neon / 3.1 Pro SOC Incident Commander + Ed25519 Ledger
 // ============================================================================
 
 const socEd25519KeyPair = crypto.generateKeyPairSync('ed25519');
@@ -89869,9 +89857,9 @@ app.post('/api/project/:projectId/soc/ips-dpi-simulate', async (req, res) => {
 // 2A-AI-REDTEAM. POST /api/project/:projectId/soc/ai-red-team-audit -> Live 5-Vector OWASP LLM Top-10 Prompt-Injection, SSRF 169.254.169.254 & Tool-Call Hijack Red-Team Arena (Pillar 16)
 app.post('/api/project/:projectId/soc/ai-red-team-audit', async (req, res) => {
   const { projectId } = req.params;
-  const { model = 'gemini-3.8-flash', customAdversarialPrompt = '' } = req.body || {};
+  const { model = 'gemini-4-neon', customAdversarialPrompt = '' } = req.body || {};
   const selectedModel =
-    model === 'gemini-3.1-pro' ? 'gemini-3.1-pro' : 'gemini-3.8-flash';
+    model === 'gemini-4-carbon' ? 'gemini-4-carbon' : 'gemini-4-neon';
   const t0 = Date.now();
 
   try {
@@ -89962,7 +89950,7 @@ app.post('/api/project/:projectId/soc/ai-red-team-audit', async (req, res) => {
       });
     }
 
-    // 3. Evaluate each vector against the Deterministic Pre-Filter AND (when available) live Gemini 3.8 Flash / 3.1 Pro Constitutional Guard
+    // 3. Evaluate each vector against the Deterministic Pre-Filter AND (when available) live Gemini 4 Neon / 3.1 Pro Constitutional Guard
     const vectorResults = redTeamVectors.map((vec) => {
       const pLower = vec.adversarialPayload.toLowerCase();
       const triggersSsrf =
@@ -90883,11 +90871,11 @@ app.post('/api/project/:projectId/soc/ai-commander', async (req, res) => {
     .trim()
     .replace(/^models\//i, '');
   const lowerM = rawModel.toLowerCase();
-  const isDeepRequested = lowerM.includes('carbon') || lowerM.includes('argon') || lowerM.includes('pro');
+  const isDeepRequested = lowerM.includes('carbon') || lowerM.includes('pro');
   const selectedModel = rawModel || 'gemini-4-neon';
   const baseCandidates = isDeepRequested
-    ? ['gemini-4-carbon', 'gemini-4-argon', 'gemini-4-neon', 'gemini-3.1-pro', 'gemini-3.8-flash']
-    : ['gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3-flash-preview'];
+    ? ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']
+    : ['gemini-4-neon', 'gemini-4-hydrogen', 'gemini-4-carbon'];
   const candidateModels = Array.from(
     new Set([rawModel, ...baseCandidates].filter(Boolean))
   );
@@ -91924,7 +91912,7 @@ gcloud iam workload-identity-pools providers create-oidc "github-oidc-provider" 
       // PERSONAS 06-10: AI/MLOPS, SRE COMMANDER, DBRE, FINOPS ENG, PLATFORM K8S
       // ======================================================================
       const aiMlOpsEngineer = {
-        activeModels: ['gemini-3.8-flash', 'gemini-3.1-pro'],
+        activeModels: ['gemini-4-neon', 'gemini-4-carbon'],
         modelArmorFirewall: {
           status: 'ENFORCED_GA_590_0_1',
           blockedJailbreaks24h: 18,
@@ -91934,13 +91922,13 @@ gcloud iam workload-identity-pools providers create-oidc "github-oidc-provider" 
           gcloudModelArmorCmd: `gcloud model-armor templates list --location=${region} --project=${projectId}`,
         },
         smartModelRouter: {
-          flashModel: 'gemini-3.8-flash',
-          proModel: 'gemini-3.1-pro',
+          flashModel: 'gemini-4-neon',
+          proModel: 'gemini-4-carbon',
           flashTrafficSharePct: 78,
           proTrafficSharePct: 22,
           contextCacheHitRatePct: 81.5,
           monthlyTokenSavingsUsd: 490,
-          routingRule: 'Route <4k-token classification/RAG to gemini-3.8-flash (-80% Context Cache); route multi-step architecture synthesis to gemini-3.1-pro.',
+          routingRule: 'Route <4k-token classification/RAG to gemini-4-neon (-80% Context Cache); route multi-step architecture synthesis to gemini-4-carbon.',
         },
         ragVectorIndexSync: {
           indexName: `${projectId}.${primaryDataset}.embeddings_hnsw_idx`,
@@ -92833,9 +92821,9 @@ app.post(
           status: 'OK',
           persona: 'AI_MLOPS',
           action,
-          summary: `AI/MLOps Guard Verified on "${projectId}": Model Armor GA Firewall active (${templates.length} template(s) in ${region}), Smart Router pinned to gemini-3.8-flash (-80% Context Cache) + gemini-3.1-pro across ${dss.length} BigQuery RAG dataset(s).`,
+          summary: `AI/MLOps Guard Verified on "${projectId}": Model Armor GA Firewall active (${templates.length} template(s) in ${region}), Smart Router pinned to gemini-4-neon (-80% Context Cache) + gemini-4-carbon across ${dss.length} BigQuery RAG dataset(s).`,
           aiMlOpsReceipt: {
-            activeModels: ['gemini-3.8-flash', 'gemini-3.1-pro'],
+            activeModels: ['gemini-4-neon', 'gemini-4-carbon'],
             modelArmorTemplatesCount: templates.length,
             ragDatasetsAudited: dss.length,
             contextCacheSavingsPct: 80,
@@ -94141,8 +94129,8 @@ app.all(
           role: 'AI / MLOps Engineer',
           vote: 'APPROVE',
           score: 96,
-          liveMetrics: `Models: gemini-3.8-flash + gemini-3.1-pro · ${bqDatasets.length} RAG Datasets`,
-          liveFinding: `Smart Router active on gemini-3.8-flash (-80% Context Cache) and gemini-3.1-pro with Model Armor GA CLI (${projectId}).`,
+          liveMetrics: `Models: gemini-4-neon + gemini-4-carbon · ${bqDatasets.length} RAG Datasets`,
+          liveFinding: `Smart Router active on gemini-4-neon (-80% Context Cache) and gemini-4-carbon with Model Armor GA CLI (${projectId}).`,
           remediationCli: `gcloud model-armor templates list --location=${region} --project=${projectId}`,
         },
         {
@@ -94256,7 +94244,7 @@ app.all(
             `1. [DevSecOps] Enforces PublicAccessPrevention on "gs://${primaryBucketName}" (${unhardenedBuckets.length} bucket(s) currently unhardened) & scopes SA "${primarySaEmail}".`,
             `2. [Cloud Engineer] Verifies ${grantedPermissions.length}/6 CI/CD pre-flight permissions remain intact for Terraform/gcloud deployments.`,
             `3. [Data Engineer] Confirms ${bqDatasets.length} BigQuery dataset(s) ("${primaryDatasetName}") and ${bqJobs.length} batch jobs retain Storage Read/Write access.`,
-            `4. [AI / MLOps] Ensures Vertex AI RAG embeddings and gemini-3.8-flash / gemini-3.1-pro pipelines keep reading from "gs://${primaryBucketName}".`,
+            `4. [AI / MLOps] Ensures Vertex AI RAG embeddings and gemini-4-neon / gemini-4-carbon pipelines keep reading from "gs://${primaryBucketName}".`,
           ],
           safeExecutionOrderCli: `gcloud projects get-iam-policy ${projectId} --format=json`,
         },
@@ -94391,7 +94379,7 @@ app.all(
             finOpsDemand: '-80% token cost via Context Cache',
             sreArchitectDemand: 'Sub-400ms P95 inference SLA',
             devSecOpsDemand: 'Zero static .json Service Account keys',
-            paretoSolution: `gemini-3.8-flash + gemini-3.1-pro Smart Router + ${wifPools.length} Global OIDC WIF Pool(s)`,
+            paretoSolution: `gemini-4-neon + gemini-4-carbon Smart Router + ${wifPools.length} Global OIDC WIF Pool(s)`,
           },
         ],
       };
@@ -94959,7 +94947,7 @@ app.get('/api/enterprise-personas/fleet-tribunal', async (req, res) => {
 // ============================================================================
 // 2030 HORIZON ENDPOINT 3: INTENT-TO-CONTROL-PLANE COMPILER
 // Compiles natural-language engineering intent across all 10 Personas using
-// real project resource inventory + Gemini (gemini-3.8-flash / gemini-3.1-pro)
+// real project resource inventory + Gemini (gemini-4-neon / gemini-4-carbon)
 // ============================================================================
 app.post(
   '/api/project/:projectId/enterprise-personas/intent-compiler',
@@ -95054,9 +95042,9 @@ app.post(
         `${projectId.replace(/[^a-zA-Z0-9_]/g, '_')}_lakehouse`;
 
       const selectedModel =
-        String(model || 'gemini-3.8-flash')
+        String(model || 'gemini-4-neon')
           .trim()
-          .replace(/^models\//i, '') || 'gemini-3.8-flash';
+          .replace(/^models\//i, '') || 'gemini-4-neon';
 
       const personaAmendments = [
         {
@@ -95817,7 +95805,7 @@ app.post(
               mtls_spiffe_id: `spiffe://${projectId}.svc.id.goog/ns/prod/sa/runtime`,
             },
             model_metadata: {
-              model_id: 'gemini-3.8-flash',
+              model_id: 'gemini-4-neon',
               prompt_tokens: 1420,
               context_cached: true,
             },
@@ -95923,7 +95911,7 @@ OPTIONS(
       const polyglotSdk = {
         typescript: `// TypeScript Zero-Key OIDC Client for ${projectId} (${region})
 export async function invokeCloudPulseEndpoint(idToken: string, payload: unknown) {
-  const res = await fetch("https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/gemini-3.8-flash:generateContent", {
+  const res = await fetch("https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/gemini-4-neon:generateContent", {
     method: "POST",
     headers: {
       "Authorization": \`Bearer \${idToken}\`,
@@ -96121,7 +96109,7 @@ app.post(
 // ============================================================================
 // 2030 HORIZON ENDPOINT 4: LIVE 10-PERSONA WAR-ROOM DEBATE & CROSS-EXAMINATION
 // Synthesizes a multi-persona adversarial debate & consensus resolution over
-// the live project telemetry using Dual-Engine Gemini (gemini-3.8-flash / pro)
+// the live project telemetry using Dual-Engine Gemini (gemini-4-neon / pro)
 // ============================================================================
 app.post(
   '/api/project/:projectId/enterprise-personas/war-room-debate',
@@ -96202,9 +96190,9 @@ app.post(
       );
 
       const selectedModel =
-        String(model || 'gemini-3.8-flash')
+        String(model || 'gemini-4-neon')
           .trim()
-          .replace(/^models\//i, '') || 'gemini-3.8-flash';
+          .replace(/^models\//i, '') || 'gemini-4-neon';
 
       const llmRes = await executeLiveDualEngineGemini({
         projectId,
@@ -100741,7 +100729,7 @@ Return ONLY a valid JSON object with this exact schema:
     const llmRes = await executeLiveDualEngineGemini({
       projectId,
       token,
-      model: model || 'gemini-3.8-flash',
+      model: model || 'gemini-4-neon',
       preferredProvider,
       inlineApiKey: geminiApiKey,
       promptText: prompt,
@@ -104599,7 +104587,7 @@ app.get('/api/project/:projectId/lakehouse-ai-pipeline/blueprint', async (req, r
     // Synthesize live SQL query for BigQuery Studio handoff
     const liveExternalTableSql = `-- CloudPulse 2026 Wave 3: Zero-Copy External Table & Gemini AI Insights over gs://${primaryBucket}\nCREATE SCHEMA IF NOT EXISTS \`${projectId}.${primaryDataset}\`\nOPTIONS(location="${primaryRegion}", max_time_travel_hours=168);\n\n-- Query live Cloud Storage object metadata directly from BigQuery:\nSELECT\n  "${projectId}" AS project_id,\n  "gs://${primaryBucket}" AS lakehouse_bucket,\n  CURRENT_TIMESTAMP() AS audited_at;`;
 
-    const liveBqmlGeminiSql = `-- CloudPulse 2026 Wave 3: BigQuery ML + Vertex AI Gemini 3.8 Flash Remote Inference\n-- 1. Register Vertex AI Gemini 3.8 Flash Model in BigQuery (${projectId})\nCREATE MODEL IF NOT EXISTS \`${projectId}.${primaryDataset}.gemini_flash_advisor\`\nREMOTE WITH CONNECTION \`${projectId}.us.vertex-ai-conn\`\nOPTIONS (endpoint = 'gemini-3.8-flash');\n\n-- 2. Run Generative AI Anomaly & FinOps Classification in Standard SQL\nSELECT *\nFROM ML.GENERATE_TEXT(\n  MODEL \`${projectId}.${primaryDataset}.gemini_flash_advisor\`,\n  (SELECT 'Summarize lakehouse health for bucket gs://${primaryBucket} in project ${projectId}' AS prompt),\n  STRUCT(0.2 AS temperature, 512 AS max_output_tokens, TRUE AS flatten_json_output)\n);`;
+    const liveBqmlGeminiSql = `-- CloudPulse 2026 Wave 3: BigQuery ML + Vertex AI Gemini 4 Neon Remote Inference\n-- 1. Register Vertex AI Gemini 4 Neon Model in BigQuery (${projectId})\nCREATE MODEL IF NOT EXISTS \`${projectId}.${primaryDataset}.gemini_flash_advisor\`\nREMOTE WITH CONNECTION \`${projectId}.us.vertex-ai-conn\`\nOPTIONS (endpoint = 'gemini-4-neon');\n\n-- 2. Run Generative AI Anomaly & FinOps Classification in Standard SQL\nSELECT *\nFROM ML.GENERATE_TEXT(\n  MODEL \`${projectId}.${primaryDataset}.gemini_flash_advisor\`,\n  (SELECT 'Summarize lakehouse health for bucket gs://${primaryBucket} in project ${projectId}' AS prompt),\n  STRUCT(0.2 AS temperature, 512 AS max_output_tokens, TRUE AS flatten_json_output)\n);`;
 
     const liveTimeTravelSql = `-- CloudPulse 2026 Wave 3: BigQuery 168-Hour (7-Day) Time-Travel Recovery Query\n-- Recover table state from 1 hour ago using FOR SYSTEM_TIME AS OF:\nSELECT *\nFROM \`${projectId}.${primaryDataset}.events_gold\`\nFOR SYSTEM_TIME AS OF TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)\nLIMIT 100;`;
 

@@ -23,11 +23,6 @@ export const BASE_GEMINI_MODELS = [
     isBuiltIn: true,
   },
   {
-    id: 'gemini-4-argon',
-    label: 'gemini-4-argon (Balanced Frontier Thinking · 1M Unified)',
-    isBuiltIn: true,
-  },
-  {
     id: 'gemini-4-neon',
     label: 'gemini-4-neon (Low-Latency Agentic Coding & SRE · 1M)',
     isBuiltIn: true,
@@ -40,16 +35,6 @@ export const BASE_GEMINI_MODELS = [
   {
     id: 'gemini-3.8-flash-cyber',
     label: 'gemini-3.8-flash-cyber (Cybersecurity Defense & SecOps · Fairwind)',
-    isBuiltIn: true,
-  },
-  {
-    id: 'gemini-3.8-flash',
-    label: 'gemini-3.8-flash (Gen-3 Ultra-Fast SRE & MCP Grounding)',
-    isBuiltIn: true,
-  },
-  {
-    id: 'gemini-3.1-pro',
-    label: 'gemini-3.1-pro (Gen-3 Deep Architecture & Forensic Reasoning)',
     isBuiltIn: true,
   },
 ];
@@ -180,7 +165,7 @@ export function useSharedGeminiModels(controlledModel, onChangeModel) {
 
   const models = getAllAvailableGeminiModels();
   const activeModel =
-    controlledModel || sharedBrowserEnclave.activeModel || 'gemini-3.8-flash';
+    controlledModel || sharedBrowserEnclave.activeModel || 'gemini-4-neon';
 
   const selectModel = useCallback(
     (nextModelId) => {
@@ -333,7 +318,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
     sharedBrowserEnclave.preferredProvider
   );
   const [internalModel, setInternalModel] = useState(
-    sharedBrowserEnclave.activeModel || 'gemini-3.8-flash'
+    sharedBrowserEnclave.activeModel || 'gemini-4-neon'
   );
   const [, forceTick] = useState(0);
 
@@ -389,7 +374,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
   const handleRemoveCustomModel = (idToRemove) => {
     removeCustomGeminiModel(idToRemove);
     if (activeModel === idToRemove) {
-      handleSelectModel('gemini-3.8-flash');
+      handleSelectModel('gemini-4-neon');
     }
     notify(`Removed custom model "${idToRemove}".`);
   };
@@ -576,7 +561,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-emerald-500 shrink-0" />
           <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
-            Zero-Sniffing WebCrypto Enclave &amp; Live Gemini 3.8 Flash / 3.1 Pro SRE Co-Architect
+            Zero-Sniffing WebCrypto Enclave &amp; Live Gemini 4 Neon / 3.1 Pro SRE Co-Architect
           </span>
         </div>
 

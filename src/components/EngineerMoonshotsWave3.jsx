@@ -991,7 +991,7 @@ US_TAXPAYER_SSN=123-45-6789
     rsaPublicKeySpkiBase64: null,
     rsaKeyFingerprint: null,
     transportCipher: null,
-    model: 'gemini-3.8-flash',
+    model: 'gemini-4-neon',
     cipher:
       'WebCrypto Non-Extractable AES-256-GCM + Direct Browser->Google HTTPS TLS 1.3',
   });
@@ -1003,16 +1003,16 @@ US_TAXPAYER_SSN=123-45-6789
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [aiPreferredProvider, setAiPreferredProvider] = useState('AUTO');
   const [selectedGeminiModel, setSelectedGeminiModel] =
-    useState('gemini-3.8-flash');
+    useState('gemini-4-neon');
   const [customModelId, setCustomModelId] = useState('');
   const [availableModels, setAvailableModels] = useState([
     {
-      id: 'gemini-3.8-flash',
-      label: 'gemini-3.8-flash (2026 Ultra-Fast SRE & FinOps Engine)',
+      id: 'gemini-4-neon',
+      label: 'gemini-4-neon (2026 Ultra-Fast SRE & FinOps Engine)',
     },
     {
-      id: 'gemini-3.1-pro',
-      label: 'gemini-3.1-pro (2026 Deep Architecture & Security Reasoning)',
+      id: 'gemini-4-carbon',
+      label: 'gemini-4-carbon (2026 Deep Architecture & Security Reasoning)',
     },
   ]);
   const [discoveringModels, setDiscoveringModels] = useState(false);
@@ -1312,7 +1312,7 @@ US_TAXPAYER_SSN=123-45-6789
         maskedKey: null,
         keyFingerprint: null,
         transportCipher: null,
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-neon',
       }));
       if (onShowToast) {
         onShowToast(
@@ -1422,8 +1422,8 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
         const candidateModels = Array.from(
           new Set([
             activeModel,
-            'gemini-3.8-flash',
-            'gemini-3.1-pro',
+            'gemini-4-neon',
+            'gemini-4-carbon',
           ])
         );
 
@@ -3608,7 +3608,7 @@ LIMIT 50;`;
             <h3 className="text-base font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
               <Key className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               <span>
-                Zero-Sniffing WebCrypto Enclave &amp; Live Gemini 3.8 Flash /
+                Zero-Sniffing WebCrypto Enclave &amp; Live Gemini 4 Neon /
                 3.1 Pro SRE Co-Architect
               </span>
             </h3>
@@ -3742,7 +3742,7 @@ LIMIT 50;`;
                     selectedGeminiModel === 'CUSTOM' && customModelId.trim()
                       ? customModelId.trim()
                       : selectedGeminiModel
-                  } / gemini-3.1-pro) is active out-of-the-box! Or optionally seal a Google AI Studio key below:`}
+                  } / gemini-4-carbon) is active out-of-the-box! Or optionally seal a Google AI Studio key below:`}
                 </span>
               </div>
               <a
@@ -3849,7 +3849,7 @@ LIMIT 50;`;
               <select
                 value={selectedGeminiModel}
                 onChange={(e) => setSelectedGeminiModel(e.target.value)}
-                title="Choose which Gemini model powers the SRE Co-Architect (gemini-3.8-flash or gemini-3.1-pro)"
+                title="Choose which Gemini model powers the SRE Co-Architect (gemini-4-neon or gemini-4-carbon)"
                 className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-2 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100"
               >
                 {Array.from(
@@ -3913,14 +3913,14 @@ LIMIT 50;`;
               </span>
               {[
                 {
-                  id: 'gemini-3.8-flash',
-                  badge: 'gemini-3.8-flash (Ultra-Fast SRE)',
-                  tip: 'Switch to gemini-3.8-flash: High-speed 2026 SRE, FinOps & gcloud CLI synthesis engine',
+                  id: 'gemini-4-neon',
+                  badge: 'gemini-4-neon (Ultra-Fast SRE)',
+                  tip: 'Switch to gemini-4-neon: High-speed 2026 SRE, FinOps & gcloud CLI synthesis engine',
                 },
                 {
-                  id: 'gemini-3.1-pro',
-                  badge: 'gemini-3.1-pro (Deep Architecture)',
-                  tip: 'Switch to gemini-3.1-pro: Deep multi-layer cloud architecture, IAM security & compliance reasoning',
+                  id: 'gemini-4-carbon',
+                  badge: 'gemini-4-carbon (Deep Architecture)',
+                  tip: 'Switch to gemini-4-carbon: Deep multi-layer cloud architecture, IAM security & compliance reasoning',
                 },
               ].map((preset) => (
                 <button
@@ -3946,7 +3946,7 @@ LIMIT 50;`;
                 value={customModelId}
                 onChange={(e) => setCustomModelId(e.target.value)}
                 title="Enter any custom or newly released Google AI Studio Gemini model identifier"
-                placeholder="Enter custom model ID (e.g. gemini-3.8-flash)"
+                placeholder="Enter custom model ID (e.g. gemini-4-neon)"
                 className="w-72 bg-zinc-50 dark:bg-zinc-950 border border-blue-500/50 rounded-lg px-2.5 py-1 text-xs font-mono text-zinc-900 dark:text-zinc-100"
               />
             )}
