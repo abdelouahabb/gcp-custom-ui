@@ -717,7 +717,7 @@ const ICEBERG_PLAYBOOKS = [
     track: 'GA',
     title: 'Semantic SQL: Running Gemini Models Directly Over Apache Iceberg Data in BigQuery',
     persona: 'Analytics Engineers, AI Developers',
-    stack: 'BigQuery ML.GENERATE_TEXT, Vertex AI Gemini 4 Neon / 3.1 Pro Remote Model',
+    stack: 'BigQuery ML.GENERATE_TEXT, Vertex AI Gemini 4 Neon / Gemini 4 Carbon Remote Model',
     angle:
       'Running zero-ETL LLM inference, structured JSON entity extraction, and sentiment classification directly inside SQL queries over Iceberg tables.',
     tableName: 'semantic_sql_enriched_reviews_iceberg',

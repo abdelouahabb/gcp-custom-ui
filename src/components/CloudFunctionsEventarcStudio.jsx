@@ -352,6 +352,7 @@ function normalizeFunctionsSubTab(raw) {
 export default function CloudFunctionsEventarcStudio({
   projectId,
   initialSubTab = null,
+  subTabNonce = 0,
   onSelectTab,
   onRunInShell,
   onShowToast,
@@ -363,7 +364,7 @@ export default function CloudFunctionsEventarcStudio({
     if (initialSubTab) {
       setActiveSubTab(normalizeFunctionsSubTab(initialSubTab));
     }
-  }, [initialSubTab]);
+  }, [initialSubTab, subTabNonce]);
   const [loading, setLoading] = useState(false);
   const [functionsList, setFunctionsList] = useState([]);
   const [triggersList, setTriggersList] = useState([]);

@@ -193,12 +193,18 @@ export default function BigQueryStudio({
   onShowToast,
   onShowError,
 }) {
-  const normalizeBigQuerySubTab = (subId) =>
-    subId === 'TIMETRAVEL_LINEAGE' || subId === 'TIME_TRAVEL'
-      ? 'TIME_MACHINE'
-      : subId === 'LINEAGE_FINOPS'
-      ? 'LINEAGE_BLAST_RADIUS'
-      : subId;
+  const normalizeBigQuerySubTab = (subId) => {
+    const mapped =
+      subId === 'TIMETRAVEL_LINEAGE' || subId === 'TIME_TRAVEL'
+        ? 'TIME_MACHINE'
+        : subId === 'LINEAGE_FINOPS'
+        ? 'LINEAGE_BLAST_RADIUS'
+        : subId;
+    if (mapped && STUDIO_TABS.some((t) => t.id === mapped)) {
+      return mapped;
+    }
+    return null;
+  };
 
   const [activeSubTab, setActiveSubTab] = useState(
     normalizeBigQuerySubTab(initialSubTab) ||
@@ -315,8 +321,9 @@ export default function BigQueryStudio({
   }, []);
 
   useEffect(() => {
-    if (initialSubTab) {
-      setActiveSubTab(normalizeBigQuerySubTab(initialSubTab));
+    const valid = normalizeBigQuerySubTab(initialSubTab);
+    if (valid) {
+      setActiveSubTab(valid);
     }
   }, [initialSubTab, subTabNonce]);
 

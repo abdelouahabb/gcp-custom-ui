@@ -988,12 +988,47 @@ function CloudPulseCockpit() {
         toSubTabTitle: SUBTAB_DISPLAY_LABELS.TIME_MACHINE,
       };
     }
-    if (tabId === 'ZOMBIE_HUNTER') {
+    if (tabId === 'ZOMBIE_HUNTER' || (tabId === 'INNOVATION_LAB' && (subTab === 'ZOMBIES' || subTab === 'ZOMBIE_HUNTER'))) {
       return {
         normalizedTab: 'FINOPS',
-        resolvedSubTab: 'ZOMBIE_HUNTER',
+        resolvedSubTab: 'ZOMBIE_EXECUTOR',
         toStudioTitle: STUDIO_DISPLAY_NAMES.FINOPS,
         toSubTabTitle: 'Idle VM & Zombie Resource Reaper',
+      };
+    }
+    if (tabId === 'INNOVATION_LAB' && subTab === 'SECURITY') {
+      return {
+        normalizedTab: 'SOVEREIGN_STUDIO',
+        resolvedSubTab: 'IAM_SURGEON',
+        toStudioTitle: STUDIO_DISPLAY_NAMES.SOVEREIGN_STUDIO,
+        toSubTabTitle: SUBTAB_DISPLAY_LABELS.IAM_SURGEON,
+      };
+    }
+    if (tabId === 'INNOVATION_LAB' && subTab === 'MODEL_ARMOR_FINOPS') {
+      return {
+        normalizedTab: 'CLOUD_SOC',
+        resolvedSubTab: 'AI_RED_TEAM',
+        toStudioTitle: STUDIO_DISPLAY_NAMES.CLOUD_SOC,
+        toSubTabTitle: 'Model-Armor AI Red-Team Arena',
+      };
+    }
+    if (
+      tabId === 'INNOVATION_LAB' &&
+      (subTab === 'MOONSHOT_X1_DLP' || subTab === 'X1')
+    ) {
+      return {
+        normalizedTab: 'CLOUD_STORAGE',
+        resolvedSubTab: 'DLP_XRAY',
+        toStudioTitle: STUDIO_DISPLAY_NAMES.CLOUD_STORAGE,
+        toSubTabTitle: 'Cloud Storage Live DLP & Secret X-Ray',
+      };
+    }
+    if (tabId === 'INNOVATION_LAB' && subTab === 'X4') {
+      return {
+        normalizedTab: 'CLOUD_STORAGE',
+        resolvedSubTab: 'RANSOMWARE_AIRGAP',
+        toStudioTitle: STUDIO_DISPLAY_NAMES.CLOUD_STORAGE,
+        toSubTabTitle: 'Ransomware Air-Gap & Clean-Room Studio',
       };
     }
     if (tabId === 'SECRETS_KMS') {
@@ -4224,6 +4259,7 @@ function CloudPulseCockpit() {
                       : undefined
                   }
                   externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) => setOverviewSubTab(id)}
                   tabs={[
                     {
                       id: 'RESOURCES_KPIS',
@@ -4742,6 +4778,9 @@ function CloudPulseCockpit() {
                       : undefined
                   }
                   externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) =>
+                    setBigQuerySubTab(id === 'DATA_LINEAGE' ? 'DATA_LINEAGE' : 'DATASETS')
+                  }
                   tabs={[
                     {
                       id: 'SQL_WORKBENCH',
@@ -4820,6 +4859,9 @@ function CloudPulseCockpit() {
                         studioDomain="BIGQUERY"
                         onRunInShell={handleRunInShell}
                         onLoadBigQuerySql={handleOpenBigQuerySql}
+                        onRefreshParent={() =>
+                          fetchProjectOverview(selectedProjectId)
+                        }
                         onShowToast={showToast}
                         onShowError={setErrorBanner}
                       />
@@ -4977,6 +5019,9 @@ function CloudPulseCockpit() {
                     studioDomain="SPARK"
                     onRunInShell={handleRunInShell}
                     onLoadBigQuerySql={handleOpenBigQuerySql}
+                    onRefreshParent={() =>
+                      fetchProjectOverview(selectedProjectId)
+                    }
                     onShowToast={showToast}
                     onShowError={setErrorBanner}
                   />
@@ -5071,6 +5116,9 @@ function CloudPulseCockpit() {
                   </CollapsibleArchitecturePipelineBar>
                   <CloudSqlAndAlloyDbStudio
                     projectId={selectedProjectId}
+                    onOpenProvisionSql={() =>
+                      handleOpenProvision('CLOUD_SQL')
+                    }
                     onOpenProvisionCloudSql={() =>
                       handleOpenProvision('CLOUD_SQL')
                     }
@@ -5219,6 +5267,13 @@ function CloudPulseCockpit() {
                       : undefined
                   }
                   externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) =>
+                    setSovereignSubTab(
+                      id === 'COMPLIANCE_BLUEPRINT'
+                        ? 'COMPLIANCE_BLUEPRINT'
+                        : 'IAM_SURGEON'
+                    )
+                  }
                   tabs={[
                     {
                       id: 'IAM_TIME_MACHINE',
@@ -5307,6 +5362,7 @@ function CloudPulseCockpit() {
                       : undefined
                   }
                   externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) => setSreSubTab(id)}
                   tabs={[
                     {
                       id: 'SLI_SLO_ATTAINMENT',
@@ -5555,6 +5611,7 @@ function CloudPulseCockpit() {
                   <CloudFunctionsEventarcStudio
                     projectId={selectedProjectId}
                     initialSubTab={functionsSubTab}
+                    subTabNonce={studioSubTabNonce}
                     onSelectTab={handleNavigateStudioTab}
                     onRunInShell={handleRunInShell}
                     onShowToast={showToast}
@@ -5588,6 +5645,7 @@ function CloudPulseCockpit() {
                         <GkeFleetStudio
                           projectId={selectedProjectId}
                           initialSubTab={gkeSubTab}
+                          subTabNonce={studioSubTabNonce}
                           onSelectTab={handleNavigateStudioTab}
                           onOpenProvisionGke={() =>
                             handleOpenProvision('GKE_CLUSTER')
@@ -5864,6 +5922,7 @@ function CloudPulseCockpit() {
                       : undefined
                   }
                   externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) => setFinopsSubTab(id)}
                   tabs={[
                     {
                       id: 'BILLING_CREDITS',
@@ -6014,6 +6073,7 @@ function CloudPulseCockpit() {
                       : undefined
                   }
                   externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) => setLogsShellSubTab(id)}
                   tabs={[
                     {
                       id: 'CLOUD_LOGS_SHELL',

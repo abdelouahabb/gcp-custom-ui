@@ -62,7 +62,7 @@ const SOC_PILLARS = [
     id: 'AI_COMMANDER',
     step: '05',
     title: 'Gemini SOC Commander & Ed25519',
-    subtitle: 'Gemini 4 Neon / 3.1 Pro + RFC 8032 Forensic Ledger',
+    subtitle: 'Gemini 4 Neon / Gemini 4 Carbon + RFC 8032 Forensic Ledger',
     icon: Sparkles,
   },
   {
@@ -2608,7 +2608,7 @@ Format your response with clear Markdown headings:${
               <div>
                 <h3 className="text-sm font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-blue-500" />
-                  <span>Gemini 4 Neon &amp; 3.1 Pro Autonomous SOC Incident Commander</span>
+                  <span>Gemini 4 Neon &amp; Gemini 4 Carbon Autonomous SOC Incident Commander</span>
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   Runs real LLM inference via either <strong className="text-zinc-700 dark:text-zinc-200">Keyless Google Cloud Vertex AI (using your active GCP OAuth2 token — no API key needed)</strong> or <strong className="text-zinc-700 dark:text-zinc-200">Google AI Studio (<code className="font-mono">AIzaSy...</code> AES-256-GCM RAM Vault)</strong>, with Zero Synthetic Fallback (100% live Gemini inference).

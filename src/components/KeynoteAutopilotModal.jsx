@@ -15,6 +15,7 @@ const KEYNOTE_STOPS = [
     id: 'ALLOYDB_EXPRESS',
     durationMin: 2,
     studioTab: 'ALLOYDB_STUDIO',
+    subTab: 'EXPRESS_QUICKSTART',
     title: '1. AlloyDB Express (PG 18) & Zero-Lock-in Enterprise Upgrade',
     headline: 'Start at Scale-to-Zero, Upgrade In-Place to 288 vCPU Enterprise with Zero Downtime',
     talkingPoints: [
@@ -53,6 +54,7 @@ const KEYNOTE_STOPS = [
     id: 'BQ_OBSERVABILITY',
     durationMin: 1,
     studioTab: 'BIGQUERY_STUDIO',
+    subTab: 'LIVE_JOBS',
     title: '4. BigQuery Observability & Cost-Spike Doctor',
     headline: 'Instant INFORMATION_SCHEMA.JOBS Telemetry + Gemini 4 FinOps Triage',
     talkingPoints: [
@@ -65,6 +67,7 @@ const KEYNOTE_STOPS = [
     id: 'FINOPS_AUTOPILOT',
     durationMin: 1.5,
     studioTab: 'FINOPS',
+    subTab: 'FINOPS_AUTOPILOT',
     title: '5. Autonomous 5-Engine FinOps Autopilot',
     headline: 'BigQuery + Spark + Cloud Logging _Default + Compute + AlloyDB Cost-Kill Matrix',
     talkingPoints: [
@@ -76,6 +79,7 @@ const KEYNOTE_STOPS = [
     id: 'INCIDENT_SOVEREIGN',
     durationMin: 1.5,
     studioTab: 'SRE_WAR_ROOM',
+    subTab: 'AGENTIC_COMMANDER',
     title: '6. Agentic War-Room, 10X SCC v2 / Zero-Org Vulnerability Control & Sovereign Blueprint',
     headline: 'Gemini 4 Incident Commander + 4-Engine Zero-Org Attack-Path Topology + Sovereign DORA/GDPR Dossier',
     talkingPoints: [
@@ -167,7 +171,7 @@ export default function KeynoteAutopilotModal({
           <div className="flex items-center gap-2">
             <Presentation className="w-4 h-4 text-amber-500" />
             <span className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-              Platform-Wide Keynote Autopilot (6-Studio Live Director)
+              Platform-Wide Keynote Autopilot (7-Studio Live Director)
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -263,12 +267,12 @@ export default function KeynoteAutopilotModal({
                 <button
                   type="button"
                   onClick={() => {
-                    onNavigateTab?.('SOVEREIGN_STUDIO');
+                    onNavigateTab?.('SOVEREIGN_STUDIO', 'COMPLIANCE_BLUEPRINT');
                     onClose?.();
                   }}
                   className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
                 >
-                  Open Sovereign Studio →
+                  Open Sovereign Blueprint →
                 </button>
               )}
               <button

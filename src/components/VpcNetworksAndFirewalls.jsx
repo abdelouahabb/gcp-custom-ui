@@ -239,6 +239,7 @@ export default function VpcNetworksAndFirewalls({
   firewalls = [],
   initialRuleSeed,
   onOpenProvisionVpc,
+  onOpenProvisionFirewall,
   onTestOnGlobalMap,
   onOpenLogsExplorer,
   onOpenCloudSoc,
@@ -1459,6 +1460,18 @@ export default function VpcNetworksAndFirewalls({
               <Shield className="w-3.5 h-3.5" />
               <span>+ Create Firewall Rule (ALLOW / DENY)</span>
             </button>
+
+            {onOpenProvisionFirewall && (
+              <button
+                type="button"
+                data-feature-id="VPC_FW_WIZARD_MODAL"
+                onClick={onOpenProvisionFirewall}
+                className="inline-flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 rounded-md px-3 py-2 text-xs font-mono font-bold transition-colors cursor-pointer"
+              >
+                <Sliders className="w-3.5 h-3.5 text-amber-500" />
+                <span>5-Step Firewall Wizard</span>
+              </button>
+            )}
 
             <button
               type="button"

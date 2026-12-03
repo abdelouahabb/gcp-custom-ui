@@ -137,11 +137,15 @@ export default function SreWarRoomPerimeterStudio({
   onOpenHealthAndDrift,
   onRefreshOverview,
 }) {
+  const normalizeSrePillar = (subId) =>
+    subId && SRE_PILLARS.some((p) => p.id === subId)
+      ? subId
+      : 'SLO_BURN_AND_RCA';
   const [activePillar, setActivePillar] = useState(
-    initialSubTab || 'SLO_BURN_AND_RCA'
+    normalizeSrePillar(initialSubTab)
   );
   useEffect(() => {
-    if (initialSubTab) {
+    if (initialSubTab && SRE_PILLARS.some((p) => p.id === initialSubTab)) {
       setActivePillar(initialSubTab);
     }
   }, [initialSubTab, subTabNonce]);
@@ -718,7 +722,11 @@ export default function SreWarRoomPerimeterStudio({
       case 'CHAOS_GAME_DAY_LAB':
         return warRoomData?.drillActive ? 'DRILL ACTIVE' : '4 Scenarios';
       case 'GEMINI_SRE_COMMANDER':
-        return aiModel === 'gemini-4-carbon' ? '3.1 Pro' : '3.8 Flash';
+        return aiModel === 'gemini-4-carbon'
+          ? 'Gemini 4 Carbon'
+          : aiModel === 'gemini-4-hydrogen'
+          ? 'Gemini 4 Hydrogen'
+          : 'Gemini 4 Neon';
       case 'CHANGE_CORRELATION_TIMELINE':
         return `${timeline.length} Events`;
       case 'VPCSC_ZERO_EXFIL_ARCHITECT':
@@ -2325,7 +2333,7 @@ export default function SreWarRoomPerimeterStudio({
               type="text"
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder="Ask Gemini 4 Neon / 3.1 Pro SRE Commander to analyze a spike or draft a runbook..."
+              placeholder="Ask Gemini 4 Neon / Gemini 4 Carbon SRE Commander to analyze a spike or draft a runbook..."
               className="flex-1 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-mono text-zinc-900 dark:text-white"
             />
             <button

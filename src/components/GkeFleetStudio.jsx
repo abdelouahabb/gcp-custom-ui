@@ -99,6 +99,7 @@ function normalizeGkeSubTab(raw) {
 export default function GkeFleetStudio({
   projectId,
   initialSubTab = null,
+  subTabNonce = 0,
   onSelectTab,
   onOpenProvisionGke,
   onRunInShell,
@@ -112,7 +113,7 @@ export default function GkeFleetStudio({
     if (initialSubTab) {
       setActiveSubTab(normalizeGkeSubTab(initialSubTab));
     }
-  }, [initialSubTab]);
+  }, [initialSubTab, subTabNonce]);
 
   useEffect(() => {
     const handleGkeSubTab = (evt) => {

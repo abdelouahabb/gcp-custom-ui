@@ -42,11 +42,27 @@ export default function DataEngineeringStudio({
   onShowError,
   onRunInShell,
 }) {
+  const VALID_DATA_ENG_TABS = new Set([
+    'DATA_FABRIC_MESH',
+    'BQ_PROPERTY_GRAPH',
+    'ICEBERG_50_MATRIX',
+    'MEDALLION_ELT',
+    'DATAFORM_SQLX',
+    'DATAPLEX_MESH',
+    'SCHEMA_CONTRACTS',
+    'SLOT_DOCTOR_DAGS',
+    'DATA_AGENT_KIT',
+    'SERVERLESS_SPARK',
+    'GCP_LAKEHOUSE_WORKSPACE',
+    'STREAMING_ICEBERG_CDC',
+  ]);
+  const normalizeDataEngSubTab = (subId) =>
+    subId && VALID_DATA_ENG_TABS.has(subId) ? subId : 'ICEBERG_50_MATRIX';
   const [activeSubTab, setActiveSubTab] = useState(
-    initialSubTab || 'ICEBERG_50_MATRIX'
+    normalizeDataEngSubTab(initialSubTab)
   );
   useEffect(() => {
-    if (initialSubTab) {
+    if (initialSubTab && VALID_DATA_ENG_TABS.has(initialSubTab)) {
       setActiveSubTab(initialSubTab);
     }
   }, [initialSubTab, subTabNonce]);
@@ -54,7 +70,7 @@ export default function DataEngineeringStudio({
   const [busyAction, setBusyAction] = useState('');
   const [copiedKey, setCopiedKey] = useState('');
   const [data, setData] = useState({
-    gcloudSdkVersion: '591.0.0 (2026.10.22)',
+    gcloudSdkVersion: '594.0.0',
     datasets: [],
     buckets: [],
     medallionPipelines: [],

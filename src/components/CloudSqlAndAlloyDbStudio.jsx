@@ -1547,10 +1547,10 @@ LIMIT 25;`,
                 Live Cloud SQL ({instancesList.length}) & AlloyDB Clusters (
                 {alloyClustersList.length})
               </div>
-              {onOpenProvisionSql && (
+              {(onOpenProvisionSql || onOpenProvisionCloudSql) && (
                 <button
                   type="button"
-                  onClick={onOpenProvisionSql}
+                  onClick={onOpenProvisionSql || onOpenProvisionCloudSql}
                   className="text-xs font-mono font-bold text-blue-400 hover:text-blue-300 cursor-pointer"
                 >
                   + Full 5-Step Wizard →

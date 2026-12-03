@@ -541,11 +541,11 @@ US_TAXPAYER_SSN=123-45-6789
 
   const handleApplyColdStartSurgery = async () => {
     if (!projectId || !activeRunObj?.name || cloudRunServices.length === 0) {
-      if (onShowToast) {
-        onShowToast(
-          'Simulated Startup CPU Boost + Gen2 Execution Environment patch (Create a live Cloud Run service to patch in production)!'
-        );
-      }
+      const msg = `No Cloud Run services found in "${
+        projectId || 'current project'
+      }" — deploy a service in Cloud Run Studio first.`;
+      if (onShowError) onShowError(msg);
+      else if (onShowToast) onShowToast(msg);
       return;
     }
     setBusyKey(`coldstart-${activeRunObj.name}`);
@@ -555,7 +555,7 @@ US_TAXPAYER_SSN=123-45-6789
           projectId
         )}/cloudrun/${encodeURIComponent(
           activeRunObj.region || 'us-central1'
-        )}/${encodeURIComponent(activeRunObj.name)}/scale`,
+        )}/${encodeURIComponent(activeRunObj.name)}`,
         {
           minInstances: Number(activeRunObj.minScale || 0),
           maxInstances: Number(activeRunObj.maxScale || 10),

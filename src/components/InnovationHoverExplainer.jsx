@@ -3167,7 +3167,7 @@ export const INNOVATION_FEATURE_GUIDE = {
     badge: 'PERSONA 06 · AI / MLOPS ENGINEER',
     title: 'AI / MLOps War-Room — Model Armor Firewall, Smart Model Router & GPU Finder',
     whatItDoes:
-      'Verifies Vertex AI Model Armor prompt/PII shields, routes prompts between Gemini 4 Neon and 3.1 Pro with Context Caching, and locates lowest-cost Spot GPU/TPU zones.',
+      'Verifies Vertex AI Model Armor prompt/PII shields, routes prompts between Gemini 4 Neon and Gemini 4 Carbon with Context Caching, and locates lowest-cost Spot GPU/TPU zones.',
     enterpriseValue:
       'Cuts production GenAI inference costs by up to 80% while enforcing enterprise safety guardrails.',
     gcpApis: 'modelarmor.googleapis.com · aiplatform.googleapis.com',
@@ -6937,7 +6937,7 @@ export const INNOVATION_FEATURE_GUIDE = {
   },
   SRE_PILLAR_GEMINI_SRE_COMMANDER: {
     badge: 'SRE WAR-ROOM · PILLAR 07/12',
-    title: 'Gemini 4 Neon / 3.1 Pro AI SRE Incident Commander',
+    title: 'Gemini 4 Neon / Gemini 4 Carbon AI SRE Incident Commander',
     whatItDoes:
       'Synthesizes a grounded incident root-cause hypothesis, blast-radius assessment, and copy-ready `gcloud` mitigation runbook from your live SLO burn radar and error clusters.',
     enterpriseValue:

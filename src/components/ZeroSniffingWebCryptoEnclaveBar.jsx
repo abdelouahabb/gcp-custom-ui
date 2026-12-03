@@ -561,7 +561,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-emerald-500 shrink-0" />
           <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
-            Zero-Sniffing WebCrypto Enclave &amp; Live Gemini 4 Neon / 3.1 Pro SRE Co-Architect
+            Zero-Sniffing WebCrypto Enclave &amp; Live Gemini 4 Neon / Gemini 4 Carbon SRE Co-Architect
           </span>
         </div>
 

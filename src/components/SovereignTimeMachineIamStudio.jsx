@@ -110,8 +110,20 @@ export default function SovereignTimeMachineIamStudio({
   onNavigateTab,
   onOpenHealthAndDrift,
 }) {
-  const normalizeSovereignSubTab = (sub) =>
-    sub === 'MERKLE_DRIFT' ? 'TIME_MACHINE' : sub || 'IAM_SURGEON';
+  const VALID_SOVEREIGN_INNER_TABS = new Set([
+    'IAM_SURGEON',
+    'TIME_MACHINE',
+    'WIF_KEYLESS',
+    'SECRETS_KMS_WAF',
+    'PAM_JIT_STUDIO',
+    'WORKLOAD_MANAGER_SAIF',
+  ]);
+  const normalizeSovereignSubTab = (sub) => {
+    if (sub === 'MERKLE_DRIFT') return 'TIME_MACHINE';
+    if (sub === 'IAM_SURGEON_SA_VAULT') return 'IAM_SURGEON';
+    if (sub && VALID_SOVEREIGN_INNER_TABS.has(sub)) return sub;
+    return 'IAM_SURGEON';
+  };
 
   const [activeSubTab, setActiveSubTab] = useState(
     normalizeSovereignSubTab(initialSubTab)
@@ -121,6 +133,9 @@ export default function SovereignTimeMachineIamStudio({
   useEffect(() => {
     if (initialSubTab) {
       setActiveSubTab(normalizeSovereignSubTab(initialSubTab));
+      if (initialSubTab === 'IAM_SURGEON_SA_VAULT') {
+        setIamSectionView('SA_VAULT');
+      }
     }
   }, [initialSubTab, subTabNonce]);
 
@@ -1463,14 +1478,14 @@ export default function SovereignTimeMachineIamStudio({
                   }}
                   className={`w-full h-9 px-2.5 rounded-[7px] text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-between gap-2 ${
                     active
-                      ? 'bg-blue-600 text-white shadow-sm'
+                      ? 'bg-amber-500 text-zinc-950 shadow-sm'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <Icon
                       className={`w-3.5 h-3.5 shrink-0 ${
-                        active ? 'text-white' : 'text-blue-500 dark:text-blue-400'
+                        active ? 'text-zinc-950' : 'text-blue-500 dark:text-blue-400'
                       }`}
                     />
                     <span className="truncate">{tab.label}</span>
@@ -1478,7 +1493,7 @@ export default function SovereignTimeMachineIamStudio({
                   <span
                     className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono shrink-0 ${
                       active
-                        ? 'bg-black/25 text-blue-100'
+                        ? 'bg-black/15 text-zinc-950'
                         : 'bg-zinc-200/70 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400'
                     }`}
                   >

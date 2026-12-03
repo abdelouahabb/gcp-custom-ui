@@ -220,10 +220,30 @@ export default function Revolutionary2026Suite({
   const { activeTimeZone, utcOffsetLabel } = useTimezone();
   const terraformSectionRef = useRef(null);
   const topologySectionRef = useRef(null);
+  const VALID_LAB_SUBTABS = new Set([
+    'WAVE11_MOONSHOT',
+    'WAVE12_ROADSTER',
+    'WAVE13_STARLINK_NEURALINK',
+    'WAVE14_QUANTUM_DOCTOR',
+    'WAVE15_DYSON_MOONSHOT',
+    'WAVE16_ENTERPRISE_MOONSHOT',
+    'FIVE_PERSONA_COUNCIL',
+    'GCLOUD_ALPHA_BETA',
+    'FINOPS_SLEEP',
+    'TELEPORT_DIFF',
+    'X2',
+    'X3',
+    'TOPOLOGY',
+    'BENCHMARK',
+    'DREAM_BRAIN',
+    'TERRAFORM',
+  ]);
   const normalizeSubTabId = (id) => {
+    if (!id) return 'WAVE11_MOONSHOT';
     if (id === 'REVERSE_TERRAFORM') return 'TERRAFORM';
     if (id === 'ZOMBIE_HUNTER' || id === 'ZOMBIES') return 'FINOPS_SLEEP';
     if (id === 'X5') return 'WAVE13_STARLINK_NEURALINK';
+    if (id === 'MOONSHOT_X1_DLP' || id === 'X1' || id === 'X4') return 'X3';
     if (id === 'QUANTUM_NEXUS') return 'TOPOLOGY';
     if (
       id === 'APPHUB_GDC' ||
@@ -232,7 +252,9 @@ export default function Revolutionary2026Suite({
     ) {
       return 'TOPOLOGY';
     }
-    return id;
+    if (String(id).startsWith('FIVE_PERSONA_')) return id;
+    if (VALID_LAB_SUBTABS.has(id)) return id;
+    return 'WAVE11_MOONSHOT';
   };
   const [subTab, setSubTab] = useState(
     normalizeSubTabId(initialSubTab) || 'WAVE11_MOONSHOT'
@@ -248,6 +270,18 @@ export default function Revolutionary2026Suite({
       if (rawId === 'SECURITY' || rawId === 'MODEL_ARMOR_FINOPS') {
         if (onSelectStudioTab) {
           onSelectStudioTab('CLOUD_SOC');
+          return;
+        }
+      }
+      if (rawId === 'MOONSHOT_X1_DLP' || rawId === 'X1') {
+        if (onSelectStudioTab) {
+          onSelectStudioTab('CLOUD_STORAGE', 'DLP_XRAY');
+          return;
+        }
+      }
+      if (rawId === 'X4') {
+        if (onSelectStudioTab) {
+          onSelectStudioTab('CLOUD_STORAGE', 'RANSOMWARE_AIRGAP');
           return;
         }
       }

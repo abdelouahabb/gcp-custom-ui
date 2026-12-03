@@ -1917,7 +1917,7 @@ export default function FivePersonaCommandCenter({
                 {[
                   'Lock project to strict Zero-Trust & $0.00/mo Always-Free invariance',
                   'Eliminate all public 0.0.0.0/0 ingress & enforce Cloud IAP (35.235.240.0/20)',
-                  'Architect multi-region Gemini 4 Neon + 3.1 Pro RAG Lakehouse',
+                  'Architect multi-region Gemini 4 Neon + Gemini 4 Carbon RAG Lakehouse',
                   'Prepare SOC2 / ISO-27001 cryptographic compliance & Zero-Key OIDC',
                 ].map((preset) => (
                   <button

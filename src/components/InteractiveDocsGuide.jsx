@@ -334,7 +334,7 @@ const DOC_SECTIONS = [
     problemSolved:
       'Legacy cloud SIEMs (Chronicle, Splunk, Datadog SIEM, SCC Enterprise) cost $3,000–$25,000+/mo yet act as passive log viewers that flood operators with uncorrelated alerts while requiring manual multi-tab CLI/Console actions during an active intrusion. CloudPulse Wave 16 turns your live Google Cloud control plane into a $0.00/mo, 20-pillar autonomous detection, deception, IAM rollback, TLS 1.3 socket inspection, Purple-Team BAS stopwatch, Model-Armor AI Red-Team, 12-invariant self-healing reconciler, and 1-click SOAR containment war-room.',
     howItWorks: [
-      'Pillars 01–05 (MITRE Kill-Chains + Forensic Breach Attribution Explainer & /32 IP Quarantine, 3-Vector Toxic Combinations, Supply-Chain @sha256 & .json SA Key Disabler, $0.00/mo Canary Deception Grid, and Gemini 4 Neon / 3.1 Pro SOC Commander): Correlates live cloudaudit.googleapis.com entries, explains every CRITICAL/HIGH/ELEVATED alert with an exact mathematical risk formula + Actor Context Badge + Per-Method Security Impact Breakdown + Raw Audit Timeline, blocks attacker IPs via priority-100 VPC INGRESS DENY ALL rules, severs public-to-SA toxic paths, disables leaked .json SA keys, arms 3 $0.00/mo GCP canary tripwires, and seals every action in an Ed25519 (RFC 8032) cryptographic ledger.',
+      'Pillars 01–05 (MITRE Kill-Chains + Forensic Breach Attribution Explainer & /32 IP Quarantine, 3-Vector Toxic Combinations, Supply-Chain @sha256 & .json SA Key Disabler, $0.00/mo Canary Deception Grid, and Gemini 4 Neon / Gemini 4 Carbon SOC Commander): Correlates live cloudaudit.googleapis.com entries, explains every CRITICAL/HIGH/ELEVATED alert with an exact mathematical risk formula + Actor Context Badge + Per-Method Security Impact Breakdown + Raw Audit Timeline, blocks attacker IPs via priority-100 VPC INGRESS DENY ALL rules, severs public-to-SA toxic paths, disables leaked .json SA keys, arms 3 $0.00/mo GCP canary tripwires, and seals every action in an Ed25519 (RFC 8032) cryptographic ledger.',
       'Pillars 06–10 (IAM Policy Time-Machine, Exfiltration & GCS Firewall, WIF & SA Freeze, Multi-Project SOC Federation Matrix, and 1-Click Defcon-1 Atomic Lockdown): Snapshots projects:getIamPolicy with 1-click atomic rollback and Zero-Lockout Owner Safety Guard, locks GCS buckets with publicAccessPrevention="enforced", freezes compromised Service Accounts in-place (:disable/:enable), compares Zero-Trust posture across all ACTIVE GCP projects in parallel (/api/soc/fleet-matrix), and executes a 5-stage Defcon-1 lockdown.',
       'Pillars 11–15 (Transitive IAM Privilege-Escalation Solver, VM vTPM & 169.254.169.254 SSH-Key Forensics, Live TLS 1.3 X.509 & HTTP Header Socket Prober, BigQuery DLP Schema Classifier & Secret Rotation Hygiene, and 4-Stage Purple-Team BAS Stopwatch): Solves 1-hop and 2-hop actAs/TokenCreator/setIamPolicy escalation graphs with 1-click edge severing, audits Compute commonInstanceMetadata[ssh-keys] and enforces OS Login (enable-oslogin=TRUE), performs live Node.js tls.connect/https.request probes on .run.app/.appspot.com endpoints, rotates stale >90-day Secret Manager versions in 1 click, and runs a 4-stage live Purple-Team BAS drill with millisecond SIEM readback verification.',
       'Pillars 16–20 (100X Next-Gen Expansion: Vertex AI & Gemini Model-Armor Red-Team Arena, Cloud DNS DNSSEC + VPC Egress Route Hijack + Subnet PGA + KMS Auditor, Live Enabled API Attack-Surface Minimizer, Artifact Registry & Binary Authorization Enforcer, and Autonomous 12-Invariant Self-Healing Reconciler + Bidirectional Health & Drift <-> GitOps HCL Bridge): Fires 5 OWASP LLM Top-10 / MITRE ATLAS adversarial payloads against your Model-Armor guardrail, enforces DNSSEC & Subnet Private Google Access in 1 click, disables unused high-risk APIs via serviceusage.googleapis.com, hardens Binary Authorization container admission policies, reconciles 12 formal Zero-Trust invariants (INV-01 -> INV-12) in 1 click, and bridges every SOAR mutation into live Terraform HCL (git diff main.tf + imports.tf) and the Health & Drift Hub.',
@@ -871,21 +871,20 @@ const DOC_SECTIONS = [
     id: 'wave3-engineer-moonshots-x1-x6',
     wave: 'WAVE 6 · ENGINEER MOONSHOT LAB (X1–X6)',
     title:
-      '6 Out-of-the-Box Cloud Engineering Moonshots (DLP X-Ray, Cold-Start Surgeon, Egress Tollbooth, Ransomware Air-Gap, Anycast Latency & AES-256-GCM Gemini 3.8 / 3.1 Vault)',
-    badge: '2026 LAB · MOONSHOTS X1–X6',
+      '5 Cloud Engineering Moonshots (DLP X-Ray, Cold-Start Surgeon, Data-Gravity Egress Tollbooth, Ransomware Air-Gap & AES-256-GCM Gemini 4 RAM Vault)',
+    badge: '2026 LAB & STORAGE · MOONSHOTS',
     badgeColor: 'bg-red-500/15 text-red-500 border-red-500/30',
     icon: Rocket,
     targetTab: 'INNOVATION_LAB',
-    targetSubTab: 'MOONSHOT_X1_DLP',
+    targetSubTab: 'X3',
     problemSolved:
-      'Engineers constantly battle leaked credentials/PII inside Cloud Storage buckets, mysterious 1.5s–3.5s Cloud Run cold starts, hidden cross-region egress bandwidth taxes, ransomware bucket deletion risks, global client latency blindspots, and how to use live Gemini 4 Neon / 3.1 Pro without ever writing an API key to disk or browser localStorage.',
+      'Engineers constantly battle leaked credentials/PII inside Cloud Storage buckets, mysterious 1.5s–3.5s Cloud Run cold starts, hidden cross-region egress bandwidth taxes, ransomware bucket deletion risks, and how to use live Gemini 4 Neon & Gemini 4 Carbon without ever writing an API key to disk or browser localStorage.',
     howItWorks: [
-      'X1 — Cloud Storage Live DLP, Secret Leak & PII X-Ray Scanner + 1-Tap In-Place Redactor: Streams object bytes in server memory to detect leaked GCP Service Account keys, AWS keys, GitHub PATs, Stripe keys, JWTs, Credit Cards, IBANs, and SSNs—with a 1-Tap Canary Injector and 1-Tap In-Place Cryptographic Redactor.',
-      'X2 — Serverless Cold-Start Profiler & Container Diet Surgeon: Breaks down Cloud Run startup into 5 phases (Image Pull, Sandbox Init, Runtime Boot, Weight Tax, Warm P50), patches Startup CPU Boost + Gen2 Execution Environment in 1 tap, and synthesizes a multi-stage Distroless Dockerfile.',
-      'X3 — Cross-Service Egress & Hidden Data-Gravity Tollbooth: Cross-references every Compute VM and Cloud Run service region against your Cloud Storage bucket locations using the Live Pricing Catalog to flag cross-region ($0.02/GB) and inter-continental ($0.08–$0.12/GB) bandwidth taxes.',
-      'X4 — 4-Pillar Cryptographic Ransomware Air-Gap, 6-Gate Live X-Ray & Clean-Room Recovery Drill Studio: Evaluates a 6-Gate Zero-Trust & Immutability Matrix (PAP, Uniform IAM, Soft-Delete 7d–90d, Object Versioning vs SEC 17a-4 WORM Retention, CMEK, and Over-Privileged IAM Principals), inventories live noncurrent & soft-deleted object generations for 1-click point-in-time restoration, and executes a non-destructive 3-step Clean-Room Ransomware Attack & Rollback Proof verifying SHA-256 and CRC32C bit-for-bit integrity.',
-      'X5 — 12-Metropolis Speed-of-Light User-Experience & Anycast Edge Latency Matrix: Calculates great-circle fiber distance and TLS RTT from 12 global population hubs to your active GCP regions vs Google Cloud CDN Anycast Edge.',
-      'X6 — Option 3 AES-256-GCM Encrypted Google AI Studio BYOK RAM Vault (Gemini 4 Neon & 3.1 Pro): Seals your AIzaSy... key in volatile Node.js RAM using crypto.createCipheriv("aes-256-gcm") with an 8,192-token output budget, live /v1beta/models auto-discovery, and 3-step onboarding when empty.',
+      'X1 (Cloud Storage Studio → DLP X-Ray) — Cloud Storage Live DLP, Secret Leak & PII X-Ray Scanner + 1-Tap In-Place Redactor: Streams object bytes in server memory to detect leaked GCP Service Account keys, AWS keys, GitHub PATs, Stripe keys, JWTs, Credit Cards, IBANs, and SSNs—with a 1-Tap Canary Injector and 1-Tap In-Place Cryptographic Redactor.',
+      'X2 (2026 Lab → Stress Arena & Cold-Start Surgeon) — Serverless Cold-Start Profiler & Container Diet Surgeon: Breaks down Cloud Run startup into 5 phases (Image Pull, Sandbox Init, Runtime Boot, Weight Tax, Warm P50), patches Startup CPU Boost + Gen2 Execution Environment in 1 tap, and synthesizes a multi-stage Distroless Dockerfile.',
+      'X3 (2026 Lab → Data-Gravity Egress Tollbooth) — Cross-Service Egress & Hidden Data-Gravity Tollbooth: Cross-references every Compute VM and Cloud Run service region against your Cloud Storage bucket locations using the Live Pricing Catalog to flag cross-region ($0.02/GB) and inter-continental ($0.08–$0.12/GB) bandwidth taxes.',
+      'X4 (Cloud Storage Studio → Ransomware Air-Gap) — 4-Pillar Cryptographic Ransomware Air-Gap, 6-Gate Live X-Ray & Clean-Room Recovery Drill Studio: Evaluates a 6-Gate Zero-Trust & Immutability Matrix (PAP, Uniform IAM, Soft-Delete 7d–90d, Object Versioning vs SEC 17a-4 WORM Retention, CMEK, and Over-Privileged IAM Principals), inventories live noncurrent & soft-deleted object generations for 1-click point-in-time restoration, and executes a non-destructive 3-step Clean-Room Ransomware Attack & Rollback Proof verifying SHA-256 and CRC32C bit-for-bit integrity.',
+      'X6 — Option 3 AES-256-GCM Encrypted Google AI Studio BYOK RAM Vault (Gemini 4 Neon & Gemini 4 Carbon): Seals your AIzaSy... key in volatile Node.js RAM using crypto.createCipheriv("aes-256-gcm") with an 8,192-token output budget, live /v1beta/models auto-discovery, and 3-step onboarding when empty.',
     ],
     apisUsed: [
       'POST /api/project/:id/storage/buckets/:bucket/dlp-scan, /dlp-redact & /dlp-rehydrate-from-secret-manager',
@@ -1460,11 +1459,11 @@ const DOC_SECTIONS = [
     id: 'wave1-security',
     wave: 'WAVE 1 · ZERO-TRUST SECURITY',
     title: 'Zero-Trust Security & IAM Service Account Posture Scanner',
-    badge: '2026 LAB · TAB 4',
+    badge: 'SOVEREIGN · IAM SURGEON',
     badgeColor: 'bg-red-500/15 text-red-500 border-red-500/30',
     icon: ShieldAlert,
-    targetTab: 'INNOVATION_LAB',
-    targetSubTab: 'SECURITY',
+    targetTab: 'SOVEREIGN_STUDIO',
+    targetSubTab: 'IAM_SURGEON',
     problemSolved:
       'Open 0.0.0.0/0 firewall rules on SSH (port 22) or RDP (port 3389) and forgotten IAM Service Accounts are the #1 cause of compromised cloud projects.',
     howItWorks: [
@@ -1500,11 +1499,11 @@ const DOC_SECTIONS = [
     id: 'wave2-zombie-hunter',
     wave: 'WAVE 2 · ENGINEER SECRET WISHLIST',
     title: 'Zombie Resource Hunter with Real-Time GCP Operation Progress Bar',
-    badge: '2026 LAB · TAB 6',
+    badge: 'FINOPS · ZOMBIE REAPER',
     badgeColor: 'bg-amber-500/15 text-amber-500 border-amber-500/30',
     icon: AlertTriangle,
-    targetTab: 'INNOVATION_LAB',
-    targetSubTab: 'ZOMBIES',
+    targetTab: 'FINOPS',
+    targetSubTab: 'ZOMBIE_EXECUTOR',
     problemSolved:
       'Cloud projects accumulate "silent zombies" that bill you every month while doing zero work: unattached Persistent Disks, reserved Static External IPs not attached to a running VM ($7.30/mo penalty), stopped VMs still paying for boot disks, and warm Cloud Run services.',
     howItWorks: [

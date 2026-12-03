@@ -696,8 +696,19 @@ export default function ManagedSparkStudio({
   onShowError,
 }) {
   const shellRunner = onOpenShellWithCommand || onRunInShell;
+  const normalizeSparkSubTab = (subId) => {
+    const mapped =
+      subId === 'DIAGNOSTICS_RCA'
+        ? 'TROUBLESHOOTING_RCA'
+        : subId === 'KNOWLEDGE_LINEAGE_BIGFRAMES'
+        ? 'LIGHTNING_BIGFRAMES_LINEAGE'
+        : subId;
+    return mapped && SUB_TABS.some((t) => t.id === mapped)
+      ? mapped
+      : 'SERVERLESS_BATCHES';
+  };
   const [activeSubTab, setActiveSubTab] = useState(
-    initialSubTab || 'SERVERLESS_BATCHES'
+    normalizeSparkSubTab(initialSubTab)
   );
   const [region, setRegion] = useState('us-central1');
   const [loading, setLoading] = useState(false);
@@ -1008,8 +1019,8 @@ export default function ManagedSparkStudio({
   );
 
   useEffect(() => {
-    if (initialSubTab && SUB_TABS.some((t) => t.id === initialSubTab)) {
-      setActiveSubTab(initialSubTab);
+    if (initialSubTab) {
+      setActiveSubTab(normalizeSparkSubTab(initialSubTab));
     }
   }, [initialSubTab, subTabNonce]);
 
