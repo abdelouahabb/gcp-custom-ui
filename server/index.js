@@ -76449,6 +76449,443 @@ app.get('/api/project/:projectId/mcp/postman.json', async (req, res) => {
   }
 });
 
+// 4G. POST /api/project/:projectId/mcp/run-pipe
+// Executes a live sequential MCP Tool-to-Tool Pipeline (Tool A -> Tool B -> Tool C),
+// piping extracted JSON fields from Step N's live response into Step N+1's arguments.
+app.post('/api/project/:projectId/mcp/run-pipe', async (req, res) => {
+  const { projectId } = req.params;
+  const { steps = [], region = 'us-central1' } = req.body || {};
+  const t0 = Date.now();
+
+  try {
+    const { token } = await getLocalOrMetadataAccessToken();
+    if (!token) {
+      return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
+    }
+    if (!Array.isArray(steps) || steps.length === 0) {
+      return res.status(400).json({ error: 'At least 1 MCP pipe step is required.' });
+    }
+
+    const getByPath = (obj, pathStr) => {
+      if (!obj || !pathStr) return undefined;
+      const parts = String(pathStr)
+        .replace(/\[(\d+)\]/g, '.$1')
+        .split('.')
+        .filter(Boolean);
+      let cur = obj;
+      for (const p of parts) {
+        if (cur === null || cur === undefined) return undefined;
+        cur = cur[p];
+      }
+      return cur;
+    };
+
+    const interpolateValue = (val, ctx) => {
+      if (typeof val === 'string') {
+        return val.replace(/\{\{\s*([^}]+)\s*\}\}/g, (_, expr) => {
+          const trimmed = String(expr).trim();
+          if (trimmed === 'projectId') return projectId;
+          if (trimmed === 'region') return region;
+          if (trimmed.startsWith('prev.')) {
+            const v = getByPath(ctx.prev, trimmed.slice(5));
+            return v !== undefined && v !== null ? String(v) : '';
+          }
+          const v = getByPath(ctx, trimmed);
+          return v !== undefined && v !== null ? String(v) : '';
+        });
+      }
+      if (Array.isArray(val)) return val.map((item) => interpolateValue(item, ctx));
+      if (val && typeof val === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(val)) {
+          out[k] = interpolateValue(v, ctx);
+        }
+        return out;
+      }
+      return val;
+    };
+
+    const pipeResults = [];
+    let prevParsed = null;
+    const stepOutputsByIndex = {};
+
+    for (let idx = 0; idx < Math.min(steps.length, 5); idx++) {
+      const st = steps[idx];
+      const catalogEntry = GCP_OFFICIAL_REMOTE_MCP_SERVERS.find((s) => s.id === st.serverId);
+      const endpointUrl = String(st.endpointUrl || catalogEntry?.endpointUrl || '').trim();
+      const toolName = String(st.toolName || '').trim();
+      if (!endpointUrl || !toolName) {
+        pipeResults.push({
+          stepIndex: idx + 1,
+          serverId: st.serverId || 'custom',
+          toolName: toolName || 'unknown',
+          ok: false,
+          httpStatus: 400,
+          latencyMs: 0,
+          error: 'Missing endpointUrl or toolName.',
+        });
+        break;
+      }
+
+      // Enforce read-only safety in automated pipes
+      const cachedTools = mcpToolSchemaCache.get(`${st.serverId}:${projectId}`) || [];
+      const matchedTool = cachedTools.find((t) => t.name === toolName);
+      if (matchedTool?.annotations?.destructiveHint) {
+        pipeResults.push({
+          stepIndex: idx + 1,
+          serverId: st.serverId,
+          toolName,
+          ok: false,
+          httpStatus: 409,
+          latencyMs: 0,
+          error: `Safety Gate: Destructive MCP tool "${toolName}" is blocked in automated pipes.`,
+        });
+        break;
+      }
+
+      const resolvedArgs = interpolateValue(st.arguments || {}, {
+        prev: prevParsed,
+        steps: stepOutputsByIndex,
+      });
+
+      // Apply explicit pipe binding if configured (e.g., fromPath: "buckets[0].name" -> toArg: "bucket")
+      let pipedBindingInfo = null;
+      if (st.pipeFromPath && st.pipeToArg && prevParsed) {
+        const extracted = getByPath(prevParsed, st.pipeFromPath);
+        if (extracted !== undefined && extracted !== null && extracted !== '') {
+          resolvedArgs[st.pipeToArg] = extracted;
+          pipedBindingInfo = {
+            fromPath: st.pipeFromPath,
+            toArg: st.pipeToArg,
+            value: extracted,
+          };
+        } else {
+          pipedBindingInfo = {
+            fromPath: st.pipeFromPath,
+            toArg: st.pipeToArg,
+            value: null,
+            note: 'No matching value found in previous step response',
+          };
+        }
+      }
+
+      const rpcRes = await invokeGoogleRemoteMcpJsonRpc({
+        endpointUrl,
+        method: 'tools/call',
+        params: { name: toolName, arguments: resolvedArgs },
+        token,
+        projectId,
+        timeoutMs: 12000,
+      });
+
+      const resultObj = rpcRes.data?.result || {};
+      const textContent = (resultObj.content || [])
+        .map((c) => c.text || '')
+        .filter(Boolean)
+        .join('\n');
+      let parsedContent = resultObj.structuredContent || null;
+      if (!parsedContent && textContent) {
+        try {
+          parsedContent = JSON.parse(textContent);
+        } catch {
+          parsedContent = null;
+        }
+      }
+      const isStepError = Boolean(resultObj.isError || rpcRes.data?.error);
+      parsedContent = normalizeAndEnrichMcpToolPayload({
+        parsedContent,
+        textContent,
+        httpStatus: rpcRes.httpStatus,
+        isError: isStepError,
+        serverId: st.serverId || 'custom',
+        endpointUrl,
+        toolName,
+        toolArgs: resolvedArgs,
+        projectId,
+        region,
+      });
+
+      recordMcpLedgerEvent(projectId, {
+        method: 'tools/call',
+        serverId: st.serverId || 'custom',
+        endpointUrl,
+        toolName,
+        arguments: resolvedArgs,
+        httpStatus: rpcRes.httpStatus,
+        latencyMs: rpcRes.latencyMs,
+        isError: isStepError,
+        readOnlyHint: true,
+        source: `MCP_PIPE_S${idx + 1}`,
+        preview: JSON.stringify(parsedContent || textContent || rpcRes.data?.error || {}).slice(0, 260),
+        wireRequest: rpcRes.wireRequest,
+        wireResponse: rpcRes.wireResponse,
+      });
+
+      prevParsed = parsedContent || {};
+      stepOutputsByIndex[`step${idx + 1}`] = prevParsed;
+
+      pipeResults.push({
+        stepIndex: idx + 1,
+        serverId: st.serverId || 'custom',
+        endpointUrl,
+        toolName,
+        resolvedArguments: resolvedArgs,
+        pipedBinding: pipedBindingInfo,
+        ok: rpcRes.httpStatus === 200 && !isStepError,
+        httpStatus: rpcRes.httpStatus,
+        latencyMs: rpcRes.latencyMs,
+        parsedContent,
+        textContent,
+        rawJsonRpc: rpcRes.data,
+        wireRequest: rpcRes.wireRequest,
+        wireResponse: rpcRes.wireResponse,
+      });
+    }
+
+    return res.json({
+      ok: pipeResults.every((r) => r.ok),
+      projectId,
+      totalWallTimeMs: Date.now() - t0,
+      steps: pipeResults,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// 4H. POST /api/project/:projectId/mcp/agent-iam-matrix
+// Live AI Agent Blast-Radius & IAM Permission Matrix across Google Cloud Remote MCP servers
+app.post('/api/project/:projectId/mcp/agent-iam-matrix', async (req, res) => {
+  const { projectId } = req.params;
+  const {
+    principal = 'CURRENT_USER', // 'CURRENT_USER' or a service account email
+    serverIds = ['bigquery', 'storage', 'compute', 'run', 'logging', 'cloudbilling'],
+  } = req.body || {};
+  const t0 = Date.now();
+
+  try {
+    const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
+    if (!token) {
+      return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
+    }
+
+    const targetServers = GCP_OFFICIAL_REMOTE_MCP_SERVERS.filter((s) =>
+      (Array.isArray(serverIds) ? serverIds : []).includes(s.id)
+    ).slice(0, 8);
+
+    // Map each MCP tool to its required GCP IAM permission
+    const inferToolPermission = (srvId, toolName, isDestructive) => {
+      const t = String(toolName || '').toLowerCase();
+      if (srvId === 'storage') {
+        if (t.includes('delete_bucket')) return 'storage.buckets.delete';
+        if (t.includes('create_bucket')) return 'storage.buckets.create';
+        if (t.includes('delete_object')) return 'storage.objects.delete';
+        if (t.includes('write') || t.includes('upload') || t.includes('update')) return 'storage.objects.create';
+        if (t.includes('object')) return 'storage.objects.list';
+        return 'storage.buckets.list';
+      }
+      if (srvId === 'bigquery') {
+        if (t.includes('delete')) return 'bigquery.tables.delete';
+        if (t.includes('execute_sql')) return 'bigquery.jobs.create';
+        if (t.includes('table')) return 'bigquery.tables.list';
+        return 'bigquery.datasets.get';
+      }
+      if (srvId === 'compute') {
+        if (t.includes('delete')) return 'compute.instances.delete';
+        if (t.includes('create') || t.includes('start') || t.includes('stop')) return 'compute.instances.create';
+        return 'compute.instances.list';
+      }
+      if (srvId === 'run') {
+        if (t.includes('delete')) return 'run.services.delete';
+        if (t.includes('deploy') || t.includes('create') || t.includes('update')) return 'run.services.update';
+        return 'run.services.list';
+      }
+      if (srvId === 'logging') {
+        if (t.includes('delete')) return 'logging.logs.delete';
+        return 'logging.logEntries.list';
+      }
+      if (srvId === 'cloudbilling') {
+        return isDestructive ? 'billing.resourceAssociations.delete' : 'billing.resourceAssociations.list';
+      }
+      if (srvId === 'container') {
+        return isDestructive ? 'container.clusters.delete' : 'container.clusters.list';
+      }
+      if (srvId === 'iam') {
+        return isDestructive ? 'iam.serviceAccounts.delete' : 'iam.serviceAccounts.list';
+      }
+      return isDestructive ? `${srvId}.resources.delete` : `${srvId}.resources.get`;
+    };
+
+    // 1. Discover live tools/list per server (warm cache or live RPC)
+    const discovered = await Promise.all(
+      targetServers.map(async (srv) => {
+        let rawTools = mcpToolSchemaCache.get(`${srv.id}:${projectId}`) || [];
+        if (rawTools.length === 0) {
+          const rpc = await invokeGoogleRemoteMcpJsonRpc({
+            endpointUrl: srv.endpointUrl,
+            method: 'tools/list',
+            params: {},
+            token,
+            projectId,
+            timeoutMs: 7000,
+          }).catch(() => ({ data: null }));
+          rawTools = rpc.data?.result?.tools || [];
+          if (rawTools.length > 0) {
+            mcpToolSchemaCache.set(`${srv.id}:${projectId}`, rawTools);
+          }
+        }
+        return { srv, rawTools };
+      })
+    );
+
+    const allPermissionsSet = new Set();
+    discovered.forEach(({ srv, rawTools }) => {
+      rawTools.forEach((t) => {
+        const perm = inferToolPermission(srv.id, t.name, Boolean(t.annotations?.destructiveHint));
+        allPermissionsSet.add(perm);
+      });
+    });
+
+    const isCurrentUser = !principal || principal === 'CURRENT_USER';
+    let grantedPermissions = new Set();
+    let boundRoles = [];
+    let evaluationMethod = 'testIamPermissions (Live OAuth2 Caller)';
+
+    if (isCurrentUser) {
+      const permsList = Array.from(allPermissionsSet).slice(0, 95);
+      const testRes = await axios
+        .post(
+          `https://cloudresourcemanager.googleapis.com/v1/projects/${encodeURIComponent(projectId)}:testIamPermissions`,
+          { permissions: permsList },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+              'x-goog-user-project': projectId,
+            },
+            timeout: 8000,
+            validateStatus: () => true,
+          }
+        )
+        .catch(() => ({ data: {} }));
+      (testRes.data?.permissions || []).forEach((p) => grantedPermissions.add(p));
+    } else {
+      evaluationMethod = 'Live Project IAM Policy + Role Expansion';
+      const memberTag = principal.includes(':') ? principal : `serviceAccount:${principal}`;
+      const policyRes = await axios
+        .post(
+          `https://cloudresourcemanager.googleapis.com/v1/projects/${encodeURIComponent(projectId)}:getIamPolicy`,
+          { options: { requestedPolicyVersion: 3 } },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+              'x-goog-user-project': projectId,
+            },
+            timeout: 8000,
+            validateStatus: () => true,
+          }
+        )
+        .catch(() => ({ data: {} }));
+      const bindings = policyRes.data?.bindings || [];
+      boundRoles = bindings
+        .filter((b) => Array.isArray(b.members) && b.members.includes(memberTag))
+        .map((b) => b.role);
+
+      // Expand real permissions for each bound role via IAM Roles API
+      const rolePerms = await Promise.all(
+        boundRoles.slice(0, 12).map(async (roleName) => {
+          const url = roleName.startsWith('projects/')
+            ? `https://iam.googleapis.com/v1/${roleName}`
+            : `https://iam.googleapis.com/v1/${roleName}`;
+          const r = await axios
+            .get(url, {
+              headers: { Authorization: `Bearer ${token}`, 'x-goog-user-project': projectId },
+              timeout: 6000,
+              validateStatus: () => true,
+            })
+            .catch(() => ({ data: {} }));
+          return r.data?.includedPermissions || [];
+        })
+      );
+      rolePerms.flat().forEach((p) => grantedPermissions.add(p));
+    }
+
+    let totalTools = 0;
+    let allowedReadOnly = 0;
+    let deniedReadOnly = 0;
+    let overprivilegedDestructive = 0;
+    let blockedDestructive = 0;
+
+    const serverMatrix = discovered.map(({ srv, rawTools }) => {
+      const tools = rawTools.map((t) => {
+        const isDestructive = Boolean(t.annotations?.destructiveHint);
+        const isReadOnly = Boolean(t.annotations?.readOnlyHint) && !isDestructive;
+        const requiredPermission = inferToolPermission(srv.id, t.name, isDestructive);
+        const allowed = grantedPermissions.has(requiredPermission);
+        totalTools++;
+        if (isDestructive) {
+          if (allowed) overprivilegedDestructive++;
+          else blockedDestructive++;
+        } else if (isReadOnly) {
+          if (allowed) allowedReadOnly++;
+          else deniedReadOnly++;
+        }
+        return {
+          name: t.name,
+          isReadOnly,
+          isDestructive,
+          requiredPermission,
+          allowed,
+          verdict: isDestructive
+            ? allowed
+              ? 'OVERPRIVILEGED_RISK'
+              : 'SAFE_BLOCKED'
+            : allowed
+              ? 'ALLOWED'
+              : 'DENIED',
+        };
+      });
+      return {
+        serverId: srv.id,
+        serverName: srv.name,
+        endpointUrl: srv.endpointUrl,
+        totalTools: tools.length,
+        allowedCount: tools.filter((t) => t.allowed).length,
+        destructiveAllowedCount: tools.filter((t) => t.isDestructive && t.allowed).length,
+        tools,
+      };
+    });
+
+    const totalDestructive = overprivilegedDestructive + blockedDestructive;
+    const leastPrivilegeScore =
+      totalDestructive === 0
+        ? 100
+        : Math.round((blockedDestructive / totalDestructive) * 100);
+
+    return res.json({
+      ok: true,
+      projectId,
+      principal: isCurrentUser ? callerEmail || 'CURRENT_USER' : principal,
+      isCurrentUser,
+      evaluationMethod,
+      boundRoles,
+      wallTimeMs: Date.now() - t0,
+      summary: {
+        totalTools,
+        allowedReadOnly,
+        deniedReadOnly,
+        overprivilegedDestructive,
+        blockedDestructive,
+        leastPrivilegeScore,
+      },
+      servers: serverMatrix,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // 5. POST /api/project/:projectId/mcp/agent-chat
 // Supports TWO live modes:
 //   - 'REACT_AUTONOMOUS' (default): Fetches live tools/list schemas from selected MCP servers,

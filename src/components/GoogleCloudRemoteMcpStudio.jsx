@@ -33,6 +33,8 @@ import McpWireAuditTimeline from './McpWireAuditTimeline';
 import McpGeminiArchitectPanel from './McpGeminiArchitectPanel';
 import McpBenchmarkMatrix from './McpBenchmarkMatrix';
 import McpSwaggerOpenApiStudio from './McpSwaggerOpenApiStudio';
+import McpVisualPipeBuilder from './McpVisualPipeBuilder';
+import McpAgentIamBlastRadius from './McpAgentIamBlastRadius';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 
 const CATEGORY_LABELS = {
@@ -4787,6 +4789,21 @@ export default function GoogleCloudRemoteMcpStudio({
           onCopy={copyToClipboard}
           notify={notify}
           onAfterLiveCall={fetchMcpLedger}
+        />
+
+        {/* SECTION 7: VISUAL MCP TOOL-TO-TOOL PIPE BUILDER */}
+        <McpVisualPipeBuilder
+          projectId={projectId}
+          region={region}
+          onCopy={copyToClipboard}
+          notify={notify}
+          onAfterRun={fetchMcpLedger}
+        />
+
+        {/* SECTION 8: AI AGENT MCP BLAST-RADIUS & IAM LEAST-PRIVILEGE MATRIX */}
+        <McpAgentIamBlastRadius
+          projectId={projectId}
+          notify={notify}
         />
 
         {/* Standalone Full-Width Section: 1-Click IDE MCP Config Bundle Exporter */}

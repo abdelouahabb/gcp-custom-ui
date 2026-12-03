@@ -5498,7 +5498,27 @@ export const INNOVATION_FEATURE_GUIDE = {
       '2 Turns (Fast): Gemini 4 picks up to 4 MCP tools in parallel on Turn 1, then writes the final Markdown report on Turn 2. 3 Turns (Deep): adds an extra follow-up round so Gemini 4 can drill into specific buckets, datasets, or VMs discovered on Turn 1 before synthesizing.',
     enterpriseValue:
       'Lets you balance stage-demo speed (~15s) against multi-hop forensic investigation depth (~30s).',
-    gcpApis: 'POST /api/project/:id/mcp/agent-chat (maxTurns=2|3)',
+    gcpApis: 'POST /api/project/:id/mcp/agent-iam-matrix & /mcp/agent-chat',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_RUN_PIPE_BTN: {
+    badge: 'TOOL-TO-TOOL MCP PIPE',
+    title: 'Execute Live Chained MCP Pipeline (Tool A Output → Tool B Input)',
+    whatItDoes:
+      'Sequentially runs live JSON-RPC 2.0 `tools/call` hops, extracting JSON fields (e.g., `datasetIds[0]`, `buckets[0].name`) from Step N and piping them automatically into Step N+1’s arguments, with 1-click Cloud Workflows YAML / TypeScript export.',
+    enterpriseValue:
+      'Turns multi-step MCP discovery chains into deterministic, exportable automation pipelines.',
+    gcpApis: 'POST /api/project/:id/mcp/run-pipe',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_RUN_IAM_BLAST_RADIUS_BTN: {
+    badge: 'ZERO-TRUST AGENT IAM MATRIX',
+    title: 'Audit AI Agent MCP Blast-Radius & Least-Privilege Score',
+    whatItDoes:
+      'Evaluates either your live OAuth2 caller (`testIamPermissions`) or any Service Account (`getIamPolicy` + IAM Role expansion) against every advertised MCP tool across 6 Google Cloud MCP servers, highlighting `ALLOW`, `BLOCKED`, and `OVERPRIVILEGED RISK` tools.',
+    enterpriseValue:
+      'Gives CISOs cryptographic proof of exactly what an AI agent identity can and cannot do across GCP.',
+    gcpApis: 'POST /api/project/:id/mcp/agent-iam-matrix (cloudresourcemanager + iam.googleapis.com)',
     safetyMode: 'READ_ONLY',
   },
 
