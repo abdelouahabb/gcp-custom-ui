@@ -499,7 +499,7 @@ function McpStructuredPayloadView({
             onClick={() => setViewMode('FORMATTED')}
             className={`px-3 py-1.5 min-h-[32px] rounded-md text-xs font-mono font-bold cursor-pointer whitespace-nowrap ${
               viewMode === 'FORMATTED'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-amber-500 text-zinc-950'
                 : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
             }`}
           >
@@ -511,7 +511,7 @@ function McpStructuredPayloadView({
             onClick={() => setViewMode('RAW')}
             className={`px-3 py-1.5 min-h-[32px] rounded-md text-xs font-mono font-bold cursor-pointer whitespace-nowrap ${
               viewMode === 'RAW'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-amber-500 text-zinc-950'
                 : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
             }`}
           >

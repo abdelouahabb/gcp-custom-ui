@@ -26,21 +26,22 @@
 
 ## Beat 1: What is MCP? Live Tool Discovery (tools/list) [~1.5 min]
 
-- **Click in Demo Director**: **`Run Beat 1: Discover BigQuery MCP Tools`**
-- **What happens live**: Sends a real JSON-RPC 2.0 `tools/list` request to `https://bigquery.googleapis.com/mcp` and scrolls to the live Tool Workbench.
+- **Click in Demo Director**: **`Run Beat 1: Discover BigQuery MCP Tools`** → optionally click **`Advertisement (initialize + tools/list)`** in the Workbench header.
+- **What happens live**: Fires parallel JSON-RPC 2.0 `initialize` + `tools/list` requests to `https://bigquery.googleapis.com/mcp` and scrolls to the live Tool Workbench.
 - **What to point out to attendees**:
   - Notice we did **not** install a BigQuery plugin or write an SDK wrapper.
-  - Google Cloud's endpoint self-describes every tool (`execute_sql_readonly`, `list_dataset_ids`, `get_table_info`), its JSON `inputSchema`, AND its safety annotations (`readOnlyHint=true` vs `destructiveHint=true`).
+  - **Step 1 (`initialize`)**: Google's ESF MCP frontend advertises `protocolVersion: "2025-03-26"` and `capabilities: { tools: { listChanged: false } }` — explaining why Google Remote MCP focuses on `tools/*`.
+  - **Step 2 (`tools/list`)**: The server self-describes every tool (`execute_sql_readonly`, `list_dataset_ids`, `get_table_info`), its JSON `inputSchema` (exact arguments required from the client), AND its safety annotations (`readOnlyHint=true` vs `destructiveHint=true`).
   - That means an AI agent immediately knows **what it can call safely** without human approval vs what requires a safety gate.
 
 ---
 
 ## Beat 2: Zero Local Servers, Real IAM (tools/call) [~1.5 min]
 
-- **Click in Demo Director**: **`Next →`** → **`Run Beat 2: Open Cloud Storage MCP Call`** → then click **`Invoke MCP tools/call (list_buckets) on <projectId>`**
+- **Click in Demo Director**: **`Next →`** → **`Run Beat 2: Open Cloud Storage MCP Call`** → click **`Invoke MCP tools/call (list_buckets) on <projectId>`** → switch the output tab to **`Raw JSON-RPC`**.
 - **What happens live**: Probes `https://storage.googleapis.com/storage/mcp` (`200 OK`) and executes `list_buckets` live in the JSON-RPC workbench.
 - **What to point out to attendees**:
-  - Look at the exact JSON-RPC 2.0 request and live GCP response.
+  - In **MCP Wire Protocol**, flip across **`1. initialize (Handshake)`** → **`2. tools/list (Discovery)`** → **`3. tools/call (list_buckets)`**, then show the **Raw JSON-RPC** split view (**1. MCP Client → Server** outbound HTTP + JSON-RPC request vs **2. MCP Server → Client** full raw JSON-RPC 2.0 response envelope).
   - **What is `x-goog-user-project`?** Because a human OAuth2 token (ADC / `gcloud auth`) isn't bound to one single GCP project (you may belong to 10+ projects), the HTTP header `x-goog-user-project: <project-id>` tells Google Cloud **which project to charge API quota and billing to** and **which project's enabled APIs to check** — with **zero JSON private keys on disk**, while Google Cloud IAM enforces your exact permissions at the API boundary.
 
 ---
