@@ -904,6 +904,16 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
           ? 'NATIVE_PG18'
           : 'DOCKER';
 
+  const resolvedDockerImage = isOmni ? `google/alloydbomni:${omniTag}` : spec.dockerImage;
+  const cachedDockerHit = (hostReadiness?.cachedContainerImages || []).find(
+    (img) =>
+      img.image === resolvedDockerImage ||
+      `${img.repository}:${img.tag}` === resolvedDockerImage ||
+      img.image.endsWith(`/${resolvedDockerImage}`)
+  );
+  const isSharedSdkBundle =
+    spec.dockerImage === 'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators';
+
   return {
     emulatorType: spec.emulatorType,
     displayName: spec.displayName,
@@ -981,7 +991,15 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
     requiresJava25: spec.requiresJava25,
     javaRuntimeSatisfied: javaSatisfied,
     installHint,
-    dockerImage: spec.dockerImage,
+    dockerImage: resolvedDockerImage,
+    dockerImageCached: Boolean(cachedDockerHit),
+    dockerImageCachedSize: cachedDockerHit?.size || null,
+    dockerPackagingTrack: isSharedSdkBundle
+      ? 'SHARED_CLOUDSDK_EMULATORS_BUNDLE'
+      : 'STANDALONE_ENGINE_CONTAINER',
+    dockerSharedEngines: isSharedSdkBundle
+      ? ['PUBSUB', 'FIRESTORE', 'DATASTORE', 'BIGTABLE']
+      : [spec.emulatorType],
     cloudConsoleBurnUsdPerHr: spec.cloudConsoleBurnUsdPerHr,
     localBurnUsdPerHr: 0,
     lastError: entry.lastError || null,
@@ -1359,20 +1377,44 @@ function buildSpawnCommandAndArgs({
 
   if (runtimeMode === 'DOCKER') {
     if (emulatorType === 'SPANNER') {
+      const spannerRunArgs = [
+        'run',
+        '--rm',
+        '--name',
+        containerName,
+        '-p',
+        `127.0.0.1:${port}:9010`,
+        '-p',
+        `127.0.0.1:${restPort}:9020`,
+        spec.dockerImage,
+      ];
+      if (enableFaultInjection) {
+        spannerRunArgs.push('./gateway_main', '--hostname', '0.0.0.0', '--enable_fault_injection');
+      }
       return {
         cmd: containerBin || 'docker',
-        args: [
-          'run',
-          '--rm',
-          '--name',
-          containerName,
-          '-p',
-          `127.0.0.1:${port}:9010`,
-          '-p',
-          `127.0.0.1:${restPort}:9020`,
-          spec.dockerImage,
-        ],
+        args: spannerRunArgs,
       };
+    }
+
+    const dockerRunArgs = [
+      'run',
+      '--rm',
+      '--name',
+      containerName,
+      '-e',
+      'CLOUDSDK_CONFIG=/tmp/gcloud-config',
+      '-e',
+      'HOME=/tmp',
+      '-p',
+      `127.0.0.1:${port}:${port}`,
+    ];
+    if (typeof process.getuid === 'function' && typeof process.getgid === 'function') {
+      dockerRunArgs.push('--user', `${process.getuid()}:${process.getgid()}`);
+    }
+    if (dataDir) {
+      fs.mkdirSync(dataDir, { recursive: true });
+      dockerRunArgs.push('-v', `${dataDir}:/emulator-data`);
     }
 
     const innerArgs = [
@@ -1384,27 +1426,36 @@ function buildSpawnCommandAndArgs({
       `--project=${projectId}`,
       `--host-port=0.0.0.0:${port}`,
     ];
+    if (emulatorType === 'PUBSUB' && dataDir) {
+      innerArgs.push('--data-dir=/emulator-data');
+    }
     if (emulatorType === 'DATASTORE') {
+      if (dataDir) innerArgs.push('--data-dir=/emulator-data');
       innerArgs.push('--consistency=1.0');
       innerArgs.push(storeOnDisk ? '--store-on-disk' : '--no-store-on-disk');
     }
-    if (emulatorType === 'FIRESTORE' && firestoreEdition === 'enterprise') {
-      innerArgs.push('--edition=enterprise');
+    if (emulatorType === 'FIRESTORE') {
+      if (firestoreEdition === 'enterprise') {
+        innerArgs.push('--edition=enterprise');
+      }
+      if (firestoreRulesPath && dataDir) {
+        const relRules = path.relative(dataDir, firestoreRulesPath);
+        innerArgs.push(`--rules=/emulator-data/${relRules}`);
+      }
+      if (firestoreImportDir && dataDir) {
+        const relImport = path.relative(dataDir, firestoreImportDir);
+        innerArgs.push(`--import-data=/emulator-data/${relImport}`);
+      }
+      if (firestoreExportDir && dataDir) {
+        const relExport = path.relative(dataDir, firestoreExportDir);
+        innerArgs.push(`--export-on-exit=/emulator-data/${relExport}`);
+      }
     }
     innerArgs.push('--quiet');
 
     return {
       cmd: containerBin || 'docker',
-      args: [
-        'run',
-        '--rm',
-        '--name',
-        containerName,
-        '-p',
-        `127.0.0.1:${port}:${port}`,
-        spec.dockerImage,
-        ...innerArgs,
-      ],
+      args: [...dockerRunArgs, spec.dockerImage, ...innerArgs],
     };
   }
 
@@ -1490,7 +1541,8 @@ async function stopSingleEmulator(emulatorType) {
           )}:export`,
           {
             database: `projects/${entry.startedForProject}/databases/(default)`,
-            export_directory: entry.dataDir,
+            export_directory:
+              entry.runtimeMode === 'DOCKER' ? '/emulator-data' : entry.dataDir,
             export_name: 'firestore-export',
           }
         );
@@ -1517,8 +1569,12 @@ async function stopSingleEmulator(emulatorType) {
 
   if (entry.runtimeMode === 'DOCKER' || entry.containerName) {
     await Promise.all([
-      execFileSafe('docker', ['rm', '-f', entry.containerName], 3500),
-      execFileSafe('podman', ['rm', '-f', entry.containerName], 3500),
+      execFileSafe('docker', ['stop', '-t', '3', entry.containerName], 4500),
+      execFileSafe('podman', ['stop', '-t', '3', entry.containerName], 4500),
+    ]);
+    await Promise.all([
+      execFileSafe('docker', ['rm', '-f', entry.containerName], 3000),
+      execFileSafe('podman', ['rm', '-f', entry.containerName], 3000),
     ]);
   }
 
@@ -1755,6 +1811,48 @@ async function startSingleEmulator({
   }
   const cleanOmniPass =
     String(omniPassword || entry.omniPassword || 'localdevpass').trim() || 'localdevpass';
+
+  if (normalizedMode === 'DOCKER') {
+    if (!hostReadiness.containerRuntimeAvailable) {
+      return {
+        httpStatus: 422,
+        payload: {
+          ok: false,
+          emulatorType,
+          runtimeMode: normalizedMode,
+          error: 'No reachable Docker or Podman daemon detected on this host.',
+        },
+      };
+    }
+    const targetDockerImg =
+      emulatorType === 'ALLOYDB_OMNI'
+        ? `google/alloydbomni:${cleanOmniTag}`
+        : spec.dockerImage;
+    const isCachedLocally = (hostReadiness.cachedContainerImages || []).some(
+      (img) =>
+        img.image === targetDockerImg ||
+        `${img.repository}:${img.tag}` === targetDockerImg ||
+        img.image.endsWith(`/${targetDockerImg}`)
+    );
+    if (!isCachedLocally) {
+      const sharedHint =
+        targetDockerImg === 'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators'
+          ? ' (1-time pull — shared across Pub/Sub, Firestore, Datastore & Bigtable)'
+          : '';
+      return {
+        httpStatus: 422,
+        payload: {
+          ok: false,
+          emulatorType,
+          runtimeMode: normalizedMode,
+          imageNotCached: true,
+          dockerImage: targetDockerImg,
+          error: `Container image "${targetDockerImg}" is not cached locally yet. Click "Pull Container Image" first${sharedHint}, or switch Runtime Mode to GCLOUD_CLI (<1s native startup).`,
+          manualInstallCmd: `${containerBin} pull ${targetDockerImg}`,
+        },
+      };
+    }
+  }
 
   if (emulatorType === 'ALLOYDB_OMNI' && normalizedMode === 'NATIVE_PG18') {
     const pgdataDir = path.join(dataDir, 'pgdata');
@@ -5547,6 +5645,9 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         });
       }
 
+      const reqEmulatorType = String(req.body?.emulatorType || '')
+        .trim()
+        .toUpperCase();
       const rawTag =
         String(req.body?.omniImageTag || '18.4.0')
           .trim()
@@ -5556,7 +5657,13 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         'gcr.io/cloud-spanner-emulator/emulator:latest',
         'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators',
       ]);
-      const requestedImage = String(req.body?.image || `google/alloydbomni:${rawTag}`).trim();
+      const defaultImageForType =
+        reqEmulatorType && EMULATOR_CATALOG[reqEmulatorType]
+          ? reqEmulatorType === 'ALLOYDB_OMNI'
+            ? `google/alloydbomni:${rawTag}`
+            : EMULATOR_CATALOG[reqEmulatorType].dockerImage
+          : `google/alloydbomni:${rawTag}`;
+      const requestedImage = String(req.body?.image || defaultImageForType).trim();
       if (!allowedImages.has(requestedImage)) {
         return res.status(400).json({
           ok: false,

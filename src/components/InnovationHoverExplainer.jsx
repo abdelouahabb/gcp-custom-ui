@@ -1476,13 +1476,43 @@ export const INNOVATION_FEATURE_GUIDE = {
     safetyMode: 'READ_ONLY',
   },
   EMU_BTN_PULL_IMAGE: {
-    badge: 'LOCAL DOCKER IMAGE PULL',
-    title: 'Pre-Pull google/alloydbomni Container Tag into Local Cache',
+    badge: 'OFFICIAL CONTAINER IMAGE PULL',
+    title: 'Pre-Pull Official Google Emulator / AlloyDB Omni Container Image',
     whatItDoes:
-      'Executes docker/podman pull google/alloydbomni:<tag> via POST /api/project/:projectId/emulators/pull-image and refreshes local cached image sizes.',
+      'Executes docker/podman pull via POST /api/project/:projectId/emulators/pull-image for the selected engine (gcr.io/cloud-spanner-emulator/emulator:latest, google/alloydbomni:<tag>, or the shared 4-in-1 gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators image).',
     enterpriseValue:
-      'Lets you pre-fetch large multi-gigabyte AlloyDB Omni tracks (such as 18.4.0) before starting the container without hitting startup timeouts.',
+      'Pre-fetches large container images once into local Docker cache so container startup succeeds in <3 seconds without hitting startup timeouts.',
     gcpApis: 'POST /api/project/{project}/emulators/pull-image (docker pull)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_DOCKER_CACHE_BADGE: {
+    badge: 'LOCAL DOCKER CACHE STATUS',
+    title: 'Local Container Image Cache & Size Verification',
+    whatItDoes:
+      'Inspects local docker/podman images in real time to verify whether this emulator’s official Google container image is already cached on disk (showing exact GB/MB size) or needs a 1-time pull.',
+    enterpriseValue:
+      'Eliminates surprise multi-gigabyte background downloads and clearly distinguishes standalone DB images (Spanner, AlloyDB Omni) from Google’s shared 4-in-1 SDK image.',
+    gcpApis: 'docker images --format "{{.Repository}}:{{.Tag}}|{{.Size}}"',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_TOGGLE_RUNTIME_GUIDE: {
+    badge: 'DUAL-RUNTIME ARCHITECTURE',
+    title: 'Toggle Native Host Process vs Official Docker Container Matrix',
+    whatItDoes:
+      'Shows or hides the 3-Track Local Emulator Runtime Architecture Guide explaining Native SDK/PG18 processes (<1s), Standalone Google DB containers (Spanner & AlloyDB Omni), and the Shared 4-in-1 Cloud SDK container (Pub/Sub, Firestore, Datastore, Bigtable).',
+    enterpriseValue:
+      'Demystifies Google Cloud’s local emulator packaging tracks in one glance—information scattered across half a dozen separate Google docs.',
+    gcpApis: 'gcloud beta emulators · cloud-spanner-emulator · google/alloydbomni · google-cloud-cli:emulators',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PANEL_RUNTIME_ARCHITECTURE_GUIDE: {
+    badge: '3-TRACK RUNTIME EXPLAINER',
+    title: '3-Track Local Emulator Architecture: Native Process vs Official Containers',
+    whatItDoes:
+      'Compares Track 1 (Native Host Process via gcloud / PostgreSQL 18), Track 2 (Standalone Google DB Containers for Spanner & AlloyDB Omni SCaNN), and Track 3 (Shared 4-in-1 google-cloud-cli:emulators Container for Pub/Sub, Firestore, Datastore & Bigtable).',
+    enterpriseValue:
+      'Helps engineers pick sub-second native execution when host dependencies exist or zero-dependency isolated containers when they want hermetic parity.',
+    gcpApis: '127.0.0.1 Loopback Parity (*_EMULATOR_HOST & ALLOYDB_OMNI_DATABASE_URL)',
     safetyMode: 'READ_ONLY',
   },
   EMU_OPT_PORT_INPUT: {
@@ -10717,76 +10747,103 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
       name: 'Cloud Pub/Sub Emulator',
       portLabel: `127.0.0.1:${port || '8085'}`,
       env: `PUBSUB_EMULATOR_HOST=127.0.0.1:${port || '8085'}`,
-      startHow: `Spawns gcloud beta emulators pubsub start on 127.0.0.1:${port || '8085'} for local topic creation, JSON/Base64 publishing, pull subscriptions, and ack testing.`,
+      dockerImg: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators',
+      dockerTrack: 'Shared 4-in-1 Cloud SDK Emulators Container (powers Pub/Sub, Firestore, Datastore & Bigtable)',
+      startHow:
+        mode === 'DOCKER'
+          ? `Runs docker run -p 127.0.0.1:${port || '8085'}:${port || '8085'} -v .../pubsub:/emulator-data gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators gcloud beta emulators pubsub start --host-port=0.0.0.0:${port || '8085'}.`
+          : `Spawns native gcloud beta emulators pubsub start on 127.0.0.1:${port || '8085'} (<1s startup) for local topic creation, JSON/Base64 publishing, pull subscriptions, and ack testing.`,
       probeHow: `Opens a live TCP & HTTP v1 probe to 127.0.0.1:${port || '8085'} to measure Pub/Sub loopback RTT and verify the topic/subscription REST listener.`,
       cloneHow: `Reads live Pub/Sub topics and pull subscriptions from pubsub.googleapis.com/v1 in read-only mode and mirrors them into 127.0.0.1:${port || '8085'}.`,
       wbHow: 'Opens the Pub/Sub Workbench to create topics/subscriptions, publish JSON events with attributes, and pull/acknowledge messages.',
-      persistHow: 'Binds --data-dir=/tmp/cloudpulse-emulators/pubsub-{project} so local Pub/Sub configuration persists on disk until you click Reset Emulator State.',
-      runtimeHow: 'Selects GCLOUD_CLI (gcloud beta emulators pubsub start on local Java 25+ JRE) vs DOCKER (google-cloud-cli:emulators container).',
+      persistHow: 'Binds --data-dir (mounted to /emulator-data in DOCKER mode) so local Pub/Sub configuration persists on disk until you click Reset Emulator State.',
+      runtimeHow: 'GCLOUD_CLI runs natively on your host Java 25+ JRE in <1s; DOCKER runs Google’s official shared gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators container (zero host Java or .deb packages needed—pulling once powers Pub/Sub, Firestore, Datastore & Bigtable).',
       cloudBurn: '$0.05/hr throughput & dev topic noise -> $0.00/hr',
     },
     FIRESTORE: {
       name: 'Cloud Firestore Emulator (Standard / Enterprise)',
       portLabel: `127.0.0.1:${port || '8086'}`,
       env: `FIRESTORE_EMULATOR_HOST=127.0.0.1:${port || '8086'}`,
-      startHow: `Spawns gcloud beta emulators firestore start on 127.0.0.1:${port || '8086'} with optional SDK 595 Enterprise edition, --rules=firestore.rules enforcement, and REST :export/--import-data disk persistence.`,
+      dockerImg: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators',
+      dockerTrack: 'Shared 4-in-1 Cloud SDK Emulators Container (with /emulator-data & firestore.rules bind-mounted)',
+      startHow:
+        mode === 'DOCKER'
+          ? `Runs gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators on 127.0.0.1:${port || '8086'} with /emulator-data bind-mounted for firestore.rules enforcement, Enterprise edition, and REST :export snapshots.`
+          : `Spawns native gcloud beta emulators firestore start on 127.0.0.1:${port || '8086'} (<1s startup) with optional SDK 595 Enterprise edition, --rules=firestore.rules enforcement, and REST :export/--import-data disk persistence.`,
       probeHow: `Probes 127.0.0.1:${port || '8086'} over TCP & HTTP to verify the local Firestore v1 REST & Rules listener and measure sub-millisecond loopback RTT.`,
       cloneHow: `Inspects live Cloud Firestore databases and root collection IDs via firestore.googleapis.com/v1 and seeds matching collection anchors into 127.0.0.1:${port || '8086'}.`,
       wbHow: 'Opens the Firestore Workbench to upsert/query JSON documents, hot-reload firestore.rules, and run the 4-Actor Zero-Trust JWT Attacker Matrix.',
-      persistHow: 'Flushes a synchronous REST Admin :export snapshot to /tmp/cloudpulse-emulators/firestore-{project}/firestore-export on stop and reloads it via --import-data=<*.overall_export_metadata> on next start.',
-      runtimeHow: 'Selects GCLOUD_CLI (gcloud beta emulators firestore start supporting --rules and :export snapshots) vs DOCKER container mode.',
+      persistHow: 'Flushes a synchronous REST Admin :export snapshot to disk (via /emulator-data in DOCKER mode) on stop and reloads it via --import-data=<*.overall_export_metadata> on next start.',
+      runtimeHow: 'GCLOUD_CLI runs natively on host Java 25+ JRE in <1s; DOCKER runs Google’s shared google-cloud-cli:emulators container with host bind-mounts for firestore.rules and disk snapshots (1 pull powers Pub/Sub, Firestore, Datastore & Bigtable).',
       cloudBurn: '$0.18/hr read/write document ops -> $0.00/hr',
     },
     DATASTORE: {
       name: 'Cloud Datastore Emulator (Strong Consistency 1.0)',
       portLabel: `127.0.0.1:${port || '8081'}`,
       env: `DATASTORE_EMULATOR_HOST=127.0.0.1:${port || '8081'}`,
-      startHow: `Spawns gcloud beta emulators datastore start --consistency=1.0 on 127.0.0.1:${port || '8081'} with optional on-disk entity persistence.`,
+      dockerImg: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators',
+      dockerTrack: 'Shared 4-in-1 Cloud SDK Emulators Container (with /emulator-data volume mount)',
+      startHow:
+        mode === 'DOCKER'
+          ? `Runs gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators on 127.0.0.1:${port || '8081'} with --consistency=1.0 and /emulator-data volume persistence.`
+          : `Spawns native gcloud beta emulators datastore start --consistency=1.0 on 127.0.0.1:${port || '8081'} (<1s startup) with optional on-disk entity persistence.`,
       probeHow: `Probes 127.0.0.1:${port || '8081'} to confirm the local Datastore v1 commit/runQuery HTTP endpoint is accepting connections.`,
       cloneHow: `Queries live __kind__ metadata from datastore.googleapis.com/v1 in read-only mode and seeds a Cloud-Parity manifest into 127.0.0.1:${port || '8081'}.`,
       wbHow: 'Opens the Datastore Workbench to commit typed entities by Kind/Key, inspect properties, and run local Kind queries.',
-      persistHow: 'Toggles --store-on-disk vs --no-store-on-disk so committed Datastore entities are flushed to local_db.bin under /tmp/cloudpulse-emulators/datastore-{project} across restarts.',
-      runtimeHow: 'Selects GCLOUD_CLI (gcloud beta emulators datastore start) vs DOCKER (google-cloud-cli:emulators container).',
+      persistHow: 'Toggles --store-on-disk vs --no-store-on-disk (bind-mounted to /emulator-data in DOCKER mode) so committed Datastore entities persist across restarts.',
+      runtimeHow: 'GCLOUD_CLI runs natively on host Java 25+ JRE in <1s; DOCKER runs Google’s official shared google-cloud-cli:emulators container (1 pull powers Pub/Sub, Firestore, Datastore & Bigtable).',
       cloudBurn: '$0.12/hr entity operations -> $0.00/hr',
     },
     SPANNER: {
       name: 'Cloud Spanner Emulator (GoogleSQL, PG & Graph)',
       portLabel: `127.0.0.1:${port || '9010'} (gRPC) + :9020 (REST)`,
       env: `SPANNER_EMULATOR_HOST=127.0.0.1:${port || '9010'}`,
-      startHow: `Spawns gcloud beta emulators spanner start exposing gRPC on 127.0.0.1:${port || '9010'} and REST v1 on :9020 (with optional --enable-fault-injection transaction chaos testing).`,
+      dockerImg: 'gcr.io/cloud-spanner-emulator/emulator:latest',
+      dockerTrack: 'Dedicated Standalone Google Spanner Container (~175 MB · gRPC :9010 + REST :9020 + Chaos Faults)',
+      startHow:
+        mode === 'DOCKER'
+          ? `Runs Google’s standalone gcr.io/cloud-spanner-emulator/emulator:latest container mapping 127.0.0.1:${port || '9010'}->9010 (gRPC) and :9020->9020 (REST), passing ./gateway_main --hostname 0.0.0.0 --enable_fault_injection when Chaos Faults is enabled.`
+          : `Spawns native gcloud beta emulators spanner start exposing gRPC on 127.0.0.1:${port || '9010'} and REST v1 on :9020 (with optional --enable-fault-injection transaction chaos testing).`,
       probeHow: `Probes both Spanner gRPC (:${port || '9010'}) and REST (:9020) sockets to confirm HTTP 200 readiness on /v1/projects/{project}/instances.`,
       cloneHow: `Reads live Spanner instances, databases, and full CREATE TABLE / INDEX / PROPERTY GRAPH DDL from spanner.googleapis.com/v1 and recreates them locally on :9020.`,
       wbHow: 'Opens the Spanner Workbench to bootstrap GoogleSQL or PostgreSQL-dialect databases, create Property Graphs, and execute DML/SQL.',
-      runtimeHow: 'Selects GCLOUD_CLI (native Linux cloud-spanner-emulator binary) vs DOCKER (gcr.io/cloud-spanner-emulator/emulator:latest).',
+      runtimeHow: 'GCLOUD_CLI uses the native Linux cloud-spanner-emulator binary; DOCKER runs Google’s lightweight standalone gcr.io/cloud-spanner-emulator/emulator:latest image (~175 MB, official cross-platform Linux/macOS/ARM container) with full gRPC + REST + Chaos Fault Injection parity.',
       cloudBurn: '$0.90/hr Cloud Spanner node burn -> $0.00/hr',
     },
     BIGTABLE: {
       name: 'Cloud Bigtable Emulator (gRPC + cbt CLI)',
       portLabel: `127.0.0.1:${port || '8089'}`,
       env: `BIGTABLE_EMULATOR_HOST=127.0.0.1:${port || '8089'}`,
-      startHow: `Spawns the official in-memory Go gRPC Cloud Bigtable emulator on 127.0.0.1:${port || '8089'} for wide-column cbt and client SDK testing.`,
+      dockerImg: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators',
+      dockerTrack: 'Shared 4-in-1 Cloud SDK Emulators Container (in-memory Go gRPC cbtemulator)',
+      startHow:
+        mode === 'DOCKER'
+          ? `Runs gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators on 127.0.0.1:${port || '8089'} exposing the Go gRPC Bigtable listener to host cbt and client SDKs.`
+          : `Spawns the official native Go gRPC Cloud Bigtable emulator on 127.0.0.1:${port || '8089'} (<0.5s startup) for wide-column cbt and client SDK testing.`,
       probeHow: `Verifies instant gRPC HTTP/2 binary socket reachability and sub-millisecond loopback RTT on 127.0.0.1:${port || '8089'} without HTTP/1.1 timeout lag.`,
       cloneHow: `Reads live Bigtable table & column-family schemas from bigtableadmin.googleapis.com/v2 and mirrors them into 127.0.0.1:${port || '8089'} via cbt.`,
       wbHow: 'Opens the Bigtable Workbench to create wide-column tables & column families, write cells, and run row-prefix scans via cbt.',
-      runtimeHow: 'Selects GCLOUD_CLI (native Go cbtemulator binary) vs DOCKER (google-cloud-cli:emulators container).',
+      runtimeHow: 'GCLOUD_CLI runs the native Go cbtemulator binary directly in <0.5s; DOCKER runs inside Google’s shared google-cloud-cli:emulators container while host cbt and SDKs connect to the exact same 127.0.0.1:8089 gRPC port.',
       cloudBurn: '$0.65/hr Bigtable dev node burn -> $0.00/hr',
     },
     ALLOYDB_OMNI: {
       name:
         mode === 'DOCKER'
-          ? 'AlloyDB Omni Container (google/alloydbomni:18.4.0)'
+          ? 'AlloyDB Omni Official Container (google/alloydbomni)'
           : 'Zero-Daemon Native PostgreSQL 18 (AlloyDB Express Twin)',
       portLabel: `127.0.0.1:${port || '5433'}`,
       env: `ALLOYDB_OMNI_DATABASE_URL=postgresql://postgres:***@127.0.0.1:${port || '5433'}/postgres`,
+      dockerImg: 'google/alloydbomni:<selected-tag>',
+      dockerTrack: 'Dedicated Google AlloyDB Omni Container (PostgreSQL + alloydb_scann + vector + google_columnar_engine)',
       startHow:
         mode === 'DOCKER'
-          ? `Launches google/alloydbomni:18.4.0 on 127.0.0.1:${port || '5433'} with vector, alloydb_scann, and google_columnar_engine parity and verifies SELECT 1 via /usr/bin/psql.`
+          ? `Launches google/alloydbomni on 127.0.0.1:${port || '5433'} with real alloydb_scann, vector, google_columnar_engine, and google_ml_integration extensions and verifies SELECT 1 via /usr/bin/psql.`
           : `Initializes an isolated unprivileged PostgreSQL 18 PGDATA cluster (with pg_stat_statements preloaded) and starts postmaster on 127.0.0.1:${port || '5433'} with zero Docker daemon required.`,
-      probeHow: `Executes pg_isready -h 127.0.0.1 -p ${port || '5433'} to verify PostgreSQL 18 wire-protocol readiness in <5 ms with zero protocol log noise.`,
+      probeHow: `Executes pg_isready -h 127.0.0.1 -p ${port || '5433'} to verify PostgreSQL wire-protocol readiness in <5 ms with zero protocol log noise.`,
       cloneHow: `Reads live Cloud AlloyDB clusters from alloydb.googleapis.com/v1beta in read-only mode and syncs cluster parity metadata into _cloudpulse_alloydb_parity on 127.0.0.1:${port || '5433'}.`,
-      wbHow: 'Opens the PostgreSQL 18 / Omni Workbench to run /usr/bin/psql queries, uuidv7(), pg_stat_statements hot queries, 43k+ TPS pgbench tests, and pg_dump exports.',
-      persistHow: 'Preserves the PostgreSQL 18 PGDATA directory (/tmp/cloudpulse-emulators/alloydb_omni-{project}/pgdata) across stops and restarts instead of running a fresh initdb on every boot.',
-      runtimeHow: 'Switches between NATIVE_PG18 (Zero-Daemon host PostgreSQL 18 initdb/postmaster—works without Docker!) and DOCKER / PODMAN (google/alloydbomni:18.4.0 container with SCaNN & Columnar Engine).',
+      wbHow: 'Opens the AlloyDB Omni / PG Workbench to run /usr/bin/psql queries, alloydb_scann + pgvector similarity, pg_stat_statements hot queries, 43k+ TPS pgbench tests, and pg_dump exports.',
+      persistHow: 'Preserves the PGDATA directory (/tmp/cloudpulse-emulators/alloydb_omni-{project}/pgdata, bind-mounted in DOCKER mode) across stops and restarts.',
+      runtimeHow: 'DOCKER runs Google’s official google/alloydbomni container (the only way to get real Google alloydb_scann & google_columnar_engine locally); NATIVE_PG18 runs an unprivileged host PostgreSQL 18 cluster in <1s without Docker.',
       cloudBurn: '$0.38/hr Cloud AlloyDB Express burn -> $0.00/hr',
     },
   };
@@ -10880,12 +10937,37 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
   }
   if (explicitId === 'EMU_OPT_RUNTIME_MODE' && s.runtimeHow) {
     return {
-      badge: `RUNTIME ENGINE · ${emuType.replace('_', ' ')}`,
-      title: `Choose Execution Runtime for ${s.name}`,
+      badge: `DUAL RUNTIME · ${emuType.replace('_', ' ')}`,
+      title: `Native Process vs Official Container (${s.name})`,
       whatItDoes: s.runtimeHow,
+      enterpriseValue: `Container track: ${s.dockerTrack}. Both runtimes bind the exact same ${s.portLabel} socket and ${s.env.split('=')[0]}.`,
+      gcpApis: `${s.dockerImg} · ${s.env}`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+  if (explicitId === 'EMU_OPT_DOCKER_CACHE_BADGE') {
+    return {
+      badge: `DOCKER CACHE · ${emuType.replace('_', ' ')}`,
+      title: `Local Container Cache Status for ${s.name}`,
+      whatItDoes: `Checks local docker/podman images for ${s.dockerImg} (${s.dockerTrack}). Cached images launch in ~1–3 seconds with zero network download.`,
       enterpriseValue:
-        'Runs natively without Docker when host binaries are installed, or inside an isolated container image when Docker/Podman is active.',
-      gcpApis: `${s.env}`,
+        s.dockerImg === 'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators'
+          ? 'Pulling google-cloud-cli:emulators once unlocks containerized DOCKER mode for Pub/Sub, Firestore, Datastore, and Bigtable simultaneously.'
+          : `Ensures instant, deterministic container startup on ${s.portLabel}.`,
+      gcpApis: `docker images ${s.dockerImg}`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+  if (explicitId === 'EMU_BTN_PULL_IMAGE') {
+    return {
+      badge: `DOCKER PULL · ${emuType.replace('_', ' ')}`,
+      title: `Pull ${s.dockerImg} into Local Docker Cache`,
+      whatItDoes: `Executes docker pull ${s.dockerImg} via POST /api/project/:id/emulators/pull-image so ${s.name} can launch in DOCKER container mode on ${s.portLabel} without startup timeouts.`,
+      enterpriseValue:
+        s.dockerImg === 'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators'
+          ? '1-time pull shared across all 4 Cloud SDK emulators (Pub/Sub, Firestore, Datastore & Bigtable) — zero host Java or .deb emulator packages required.'
+          : `Pre-fetches Google’s official ${s.name} container image into local disk cache.`,
+      gcpApis: `POST /api/project/{project}/emulators/pull-image (${s.dockerImg})`,
       safetyMode: 'READ_ONLY',
     };
   }

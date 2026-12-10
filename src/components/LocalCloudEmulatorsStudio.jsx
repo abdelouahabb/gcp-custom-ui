@@ -2393,6 +2393,7 @@ export default function LocalCloudEmulatorsStudio({
   const [pipelineReport, setPipelineReport] = useState(null);
   const [harnessData, setHarnessData] = useState(null);
   const [harnessFormat, setHarnessFormat] = useState('nodeTestEsm');
+  const [showRuntimeGuide, setShowRuntimeGuide] = useState(true);
   const omniTagTouchedRef = useRef(false);
   const logRef = useRef(null);
 
@@ -2596,27 +2597,42 @@ export default function LocalCloudEmulatorsStudio({
     }
   };
 
-  const handlePullOmniImage = async (tag) => {
-    const cleanTag = String(tag || omniTagDraft || 'latest').trim();
-    setBusy('pull-omni');
-    setRemed('ALLOYDB_OMNI', null);
+  const handlePullContainerImage = async (type, tagOverride) => {
+    const em = byType[type];
+    const isOmni = type === 'ALLOYDB_OMNI';
+    const cleanTag = String(tagOverride || omniTagDraft || 'latest').trim();
+    const isSharedBundle =
+      em?.dockerPackagingTrack === 'SHARED_CLOUDSDK_EMULATORS_BUNDLE';
+    const targetImg = isOmni
+      ? `google/alloydbomni:${cleanTag}`
+      : em?.dockerImage || 'container image';
+    setBusy(isSharedBundle ? 'pull-shared-sdk' : `pull-${type}`);
+    setRemed(type, null);
     try {
       const res = await axios.post(`${base}/pull-image`, {
-        omniImageTag: cleanTag,
+        emulatorType: type,
+        omniImageTag: isOmni ? cleanTag : undefined,
       });
       toast(
-        res.data?.message || `Pulled google/alloydbomni:${cleanTag} into local cache.`
+        res.data?.message ||
+          `Pulled ${targetImg}${
+            isSharedBundle
+              ? ' (now ready for Pub/Sub, Firestore, Datastore & Bigtable).'
+              : ' into local cache.'
+          }`
       );
       await fetchOverview(true, true);
     } catch (err) {
       if (isCancelled(err)) return;
       const data = err.response?.data || {};
-      setRemed('ALLOYDB_OMNI', {
-        error: errorText(err, `Failed to pull google/alloydbomni:${cleanTag}.`),
-        cmd: data.manualPullCmd || `docker pull google/alloydbomni:${cleanTag}`,
+      setRemed(type, {
+        error: errorText(err, `Failed to pull ${targetImg}.`),
+        cmd:
+          data.manualPullCmd ||
+          `${host.containerRuntimeBin || 'docker'} pull ${targetImg}`,
         stderrTail: data.stderrTail || '',
       });
-      toast(errorText(err, `Failed to pull google/alloydbomni:${cleanTag}.`));
+      toast(errorText(err, `Failed to pull ${targetImg}.`));
     } finally {
       setBusy('');
     }
@@ -3055,6 +3071,13 @@ export default function LocalCloudEmulatorsStudio({
         >
           6-Engine Pipeline Lab
         </Btn>
+        <Btn
+          icon={Container}
+          onClick={() => setShowRuntimeGuide((prev) => !prev)}
+          featureId="EMU_BTN_TOGGLE_RUNTIME_GUIDE"
+        >
+          {showRuntimeGuide ? 'Hide Runtime Architecture' : 'Native vs Docker Guide'}
+        </Btn>
         {activeCount > 0 && (
           <Btn
             icon={Zap}
@@ -3082,6 +3105,72 @@ export default function LocalCloudEmulatorsStudio({
           </span>
         )}
       </div>
+
+      {showRuntimeGuide && (
+        <div
+          data-feature-id="EMU_PANEL_RUNTIME_ARCHITECTURE_GUIDE"
+          className="rounded-xl border border-amber-500/35 bg-amber-500/5 p-3 space-y-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-zinc-100">
+              <Container className="w-4 h-4 text-amber-500 shrink-0" />
+              <span>
+                Why Every Emulator Offers Both Native Host Process &amp; Official Google Docker Containers
+              </span>
+            </div>
+            <span className="text-[10.5px] font-mono text-zinc-500">
+              Same 127.0.0.1 ports &amp; *_EMULATOR_HOST variables across both runtimes
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2.5 space-y-1">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                  1. Native Host Process
+                </span>
+                <StatusPill tone="emerald">Fastest (&lt;1s)</StatusPill>
+              </div>
+              <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Runs <code className="font-mono">gcloud beta emulators</code> (Java 25 / native binaries) or Zero-Daemon Host <code className="font-mono">PostgreSQL 18</code> directly on your OS with zero container pull overhead.
+              </p>
+            </div>
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2.5 space-y-1">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                  2. Standalone DB Containers
+                </span>
+                <StatusPill
+                  tone={
+                    byType.SPANNER?.dockerImageCached && byType.ALLOYDB_OMNI?.omniImageCached
+                      ? 'emerald'
+                      : 'amber'
+                  }
+                >
+                  Spanner &amp; AlloyDB Omni
+                </StatusPill>
+              </div>
+              <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Dedicated Google images: <code className="font-mono">cloud-spanner-emulator/emulator</code> (gRPC + REST + Chaos Faults) &amp; <code className="font-mono">google/alloydbomni</code> (real <code className="font-mono">alloydb_scann</code> + <code className="font-mono">pgvector</code> + Columnar Engine).
+              </p>
+            </div>
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2.5 space-y-1">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                  3. Shared 4-in-1 SDK Container
+                </span>
+                <StatusPill tone={byType.PUBSUB?.dockerImageCached ? 'emerald' : 'amber'}>
+                  {byType.PUBSUB?.dockerImageCached
+                    ? `Cached (${byType.PUBSUB?.dockerImageCachedSize || 'ready'})`
+                    : '1 Pull Powers All 4'}
+                </StatusPill>
+              </div>
+              <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Pub/Sub, Firestore, Datastore &amp; Bigtable share <code className="font-mono">google-cloud-cli:emulators</code> (bundles OpenJDK + all 4 emulators, bind-mounting <code className="font-mono">/emulator-data</code> &amp; <code className="font-mono">firestore.rules</code>).
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {smokeReport && (
         <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-3 space-y-2">
@@ -3163,11 +3252,26 @@ export default function LocalCloudEmulatorsStudio({
                 ? 'DOCKER'
                 : 'NATIVE_PG18'
               : 'GCLOUD_CLI');
+          const activeDockerImage = isOmni
+            ? `google/alloydbomni:${omniTagDraft}`
+            : em.dockerImage;
+          const activeDockerCached = isOmni
+            ? Boolean(selectedOmniCachedSize)
+            : Boolean(em.dockerImageCached);
+          const activeDockerCachedSize = isOmni
+            ? selectedOmniCachedSize
+            : em.dockerImageCachedSize || null;
+          const isSharedSdkBundle =
+            em.dockerPackagingTrack === 'SHARED_CLOUDSDK_EMULATORS_BUNDLE';
+          const pullBusy =
+            busy === `pull-${type}` || (isSharedSdkBundle && busy === 'pull-shared-sdk');
           const startBlocked = isOmni
             ? mode === 'DOCKER'
-              ? !host.containerRuntimeAvailable
+              ? !host.containerRuntimeAvailable || !activeDockerCached
               : !host.nativePostgresAvailable
-            : mode === 'GCLOUD_CLI' && !em.componentInstalled;
+            : mode === 'DOCKER'
+              ? !host.containerRuntimeAvailable || !activeDockerCached
+              : !em.componentInstalled;
           return (
             <div
               key={type}
@@ -3197,7 +3301,11 @@ export default function LocalCloudEmulatorsStudio({
                 </Chip>
                 {em.restHostPort && <Chip>REST {em.restHostPort}</Chip>}
                 <Chip>
-                  {isOmni ? `Image ${em.componentId}` : `SDK component ${em.componentId}`}
+                  {mode === 'DOCKER'
+                    ? `Image ${activeDockerImage}`
+                    : isOmni
+                      ? `Engine ${em.componentId}`
+                      : `SDK component ${em.componentId}`}
                 </Chip>
               </div>
 
@@ -3336,9 +3444,19 @@ export default function LocalCloudEmulatorsStudio({
                       {RUNTIME_MODES.map((m) => {
                         const dockerDisabled =
                           m.id === 'DOCKER' && !host.containerRuntimeAvailable;
+                        const optLabel =
+                          m.id === 'GCLOUD_CLI'
+                            ? 'GCLOUD_CLI — Native SDK Process (<1s)'
+                            : dockerDisabled
+                              ? 'DOCKER — Official Container (daemon unavailable)'
+                              : activeDockerCached
+                                ? `DOCKER — Official Container [CACHED ${activeDockerCachedSize || 'ready'}]`
+                                : isSharedSdkBundle
+                                  ? 'DOCKER — Shared 4-in-1 SDK Container [Pull Required]'
+                                  : 'DOCKER — Official Container [Pull Required]';
                         return (
                           <option key={m.id} value={m.id} disabled={dockerDisabled}>
-                            {dockerDisabled ? `${m.label} — daemon unavailable` : m.label}
+                            {optLabel}
                           </option>
                         );
                       })}
@@ -3428,14 +3546,34 @@ export default function LocalCloudEmulatorsStudio({
                   </span>
                 )}
 
+                {!isOmni && mode === 'DOCKER' && host.containerRuntimeAvailable && (
+                  <span
+                    data-feature-id="EMU_OPT_DOCKER_CACHE_BADGE"
+                    className="inline-flex items-center gap-1.5 cursor-help"
+                  >
+                    <StatusPill tone={activeDockerCached ? 'emerald' : 'amber'}>
+                      {activeDockerCached
+                        ? `Image Cached (${activeDockerCachedSize || 'ready'})`
+                        : isSharedSdkBundle
+                          ? 'Shared 4-in-1 SDK Image Not Pulled'
+                          : 'Container Image Not Pulled'}
+                    </StatusPill>
+                  </span>
+                )}
+
                 {isOmni && (
                   <div className="inline-flex flex-wrap items-center gap-1.5">
                     {mode === 'DOCKER' && host.containerRuntimeAvailable && (
-                      <StatusPill tone={selectedOmniCachedSize ? 'emerald' : 'amber'}>
-                        {selectedOmniCachedSize
-                          ? `Image Cached (${selectedOmniCachedSize})`
-                          : `Tag ${omniTagDraft} Not Pulled`}
-                      </StatusPill>
+                      <span
+                        data-feature-id="EMU_OPT_DOCKER_CACHE_BADGE"
+                        className="inline-flex items-center gap-1.5 cursor-help"
+                      >
+                        <StatusPill tone={selectedOmniCachedSize ? 'emerald' : 'amber'}>
+                          {selectedOmniCachedSize
+                            ? `Image Cached (${selectedOmniCachedSize})`
+                            : `Tag ${omniTagDraft} Not Pulled`}
+                        </StatusPill>
+                      </span>
                     )}
                     <span
                       data-feature-id="EMU_OPT_PSQL_STATUS_BADGE"
@@ -3488,18 +3626,48 @@ export default function LocalCloudEmulatorsStudio({
               )}
 
               <div data-action-toolbar="true" className="flex flex-wrap gap-2">
+                {!running &&
+                  mode === 'DOCKER' &&
+                  !activeDockerCached &&
+                  host.containerRuntimeAvailable && (
+                    <Btn
+                      variant="primary"
+                      icon={Download}
+                      onClick={() =>
+                        handlePullContainerImage(
+                          type,
+                          isOmni ? omniTagDraft : undefined
+                        )
+                      }
+                      busy={pullBusy}
+                      featureId="EMU_BTN_PULL_IMAGE"
+                      ariaLabel={`Pull Container Image ${activeDockerImage}`}
+                    >
+                      {isOmni
+                        ? `Pull Omni :${omniTagDraft}`
+                        : isSharedSdkBundle
+                          ? 'Pull Shared 4-in-1 SDK Image'
+                          : 'Pull Container Image'}
+                    </Btn>
+                  )}
                 {!running && (
                   <Btn
-                    variant="primary"
+                    variant={
+                      mode === 'DOCKER' && !activeDockerCached ? 'default' : 'primary'
+                    }
                     icon={Play}
                     onClick={() => handleStart(type)}
                     busy={busy === `start-${type}`}
                     disabled={startBlocked || !d.port}
                     title={
                       startBlocked
-                        ? isOmni
-                          ? 'Install Docker/Podman or PostgreSQL 18 on host to launch AlloyDB Express PG 18 twin'
-                          : 'Install the SDK component or switch Runtime Mode to DOCKER first'
+                        ? mode === 'DOCKER' && !activeDockerCached
+                          ? `Pull ${activeDockerImage} first (1 click) or switch Runtime Mode to ${
+                              isOmni ? 'NATIVE_PG18' : 'GCLOUD_CLI'
+                            }`
+                          : isOmni
+                            ? 'Install Docker/Podman or PostgreSQL 18 on host to launch AlloyDB Express PG 18 twin'
+                            : 'Install the SDK component or switch Runtime Mode to DOCKER first'
                         : undefined
                     }
                     featureId="EMU_BTN_START_EMULATOR"
@@ -3509,7 +3677,9 @@ export default function LocalCloudEmulatorsStudio({
                       ? mode === 'NATIVE_PG18'
                         ? 'Start Native PG 18'
                         : 'Start Omni Container'
-                      : 'Start Emulator'}
+                      : mode === 'DOCKER'
+                        ? 'Start Container'
+                        : 'Start Emulator'}
                   </Btn>
                 )}
                 {running && (
@@ -3525,7 +3695,9 @@ export default function LocalCloudEmulatorsStudio({
                       ? mode === 'NATIVE_PG18'
                         ? 'Stop Native PG 18'
                         : 'Stop Omni Container'
-                      : 'Stop Emulator'}
+                      : mode === 'DOCKER'
+                        ? 'Stop Container'
+                        : 'Stop Emulator'}
                   </Btn>
                 )}
                 <Btn
@@ -3545,21 +3717,6 @@ export default function LocalCloudEmulatorsStudio({
                 >
                   Open Workbench
                 </Btn>
-                {isOmni &&
-                  mode === 'DOCKER' &&
-                  !running &&
-                  !selectedOmniCachedSize &&
-                  host.containerRuntimeAvailable && (
-                    <Btn
-                      icon={Download}
-                      onClick={() => handlePullOmniImage(omniTagDraft)}
-                      busy={busy === 'pull-omni'}
-                      featureId="EMU_BTN_PULL_IMAGE"
-                      ariaLabel={`Pull google/alloydbomni:${omniTagDraft}`}
-                    >
-                      Pull Omni :{omniTagDraft}
-                    </Btn>
-                  )}
                 {isOmni && navigateStudio && (
                   <Btn
                     icon={Layers}
