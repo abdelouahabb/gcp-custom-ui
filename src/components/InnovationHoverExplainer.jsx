@@ -1394,6 +1394,167 @@ export const INNOVATION_FEATURE_GUIDE = {
     gcpApis: 'eventarc.googleapis.com/v1 · pubsub.googleapis.com/v1',
     safetyMode: 'READ_ONLY',
   },
+  // Local Emulator Checkboxes, Selectors & Runtime Badges
+  EMU_OPT_PERSIST_DISK: {
+    badge: 'LOCAL DISK PERSISTENCE',
+    title: 'Persist Local Emulator State Across Stops & Restarts',
+    whatItDoes:
+      'Saves local emulator data under /tmp/cloudpulse-emulators/<engine>-{project} across process stops and restarts instead of starting with an empty in-memory slate.',
+    enterpriseValue:
+      'Preserves seeded topics, documents, entities, and PostgreSQL 18 tables across test sessions until you explicitly click Reset Emulator State.',
+    gcpApis: '/tmp/cloudpulse-emulators/ Local Disk Snapshot',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_IN_MEMORY_BADGE: {
+    badge: 'EPHEMERAL IN-MEMORY ENGINE',
+    title: 'Official In-Memory Local Engine Architecture ($0.00/hr)',
+    whatItDoes:
+      'Google’s official Cloud Spanner and Cloud Bigtable emulators execute 100% in workstation RAM for sub-millisecond transaction and wide-column speed, resetting cleanly on process exit.',
+    enterpriseValue:
+      'Use "Clone Cloud Schema to Local Emulator" or the built-in SQL/cbt Workbench templates to re-seed schemas in <200ms after boot.',
+    gcpApis: 'cloud-spanner-emulator · cbtemulator (In-Memory RAM)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_SPANNER_FAULT_INJECTION: {
+    badge: 'SPANNER CHAOS TESTING · SDK 595',
+    title: 'Toggle Spanner Transaction Abort Chaos (--enable-fault-injection)',
+    whatItDoes:
+      'Passes --enable-fault-injection=true when launching the local Cloud Spanner emulator so it randomly injects synthetic ABORTED transaction conflicts during read-write commits.',
+    enterpriseValue:
+      'Proves your application’s Spanner transaction retry-loop logic handles transient multi-region lock contention gracefully before production.',
+    gcpApis: 'gcloud beta emulators spanner start --enable-fault-injection=true',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_FIRESTORE_EDITION: {
+    badge: 'FIRESTORE EDITION · SDK 595',
+    title: 'Switch Local Firestore Emulator Between Standard & Enterprise Edition',
+    whatItDoes:
+      'Configures whether gcloud beta emulators firestore start runs in default Standard mode or passes --edition=enterprise (Google Cloud SDK 595.0.0 Enterprise compatibility).',
+    enterpriseValue:
+      'Tests Firestore Enterprise database behavior locally on 127.0.0.1:8086 without provisioning a cloud database.',
+    gcpApis: 'gcloud beta emulators firestore start [--edition=enterprise]',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_CBT_STATUS_BADGE: {
+    badge: 'BIGTABLE CBT CLI READINESS',
+    title: 'Official Cloud Bigtable cbt CLI Binary Detection',
+    whatItDoes:
+      'Indicates whether Google’s official cbt CLI binary is installed on your host to drive interactive table creation, column families, cell writes, and prefix scans against 127.0.0.1:8089.',
+    enterpriseValue:
+      'If marked Optional, click "Open Workbench -> Install cbt CLI" to unlock full row-level Bigtable CRUD.',
+    gcpApis: 'BIGTABLE_EMULATOR_HOST=127.0.0.1:8089 · cbt CLI',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_PSQL_STATUS_BADGE: {
+    badge: 'POSTGRESQL WIRE CLIENT READINESS',
+    title: 'Local /usr/bin/psql Wire-Protocol Client Detection',
+    whatItDoes:
+      'Confirms your workstation’s native /usr/bin/psql binary version used for SELECT 1 startup verification, catalog introspection, and CSV SQL execution on 127.0.0.1:5433.',
+    enterpriseValue:
+      'Executes real PostgreSQL 18 wire-protocol queries with zero Node/ORM driver translation layers.',
+    gcpApis: '/usr/bin/psql --csv -> 127.0.0.1:5433',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_RUNTIME_MODE: {
+    badge: 'LOCAL EXECUTION RUNTIME',
+    title: 'Select Local Emulator Process or Container Runtime Mode',
+    whatItDoes:
+      'Chooses how this local engine runs on 127.0.0.1—native Google Cloud SDK / Host PostgreSQL 18 process mode vs isolated Docker / Podman container image.',
+    enterpriseValue:
+      'Lets you run all 6 engines natively on laptops and CI runners without Docker, or switch to official container images whenever a daemon is active.',
+    gcpApis: 'gcloud beta emulators · Native PostgreSQL 18 · Docker / Podman',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_OMNI_IMAGE_TAG: {
+    badge: 'POSTGRESQL 18 / OMNI TRACK',
+    title: 'Active PostgreSQL 18 Binary or google/alloydbomni Image Tag',
+    whatItDoes:
+      'Displays the detected Zero-Daemon Host PostgreSQL 18 binary (in NATIVE_PG18 mode) or selects the google/alloydbomni container tag (18.4.0 PG 18 Express parity, 17.10.0, 16.14.0, latest).',
+    enterpriseValue:
+      'Matches your local PostgreSQL major version to your target Cloud AlloyDB Express or Enterprise cluster.',
+    gcpApis: 'PostgreSQL 18.x / google/alloydbomni:18.4.0',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_PORT_INPUT: {
+    badge: '127.0.0.1 LOOPBACK PORT',
+    title: 'Configure Localhost TCP Listener Port (1024–65535)',
+    whatItDoes:
+      'Sets the 127.0.0.1 TCP port bound when starting this local engine—and immediately updates Probe TCP Port, Workbench requests, and exported *_EMULATOR_HOST / DATABASE_URL snippets.',
+    enterpriseValue:
+      'Avoids local port collisions and lets you point Workbench at an externally started emulator or local Postgres port.',
+    gcpApis: '127.0.0.1:<port> Loopback Binding',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_SPANNER_REST_PORT: {
+    badge: 'SPANNER HTTP REST GATEWAY PORT',
+    title: 'Configure Local Cloud Spanner HTTP/JSON REST Gateway Port (Default :9020)',
+    whatItDoes:
+      'Sets the --rest-port bound alongside Spanner’s gRPC port (:9010) so REST v1 DDL, sessions, and SQL transactions can execute over HTTP.',
+    enterpriseValue:
+      'Keeps gRPC client SDKs (:9010) and CloudPulse’s zero-dependency HTTP SQL Workbench (:9020) active simultaneously.',
+    gcpApis: 'gcloud beta emulators spanner start --rest-port=9020',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_PUBSUB_AUTO_ACK: {
+    badge: 'PUB/SUB ACK SEMANTICS',
+    title: 'Auto-Acknowledge Pulled Messages (:acknowledge)',
+    whatItDoes:
+      'When enabled, automatically sends ackIds to subscriptions/{sub}:acknowledge right after pulling so messages are removed from the queue; leave unchecked to test ack-deadline redelivery.',
+    enterpriseValue:
+      'Lets you test both normal consumer consumption and at-least-once retry / dead-letter redelivery behavior.',
+    gcpApis: 'POST http://127.0.0.1:8085/v1/projects/{project}/subscriptions/{sub}:acknowledge',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_SPANNER_DIALECT: {
+    badge: 'SPANNER SQL DIALECT · SDK 595',
+    title: 'Choose Spanner GoogleSQL vs PostgreSQL Interface Dialect',
+    whatItDoes:
+      'Selects GOOGLE_STANDARD_SQL (supporting INTERLEAVE IN PARENT and Spanner Graph CREATE PROPERTY GRAPH) or POSTGRESQL dialect when bootstrapping a local Spanner database.',
+    enterpriseValue:
+      'Lets teams validate either native GoogleSQL/GQL workloads or PostgreSQL-portable schemas on local Spanner.',
+    gcpApis: 'Local Spanner REST :9020 (databaseDialect)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_PGBENCH_CLIENTS: {
+    badge: 'PGBENCH CONCURRENCY (-c)',
+    title: 'Configure Concurrent PostgreSQL Client Sessions (4 / 8 / 16)',
+    whatItDoes:
+      'Sets the -c client connection concurrency passed to /usr/lib/postgresql/18/bin/pgbench during the 2-second loopback stress test.',
+    enterpriseValue:
+      'Measures how local PostgreSQL 18 TPS and average query latency scale under multi-connection contention.',
+    gcpApis: 'pgbench -c <clients> -j <threads> -> 127.0.0.1:5433',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_PGBENCH_PROFILE: {
+    badge: 'PGBENCH WORKLOAD PROFILE',
+    title: 'Switch Between SELECT-Only (-S) & TPC-B Read/Write ACID Mix',
+    whatItDoes:
+      'Chooses -S (pure primary-key SELECT point lookups testing shared_buffers speed) or full TPC-B (UPDATE/INSERT/SELECT ACID transactions testing WAL fsync & row locking).',
+    enterpriseValue:
+      'Compares read-heavy cache throughput against write-heavy transactional commit speed on 127.0.0.1:5433.',
+    gcpApis: 'pgbench [-S] -T 2 -> 127.0.0.1:5433',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_PIPELINE_AUTO_START: {
+    badge: 'AUTO-BOOT 6-ENGINE MESH',
+    title: 'Automatically Boot Any Stopped Local Engines Before Pipeline Execution',
+    whatItDoes:
+      'Checks all 6 local sockets (:8085, :5433, :9020, :8086, :8081, :8089) and starts any stopped engines in parallel before firing the correlated 6-stage transaction.',
+    enterpriseValue:
+      'Guarantees a complete 6/6 end-to-end architecture test in one click even from a cold stopped fleet.',
+    gcpApis: 'POST /api/project/{project}/emulators/architecture-pipeline ({ autoStartMissing: true })',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OPT_LOGS_AUTO_REFRESH: {
+    badge: 'LIVE 3S LOG TAILING',
+    title: 'Stream Emulator Stdout/Stderr Ring Buffer Every 3 Seconds',
+    whatItDoes:
+      'Polls GET /api/project/{project}/emulators/{type}/logs every 3 seconds and auto-scrolls the terminal view as new log lines arrive.',
+    enterpriseValue:
+      'Provides hands-free live tailing while firing requests from your local microservice or Workbench.',
+    gcpApis: 'GET /api/project/{project}/emulators/{type}/logs',
+    safetyMode: 'READ_ONLY',
+  },
   // Cross-Studio Wave 26–27 & Frontier Tab Coverage
   DATA_FABRIC_MESH: {
     badge: '6-ENGINE DATA FABRIC & RAG LOOP',
@@ -10550,6 +10711,8 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
       probeHow: `Opens a live TCP & HTTP v1 probe to 127.0.0.1:${port || '8085'} to measure Pub/Sub loopback RTT and verify the topic/subscription REST listener.`,
       cloneHow: `Reads live Pub/Sub topics and pull subscriptions from pubsub.googleapis.com/v1 in read-only mode and mirrors them into 127.0.0.1:${port || '8085'}.`,
       wbHow: 'Opens the Pub/Sub Workbench to create topics/subscriptions, publish JSON events with attributes, and pull/acknowledge messages.',
+      persistHow: 'Binds --data-dir=/tmp/cloudpulse-emulators/pubsub-{project} so local Pub/Sub configuration persists on disk until you click Reset Emulator State.',
+      runtimeHow: 'Selects GCLOUD_CLI (gcloud beta emulators pubsub start on local Java 25+ JRE) vs DOCKER (google-cloud-cli:emulators container).',
       cloudBurn: '$0.05/hr throughput & dev topic noise -> $0.00/hr',
     },
     FIRESTORE: {
@@ -10560,6 +10723,8 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
       probeHow: `Probes 127.0.0.1:${port || '8086'} over TCP & HTTP to verify the local Firestore v1 REST & Rules listener and measure sub-millisecond loopback RTT.`,
       cloneHow: `Inspects live Cloud Firestore databases and root collection IDs via firestore.googleapis.com/v1 and seeds matching collection anchors into 127.0.0.1:${port || '8086'}.`,
       wbHow: 'Opens the Firestore Workbench to upsert/query JSON documents, hot-reload firestore.rules, and run the 4-Actor Zero-Trust JWT Attacker Matrix.',
+      persistHow: 'Flushes a synchronous REST Admin :export snapshot to /tmp/cloudpulse-emulators/firestore-{project}/firestore-export on stop and reloads it via --import-data=<*.overall_export_metadata> on next start.',
+      runtimeHow: 'Selects GCLOUD_CLI (gcloud beta emulators firestore start supporting --rules and :export snapshots) vs DOCKER container mode.',
       cloudBurn: '$0.18/hr read/write document ops -> $0.00/hr',
     },
     DATASTORE: {
@@ -10570,6 +10735,8 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
       probeHow: `Probes 127.0.0.1:${port || '8081'} to confirm the local Datastore v1 commit/runQuery HTTP endpoint is accepting connections.`,
       cloneHow: `Queries live __kind__ metadata from datastore.googleapis.com/v1 in read-only mode and seeds a Cloud-Parity manifest into 127.0.0.1:${port || '8081'}.`,
       wbHow: 'Opens the Datastore Workbench to commit typed entities by Kind/Key, inspect properties, and run local Kind queries.',
+      persistHow: 'Toggles --store-on-disk vs --no-store-on-disk so committed Datastore entities are flushed to local_db.bin under /tmp/cloudpulse-emulators/datastore-{project} across restarts.',
+      runtimeHow: 'Selects GCLOUD_CLI (gcloud beta emulators datastore start) vs DOCKER (google-cloud-cli:emulators container).',
       cloudBurn: '$0.12/hr entity operations -> $0.00/hr',
     },
     SPANNER: {
@@ -10580,6 +10747,7 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
       probeHow: `Probes both Spanner gRPC (:${port || '9010'}) and REST (:9020) sockets to confirm HTTP 200 readiness on /v1/projects/{project}/instances.`,
       cloneHow: `Reads live Spanner instances, databases, and full CREATE TABLE / INDEX / PROPERTY GRAPH DDL from spanner.googleapis.com/v1 and recreates them locally on :9020.`,
       wbHow: 'Opens the Spanner Workbench to bootstrap GoogleSQL or PostgreSQL-dialect databases, create Property Graphs, and execute DML/SQL.',
+      runtimeHow: 'Selects GCLOUD_CLI (native Linux cloud-spanner-emulator binary) vs DOCKER (gcr.io/cloud-spanner-emulator/emulator:latest).',
       cloudBurn: '$0.90/hr Cloud Spanner node burn -> $0.00/hr',
     },
     BIGTABLE: {
@@ -10590,6 +10758,7 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
       probeHow: `Verifies instant gRPC HTTP/2 binary socket reachability and sub-millisecond loopback RTT on 127.0.0.1:${port || '8089'} without HTTP/1.1 timeout lag.`,
       cloneHow: `Reads live Bigtable table & column-family schemas from bigtableadmin.googleapis.com/v2 and mirrors them into 127.0.0.1:${port || '8089'} via cbt.`,
       wbHow: 'Opens the Bigtable Workbench to create wide-column tables & column families, write cells, and run row-prefix scans via cbt.',
+      runtimeHow: 'Selects GCLOUD_CLI (native Go cbtemulator binary) vs DOCKER (google-cloud-cli:emulators container).',
       cloudBurn: '$0.65/hr Bigtable dev node burn -> $0.00/hr',
     },
     ALLOYDB_OMNI: {
@@ -10606,6 +10775,8 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
       probeHow: `Executes pg_isready -h 127.0.0.1 -p ${port || '5433'} to verify PostgreSQL 18 wire-protocol readiness in <5 ms with zero protocol log noise.`,
       cloneHow: `Reads live Cloud AlloyDB clusters from alloydb.googleapis.com/v1beta in read-only mode and syncs cluster parity metadata into _cloudpulse_alloydb_parity on 127.0.0.1:${port || '5433'}.`,
       wbHow: 'Opens the PostgreSQL 18 / Omni Workbench to run /usr/bin/psql queries, uuidv7(), pg_stat_statements hot queries, 43k+ TPS pgbench tests, and pg_dump exports.',
+      persistHow: 'Preserves the PostgreSQL 18 PGDATA directory (/tmp/cloudpulse-emulators/alloydb_omni-{project}/pgdata) across stops and restarts instead of running a fresh initdb on every boot.',
+      runtimeHow: 'Switches between NATIVE_PG18 (Zero-Daemon host PostgreSQL 18 initdb/postmaster—works without Docker!) and DOCKER / PODMAN (google/alloydbomni:18.4.0 container with SCaNN & Columnar Engine).',
       cloudBurn: '$0.38/hr Cloud AlloyDB Express burn -> $0.00/hr',
     },
   };
@@ -10683,6 +10854,42 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
       safetyMode: 'READ_ONLY',
     };
   }
+  if (explicitId === 'EMU_OPT_PERSIST_DISK' && s.persistHow) {
+    return {
+      badge: `DISK PERSISTENCE · ${emuType.replace('_', ' ')}`,
+      title:
+        emuType === 'ALLOYDB_OMNI'
+          ? `Persist PostgreSQL 18 PGDATA Volume Across Restarts (${s.portLabel})`
+          : `Persist Local ${s.name} State on Disk`,
+      whatItDoes: s.persistHow,
+      enterpriseValue:
+        'Keeps your local tables, documents, entities, or topics intact across stops and restarts until you explicitly click Reset Emulator State.',
+      gcpApis: `/tmp/cloudpulse-emulators/${emuType.toLowerCase()}-{project}`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+  if (explicitId === 'EMU_OPT_RUNTIME_MODE' && s.runtimeHow) {
+    return {
+      badge: `RUNTIME ENGINE · ${emuType.replace('_', ' ')}`,
+      title: `Choose Execution Runtime for ${s.name}`,
+      whatItDoes: s.runtimeHow,
+      enterpriseValue:
+        'Runs natively without Docker when host binaries are installed, or inside an isolated container image when Docker/Podman is active.',
+      gcpApis: `${s.env}`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+  if (explicitId === 'EMU_OPT_PORT_INPUT') {
+    return {
+      badge: `LOOPBACK PORT · ${s.portLabel}`,
+      title: `Configure Localhost TCP Port for ${s.name}`,
+      whatItDoes: `Sets the 127.0.0.1 TCP port for ${s.name} (currently ${s.portLabel}) and automatically updates Probe TCP Port, Workbench queries, and exported ${s.env.split('=')[0]} snippets.`,
+      enterpriseValue:
+        'Prevents local port conflicts and lets you point Workbench at any custom or externally started local listener.',
+      gcpApis: `${s.env}`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
   return null;
 }
 
@@ -10728,8 +10935,8 @@ function resolveFeatureExplanation(buttonEl) {
     };
   }
 
-  // 3. Engine-Specific Local Emulator Fleet, Workbench, Probe & Cloud-Sync Actions
-  if (explicitId && explicitId.startsWith('EMU_BTN_')) {
+  // 3. Engine-Specific Local Emulator Fleet, Options, Workbench, Probe & Cloud-Sync Controls
+  if (explicitId && (explicitId.startsWith('EMU_BTN_') || explicitId.startsWith('EMU_OPT_'))) {
     const scoped = resolveEmulatorScopedHover(explicitId, buttonEl);
     if (scoped) return scoped;
   }

@@ -559,7 +559,10 @@ function PubSubPanel({ run, busy, running, toast }) {
               ))}
             </select>
           </div>
-          <label className="flex items-center gap-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 pb-1.5">
+          <label
+            data-feature-id="EMU_OPT_PUBSUB_AUTO_ACK"
+            className="flex items-center gap-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 pb-1.5 cursor-pointer"
+          >
             <input
               type="checkbox"
               checked={autoAck}
@@ -1257,7 +1260,7 @@ function SpannerPanel({ run, busy, running, toast }) {
               placeholder="local-db"
             />
           </div>
-          <div>
+          <div data-feature-id="EMU_OPT_SPANNER_DIALECT">
             <label className={LABEL_CLS}>SQL Dialect (SDK 595)</label>
             <select
               className={INPUT_CLS}
@@ -2239,7 +2242,7 @@ function AlloyDbOmniPanel({
           }
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
+            <div data-feature-id="EMU_OPT_PGBENCH_CLIENTS">
               <label className={LABEL_CLS}>Concurrent Clients (-c)</label>
               <select
                 className={INPUT_CLS}
@@ -2251,7 +2254,7 @@ function AlloyDbOmniPanel({
                 <option value="16">16 Concurrent Clients</option>
               </select>
             </div>
-            <div>
+            <div data-feature-id="EMU_OPT_PGBENCH_PROFILE">
               <label className={LABEL_CLS}>Benchmark Profile</label>
               <select
                 className={INPUT_CLS}
@@ -3183,7 +3186,7 @@ export default function LocalCloudEmulatorsStudio({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div>
+                <div data-feature-id="EMU_OPT_PORT_INPUT">
                   <label className={LABEL_CLS}>
                     {type === 'SPANNER' ? 'gRPC Port' : 'Port'}
                   </label>
@@ -3201,7 +3204,7 @@ export default function LocalCloudEmulatorsStudio({
                   />
                 </div>
                 {type === 'SPANNER' && (
-                  <div>
+                  <div data-feature-id="EMU_OPT_SPANNER_REST_PORT">
                     <label className={LABEL_CLS}>REST Port</label>
                     <input
                       className={INPUT_CLS}
@@ -3219,7 +3222,7 @@ export default function LocalCloudEmulatorsStudio({
                 )}
                 {isOmni ? (
                   <>
-                    <div>
+                    <div data-feature-id="EMU_OPT_RUNTIME_MODE">
                       <label className={LABEL_CLS}>Engine Runtime</label>
                       <select
                         className={INPUT_CLS}
@@ -3241,7 +3244,7 @@ export default function LocalCloudEmulatorsStudio({
                         })}
                       </select>
                     </div>
-                    <div>
+                    <div data-feature-id="EMU_OPT_OMNI_IMAGE_TAG">
                       <label className={LABEL_CLS}>
                         {mode === 'NATIVE_PG18' ? 'Host PG 18 Binary' : 'Omni Image Tag'}
                       </label>
@@ -3268,7 +3271,10 @@ export default function LocalCloudEmulatorsStudio({
                     </div>
                   </>
                 ) : (
-                  <div className={type === 'SPANNER' ? '' : 'sm:col-span-2'}>
+                  <div
+                    data-feature-id="EMU_OPT_RUNTIME_MODE"
+                    className={type === 'SPANNER' ? '' : 'sm:col-span-2'}
+                  >
                     <label className={LABEL_CLS}>Runtime Mode</label>
                     <select
                       className={INPUT_CLS}
@@ -3295,7 +3301,10 @@ export default function LocalCloudEmulatorsStudio({
               {/* Persistence & SDK 595.0.0 Native Runtime Controls */}
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/60 px-2.5 py-1.5 text-[11px] font-mono">
                 {['PUBSUB', 'FIRESTORE', 'DATASTORE', 'ALLOYDB_OMNI'].includes(type) ? (
-                  <label className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                  <label
+                    data-feature-id="EMU_OPT_PERSIST_DISK"
+                    className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                  >
                     <input
                       type="checkbox"
                       disabled={running}
@@ -3317,14 +3326,17 @@ export default function LocalCloudEmulatorsStudio({
                     )}
                   </label>
                 ) : (
-                  <span className="text-[10px] text-zinc-500">
+                  <span
+                    data-feature-id="EMU_OPT_IN_MEMORY_BADGE"
+                    className="text-[10px] text-zinc-500 cursor-help"
+                  >
                     In-memory local engine ($0.00/hr)
                   </span>
                 )}
 
                 {type === 'SPANNER' && (
                   <label
-                    title="Passes --enable-fault-injection=true to test transaction abort-retry resilience"
+                    data-feature-id="EMU_OPT_SPANNER_FAULT_INJECTION"
                     className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                   >
                     <input
@@ -3339,7 +3351,10 @@ export default function LocalCloudEmulatorsStudio({
                 )}
 
                 {type === 'FIRESTORE' && (
-                  <div className="inline-flex items-center gap-1.5">
+                  <div
+                    data-feature-id="EMU_OPT_FIRESTORE_EDITION"
+                    className="inline-flex items-center gap-1.5"
+                  >
                     <span className="text-[10px] uppercase text-zinc-500">Edition:</span>
                     <select
                       disabled={running}
@@ -3354,7 +3369,10 @@ export default function LocalCloudEmulatorsStudio({
                 )}
 
                 {type === 'BIGTABLE' && (
-                  <span className="inline-flex items-center gap-1.5">
+                  <span
+                    data-feature-id="EMU_OPT_CBT_STATUS_BADGE"
+                    className="inline-flex items-center gap-1.5 cursor-help"
+                  >
                     <StatusPill tone={host.cbtInstalled ? 'emerald' : 'amber'}>
                       {host.cbtInstalled ? 'cbt CLI Ready' : 'cbt CLI Optional'}
                     </StatusPill>
@@ -3362,7 +3380,10 @@ export default function LocalCloudEmulatorsStudio({
                 )}
 
                 {isOmni && (
-                  <span className="inline-flex items-center gap-1.5">
+                  <span
+                    data-feature-id="EMU_OPT_PSQL_STATUS_BADGE"
+                    className="inline-flex items-center gap-1.5 cursor-help"
+                  >
                     <StatusPill tone={host.psqlInstalled ? 'emerald' : 'amber'}>
                       {host.psqlInstalled
                         ? host.psqlVersion || 'psql Ready'
@@ -3838,7 +3859,10 @@ export default function LocalCloudEmulatorsStudio({
           >
             Execute 6-Engine Transaction Pipeline
           </Btn>
-          <label className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer">
+          <label
+            data-feature-id="EMU_OPT_PIPELINE_AUTO_START"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+          >
             <input
               type="checkbox"
               checked={pipelineAutoStart}
@@ -4337,7 +4361,10 @@ export default function LocalCloudEmulatorsStudio({
         title="Live Emulator Process Logs (stdout / stderr)"
         icon={Terminal}
         right={
-          <label className="flex items-center gap-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+          <label
+            data-feature-id="EMU_OPT_LOGS_AUTO_REFRESH"
+            className="flex items-center gap-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 cursor-pointer"
+          >
             <input
               type="checkbox"
               checked={logsAuto}
