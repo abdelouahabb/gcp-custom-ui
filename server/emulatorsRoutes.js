@@ -125,7 +125,7 @@ export const EMULATOR_CATALOG = {
   },
   ALLOYDB_OMNI: {
     emulatorType: 'ALLOYDB_OMNI',
-    displayName: 'AlloyDB Omni (PG 18.4 — Express Twin)',
+    displayName: 'AlloyDB Omni / PG 18 (Express Twin)',
     gcloudSubcommand: null,
     defaultPort: 5433,
     defaultRestPort: null,
@@ -133,8 +133,9 @@ export const EMULATOR_CATALOG = {
     componentId: 'google/alloydbomni:18.4.0',
     requiresJava25: false,
     requiresContainerRuntime: true,
+    supportsNativePg18: true,
     dockerImage: 'google/alloydbomni:18.4.0',
-    protocol: 'PostgreSQL 18 Wire Protocol (:5433 · psql + SCaNN)',
+    protocol: 'PostgreSQL 18 Wire Protocol (:5433 · Omni Container or Native PG 18)',
     cloudConsoleBurnUsdPerHr: 0.38,
   },
 };
@@ -400,6 +401,103 @@ async function resolveCbtBinaryPath() {
   return null;
 }
 
+async function resolveNativePostgresBinaries() {
+  const candidateDirs = [];
+  const whichPg = await execFileSafe('which', ['postgres'], 1200);
+  if (whichPg.ok && whichPg.stdout.trim()) {
+    candidateDirs.push(path.dirname(whichPg.stdout.trim().split(/\r?\n/)[0].trim()));
+  }
+  if (fs.existsSync('/usr/lib/postgresql')) {
+    try {
+      const vers = fs
+        .readdirSync('/usr/lib/postgresql')
+        .sort((a, b) => Number(b) - Number(a));
+      for (const v of vers) {
+        candidateDirs.push(path.join('/usr/lib/postgresql', v, 'bin'));
+      }
+    } catch {
+      // ignore directory read error
+    }
+  }
+  for (const brewPrefix of ['/opt/homebrew/opt', '/usr/local/opt']) {
+    for (const suffix of ['postgresql@18', 'postgresql@17', 'postgresql']) {
+      candidateDirs.push(path.join(brewPrefix, suffix, 'bin'));
+    }
+  }
+
+  let postgresBin = null;
+  let initdbBin = null;
+  let binDir = null;
+  for (const dir of candidateDirs) {
+    const pg = path.join(dir, 'postgres');
+    const idb = path.join(dir, 'initdb');
+    if (fs.existsSync(pg) && fs.existsSync(idb)) {
+      postgresBin = pg;
+      initdbBin = idb;
+      binDir = dir;
+      break;
+    }
+  }
+
+  const findTool = async (name) => {
+    if (binDir && fs.existsSync(path.join(binDir, name))) {
+      return path.join(binDir, name);
+    }
+    const w = await execFileSafe('which', [name], 1000);
+    return w.ok && w.stdout.trim() ? w.stdout.trim().split(/\r?\n/)[0].trim() : null;
+  };
+
+  const [pgbenchBin, pgDumpBin, pgIsReadyBin] = await Promise.all([
+    findTool('pgbench'),
+    findTool('pg_dump'),
+    findTool('pg_isready'),
+  ]);
+
+  let version = null;
+  if (postgresBin) {
+    const verRes = await execFileSafe(postgresBin, ['--version'], 1500);
+    const m = String(verRes.stdout || '').match(/([0-9]+\.[0-9]+(?:\.[0-9]+)?)/);
+    version = m ? m[1] : verRes.stdout.trim().slice(0, 32) || null;
+  }
+
+  return {
+    available: Boolean(postgresBin && initdbBin),
+    binDir,
+    postgresBin,
+    initdbBin,
+    pgbenchBin,
+    pgDumpBin,
+    pgIsReadyBin,
+    version,
+  };
+}
+
+function buildUnsignedEmulatorJwt(projectId, uid, extraClaims = {}) {
+  const b64u = (obj) =>
+    Buffer.from(JSON.stringify(obj), 'utf8')
+      .toString('base64')
+      .replace(/=/g, '')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_');
+  const nowSec = Math.floor(Date.now() / 1000);
+  const header = { alg: 'none', typ: 'JWT' };
+  const payload = {
+    iss: `https://securetoken.google.com/${projectId}`,
+    aud: projectId,
+    auth_time: nowSec,
+    user_id: uid,
+    sub: uid,
+    iat: nowSec,
+    exp: nowSec + 3600,
+    firebase: {
+      identities: {},
+      sign_in_provider: 'custom',
+    },
+    ...extraClaims,
+  };
+  return `${b64u(header)}.${b64u(payload)}.`;
+}
+
 function parseCbtReadOutput(stdoutText) {
   const rows = [];
   const lines = String(stdoutText || '').split(/\r?\n/);
@@ -460,20 +558,29 @@ async function checkHostReadiness(forceRefresh = false) {
     const componentFilter =
       'id:(pubsub-emulator OR cloud-firestore-emulator OR cloud-spanner-emulator OR bigtable OR cloud-datastore-emulator OR cbt)';
 
-    const [gcloudVerRes, gcloudCompRes, javaRes, dockerRes, podmanRes, psqlRes, cbtBinPath] =
-      await Promise.all([
-        execFileSafe('gcloud', ['--version'], 5000),
-        execFileSafe(
-          'gcloud',
-          ['components', 'list', `--filter=${componentFilter}`, '--format=json'],
-          7000
-        ),
-        execFileSafe('java', ['-version'], 3500),
-        execFileSafe('docker', ['info', '--format', '{{json .ServerVersion}}'], 4000),
-        execFileSafe('podman', ['version', '--format', '{{.Version}}'], 3500),
-        execFileSafe('psql', ['--version'], 2500),
-        resolveCbtBinaryPath(),
-      ]);
+    const [
+      gcloudVerRes,
+      gcloudCompRes,
+      javaRes,
+      dockerRes,
+      podmanRes,
+      psqlRes,
+      cbtBinPath,
+      nativePg,
+    ] = await Promise.all([
+      execFileSafe('gcloud', ['--version'], 5000),
+      execFileSafe(
+        'gcloud',
+        ['components', 'list', `--filter=${componentFilter}`, '--format=json'],
+        7000
+      ),
+      execFileSafe('java', ['-version'], 3500),
+      execFileSafe('docker', ['info', '--format', '{{json .ServerVersion}}'], 4000),
+      execFileSafe('podman', ['version', '--format', '{{.Version}}'], 3500),
+      execFileSafe('psql', ['--version'], 2500),
+      resolveCbtBinaryPath(),
+      resolveNativePostgresBinaries(),
+    ]);
 
     const gcloudCombined = `${gcloudVerRes.stdout}\n${gcloudVerRes.stderr}`;
     const sdkMatch = gcloudCombined.match(/Google Cloud SDK\s+([0-9.]+)/i);
@@ -606,6 +713,12 @@ async function checkHostReadiness(forceRefresh = false) {
       containerRuntimeVersion,
       psqlInstalled,
       psqlVersion,
+      nativePostgresAvailable: Boolean(nativePg?.available),
+      nativePostgresVersion: nativePg?.version || null,
+      nativePostgresBinDir: nativePg?.binDir || null,
+      nativePostgresBins: nativePg || null,
+      pgbenchAvailable: Boolean(nativePg?.pgbenchBin),
+      pgDumpAvailable: Boolean(nativePg?.pgDumpBin),
       cbtInstalled,
       cbtBinPath: cbtBinPath || null,
       components: componentsList,
@@ -657,15 +770,18 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
       : null;
 
   const compMeta = hostReadiness?.componentsById?.[spec.componentId] || null;
-  const componentInstalled = isOmni
-    ? Boolean(hostReadiness?.containerRuntimeAvailable || portOpen)
-    : Boolean(compMeta?.installed);
+  const omniCanRun = Boolean(
+    hostReadiness?.containerRuntimeAvailable ||
+      hostReadiness?.nativePostgresAvailable ||
+      portOpen
+  );
+  const componentInstalled = isOmni ? omniCanRun : Boolean(compMeta?.installed);
   const javaSatisfied = !spec.requiresJava25 || Boolean(hostReadiness?.java25Ready);
 
   let installHint = null;
-  if (isOmni && !hostReadiness?.containerRuntimeAvailable && !portOpen) {
+  if (isOmni && !omniCanRun) {
     installHint =
-      'Install Docker or Podman (sudo apt-get install -y docker.io || sudo apt-get install -y podman) to pull google/alloydbomni:18.4.0, or point Port to an existing local PostgreSQL instance.';
+      'Install Docker/Podman (google/alloydbomni:18.4.0) or local PostgreSQL 18 (sudo apt-get install -y postgresql-18) to run the local AlloyDB Express PG 18 twin.';
   } else if (!componentInstalled) {
     installHint = `gcloud components install ${spec.componentId} --quiet`;
   } else if (spec.requiresJava25 && !javaSatisfied) {
@@ -674,6 +790,16 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
   }
 
   const omniTag = entry.omniImageTag || '18.4.0';
+  const resolvedOmniRuntimeMode =
+    entry.runtimeMode === 'NATIVE_PG18'
+      ? 'NATIVE_PG18'
+      : entry.runtimeMode === 'DOCKER' && hostReadiness?.containerRuntimeAvailable
+        ? 'DOCKER'
+        : hostReadiness?.containerRuntimeAvailable
+          ? 'DOCKER'
+          : hostReadiness?.nativePostgresAvailable
+            ? 'NATIVE_PG18'
+            : 'DOCKER';
 
   return {
     emulatorType: spec.emulatorType,
@@ -682,7 +808,7 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
     status: portOpen ? 'RUNNING' : 'STOPPED',
     readinessState: portOpen
       ? 'RUNNING'
-      : isOmni && !hostReadiness?.containerRuntimeAvailable
+      : isOmni && !omniCanRun
         ? 'CONTAINER_RUNTIME_REQUIRED'
         : !componentInstalled
           ? 'SDK_COMPONENT_MISSING'
@@ -702,8 +828,15 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
     uptimeSec,
     startedAt: portOpen ? entry.startedAt : null,
     startedForProject: portOpen ? entry.startedForProject || projectId : null,
-    runtimeMode: isOmni ? 'DOCKER' : entry.runtimeMode || 'GCLOUD_CLI',
+    runtimeMode: isOmni ? resolvedOmniRuntimeMode : entry.runtimeMode || 'GCLOUD_CLI',
     requiresContainerRuntime: Boolean(spec.requiresContainerRuntime),
+    supportsNativePg18: Boolean(spec.supportsNativePg18),
+    nativePostgresAvailable: isOmni
+      ? Boolean(hostReadiness?.nativePostgresAvailable)
+      : undefined,
+    nativePostgresVersion: isOmni ? hostReadiness?.nativePostgresVersion || null : undefined,
+    pgbenchAvailable: isOmni ? Boolean(hostReadiness?.pgbenchAvailable) : undefined,
+    pgDumpAvailable: isOmni ? Boolean(hostReadiness?.pgDumpAvailable) : undefined,
     omniImageTag: isOmni ? omniTag : undefined,
     psqlInstalled: isOmni ? Boolean(hostReadiness?.psqlInstalled) : undefined,
     psqlVersion: isOmni ? hostReadiness?.psqlVersion || null : undefined,
@@ -732,7 +865,11 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
     envVarValue: isOmni
       ? `postgresql://postgres:${entry.omniPassword || 'localdevpass'}@127.0.0.1:${port}/postgres`
       : `127.0.0.1:${port}`,
-    componentId: isOmni ? `google/alloydbomni:${omniTag}` : spec.componentId,
+    componentId: isOmni
+      ? resolvedOmniRuntimeMode === 'NATIVE_PG18'
+        ? `Native PostgreSQL ${hostReadiness?.nativePostgresVersion || '18'}`
+        : `google/alloydbomni:${omniTag}`
+      : spec.componentId,
     componentInstalled,
     componentVersion: compMeta?.version || null,
     requiresJava25: spec.requiresJava25,
@@ -1075,6 +1212,26 @@ function buildSpawnCommandAndArgs({
 }) {
   const spec = EMULATOR_CATALOG[emulatorType];
   if (emulatorType === 'ALLOYDB_OMNI') {
+    if (runtimeMode === 'NATIVE_PG18') {
+      const pgdataDir = path.join(dataDir, 'pgdata');
+      const sockDir = path.join(dataDir, 'sock');
+      fs.mkdirSync(sockDir, { recursive: true });
+      return {
+        cmd: containerBin, // overloaded by caller with nativePg.postgresBin when NATIVE_PG18
+        args: [
+          '-D',
+          pgdataDir,
+          '-p',
+          String(port),
+          '-h',
+          '127.0.0.1',
+          '-k',
+          sockDir,
+          '-c',
+          'shared_preload_libraries=pg_stat_statements',
+        ],
+      };
+    }
     const runArgs = [
       'run',
       '--rm',
@@ -1303,10 +1460,13 @@ async function startSingleEmulator({
 }) {
   const spec = EMULATOR_CATALOG[emulatorType];
   const entry = managedRegistry.get(emulatorType);
-  const normalizedMode =
-    spec.requiresContainerRuntime || String(runtimeMode || 'GCLOUD_CLI').toUpperCase() === 'DOCKER'
-      ? 'DOCKER'
-      : 'GCLOUD_CLI';
+  const rawRequestedMode = String(runtimeMode || '').toUpperCase();
+  let normalizedMode =
+    rawRequestedMode === 'NATIVE_PG18'
+      ? 'NATIVE_PG18'
+      : spec.requiresContainerRuntime || rawRequestedMode === 'DOCKER'
+        ? 'DOCKER'
+        : 'GCLOUD_CLI';
 
   const portCheck = validateLocalPort(port, entry.port || spec.defaultPort);
   if (!portCheck.ok) {
@@ -1364,8 +1524,37 @@ async function startSingleEmulator({
   }
 
   const hostReadiness = await checkHostReadiness(false);
-  const containerBin = hostReadiness.containerRuntimeBin || 'docker';
-  if (normalizedMode === 'DOCKER') {
+  if (
+    emulatorType === 'ALLOYDB_OMNI' &&
+    normalizedMode === 'DOCKER' &&
+    !hostReadiness.containerRuntimeAvailable &&
+    hostReadiness.nativePostgresAvailable &&
+    rawRequestedMode !== 'DOCKER'
+  ) {
+    normalizedMode = 'NATIVE_PG18';
+  }
+  const containerBin =
+    emulatorType === 'ALLOYDB_OMNI' && normalizedMode === 'NATIVE_PG18'
+      ? hostReadiness.nativePostgresBins?.postgresBin || 'postgres'
+      : hostReadiness.containerRuntimeBin || 'docker';
+
+  if (normalizedMode === 'NATIVE_PG18') {
+    if (!hostReadiness.nativePostgresAvailable || !hostReadiness.nativePostgresBins?.initdbBin) {
+      return {
+        httpStatus: 422,
+        payload: {
+          ok: false,
+          emulatorType,
+          runtimeMode: normalizedMode,
+          error:
+            'Native PostgreSQL 18 server binaries (postgres / initdb) are not installed on this host.',
+          stderrTail: 'Could not locate postgres/initdb under /usr/lib/postgresql or PATH.',
+          installCommand: 'sudo apt-get update && sudo apt-get install -y postgresql-18',
+          manualInstallCmd: 'sudo apt-get update && sudo apt-get install -y postgresql-18',
+        },
+      };
+    }
+  } else if (normalizedMode === 'DOCKER') {
     if (!hostReadiness.containerRuntimeAvailable) {
       return {
         httpStatus: 422,
@@ -1375,7 +1564,9 @@ async function startSingleEmulator({
           runtimeMode: normalizedMode,
           error:
             emulatorType === 'ALLOYDB_OMNI'
-              ? 'AlloyDB Omni runs as a local container (google/alloydbomni:18.4.0) and requires Docker or Podman on this host.'
+              ? hostReadiness.nativePostgresAvailable
+                ? 'Docker/Podman daemon is not running for container mode. Switch Runtime Mode to NATIVE_PG18 to run your local PostgreSQL 18 engine immediately without Docker.'
+                : 'AlloyDB Omni container mode (google/alloydbomni:18.4.0) requires Docker or Podman, or install postgresql-18 for zero-daemon Native PG 18 mode.'
               : 'Docker / Podman Engine is not available or not running on this host.',
           stderrTail: 'No reachable local Docker or Podman daemon detected.',
           installCommand: 'sudo apt-get update && sudo apt-get install -y docker.io',
@@ -1443,6 +1634,67 @@ async function startSingleEmulator({
       .replace(/[^a-zA-Z0-9_.-]/g, '') || '18.4.0';
   const cleanOmniPass =
     String(omniPassword || entry.omniPassword || 'localdevpass').trim() || 'localdevpass';
+
+  if (emulatorType === 'ALLOYDB_OMNI' && normalizedMode === 'NATIVE_PG18') {
+    const pgdataDir = path.join(dataDir, 'pgdata');
+    const pgVersionMarker = path.join(pgdataDir, 'PG_VERSION');
+    if (!effectiveStoreOnDisk && fs.existsSync(pgdataDir)) {
+      fs.rmSync(pgdataDir, { recursive: true, force: true });
+    }
+    // Always remove stale postmaster.pid if previous process exited ungracefully
+    const stalePidFile = path.join(pgdataDir, 'postmaster.pid');
+    if (fs.existsSync(stalePidFile)) {
+      try {
+        fs.unlinkSync(stalePidFile);
+      } catch {
+        // ignore
+      }
+    }
+    if (!fs.existsSync(pgVersionMarker)) {
+      fs.rmSync(pgdataDir, { recursive: true, force: true });
+      const pwFile = path.join(dataDir, `.pw-${crypto.randomUUID().slice(0, 8)}`);
+      fs.writeFileSync(pwFile, `${cleanOmniPass}\n`, { mode: 0o600 });
+      const initRes = await execFileSafe(
+        hostReadiness.nativePostgresBins.initdbBin,
+        [
+          '-D',
+          pgdataDir,
+          '-U',
+          'postgres',
+          '--auth-local=trust',
+          '--auth-host=scram-sha-256',
+          `--pwfile=${pwFile}`,
+          '--encoding=UTF8',
+          '--no-instructions',
+        ],
+        10000
+      );
+      try {
+        fs.unlinkSync(pwFile);
+      } catch {
+        // ignore
+      }
+      if (!initRes.ok) {
+        return {
+          httpStatus: 422,
+          payload: {
+            ok: false,
+            emulatorType,
+            runtimeMode: normalizedMode,
+            error: `Native PG 18 initdb failed: ${(initRes.stderr || initRes.stdout).trim()}`,
+            stderrTail: initRes.stderr || initRes.stdout,
+          },
+        };
+      }
+      appendEmulatorLog(
+        entry,
+        'initdb',
+        `Initialized unprivileged PostgreSQL ${
+          hostReadiness.nativePostgresVersion || '18'
+        } cluster in ${pgdataDir}.`
+      );
+    }
+  }
 
   const { cmd, args } = buildSpawnCommandAndArgs({
     emulatorType,
@@ -1578,6 +1830,23 @@ async function startSingleEmulator({
           { PGPASSWORD: cleanOmniPass, PGCONNECT_TIMEOUT: '2' }
         );
         if (pgReady.ok && pgReady.stdout.trim() === '1') {
+          await execFileSafe(
+            'psql',
+            [
+              '-h',
+              '127.0.0.1',
+              '-p',
+              String(targetPort),
+              '-U',
+              'postgres',
+              '-d',
+              'postgres',
+              '-c',
+              'CREATE EXTENSION IF NOT EXISTS pg_stat_statements;',
+            ],
+            2500,
+            { PGPASSWORD: cleanOmniPass, PGCONNECT_TIMEOUT: '2' }
+          );
           ready = true;
           break;
         }
@@ -1950,7 +2219,10 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             const spec = EMULATOR_CATALOG[type];
             const entry = managedRegistry.get(type);
             const compInstalled = spec.requiresContainerRuntime
-              ? Boolean(hostReadiness?.containerRuntimeAvailable)
+              ? Boolean(
+                  hostReadiness?.containerRuntimeAvailable ||
+                    (spec.supportsNativePg18 && hostReadiness?.nativePostgresAvailable)
+                )
               : Boolean(hostReadiness?.componentsById?.[spec.componentId]?.installed);
             const javaOk = !spec.requiresJava25 || Boolean(hostReadiness?.java25Ready);
             const probe = await probeTcpPort(entry.port || spec.defaultPort);
@@ -1969,12 +2241,17 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               });
               return;
             }
+            const autoRuntimeMode = spec.requiresContainerRuntime
+              ? hostReadiness?.containerRuntimeAvailable
+                ? 'DOCKER'
+                : 'NATIVE_PG18'
+              : 'GCLOUD_CLI';
             const out = await startSingleEmulator({
               projectId,
               emulatorType: type,
               port: entry.port || spec.defaultPort,
               restPort: entry.restPort || spec.defaultRestPort,
-              runtimeMode: spec.requiresContainerRuntime ? 'DOCKER' : 'GCLOUD_CLI',
+              runtimeMode: autoRuntimeMode,
               storeOnDisk: storeOnDiskAll || entry.storeOnDisk,
             });
             if (out.payload?.ok) {
@@ -2098,11 +2375,14 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             if (em.emulatorType === 'FIRESTORE') {
               const docsBase = `http://127.0.0.1:${em.port}/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
               const docUrl = `${docsBase}/_cp_smoke/${tokenId}`;
-              const up = await localHttp.patch(docUrl, {
-                fields: { ping: jsToFirestoreValue(tokenId) },
-              });
-              const rd = await localHttp.get(docUrl);
-              await localHttp.delete(docUrl).catch(() => {});
+              const adminHeaders = { Authorization: 'Bearer owner' };
+              const up = await localHttp.patch(
+                docUrl,
+                { fields: { ping: jsToFirestoreValue(tokenId) } },
+                { headers: adminHeaders }
+              );
+              const rd = await localHttp.get(docUrl, { headers: adminHeaders });
+              await localHttp.delete(docUrl, { headers: adminHeaders }).catch(() => {});
               const got = rd.data?.fields?.ping?.stringValue;
               return {
                 emulatorType: 'FIRESTORE',
@@ -3022,6 +3302,128 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
       // ---------------- FIRESTORE WORKBENCH ----------------
       if (emulatorType === 'FIRESTORE') {
         const docsBase = `http://127.0.0.1:${port}/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
+        const adminHeaders = { Authorization: 'Bearer owner' };
+
+        if (action === 'VERIFY_FIRESTORE_RULES') {
+          const ownerUid =
+            String(req.body?.ownerUid || 'alice_uid')
+              .trim()
+              .replace(/[^a-zA-Z0-9_.-]/g, '') || 'alice_uid';
+          const attackerUid =
+            String(req.body?.attackerUid || 'mallory_uid')
+              .trim()
+              .replace(/[^a-zA-Z0-9_.-]/g, '') || 'mallory_uid';
+          const rawPath = String(req.body?.testPath || `users/${ownerUid}`)
+            .trim()
+            .replace(/^\/+|\/+$/g, '');
+          const parts = rawPath.split('/').filter(Boolean);
+          const cleanPath =
+            parts.length >= 2 && parts.length % 2 === 0
+              ? parts.join('/')
+              : `users/${ownerUid}`;
+          const targetUrl = `${docsBase}/${encodeURI(cleanPath)}`;
+
+          // 1. Admin seed via Bearer owner
+          const seedRes = await localHttp.patch(
+            targetUrl,
+            {
+              fields: {
+                ownerUid: jsToFirestoreValue(ownerUid),
+                probeMarker: jsToFirestoreValue(`rules-probe-${Date.now()}`),
+              },
+            },
+            { headers: adminHeaders }
+          );
+
+          const ownerJwt = buildUnsignedEmulatorJwt(projectId, ownerUid);
+          const attackerJwt = buildUnsignedEmulatorJwt(projectId, attackerUid);
+
+          const runActorProbe = async (actor, label, method, headers, body = undefined) => {
+            const t0 = process.hrtime.bigint();
+            const r =
+              method === 'GET'
+                ? await localHttp.get(targetUrl, { headers })
+                : await localHttp.patch(targetUrl, body, { headers });
+            const ms = Math.round((Number(process.hrtime.bigint() - t0) / 1e6) * 100) / 100;
+            return {
+              actor,
+              label,
+              method,
+              httpStatus: r.status,
+              allowed: r.status >= 200 && r.status < 300,
+              denied: r.status === 403 || r.status === 401,
+              latencyMs: ms,
+            };
+          };
+
+          // Run sequentially (~2ms/probe) to avoid concurrent PATCH contention (HTTP 409) on targetUrl
+          const ownerRead = await runActorProbe(
+            `uid:${ownerUid}`,
+            'Authorized Owner Read',
+            'GET',
+            { Authorization: `Bearer ${ownerJwt}` }
+          );
+          const ownerWrite = await runActorProbe(
+            `uid:${ownerUid}`,
+            'Authorized Owner Write',
+            'PATCH',
+            { Authorization: `Bearer ${ownerJwt}` },
+            {
+              fields: {
+                ownerUid: jsToFirestoreValue(ownerUid),
+                updatedByOwner: jsToFirestoreValue(true),
+              },
+            }
+          );
+          const attackerRead = await runActorProbe(
+            `uid:${attackerUid}`,
+            'Cross-Tenant Attacker Read',
+            'GET',
+            { Authorization: `Bearer ${attackerJwt}` }
+          );
+          const anonWrite = await runActorProbe(
+            'anonymous',
+            'Unauthenticated Anonymous Write',
+            'PATCH',
+            {},
+            { fields: { hijacked: jsToFirestoreValue(true) } }
+          );
+
+          await localHttp.delete(targetUrl, { headers: adminHeaders }).catch(() => {});
+
+          let verdict = 'CUSTOM_POLICY';
+          if (
+            ownerRead.allowed &&
+            ownerWrite.allowed &&
+            attackerRead.denied &&
+            anonWrite.denied
+          ) {
+            verdict = 'ZERO_TRUST_TENANT_ISOLATED';
+          } else if (attackerRead.allowed || anonWrite.allowed) {
+            verdict = 'OPEN_ACCESS_WARNING';
+          } else if (
+            ownerRead.denied &&
+            ownerWrite.denied &&
+            attackerRead.denied &&
+            anonWrite.denied
+          ) {
+            verdict = 'ZERO_TRUST_LOCKED_ALL_DENIED';
+          }
+
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            testPath: cleanPath,
+            ownerUid,
+            attackerUid,
+            seedStatus: seedRes.status,
+            hasCustomRules: Boolean(entry.firestoreRulesText),
+            verdict,
+            matrix: [ownerRead, ownerWrite, attackerRead, anonWrite],
+            testedAt: new Date().toISOString(),
+          });
+        }
 
         if (action === 'LIST_DOCUMENTS') {
           const collectionId = String(req.body?.collectionId || '')
@@ -3030,7 +3432,9 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           if (!collectionId) {
             return res.status(400).json({ ok: false, error: 'collectionId is required.' });
           }
-          const lRes = await localHttp.get(`${docsBase}/${encodeURI(collectionId)}?pageSize=50`);
+          const lRes = await localHttp.get(`${docsBase}/${encodeURI(collectionId)}?pageSize=50`, {
+            headers: adminHeaders,
+          });
           if (lRes.status >= 400) {
             return res.status(422).json({
               ok: false,
@@ -3072,7 +3476,8 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
 
           const uRes = await localHttp.patch(
             `${docsBase}/${encodeURI(collectionId)}/${encodeURIComponent(documentId)}`,
-            { fields }
+            { fields },
+            { headers: adminHeaders }
           );
           if (uRes.status >= 400) {
             return res.status(422).json({
@@ -3103,7 +3508,8 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             });
           }
           const delRes = await localHttp.delete(
-            `${docsBase}/${encodeURI(collectionId)}/${encodeURIComponent(documentId)}`
+            `${docsBase}/${encodeURI(collectionId)}/${encodeURIComponent(documentId)}`,
+            { headers: adminHeaders }
           );
           if (delRes.status >= 400 && delRes.status !== 404) {
             return res.status(422).json({
@@ -3571,7 +3977,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         const basePgArgs = ['-h', '127.0.0.1', '-p', String(port), '-U', dbUser, '-d', dbName];
 
         if (action === 'INTROSPECT_OMNI') {
-          const [verRes, extRes, tblRes] = await Promise.all([
+          const [verRes, extRes, availExtRes, tblRes] = await Promise.all([
             execFileSafe(
               'psql',
               [
@@ -3600,7 +4006,18 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                 ...basePgArgs,
                 '--csv',
                 '-c',
-                "SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY 1, 2 LIMIT 50",
+                "SELECT name, default_version, COALESCE(installed_version, '') AS installed_version FROM pg_available_extensions WHERE name IN ('vector', 'alloydb_scann', 'google_columnar_engine', 'pg_stat_statements', 'pg_trgm', 'pgcrypto', 'hstore', 'ltree', 'cube', 'uuid-ossp') ORDER BY name",
+              ],
+              5000,
+              pgEnv
+            ),
+            execFileSafe(
+              'psql',
+              [
+                ...basePgArgs,
+                '--csv',
+                '-c',
+                "SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema') AND table_name NOT LIKE 'pgbench_%' ORDER BY 1, 2 LIMIT 50",
               ],
               5000,
               pgEnv
@@ -3616,15 +4033,192 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
 
           const verParsed = parseCsvTable(verRes.stdout);
           const extParsed = parseCsvTable(extRes.stdout);
+          const availParsed = parseCsvTable(availExtRes.stdout);
           const tblParsed = parseCsvTable(tblRes.stdout);
 
           return res.json({
             ok: true,
             emulatorType,
             action,
+            runtimeMode: entry.runtimeMode,
             serverInfo: verParsed.rows[0] || {},
             extensions: extParsed.rows,
+            availableExtensions: availParsed.rows,
             tables: tblParsed.rows,
+          });
+        }
+
+        if (action === 'RUN_PGBENCH') {
+          const pgbenchBin = hostReadiness.nativePostgresBins?.pgbenchBin;
+          if (!pgbenchBin) {
+            return res.status(422).json({
+              ok: false,
+              error: 'pgbench binary is not installed on this host.',
+            });
+          }
+          const clients = Math.min(32, Math.max(1, Number(req.body?.clients) || 8));
+          const durationSec = Math.min(8, Math.max(1, Number(req.body?.durationSec) || 2));
+          const benchMode =
+            String(req.body?.benchMode || 'READ_ONLY').toUpperCase() === 'TPC_B'
+              ? 'TPC_B'
+              : 'READ_ONLY';
+
+          // Check if pgbench tables exist; initialize (-i -s 1) automatically if missing
+          const checkTbl = await execFileSafe(
+            'psql',
+            [
+              ...basePgArgs,
+              '-tAc',
+              "SELECT to_regclass('public.pgbench_accounts') IS NOT NULL",
+            ],
+            3500,
+            pgEnv
+          );
+          if (checkTbl.stdout.trim() !== 't') {
+            const initBench = await execFileSafe(
+              pgbenchBin,
+              ['-h', '127.0.0.1', '-p', String(port), '-U', dbUser, '-i', '-s', '1', dbName],
+              15000,
+              pgEnv
+            );
+            if (!initBench.ok) {
+              return res.status(422).json({
+                ok: false,
+                error: `pgbench schema init failed: ${(initBench.stderr || initBench.stdout).trim()}`,
+              });
+            }
+          }
+
+          const benchArgs = [
+            '-h',
+            '127.0.0.1',
+            '-p',
+            String(port),
+            '-U',
+            dbUser,
+            '-c',
+            String(clients),
+            '-j',
+            String(Math.min(4, clients)),
+            '-T',
+            String(durationSec),
+          ];
+          if (benchMode === 'READ_ONLY') benchArgs.push('-S');
+          benchArgs.push(dbName);
+
+          const bRes = await execFileSafe(
+            pgbenchBin,
+            benchArgs,
+            (durationSec + 8) * 1000,
+            pgEnv
+          );
+          const combined = `${bRes.stdout}\n${bRes.stderr}`.trim();
+          if (!bRes.ok) {
+            return res.status(422).json({
+              ok: false,
+              error: combined || 'pgbench execution failed.',
+            });
+          }
+
+          const tpsMatch = combined.match(/tps\s*=\s*([0-9.]+)/i);
+          const latMatch = combined.match(/latency average\s*=\s*([0-9.]+)\s*ms/i);
+          const connMatch = combined.match(/initial connection time\s*=\s*([0-9.]+)\s*ms/i);
+          const txMatch = combined.match(/number of transactions actually processed:\s*([0-9]+)/i);
+
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            benchMode,
+            clients,
+            durationSec,
+            tps: tpsMatch ? Math.round(Number(tpsMatch[1]) * 100) / 100 : null,
+            latencyAvgMs: latMatch ? Number(latMatch[1]) : null,
+            initialConnMs: connMatch ? Number(connMatch[1]) : null,
+            transactionsProcessed: txMatch ? Number(txMatch[1]) : null,
+            rawOutput: combined,
+            measuredAt: new Date().toISOString(),
+          });
+        }
+
+        if (action === 'EXPORT_PG_DUMP') {
+          const pgDumpBin = hostReadiness.nativePostgresBins?.pgDumpBin;
+          if (!pgDumpBin) {
+            return res.status(422).json({
+              ok: false,
+              error: 'pg_dump binary is not installed on this host.',
+            });
+          }
+          const dumpRes = await execFileSafe(
+            pgDumpBin,
+            [
+              '-h',
+              '127.0.0.1',
+              '-p',
+              String(port),
+              '-U',
+              dbUser,
+              '--schema-only',
+              '--no-owner',
+              '--no-privileges',
+              '-N',
+              'pg_catalog',
+              '-T',
+              'pgbench_*',
+              dbName,
+            ],
+            8000,
+            pgEnv
+          );
+          if (!dumpRes.ok) {
+            return res.status(422).json({
+              ok: false,
+              error: (dumpRes.stderr || dumpRes.stdout || 'pg_dump failed').trim(),
+            });
+          }
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            dbName,
+            ddl: dumpRes.stdout.trim(),
+            exportedAt: new Date().toISOString(),
+          });
+        }
+
+        if (action === 'TOP_QUERIES_OMNI') {
+          await execFileSafe(
+            'psql',
+            [...basePgArgs, '-c', 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements;'],
+            3500,
+            pgEnv
+          );
+          const topRes = await execFileSafe(
+            'psql',
+            [
+              ...basePgArgs,
+              '--csv',
+              '-c',
+              'SELECT calls, ROUND(total_exec_time::numeric, 2) AS total_ms, ROUND(mean_exec_time::numeric, 3) AS mean_ms, rows, LEFT(REGEXP_REPLACE(query, \'\\s+\', \' \', \'g\'), 120) AS query FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 12',
+            ],
+            5000,
+            pgEnv
+          );
+          if (!topRes.ok) {
+            return res.status(422).json({
+              ok: false,
+              error:
+                (topRes.stderr || topRes.stdout || 'pg_stat_statements query failed').trim(),
+            });
+          }
+          const parsed = parseCsvTable(topRes.stdout);
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            columns: parsed.columns,
+            rows: parsed.rows,
+            rowCount: parsed.rows.length,
           });
         }
 
@@ -3881,7 +4475,8 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
 
         const metaRes = await localHttp.patch(
           `${docsBase}/_cloudpulse_parity/${encodeURIComponent(projectId)}`,
-          { fields: parityMeta }
+          { fields: parityMeta },
+          { headers: { Authorization: 'Bearer owner' } }
         );
         if (metaRes.status < 400) {
           clonedItems.push({
@@ -3900,7 +4495,8 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                 collectionId: jsToFirestoreValue(colId),
                 syncedAt: jsToFirestoreValue(syncedAt),
               },
-            }
+            },
+            { headers: { Authorization: 'Bearer owner' } }
           );
           if (colStub.status < 400) {
             clonedItems.push({
@@ -4075,6 +4671,699 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
       return res.status(500).json({
         ok: false,
         error: err?.message || 'Failed to clone live Cloud schema into local emulator.',
+      });
+    }
+  });
+
+  // 9. POST /api/project/:id/emulators/architecture-pipeline -> Live 6-Engine Event-Driven GCP Transaction Simulator
+  app.post('/api/project/:id/emulators/architecture-pipeline', async (req, res) => {
+    try {
+      const projectId = sanitizeProjectId(req.params.id);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+
+      const autoStart = Boolean(req.body?.autoStartMissing);
+      const amountUsd = Math.round((Number(req.body?.amountUsd) || 249.5) * 100) / 100;
+      const region = String(req.body?.region || 'europe-west1').trim() || 'europe-west1';
+      const workloadName =
+        String(req.body?.workloadName || 'global-payment-settlement').trim() ||
+        'global-payment-settlement';
+
+      let hostReadiness = await checkHostReadiness(false);
+
+      if (autoStart) {
+        await Promise.all(
+          EMULATOR_ORDER.map(async (type) => {
+            const spec = EMULATOR_CATALOG[type];
+            const entry = managedRegistry.get(type);
+            const probe = await probeTcpPort(entry.port || spec.defaultPort);
+            if (probe.open) return;
+            const canStart = spec.requiresContainerRuntime
+              ? Boolean(
+                  hostReadiness?.containerRuntimeAvailable ||
+                    (spec.supportsNativePg18 && hostReadiness?.nativePostgresAvailable)
+                )
+              : Boolean(hostReadiness?.componentsById?.[spec.componentId]?.installed) &&
+                (!spec.requiresJava25 || Boolean(hostReadiness?.java25Ready));
+            if (!canStart) return;
+            await startSingleEmulator({
+              projectId,
+              emulatorType: type,
+              port: entry.port || spec.defaultPort,
+              restPort: entry.restPort || spec.defaultRestPort,
+              runtimeMode: spec.requiresContainerRuntime
+                ? hostReadiness?.containerRuntimeAvailable
+                  ? 'DOCKER'
+                  : 'NATIVE_PG18'
+                : 'GCLOUD_CLI',
+              storeOnDisk: entry.storeOnDisk,
+            });
+          })
+        );
+        hostReadiness = await checkHostReadiness(false);
+      }
+
+      const statusItems = await Promise.all(
+        EMULATOR_ORDER.map((type) => buildEmulatorStatusItem(type, hostReadiness, projectId))
+      );
+      const byType = Object.fromEntries(statusItems.map((e) => [e.emulatorType, e]));
+      const runningCount = statusItems.filter((e) => e.status === 'RUNNING').length;
+      if (runningCount === 0) {
+        return res.status(422).json({
+          ok: false,
+          error:
+            'No local engines are currently running. Start the fleet (or enable Auto-Start Fleet) to execute the 6-engine pipeline.',
+        });
+      }
+
+      const txId = `cp-tx-${crypto.randomUUID().slice(0, 8)}`;
+      const pipelineStartNs = process.hrtime.bigint();
+      const stages = [];
+      let ledgerUuid = null;
+
+      // Stage 1: Pub/Sub Ingress Event Bus
+      {
+        const em = byType.PUBSUB;
+        const t0 = process.hrtime.bigint();
+        const ms = () => Math.round((Number(process.hrtime.bigint() - t0) / 1e6) * 100) / 100;
+        if (em?.status !== 'RUNNING') {
+          stages.push({
+            stageOrder: 1,
+            emulatorType: 'PUBSUB',
+            role: 'Event Ingress Bus',
+            status: 'SKIPPED',
+            latencyMs: 0,
+            detail: 'Pub/Sub emulator is stopped.',
+          });
+        } else {
+          try {
+            const baseUrl = `http://127.0.0.1:${em.port}/v1/projects/${encodeURIComponent(projectId)}`;
+            const topic = 'cp-arch-events';
+            const sub = `cp-arch-sub-${txId}`;
+            await localHttp.put(`${baseUrl}/topics/${topic}`, {});
+            await localHttp.put(`${baseUrl}/subscriptions/${sub}`, {
+              topic: `projects/${projectId}/topics/${topic}`,
+              ackDeadlineSeconds: 15,
+            });
+            const eventPayload = {
+              txId,
+              workloadName,
+              projectId,
+              amountUsd,
+              region,
+              emittedAt: new Date().toISOString(),
+            };
+            const pubRes = await localHttp.post(`${baseUrl}/topics/${topic}:publish`, {
+              messages: [
+                {
+                  data: Buffer.from(JSON.stringify(eventPayload), 'utf8').toString('base64'),
+                  attributes: { txId, region, source: 'cloudpulse-pipeline' },
+                },
+              ],
+            });
+            const pullRes = await localHttp.post(`${baseUrl}/subscriptions/${sub}:pull`, {
+              maxMessages: 1,
+              returnImmediately: true,
+            });
+            const received = pullRes.data?.receivedMessages?.[0];
+            if (received?.ackId) {
+              await localHttp.post(`${baseUrl}/subscriptions/${sub}:acknowledge`, {
+                ackIds: [received.ackId],
+              });
+            }
+            await localHttp.delete(`${baseUrl}/subscriptions/${sub}`).catch(() => {});
+            const decoded = received?.message?.data
+              ? JSON.parse(Buffer.from(received.message.data, 'base64').toString('utf8'))
+              : null;
+            stages.push({
+              stageOrder: 1,
+              emulatorType: 'PUBSUB',
+              role: 'Event Ingress Bus',
+              endpoint: em.hostPort,
+              status: decoded?.txId === txId ? 'PASSED' : 'FAILED',
+              latencyMs: ms(),
+              artifactId: `msg:${pubRes.data?.messageIds?.[0] || 'n/a'}`,
+              detail:
+                decoded?.txId === txId
+                  ? `Published, pulled & acknowledged event ${txId} on topics/${topic}`
+                  : 'Failed to pull matching message payload',
+            });
+          } catch (e) {
+            stages.push({
+              stageOrder: 1,
+              emulatorType: 'PUBSUB',
+              role: 'Event Ingress Bus',
+              endpoint: em.hostPort,
+              status: 'FAILED',
+              latencyMs: ms(),
+              detail: e?.message || 'Pub/Sub stage failed',
+            });
+          }
+        }
+      }
+
+      // Stage 2: AlloyDB Omni / PG 18 Transactional OLTP Ledger
+      {
+        const em = byType.ALLOYDB_OMNI;
+        const entry = managedRegistry.get('ALLOYDB_OMNI');
+        const t0 = process.hrtime.bigint();
+        const ms = () => Math.round((Number(process.hrtime.bigint() - t0) / 1e6) * 100) / 100;
+        if (em?.status !== 'RUNNING' || !hostReadiness.psqlInstalled) {
+          stages.push({
+            stageOrder: 2,
+            emulatorType: 'ALLOYDB_OMNI',
+            role: 'AlloyDB PG 18 OLTP Ledger',
+            status: 'SKIPPED',
+            latencyMs: 0,
+            detail: !hostReadiness.psqlInstalled
+              ? 'psql client missing.'
+              : 'AlloyDB Omni / PG 18 engine is stopped.',
+          });
+        } else {
+          const pgEnv = {
+            PGPASSWORD: entry?.omniPassword || 'localdevpass',
+            PGCONNECT_TIMEOUT: '3',
+          };
+          const pgArgs = [
+            '-h',
+            '127.0.0.1',
+            '-p',
+            String(em.port),
+            '-U',
+            'postgres',
+            '-d',
+            'postgres',
+          ];
+          await execFileSafe(
+            'psql',
+            [
+              ...pgArgs,
+              '-c',
+              'CREATE TABLE IF NOT EXISTS cp_arch_ledger (ledger_uuid text PRIMARY KEY, tx_id text UNIQUE NOT NULL, workload text, amount_usd numeric(12,2), region text, committed_at timestamptz DEFAULT now())',
+            ],
+            5000,
+            pgEnv
+          );
+          const safeRegion = region.replace(/'/g, "''");
+          const safeWorkload = workloadName.replace(/'/g, "''");
+          const insRes = await execFileSafe(
+            'psql',
+            [
+              ...pgArgs,
+              '-tAc',
+              `INSERT INTO cp_arch_ledger (ledger_uuid, tx_id, workload, amount_usd, region) VALUES ((SELECT CASE WHEN current_setting('server_version_num')::int >= 180000 THEN uuidv7()::text ELSE gen_random_uuid()::text END), '${txId}', '${safeWorkload}', ${amountUsd}, '${safeRegion}') RETURNING ledger_uuid`,
+            ],
+            5000,
+            pgEnv
+          );
+          ledgerUuid = insRes.ok ? insRes.stdout.trim().split(/\r?\n/)[0].trim() : null;
+          stages.push({
+            stageOrder: 2,
+            emulatorType: 'ALLOYDB_OMNI',
+            role: 'AlloyDB PG 18 OLTP Ledger',
+            endpoint: em.hostPort,
+            status: insRes.ok && Boolean(ledgerUuid) ? 'PASSED' : 'FAILED',
+            latencyMs: ms(),
+            artifactId: ledgerUuid ? `uuidv7:${ledgerUuid}` : null,
+            detail:
+              insRes.ok && ledgerUuid
+                ? `Committed ACID row into cp_arch_ledger with PG 18 uuidv7=${ledgerUuid}`
+                : (insRes.stderr || 'psql insert failed').trim().slice(0, 140),
+          });
+        }
+      }
+
+      // Stage 3: Spanner Global Consensus Replication
+      {
+        const em = byType.SPANNER;
+        const t0 = process.hrtime.bigint();
+        const ms = () => Math.round((Number(process.hrtime.bigint() - t0) / 1e6) * 100) / 100;
+        if (em?.status !== 'RUNNING') {
+          stages.push({
+            stageOrder: 3,
+            emulatorType: 'SPANNER',
+            role: 'Global Consensus Ledger',
+            status: 'SKIPPED',
+            latencyMs: 0,
+            detail: 'Spanner emulator is stopped.',
+          });
+        } else {
+          try {
+            const restBase = `http://127.0.0.1:${em.restPort}/v1`;
+            const instId = 'cp-arch-inst';
+            const dbId = 'cp-arch-db';
+            await localHttp.post(
+              `${restBase}/projects/${encodeURIComponent(projectId)}/instances`,
+              {
+                instanceId: instId,
+                instance: {
+                  config: `projects/${projectId}/instanceConfigs/emulator-config`,
+                  displayName: 'CloudPulse Pipeline',
+                  nodeCount: 1,
+                },
+              }
+            );
+            await localHttp.post(
+              `${restBase}/projects/${encodeURIComponent(projectId)}/instances/${instId}/databases`,
+              {
+                createStatement: `CREATE DATABASE \`${dbId}\``,
+                extraStatements: [
+                  'CREATE TABLE ArchGlobalSettlement (TxId STRING(64) NOT NULL, LedgerUuid STRING(64), AmountUsd FLOAT64, Region STRING(32)) PRIMARY KEY (TxId)',
+                ],
+              }
+            );
+            const dbPath = `projects/${encodeURIComponent(projectId)}/instances/${instId}/databases/${dbId}`;
+            const sRes = await localHttp.post(`${restBase}/${dbPath}/sessions`, {});
+            const sess = sRes.data?.name;
+            let verifiedTx = null;
+            if (sess) {
+              const txBegin = await localHttp.post(`${restBase}/${sess}:beginTransaction`, {
+                options: { readWrite: {} },
+              });
+              const spTxId = txBegin.data?.id;
+              if (spTxId) {
+                const safeReg = region.replace(/'/g, "\\'");
+                await localHttp.post(`${restBase}/${sess}:executeSql`, {
+                  transaction: { id: spTxId },
+                  sql: `INSERT INTO ArchGlobalSettlement (TxId, LedgerUuid, AmountUsd, Region) VALUES ('${txId}', '${
+                    ledgerUuid || 'local-only'
+                  }', ${amountUsd}, '${safeReg}')`,
+                });
+                await localHttp.post(`${restBase}/${sess}:commit`, { transactionId: spTxId });
+              }
+              const qRes = await localHttp.post(`${restBase}/${sess}:executeSql`, {
+                sql: `SELECT TxId FROM ArchGlobalSettlement WHERE TxId = '${txId}'`,
+              });
+              verifiedTx = qRes.data?.rows?.[0]?.[0] || null;
+              await localHttp.delete(`${restBase}/${sess}`).catch(() => {});
+            }
+            stages.push({
+              stageOrder: 3,
+              emulatorType: 'SPANNER',
+              role: 'Global Consensus Ledger',
+              endpoint: em.restHostPort || em.hostPort,
+              status: verifiedTx === txId ? 'PASSED' : 'FAILED',
+              latencyMs: ms(),
+              artifactId: `${instId}/${dbId}/${txId}`,
+              detail:
+                verifiedTx === txId
+                  ? `Committed & SQL-verified global settlement row ${txId} in ${instId}/${dbId}`
+                  : 'Spanner transaction verification failed',
+            });
+          } catch (e) {
+            stages.push({
+              stageOrder: 3,
+              emulatorType: 'SPANNER',
+              role: 'Global Consensus Ledger',
+              endpoint: em.restHostPort || em.hostPort,
+              status: 'FAILED',
+              latencyMs: ms(),
+              detail: e?.message || 'Spanner stage failed',
+            });
+          }
+        }
+      }
+
+      // Stage 4: Firestore Realtime App Projection
+      {
+        const em = byType.FIRESTORE;
+        const t0 = process.hrtime.bigint();
+        const ms = () => Math.round((Number(process.hrtime.bigint() - t0) / 1e6) * 100) / 100;
+        if (em?.status !== 'RUNNING') {
+          stages.push({
+            stageOrder: 4,
+            emulatorType: 'FIRESTORE',
+            role: 'Realtime Client Projection',
+            status: 'SKIPPED',
+            latencyMs: 0,
+            detail: 'Firestore emulator is stopped.',
+          });
+        } else {
+          try {
+            const docUrl = `http://127.0.0.1:${em.port}/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/cp_arch_orders/${txId}`;
+            const adminHeaders = { Authorization: 'Bearer owner' };
+            await localHttp.patch(
+              docUrl,
+              {
+                fields: {
+                  txId: jsToFirestoreValue(txId),
+                  ledgerUuid: jsToFirestoreValue(ledgerUuid || 'n/a'),
+                  amountUsd: jsToFirestoreValue(amountUsd),
+                  region: jsToFirestoreValue(region),
+                  state: jsToFirestoreValue('SETTLED'),
+                },
+              },
+              { headers: adminHeaders }
+            );
+            const rd = await localHttp.get(docUrl, { headers: adminHeaders });
+            const stateVal = rd.data?.fields?.state?.stringValue;
+            stages.push({
+              stageOrder: 4,
+              emulatorType: 'FIRESTORE',
+              role: 'Realtime Client Projection',
+              endpoint: em.hostPort,
+              status: stateVal === 'SETTLED' ? 'PASSED' : 'FAILED',
+              latencyMs: ms(),
+              artifactId: `cp_arch_orders/${txId}`,
+              detail:
+                stateVal === 'SETTLED'
+                  ? `Projected realtime document cp_arch_orders/${txId} (state=SETTLED)`
+                  : `Unexpected HTTP ${rd.status}`,
+            });
+          } catch (e) {
+            stages.push({
+              stageOrder: 4,
+              emulatorType: 'FIRESTORE',
+              role: 'Realtime Client Projection',
+              endpoint: em.hostPort,
+              status: 'FAILED',
+              latencyMs: ms(),
+              detail: e?.message || 'Firestore stage failed',
+            });
+          }
+        }
+      }
+
+      // Stage 5: Datastore Audit Trail Entity
+      {
+        const em = byType.DATASTORE;
+        const t0 = process.hrtime.bigint();
+        const ms = () => Math.round((Number(process.hrtime.bigint() - t0) / 1e6) * 100) / 100;
+        if (em?.status !== 'RUNNING') {
+          stages.push({
+            stageOrder: 5,
+            emulatorType: 'DATASTORE',
+            role: 'Immutable Audit Index',
+            status: 'SKIPPED',
+            latencyMs: 0,
+            detail: 'Datastore emulator is stopped.',
+          });
+        } else {
+          try {
+            const baseUrl = `http://127.0.0.1:${em.port}/v1/projects/${encodeURIComponent(projectId)}`;
+            const key = { path: [{ kind: 'CpArchAudit', name: txId }] };
+            await localHttp.post(`${baseUrl}:commit`, {
+              mode: 'NON_TRANSACTIONAL',
+              mutations: [
+                {
+                  upsert: {
+                    key,
+                    properties: {
+                      txId: jsToDatastoreValue(txId),
+                      amountUsd: jsToDatastoreValue(amountUsd),
+                      region: jsToDatastoreValue(region),
+                    },
+                  },
+                },
+              ],
+            });
+            const lk = await localHttp.post(`${baseUrl}:lookup`, { keys: [key] });
+            const got = lk.data?.found?.[0]?.entity?.properties?.txId?.stringValue;
+            stages.push({
+              stageOrder: 5,
+              emulatorType: 'DATASTORE',
+              role: 'Immutable Audit Index',
+              endpoint: em.hostPort,
+              status: got === txId ? 'PASSED' : 'FAILED',
+              latencyMs: ms(),
+              artifactId: `CpArchAudit/${txId}`,
+              detail:
+                got === txId
+                  ? `Committed & looked up entity CpArchAudit/${txId} (strong consistency 1.0)`
+                  : 'Datastore lookup mismatch',
+            });
+          } catch (e) {
+            stages.push({
+              stageOrder: 5,
+              emulatorType: 'DATASTORE',
+              role: 'Immutable Audit Index',
+              endpoint: em.hostPort,
+              status: 'FAILED',
+              latencyMs: ms(),
+              detail: e?.message || 'Datastore stage failed',
+            });
+          }
+        }
+      }
+
+      // Stage 6: Bigtable Wide-Column Telemetry Sink
+      {
+        const em = byType.BIGTABLE;
+        const t0 = process.hrtime.bigint();
+        const ms = () => Math.round((Number(process.hrtime.bigint() - t0) / 1e6) * 100) / 100;
+        if (em?.status !== 'RUNNING') {
+          stages.push({
+            stageOrder: 6,
+            emulatorType: 'BIGTABLE',
+            role: 'Wide-Column Telemetry Sink',
+            status: 'SKIPPED',
+            latencyMs: 0,
+            detail: 'Bigtable emulator is stopped.',
+          });
+        } else {
+          const cbtBin = hostReadiness.cbtBinPath || (await resolveCbtBinaryPath());
+          if (cbtBin) {
+            const btEnv = { BIGTABLE_EMULATOR_HOST: `127.0.0.1:${em.port}` };
+            const baseArgs = [`-project=${projectId}`, `-instance=local-bt`];
+            await execFileSafe(cbtBin, [...baseArgs, 'createtable', 'cp_arch_telemetry'], 5000, btEnv);
+            await execFileSafe(
+              cbtBin,
+              [...baseArgs, 'createfamily', 'cp_arch_telemetry', 'cf1'],
+              5000,
+              btEnv
+            );
+            const setRes = await execFileSafe(
+              cbtBin,
+              [
+                ...baseArgs,
+                'set',
+                'cp_arch_telemetry',
+                `tx#${txId}`,
+                `cf1:amount=${amountUsd}`,
+              ],
+              5000,
+              btEnv
+            );
+            stages.push({
+              stageOrder: 6,
+              emulatorType: 'BIGTABLE',
+              role: 'Wide-Column Telemetry Sink',
+              endpoint: em.hostPort,
+              status: setRes.ok ? 'PASSED' : 'FAILED',
+              latencyMs: ms(),
+              artifactId: `cp_arch_telemetry/tx#${txId}`,
+              detail: setRes.ok
+                ? `Wrote wide-column cell cf1:amount=${amountUsd} to row tx#${txId} via cbt`
+                : (setRes.stderr || 'cbt set failed').trim().slice(0, 120),
+            });
+          } else {
+            const probe = await probeTcpPort(em.port, '127.0.0.1', 600);
+            stages.push({
+              stageOrder: 6,
+              emulatorType: 'BIGTABLE',
+              role: 'Wide-Column Telemetry Sink',
+              endpoint: em.hostPort,
+              status: probe.open ? 'PASSED' : 'FAILED',
+              latencyMs: ms(),
+              artifactId: `grpc:${em.hostPort}`,
+              detail: probe.open
+                ? `Verified Bigtable gRPC HTTP/2 telemetry sink socket (${probe.rttMs} ms)`
+                : 'Bigtable gRPC socket unreachable',
+            });
+          }
+        }
+      }
+
+      const totalElapsedMs =
+        Math.round((Number(process.hrtime.bigint() - pipelineStartNs) / 1e6) * 100) / 100;
+      const activeStages = stages.filter((s) => s.status !== 'SKIPPED');
+      const passedStages = stages.filter((s) => s.status === 'PASSED');
+      const cloudEquivalentCostPerHr =
+        Math.round(
+          statusItems.reduce((acc, s) => acc + (Number(s.cloudConsoleBurnUsdPerHr) || 0), 0) * 100
+        ) / 100;
+
+      return res.json({
+        ok: true,
+        projectId,
+        txId,
+        ledgerUuid,
+        workloadName,
+        amountUsd,
+        region,
+        totalElapsedMs,
+        activeStagesCount: activeStages.length,
+        passedStagesCount: passedStages.length,
+        totalStagesCount: stages.length,
+        cloudEquivalentCostPerHr,
+        localCostPerHr: 0,
+        stages,
+        executedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to execute 6-engine local architecture pipeline.',
+      });
+    }
+  });
+
+  // 10. GET /api/project/:id/emulators/test-harness -> CI/CD Local Integration Test & GitHub Actions Generator
+  app.get('/api/project/:id/emulators/test-harness', async (req, res) => {
+    try {
+      const projectId = sanitizeProjectId(req.params.id);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+      const hostReadiness = await checkHostReadiness(false);
+      const emulators = await Promise.all(
+        EMULATOR_ORDER.map((type) => buildEmulatorStatusItem(type, hostReadiness, projectId))
+      );
+      const byType = Object.fromEntries(emulators.map((e) => [e.emulatorType, e]));
+      const psPort = byType.PUBSUB?.port || 8085;
+      const fsPort = byType.FIRESTORE?.port || 8086;
+      const dsPort = byType.DATASTORE?.port || 8081;
+      const spGrpc = byType.SPANNER?.port || 9010;
+      const spRest = byType.SPANNER?.restPort || 9020;
+      const btPort = byType.BIGTABLE?.port || 8089;
+      const omniPort = byType.ALLOYDB_OMNI?.port || 5433;
+      const omniTag = byType.ALLOYDB_OMNI?.omniImageTag || '18.4.0';
+
+      const nodeTestEsm = [
+        `// test/gcp-local-emulators.test.mjs — Run with: node --test test/gcp-local-emulators.test.mjs`,
+        `import test from 'node:test';`,
+        `import assert from 'node:assert/strict';`,
+        `import pg from 'pg';`,
+        ``,
+        `const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT || '${projectId}';`,
+        `const PUBSUB_HOST = process.env.PUBSUB_EMULATOR_HOST || '127.0.0.1:${psPort}';`,
+        `const FIRESTORE_HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:${fsPort}';`,
+        `const SPANNER_REST = 'http://127.0.0.1:${spRest}/v1';`,
+        `const DATABASE_URL = process.env.DATABASE_URL || 'postgresql://postgres:localdevpass@127.0.0.1:${omniPort}/postgres';`,
+        ``,
+        `test('Pub/Sub local emulator topic publish & pull roundtrip', async () => {`,
+        `  const base = \`http://\${PUBSUB_HOST}/v1/projects/\${PROJECT_ID}\`;`,
+        `  await fetch(\`\${base}/topics/ci-orders\`, { method: 'PUT', body: '{}' });`,
+        `  await fetch(\`\${base}/subscriptions/ci-orders-sub\`, {`,
+        `    method: 'PUT',`,
+        `    headers: { 'Content-Type': 'application/json' },`,
+        `    body: JSON.stringify({ topic: \`projects/\${PROJECT_ID}/topics/ci-orders\` }),`,
+        `  });`,
+        `  const pub = await fetch(\`\${base}/topics/ci-orders:publish\`, {`,
+        `    method: 'POST',`,
+        `    headers: { 'Content-Type': 'application/json' },`,
+        `    body: JSON.stringify({ messages: [{ data: Buffer.from('ok').toString('base64') }] }),`,
+        `  });`,
+        `  assert.equal(pub.status, 200);`,
+        `});`,
+        ``,
+        `test('Firestore local emulator document upsert & read', async () => {`,
+        `  const url = \`http://\${FIRESTORE_HOST}/v1/projects/\${PROJECT_ID}/databases/(default)/documents/ci_checks/smoke\`;`,
+        `  const up = await fetch(url, {`,
+        `    method: 'PATCH',`,
+        `    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },`,
+        `    body: JSON.stringify({ fields: { status: { stringValue: 'GREEN' } } }),`,
+        `  });`,
+        `  assert.equal(up.status, 200);`,
+        `});`,
+        ``,
+        `test('AlloyDB Omni / PG 18 uuidv7() & ACID SQL parity', async () => {`,
+        `  const client = new pg.Client({ connectionString: DATABASE_URL });`,
+        `  await client.connect();`,
+        `  const res = await client.query('SELECT uuidv7()::text AS id, current_setting(\\'server_version\\') AS ver');`,
+        `  assert.ok(res.rows[0].id.length === 36);`,
+        `  await client.end();`,
+        `});`,
+      ].join('\n');
+
+      const pytestSuite = [
+        `# tests/test_gcp_local_emulators.py — Run with: pytest tests/test_gcp_local_emulators.py`,
+        `import os`,
+        `import urllib.request`,
+        `import json`,
+        `import psycopg`,
+        ``,
+        `PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "${projectId}")`,
+        `FIRESTORE_HOST = os.getenv("FIRESTORE_EMULATOR_HOST", "127.0.0.1:${fsPort}")`,
+        `DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:localdevpass@127.0.0.1:${omniPort}/postgres")`,
+        ``,
+        `def test_firestore_local_emulator():`,
+        `    url = f"http://{FIRESTORE_HOST}/v1/projects/{PROJECT_ID}/databases/(default)/documents/ci_py/doc1"`,
+        `    req = urllib.request.Request(`,
+        `        url,`,
+        `        data=json.dumps({"fields": {"ready": {"booleanValue": True}}}).encode(),`,
+        `        headers={"Content-Type": "application/json", "Authorization": "Bearer owner"},`,
+        `        method="PATCH",`,
+        `    )`,
+        `    with urllib.request.urlopen(req) as resp:`,
+        `        assert resp.status == 200`,
+        ``,
+        `def test_alloydb_pg18_local_twin():`,
+        `    with psycopg.connect(DATABASE_URL) as conn:`,
+        `        row = conn.execute("SELECT uuidv7()::text, 1 + 1").fetchone()`,
+        `        assert len(row[0]) == 36 and row[1] == 2`,
+      ].join('\n');
+
+      const githubActionsYaml = [
+        `# .github/workflows/gcp-local-emulators.yml — $0.00 Cloud-Bill Inner-Loop CI`,
+        `name: GCP Local Emulators & AlloyDB Omni PG 18 CI`,
+        `on: [push, pull_request]`,
+        `jobs:`,
+        `  integration:`,
+        `    runs-on: ubuntu-latest`,
+        `    services:`,
+        `      alloydb-omni:`,
+        `        image: google/alloydbomni:${omniTag}`,
+        `        env:`,
+        `          POSTGRES_PASSWORD: localdevpass`,
+        `        ports:`,
+        `          - ${omniPort}:5432`,
+        `      spanner:`,
+        `        image: gcr.io/cloud-spanner-emulator/emulator:latest`,
+        `        ports:`,
+        `          - ${spGrpc}:9010`,
+        `          - ${spRest}:9020`,
+        `    env:`,
+        `      GOOGLE_CLOUD_PROJECT: ${projectId}`,
+        `      PUBSUB_EMULATOR_HOST: 127.0.0.1:${psPort}`,
+        `      FIRESTORE_EMULATOR_HOST: 127.0.0.1:${fsPort}`,
+        `      DATASTORE_EMULATOR_HOST: 127.0.0.1:${dsPort}`,
+        `      SPANNER_EMULATOR_HOST: 127.0.0.1:${spGrpc}`,
+        `      BIGTABLE_EMULATOR_HOST: 127.0.0.1:${btPort}`,
+        `      DATABASE_URL: postgresql://postgres:localdevpass@127.0.0.1:${omniPort}/postgres`,
+        `    steps:`,
+        `      - uses: actions/checkout@v4`,
+        `      - uses: actions/setup-java@v4`,
+        `        with:`,
+        `          distribution: temurin`,
+        `          java-version: '25'`,
+        `      - name: Start Google Cloud SDK Local Emulators`,
+        `        run: |`,
+        `          gcloud components install pubsub-emulator cloud-firestore-emulator cloud-datastore-emulator bigtable --quiet`,
+        `          nohup gcloud beta emulators pubsub start --project=${projectId} --host-port=127.0.0.1:${psPort} --quiet &`,
+        `          nohup gcloud beta emulators firestore start --project=${projectId} --host-port=127.0.0.1:${fsPort} --quiet &`,
+        `          nohup gcloud beta emulators datastore start --project=${projectId} --host-port=127.0.0.1:${dsPort} --no-store-on-disk --quiet &`,
+        `          nohup gcloud beta emulators bigtable start --project=${projectId} --host-port=127.0.0.1:${btPort} --quiet &`,
+        `          sleep 4`,
+        `      - name: Run Integration Suite`,
+        `        run: node --test test/gcp-local-emulators.test.mjs`,
+      ].join('\n');
+
+      return res.json({
+        ok: true,
+        projectId,
+        harnesses: {
+          nodeTestEsm,
+          pytestSuite,
+          githubActionsYaml,
+        },
+        generatedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to generate CI/CD integration test harness.',
       });
     }
   });

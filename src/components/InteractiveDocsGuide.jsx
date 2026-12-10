@@ -2050,30 +2050,30 @@ const DOC_SECTIONS = [
   },
   {
     id: 'wave24-local-cloud-emulators-studio',
-    wave: 'WAVE 24 LOCAL CLOUD EMULATORS STUDIO · 6 OFFICIAL 127.0.0.1 EMULATORS + ALLOYDB OMNI PG 18, INTERACTIVE REST/CBT/PSQL WORKBENCH, $0.00 CLOUD-TO-LOCAL SCHEMA TWIN SYNC & *_EMULATOR_HOST EXPORTER',
+    wave: 'WAVE 24 LOCAL CLOUD EMULATORS STUDIO (10X EDITION) · 6 LOCAL ENGINES (NATIVE PG 18 / ALLOYDB OMNI), PGBENCH & PG_DUMP, ZERO-TRUST JWT RULES MATRIX, 6-ENGINE EVENT PIPELINE & CI HARNESS',
     title:
-      '53. Google Cloud Local Emulators Studio — Pub/Sub, Firestore Enterprise, Datastore, Spanner, Bigtable & AlloyDB Omni (PG 18) Local Fleet Manager, Interactive REST/cbt/psql Workbench & Cloud Schema Twin Sync',
+      '53. Google Cloud Local Emulators Studio — 6-Engine Fleet (Pub/Sub, Firestore Enterprise, Datastore, Spanner, Bigtable & Zero-Daemon PG 18 / AlloyDB Omni), pgbench Profiler, Zero-Trust Rules Matrix & 6-Engine Pipeline Lab',
     badge: 'Local Cloud Emulators Studio (LocalCloudEmulatorsStudio.jsx)',
     badgeColor:
       'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
     icon: Boxes,
     targetTab: 'LOCAL_EMULATORS',
     problemSolved:
-      'Running inner-loop integration tests against live cloud instances burns hourly AlloyDB, Spanner, Bigtable, and Pub/Sub/Firestore developer budgets while risking accidental mutations against shared staging environments. Engineers need a unified 127.0.0.1 local twin cockpit that manages official Google Cloud SDK emulators and AlloyDB Omni PG 18 containers, tests local REST/cbt/psql payloads interactively, mirrors real cloud schemas locally at $0.00/hr, and exports ready-to-paste *_EMULATOR_HOST and DATABASE_URL bundles.',
+      'Running inner-loop integration tests against live cloud instances burns hourly AlloyDB, Spanner, Bigtable, and Pub/Sub/Firestore developer budgets while risking accidental mutations against shared staging environments. Engineers need a unified 127.0.0.1 local twin cockpit that runs all 6 engines (even on laptops/CI without Docker via Zero-Daemon Native PostgreSQL 18), benchmarks TPS/latency, proves Firestore Zero-Trust rules block cross-tenant attackers, simulates multi-engine GCP transactions end-to-end, and exports ready-to-run CI harnesses.',
     howItWorks: [
-      'Pillar 1 — 6-Engine Fleet, Persistence & Roundtrip Smoke Cockpit (GET /api/project/:id/emulators/overview, POST .../start, .../stop, .../reset-data, .../smoke-test): Probes Google Cloud SDK 595.0.0, Java 25+ JRE, Docker/Podman, cbt, and /usr/bin/psql across Pub/Sub (:8085), Datastore (:8081), Firestore Standard/Enterprise (:8086 with REST :export/--import-data disk persistence), Spanner (:9010/:9020 with --enable-fault-injection), Bigtable (:8089), and AlloyDB Omni (:5433, google/alloydbomni:18.4.0 PG 18 Express twin).',
-      'Pillar 2 — Interactive Local REST, cbt & psql Workbench (POST /api/project/:id/emulators/workbench): Executes real operations against 127.0.0.1 — Pub/Sub publish/pull, Datastore commits/GQL, Firestore document CRUD & security rules hot-reload, Spanner GoogleSQL/POSTGRESQL/Property Graph DDL, Bigtable table/family/cell CRUD via cbt, and AlloyDB Omni PostgreSQL 18 / pgvector / alloydb_scann queries via /usr/bin/psql --csv.',
-      'Pillar 3 — Cloud-to-Local $0.00 Twin Schema Sync (POST /api/project/:id/emulators/clone-cloud-schema): Reads live Pub/Sub topology, Firestore databases, Spanner DDL, Bigtable tables, and Cloud AlloyDB cluster metadata from your active Google Cloud project in 100% read-only mode and seeds matching schemas into your local 127.0.0.1 engines.',
-      'Pillar 4 — Multi-Format *_EMULATOR_HOST & DATABASE_URL Exporter + Live Process Logs (GET /api/project/:id/emulators/:type/logs): Synthesizes project-scoped Bash exports, .env files, docker-compose.yml sidecars (all 6 services), and Node.js/Python/Go client SDK snippets alongside a live stdout/stderr ring-buffer log viewer.',
+      'Pillar 1 — 6-Engine Fleet, Zero-Daemon Native PG 18 & Roundtrip Smoke Cockpit (GET /api/project/:id/emulators/overview, POST .../start, .../stop, .../smoke-test): Probes Google Cloud SDK 595.0.0, Java 25+ JRE, Docker/Podman, Native PostgreSQL 18 (initdb/postgres/pgbench/pg_dump), cbt, and /usr/bin/psql across Pub/Sub (:8085), Datastore (:8081), Firestore Standard/Enterprise (:8086 with REST :export/--import-data disk persistence), Spanner (:9010/:9020 with --enable-fault-injection), Bigtable (:8089), and AlloyDB Omni / Native PG 18 (:5433).',
+      'Pillar 2 — Interactive REST, cbt, psql, pgbench & Zero-Trust Rules Workbench (POST /api/project/:id/emulators/workbench): Executes Pub/Sub publish/pull, Datastore commits/GQL, Firestore 4-Actor Zero-Trust JWT Attacker Rules Matrix (VERIFY_FIRESTORE_RULES), Spanner GoogleSQL/POSTGRESQL/Property Graph DDL, Bigtable cbt CRUD, and PG 18 uuidv7() / pg_stat_statements / live pgbench TPS stress tests / pg_dump DDL snapshots.',
+      'Pillar 3 — 6-Engine Cross-Emulator Transaction Pipeline & CI Harness Lab (POST /api/project/:id/emulators/architecture-pipeline, GET .../test-harness): Executes a correlated end-to-end transaction across Pub/Sub -> AlloyDB PG 18 uuidv7() -> Spanner -> Firestore -> Datastore -> Bigtable with per-hop latency waterfall telemetry, and generates Node.js (node --test), Python (pytest), and GitHub Actions (.yml) CI suites.',
+      'Pillar 4 — Cloud-to-Local $0.00 Twin Sync & Multi-Format *_EMULATOR_HOST / DATABASE_URL Exporter (POST .../clone-cloud-schema, GET .../:type/logs): Mirrors live Cloud Pub/Sub, Firestore, Spanner, Bigtable, and AlloyDB metadata into 127.0.0.1 and exports Bash, .env, docker-compose.yml, and SDK snippets.',
     ],
     apisUsed: [
-      'GET /api/project/:id/emulators/overview, POST .../smoke-test & GET .../:type/logs (gcloud beta emulators + google/alloydbomni:18.4.0 + 127.0.0.1 TCP/REST/psql probes)',
-      'POST /api/project/:id/emulators/start, /stop, /reset-data & /install-component (Detached process group, Firestore :export snapshot & Docker/Podman lifecycle)',
-      'POST /api/project/:id/emulators/workbench (Local 127.0.0.1 REST APIs, cbt CLI for Bigtable, and /usr/bin/psql --csv for AlloyDB Omni PG 18)',
+      'GET /api/project/:id/emulators/overview, POST .../smoke-test, POST .../architecture-pipeline & GET .../test-harness',
+      'POST /api/project/:id/emulators/start, /stop, /reset-data & /install-component (gcloud beta emulators, unprivileged Native PG 18 initdb/postgres & Docker/Podman)',
+      'POST /api/project/:id/emulators/workbench (Local 127.0.0.1 REST APIs, forged JWT rules probes, cbt CLI, /usr/bin/psql --csv, pgbench & pg_dump)',
       'POST /api/project/:id/emulators/clone-cloud-schema (Read-only pubsub, firestore, spanner, bigtableadmin & alloydb.googleapis.com/v1beta -> 127.0.0.1)',
     ],
     billingImpact:
-      '100% $0.00/hr local compute and storage — all emulator processes and AlloyDB Omni containers run strictly on 127.0.0.1 loopback and read-only cloud schema discovery incurs $0.00 in cloud mutation charges.',
+      '100% $0.00/hr local compute and storage — all 6 engines, pgbench stress tests, and multi-engine transaction pipelines execute strictly on 127.0.0.1 loopback.',
   },
   {
     id: 'wave25-cloud-flight-deck-nexus-studio',

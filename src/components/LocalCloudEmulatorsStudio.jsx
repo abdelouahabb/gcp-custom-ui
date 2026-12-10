@@ -41,7 +41,11 @@ import {
   Zap,
   HardDrive,
   CheckCircle2,
+  Activity,
+  Gauge,
+  Lock,
 } from 'lucide-react';
+import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 
 /* ============================================================================
  * Static UI metadata only (labels / icons / ordering).
@@ -81,20 +85,44 @@ const OMNI_IMAGE_TAGS = [
   { id: 'latest', label: 'latest (Rolling Track)' },
 ];
 
+const OMNI_RUNTIME_MODES = [
+  {
+    id: 'NATIVE_PG18',
+    label: 'NATIVE_PG18 (Zero-Daemon Host PostgreSQL 18 Engine)',
+  },
+  {
+    id: 'DOCKER',
+    label: 'DOCKER / PODMAN (google/alloydbomni:18.4.0 Container)',
+  },
+];
+
+const HARNESS_FORMATS = [
+  { id: 'nodeTestEsm', label: 'Node.js (node --test ESM)', filename: 'gcp-local-emulators.test.mjs' },
+  { id: 'pytestSuite', label: 'Python (pytest + psycopg)', filename: 'test_gcp_local_emulators.py' },
+  { id: 'githubActionsYaml', label: 'GitHub Actions (.yml)', filename: 'gcp-local-emulators.yml' },
+];
+
 const SUB_TABS = [
   {
     id: 'FLEET_CONTROL',
     label: 'Emulator Fleet & Host Readiness',
     shortDesc:
-      'Start, stop, reset and probe the 6 official Google Cloud local emulators & AlloyDB Omni',
+      'Start, stop, reset and probe all 6 Google Cloud local emulators & AlloyDB Omni / PG 18',
     icon: Server,
   },
   {
     id: 'LIVE_WORKBENCH',
-    label: 'Interactive Local REST Workbench',
+    label: 'Interactive Local REST & SQL Workbench',
     shortDesc:
-      'Publish, query, upsert and run SQL against your running local emulators',
+      'Publish, query, upsert, test Zero-Trust rules, and run pgbench / psql against local engines',
     icon: Wrench,
+  },
+  {
+    id: 'PIPELINE_AND_CHAOS',
+    label: '6-Engine Pipeline & CI Harness',
+    shortDesc:
+      'Execute end-to-end multi-emulator GCP transactions and export ready-to-run CI test suites',
+    icon: Activity,
   },
   {
     id: 'CLOUD_SCHEMA_SYNC',
@@ -827,6 +855,23 @@ function FirestorePanel({ run, busy, running, toast, onRefreshOverview }) {
     }
   };
 
+  const [rulesProbePath, setRulesProbePath] = useState('users/alice_uid');
+  const [ownerUid, setOwnerUid] = useState('alice_uid');
+  const [attackerUid, setAttackerUid] = useState('mallory_uid');
+  const [rulesMatrix, setRulesMatrix] = useState(null);
+
+  const handleVerifyRules = async () => {
+    const data = await run('VERIFY_FIRESTORE_RULES', {
+      testPath: rulesProbePath,
+      ownerUid,
+      attackerUid,
+    });
+    if (data?.ok) {
+      setRulesMatrix(data);
+      toast(`Zero-Trust rules evaluation complete: ${data.verdict}`);
+    }
+  };
+
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
@@ -988,6 +1033,97 @@ function FirestorePanel({ run, busy, running, toast, onRefreshOverview }) {
           )}
           {rulesMeta?.rulesPath && (
             <Chip>{rulesMeta.rulesPath}</Chip>
+          )}
+        </div>
+
+        <div className="mt-2 pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-amber-500" />
+              <span>Zero-Trust JWT Attacker Simulator (Live Emulator Rules Evaluation)</span>
+            </div>
+            {rulesMatrix?.verdict && (
+              <StatusPill
+                tone={
+                  rulesMatrix.verdict === 'ZERO_TRUST_TENANT_ISOLATED' ||
+                  rulesMatrix.verdict === 'ZERO_TRUST_LOCKED_ALL_DENIED'
+                    ? 'emerald'
+                    : 'amber'
+                }
+              >
+                {rulesMatrix.verdict}
+              </StatusPill>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label className={LABEL_CLS}>Probe Document Path</label>
+              <input
+                className={INPUT_CLS}
+                value={rulesProbePath}
+                onChange={(e) => setRulesProbePath(e.target.value)}
+                placeholder="users/alice_uid"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Authorized Owner UID (JWT)</label>
+              <input
+                className={INPUT_CLS}
+                value={ownerUid}
+                onChange={(e) => setOwnerUid(e.target.value)}
+                placeholder="alice_uid"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Cross-Tenant Attacker UID (JWT)</label>
+              <input
+                className={INPUT_CLS}
+                value={attackerUid}
+                onChange={(e) => setAttackerUid(e.target.value)}
+                placeholder="mallory_uid"
+              />
+            </div>
+          </div>
+          <div data-action-toolbar="true" className="flex flex-wrap items-center gap-2">
+            <Btn
+              icon={Lock}
+              onClick={handleVerifyRules}
+              disabled={!running}
+              busy={busy === 'VERIFY_FIRESTORE_RULES'}
+              featureId="EMU_BTN_VERIFY_FS_RULES"
+            >
+              Run 4-Actor Zero-Trust Rules Matrix
+            </Btn>
+            <span className="text-[10px] font-mono text-zinc-500">
+              Evaluates forged local Firebase Auth JWTs against live 127.0.0.1 Firestore rules engine
+            </span>
+          </div>
+          {rulesMatrix && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {(rulesMatrix.matrix || []).map((m) => {
+                const isAttacker = m.actor === 'anonymous' || m.label.includes('Attacker');
+                const goodOutcome = isAttacker ? m.denied : m.allowed;
+                return (
+                  <div
+                    key={m.label}
+                    className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 text-[11px] font-mono space-y-1"
+                  >
+                    <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                      {m.label}
+                    </div>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <StatusPill tone={goodOutcome ? 'emerald' : 'amber'}>
+                        HTTP {m.httpStatus} {m.allowed ? 'ALLOWED' : 'DENIED'}
+                      </StatusPill>
+                      <span className="text-[10px] text-zinc-500">{m.latencyMs} ms</span>
+                    </div>
+                    <div className="text-[10px] text-zinc-500 truncate">
+                      {m.method} as {m.actor}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
       </Panel>
@@ -1688,29 +1824,39 @@ function BigtablePanel({
 
 const OMNI_SQL_TEMPLATES = [
   {
-    id: 'EXTENSIONS',
-    label: '1. PG 18 & Omni Extensions',
-    sql: "SELECT extname, extversion FROM pg_extension ORDER BY extname;",
+    id: 'UUIDV7_EXTENSIONS',
+    label: '1. PG 18 uuidv7() & Extensions',
+    sql: "SELECT uuidv7() AS pg18_time_ordered_uuidv7, current_setting('server_version') AS pg_version, (SELECT string_agg(extname || ':' || extversion, ', ' ORDER BY extname) FROM pg_extension) AS active_extensions;",
   },
   {
     id: 'VECTOR_SEARCH',
-    label: '2. Vector Cosine Similarity (pgvector / SCaNN)',
+    label: '2. PG 18 Cosine Vector Similarity (Zero-Dep)',
     sql: [
-      'CREATE EXTENSION IF NOT EXISTS vector;',
-      'CREATE TABLE IF NOT EXISTS local_omni_vectors (id SERIAL PRIMARY KEY, doc TEXT NOT NULL, embedding vector(3));',
-      "INSERT INTO local_omni_vectors (doc, embedding) VALUES ('AlloyDB Express PG 18', '[0.92, 0.05, 0.03]'), ('Spanner Graph GQL', '[0.10, 0.85, 0.05]'), ('AlloyDB Omni SCaNN', '[0.89, 0.07, 0.04]');",
-      "SELECT id, doc, ROUND((1 - (embedding <=> '[0.90, 0.06, 0.04]'))::numeric, 4) AS cosine_similarity FROM local_omni_vectors ORDER BY embedding <=> '[0.90, 0.06, 0.04]' LIMIT 5;",
+      'CREATE TABLE IF NOT EXISTS local_pg18_vectors (id uuid DEFAULT uuidv7() PRIMARY KEY, doc text NOT NULL, emb float8[] NOT NULL);',
+      'TRUNCATE local_pg18_vectors;',
+      "INSERT INTO local_pg18_vectors (doc, emb) VALUES ('AlloyDB Express PG 18', ARRAY[0.92, 0.05, 0.03]), ('Spanner Graph GQL', ARRAY[0.10, 0.85, 0.05]), ('AlloyDB Omni SCaNN', ARRAY[0.89, 0.07, 0.04]), ('Bigtable Wide-Column', ARRAY[0.15, 0.12, 0.94]);",
+      "WITH q AS (SELECT ARRAY[0.90, 0.06, 0.04]::float8[] AS qv) SELECT v.doc, ROUND(((v.emb[1]*q.qv[1] + v.emb[2]*q.qv[2] + v.emb[3]*q.qv[3]) / (sqrt(v.emb[1]^2 + v.emb[2]^2 + v.emb[3]^2) * sqrt(q.qv[1]^2 + q.qv[2]^2 + q.qv[3]^2)))::numeric, 4) AS cosine_similarity FROM local_pg18_vectors v CROSS JOIN q ORDER BY cosine_similarity DESC;",
     ].join('\n'),
   },
   {
     id: 'COLUMNAR_SETTINGS',
     label: '3. PG 18 & Columnar Engine GUC Flags',
-    sql: "SELECT name, setting, COALESCE(unit, '') AS unit FROM pg_settings WHERE name LIKE 'google_columnar%' OR name LIKE 'alloydb%' OR name IN ('server_version', 'shared_buffers', 'max_connections', 'work_mem') ORDER BY name;",
+    sql: "SELECT name, setting, COALESCE(unit, '') AS unit FROM pg_settings WHERE name LIKE 'google_columnar%' OR name LIKE 'alloydb%' OR name LIKE 'pg_stat_statements%' OR name IN ('server_version', 'shared_buffers', 'max_connections', 'work_mem') ORDER BY name;",
   },
   {
     id: 'EXPLAIN_BUFFERS',
     label: '4. EXPLAIN (ANALYZE, BUFFERS)',
-    sql: 'EXPLAIN (ANALYZE, BUFFERS) SELECT generate_series(1, 500) AS row_id;',
+    sql: 'EXPLAIN (ANALYZE, BUFFERS) SELECT uuidv7() AS tx_uuid, gs AS seq FROM generate_series(1, 250) AS gs;',
+  },
+  {
+    id: 'OMNI_SCANN_DDL',
+    label: '5. Omni Container pgvector / SCaNN',
+    sql: [
+      'CREATE EXTENSION IF NOT EXISTS vector;',
+      'CREATE TABLE IF NOT EXISTS omni_scann_items (id SERIAL PRIMARY KEY, title TEXT, embedding vector(3));',
+      "INSERT INTO omni_scann_items (title, embedding) VALUES ('AlloyDB Omni 18.4', '[0.91, 0.06, 0.03]'), ('Vertex Gemini 4', '[0.88, 0.09, 0.03]');",
+      "SELECT id, title, ROUND((1 - (embedding <=> '[0.90, 0.07, 0.03]'))::numeric, 4) AS score FROM omni_scann_items ORDER BY embedding <=> '[0.90, 0.07, 0.03]';",
+    ].join('\n'),
   },
 ];
 
@@ -1721,6 +1867,8 @@ function AlloyDbOmniPanel({
   em,
   psqlInstalled,
   psqlVersion,
+  pgbenchAvailable,
+  pgDumpAvailable,
   toast,
   copy,
   copiedKey,
@@ -1732,8 +1880,13 @@ function AlloyDbOmniPanel({
   const [introspection, setIntrospection] = useState(null);
   const [sql, setSql] = useState(OMNI_SQL_TEMPLATES[0].sql);
   const [sqlResult, setSqlResult] = useState(null);
+  const [benchClients, setBenchClients] = useState('8');
+  const [benchMode, setBenchMode] = useState('READ_ONLY');
+  const [benchResult, setBenchResult] = useState(null);
+  const [pgDumpText, setPgDumpText] = useState('');
 
   const port = em?.port || 5433;
+  const activeRuntime = em?.runtimeMode || 'NATIVE_PG18';
 
   const handleIntrospect = useCallback(async () => {
     const data = await run('INTROSPECT_OMNI', { dbName, dbUser, dbPassword });
@@ -1764,10 +1917,45 @@ function AlloyDbOmniPanel({
     if (data?.ok) {
       setSqlResult(data);
       toast(
-        data.columns
+        data.columns && data.columns.length > 0
           ? `psql returned ${data.rowCount ?? (data.rows || []).length} row(s).`
           : 'PostgreSQL statement executed via /usr/bin/psql.'
       );
+    }
+  };
+
+  const handleRunPgbench = async () => {
+    const data = await run('RUN_PGBENCH', {
+      dbName,
+      dbUser,
+      dbPassword,
+      clients: Number(benchClients) || 8,
+      durationSec: 2,
+      benchMode,
+    });
+    if (data?.ok) {
+      setBenchResult(data);
+      toast(
+        `pgbench (${data.benchMode}): ${data.tps ?? 'n/a'} TPS @ ${
+          data.latencyAvgMs ?? 'n/a'
+        } ms avg latency.`
+      );
+    }
+  };
+
+  const handleTopQueries = async () => {
+    const data = await run('TOP_QUERIES_OMNI', { dbName, dbUser, dbPassword });
+    if (data?.ok) {
+      setSqlResult(data);
+      toast(`Loaded ${data.rowCount ?? 0} hot query stats from pg_stat_statements.`);
+    }
+  };
+
+  const handleExportPgDump = async () => {
+    const data = await run('EXPORT_PG_DUMP', { dbName, dbUser, dbPassword });
+    if (data?.ok) {
+      setPgDumpText(data.ddl || '-- Empty schema');
+      toast(`Exported live PostgreSQL 18 DDL via pg_dump (${dbName}).`);
     }
   };
 
@@ -1779,17 +1967,20 @@ function AlloyDbOmniPanel({
         <div className="space-y-0.5">
           <div className="font-bold text-zinc-900 dark:text-zinc-100 flex flex-wrap items-center gap-2">
             <span>
-              AlloyDB Omni (<Chip>google/alloydbomni:{em?.omniImageTag || '18.4.0'}</Chip>) — Local
-              AlloyDB Express PG 18 Twin
+              {activeRuntime === 'NATIVE_PG18'
+                ? 'Zero-Daemon Native PostgreSQL 18 Engine'
+                : `AlloyDB Omni Container (google/alloydbomni:${em?.omniImageTag || '18.4.0'})`}{' '}
+              — Local AlloyDB Express PG 18 Twin
             </span>
             <StatusPill tone={psqlInstalled ? 'emerald' : 'amber'}>
-              {psqlInstalled ? psqlVersion || '/usr/bin/psql Ready' : 'psql Client Required'}
+              {psqlInstalled ? `psql ${psqlVersion || 'Ready'}` : 'psql Client Required'}
             </StatusPill>
+            {pgbenchAvailable && <StatusPill tone="blue">pgbench Profiler Ready</StatusPill>}
           </div>
           <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
-            Executes live wire-protocol PostgreSQL queries over <Chip>127.0.0.1:{port}</Chip> via{' '}
-            <Chip>/usr/bin/psql --csv</Chip> with full <Chip>vector</Chip>,{' '}
-            <Chip>alloydb_scann</Chip>, and <Chip>google_columnar_engine</Chip> parity.
+            Executes live wire-protocol PostgreSQL 18 queries, <Chip>uuidv7()</Chip>,{' '}
+            <Chip>pg_stat_statements</Chip>, <Chip>pgbench</Chip> TPS profiling, and{' '}
+            <Chip>pg_dump</Chip> snapshots over <Chip>127.0.0.1:{port}</Chip>.
           </div>
         </div>
         {navigateStudio && (
@@ -1876,7 +2067,7 @@ function AlloyDbOmniPanel({
               </div>
               <div>
                 <div className="text-[10px] uppercase font-bold text-zinc-500 mb-1">
-                  Installed Extensions ({(introspection.extensions || []).length})
+                  Active Extensions ({(introspection.extensions || []).length})
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {(introspection.extensions || []).map((ext) => (
@@ -1889,6 +2080,29 @@ function AlloyDbOmniPanel({
                   )}
                 </div>
               </div>
+              {(introspection.availableExtensions || []).length > 0 && (
+                <div>
+                  <div className="text-[10px] uppercase font-bold text-zinc-500 mb-1">
+                    1-Click Enable Available PG 18 Extensions
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {introspection.availableExtensions.map((ae) => (
+                      <button
+                        key={ae.name}
+                        type="button"
+                        onClick={() =>
+                          setSql(
+                            `CREATE EXTENSION IF NOT EXISTS "${ae.name}";\nSELECT extname, extversion FROM pg_extension ORDER BY extname;`
+                          )
+                        }
+                        className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 bg-white dark:bg-zinc-900 text-[10px] font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                      >
+                        + {ae.name} ({ae.installed_version || ae.default_version})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div>
                 <div className="text-[10px] uppercase font-bold text-zinc-500 mb-1">
                   User Tables ({(introspection.tables || []).length})
@@ -1911,12 +2125,12 @@ function AlloyDbOmniPanel({
             <div className="text-xs text-zinc-500">
               {running
                 ? 'Click Introspect Catalog to list live PostgreSQL 18 extensions and user schemas.'
-                : 'Start AlloyDB Omni (via Docker / Podman) or bind a local PostgreSQL instance on this port to introspect live extensions and tables.'}
+                : 'Start the PG 18 / AlloyDB Omni engine above to introspect live extensions and tables.'}
             </div>
           )}
         </Panel>
 
-        <Panel title="Interactive PostgreSQL 18 / SCaNN SQL Runner (/usr/bin/psql)" icon={Terminal}>
+        <Panel title="Interactive PostgreSQL 18 SQL Runner & Hot-Query Inspector" icon={Terminal}>
           <div className="flex flex-wrap gap-1.5">
             {OMNI_SQL_TEMPLATES.map((tpl) => (
               <button
@@ -1952,6 +2166,26 @@ function AlloyDbOmniPanel({
             >
               Execute via /usr/bin/psql
             </Btn>
+            <Btn
+              icon={Activity}
+              onClick={handleTopQueries}
+              disabled={!running || !psqlInstalled}
+              busy={busy === 'TOP_QUERIES_OMNI'}
+              featureId="EMU_BTN_OMNI_TOP_QUERIES"
+            >
+              pg_stat_statements Hot Queries
+            </Btn>
+            {pgDumpAvailable && (
+              <Btn
+                icon={FileCode2}
+                onClick={handleExportPgDump}
+                disabled={!running}
+                busy={busy === 'EXPORT_PG_DUMP'}
+                featureId="EMU_BTN_OMNI_PG_DUMP"
+              >
+                Export pg_dump DDL
+              </Btn>
+            )}
           </div>
 
           {sqlResult && (
@@ -1985,10 +2219,112 @@ function AlloyDbOmniPanel({
                   </table>
                 </div>
               ) : (
-                <JsonBlock value={sqlResult.rawStdout || sqlResult} />
+                <JsonBlock value={sqlResult.commandOutput || sqlResult.rawStdout || sqlResult} />
               )}
             </div>
           )}
+        </Panel>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <Panel
+          title="Live pgbench TPS & Latency Micro-Benchmark (127.0.0.1)"
+          icon={Gauge}
+          right={
+            benchResult?.tps ? (
+              <StatusPill tone="emerald">{benchResult.tps.toLocaleString()} TPS</StatusPill>
+            ) : null
+          }
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label className={LABEL_CLS}>Concurrent Clients (-c)</label>
+              <select
+                className={INPUT_CLS}
+                value={benchClients}
+                onChange={(e) => setBenchClients(e.target.value)}
+              >
+                <option value="4">4 Concurrent Clients</option>
+                <option value="8">8 Concurrent Clients</option>
+                <option value="16">16 Concurrent Clients</option>
+              </select>
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Benchmark Profile</label>
+              <select
+                className={INPUT_CLS}
+                value={benchMode}
+                onChange={(e) => setBenchMode(e.target.value)}
+              >
+                <option value="READ_ONLY">SELECT-Only Point Lookups (-S)</option>
+                <option value="TPC_B">TPC-B Read/Write ACID Mix</option>
+              </select>
+            </div>
+          </div>
+          <div data-action-toolbar="true" className="flex flex-wrap items-center gap-2">
+            <Btn
+              variant="primary"
+              icon={Gauge}
+              onClick={handleRunPgbench}
+              disabled={!running || !pgbenchAvailable}
+              busy={busy === 'RUN_PGBENCH'}
+              featureId="EMU_BTN_OMNI_PGBENCH"
+            >
+              Run 2s Live pgbench Stress Test
+            </Btn>
+            <span className="text-[10px] font-mono text-zinc-500">
+              Auto-initializes scale=1 (100,000 pgbench_accounts rows) on first run
+            </span>
+          </div>
+          {benchResult && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-xs font-mono">
+              <div>
+                <div className="text-[10px] uppercase text-zinc-500">Throughput</div>
+                <div className="font-bold text-emerald-700 dark:text-emerald-300">
+                  {benchResult.tps?.toLocaleString() ?? 'n/a'} TPS
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase text-zinc-500">Avg Latency</div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100">
+                  {benchResult.latencyAvgMs ?? 'n/a'} ms
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase text-zinc-500">Transactions</div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100">
+                  {benchResult.transactionsProcessed?.toLocaleString() ?? 'n/a'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase text-zinc-500">Conn Setup</div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100">
+                  {benchResult.initialConnMs ?? 'n/a'} ms
+                </div>
+              </div>
+            </div>
+          )}
+        </Panel>
+
+        <Panel
+          title="Portable PostgreSQL 18 Schema Snapshot (pg_dump --schema-only)"
+          icon={FileCode2}
+          right={
+            pgDumpText ? (
+              <Btn
+                icon={copiedKey === 'omni-pgdump' ? Check : Copy}
+                onClick={() => copy('omni-pgdump', pgDumpText, 'Copied pg_dump DDL snapshot.')}
+                featureId="EMU_BTN_COPY_PGDUMP"
+              >
+                Copy DDL
+              </Btn>
+            ) : null
+          }
+        >
+          <pre className="h-40 overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap">
+            {pgDumpText ||
+              'Click "Export pg_dump DDL" above to extract clean, owner-free PostgreSQL 18 DDL ready for Cloud AlloyDB Express.'}
+          </pre>
         </Panel>
       </div>
     </div>
@@ -2043,6 +2379,13 @@ export default function LocalCloudEmulatorsStudio({
   const [logData, setLogData] = useState(null);
   const [logsAuto, setLogsAuto] = useState(false);
   const [logBusy, setLogBusy] = useState(false);
+  const [pipelineWorkload, setPipelineWorkload] = useState('global-payment-settlement');
+  const [pipelineAmount, setPipelineAmount] = useState('249.50');
+  const [pipelineRegion, setPipelineRegion] = useState('europe-west1');
+  const [pipelineAutoStart, setPipelineAutoStart] = useState(true);
+  const [pipelineReport, setPipelineReport] = useState(null);
+  const [harnessData, setHarnessData] = useState(null);
+  const [harnessFormat, setHarnessFormat] = useState('nodeTestEsm');
   const logRef = useRef(null);
 
   const toast = useCallback(
@@ -2178,9 +2521,13 @@ export default function LocalCloudEmulatorsStudio({
         restPort:
           type === 'SPANNER' ? Number(d.restPort) || em?.restPort : undefined,
         runtimeMode:
-          type === 'ALLOYDB_OMNI'
-            ? 'DOCKER'
-            : runtimeDraft[type] || em?.runtimeMode || 'GCLOUD_CLI',
+          runtimeDraft[type] ||
+          em?.runtimeMode ||
+          (type === 'ALLOYDB_OMNI'
+            ? host.containerRuntimeAvailable
+              ? 'DOCKER'
+              : 'NATIVE_PG18'
+            : 'GCLOUD_CLI'),
         storeOnDisk: Boolean(storeOnDiskDraft[type]),
         enableFaultInjection: type === 'SPANNER' ? Boolean(faultInjectionDraft) : undefined,
         firestoreEdition: type === 'FIRESTORE' ? firestoreEditionDraft : undefined,
@@ -2391,6 +2738,47 @@ export default function LocalCloudEmulatorsStudio({
     }
   };
 
+  const handleRunPipeline = async () => {
+    setBusy('arch-pipeline');
+    try {
+      const res = await axios.post(`${base}/architecture-pipeline`, {
+        workloadName: pipelineWorkload.trim() || 'global-payment-settlement',
+        amountUsd: Number(pipelineAmount) || 249.5,
+        region: pipelineRegion.trim() || 'europe-west1',
+        autoStartMissing: Boolean(pipelineAutoStart),
+      });
+      setPipelineReport(res.data);
+      toast(
+        `6-Engine Pipeline (${res.data?.txId}): ${res.data?.passedStagesCount}/${res.data?.activeStagesCount} active stages verified in ${res.data?.totalElapsedMs} ms.`
+      );
+      if (pipelineAutoStart) await fetchOverview(true);
+    } catch (err) {
+      if (!isCancelled(err)) {
+        toast(errorText(err, 'Failed to run 6-engine local pipeline.'));
+      }
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const fetchHarness = useCallback(async () => {
+    if (!projectId) return;
+    try {
+      const res = await axios.get(`${base}/test-harness`);
+      setHarnessData(res.data?.harnesses || null);
+    } catch (err) {
+      if (!isCancelled(err)) {
+        toast(errorText(err, 'Failed to load CI/CD test harness.'));
+      }
+    }
+  }, [base, projectId, toast]);
+
+  useEffect(() => {
+    if (activeSubTab === 'PIPELINE_AND_CHAOS' && !harnessData) {
+      fetchHarness();
+    }
+  }, [activeSubTab, harnessData, fetchHarness]);
+
   /* ---------------- Logs ---------------- */
 
   const fetchLogs = useCallback(
@@ -2538,15 +2926,19 @@ export default function LocalCloudEmulatorsStudio({
       sub: host.java25Ready ? 'Java 25+ ready' : 'Java 25+ needed for SDK mode',
     },
     {
-      label: 'Container Engine',
+      label: 'Omni / PG 18 Runtime',
       value: host.containerRuntimeAvailable
-        ? host.containerRuntimeVersion || host.dockerVersion || 'running'
-        : overview
-          ? 'Unavailable'
-          : '...',
+        ? host.containerRuntimeVersion || host.dockerVersion || 'Container'
+        : host.nativePostgresAvailable
+          ? `PG ${host.nativePostgresVersion || '18'}`
+          : overview
+            ? 'Unavailable'
+            : '...',
       sub: host.containerRuntimeAvailable
-        ? `${(host.containerRuntimeBin || 'docker').toUpperCase()} ready (Omni PG 18)`
-        : 'Docker / Podman not reachable',
+        ? `${(host.containerRuntimeBin || 'docker').toUpperCase()} + Omni`
+        : host.nativePostgresAvailable
+          ? 'Zero-Daemon Native Ready'
+          : 'Install Docker or PG 18',
     },
     {
       label: 'Local Compute Burn',
@@ -2587,7 +2979,9 @@ export default function LocalCloudEmulatorsStudio({
             e.status !== 'RUNNING' &&
             e.componentInstalled &&
             e.javaRuntimeSatisfied &&
-            (!e.requiresContainerRuntime || host.containerRuntimeAvailable)
+            (!e.requiresContainerRuntime ||
+              host.containerRuntimeAvailable ||
+              host.nativePostgresAvailable)
         ) && (
           <Btn
             variant="primary"
@@ -2602,12 +2996,24 @@ export default function LocalCloudEmulatorsStudio({
                 (e) =>
                   e.componentInstalled &&
                   e.javaRuntimeSatisfied &&
-                  (!e.requiresContainerRuntime || host.containerRuntimeAvailable)
+                  (!e.requiresContainerRuntime ||
+                    host.containerRuntimeAvailable ||
+                    host.nativePostgresAvailable)
               ).length
             }
             )
           </Btn>
         )}
+        <Btn
+          icon={Activity}
+          onClick={() => {
+            setActiveSubTab('PIPELINE_AND_CHAOS');
+            onSubTabChange?.('PIPELINE_AND_CHAOS');
+          }}
+          featureId="EMU_BTN_JUMP_PIPELINE"
+        >
+          6-Engine Pipeline Lab
+        </Btn>
         {activeCount > 0 && (
           <Btn
             icon={Zap}
@@ -2697,11 +3103,18 @@ export default function LocalCloudEmulatorsStudio({
           const rm = remediation[type];
           const probe = probeResults[type];
           const isOmni = type === 'ALLOYDB_OMNI';
-          const mode = isOmni
-            ? 'DOCKER'
-            : runtimeDraft[type] || em.runtimeMode || 'GCLOUD_CLI';
+          const mode =
+            runtimeDraft[type] ||
+            em.runtimeMode ||
+            (isOmni
+              ? host.containerRuntimeAvailable
+                ? 'DOCKER'
+                : 'NATIVE_PG18'
+              : 'GCLOUD_CLI');
           const startBlocked = isOmni
-            ? !host.containerRuntimeAvailable
+            ? mode === 'DOCKER'
+              ? !host.containerRuntimeAvailable
+              : !host.nativePostgresAvailable
             : mode === 'GCLOUD_CLI' && !em.componentInstalled;
           return (
             <div
@@ -2796,21 +3209,55 @@ export default function LocalCloudEmulatorsStudio({
                   </div>
                 )}
                 {isOmni ? (
-                  <div className="sm:col-span-2">
-                    <label className={LABEL_CLS}>AlloyDB Omni Container Image Tag</label>
-                    <select
-                      className={INPUT_CLS}
-                      value={omniTagDraft}
-                      disabled={running}
-                      onChange={(e) => setOmniTagDraft(e.target.value)}
-                    >
-                      {OMNI_IMAGE_TAGS.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          google/alloydbomni:{t.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <>
+                    <div>
+                      <label className={LABEL_CLS}>Engine Runtime</label>
+                      <select
+                        className={INPUT_CLS}
+                        value={mode}
+                        disabled={running}
+                        onChange={(e) =>
+                          setRuntimeDraft((prev) => ({ ...prev, [type]: e.target.value }))
+                        }
+                      >
+                        {OMNI_RUNTIME_MODES.map((m) => {
+                          const disabledOpt =
+                            (m.id === 'DOCKER' && !host.containerRuntimeAvailable) ||
+                            (m.id === 'NATIVE_PG18' && !host.nativePostgresAvailable);
+                          return (
+                            <option key={m.id} value={m.id} disabled={disabledOpt}>
+                              {disabledOpt ? `${m.label} — unavailable` : m.label}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={LABEL_CLS}>
+                        {mode === 'NATIVE_PG18' ? 'Host PG 18 Binary' : 'Omni Image Tag'}
+                      </label>
+                      {mode === 'NATIVE_PG18' ? (
+                        <input
+                          className={INPUT_CLS}
+                          disabled
+                          value={`PostgreSQL ${host.nativePostgresVersion || '18'} (Zero-Daemon)`}
+                        />
+                      ) : (
+                        <select
+                          className={INPUT_CLS}
+                          value={omniTagDraft}
+                          disabled={running}
+                          onChange={(e) => setOmniTagDraft(e.target.value)}
+                        >
+                          {OMNI_IMAGE_TAGS.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.label}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  </>
                 ) : (
                   <div className={type === 'SPANNER' ? '' : 'sm:col-span-2'}>
                     <label className={LABEL_CLS}>Runtime Mode</label>
@@ -2963,14 +3410,18 @@ export default function LocalCloudEmulatorsStudio({
                     title={
                       startBlocked
                         ? isOmni
-                          ? 'Start Docker or Podman daemon to launch google/alloydbomni container'
+                          ? 'Install Docker/Podman or PostgreSQL 18 on host to launch AlloyDB Express PG 18 twin'
                           : 'Install the SDK component or switch Runtime Mode to DOCKER first'
                         : undefined
                     }
                     featureId="EMU_BTN_START_EMULATOR"
                     ariaLabel={`Start Emulator ${meta.short}`}
                   >
-                    {isOmni ? 'Start Omni Container' : 'Start Emulator'}
+                    {isOmni
+                      ? mode === 'NATIVE_PG18'
+                        ? 'Start Native PG 18'
+                        : 'Start Omni Container'
+                      : 'Start Emulator'}
                   </Btn>
                 )}
                 {running && (
@@ -2982,7 +3433,11 @@ export default function LocalCloudEmulatorsStudio({
                     featureId="EMU_BTN_STOP_EMULATOR"
                     ariaLabel={`Stop Emulator ${meta.short}`}
                   >
-                    {isOmni ? 'Stop Omni Container' : 'Stop Emulator'}
+                    {isOmni
+                      ? mode === 'NATIVE_PG18'
+                        ? 'Stop Native PG 18'
+                        : 'Stop Omni Container'
+                      : 'Stop Emulator'}
                   </Btn>
                 )}
                 <Btn
@@ -3145,17 +3600,23 @@ export default function LocalCloudEmulatorsStudio({
               busy={busy === `start-${workbenchType}`}
               disabled={
                 !(portDraft[workbenchType]?.port || wbEm.port) ||
-                (workbenchType === 'ALLOYDB_OMNI' && !host.containerRuntimeAvailable)
+                (workbenchType === 'ALLOYDB_OMNI' &&
+                  !host.containerRuntimeAvailable &&
+                  !host.nativePostgresAvailable)
               }
               title={
-                workbenchType === 'ALLOYDB_OMNI' && !host.containerRuntimeAvailable
-                  ? 'Start Docker or Podman daemon to launch google/alloydbomni container'
+                workbenchType === 'ALLOYDB_OMNI' &&
+                !host.containerRuntimeAvailable &&
+                !host.nativePostgresAvailable
+                  ? 'Install Docker/Podman or PostgreSQL 18 to launch AlloyDB PG 18 twin'
                   : undefined
               }
               featureId="EMU_BTN_START_SELECTED"
             >
               {workbenchType === 'ALLOYDB_OMNI'
-                ? 'Start Omni Container'
+                ? host.containerRuntimeAvailable
+                  ? 'Start Omni Container'
+                  : 'Start Native PG 18'
                 : 'Start Selected Emulator'}
             </Btn>
           )}
@@ -3237,12 +3698,289 @@ export default function LocalCloudEmulatorsStudio({
           em={wbEm}
           psqlInstalled={Boolean(host.psqlInstalled ?? wbEm?.psqlInstalled)}
           psqlVersion={host.psqlVersion || wbEm?.psqlVersion}
+          pgbenchAvailable={Boolean(host.pgbenchAvailable ?? wbEm?.pgbenchAvailable)}
+          pgDumpAvailable={Boolean(host.pgDumpAvailable ?? wbEm?.pgDumpAvailable)}
           toast={toast}
           copy={copy}
           copiedKey={copiedKey}
           navigateStudio={navigateStudio}
         />
       )}
+    </div>
+  );
+
+  /* ============================================================================
+   * Tab 2B: PIPELINE_AND_CHAOS (6-Engine Event-Driven GCP Pipeline & CI Harness)
+   * ============================================================================ */
+
+  const pipelineMermaidDsl = useMemo(() => {
+    const p = (t, def) => byType[t]?.port || def;
+    const spRest = byType.SPANNER?.restPort || 9020;
+    return [
+      'flowchart LR',
+      `  CLIENT["App / Producer (127.0.0.1)"] --> PS["1. Pub/Sub Bus (:${p('PUBSUB', 8085)})"]`,
+      `  PS --> OMNI["2. AlloyDB PG 18 uuidv7 OLTP (:${p('ALLOYDB_OMNI', 5433)})"]`,
+      `  OMNI --> SP["3. Spanner Global Consensus (:${spRest})"]`,
+      `  SP --> FS["4. Firestore Realtime App State (:${p('FIRESTORE', 8086)})"]`,
+      `  SP --> DS["5. Datastore Audit Index (:${p('DATASTORE', 8081)})"]`,
+      `  PS --> BT["6. Bigtable Telemetry Sink (:${p('BIGTABLE', 8089)})"]`,
+    ].join('\n');
+  }, [byType]);
+
+  const activeHarnessCode = harnessData?.[harnessFormat] || '';
+  const activeHarnessMeta =
+    HARNESS_FORMATS.find((f) => f.id === harnessFormat) || HARNESS_FORMATS[0];
+
+  const handleDownloadHarness = () => {
+    if (!activeHarnessCode) return;
+    const blob = new Blob([activeHarnessCode], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = activeHarnessMeta.filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast(`Downloaded ${activeHarnessMeta.filename}.`);
+  };
+
+  const maxStageMs = Math.max(
+    1,
+    ...(pipelineReport?.stages || []).map((s) => Number(s.latencyMs) || 0)
+  );
+
+  const pipelineTab = (
+    <div className="space-y-3">
+      <MermaidArchitectureDiagram
+        code={pipelineMermaidDsl}
+        title="6-Engine Local Event-Driven GCP Transaction Topology (127.0.0.1 Loopback)"
+        subtitle="Pub/Sub Ingress -> AlloyDB PG 18 uuidv7() -> Spanner Global Ledger -> Firestore + Datastore + Bigtable"
+        defaultExpanded={false}
+      />
+
+      <Panel
+        title="Live 6-Engine Cross-Emulator Transaction Simulator ($0.00 Cloud Burn)"
+        icon={Activity}
+        right={
+          pipelineReport ? (
+            <StatusPill
+              tone={
+                pipelineReport.passedStagesCount === pipelineReport.activeStagesCount
+                  ? 'emerald'
+                  : 'amber'
+              }
+            >
+              {pipelineReport.passedStagesCount}/{pipelineReport.activeStagesCount} STAGES PASSED (
+              {pipelineReport.totalElapsedMs} ms)
+            </StatusPill>
+          ) : (
+            <StatusPill tone="emerald">$0.00/hr Local Mesh</StatusPill>
+          )
+        }
+      >
+        <div className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          Executes a real correlated event-driven transaction across all 6 local Google Cloud
+          engines on <Chip>127.0.0.1</Chip>: publishes &amp; acknowledges a Pub/Sub event, commits a
+          PostgreSQL 18 <Chip>uuidv7()</Chip> ACID row in AlloyDB Omni/PG 18, replicates to Spanner
+          SQL, projects realtime state to Firestore, writes an immutable Datastore audit entity, and
+          sinks wide-column telemetry to Bigtable.
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label className={LABEL_CLS}>Workload / Event Pipeline</label>
+            <input
+              className={INPUT_CLS}
+              value={pipelineWorkload}
+              onChange={(e) => setPipelineWorkload(e.target.value)}
+              placeholder="global-payment-settlement"
+            />
+          </div>
+          <div>
+            <label className={LABEL_CLS}>Settlement Amount (USD)</label>
+            <input
+              className={INPUT_CLS}
+              value={pipelineAmount}
+              onChange={(e) => setPipelineAmount(e.target.value)}
+              placeholder="249.50"
+            />
+          </div>
+          <div>
+            <label className={LABEL_CLS}>Target GCP Region Tag</label>
+            <input
+              className={INPUT_CLS}
+              value={pipelineRegion}
+              onChange={(e) => setPipelineRegion(e.target.value)}
+              placeholder="europe-west1"
+            />
+          </div>
+        </div>
+
+        <div data-action-toolbar="true" className="flex flex-wrap items-center gap-3">
+          <Btn
+            variant="primary"
+            icon={Play}
+            busy={busy === 'arch-pipeline'}
+            onClick={handleRunPipeline}
+            featureId="EMU_BTN_RUN_6ENGINE_PIPELINE"
+          >
+            Execute 6-Engine Transaction Pipeline
+          </Btn>
+          <label className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={pipelineAutoStart}
+              onChange={(e) => setPipelineAutoStart(e.target.checked)}
+              className="accent-amber-500"
+            />
+            <span>Auto-Start Any Stopped Local Engines</span>
+          </label>
+        </div>
+
+        {pipelineReport && (
+          <div className="space-y-2.5 pt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-xs font-mono">
+              <div>
+                <div className="text-[10px] uppercase text-zinc-500">Correlation TX ID</div>
+                <div className="font-bold text-amber-700 dark:text-amber-300 truncate">
+                  {pipelineReport.txId}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase text-zinc-500">PG 18 uuidv7 Key</div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                  {pipelineReport.ledgerUuid || 'n/a'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase text-zinc-500">End-to-End Latency</div>
+                <div className="font-bold text-emerald-700 dark:text-emerald-300">
+                  {pipelineReport.totalElapsedMs} ms
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase text-zinc-500">Cloud Burn Saved</div>
+                <div className="font-bold text-emerald-700 dark:text-emerald-300">
+                  {fmtUsd(pipelineReport.cloudEquivalentCostPerHr)}/hr -&gt; $0.00
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+              {(pipelineReport.stages || []).map((st) => {
+                const MetaIcon = EMULATOR_META[st.emulatorType]?.icon || Server;
+                const widthPct =
+                  st.status === 'SKIPPED'
+                    ? 0
+                    : Math.max(6, Math.min(100, Math.round((st.latencyMs / maxStageMs) * 100)));
+                return (
+                  <div
+                    key={st.stageOrder}
+                    className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2.5 space-y-1.5 text-[11px] font-mono"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-zinc-900 dark:text-zinc-100 inline-flex items-center gap-1.5">
+                        <MetaIcon className="w-3.5 h-3.5 text-amber-500" />
+                        <span>
+                          {st.stageOrder}. {EMULATOR_META[st.emulatorType]?.short || st.emulatorType}
+                        </span>
+                      </span>
+                      <StatusPill
+                        tone={
+                          st.status === 'PASSED'
+                            ? 'emerald'
+                            : st.status === 'SKIPPED'
+                              ? 'zinc'
+                              : 'rose'
+                        }
+                      >
+                        {st.status === 'PASSED' ? `${st.latencyMs} ms` : st.status}
+                      </StatusPill>
+                    </div>
+                    <div className="text-[10px] uppercase text-zinc-500">{st.role}</div>
+                    <div className="h-1.5 w-full rounded bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                      <div
+                        className={`h-full ${
+                          st.status === 'PASSED' ? 'bg-emerald-500' : 'bg-amber-500'
+                        }`}
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                    <div className="text-[10px] text-zinc-600 dark:text-zinc-400 break-words">
+                      {st.detail}
+                    </div>
+                    {st.artifactId && <Chip className="inline-block break-all">{st.artifactId}</Chip>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </Panel>
+
+      <Panel
+        title="CI/CD Local Integration Test & GitHub Actions Harness Generator"
+        icon={FileCode2}
+        right={
+          <Btn
+            icon={RefreshCw}
+            onClick={fetchHarness}
+            featureId="EMU_BTN_REFRESH_HARNESS"
+          >
+            Regenerate
+          </Btn>
+        }
+      >
+        <div
+          role="tablist"
+          aria-label="CI Test Harness Format"
+          className="cp-segmented-menu flex flex-wrap gap-1.5"
+        >
+          {HARNESS_FORMATS.map((f) => {
+            const isActive = harnessFormat === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                data-feature-id={`EMU_HARNESS_${f.id}`}
+                onClick={() => setHarnessFormat(f.id)}
+                className={`px-3 h-8 rounded-md border text-xs font-mono font-bold cursor-pointer transition ${
+                  isActive ? TAB_ACTIVE : TAB_INACTIVE
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <pre className="max-h-72 overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap">
+          {activeHarnessCode || 'Generating project-scoped integration test harness...'}
+        </pre>
+
+        <div data-action-toolbar="true" className="flex flex-wrap gap-2">
+          <Btn
+            variant="primary"
+            icon={copiedKey === 'ci-harness' ? Check : Copy}
+            onClick={() =>
+              copy('ci-harness', activeHarnessCode, `Copied ${activeHarnessMeta.filename}.`)
+            }
+            disabled={!activeHarnessCode}
+            featureId="EMU_BTN_COPY_HARNESS"
+          >
+            Copy {activeHarnessMeta.filename}
+          </Btn>
+          <Btn
+            icon={Download}
+            onClick={handleDownloadHarness}
+            disabled={!activeHarnessCode}
+            featureId="EMU_BTN_DOWNLOAD_HARNESS"
+          >
+            Download {activeHarnessMeta.filename}
+          </Btn>
+        </div>
+      </Panel>
     </div>
   );
 
@@ -3679,6 +4417,7 @@ export default function LocalCloudEmulatorsStudio({
       {header}
       {activeSubTab === 'FLEET_CONTROL' && fleetTab}
       {activeSubTab === 'LIVE_WORKBENCH' && workbenchTab}
+      {activeSubTab === 'PIPELINE_AND_CHAOS' && pipelineTab}
       {activeSubTab === 'CLOUD_SCHEMA_SYNC' && syncTab}
       {activeSubTab === 'ENV_AND_LOGS' && logsTab}
     </div>

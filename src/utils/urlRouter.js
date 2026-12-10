@@ -173,6 +173,7 @@ const SUBTAB_SHORT_SLUGS = {
   LOCAL_EMULATORS: {
     FLEET_CONTROL: '',
     LIVE_WORKBENCH: 'workbench',
+    PIPELINE_AND_CHAOS: 'pipeline',
     CLOUD_SCHEMA_SYNC: 'schema-sync',
     ENV_AND_LOGS: 'logs',
   },

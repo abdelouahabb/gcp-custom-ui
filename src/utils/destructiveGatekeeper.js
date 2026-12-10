@@ -818,10 +818,11 @@ export function classifyDestructiveAxiosConfig(config) {
       const emuFriendly = emuDisplayMap[emuType] || `${emuType} Local Emulator`;
       const emuEnvName = emuEnvMap[emuType] || `${emuType}_EMULATOR_HOST`;
 
-      // Exempt non-destructive $0.00 local start, roundtrip smoke-test & cloud-to-local schema twin seeding
+      // Exempt non-destructive $0.00 local start, roundtrip smoke-test, 6-engine pipeline & cloud-to-local schema twin seeding
       if (
         rawUrl.includes('/emulators/start') ||
         rawUrl.includes('/emulators/smoke-test') ||
+        rawUrl.includes('/emulators/architecture-pipeline') ||
         rawUrl.includes('/emulators/clone-cloud-schema')
       ) {
         return null;
@@ -1055,7 +1056,7 @@ export function classifyDestructiveAxiosConfig(config) {
             impactWarning: `Permanently drops or truncates local data matched by "${sqlPreview}" on 127.0.0.1.`,
           };
         }
-        // Exempt non-destructive local workbench actions (LIST_TOPICS, CREATE_TOPIC, PUBLISH_MESSAGE, PULL_MESSAGES, LIST_ENTITIES, PUT_ENTITY, LIST_DOCUMENTS, UPSERT_DOCUMENT, GET_ACTIVE_RULES, SAVE_RULES_FILE, LIST_INSTANCES, BOOTSTRAP_INSTANCE_DB, EXECUTE_SQL, LIST_TABLES, CREATE_TABLE_WITH_FAMILY, PUT_CELL, READ_ROWS, INTROSPECT_OMNI, EXECUTE_PSQL, PROBE_PORT)
+        // Exempt non-destructive local workbench actions (LIST_TOPICS, CREATE_TOPIC, PUBLISH_MESSAGE, PULL_MESSAGES, LIST_ENTITIES, PUT_ENTITY, LIST_DOCUMENTS, UPSERT_DOCUMENT, GET_ACTIVE_RULES, SAVE_RULES_FILE, VERIFY_FIRESTORE_RULES, LIST_INSTANCES, BOOTSTRAP_INSTANCE_DB, EXECUTE_SQL, LIST_TABLES, CREATE_TABLE_WITH_FAMILY, PUT_CELL, READ_ROWS, INTROSPECT_OMNI, EXECUTE_PSQL, RUN_PGBENCH, EXPORT_PG_DUMP, TOP_QUERIES_OMNI, PROBE_PORT)
         return null;
       }
     }
