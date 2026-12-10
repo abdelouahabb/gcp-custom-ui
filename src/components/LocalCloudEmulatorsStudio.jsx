@@ -37,6 +37,10 @@ import {
   GitCompareArrows,
   FileCode2,
   Wifi,
+  ShieldCheck,
+  Zap,
+  HardDrive,
+  CheckCircle2,
 } from 'lucide-react';
 
 /* ============================================================================
@@ -709,12 +713,45 @@ function DatastorePanel({ run, busy, running, toast }) {
   );
 }
 
-function FirestorePanel({ run, busy, running, toast }) {
-  const [collectionId, setCollectionId] = useState('');
+const FIRESTORE_RULES_TEMPLATES = [
+  {
+    id: 'DEV_OPEN',
+    label: 'Local Dev Open',
+    rules: `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if true;\n    }\n  }\n}`,
+  },
+  {
+    id: 'AUTH_REQUIRED',
+    label: 'Authenticated Only',
+    rules: `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if request.auth != null;\n    }\n  }\n}`,
+  },
+  {
+    id: 'STRICT_OWNER',
+    label: 'Strict Owner (/users/{uid})',
+    rules: `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /users/{userId} {\n      allow read, write: if request.auth != null && request.auth.uid == userId;\n    }\n  }\n}`,
+  },
+];
+
+function FirestorePanel({ run, busy, running, toast, onRefreshOverview }) {
+  const [collectionId, setCollectionId] = useState('users');
   const [docs, setDocs] = useState(null);
-  const [upCollection, setUpCollection] = useState('');
+  const [upCollection, setUpCollection] = useState('users');
   const [documentId, setDocumentId] = useState('');
-  const [fieldsText, setFieldsText] = useState('');
+  const [fieldsText, setFieldsText] = useState('{"displayName": "Dev User", "tier": "enterprise", "active": true}');
+  const [rulesText, setRulesText] = useState('');
+  const [rulesMeta, setRulesMeta] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    run('GET_ACTIVE_RULES').then((data) => {
+      if (alive && data) {
+        setRulesText(data.rulesText || '');
+        setRulesMeta(data);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [run]);
 
   const list = useCallback(
     async (col) => {
@@ -756,112 +793,246 @@ function FirestorePanel({ run, busy, running, toast }) {
     }
   };
 
+  const handleSaveRules = async (restartIfRunning) => {
+    const data = await run('SAVE_RULES_FILE', {
+      rulesText,
+      restartIfRunning,
+    });
+    if (data) {
+      setRulesMeta(data);
+      toast(data.message || 'Saved local firestore.rules.');
+      if (data.restarted && onRefreshOverview) onRefreshOverview();
+    }
+  };
+
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-      <Panel title="Upsert Document" icon={PlusCircle}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+        <Panel title="Upsert Document" icon={PlusCircle}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label className={LABEL_CLS}>Collection</label>
+              <input
+                className={INPUT_CLS}
+                value={upCollection}
+                onChange={(e) => setUpCollection(e.target.value)}
+                placeholder="users"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Document ID (blank = auto)</label>
+              <input
+                className={INPUT_CLS}
+                value={documentId}
+                onChange={(e) => setDocumentId(e.target.value)}
+                placeholder="user-1001"
+              />
+            </div>
+          </div>
+          <div>
+            <label className={LABEL_CLS}>Document Fields (JSON object)</label>
+            <textarea
+              rows={4}
+              className={INPUT_CLS}
+              value={fieldsText}
+              onChange={(e) => setFieldsText(e.target.value)}
+              placeholder='{"displayName": "Dev User", "age": 30}'
+            />
+          </div>
+          <div data-action-toolbar="true" className="flex flex-wrap gap-2">
+            <Btn
+              variant="primary"
+              icon={PlusCircle}
+              onClick={handleUpsert}
+              disabled={!running || !upCollection.trim() || !fieldsText.trim()}
+              busy={busy === 'UPSERT_DOCUMENT'}
+              featureId="EMU_BTN_UPSERT_DOCUMENT"
+            >
+              Upsert Document
+            </Btn>
+          </div>
+        </Panel>
+
+        <Panel title="List Documents in Collection" icon={FileText}>
           <div>
             <label className={LABEL_CLS}>Collection</label>
             <input
               className={INPUT_CLS}
-              value={upCollection}
-              onChange={(e) => setUpCollection(e.target.value)}
+              value={collectionId}
+              onChange={(e) => setCollectionId(e.target.value)}
               placeholder="users"
             />
           </div>
-          <div>
-            <label className={LABEL_CLS}>Document ID (blank = auto)</label>
-            <input
-              className={INPUT_CLS}
-              value={documentId}
-              onChange={(e) => setDocumentId(e.target.value)}
-              placeholder="user-1001"
-            />
+          <div data-action-toolbar="true" className="flex flex-wrap gap-2">
+            <Btn
+              icon={FileText}
+              onClick={() => list()}
+              disabled={!running || !collectionId.trim()}
+              busy={busy === 'LIST_DOCUMENTS'}
+              featureId="EMU_BTN_LIST_DOCUMENTS"
+            >
+              List Documents
+            </Btn>
           </div>
+          {docs && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] text-zinc-500">
+                {docs.count} document(s) in <Chip>{docs.collectionId}</Chip>.
+              </div>
+              {(docs.documents || []).map((d) => (
+                <div
+                  key={d.name}
+                  className="rounded-md border border-zinc-200 dark:border-zinc-800 p-2 space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <Chip>{d.documentId}</Chip>
+                    <Btn
+                      variant="danger"
+                      icon={Trash2}
+                      onClick={() => handleDelete(d)}
+                      featureId="EMU_BTN_DELETE_DOCUMENT"
+                      ariaLabel={`Delete Document ${d.documentId}`}
+                    >
+                      Delete Document
+                    </Btn>
+                  </div>
+                  <JsonBlock value={d.data} />
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+      </div>
+
+      <Panel
+        title="Local Firestore Security Rules Binder (--rules=firestore.rules)"
+        icon={ShieldCheck}
+        right={
+          rulesMeta?.rulesPath ? (
+            <StatusPill tone="emerald">RULES STAGED</StatusPill>
+          ) : (
+            <StatusPill tone="zinc">DEFAULT OPEN EMULATOR RULES</StatusPill>
+          )
+        }
+      >
+        <div data-action-toolbar="true" className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] font-mono uppercase text-zinc-500 mr-1">
+            Templates:
+          </span>
+          {FIRESTORE_RULES_TEMPLATES.map((tpl) => (
+            <Btn
+              key={tpl.id}
+              onClick={() => setRulesText(tpl.rules)}
+              featureId={`EMU_BTN_FS_RULES_TPL_${tpl.id}`}
+            >
+              {tpl.label}
+            </Btn>
+          ))}
         </div>
-        <div>
-          <label className={LABEL_CLS}>Document Fields (JSON object)</label>
-          <textarea
-            rows={4}
-            className={INPUT_CLS}
-            value={fieldsText}
-            onChange={(e) => setFieldsText(e.target.value)}
-            placeholder='{"displayName": "Dev User", "age": 30}'
-          />
-        </div>
-        <div data-action-toolbar="true" className="flex flex-wrap gap-2">
+        <textarea
+          rows={6}
+          className={INPUT_CLS}
+          value={rulesText}
+          onChange={(e) => setRulesText(e.target.value)}
+          placeholder="Paste firestore.rules here to enforce local security rules via --rules=..."
+        />
+        <div data-action-toolbar="true" className="flex flex-wrap items-center gap-2">
           <Btn
             variant="primary"
-            icon={PlusCircle}
-            onClick={handleUpsert}
-            disabled={!running || !upCollection.trim() || !fieldsText.trim()}
-            busy={busy === 'UPSERT_DOCUMENT'}
-            featureId="EMU_BTN_UPSERT_DOCUMENT"
+            icon={ShieldCheck}
+            busy={busy === 'SAVE_RULES_FILE'}
+            onClick={() => handleSaveRules(running)}
+            featureId="EMU_BTN_SAVE_FS_RULES"
           >
-            Upsert Document
+            {running ? 'Save & Hot-Restart Firestore with --rules' : 'Stage firestore.rules for Next Start'}
           </Btn>
+          {rulesText && (
+            <Btn
+              icon={RotateCcw}
+              busy={busy === 'SAVE_RULES_FILE'}
+              onClick={() => {
+                setRulesText('');
+                run('SAVE_RULES_FILE', { rulesText: '', restartIfRunning: running }).then((d) => {
+                  if (d) {
+                    setRulesMeta(d);
+                    toast(d.message || 'Cleared custom rules.');
+                  }
+                });
+              }}
+              featureId="EMU_BTN_CLEAR_FS_RULES"
+            >
+              Clear Custom Rules
+            </Btn>
+          )}
+          {rulesMeta?.rulesPath && (
+            <Chip>{rulesMeta.rulesPath}</Chip>
+          )}
         </div>
-      </Panel>
-
-      <Panel title="List Documents in Collection" icon={FileText}>
-        <div>
-          <label className={LABEL_CLS}>Collection</label>
-          <input
-            className={INPUT_CLS}
-            value={collectionId}
-            onChange={(e) => setCollectionId(e.target.value)}
-            placeholder="users"
-          />
-        </div>
-        <div data-action-toolbar="true" className="flex flex-wrap gap-2">
-          <Btn
-            icon={FileText}
-            onClick={() => list()}
-            disabled={!running || !collectionId.trim()}
-            busy={busy === 'LIST_DOCUMENTS'}
-            featureId="EMU_BTN_LIST_DOCUMENTS"
-          >
-            List Documents
-          </Btn>
-        </div>
-        {docs && (
-          <div className="space-y-1.5">
-            <div className="text-[11px] text-zinc-500">
-              {docs.count} document(s) in <Chip>{docs.collectionId}</Chip>.
-            </div>
-            {(docs.documents || []).map((d) => (
-              <div
-                key={d.name}
-                className="rounded-md border border-zinc-200 dark:border-zinc-800 p-2 space-y-1"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <Chip>{d.documentId}</Chip>
-                  <Btn
-                    variant="danger"
-                    icon={Trash2}
-                    onClick={() => handleDelete(d)}
-                    featureId="EMU_BTN_DELETE_DOCUMENT"
-                    ariaLabel={`Delete Document ${d.documentId}`}
-                  >
-                    Delete Document
-                  </Btn>
-                </div>
-                <JsonBlock value={d.data} />
-              </div>
-            ))}
-          </div>
-        )}
       </Panel>
     </div>
   );
 }
 
+const SPANNER_SQL_TEMPLATES = [
+  {
+    id: 'GRAPH_DDL',
+    label: '1. Graph Tables DDL',
+    dialect: 'GOOGLE_STANDARD_SQL',
+    sql: `CREATE TABLE FinAccount (
+  id INT64 NOT NULL,
+  owner STRING(128),
+  risk_tier STRING(32)
+) PRIMARY KEY (id);
+
+CREATE TABLE FinTransfer (
+  id INT64 NOT NULL,
+  t_id INT64 NOT NULL,
+  to_id INT64 NOT NULL,
+  amount FLOAT64,
+  FOREIGN KEY (to_id) REFERENCES FinAccount (id)
+) PRIMARY KEY (id, t_id),
+  INTERLEAVE IN PARENT FinAccount ON DELETE CASCADE`,
+  },
+  {
+    id: 'SEED_DATA',
+    label: '2. Insert Sample Rows',
+    dialect: 'GOOGLE_STANDARD_SQL',
+    sql: `INSERT INTO FinAccount (id, owner, risk_tier) VALUES (1, 'Treasury Vault', 'LOW'), (2, 'Edge Gateway', 'HIGH')`,
+  },
+  {
+    id: 'PROP_GRAPH',
+    label: '3. CREATE PROPERTY GRAPH',
+    dialect: 'GOOGLE_STANDARD_SQL',
+    sql: `CREATE OR REPLACE PROPERTY GRAPH FinGraph
+  NODE TABLES (FinAccount)
+  EDGE TABLES (
+    FinTransfer
+      SOURCE KEY (id) REFERENCES FinAccount (id)
+      DESTINATION KEY (to_id) REFERENCES FinAccount (id)
+      LABEL Transfers
+  )`,
+  },
+  {
+    id: 'QUERY_ACCOUNTS',
+    label: '4. Query Accounts',
+    dialect: 'GOOGLE_STANDARD_SQL',
+    sql: `SELECT id, owner, risk_tier FROM FinAccount ORDER BY id`,
+  },
+  {
+    id: 'PG_CATALOG',
+    label: 'PG: Inspect Tables',
+    dialect: 'POSTGRESQL',
+    sql: `SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public'`,
+  },
+];
+
 function SpannerPanel({ run, busy, running, toast }) {
   const [instances, setInstances] = useState([]);
   const [databases, setDatabases] = useState([]);
-  const [instanceId, setInstanceId] = useState('');
-  const [databaseId, setDatabaseId] = useState('');
-  const [sql, setSql] = useState('');
+  const [instanceId, setInstanceId] = useState('local-instance');
+  const [databaseId, setDatabaseId] = useState('local-db');
+  const [databaseDialect, setDatabaseDialect] = useState('GOOGLE_STANDARD_SQL');
+  const [sql, setSql] = useState('SELECT 1 AS local_spanner_ready');
   const [result, setResult] = useState(null);
 
   const refresh = useCallback(async () => {
@@ -884,11 +1055,12 @@ function SpannerPanel({ run, busy, running, toast }) {
     const data = await run('BOOTSTRAP_INSTANCE_DB', {
       instanceId: instanceId.trim() || undefined,
       databaseId: databaseId.trim() || undefined,
+      databaseDialect,
     });
     if (data) {
       setInstanceId(data.instanceId);
       setDatabaseId(data.databaseId);
-      toast(`Local Spanner ${data.databaseName} is ready.`);
+      toast(`Local Spanner ${data.databaseName} (${data.databaseDialect}) is ready.`);
       await refresh();
     }
   };
@@ -907,8 +1079,8 @@ function SpannerPanel({ run, busy, running, toast }) {
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-      <Panel title="Bootstrap Local Instance & Database" icon={Layers}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <Panel title="Bootstrap Local Instance & Database (GoogleSQL or PostgreSQL)" icon={Layers}>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
             <label className={LABEL_CLS}>Instance ID</label>
             <input
@@ -927,6 +1099,17 @@ function SpannerPanel({ run, busy, running, toast }) {
               placeholder="local-db"
             />
           </div>
+          <div>
+            <label className={LABEL_CLS}>SQL Dialect (SDK 595)</label>
+            <select
+              className={INPUT_CLS}
+              value={databaseDialect}
+              onChange={(e) => setDatabaseDialect(e.target.value)}
+            >
+              <option value="GOOGLE_STANDARD_SQL">GOOGLE_STANDARD_SQL</option>
+              <option value="POSTGRESQL">POSTGRESQL (PG Interface)</option>
+            </select>
+          </div>
         </div>
         <div data-action-toolbar="true" className="flex flex-wrap gap-2">
           <Btn
@@ -937,7 +1120,7 @@ function SpannerPanel({ run, busy, running, toast }) {
             busy={busy === 'BOOTSTRAP_INSTANCE_DB'}
             featureId="EMU_BTN_BOOTSTRAP_SPANNER"
           >
-            Bootstrap Local Instance
+            Bootstrap Local Instance &amp; DB
           </Btn>
           <Btn
             icon={RefreshCw}
@@ -958,24 +1141,45 @@ function SpannerPanel({ run, busy, running, toast }) {
           {instances.map((i) => (
             <div
               key={i.name}
-              className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300"
+              className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-1.5"
             >
-              <Chip>{i.instanceId}</Chip>{' '}
-              <span className="text-zinc-500">
-                databases:{' '}
-                {databases
-                  .filter((d) => d.instanceId === i.instanceId)
-                  .map((d) => d.databaseId)
-                  .join(', ') || 'none'}
-              </span>
+              <Chip>{i.instanceId}</Chip>
+              <span className="text-zinc-500">databases:</span>
+              {databases
+                .filter((d) => d.instanceId === i.instanceId)
+                .map((d) => (
+                  <button
+                    key={d.name}
+                    type="button"
+                    onClick={() => {
+                      setInstanceId(d.instanceId);
+                      setDatabaseId(d.databaseId);
+                      setDatabaseDialect(d.databaseDialect || 'GOOGLE_STANDARD_SQL');
+                    }}
+                    className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-[10.5px] font-mono cursor-pointer hover:border-amber-500"
+                  >
+                    {d.databaseId} ({d.databaseDialect === 'POSTGRESQL' ? 'PG' : 'GoogleSQL'})
+                  </button>
+                ))}
             </div>
           ))}
         </div>
       </Panel>
 
-      <Panel title="Execute Local SQL (Query, DDL, DML)" icon={Terminal}>
+      <Panel title="Execute Local SQL (Query, DDL, DML & Spanner Graph)" icon={Terminal}>
+        <div data-action-toolbar="true" className="flex flex-wrap items-center gap-1.5">
+          {SPANNER_SQL_TEMPLATES.map((tpl) => (
+            <Btn
+              key={tpl.id}
+              onClick={() => setSql(tpl.sql)}
+              featureId={`EMU_BTN_SPANNER_TPL_${tpl.id}`}
+            >
+              {tpl.label}
+            </Btn>
+          ))}
+        </div>
         <div>
-          <label className={LABEL_CLS}>SQL Statement</label>
+          <label className={LABEL_CLS}>SQL / DDL Statement</label>
           <textarea
             rows={5}
             className={INPUT_CLS}
@@ -1049,20 +1253,63 @@ function SpannerPanel({ run, busy, running, toast }) {
   );
 }
 
-function BigtablePanel({ run, busy, running, em, projectId, toast, copy, copiedKey }) {
+function BigtablePanel({
+  run,
+  busy,
+  running,
+  em,
+  cbtInstalled,
+  onInstallCbt,
+  installingCbt,
+  projectId,
+  toast,
+  copy,
+  copiedKey,
+}) {
   const [probe, setProbe] = useState(null);
-  const [instanceName, setInstanceName] = useState('');
+  const [instanceName, setInstanceName] = useState('local-bt');
+  const [tables, setTables] = useState([]);
+  const [newTable, setNewTable] = useState('events');
+  const [newFamily, setNewFamily] = useState('cf1');
+  const [writeTable, setWriteTable] = useState('events');
+  const [writeFamily, setWriteFamily] = useState('cf1');
+  const [rowKey, setRowKey] = useState('sensor#eu-west1#001');
+  const [columnName, setColumnName] = useState('status');
+  const [cellValue, setCellValue] = useState('HEALTHY_99_99');
+  const [readPrefix, setReadPrefix] = useState('');
+  const [scanData, setScanData] = useState(null);
+
   const port = em?.port;
-  const inst = instanceName.trim() || 'your-bt-instance';
+  const inst = instanceName.trim() || 'local-bt';
   const proj = projectId || 'your-gcp-project';
   const cbtPrefix = `BIGTABLE_EMULATOR_HOST=127.0.0.1:${port ?? '<port>'} cbt -project=${proj} -instance=${inst}`;
   const commands = [
-    `${cbtPrefix} createtable events`,
-    `${cbtPrefix} createfamily events cf1`,
-    `${cbtPrefix} set events row1 cf1:message=hello`,
-    `${cbtPrefix} read events`,
+    `${cbtPrefix} createtable ${newTable || 'events'}`,
+    `${cbtPrefix} createfamily ${newTable || 'events'} ${newFamily || 'cf1'}`,
+    `${cbtPrefix} set ${writeTable || 'events'} ${rowKey || 'row1'} ${writeFamily || 'cf1'}:${columnName || 'message'}=${cellValue || 'hello'}`,
+    `${cbtPrefix} read ${writeTable || 'events'}`,
     `${cbtPrefix} ls`,
   ];
+
+  const refreshTables = useCallback(async () => {
+    if (!running || !cbtInstalled) return;
+    const data = await run('LIST_TABLES', { instanceId: inst });
+    if (data?.tables) {
+      setTables(data.tables);
+      if (data.tables[0]) {
+        setWriteTable((cur) => cur || data.tables[0].tableName);
+        if (data.tables[0].columnFamilies?.[0]) {
+          setWriteFamily((cur) => cur || data.tables[0].columnFamilies[0]);
+        }
+      }
+    }
+  }, [run, running, cbtInstalled, inst]);
+
+  useEffect(() => {
+    if (running && cbtInstalled) {
+      refreshTables();
+    }
+  }, [running, cbtInstalled, refreshTables]);
 
   const handleProbe = async () => {
     const data = await run('PROBE_PORT');
@@ -1076,49 +1323,323 @@ function BigtablePanel({ run, busy, running, em, projectId, toast, copy, copiedK
     }
   };
 
+  const handleCreateTable = async () => {
+    const data = await run('CREATE_TABLE_WITH_FAMILY', {
+      instanceId: inst,
+      tableName: newTable.trim(),
+      familyName: newFamily.trim() || 'cf1',
+    });
+    if (data) {
+      toast(`Created local Bigtable table "${data.tableName}" (family "${data.familyName}").`);
+      setWriteTable(data.tableName);
+      setWriteFamily(data.familyName);
+      await refreshTables();
+    }
+  };
+
+  const handlePutCell = async () => {
+    const data = await run('PUT_CELL', {
+      instanceId: inst,
+      tableName: writeTable.trim(),
+      familyName: writeFamily.trim(),
+      rowKey: rowKey.trim(),
+      column: columnName.trim(),
+      value: cellValue,
+    });
+    if (data) {
+      toast(`Wrote ${data.qualifier} to row "${data.rowKey}" in "${data.tableName}".`);
+      const scan = await run('READ_ROWS', {
+        instanceId: inst,
+        tableName: writeTable.trim(),
+        prefix: readPrefix.trim() || undefined,
+      });
+      if (scan) setScanData(scan);
+    }
+  };
+
+  const handleReadRows = async (targetTbl) => {
+    const tbl = (targetTbl || writeTable).trim();
+    if (!tbl) return;
+    const data = await run('READ_ROWS', {
+      instanceId: inst,
+      tableName: tbl,
+      prefix: readPrefix.trim() || undefined,
+    });
+    if (data) {
+      setScanData(data);
+      toast(`Scanned ${data.count} row(s) from local Bigtable table "${tbl}".`);
+    }
+  };
+
+  const handleDeleteTable = async (tblName) => {
+    const data = await run('DELETE_TABLE', {
+      instanceId: inst,
+      tableName: tblName,
+    });
+    if (data) {
+      toast(`Deleted local Bigtable table "${tblName}".`);
+      if (scanData?.tableName === tblName) setScanData(null);
+      await refreshTables();
+    }
+  };
+
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-      <Panel title="Live gRPC / TCP Socket Health Probe" icon={Wifi}>
-        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
-          The Bigtable emulator speaks binary gRPC, so health is verified with a
-          real TCP connect to <Chip>127.0.0.1:{port ?? 'n/a'}</Chip>.
-        </p>
-        <div data-action-toolbar="true" className="flex flex-wrap gap-2">
+    <div className="space-y-3">
+      {!cbtInstalled && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5 max-w-2xl">
+            <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+              <span>Official Google Cloud &ldquo;cbt&rdquo; CLI Component Not Installed Yet</span>
+            </div>
+            <p className="text-[11px] text-zinc-600 dark:text-zinc-300">
+              Install <Chip>cbt</Chip> in 1 click to unlock interactive table creation, column-family management, cell writes, and live row scans against <Chip>BIGTABLE_EMULATOR_HOST</Chip>.
+            </p>
+          </div>
           <Btn
-            icon={Wifi}
-            onClick={handleProbe}
-            busy={busy === 'PROBE_PORT'}
-            featureId="EMU_BTN_PROBE_PORT"
-            disabled={!running && !em}
+            variant="primary"
+            icon={Download}
+            busy={installingCbt}
+            onClick={onInstallCbt}
+            featureId="EMU_BTN_INSTALL_CBT"
           >
-            Probe TCP Port
+            Install cbt CLI Component
           </Btn>
         </div>
-        {probe && (
-          <div className="space-y-1 text-[11px] font-mono text-zinc-700 dark:text-zinc-300">
-            <div>
-              Socket:{' '}
-              <StatusPill tone={probe.portOpen ? 'emerald' : 'zinc'}>
-                {probe.portOpen ? 'OPEN' : 'CLOSED'}
-              </StatusPill>{' '}
-              RTT {fmtNum(probe.tcpRttMs, ' ms')}
-            </div>
-            {probe.httpBanner && <div>Banner: {probe.httpBanner}</div>}
-            <div className="text-zinc-500">Probed at {probe.probedAt}</div>
-          </div>
-        )}
-      </Panel>
+      )}
 
-      <Panel title="cbt CLI Command Generator" icon={Terminal}>
-        <div>
-          <label className={LABEL_CLS}>Instance ID</label>
-          <input
-            className={INPUT_CLS}
-            value={instanceName}
-            onChange={(e) => setInstanceName(e.target.value)}
-            placeholder="your-bt-instance"
-          />
-        </div>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+        <Panel title="Create Bigtable Table & Column Family (Live cbt)" icon={Table2}>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label className={LABEL_CLS}>Instance ID</label>
+              <input
+                className={INPUT_CLS}
+                value={instanceName}
+                onChange={(e) => setInstanceName(e.target.value)}
+                placeholder="local-bt"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Table Name</label>
+              <input
+                className={INPUT_CLS}
+                value={newTable}
+                onChange={(e) => setNewTable(e.target.value)}
+                placeholder="events"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Column Family</label>
+              <input
+                className={INPUT_CLS}
+                value={newFamily}
+                onChange={(e) => setNewFamily(e.target.value)}
+                placeholder="cf1"
+              />
+            </div>
+          </div>
+          <div data-action-toolbar="true" className="flex flex-wrap gap-2">
+            <Btn
+              variant="primary"
+              icon={PlusCircle}
+              onClick={handleCreateTable}
+              disabled={!running || !cbtInstalled || !newTable.trim()}
+              busy={busy === 'CREATE_TABLE_WITH_FAMILY'}
+              featureId="EMU_BTN_BT_CREATE_TABLE"
+            >
+              Create Table &amp; Family
+            </Btn>
+            <Btn
+              icon={RefreshCw}
+              onClick={refreshTables}
+              disabled={!running || !cbtInstalled}
+              busy={busy === 'LIST_TABLES'}
+              featureId="EMU_BTN_BT_LIST_TABLES"
+            >
+              List Local Tables
+            </Btn>
+            <Btn
+              icon={Wifi}
+              onClick={handleProbe}
+              busy={busy === 'PROBE_PORT'}
+              featureId="EMU_BTN_PROBE_PORT"
+              disabled={!running && !em}
+            >
+              Probe gRPC Port
+            </Btn>
+          </div>
+
+          {probe && (
+            <div className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-2">
+              <StatusPill tone={probe.portOpen ? 'emerald' : 'zinc'}>
+                {probe.portOpen ? 'gRPC SOCKET OPEN' : 'CLOSED'}
+              </StatusPill>
+              <span>RTT {fmtNum(probe.tcpRttMs, ' ms')}</span>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            {tables.length === 0 && (
+              <div className="text-[11px] text-zinc-500">
+                {cbtInstalled
+                  ? 'No local Bigtable tables yet.'
+                  : 'Install cbt above to inspect local Bigtable tables.'}
+              </div>
+            )}
+            {tables.map((t) => (
+              <div
+                key={t.tableName}
+                className="rounded-md border border-zinc-200 dark:border-zinc-800 p-2 flex flex-wrap items-center justify-between gap-2"
+              >
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                  <Chip>{t.tableName}</Chip>
+                  <span className="text-zinc-500">
+                    families: {(t.columnFamilies || []).join(', ') || 'none'}
+                  </span>
+                </div>
+                <div data-action-toolbar="true" className="flex items-center gap-1.5">
+                  <Btn
+                    onClick={() => {
+                      setWriteTable(t.tableName);
+                      if (t.columnFamilies?.[0]) setWriteFamily(t.columnFamilies[0]);
+                      handleReadRows(t.tableName);
+                    }}
+                    featureId="EMU_BTN_BT_SCAN_TABLE"
+                  >
+                    Scan Rows
+                  </Btn>
+                  <Btn
+                    variant="danger"
+                    icon={Trash2}
+                    onClick={() => handleDeleteTable(t.tableName)}
+                    busy={busy === 'DELETE_TABLE'}
+                    featureId="EMU_BTN_BT_DELETE_TABLE"
+                    ariaLabel={`Delete Table ${t.tableName}`}
+                  >
+                    Delete
+                  </Btn>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+
+        <Panel title="Write Cell & Scan Wide-Column Rows" icon={Terminal}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label className={LABEL_CLS}>Table</label>
+              <input
+                className={INPUT_CLS}
+                value={writeTable}
+                onChange={(e) => setWriteTable(e.target.value)}
+                placeholder="events"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Family</label>
+              <input
+                className={INPUT_CLS}
+                value={writeFamily}
+                onChange={(e) => setWriteFamily(e.target.value)}
+                placeholder="cf1"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Column</label>
+              <input
+                className={INPUT_CLS}
+                value={columnName}
+                onChange={(e) => setColumnName(e.target.value)}
+                placeholder="status"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Row Key</label>
+              <input
+                className={INPUT_CLS}
+                value={rowKey}
+                onChange={(e) => setRowKey(e.target.value)}
+                placeholder="sensor#001"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label className={LABEL_CLS}>Cell Value</label>
+              <input
+                className={INPUT_CLS}
+                value={cellValue}
+                onChange={(e) => setCellValue(e.target.value)}
+                placeholder="HEALTHY"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Row Prefix Filter (optional)</label>
+              <input
+                className={INPUT_CLS}
+                value={readPrefix}
+                onChange={(e) => setReadPrefix(e.target.value)}
+                placeholder="sensor#"
+              />
+            </div>
+          </div>
+          <div data-action-toolbar="true" className="flex flex-wrap gap-2">
+            <Btn
+              variant="primary"
+              icon={Send}
+              onClick={handlePutCell}
+              disabled={!running || !cbtInstalled || !writeTable.trim() || !rowKey.trim()}
+              busy={busy === 'PUT_CELL'}
+              featureId="EMU_BTN_BT_PUT_CELL"
+            >
+              Write Cell
+            </Btn>
+            <Btn
+              icon={Inbox}
+              onClick={() => handleReadRows()}
+              disabled={!running || !cbtInstalled || !writeTable.trim()}
+              busy={busy === 'READ_ROWS'}
+              featureId="EMU_BTN_BT_READ_ROWS"
+            >
+              Read Rows
+            </Btn>
+          </div>
+
+          {scanData && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] text-zinc-500">
+                {scanData.count} row(s) scanned from <Chip>{scanData.tableName}</Chip>.
+              </div>
+              <div className="max-h-56 overflow-auto space-y-1.5">
+                {(scanData.rows || []).map((r) => (
+                  <div
+                    key={r.rowKey}
+                    className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 text-[11px] font-mono space-y-1"
+                  >
+                    <div className="font-bold text-amber-700 dark:text-amber-300">
+                      Row: {r.rowKey}
+                    </div>
+                    {(r.cells || []).map((c, idx) => (
+                      <div
+                        key={`${c.qualifier}-${idx}`}
+                        className="flex flex-wrap items-baseline justify-between gap-2 text-zinc-800 dark:text-zinc-200"
+                      >
+                        <span>
+                          <Chip>{c.qualifier}</Chip> = {c.value}
+                        </span>
+                        <span className="text-[10px] text-zinc-500">{c.timestamp}</span>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Panel>
+      </div>
+
+      <Panel title="Equivalent cbt CLI Commands" icon={FileCode2}>
         <div className="space-y-1.5">
           {commands.map((cmd, idx) => (
             <div key={cmd} className="flex items-start gap-2">
@@ -1129,7 +1650,7 @@ function BigtablePanel({ run, busy, running, em, projectId, toast, copy, copiedK
                 featureId="EMU_BTN_COPY_CBT_COMMAND"
                 ariaLabel={`Copy cbt Command ${idx + 1}`}
               >
-                Copy cbt Command
+                Copy
               </Btn>
             </div>
           ))}
@@ -1172,6 +1693,10 @@ export default function LocalCloudEmulatorsStudio({
   const [busy, setBusy] = useState('');
   const [portDraft, setPortDraft] = useState({});
   const [runtimeDraft, setRuntimeDraft] = useState({});
+  const [storeOnDiskDraft, setStoreOnDiskDraft] = useState({});
+  const [faultInjectionDraft, setFaultInjectionDraft] = useState(false);
+  const [firestoreEditionDraft, setFirestoreEditionDraft] = useState('standard');
+  const [smokeReport, setSmokeReport] = useState(null);
   const [remediation, setRemediation] = useState({});
   const [probeResults, setProbeResults] = useState({});
   const [copiedKey, setCopiedKey] = useState(null);
@@ -1221,6 +1746,25 @@ export default function LocalCloudEmulatorsStudio({
                 port: String(e.port ?? ''),
                 restPort: e.restPort ? String(e.restPort) : '',
               };
+            }
+          });
+          return next;
+        });
+        setStoreOnDiskDraft((prev) => {
+          const next = { ...prev };
+          (res.data?.emulators || []).forEach((e) => {
+            if (next[e.emulatorType] === undefined) {
+              next[e.emulatorType] = Boolean(e.storeOnDisk || e.diskSnapshotAvailable);
+            }
+            if (e.emulatorType === 'SPANNER' && e.enableFaultInjection !== undefined) {
+              setFaultInjectionDraft((cur) =>
+                e.status === 'RUNNING' ? Boolean(e.enableFaultInjection) : cur
+              );
+            }
+            if (e.emulatorType === 'FIRESTORE' && e.firestoreEdition) {
+              setFirestoreEditionDraft((cur) =>
+                e.status === 'RUNNING' ? e.firestoreEdition : cur
+              );
             }
           });
           return next;
@@ -1293,7 +1837,9 @@ export default function LocalCloudEmulatorsStudio({
         restPort:
           type === 'SPANNER' ? Number(d.restPort) || em?.restPort : undefined,
         runtimeMode: runtimeDraft[type] || em?.runtimeMode || 'GCLOUD_CLI',
-        storeOnDisk: false,
+        storeOnDisk: Boolean(storeOnDiskDraft[type]),
+        enableFaultInjection: type === 'SPANNER' ? Boolean(faultInjectionDraft) : undefined,
+        firestoreEdition: type === 'FIRESTORE' ? firestoreEditionDraft : undefined,
       });
       toast(res.data?.message || `${EMULATOR_META[type].short} emulator started.`);
       await fetchOverview(true);
@@ -1306,6 +1852,66 @@ export default function LocalCloudEmulatorsStudio({
         stderrTail: data.stderrTail || '',
       });
       toast(errorText(err, 'Failed to start local emulator.'));
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const handleStartAll = async () => {
+    setBusy('start-all');
+    try {
+      const res = await axios.post(`${base}/start`, {
+        startAll: true,
+      });
+      toast(res.data?.message || 'Started installed local emulators.');
+      await fetchOverview(true);
+    } catch (err) {
+      if (!isCancelled(err)) {
+        toast(errorText(err, 'Failed to start all local emulators.'));
+      }
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const handleRunSmokeTest = async () => {
+    setBusy('smoke-test');
+    try {
+      const res = await axios.post(`${base}/smoke-test`, {});
+      setSmokeReport(res.data);
+      toast(
+        `Local roundtrip smoke verified: ${res.data?.passedCount ?? 0}/${
+          res.data?.testedCount ?? 0
+        } running emulator(s) passed.`
+      );
+    } catch (err) {
+      if (!isCancelled(err)) {
+        toast(errorText(err, 'Local roundtrip smoke test failed.'));
+      }
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const handleInstallComponentId = async (componentId, targetKey = 'BIGTABLE') => {
+    if (!componentId) return;
+    setBusy(`install-${componentId}`);
+    setRemed(targetKey, null);
+    try {
+      const res = await axios.post(`${base}/install-component`, {
+        componentId,
+      });
+      toast(res.data?.message || `Installed ${componentId}.`);
+      await fetchOverview(true, true);
+    } catch (err) {
+      if (isCancelled(err)) return;
+      const data = err.response?.data || {};
+      setRemed(targetKey, {
+        error: errorText(err, `Failed to install ${componentId}.`),
+        cmd: data.manualInstallCmd || data.installCommand || '',
+        stderrTail: '',
+      });
+      toast(errorText(err, `Failed to install ${componentId}.`));
     } finally {
       setBusy('');
     }
@@ -1417,6 +2023,7 @@ export default function LocalCloudEmulatorsStudio({
   const openWorkbench = (type) => {
     setWorkbenchType(type);
     setActiveSubTab('LIVE_WORKBENCH');
+    onSubTabChange?.('LIVE_WORKBENCH');
   };
 
   const handleClone = async (type) => {
@@ -1545,7 +2152,10 @@ export default function LocalCloudEmulatorsStudio({
               data-subtab-id={tab.id}
               data-feature-id={`EMU_TAB_${tab.id}`}
               title={tab.shortDesc}
-              onClick={() => setActiveSubTab(tab.id)}
+              onClick={() => {
+                setActiveSubTab(tab.id);
+                onSubTabChange?.(tab.id);
+              }}
               className={`px-3 h-9 rounded-md border text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition ${
                 isActive ? TAB_ACTIVE : TAB_INACTIVE
               }`}
@@ -1618,6 +2228,27 @@ export default function LocalCloudEmulatorsStudio({
         >
           Refresh Fleet
         </Btn>
+        {activeCount < emulators.filter((e) => e.componentInstalled && e.javaRuntimeSatisfied).length && (
+          <Btn
+            variant="primary"
+            icon={Play}
+            busy={busy === 'start-all'}
+            onClick={handleStartAll}
+            featureId="EMU_BTN_START_ALL"
+          >
+            Start All Installed ({emulators.filter((e) => e.componentInstalled && e.javaRuntimeSatisfied).length})
+          </Btn>
+        )}
+        {activeCount > 0 && (
+          <Btn
+            icon={Zap}
+            busy={busy === 'smoke-test'}
+            onClick={handleRunSmokeTest}
+            featureId="EMU_BTN_SMOKE_TEST"
+          >
+            Verify Running Emulators ({activeCount})
+          </Btn>
+        )}
         {activeCount > 0 && (
           <Btn
             variant="danger"
@@ -1635,6 +2266,41 @@ export default function LocalCloudEmulatorsStudio({
           </span>
         )}
       </div>
+
+      {smokeReport && (
+        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <span>
+                End-to-End Local Loopback Roundtrip Benchmark: {smokeReport.passedCount}/
+                {smokeReport.testedCount} Passed
+              </span>
+            </div>
+            <span className="text-[10px] font-mono text-zinc-500">
+              {smokeReport.testedAt}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {(smokeReport.results || []).map((r) => (
+              <div
+                key={r.emulatorType}
+                className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2 text-[11px] font-mono space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                    {EMULATOR_META[r.emulatorType]?.short || r.emulatorType}
+                  </span>
+                  <StatusPill tone={r.ok ? 'emerald' : 'amber'}>
+                    {r.ok ? `${r.roundtripMs} ms` : 'FAILED'}
+                  </StatusPill>
+                </div>
+                <div className="text-[10px] text-zinc-500">{r.detail}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {loadError && (
         <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
@@ -1764,13 +2430,84 @@ export default function LocalCloudEmulatorsStudio({
                       setRuntimeDraft((prev) => ({ ...prev, [type]: e.target.value }))
                     }
                   >
-                    {RUNTIME_MODES.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.label}
-                      </option>
-                    ))}
+                    {RUNTIME_MODES.map((m) => {
+                      const dockerDisabled = m.id === 'DOCKER' && host.dockerAvailable === false;
+                      return (
+                        <option key={m.id} value={m.id} disabled={dockerDisabled}>
+                          {dockerDisabled ? `${m.label} — daemon unavailable` : m.label}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
+              </div>
+
+              {/* Persistence & SDK 595.0.0 Native Runtime Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/60 px-2.5 py-1.5 text-[11px] font-mono">
+                {['PUBSUB', 'FIRESTORE', 'DATASTORE'].includes(type) ? (
+                  <label className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      disabled={running}
+                      checked={Boolean(storeOnDiskDraft[type])}
+                      onChange={(e) =>
+                        setStoreOnDiskDraft((prev) => ({
+                          ...prev,
+                          [type]: e.target.checked,
+                        }))
+                      }
+                      className="accent-amber-500"
+                    />
+                    <HardDrive className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Persist State on Disk</span>
+                    {em.diskSnapshotAvailable && (
+                      <StatusPill tone="emerald">Snapshot Ready</StatusPill>
+                    )}
+                  </label>
+                ) : (
+                  <span className="text-[10px] text-zinc-500">
+                    In-memory local engine ($0.00/hr)
+                  </span>
+                )}
+
+                {type === 'SPANNER' && (
+                  <label
+                    title="Passes --enable-fault-injection=true to test transaction abort-retry resilience"
+                    className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      disabled={running}
+                      checked={Boolean(faultInjectionDraft)}
+                      onChange={(e) => setFaultInjectionDraft(e.target.checked)}
+                      className="accent-amber-500"
+                    />
+                    <span>Chaos Fault Injection (--enable-fault-injection)</span>
+                  </label>
+                )}
+
+                {type === 'FIRESTORE' && (
+                  <div className="inline-flex items-center gap-1.5">
+                    <span className="text-[10px] uppercase text-zinc-500">Edition:</span>
+                    <select
+                      disabled={running}
+                      value={firestoreEditionDraft}
+                      onChange={(e) => setFirestoreEditionDraft(e.target.value)}
+                      className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-800 dark:text-zinc-200"
+                    >
+                      <option value="standard">Standard</option>
+                      <option value="enterprise">Enterprise (SDK 595)</option>
+                    </select>
+                  </div>
+                )}
+
+                {type === 'BIGTABLE' && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <StatusPill tone={host.cbtInstalled ? 'emerald' : 'amber'}>
+                      {host.cbtInstalled ? 'cbt CLI Ready' : 'cbt CLI Optional'}
+                    </StatusPill>
+                  </span>
+                )}
               </div>
 
               {em.installHint && !running && !rm && (
@@ -2038,7 +2775,13 @@ export default function LocalCloudEmulatorsStudio({
         <DatastorePanel run={runWorkbench} busy={wbBusyAction} running={wbRunning} toast={toast} />
       )}
       {workbenchType === 'FIRESTORE' && (
-        <FirestorePanel run={runWorkbench} busy={wbBusyAction} running={wbRunning} toast={toast} />
+        <FirestorePanel
+          run={runWorkbench}
+          busy={wbBusyAction}
+          running={wbRunning}
+          toast={toast}
+          onRefreshOverview={() => fetchOverview(true)}
+        />
       )}
       {workbenchType === 'SPANNER' && (
         <SpannerPanel run={runWorkbench} busy={wbBusyAction} running={wbRunning} toast={toast} />
@@ -2049,6 +2792,9 @@ export default function LocalCloudEmulatorsStudio({
           busy={wbBusyAction}
           running={wbRunning}
           em={wbEm}
+          cbtInstalled={Boolean(host.cbtInstalled || wbEm?.cbtInstalled)}
+          onInstallCbt={() => handleInstallComponentId('cbt', 'BIGTABLE')}
+          installingCbt={busy === 'install-cbt'}
           projectId={projectId}
           toast={toast}
           copy={copy}

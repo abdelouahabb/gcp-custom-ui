@@ -816,9 +816,10 @@ export function classifyDestructiveAxiosConfig(config) {
       const emuFriendly = emuDisplayMap[emuType] || `${emuType} Local Emulator`;
       const emuEnvName = emuEnvMap[emuType] || `${emuType}_EMULATOR_HOST`;
 
-      // Exempt non-destructive $0.00 local start & cloud-to-local schema twin seeding
+      // Exempt non-destructive $0.00 local start, roundtrip smoke-test & cloud-to-local schema twin seeding
       if (
         rawUrl.includes('/emulators/start') ||
+        rawUrl.includes('/emulators/smoke-test') ||
         rawUrl.includes('/emulators/clone-cloud-schema')
       ) {
         return null;
@@ -998,7 +999,30 @@ export function classifyDestructiveAxiosConfig(config) {
             impactWarning: `Permanently deletes local document "${colId}/${docId}" from the running Firestore emulator on 127.0.0.1.`,
           };
         }
-        // Exempt non-destructive local workbench actions (LIST_TOPICS, CREATE_TOPIC, PUBLISH_MESSAGE, PULL_MESSAGES, LIST_ENTITIES, PUT_ENTITY, LIST_DOCUMENTS, UPSERT_DOCUMENT, LIST_INSTANCES, BOOTSTRAP_INSTANCE_DB, EXECUTE_SQL, PROBE_PORT)
+        if (wbAct === 'DELETE_TABLE') {
+          const tbl = String(body.tableName || 'events').trim();
+          return {
+            gateType: 'DELETE',
+            releaseTrack: 'GA',
+            title: `Delete Local Bigtable Emulator Table "${tbl}" on 127.0.0.1?`,
+            headerBadge: 'Local Bigtable Emulator Table Deletion Gatekeeper',
+            targetLabel: 'Target Local Bigtable Table',
+            resourceKind: 'Local Cloud Bigtable Emulator Table (BIGTABLE_EMULATOR_HOST)',
+            targetName: `${tbl} (Local Bigtable)`,
+            location: '127.0.0.1 (Local Host)',
+            projectId,
+            method: 'DELETE LOCAL BIGTABLE TABLE',
+            endpoint: rawUrl,
+            confirmLabel: `Confirm & Delete Local Table "${tbl}"`,
+            cancelToast: `Deletion of local Bigtable table "${tbl}" cancelled.`,
+            laymanSummary: `In Plain English: Runs "cbt deletetable ${tbl}" against your local Cloud Bigtable emulator on 127.0.0.1, removing table "${tbl}" and its local rows/column families. Live Cloud Bigtable instances in project "${projectId}" are 100% untouched.`,
+            whatHappensNext: `1. Executes cbt -project=${projectId} deletetable ${tbl} against BIGTABLE_EMULATOR_HOST on 127.0.0.1.\n2. Drops local table "${tbl}" from the emulator memory.\n3. Refreshes the local Bigtable table list in Workbench.`,
+            costWarning:
+              'ZERO CLOUD COST ($0.00): Local Bigtable emulator operations run strictly on 127.0.0.1 at $0.00 Google Cloud cost.',
+            impactWarning: `Permanently deletes local table "${tbl}" from the running Bigtable emulator on 127.0.0.1.`,
+          };
+        }
+        // Exempt non-destructive local workbench actions (LIST_TOPICS, CREATE_TOPIC, PUBLISH_MESSAGE, PULL_MESSAGES, LIST_ENTITIES, PUT_ENTITY, LIST_DOCUMENTS, UPSERT_DOCUMENT, GET_ACTIVE_RULES, SAVE_RULES_FILE, LIST_INSTANCES, BOOTSTRAP_INSTANCE_DB, EXECUTE_SQL, LIST_TABLES, CREATE_TABLE_WITH_FAMILY, PUT_CELL, READ_ROWS, PROBE_PORT)
         return null;
       }
     }

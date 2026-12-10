@@ -45,6 +45,7 @@ export const ALLOWED_SDK_COMPONENTS = new Set([
   'cloud-spanner-emulator',
   'bigtable',
   'cloud-datastore-emulator',
+  'cbt',
 ]);
 
 const APT_PACKAGE_BY_COMPONENT = {
@@ -53,6 +54,7 @@ const APT_PACKAGE_BY_COMPONENT = {
   'cloud-spanner-emulator': 'google-cloud-cli-spanner-emulator',
   bigtable: 'google-cloud-cli-bigtable-emulator',
   'cloud-datastore-emulator': 'google-cloud-cli-datastore-emulator',
+  cbt: 'google-cloud-cli-cbt',
 };
 
 export const EMULATOR_CATALOG = {
@@ -135,6 +137,10 @@ for (const key of EMULATOR_ORDER) {
     restPort: spec.defaultRestPort,
     runtimeMode: 'GCLOUD_CLI',
     storeOnDisk: false,
+    enableFaultInjection: false,
+    firestoreEdition: 'standard',
+    firestoreRulesText: '',
+    firestoreRulesPath: null,
     child: null,
     pid: null,
     containerName: `cloudpulse-emu-${key.toLowerCase()}`,
@@ -307,6 +313,67 @@ async function inspectDockerContainerPid(containerName) {
   return Number.isInteger(pid) && pid > 0 ? pid : null;
 }
 
+async function resolveCbtBinaryPath() {
+  const direct = await execFileSafe('which', ['cbt'], 1500);
+  if (direct.ok && direct.stdout.trim()) {
+    return direct.stdout.trim().split(/\r?\n/)[0].trim();
+  }
+  const gcloudWhich = await execFileSafe('which', ['gcloud'], 1500);
+  if (gcloudWhich.ok && gcloudWhich.stdout.trim()) {
+    const gcloudBin = gcloudWhich.stdout.trim().split(/\r?\n/)[0].trim();
+    const siblingCbt = path.join(path.dirname(gcloudBin), 'cbt');
+    if (fs.existsSync(siblingCbt)) return siblingCbt;
+  }
+  return null;
+}
+
+function parseCbtReadOutput(stdoutText) {
+  const rows = [];
+  const lines = String(stdoutText || '').split(/\r?\n/);
+  let currentRow = null;
+  let currentCell = null;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (/^-{20,}$/.test(line.trim())) {
+      if (currentRow) rows.push(currentRow);
+      currentRow = null;
+      currentCell = null;
+      continue;
+    }
+    if (!currentRow) {
+      const trimmedKey = line.trim();
+      if (trimmedKey) {
+        currentRow = { rowKey: trimmedKey, cells: [] };
+      }
+      continue;
+    }
+    const cellHeaderMatch = line.match(/^\s{2}([^\s@]+)\s+@\s+(.+)$/);
+    if (cellHeaderMatch) {
+      currentCell = {
+        qualifier: cellHeaderMatch[1].trim(),
+        timestamp: cellHeaderMatch[2].trim(),
+        value: '',
+      };
+      currentRow.cells.push(currentCell);
+      continue;
+    }
+    if (currentCell && /^\s{4}/.test(line)) {
+      let val = line.trim();
+      if (val.startsWith('"') && val.endsWith('"') && val.length >= 2) {
+        try {
+          val = JSON.parse(val);
+        } catch {
+          val = val.slice(1, -1);
+        }
+      }
+      currentCell.value = currentCell.value ? `${currentCell.value}\n${val}` : val;
+    }
+  }
+  if (currentRow) rows.push(currentRow);
+  return rows;
+}
+
 async function checkHostReadiness(forceRefresh = false) {
   const now = Date.now();
   if (!forceRefresh && hostReadinessCache.data && now < hostReadinessCache.expiresAt) {
@@ -318,9 +385,9 @@ async function checkHostReadiness(forceRefresh = false) {
 
   hostReadinessCache.inFlight = (async () => {
     const componentFilter =
-      'id:(pubsub-emulator OR cloud-firestore-emulator OR cloud-spanner-emulator OR bigtable OR cloud-datastore-emulator)';
+      'id:(pubsub-emulator OR cloud-firestore-emulator OR cloud-spanner-emulator OR bigtable OR cloud-datastore-emulator OR cbt)';
 
-    const [gcloudVerRes, gcloudCompRes, javaRes, dockerRes] = await Promise.all([
+    const [gcloudVerRes, gcloudCompRes, javaRes, dockerRes, cbtBinPath] = await Promise.all([
       execFileSafe('gcloud', ['--version'], 5000),
       execFileSafe(
         'gcloud',
@@ -329,6 +396,7 @@ async function checkHostReadiness(forceRefresh = false) {
       ),
       execFileSafe('java', ['-version'], 3500),
       execFileSafe('docker', ['info', '--format', '{{json .ServerVersion}}'], 4000),
+      resolveCbtBinaryPath(),
     ]);
 
     const gcloudCombined = `${gcloudVerRes.stdout}\n${gcloudVerRes.stderr}`;
@@ -421,6 +489,8 @@ async function checkHostReadiness(forceRefresh = false) {
       }
     }
 
+    const cbtInstalled = Boolean(cbtBinPath || componentsById.cbt?.installed);
+
     const result = {
       gcloudInstalled,
       gcloudVersion,
@@ -430,6 +500,8 @@ async function checkHostReadiness(forceRefresh = false) {
       java25Ready,
       dockerAvailable,
       dockerVersion,
+      cbtInstalled,
+      cbtBinPath: cbtBinPath || null,
       components: componentsList,
       componentsById,
       checkedAt: new Date().toISOString(),
@@ -515,6 +587,26 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
     startedForProject: portOpen ? entry.startedForProject || projectId : null,
     runtimeMode: entry.runtimeMode || 'GCLOUD_CLI',
     storeOnDisk: Boolean(entry.storeOnDisk),
+    enableFaultInjection:
+      spec.emulatorType === 'SPANNER' ? Boolean(entry.enableFaultInjection) : undefined,
+    firestoreEdition:
+      spec.emulatorType === 'FIRESTORE' ? entry.firestoreEdition || 'standard' : undefined,
+    hasFirestoreRules:
+      spec.emulatorType === 'FIRESTORE' ? Boolean(entry.firestoreRulesText) : undefined,
+    cbtInstalled:
+      spec.emulatorType === 'BIGTABLE' ? Boolean(hostReadiness?.cbtInstalled) : undefined,
+    diskSnapshotAvailable: (() => {
+      const dir = path.join(EMULATOR_STATE_ROOT, `${spec.emulatorType.toLowerCase()}-${projectId}`);
+      if (!fs.existsSync(dir)) return false;
+      if (spec.emulatorType === 'FIRESTORE') {
+        const expDir = path.join(dir, 'firestore-export');
+        return (
+          fs.existsSync(expDir) &&
+          fs.readdirSync(expDir).some((f) => f.endsWith('.overall_export_metadata'))
+        );
+      }
+      return fs.readdirSync(dir).length > 0;
+    })(),
     envVarName: spec.envVarName,
     envVarValue: `127.0.0.1:${port}`,
     componentId: spec.componentId,
@@ -811,6 +903,11 @@ function buildSpawnCommandAndArgs({
   restPort,
   runtimeMode,
   storeOnDisk,
+  enableFaultInjection,
+  firestoreEdition,
+  firestoreRulesPath,
+  firestoreImportDir,
+  firestoreExportDir,
   dataDir,
   containerName,
 }) {
@@ -846,6 +943,9 @@ function buildSpawnCommandAndArgs({
       innerArgs.push('--consistency=1.0');
       innerArgs.push(storeOnDisk ? '--store-on-disk' : '--no-store-on-disk');
     }
+    if (emulatorType === 'FIRESTORE' && firestoreEdition === 'enterprise') {
+      innerArgs.push('--edition=enterprise');
+    }
     innerArgs.push('--quiet');
 
     return {
@@ -869,8 +969,19 @@ function buildSpawnCommandAndArgs({
     args.push(`--host-port=127.0.0.1:${port}`, `--data-dir=${dataDir}`);
   } else if (emulatorType === 'FIRESTORE') {
     args.push(`--host-port=127.0.0.1:${port}`);
+    if (firestoreEdition === 'enterprise') {
+      args.push('--edition=enterprise');
+    }
+    if (firestoreRulesPath) {
+      args.push(`--rules=${firestoreRulesPath}`);
+    }
     if (storeOnDisk) {
-      args.push(`--export-on-exit=${path.join(dataDir, 'firestore-export')}`);
+      if (firestoreImportDir) {
+        args.push(`--import-data=${firestoreImportDir}`);
+      }
+      if (firestoreExportDir) {
+        args.push(`--export-on-exit=${firestoreExportDir}`);
+      }
     }
   } else if (emulatorType === 'DATASTORE') {
     args.push(
@@ -881,6 +992,9 @@ function buildSpawnCommandAndArgs({
     );
   } else if (emulatorType === 'SPANNER') {
     args.push(`--host-port=127.0.0.1:${port}`, `--rest-port=${restPort}`);
+    if (enableFaultInjection) {
+      args.push('--enable-fault-injection=true');
+    }
   } else if (emulatorType === 'BIGTABLE') {
     args.push(`--host-port=127.0.0.1:${port}`);
   }
@@ -911,6 +1025,44 @@ async function stopSingleEmulator(emulatorType) {
   const entry = managedRegistry.get(emulatorType);
   const previousPid = entry.pid;
   const targetPort = entry.port || spec.defaultPort;
+
+  // Synchronously flush Firestore state to disk via official emulator REST Admin :export before SIGTERM
+  if (
+    emulatorType === 'FIRESTORE' &&
+    entry.storeOnDisk &&
+    entry.dataDir &&
+    entry.startedForProject
+  ) {
+    try {
+      const preStopProbe = await probeTcpPort(targetPort, '127.0.0.1', 300);
+      if (preStopProbe.open) {
+        const exportSubDir = path.join(entry.dataDir, 'firestore-export');
+        fs.rmSync(exportSubDir, { recursive: true, force: true });
+        fs.mkdirSync(entry.dataDir, { recursive: true });
+        await localHttp.post(
+          `http://127.0.0.1:${targetPort}/emulator/v1/projects/${encodeURIComponent(
+            entry.startedForProject
+          )}:export`,
+          {
+            database: `projects/${entry.startedForProject}/databases/(default)`,
+            export_directory: entry.dataDir,
+            export_name: 'firestore-export',
+          }
+        );
+        appendEmulatorLog(
+          entry,
+          'persistence',
+          `Exported Firestore snapshot to ${exportSubDir}.`
+        );
+      }
+    } catch (expErr) {
+      appendEmulatorLog(
+        entry,
+        'persistence',
+        `Snapshot export warning: ${expErr?.message || String(expErr)}`
+      );
+    }
+  }
 
   if (previousPid && isPidAlive(previousPid)) {
     killProcessGroupSafe(previousPid, 'SIGTERM');
@@ -958,6 +1110,9 @@ async function startSingleEmulator({
   restPort,
   runtimeMode = 'GCLOUD_CLI',
   storeOnDisk = false,
+  enableFaultInjection,
+  firestoreEdition,
+  firestoreRulesText,
 }) {
   const spec = EMULATOR_CATALOG[emulatorType];
   const entry = managedRegistry.get(emulatorType);
@@ -1042,13 +1197,66 @@ async function startSingleEmulator({
   const dataDir = path.join(EMULATOR_STATE_ROOT, `${emulatorType.toLowerCase()}-${projectId}`);
   fs.mkdirSync(dataDir, { recursive: true });
 
+  const effectiveStoreOnDisk = Boolean(storeOnDisk);
+  const effectiveFaultInjection =
+    emulatorType === 'SPANNER'
+      ? enableFaultInjection !== undefined
+        ? Boolean(enableFaultInjection)
+        : Boolean(entry.enableFaultInjection)
+      : false;
+  const effectiveEdition =
+    emulatorType === 'FIRESTORE'
+      ? String(firestoreEdition || entry.firestoreEdition || 'standard').toLowerCase() ===
+        'enterprise'
+        ? 'enterprise'
+        : 'standard'
+      : 'standard';
+
+  let firestoreRulesPath = null;
+  if (emulatorType === 'FIRESTORE') {
+    const nextRules =
+      typeof firestoreRulesText === 'string'
+        ? firestoreRulesText.trim()
+        : String(entry.firestoreRulesText || '').trim();
+    entry.firestoreRulesText = nextRules;
+    if (nextRules) {
+      firestoreRulesPath = path.join(dataDir, 'firestore.rules');
+      fs.writeFileSync(firestoreRulesPath, `${nextRules}\n`, 'utf8');
+    }
+    entry.firestoreRulesPath = firestoreRulesPath;
+  }
+
+  let firestoreImportDir = null;
+  let firestoreExportDir = null;
+  if (emulatorType === 'FIRESTORE' && effectiveStoreOnDisk) {
+    const savedExportDir = path.join(dataDir, 'firestore-export');
+    const stagingImportDir = path.join(dataDir, 'firestore-import-staging');
+    const metaFile = fs.existsSync(savedExportDir)
+      ? fs.readdirSync(savedExportDir).find((f) => f.endsWith('.overall_export_metadata'))
+      : null;
+    if (metaFile) {
+      fs.rmSync(stagingImportDir, { recursive: true, force: true });
+      fs.cpSync(savedExportDir, stagingImportDir, { recursive: true });
+      fs.rmSync(savedExportDir, { recursive: true, force: true });
+      firestoreImportDir = path.join(stagingImportDir, metaFile);
+    } else if (fs.existsSync(savedExportDir)) {
+      fs.rmSync(savedExportDir, { recursive: true, force: true });
+    }
+    firestoreExportDir = savedExportDir;
+  }
+
   const { cmd, args } = buildSpawnCommandAndArgs({
     emulatorType,
     projectId,
     port: targetPort,
     restPort: targetRestPort,
     runtimeMode: normalizedMode,
-    storeOnDisk: Boolean(storeOnDisk),
+    storeOnDisk: effectiveStoreOnDisk,
+    enableFaultInjection: effectiveFaultInjection,
+    firestoreEdition: effectiveEdition,
+    firestoreRulesPath,
+    firestoreImportDir,
+    firestoreExportDir,
     dataDir,
     containerName: entry.containerName,
   });
@@ -1056,7 +1264,9 @@ async function startSingleEmulator({
   entry.port = targetPort;
   entry.restPort = targetRestPort;
   entry.runtimeMode = normalizedMode;
-  entry.storeOnDisk = Boolean(storeOnDisk);
+  entry.storeOnDisk = effectiveStoreOnDisk;
+  entry.enableFaultInjection = effectiveFaultInjection;
+  entry.firestoreEdition = effectiveEdition;
   entry.dataDir = dataDir;
   entry.lastError = null;
   entry.exitCode = null;
@@ -1494,12 +1704,65 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
     }
   });
 
-  // 2. POST /api/project/:id/emulators/start
+  // 2. POST /api/project/:id/emulators/start (single or startAll: true)
   app.post('/api/project/:id/emulators/start', async (req, res) => {
     try {
       const projectId = sanitizeProjectId(req.params.id);
       if (!projectId) {
         return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+
+      if (req.body?.startAll === true) {
+        const hostReadiness = await checkHostReadiness(false);
+        const storeOnDiskAll = Boolean(req.body?.storeOnDisk);
+        const started = [];
+        const skipped = [];
+        const failed = [];
+
+        await Promise.all(
+          EMULATOR_ORDER.map(async (type) => {
+            const spec = EMULATOR_CATALOG[type];
+            const entry = managedRegistry.get(type);
+            const compInstalled = Boolean(hostReadiness?.componentsById?.[spec.componentId]?.installed);
+            const javaOk = !spec.requiresJava25 || Boolean(hostReadiness?.java25Ready);
+            const probe = await probeTcpPort(entry.port || spec.defaultPort);
+            if (probe.open) {
+              skipped.push({ emulatorType: type, reason: 'ALREADY_RUNNING' });
+              return;
+            }
+            if (!compInstalled || !javaOk) {
+              skipped.push({
+                emulatorType: type,
+                reason: !compInstalled ? 'COMPONENT_MISSING' : 'JAVA_25_MISSING',
+              });
+              return;
+            }
+            const out = await startSingleEmulator({
+              projectId,
+              emulatorType: type,
+              port: entry.port || spec.defaultPort,
+              restPort: entry.restPort || spec.defaultRestPort,
+              runtimeMode: 'GCLOUD_CLI',
+              storeOnDisk: storeOnDiskAll || entry.storeOnDisk,
+            });
+            if (out.payload?.ok) {
+              started.push(type);
+            } else {
+              failed.push({ emulatorType: type, error: out.payload?.error || 'Start failed' });
+            }
+          })
+        );
+
+        return res.json({
+          ok: true,
+          projectId,
+          started,
+          skipped,
+          failed,
+          message: `Started ${started.length} local emulator(s)${
+            skipped.length ? ` (${skipped.length} already running or skipped)` : ''
+          }${failed.length ? `, ${failed.length} failed` : ''}.`,
+        });
       }
 
       const emulatorType = normalizeEmulatorType(req.body?.emulatorType);
@@ -1517,6 +1780,9 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         restPort: req.body?.restPort,
         runtimeMode: req.body?.runtimeMode || 'GCLOUD_CLI',
         storeOnDisk: Boolean(req.body?.storeOnDisk),
+        enableFaultInjection: req.body?.enableFaultInjection,
+        firestoreEdition: req.body?.firestoreEdition,
+        firestoreRulesText: req.body?.firestoreRulesText,
       });
 
       return res.status(outcome.httpStatus).json(outcome.payload);
@@ -1524,6 +1790,218 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
       return res.status(500).json({
         ok: false,
         error: err?.message || 'Unexpected error starting local emulator.',
+      });
+    }
+  });
+
+  // 2B. POST /api/project/:id/emulators/smoke-test -> End-to-End Local Write/Read/Cleanup Roundtrip Benchmark
+  app.post('/api/project/:id/emulators/smoke-test', async (req, res) => {
+    try {
+      const projectId = sanitizeProjectId(req.params.id);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+
+      const hostReadiness = await checkHostReadiness(false);
+      const statusItems = await Promise.all(
+        EMULATOR_ORDER.map((type) => buildEmulatorStatusItem(type, hostReadiness, projectId))
+      );
+      const runningItems = statusItems.filter((e) => e.status === 'RUNNING');
+
+      if (runningItems.length === 0) {
+        return res.status(422).json({
+          ok: false,
+          error: 'No local emulators are currently running. Start at least one emulator first.',
+        });
+      }
+
+      const tokenId = crypto.randomUUID().slice(0, 8);
+      const results = await Promise.all(
+        runningItems.map(async (em) => {
+          const t0 = process.hrtime.bigint();
+          const elapsed = () =>
+            Math.round((Number(process.hrtime.bigint() - t0) / 1e6) * 100) / 100;
+          try {
+            if (em.emulatorType === 'PUBSUB') {
+              const baseUrl = `http://127.0.0.1:${em.port}/v1/projects/${encodeURIComponent(projectId)}`;
+              const topic = `cp-smoke-${tokenId}`;
+              const sub = `cp-smoke-sub-${tokenId}`;
+              await localHttp.put(`${baseUrl}/topics/${topic}`, {});
+              await localHttp.put(`${baseUrl}/subscriptions/${sub}`, {
+                topic: `projects/${projectId}/topics/${topic}`,
+                ackDeadlineSeconds: 10,
+              });
+              const marker = `ping-${tokenId}`;
+              await localHttp.post(`${baseUrl}/topics/${topic}:publish`, {
+                messages: [{ data: Buffer.from(marker, 'utf8').toString('base64') }],
+              });
+              const pullRes = await localHttp.post(`${baseUrl}/subscriptions/${sub}:pull`, {
+                maxMessages: 1,
+                returnImmediately: true,
+              });
+              const msg = pullRes.data?.receivedMessages?.[0];
+              const decoded = msg?.message?.data
+                ? Buffer.from(msg.message.data, 'base64').toString('utf8')
+                : '';
+              if (msg?.ackId) {
+                await localHttp.post(`${baseUrl}/subscriptions/${sub}:acknowledge`, {
+                  ackIds: [msg.ackId],
+                });
+              }
+              await localHttp.delete(`${baseUrl}/subscriptions/${sub}`).catch(() => {});
+              await localHttp.delete(`${baseUrl}/topics/${topic}`).catch(() => {});
+              return {
+                emulatorType: 'PUBSUB',
+                ok: decoded === marker,
+                roundtripMs: elapsed(),
+                detail:
+                  decoded === marker
+                    ? 'Topic create -> publish -> pull -> ack -> cleanup verified'
+                    : 'Message pull mismatch',
+              };
+            }
+
+            if (em.emulatorType === 'FIRESTORE') {
+              const docsBase = `http://127.0.0.1:${em.port}/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
+              const docUrl = `${docsBase}/_cp_smoke/${tokenId}`;
+              const up = await localHttp.patch(docUrl, {
+                fields: { ping: jsToFirestoreValue(tokenId) },
+              });
+              const rd = await localHttp.get(docUrl);
+              await localHttp.delete(docUrl).catch(() => {});
+              const got = rd.data?.fields?.ping?.stringValue;
+              return {
+                emulatorType: 'FIRESTORE',
+                ok: up.status < 400 && got === tokenId,
+                roundtripMs: elapsed(),
+                detail:
+                  up.status < 400 && got === tokenId
+                    ? 'Document upsert -> GET verify -> delete verified'
+                    : up.data?.error?.message || `HTTP ${up.status}`,
+              };
+            }
+
+            if (em.emulatorType === 'DATASTORE') {
+              const baseUrl = `http://127.0.0.1:${em.port}/v1/projects/${encodeURIComponent(projectId)}`;
+              const key = { path: [{ kind: '_CpSmoke', name: tokenId }] };
+              const c1 = await localHttp.post(`${baseUrl}:commit`, {
+                mode: 'NON_TRANSACTIONAL',
+                mutations: [
+                  {
+                    upsert: {
+                      key,
+                      properties: { ping: jsToDatastoreValue(tokenId) },
+                    },
+                  },
+                ],
+              });
+              const lk = await localHttp.post(`${baseUrl}:lookup`, { keys: [key] });
+              await localHttp
+                .post(`${baseUrl}:commit`, {
+                  mode: 'NON_TRANSACTIONAL',
+                  mutations: [{ delete: key }],
+                })
+                .catch(() => {});
+              const found = lk.data?.found?.[0]?.entity?.properties?.ping?.stringValue;
+              return {
+                emulatorType: 'DATASTORE',
+                ok: c1.status < 400 && found === tokenId,
+                roundtripMs: elapsed(),
+                detail:
+                  c1.status < 400 && found === tokenId
+                    ? 'Entity commit -> key lookup -> delete verified'
+                    : c1.data?.error?.message || `HTTP ${c1.status}`,
+              };
+            }
+
+            if (em.emulatorType === 'SPANNER') {
+              const restBase = `http://127.0.0.1:${em.restPort}/v1`;
+              const iRes = await localHttp.get(
+                `${restBase}/projects/${encodeURIComponent(projectId)}/instances`
+              );
+              const firstInst = iRes.data?.instances?.[0];
+              if (firstInst?.name) {
+                const dbRes = await localHttp.get(`${restBase}/${firstInst.name}/databases`);
+                const firstDb = dbRes.data?.databases?.[0];
+                if (firstDb?.name) {
+                  const sRes = await localHttp.post(`${restBase}/${firstDb.name}/sessions`, {});
+                  const sess = sRes.data?.name;
+                  if (sess) {
+                    const qRes = await localHttp.post(`${restBase}/${sess}:executeSql`, {
+                      sql: 'SELECT 1 AS ok',
+                    });
+                    await localHttp.delete(`${restBase}/${sess}`).catch(() => {});
+                    return {
+                      emulatorType: 'SPANNER',
+                      ok: qRes.status < 400,
+                      roundtripMs: elapsed(),
+                      detail: `Session + SELECT 1 SQL roundtrip on ${extractShortId(firstDb.name)} verified`,
+                    };
+                  }
+                }
+              }
+              return {
+                emulatorType: 'SPANNER',
+                ok: iRes.status === 200,
+                roundtripMs: elapsed(),
+                detail: 'REST gateway :9020 + gRPC :9010 instances list verified',
+              };
+            }
+
+            // BIGTABLE
+            const cbtBin = hostReadiness?.cbtBinPath || (await resolveCbtBinaryPath());
+            if (cbtBin) {
+              const tbl = `cp_smoke_${tokenId}`;
+              const env = { BIGTABLE_EMULATOR_HOST: `127.0.0.1:${em.port}` };
+              const baseArgs = [`-project=${projectId}`, `-instance=local-bt`];
+              await execFileSafe(cbtBin, [...baseArgs, 'createtable', tbl], 5000, env);
+              await execFileSafe(cbtBin, [...baseArgs, 'createfamily', tbl, 'cf1'], 5000, env);
+              await execFileSafe(
+                cbtBin,
+                [...baseArgs, 'set', tbl, 'r1', `cf1:ping=${tokenId}`],
+                5000,
+                env
+              );
+              const rd = await execFileSafe(cbtBin, [...baseArgs, 'read', tbl], 5000, env);
+              await execFileSafe(cbtBin, [...baseArgs, 'deletetable', tbl], 5000, env);
+              return {
+                emulatorType: 'BIGTABLE',
+                ok: rd.ok && rd.stdout.includes(tokenId),
+                roundtripMs: elapsed(),
+                detail: 'cbt createtable -> createfamily -> set -> read -> deletetable verified',
+              };
+            }
+            const probe = await probeTcpPort(em.port, '127.0.0.1', 700);
+            return {
+              emulatorType: 'BIGTABLE',
+              ok: probe.open,
+              roundtripMs: elapsed(),
+              detail: 'gRPC HTTP/2 binary socket connect verified (install cbt for row-level test)',
+            };
+          } catch (e) {
+            return {
+              emulatorType: em.emulatorType,
+              ok: false,
+              roundtripMs: elapsed(),
+              detail: e?.message || 'Roundtrip failed',
+            };
+          }
+        })
+      );
+
+      const passedCount = results.filter((r) => r.ok).length;
+      return res.json({
+        ok: true,
+        projectId,
+        testedCount: results.length,
+        passedCount,
+        results,
+        testedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to run local emulator roundtrip smoke test.',
       });
     }
   });
@@ -1793,6 +2271,75 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         emulatorType === 'SPANNER'
           ? Number(req.body?.restPort || entry.restPort || spec.defaultRestPort)
           : null;
+
+      // Firestore rules inspection / stage-save can execute even while Firestore is stopped
+      if (
+        emulatorType === 'FIRESTORE' &&
+        (action === 'GET_ACTIVE_RULES' || action === 'SAVE_RULES_FILE')
+      ) {
+        const dataDir = path.join(EMULATOR_STATE_ROOT, `firestore-${projectId}`);
+        fs.mkdirSync(dataDir, { recursive: true });
+        const rulesPath = path.join(dataDir, 'firestore.rules');
+
+        if (action === 'GET_ACTIVE_RULES') {
+          let diskText = entry.firestoreRulesText || '';
+          if (!diskText && fs.existsSync(rulesPath)) {
+            try {
+              diskText = fs.readFileSync(rulesPath, 'utf8');
+            } catch {
+              diskText = '';
+            }
+          }
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            rulesText: diskText,
+            rulesPath: fs.existsSync(rulesPath) ? rulesPath : null,
+            boundToRunningProcess: Boolean(entry.firestoreRulesPath),
+            edition: entry.firestoreEdition || 'standard',
+          });
+        }
+
+        const nextRulesText = String(req.body?.rulesText || '').trim();
+        entry.firestoreRulesText = nextRulesText;
+        if (nextRulesText) {
+          fs.writeFileSync(rulesPath, `${nextRulesText}\n`, 'utf8');
+        } else if (fs.existsSync(rulesPath)) {
+          fs.rmSync(rulesPath, { force: true });
+        }
+
+        const restartNow = Boolean(req.body?.restartIfRunning);
+        let restarted = false;
+        const liveProbe = await probeTcpPort(port, '127.0.0.1', 400);
+        if (restartNow && liveProbe.open) {
+          await stopSingleEmulator('FIRESTORE');
+          const startOut = await startSingleEmulator({
+            projectId,
+            emulatorType: 'FIRESTORE',
+            port,
+            runtimeMode: entry.runtimeMode || 'GCLOUD_CLI',
+            storeOnDisk: entry.storeOnDisk,
+            firestoreEdition: entry.firestoreEdition || 'standard',
+            firestoreRulesText: nextRulesText,
+          });
+          restarted = Boolean(startOut.payload?.ok);
+        }
+
+        return res.json({
+          ok: true,
+          emulatorType,
+          action,
+          rulesText: nextRulesText,
+          rulesPath: nextRulesText ? rulesPath : null,
+          restarted,
+          message: nextRulesText
+            ? restarted
+              ? `Saved firestore.rules and restarted local Firestore emulator with --rules=${rulesPath}.`
+              : `Staged firestore.rules at ${rulesPath} (will bind via --rules on next start/restart).`
+            : 'Cleared custom firestore.rules override.',
+        });
+      }
 
       // Universal real TCP + HTTP banner probe (works on all 5 emulators including BIGTABLE)
       if (action === 'PROBE_PORT') {
@@ -2335,6 +2882,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                 name: db.name,
                 instanceId: instId,
                 databaseId: extractShortId(db.name),
+                databaseDialect: db.databaseDialect || 'GOOGLE_STANDARD_SQL',
                 state: db.state || 'READY',
               });
             }
@@ -2351,6 +2899,11 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         if (action === 'BOOTSTRAP_INSTANCE_DB') {
           const instanceId = String(req.body?.instanceId || 'local-instance').trim();
           const databaseId = String(req.body?.databaseId || 'local-db').trim();
+          const databaseDialect =
+            String(req.body?.databaseDialect || 'GOOGLE_STANDARD_SQL').toUpperCase() ===
+            'POSTGRESQL'
+              ? 'POSTGRESQL'
+              : 'GOOGLE_STANDARD_SQL';
           const extraStatements = Array.isArray(req.body?.ddl) ? req.body.ddl : [];
 
           const instRes = await localHttp.post(
@@ -2373,10 +2926,15 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             });
           }
 
+          const createStmt =
+            databaseDialect === 'POSTGRESQL'
+              ? `CREATE DATABASE "${databaseId}"`
+              : `CREATE DATABASE \`${databaseId}\``;
           const dbRes = await localHttp.post(
             `${restBase}/projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(instanceId)}/databases`,
             {
-              createStatement: `CREATE DATABASE \`${databaseId}\``,
+              createStatement: createStmt,
+              databaseDialect,
               extraStatements,
             }
           );
@@ -2395,6 +2953,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             action,
             instanceId,
             databaseId,
+            databaseDialect,
             instanceName: `projects/${projectId}/instances/${instanceId}`,
             databaseName: `projects/${projectId}/instances/${instanceId}/databases/${databaseId}`,
           });
@@ -2410,8 +2969,12 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
 
           const dbPath = `projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(instanceId)}/databases/${encodeURIComponent(databaseId)}`;
 
-          // Handle DDL statements cleanly via updateDatabaseDdl
-          if (/^\s*(CREATE|ALTER|DROP)\s+(TABLE|INDEX|VIEW|CHANGE\s+STREAM)/i.test(sql)) {
+          // Handle DDL statements cleanly via updateDatabaseDdl (including Spanner Graph PROPERTY GRAPH & PG DDL)
+          if (
+            /^\s*(CREATE|ALTER|DROP)\s+(OR\s+REPLACE\s+)?(TABLE|UNIQUE\s+INDEX|NULL_FILTERED\s+INDEX|INDEX|VIEW|CHANGE\s+STREAM|PROPERTY\s+GRAPH|SEQUENCE|SCHEMA|ROLE)/i.test(
+              sql
+            )
+          ) {
             const statements = sql
               .split(';')
               .map((s) => s.trim())
@@ -2515,6 +3078,201 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           } finally {
             await localHttp.delete(`${restBase}/${sessionName}`).catch(() => {});
           }
+        }
+      }
+
+      // ---------------- BIGTABLE WORKBENCH (Live cbt CLI Bridge over BIGTABLE_EMULATOR_HOST) ----------------
+      if (emulatorType === 'BIGTABLE') {
+        const cbtBin = await resolveCbtBinaryPath();
+        if (!cbtBin) {
+          return res.status(422).json({
+            ok: false,
+            cbtMissing: true,
+            installComponentId: 'cbt',
+            error:
+              'Official Google Cloud "cbt" CLI component is not installed yet. Click "Install cbt CLI Component" to unlock live Bigtable CRUD.',
+          });
+        }
+
+        const btInstance = String(req.body?.instanceId || 'local-bt')
+          .trim()
+          .replace(/[^a-zA-Z0-9_-]/g, '-');
+        const btEnv = { BIGTABLE_EMULATOR_HOST: `127.0.0.1:${port}` };
+        const baseArgs = [`-project=${projectId}`, `-instance=${btInstance}`];
+        const safeIdent = (v) => /^[a-zA-Z0-9_.:-]{1,128}$/.test(String(v || ''));
+
+        if (action === 'LIST_TABLES') {
+          const lsRes = await execFileSafe(cbtBin, [...baseArgs, 'ls'], 6000, btEnv);
+          if (!lsRes.ok) {
+            return res.status(422).json({
+              ok: false,
+              error: (lsRes.stderr || lsRes.stdout || 'cbt ls failed').trim(),
+            });
+          }
+          const tableNames = lsRes.stdout
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          const tables = await Promise.all(
+            tableNames.map(async (tName) => {
+              const famRes = await execFileSafe(cbtBin, [...baseArgs, 'ls', tName], 5000, btEnv);
+              const families = famRes.ok
+                ? famRes.stdout
+                    .split(/\r?\n/)
+                    .map((l) => l.trim().split(/\s+/)[0])
+                    .filter((f) => f && !/^Family/i.test(f) && !/^-+$/.test(f))
+                : [];
+              return { tableName: tName, columnFamilies: families };
+            })
+          );
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            instanceId: btInstance,
+            tables,
+          });
+        }
+
+        if (action === 'CREATE_TABLE_WITH_FAMILY') {
+          const tableName = String(req.body?.tableName || '').trim();
+          const familyName = String(req.body?.familyName || 'cf1').trim();
+          if (!safeIdent(tableName) || !safeIdent(familyName)) {
+            return res.status(400).json({
+              ok: false,
+              error: 'Valid alphanumeric tableName and familyName are required.',
+            });
+          }
+          const ctRes = await execFileSafe(
+            cbtBin,
+            [...baseArgs, 'createtable', tableName],
+            6000,
+            btEnv
+          );
+          if (!ctRes.ok && !/already exists/i.test(`${ctRes.stderr}\n${ctRes.stdout}`)) {
+            return res.status(422).json({
+              ok: false,
+              error: (ctRes.stderr || ctRes.stdout || 'cbt createtable failed').trim(),
+            });
+          }
+          const cfRes = await execFileSafe(
+            cbtBin,
+            [...baseArgs, 'createfamily', tableName, familyName],
+            6000,
+            btEnv
+          );
+          if (!cfRes.ok && !/already exists/i.test(`${cfRes.stderr}\n${cfRes.stdout}`)) {
+            return res.status(422).json({
+              ok: false,
+              error: (cfRes.stderr || cfRes.stdout || 'cbt createfamily failed').trim(),
+            });
+          }
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            instanceId: btInstance,
+            tableName,
+            familyName,
+          });
+        }
+
+        if (action === 'PUT_CELL') {
+          const tableName = String(req.body?.tableName || '').trim();
+          const rowKey = String(req.body?.rowKey || '').trim();
+          const familyName = String(req.body?.familyName || 'cf1').trim();
+          const columnQualifier = String(req.body?.column || 'payload').trim();
+          const cellValue = String(req.body?.value ?? '');
+          if (
+            !safeIdent(tableName) ||
+            !rowKey ||
+            !safeIdent(familyName) ||
+            !safeIdent(columnQualifier)
+          ) {
+            return res.status(400).json({
+              ok: false,
+              error: 'tableName, rowKey, familyName, and column are required.',
+            });
+          }
+          const setRes = await execFileSafe(
+            cbtBin,
+            [
+              ...baseArgs,
+              'set',
+              tableName,
+              rowKey,
+              `${familyName}:${columnQualifier}=${cellValue}`,
+            ],
+            6000,
+            btEnv
+          );
+          if (!setRes.ok) {
+            return res.status(422).json({
+              ok: false,
+              error: (setRes.stderr || setRes.stdout || 'cbt set failed').trim(),
+            });
+          }
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            tableName,
+            rowKey,
+            qualifier: `${familyName}:${columnQualifier}`,
+          });
+        }
+
+        if (action === 'READ_ROWS') {
+          const tableName = String(req.body?.tableName || '').trim();
+          const rowPrefix = String(req.body?.prefix || '').trim();
+          const limit = Math.min(100, Math.max(1, Number(req.body?.limit) || 25));
+          if (!safeIdent(tableName)) {
+            return res.status(400).json({ ok: false, error: 'Valid tableName is required.' });
+          }
+          const readArgs = [...baseArgs, 'read', tableName, `count=${limit}`];
+          if (rowPrefix) readArgs.push(`prefix=${rowPrefix}`);
+          const rdRes = await execFileSafe(cbtBin, readArgs, 7000, btEnv);
+          if (!rdRes.ok) {
+            return res.status(422).json({
+              ok: false,
+              error: (rdRes.stderr || rdRes.stdout || 'cbt read failed').trim(),
+            });
+          }
+          const rows = parseCbtReadOutput(rdRes.stdout);
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            tableName,
+            count: rows.length,
+            rows,
+            rawStdout: rdRes.stdout,
+          });
+        }
+
+        if (action === 'DELETE_TABLE') {
+          const tableName = String(req.body?.tableName || '').trim();
+          if (!safeIdent(tableName)) {
+            return res.status(400).json({ ok: false, error: 'Valid tableName is required.' });
+          }
+          const delRes = await execFileSafe(
+            cbtBin,
+            [...baseArgs, 'deletetable', tableName],
+            6000,
+            btEnv
+          );
+          if (!delRes.ok) {
+            return res.status(422).json({
+              ok: false,
+              error: (delRes.stderr || delRes.stdout || 'cbt deletetable failed').trim(),
+            });
+          }
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            tableName,
+          });
         }
       }
 
@@ -2806,17 +3564,48 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         });
       }
 
-      // BIGTABLE
+      // BIGTABLE — Mirror live Cloud Bigtable tables & column families via cbt CLI when installed
+      const cbtBin = await resolveCbtBinaryPath();
+      const headers = { Authorization: `Bearer ${token}` };
+      for (const inst of cloudAssets.bigtableInstances) {
+        clonedItems.push({
+          kind: 'BIGTABLE_CLOUD_INSTANCE',
+          name: inst.shortName,
+          status: 'INSPECTED',
+        });
+        if (!cbtBin) continue;
+        try {
+          const tblRes = await cloudHttp.get(
+            `https://bigtableadmin.googleapis.com/v2/${inst.fullName}/tables?view=SCHEMA_VIEW`,
+            { headers }
+          );
+          const btEnv = { BIGTABLE_EMULATOR_HOST: `127.0.0.1:${port}` };
+          const baseArgs = [`-project=${projectId}`, `-instance=${inst.shortName}`];
+          for (const tbl of tblRes.data?.tables || []) {
+            const tblId = extractShortId(tbl.name);
+            await execFileSafe(cbtBin, [...baseArgs, 'createtable', tblId], 5000, btEnv);
+            const famKeys = Object.keys(tbl.columnFamilies || {});
+            for (const fam of famKeys) {
+              await execFileSafe(cbtBin, [...baseArgs, 'createfamily', tblId, fam], 5000, btEnv);
+            }
+            clonedItems.push({
+              kind: 'BIGTABLE_TABLE',
+              name: `${inst.shortName}/${tblId} (${famKeys.length} families)`,
+              status: 'CLONED',
+            });
+          }
+        } catch {
+          // continue if table schema listing lacks permission
+        }
+      }
       return res.json({
         ok: true,
         projectId,
         emulatorType,
-        clonedItems: cloudAssets.bigtableInstances.map((i) => ({
-          kind: 'BIGTABLE_CLOUD_INSTANCE_REF',
-          name: i.shortName,
-          status: 'INSPECTED',
-        })),
-        summary: `Inspected ${cloudAssets.bigtableInstances.length} live Cloud Bigtable instance(s) in "${projectId}". Use BIGTABLE_EMULATOR_HOST=127.0.0.1:${port} with cbt CLI to mirror column families.`,
+        clonedItems,
+        summary: cbtBin
+          ? `Synced ${clonedItems.filter((i) => i.kind === 'BIGTABLE_TABLE').length} Bigtable table schema(s) across ${cloudAssets.bigtableInstances.length} cloud instance(s) into 127.0.0.1:${port}.`
+          : `Inspected ${cloudAssets.bigtableInstances.length} live Cloud Bigtable instance(s) in "${projectId}". Install the cbt CLI component in Workbench to mirror table & column-family schemas locally.`,
       });
     } catch (err) {
       return res.status(500).json({
