@@ -5007,12 +5007,14 @@ GROUP BY 1 ORDER BY turns DESC;`;
                           : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
                       }`}
                     >
-                      {omniStatus?.running
+                      {omniStatus?.nativePgActive
+                        ? 'RUNNING (NATIVE PG 18)'
+                        : omniStatus?.running
                         ? 'RUNNING'
                         : omniStatus?.exists
                         ? 'STOPPED'
                         : omniStatus?.dockerAvailable === false
-                        ? 'DOCKER UNAVAILABLE'
+                        ? 'USE /EMULATORS NATIVE PG 18'
                         : 'NOT STARTED'}
                     </span>
                   </div>
@@ -5070,6 +5072,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   onChange={(e) => setOmniPgVersion(e.target.value)}
                   className="w-full px-2 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
                 >
+                  <option value="18.4.0">18.4.0 (PostgreSQL 18 — Express Parity)</option>
                   <option value="latest">latest (Official Docker Hub)</option>
                   <option value="17.10.0">17.10.0 (PostgreSQL 17)</option>
                   <option value="16.14.0">16.14.0 (PostgreSQL 16)</option>

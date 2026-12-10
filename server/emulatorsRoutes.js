@@ -149,11 +149,46 @@ const EMULATOR_ORDER = [
   'ALLOYDB_OMNI',
 ];
 
-// Managed runtime registry keyed by emulatorType
+function getPidMetaPath(emulatorType) {
+  return path.join(EMULATOR_STATE_ROOT, `.pid-${String(emulatorType || '').toLowerCase()}.json`);
+}
+
+function writeEmulatorPidMeta(entry) {
+  try {
+    fs.mkdirSync(EMULATOR_STATE_ROOT, { recursive: true });
+    fs.writeFileSync(
+      getPidMetaPath(entry.emulatorType),
+      JSON.stringify({
+        pid: entry.pid,
+        port: entry.port,
+        restPort: entry.restPort,
+        runtimeMode: entry.runtimeMode,
+        storeOnDisk: entry.storeOnDisk,
+        startedAt: entry.startedAt,
+        startedForProject: entry.startedForProject,
+        dataDir: entry.dataDir,
+        omniPassword: entry.omniPassword,
+      }),
+      { mode: 0o600 }
+    );
+  } catch {
+    // ignore persistence warning
+  }
+}
+
+function clearEmulatorPidMeta(emulatorType) {
+  try {
+    fs.rmSync(getPidMetaPath(emulatorType), { force: true });
+  } catch {
+    // ignore
+  }
+}
+
+// Managed runtime registry keyed by emulatorType (rehydrates live PIDs across Express hot-reloads)
 const managedRegistry = new Map();
 for (const key of EMULATOR_ORDER) {
   const spec = EMULATOR_CATALOG[key];
-  managedRegistry.set(key, {
+  const baseEntry = {
     emulatorType: key,
     port: spec.defaultPort,
     restPort: spec.defaultRestPort,
@@ -174,7 +209,32 @@ for (const key of EMULATOR_ORDER) {
     lines: [],
     lastError: null,
     exitCode: null,
-  });
+  };
+  try {
+    const metaPath = getPidMetaPath(key);
+    if (fs.existsSync(metaPath)) {
+      const saved = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+      if (saved?.pid && Number.isInteger(saved.pid) && saved.pid > 0) {
+        try {
+          process.kill(saved.pid, 0);
+          baseEntry.pid = saved.pid;
+          baseEntry.port = saved.port || baseEntry.port;
+          baseEntry.restPort = saved.restPort ?? baseEntry.restPort;
+          baseEntry.runtimeMode = saved.runtimeMode || baseEntry.runtimeMode;
+          baseEntry.storeOnDisk = Boolean(saved.storeOnDisk);
+          baseEntry.startedAt = saved.startedAt || null;
+          baseEntry.startedForProject = saved.startedForProject || null;
+          baseEntry.dataDir = saved.dataDir || null;
+          baseEntry.omniPassword = saved.omniPassword || baseEntry.omniPassword;
+        } catch {
+          clearEmulatorPidMeta(key);
+        }
+      }
+    }
+  } catch {
+    // ignore corrupt pid meta
+  }
+  managedRegistry.set(key, baseEntry);
 }
 
 let hostReadinessCache = {
@@ -1404,7 +1464,9 @@ async function stopSingleEmulator(emulatorType) {
   }
 
   if (previousPid && isPidAlive(previousPid)) {
-    killProcessGroupSafe(previousPid, 'SIGTERM');
+    // PostgreSQL postmaster uses SIGINT for Fast Shutdown (<100ms clean checkpoint) vs SIGTERM Smart Shutdown
+    const stopSignal = entry.runtimeMode === 'NATIVE_PG18' ? 'SIGINT' : 'SIGTERM';
+    killProcessGroupSafe(previousPid, stopSignal);
   }
 
   if (entry.runtimeMode === 'DOCKER' || entry.containerName) {
@@ -1431,6 +1493,7 @@ async function stopSingleEmulator(emulatorType) {
   entry.child = null;
   entry.pid = null;
   entry.startedAt = null;
+  clearEmulatorPidMeta(emulatorType);
   appendEmulatorLog(
     entry,
     'lifecycle',
@@ -1873,6 +1936,7 @@ async function startSingleEmulator({
     entry.pid = null;
     entry.child = null;
     entry.startedAt = null;
+    clearEmulatorPidMeta(emulatorType);
 
     const diagnosis = diagnoseStartupFailure({
       spec,
@@ -1898,6 +1962,7 @@ async function startSingleEmulator({
     };
   }
 
+  writeEmulatorPidMeta(entry);
   const refreshedReadiness = await checkHostReadiness(false);
   const emulator = await buildEmulatorStatusItem(emulatorType, refreshedReadiness, projectId);
   return {
@@ -2126,15 +2191,19 @@ let cleanupHooksInstalled = false;
 function cleanupAllManagedEmulatorsSync() {
   for (const entry of managedRegistry.values()) {
     if (entry.pid && isPidAlive(entry.pid)) {
-      killProcessGroupSafe(entry.pid, 'SIGTERM');
+      const sig = entry.runtimeMode === 'NATIVE_PG18' ? 'SIGINT' : 'SIGTERM';
+      killProcessGroupSafe(entry.pid, sig);
     }
     if (entry.runtimeMode === 'DOCKER' && entry.containerName) {
-      try {
-        spawnSync('docker', ['rm', '-f', entry.containerName], { timeout: 2000, stdio: 'ignore' });
-      } catch {
-        // ignore
+      for (const bin of ['docker', 'podman']) {
+        try {
+          spawnSync(bin, ['rm', '-f', entry.containerName], { timeout: 2000, stdio: 'ignore' });
+        } catch {
+          // ignore
+        }
       }
     }
+    clearEmulatorPidMeta(entry.emulatorType);
   }
 }
 
@@ -2656,7 +2725,12 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           emulatorType,
           port: entry.port || spec.defaultPort,
           restPort: entry.restPort || spec.defaultRestPort,
-          runtimeMode: entry.runtimeMode || 'GCLOUD_CLI',
+          runtimeMode:
+            emulatorType === 'ALLOYDB_OMNI'
+              ? entry.runtimeMode === 'NATIVE_PG18'
+                ? 'NATIVE_PG18'
+                : undefined
+              : entry.runtimeMode || 'GCLOUD_CLI',
           storeOnDisk: entry.storeOnDisk,
         });
         restarted = Boolean(startRes.payload?.ok);
@@ -2906,18 +2980,31 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         const bannerOpen = emulatorType === 'SPANNER' ? restProbe.open : primaryProbe.open;
 
         if (bannerOpen && bannerPort) {
-          try {
-            const rootRes = await localHttp.get(`http://127.0.0.1:${bannerPort}/`, {
-              timeout: 1200,
-              responseType: 'text',
-            });
-            statusCode = rootRes.status;
-            httpBanner = String(rootRes.data || '').trim().slice(0, 240) || `HTTP ${rootRes.status}`;
-          } catch (probeHttpErr) {
+          if (emulatorType === 'ALLOYDB_OMNI') {
+            const pgReadyRes = await execFileSafe(
+              'pg_isready',
+              ['-h', '127.0.0.1', '-p', String(bannerPort)],
+              1500
+            );
+            statusCode = pgReadyRes.ok ? 200 : 503;
             httpBanner =
-              emulatorType === 'BIGTABLE'
-                ? 'gRPC HTTP/2 binary transport active on socket'
-                : probeHttpErr?.message || 'TCP socket open (non-HTTP transport)';
+              pgReadyRes.stdout.trim() ||
+              'PostgreSQL 18 wire-protocol socket open (127.0.0.1)';
+          } else if (emulatorType === 'BIGTABLE') {
+            statusCode = 200;
+            httpBanner = 'gRPC HTTP/2 binary transport active on socket';
+          } else {
+            try {
+              const rootRes = await localHttp.get(`http://127.0.0.1:${bannerPort}/`, {
+                timeout: 1200,
+                responseType: 'text',
+              });
+              statusCode = rootRes.status;
+              httpBanner =
+                String(rootRes.data || '').trim().slice(0, 240) || `HTTP ${rootRes.status}`;
+            } catch (probeHttpErr) {
+              httpBanner = probeHttpErr?.message || 'TCP socket open (non-HTTP transport)';
+            }
           }
         }
 

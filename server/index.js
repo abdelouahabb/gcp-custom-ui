@@ -13685,12 +13685,40 @@ app.post('/api/project/:projectId/alloydb/omni-local', async (req, res) => {
         runDocker(['images', 'google/alloydbomni', '--format', '{{.Repository}}:{{.Tag}}|{{.Size}}'], 6000).catch(() => ({ stdout: '' })),
       ]);
       if (psRes.error) {
+        let nativePgReady = false;
+        try {
+          await new Promise((resolve, reject) => {
+            execFile(
+              'pg_isready',
+              ['-h', '127.0.0.1', '-p', String(safePort)],
+              { timeout: 1500 },
+              (err) => (err ? reject(err) : resolve())
+            );
+          });
+          nativePgReady = true;
+        } catch {
+          nativePgReady = false;
+        }
         return res.json({
           ok: true,
           dockerAvailable: false,
-          dockerError: psRes.error,
-          running: false,
-          exists: false,
+          dockerError: nativePgReady
+            ? `Docker daemon unavailable — connected to running Zero-Daemon Native PostgreSQL 18 Twin on 127.0.0.1:${safePort}.`
+            : psRes.error,
+          nativePgActive: nativePgReady,
+          running: nativePgReady,
+          exists: nativePgReady,
+          actualPort: safePort,
+          actualPassword: password,
+          suggestedDsn: `postgres://postgres:${password}@127.0.0.1:${safePort}/postgres`,
+          container: nativePgReady
+            ? {
+                name: 'cloudpulse-native-pg18',
+                image: 'Native PostgreSQL 18 (/emulators)',
+                status: `Accepting wire-protocol connections on 127.0.0.1:${safePort}`,
+                running: true,
+              }
+            : null,
           containers: [],
           localImages: [],
           job: getJobSnapshot(),

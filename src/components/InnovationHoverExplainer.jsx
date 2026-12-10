@@ -145,23 +145,33 @@ export const INNOVATION_FEATURE_GUIDE = {
     safetyMode: 'READ_ONLY',
   },
   LOCAL_EMULATORS_TAB_FLEET_CONTROL: {
-    badge: 'PILLAR 1 · EMULATOR FLEET & HOST READINESS',
-    title: 'Emulator Fleet Control, Host SDK/JRE/Docker Readiness & Port Cockpit',
+    badge: 'PILLAR 1 · 6-ENGINE EMULATOR FLEET & HOST READINESS',
+    title: '6-Engine Local Fleet Control, Zero-Daemon Native PG 18 & Host Readiness Cockpit',
     whatItDoes:
-      'Displays live process PIDs, RSS memory usage, TCP socket RTT, installed Google Cloud SDK emulator components, Java JRE and Docker Engine readiness, and 1-click lifecycle controls across all 5 official emulators.',
+      'Displays live process PIDs, RSS memory usage, TCP socket RTT, Google Cloud SDK 595.0.0 components, Java 25+ JRE, Docker/Podman, and Zero-Daemon Native PostgreSQL 18 readiness across Pub/Sub, Firestore, Datastore, Spanner, Bigtable, and AlloyDB Omni / PG 18.',
     enterpriseValue:
-      'Verifies workstation prerequisites in milliseconds and starts or stops isolated 127.0.0.1 emulators without touching live cloud resources.',
-    gcpApis: 'GET /api/project/{project}/emulators/overview · gcloud components list · TCP Socket Probe',
+      'Verifies workstation prerequisites in milliseconds and starts or benchmarks all 6 isolated 127.0.0.1 engines without touching live cloud resources.',
+    gcpApis: 'GET /api/project/{project}/emulators/overview · POST .../smoke-test · TCP & psql Probes',
     safetyMode: 'READ_ONLY',
   },
   LOCAL_EMULATORS_TAB_LIVE_WORKBENCH: {
-    badge: 'PILLAR 2 · INTERACTIVE 127.0.0.1 REST WORKBENCH',
-    title: 'Interactive Local REST & SQL Workbench (Pub/Sub, Datastore, Firestore, Spanner, Bigtable)',
+    badge: 'PILLAR 2 · INTERACTIVE REST, CBT, PSQL & RULES WORKBENCH',
+    title: 'Interactive Local REST, cbt, psql, pgbench & Zero-Trust Rules Workbench',
     whatItDoes:
-      'Executes real HTTP REST and SQL requests directly against your running 127.0.0.1 emulators—publishing/pulling Pub/Sub messages, committing Datastore entities, upserting Firestore documents, and running Spanner DDL/SQL.',
+      'Executes real operations directly against your 127.0.0.1 engines—Pub/Sub publish/pull, Datastore commits, Firestore 4-Actor Zero-Trust JWT rules simulation, Spanner Graph/PG DDL, Bigtable cbt CRUD, and PG 18 uuidv7() / pgbench TPS stress tests.',
     enterpriseValue:
-      'Lets engineers prototype schemas, test event payloads, and inspect local state visually at $0.00 API cost before writing application code.',
-    gcpApis: 'POST /api/project/{project}/emulators/workbench -> http://127.0.0.1:<port>/v1/...',
+      'Lets engineers prototype schemas, prove security rules block cross-tenant attackers, and benchmark local PG 18 throughput at $0.00 API cost.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench -> 127.0.0.1 REST · cbt · psql · pgbench',
+    safetyMode: 'READ_ONLY',
+  },
+  LOCAL_EMULATORS_TAB_PIPELINE_AND_CHAOS: {
+    badge: 'PILLAR 3 · 6-ENGINE PIPELINE & CI HARNESS LAB',
+    title: '6-Engine Cross-Emulator GCP Transaction Pipeline & CI/CD Test Harness Generator',
+    whatItDoes:
+      'Executes a correlated end-to-end transaction across Pub/Sub -> AlloyDB PG 18 uuidv7() -> Spanner -> Firestore -> Datastore -> Bigtable with per-hop latency waterfall telemetry, and generates Node.js, Python pytest, and GitHub Actions CI harnesses.',
+    enterpriseValue:
+      'Validates multi-service event-driven GCP architectures locally in <2 seconds and exports zero-cloud-cost CI/CD workflows.',
+    gcpApis: 'POST /api/project/{project}/emulators/architecture-pipeline · GET .../test-harness',
     safetyMode: 'READ_ONLY',
   },
   LOCAL_EMULATORS_TAB_CLOUD_SCHEMA_SYNC: {
@@ -425,23 +435,63 @@ export const INNOVATION_FEATURE_GUIDE = {
     safetyMode: 'READ_ONLY',
   },
   EMU_TAB_FLEET_CONTROL: {
-    badge: 'PILLAR 1 · EMULATOR FLEET & HOST READINESS',
-    title: 'Emulator Fleet Control, Host SDK/JRE/Docker Readiness & Port Cockpit',
+    badge: 'PILLAR 1 · 6-ENGINE EMULATOR FLEET & HOST READINESS',
+    title: '6-Engine Local Fleet Control, Zero-Daemon Native PG 18 & Host Readiness Cockpit',
     whatItDoes:
-      'Displays live process PIDs, RSS memory usage, TCP socket RTT, installed Google Cloud SDK emulator components, Java JRE and Docker Engine readiness, and 1-click lifecycle controls across all 5 official emulators.',
+      'Displays live process PIDs, RSS memory usage, TCP socket RTT, Google Cloud SDK 595.0.0 components, Java 25+ JRE, Docker/Podman, and Zero-Daemon Native PostgreSQL 18 readiness across all 6 local engines.',
     enterpriseValue:
-      'Verifies workstation prerequisites in milliseconds and starts or stops isolated 127.0.0.1 emulators without touching live cloud resources.',
-    gcpApis: 'GET /api/project/{project}/emulators/overview · gcloud components list · TCP Socket Probe',
+      'Verifies workstation prerequisites in milliseconds and starts or stops isolated 127.0.0.1 engines without touching live cloud resources.',
+    gcpApis: 'GET /api/project/{project}/emulators/overview · POST .../smoke-test · TCP & psql Probes',
     safetyMode: 'READ_ONLY',
   },
   EMU_TAB_LIVE_WORKBENCH: {
-    badge: 'PILLAR 2 · INTERACTIVE 127.0.0.1 REST WORKBENCH',
-    title: 'Interactive Local REST & SQL Workbench (Pub/Sub, Datastore, Firestore, Spanner, Bigtable)',
+    badge: 'PILLAR 2 · INTERACTIVE REST, CBT, PSQL & RULES WORKBENCH',
+    title: 'Interactive Local REST, cbt, psql, pgbench & Zero-Trust Rules Workbench',
     whatItDoes:
-      'Executes real HTTP REST and SQL requests directly against your running 127.0.0.1 emulators—publishing/pulling Pub/Sub messages, committing Datastore entities, upserting Firestore documents, and running Spanner DDL/SQL.',
+      'Executes real operations directly against your running 127.0.0.1 engines—Pub/Sub publish/pull, Datastore commits, Firestore Zero-Trust JWT rules simulation, Spanner DDL/SQL, Bigtable cbt CRUD, and PG 18 psql/pgbench.',
     enterpriseValue:
-      'Lets engineers prototype schemas, test event payloads, and inspect local state visually at $0.00 API cost before writing application code.',
-    gcpApis: 'POST /api/project/{project}/emulators/workbench -> http://127.0.0.1:<port>/v1/...',
+      'Lets engineers prototype schemas, test security rules, and benchmark local PG 18 throughput at $0.00 API cost.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench -> 127.0.0.1 REST · cbt · psql · pgbench',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_TAB_PIPELINE_AND_CHAOS: {
+    badge: 'PILLAR 3 · 6-ENGINE PIPELINE & CI HARNESS LAB',
+    title: '6-Engine Cross-Emulator GCP Transaction Pipeline & CI/CD Test Harness Generator',
+    whatItDoes:
+      'Executes a correlated end-to-end transaction across Pub/Sub -> AlloyDB PG 18 uuidv7() -> Spanner -> Firestore -> Datastore -> Bigtable with per-hop latency telemetry, plus Node.js, pytest, and GitHub Actions CI exports.',
+    enterpriseValue:
+      'Proves multi-engine event-driven GCP data flows end-to-end on 127.0.0.1 at $0.00 cloud burn.',
+    gcpApis: 'POST /api/project/{project}/emulators/architecture-pipeline · GET .../test-harness',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_RUN_6ENGINE_PIPELINE: {
+    badge: 'EXECUTE 6-ENGINE TRANSACTION',
+    title: 'Run End-to-End Correlated Transaction Across All 6 Local Engines',
+    whatItDoes:
+      'Publishes & acknowledges a Pub/Sub event, commits a PG 18 uuidv7() ACID ledger row, commits a Spanner global settlement row, projects state to Firestore, writes a Datastore audit entity, and sinks telemetry to Bigtable.',
+    enterpriseValue:
+      'Measures real per-hop loopback latency across your entire GCP architecture stack with zero cloud spend.',
+    gcpApis: 'POST /api/project/{project}/emulators/architecture-pipeline',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_PGBENCH: {
+    badge: 'LIVE PGBENCH STRESS TEST',
+    title: 'Run Live pgbench TPS & Latency Micro-Benchmark on Local PG 18 / Omni',
+    whatItDoes:
+      'Auto-initializes scale=1 (100,000 pgbench_accounts rows) and runs multi-client SELECT-only (-S) or TPC-B ACID transactions against 127.0.0.1:5433, reporting live TPS and average latency.',
+    enterpriseValue:
+      'Benchmarks real PostgreSQL 18 query and transaction throughput locally before sizing Cloud AlloyDB Express.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (action=RUN_PGBENCH)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_VERIFY_FS_RULES: {
+    badge: 'ZERO-TRUST JWT RULES MATRIX',
+    title: 'Run 4-Actor Zero-Trust Security Rules Evaluation on Local Firestore',
+    whatItDoes:
+      'Seeds a probe document via Admin token, then tests Authorized Owner Read/Write JWTs, Cross-Tenant Attacker Read JWT, and Unauthenticated Anonymous Write against the live 127.0.0.1 Firestore rules engine.',
+    enterpriseValue:
+      'Catches open-access rules or cross-tenant data leaks locally before deploying firestore.rules to production.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (action=VERIFY_FIRESTORE_RULES)',
     safetyMode: 'READ_ONLY',
   },
   EMU_TAB_CLOUD_SCHEMA_SYNC: {
@@ -9518,8 +9568,11 @@ function matchSpecificButtonInLaymanTerms(
   if (labelLower.includes('emulator fleet & host readiness')) {
     return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_TAB_FLEET_CONTROL;
   }
-  if (labelLower.includes('interactive local rest workbench')) {
+  if (labelLower.includes('interactive local rest')) {
     return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_TAB_LIVE_WORKBENCH;
+  }
+  if (labelLower.includes('6-engine pipeline')) {
+    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_TAB_PIPELINE_AND_CHAOS;
   }
   if (labelLower.includes('cloud-to-local') && labelLower.includes('twin sync')) {
     return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_TAB_CLOUD_SCHEMA_SYNC;

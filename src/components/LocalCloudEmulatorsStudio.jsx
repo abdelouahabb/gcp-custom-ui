@@ -2683,16 +2683,20 @@ export default function LocalCloudEmulatorsStudio({
   const callWorkbench = useCallback(
     async (type, action, extra = {}) => {
       const em = byType[type];
+      const drafted = portDraft[type] || {};
       const res = await axios.post(`${base}/workbench`, {
         emulatorType: type,
         action,
-        port: em?.port,
-        restPort: em?.restPort || undefined,
+        port: Number(drafted.port) || em?.port,
+        restPort:
+          type === 'SPANNER'
+            ? Number(drafted.restPort) || em?.restPort || undefined
+            : undefined,
         ...extra,
       });
       return res.data;
     },
-    [base, byType]
+    [base, byType, portDraft]
   );
 
   const handleProbe = async (type) => {
