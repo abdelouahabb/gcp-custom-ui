@@ -2796,7 +2796,7 @@ export default function AwsAzureEnvySuiteStudio({
               'analyticshub.googleapis.com',
               'cloudkms.googleapis.com',
             ],
-            manualVerifyCli: `gcloud compute shared-vpc get-host-project ${pid} && bq ls --project_id=${pid}`,
+            manualVerifyCli: `gcloud compute shared-vpc get-host-project ${pid} --quiet && bq ls --project_id=${pid}`,
             consolePath: 'GCP Console -> VPC network -> Shared VPC & BigQuery -> Analytics Hub',
             billingNote: '$0.00/mo — Cross-project IAM delegation and Shared VPC / Dataset sharing bindings cost nothing.',
           },

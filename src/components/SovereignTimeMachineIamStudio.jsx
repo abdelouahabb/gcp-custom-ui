@@ -5171,7 +5171,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                     Google Cloud Workload Manager (`workloadmanager.googleapis.com/v1`) &amp; SAIF Toxic Combination Studio
                   </h3>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
-                    SAIF 5-PHASE ASSESSMENT · TOXIC COMBOS · WLM EVALUATIONS
+                    SAIF 5-PHASE ASSESSMENT · TOXIC COMBOS · [BETA 595.0.0] gcloud beta workload-manager
                   </span>
                 </div>
                 <p className="text-xs text-zinc-500 mt-1">

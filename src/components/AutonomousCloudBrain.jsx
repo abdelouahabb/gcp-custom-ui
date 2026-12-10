@@ -258,7 +258,7 @@ const ANOMALY_SCENARIOS = [
     label:
       'Massive Cross-Region / Inter-Continent Backup & Bucket Sync (45 TB Replication)',
     description:
-      'What happens if a cron job or disaster-recovery script runs gsutil rsync / gcloud storage cp across continents (e.g., us-central1 to europe-west1 or asia-east1) transferring 45 TB of backups & VM snapshots at $0.08–$0.12/GB starting Day 3.',
+      'What happens if a cron job or disaster-recovery script runs gcloud storage rsync / gcloud storage cp across continents (e.g., us-central1 to europe-west1 or asia-east1) transferring 45 TB of backups & VM snapshots at $0.08–$0.12/GB starting Day 3.',
     newcomerTip:
       'How to prevent: Keep backups in the SAME region (intra-region GCS copy is $0.00/GB!) or use Archive Storage class in the same region instead of copying multi-terabyte backups across continents every night.',
     curveType: 'LINEAR',

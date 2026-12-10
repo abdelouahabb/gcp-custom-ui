@@ -1252,8 +1252,8 @@ export default function GcloudAlphaBetaStudio({
                 <div>
                   <div className="font-extrabold text-blue-300">
                     {actionRunning === 'VALIDATE_GCLOUD_COMMAND_SYNTAX'
-                      ? `Inspecting SDK ${overview?.sdk?.coreVersion || '591.0.0'} Manpage & Flag Schema...`
-                      : `Executing Live SDK ${overview?.sdk?.coreVersion || '591.0.0'} Probe against project "${projectId}"...`}
+                      ? `Inspecting SDK ${overview?.sdk?.coreVersion || '595.0.0'} Manpage & Flag Schema...`
+                      : `Executing Live SDK ${overview?.sdk?.coreVersion || '595.0.0'} Probe against project "${projectId}"...`}
                   </div>
                   <div className="text-[10.5px] text-zinc-400 break-all">
                     $ {workbenchCommand}
@@ -1288,13 +1288,13 @@ export default function GcloudAlphaBetaStudio({
                       ? 'Safe Pre-Flight Dry-Run & Live Inventory Probe'
                       : workbenchProbeReceipt.probeMode ===
                           'SYNTAX_AND_MANPAGE_VERIFIED'
-                        ? 'SDK 591.0.0 Command Syntax & Manpage Verification'
+                        ? `SDK ${overview?.sdk?.coreVersion || '595.0.0'} Command Syntax & Manpage Verification`
                         : 'Live GCP Read-Only Probe Result'}
                   </span>
                   {workbenchProbeReceipt.releaseTrack && (
                     <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">
                       [{workbenchProbeReceipt.releaseTrack} · SDK{' '}
-                      {overview?.sdk?.coreVersion || '591.0.0'}]
+                      {overview?.sdk?.coreVersion || '595.0.0'}]
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold">
@@ -1338,7 +1338,7 @@ export default function GcloudAlphaBetaStudio({
                     },
                     {
                       id: 'HELP_MANPAGE',
-                      label: 'SDK 591.0.0 --help Manpage',
+                      label: `SDK ${overview?.sdk?.coreVersion || '595.0.0'} --help Manpage`,
                     },
                     {
                       id: 'RAW_JSON',
@@ -1731,7 +1731,7 @@ export default function GcloudAlphaBetaStudio({
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-blue-300">
-                            Verified SDK {overview?.sdk?.coreVersion || '591.0.0'}{' '}
+                            Verified SDK {overview?.sdk?.coreVersion || '595.0.0'}{' '}
                             Command Synopsis &amp; Flags (--help):
                           </span>
                           <button
@@ -1755,7 +1755,7 @@ export default function GcloudAlphaBetaStudio({
                   <div className="flex items-center justify-between text-[10.5px] text-blue-300">
                     <span className="font-bold">
                       Installed Google Cloud SDK{' '}
-                      {overview?.sdk?.coreVersion || '591.0.0'} Manpage (
+                      {overview?.sdk?.coreVersion || '595.0.0'} Manpage (
                       {workbenchProbeReceipt.parsedCommandBreakdown
                         ?.commandGroup || workbenchCommand}{' '}
                       --help)

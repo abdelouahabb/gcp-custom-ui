@@ -88,6 +88,17 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
         return cards.some((c) => c.scrollWidth > c.clientWidth + 1);
       });
       expect(hasOverflow).toBe(false);
+
+      // 7. Verify Cloud Storage Studio & StudioGcpAdvantageBar mount cleanly with zero ReferenceErrors
+      await page.getByPlaceholder(/Filter .* studios/i).fill('Cloud Storage');
+      await page
+        .locator('aside')
+        .getByText('Cloud Storage', { exact: false })
+        .first()
+        .click();
+      await expect(
+        page.getByText(/Inspect via storage MCP/i).first()
+      ).toBeVisible();
     }
 
     expect(pageErrors).toEqual([]);
