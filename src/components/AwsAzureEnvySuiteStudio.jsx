@@ -2379,7 +2379,11 @@ export default function AwsAzureEnvySuiteStudio({
         </div>
 
         {/* Sub-Studio Uniform 4-Column Bento Grid (5x4 = 20 in AWS/Azure mode, 2x4 = 8 in Alibaba/Huawei mode) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800">
+        <div
+          role="tablist"
+          aria-label="Multi-Cloud Parity Modules"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800"
+        >
           {visibleSubTabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeSubTab === tab.id;
@@ -2388,6 +2392,8 @@ export default function AwsAzureEnvySuiteStudio({
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 data-feature-id={`PARITY_TAB_${tab.id}`}
                 title={`${cleanTitle} (${tab.badge})`}
                 onClick={() => {
@@ -2396,7 +2402,7 @@ export default function AwsAzureEnvySuiteStudio({
                 }}
                 className={`w-full h-11 flex items-center justify-between gap-2 px-3 rounded-md text-xs font-mono font-bold border transition-all cursor-pointer ${
                   active
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm ring-2 ring-blue-500/25'
+                    ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                     : 'bg-zinc-50/90 hover:bg-zinc-100 dark:bg-zinc-900/70 dark:hover:bg-zinc-800/90 text-zinc-700 dark:text-zinc-300 border-zinc-200/90 dark:border-zinc-800'
                 }`}
               >

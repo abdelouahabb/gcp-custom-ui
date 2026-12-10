@@ -973,7 +973,11 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
               <span>Spanner Graph &amp; Zero-ETL Cockpit Modules (Select Module Below):</span>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div
+            role="tablist"
+            aria-label="Spanner Graph and Zero-ETL Modules"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
+          >
           {[
             {
               id: 'SPANNER_FLEET_PU',
@@ -1006,13 +1010,15 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 data-feature-id={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 title={tab.label}
                 className={`w-full h-11 px-3 rounded-md text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                   isActive
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                    : 'bg-zinc-50 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                    : 'bg-zinc-50 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">

@@ -425,8 +425,25 @@ for (const file of srcCodeFiles) {
     }
   }
 
-  // 2e. Destructive Gatekeeper coverage for every axios.delete / axios.patch / axios.put
-  if (rel !== path.join('src', 'utils', 'destructiveGatekeeper.js')) {
+  // 2e. Mermaid collapsed-by-default invariant (no defaultExpanded={true})
+  const mermaidTagRe = /<MermaidArchitectureDiagram[\s\S]*?\/>/g;
+  while ((m = mermaidTagRe.exec(raw)) !== null) {
+    if (
+      /defaultExpanded\s*=\s*\{\s*true\s*\}/.test(m[0]) ||
+      /\bdefaultExpanded(?=\s|\/|>)/.test(m[0])
+    ) {
+      const lineNo = raw.slice(0, m.index).split('\n').length;
+      errors.push(
+        `[MERMAID_EXPANDED] ${rel}:${lineNo} sets defaultExpanded={true} (all Mermaid graphs must default to collapsed)`
+      );
+    }
+  }
+
+  // 2f. Destructive Gatekeeper coverage for every axios.delete / axios.patch / axios.put + cloud-mutating POSTs
+  if (
+    rel !== path.join('src', 'utils', 'destructiveGatekeeper.js') &&
+    rel !== path.join('src', 'components', 'InteractiveDocsGuide.jsx')
+  ) {
     const mutatingRegex =
       /\baxios\.(delete|patch|put)\s*\(\s*(`[^`]+`|'[^']+'|"[^"]+")/g;
     while ((m = mutatingRegex.exec(raw)) !== null) {
@@ -449,6 +466,49 @@ for (const file of srcCodeFiles) {
         );
       }
     }
+
+    const mutatingPostVerbRe =
+      /\/(create|deploy|delete|destroy|purge|reap|terminate|kill|reboot|cve-patch|remediate|grant|revoke|apply|provision|restore|lock|harden|disable|toggle|scale|rollback|drop|truncate|wipe|quarantine|isolate|block|sink-exclusion|pam-grant|clone-vm|public-access)(?:\/|$|\?)/i;
+    const postRegex = /\baxios\.post\s*\(\s*(`[^`]+`|'[^']+'|"[^"]+")/g;
+    while ((m = postRegex.exec(raw)) !== null) {
+      const rawUrlLiteral = m[1].slice(1, -1);
+      const sampleUrl = rawUrlLiteral
+        .replace(/\$\{[^}]+\}/g, 'sample-resource-id')
+        .split('?')[0];
+      if (!sampleUrl.startsWith('/api/project/')) continue;
+      if (sampleUrl.endsWith('/preflight') || sampleUrl.endsWith('/dry-run')) continue;
+      if (!mutatingPostVerbRe.test(sampleUrl)) continue;
+      checkedMutatingCalls += 1;
+      const descriptor = classifyDestructiveAxiosConfig({
+        method: 'post',
+        url: sampleUrl,
+        data: { action: 'EXECUTE' },
+      });
+      if (!descriptor || !descriptor.title) {
+        errors.push(
+          `[GATEKEEPER_UNCOVERED_POST] ${rel}: axios.post("${rawUrlLiteral}") mutates cloud state without a Gatekeeper descriptor`
+        );
+      }
+    }
+  }
+}
+
+// 3. Zero personal username hardcoding across src/ & server/
+const currentOsUser = (process.env.USER || process.env.USERNAME || '').trim();
+if (currentOsUser && currentOsUser.length >= 4 && currentOsUser !== 'root' && currentOsUser !== 'node') {
+  const userRe = new RegExp(currentOsUser, 'i');
+  for (const file of [...srcCodeFiles, ...serverFiles]) {
+    const raw = fs.readFileSync(file, 'utf8');
+    const lines = raw.split('\n');
+    lines.forEach((line, idx) => {
+      if (userRe.test(line)) {
+        errors.push(
+          `[HARDCODED_USER] ${path.relative(ROOT_DIR, file)}:${
+            idx + 1
+          } contains hardcoded OS username "${currentOsUser}"`
+        );
+      }
+    });
   }
 }
 
@@ -465,5 +525,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Static guardrail check PASSED in ${elapsedMs}ms (${serverFiles.length} server files, ${srcCodeFiles.length} frontend modules, ${checkedMutatingCalls} mutating DELETE/PATCH/PUT calls verified, 0 astral emojis, 0 Mermaid \\n labels, 0 missing imports).`
+  `Static guardrail check PASSED in ${elapsedMs}ms (${serverFiles.length} server files, ${srcCodeFiles.length} frontend modules, ${checkedMutatingCalls} mutating DELETE/PATCH/PUT/POST calls verified, 0 hardcoded usernames, 0 astral emojis, 0 Mermaid \\n/expanded violations, 0 missing imports).`
 );

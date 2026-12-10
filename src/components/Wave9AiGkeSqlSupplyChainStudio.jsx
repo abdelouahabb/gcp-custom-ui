@@ -572,7 +572,11 @@ options:
         </div>
 
         {/* Sub-Tabs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+        <div
+          role="tablist"
+          aria-label="Cloud Build and Artifact Registry Modules"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-zinc-200 dark:border-zinc-800"
+        >
           {[
             {
               id: 'CLOUD_BUILD_GITHUB',
@@ -598,6 +602,8 @@ options:
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 data-feature-id={tab.id}
                 title={tab.tip}
                 onClick={() => {
@@ -606,7 +612,7 @@ options:
                 }}
                 className={`w-full h-11 px-3.5 rounded-md text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                   active
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                    ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                     : 'bg-zinc-50 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                 }`}
               >

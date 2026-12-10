@@ -499,18 +499,24 @@ export default function CloudRecycleBinStudio({
 
         {/* Category Filter Pills + Search & Actor Filter */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-1">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div
+            role="tablist"
+            aria-label="Recycle Bin Resource Categories"
+            className="flex flex-wrap items-center gap-1.5"
+          >
             {CATEGORY_TABS.map((tab) => {
               const active = categoryTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setCategoryTab(tab.id)}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer transition-all ${
                     active
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                      : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-blue-500/40'
+                      ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                      : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
                   }`}
                 >
                   {tab.label}

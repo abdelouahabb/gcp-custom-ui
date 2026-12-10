@@ -2148,8 +2148,6 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/billing-guardian/reset-console-credits') ||
       (rawUrl.includes('/vms/') && rawUrl.endsWith('/ssh')) ||
       (rawUrl.includes('/scp/') && !rawUrl.includes('/backup-to-gcs')) ||
-      rawUrl.includes('/snapshots/create') ||
-      rawUrl.includes('/snapshots/clone-vm') ||
       rawUrl.includes('/fleet-radar/schedule') ||
       rawUrl.includes('/alloydb/readiness-xray') ||
       rawUrl.includes('/alloydb/sovereign-audit') ||
@@ -3596,7 +3594,6 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/soc/purple-team-drill') ||
       rawUrl.includes('/soc/ai-red-team-audit') ||
       (rawUrl.includes('/soc/ips-dpi-simulate') && !body.emitCloudLogAlert) ||
-      rawUrl.includes('/startup-10x/remediate') ||
       rawUrl.includes('/startup-10x/gemini-mentor') ||
       rawUrl.includes('/billing/gemini-advisor') ||
       rawUrl.includes('/flight-recorder/record') ||
@@ -3619,7 +3616,6 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/s3-compatible/') ||
       rawUrl.includes('/objects/signed-url') ||
       rawUrl.includes('/objects/bundle-download') ||
-      rawUrl.includes('/objects/public-access') ||
       (rawUrl.includes('/objects/metadata') && method === 'get') ||
       rawUrl.includes('/objects/versions') ||
       (rawUrl.includes('/storage/buckets/') &&
@@ -3627,6 +3623,126 @@ export function classifyDestructiveAxiosConfig(config) {
         method === 'post')
     ) {
       return null;
+    }
+
+    // 3G-4AA. GCE Persistent Disk Snapshot Creation (/vms/:vmName/snapshots/create)
+    const snapCreateMatch = rawUrl.match(/\/vms\/([^/]+)\/snapshots\/create/);
+    if (snapCreateMatch && method === 'post') {
+      const vmName = decodeURIComponent(snapCreateMatch[1]);
+      const snapName = body.snapshotName || `${vmName}-snapshot`;
+      const zone = body.zone || 'us-central1-a';
+      return {
+        gateType: 'ONE_TAP_CLOUD_ACTION',
+        releaseTrack: 'GA',
+        title: `Create Live Compute Engine Disk Snapshot "${snapName}" for VM "${vmName}"?`,
+        headerBadge: 'Compute Engine Disk Snapshot Gatekeeper',
+        targetLabel: 'Source Compute Engine VM & Boot/Data Disk',
+        resourceKind: 'Compute Engine Disk Snapshot (compute.googleapis.com/v1)',
+        targetName: `${vmName} → ${snapName}`,
+        location: zone,
+        projectId,
+        method: 'CREATE SNAPSHOT',
+        endpoint: rawUrl,
+        confirmLabel: `Create Snapshot "${snapName}"`,
+        cancelToast: `Snapshot creation for "${vmName}" cancelled.`,
+        laymanSummary: `In Plain English: This captures a live crash-consistent backup snapshot ("${snapName}") of VM "${vmName}"'s persistent disk so you can restore or clone it later.`,
+        whatHappensNext: `Calls compute.googleapis.com/v1/projects/${projectId}/zones/${zone}/disks/.../createSnapshot to create global snapshot "${snapName}".`,
+        costWarning: `STORAGE BILLING IMPACT: Compute Engine disk snapshots are billed incrementally at ~$0.05/GB-month for compressed changed blocks until deleted.`,
+        impactWarning: `Creates a persistent global disk snapshot resource in project "${projectId}".`,
+      };
+    }
+
+    // 3G-4AB. GCE Clone VM from Snapshot (/vms/:vmName/snapshots/clone-vm)
+    const snapCloneMatch = rawUrl.match(/\/vms\/([^/]+)\/snapshots\/clone-vm/);
+    if (snapCloneMatch && method === 'post') {
+      const vmName = decodeURIComponent(snapCloneMatch[1]);
+      const cloneName = body.cloneVmName || `${vmName}-clone`;
+      const targetZone = body.targetZone || body.sourceZone || 'us-central1-a';
+      const machineType = body.machineType || 'e2-micro';
+      return {
+        gateType: 'ONE_TAP_CLOUD_ACTION',
+        releaseTrack: 'GA',
+        title: `Provision & Boot Cloned VM "${cloneName}" (${machineType}) from Snapshot "${body.snapshotName || 'snapshot'}"?`,
+        headerBadge: 'Compute Engine VM Clone Provisioning Gatekeeper',
+        targetLabel: 'New Cloned Compute Engine VM Instance',
+        resourceKind: 'Compute Engine VM + Persistent Disk (compute.googleapis.com/v1)',
+        targetName: `${cloneName} (from ${body.snapshotName || vmName})`,
+        location: targetZone,
+        projectId,
+        method: 'CLONE & BOOT VM',
+        endpoint: rawUrl,
+        confirmLabel: `Provision Cloned VM "${cloneName}"`,
+        cancelToast: `VM clone from snapshot cancelled.`,
+        laymanSummary: `In Plain English: This creates and starts a brand-new running virtual machine ("${cloneName}") in "${targetZone}" hydrated from snapshot "${body.snapshotName || 'latest'}".`,
+        whatHappensNext: `Provisions a new Compute Engine instance "${cloneName}" (${machineType}) and boot Persistent Disk from snapshot "${body.snapshotName || ''}" in zone "${targetZone}".`,
+        costWarning: `ACTIVE COMPUTE + DISK BILLING: Running VM "${cloneName}" (${machineType}) and its new Persistent Disk accrue hourly Compute Engine and storage charges immediately upon boot.`,
+        impactWarning: `Creates and boots a new live VM instance in project "${projectId}".`,
+      };
+    }
+
+    // 3G-4AC. Cloud Storage Object / Bucket Public Internet Access Toggle (/storage/buckets/:bucket/objects/public-access)
+    const pubAccessMatch = rawUrl.match(/\/storage\/buckets\/([^/]+)\/objects\/public-access/);
+    if (pubAccessMatch && method === 'post') {
+      const bucketName = decodeURIComponent(pubAccessMatch[1]);
+      const objectName = body.objectName || '(object)';
+      const makePublic = body.makePublic !== false;
+      return {
+        gateType: 'ONE_TAP_CLOUD_ACTION',
+        releaseTrack: 'GA',
+        title: makePublic
+          ? `Expose "gs://${bucketName}/${objectName}" to Public Internet (allUsers)?`
+          : `Revoke Public Internet Access on "gs://${bucketName}/${objectName}"?`,
+        headerBadge: 'Cloud Storage Public Access & IAM Perimeter Gatekeeper',
+        targetLabel: 'Target Cloud Storage Object & Bucket Perimeter',
+        resourceKind: 'Cloud Storage IAM / Object ACL (storage.googleapis.com/v1)',
+        targetName: `gs://${bucketName}/${objectName}`,
+        location: 'Cloud Storage Perimeter',
+        projectId,
+        method: makePublic ? 'MAKE PUBLIC (allUsers)' : 'REVOKE PUBLIC ACCESS',
+        endpoint: rawUrl,
+        confirmLabel: makePublic
+          ? 'Confirm & Expose Public HTTPS URL'
+          : 'Confirm & Lock Object Privately',
+        cancelToast: `Public access change for "gs://${bucketName}/${objectName}" cancelled.`,
+        laymanSummary: makePublic
+          ? `In Plain English: WARNING — This relaxes Public Access Prevention on bucket "${bucketName}" (if enforced) and grants anonymous internet readers (allUsers) read access so anyone with the HTTPS link can download "${objectName}".`
+          : `In Plain English: This removes anonymous public read access (allUsers) so "${objectName}" requires authenticated Google Cloud IAM permissions again.`,
+        whatHappensNext: makePublic
+          ? `Updates bucket IAM / Object ACL on "gs://${bucketName}/${objectName}" to allow public HTTPS GET requests.`
+          : `Removes allUsers objectViewer / legacy reader grants on "gs://${bucketName}/${objectName}".`,
+        costWarning: makePublic
+          ? `EGRESS BILLING NOTICE: Publicly readable objects accrue standard Cloud Storage internet egress charges (~$0.12/GB) whenever downloaded externally.`
+          : `ZERO COST ($0.00): Revoking public access is a free IAM/ACL control-plane update.`,
+        impactWarning: makePublic
+          ? `HIGH SECURITY IMPACT: Anyone on the internet with the URL will be able to read "${objectName}".`
+          : `External unauthenticated links to "${objectName}" will immediately return HTTP 403.`,
+      };
+    }
+
+    // 3G-4AD. Startup 10X Live Cloud Remediation (/startup-10x/remediate)
+    if (rawUrl.includes('/startup-10x/remediate') && method === 'post') {
+      const act = String(body.action || 'REMEDIATE').toUpperCase();
+      const target = body.targetName || projectId;
+      const loc = body.region || 'global';
+      return {
+        gateType: 'ONE_TAP_CLOUD_ACTION',
+        releaseTrack: 'GA',
+        title: `Apply Startup 10X Live Cloud Patch (${act}) on "${target}"?`,
+        headerBadge: 'Startup 10X Architecture & SOC2 Guardrail Gatekeeper',
+        targetLabel: 'Target Google Cloud Resource',
+        resourceKind: `Startup 10X Live Remediation (${act})`,
+        targetName: target,
+        location: loc,
+        projectId,
+        method: act,
+        endpoint: rawUrl,
+        confirmLabel: `Apply Live Patch on "${target}"`,
+        cancelToast: `Startup 10X remediation (${act}) cancelled.`,
+        laymanSummary: `In Plain English: This applies a live Google Cloud configuration hardening or performance patch (${act}) directly to "${target}" in project "${projectId}".`,
+        whatHappensNext: `Executes live Google Cloud REST PATCH against "${target}" (${loc}) for Startup 10X rule "${act}" (e.g. Cloud Run startupCpuBoost, GCS Public Access Prevention + 30d Nearline Lifecycle, BigQuery 168h Time-Travel + attribution labels, or VPC IAP 35.235.240.0/20 restriction).`,
+        costWarning: `ZERO EXTRA BASELINE COST ($0.00/MO): All Startup 10X guardrail patches optimize cold-start efficiency, storage lifecycle tiering, or perimeter security without adding idle hourly fees.`,
+        impactWarning: `Mutates live configuration metadata on "${target}" in project "${projectId}".`,
+      };
     }
 
     // 3G-4A. L3-L7 Deep Packet Inspection (DPI) with Cloud Logging Alert Write (/soc/ips-dpi-simulate)

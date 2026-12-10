@@ -1095,7 +1095,11 @@ LIMIT 25;`,
               </button>
             )}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div
+            role="tablist"
+            aria-label="Cloud SQL and AlloyDB Modules"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"
+          >
             {[
               {
                 id: 'FLEET_PROVISION',
@@ -1140,13 +1144,15 @@ LIMIT 25;`,
                 <button
                   key={t.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   data-feature-id={`CLOUDSQL_TAB_${t.id}`}
                   onClick={() => setActiveSubTab(t.id)}
                   title={`${t.label} (${t.badge})`}
                   className={`w-full h-11 px-3 rounded-md text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                     active
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                      : 'bg-zinc-50 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50'
+                      ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                      : 'bg-zinc-50 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">

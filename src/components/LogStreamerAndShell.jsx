@@ -4827,6 +4827,11 @@ export default function LogStreamerAndShell({
             return (
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
+                  <div
+                    role="tablist"
+                    aria-label="Chrono-Logs Primary Modules"
+                    className="flex flex-wrap items-center gap-1.5"
+                  >
                   {primaryTabs.map((tab) => {
                     const Icon = tab.icon;
                     const active = activeChronoTab === tab.id;
@@ -4834,12 +4839,14 @@ export default function LogStreamerAndShell({
                       <button
                         key={tab.id}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         data-feature-id={`LOGS_TAB_${tab.id}`}
                         onClick={() => setActiveChronoTab(tab.id)}
                         className={`h-9 px-3 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer border inline-flex items-center gap-1.5 ${
                           active
-                            ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                            : 'bg-zinc-100 dark:bg-[#131314] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
+                            ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                            : 'bg-zinc-100 dark:bg-[#131314] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -4847,6 +4854,7 @@ export default function LogStreamerAndShell({
                       </button>
                     );
                   })}
+                  </div>
 
                   <button
                     type="button"
@@ -4866,7 +4874,11 @@ export default function LogStreamerAndShell({
                 </div>
 
                 {(showAdvancedLabsTabs || isAdvancedActive) && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
+                  <div
+                    role="tablist"
+                    aria-label="Advanced SRE Forensics and Labs"
+                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800"
+                  >
                     {advancedTabs.map((tab) => {
                       const Icon = tab.icon;
                       const active = activeChronoTab === tab.id;
@@ -4874,12 +4886,14 @@ export default function LogStreamerAndShell({
                         <button
                           key={tab.id}
                           type="button"
+                          role="tab"
+                          aria-selected={active}
                           data-feature-id={`LOGS_TAB_${tab.id}`}
                           onClick={() => setActiveChronoTab(tab.id)}
                           className={`w-full h-8.5 px-2.5 rounded-md text-[11px] font-mono font-bold transition-colors cursor-pointer border inline-flex items-center gap-1.5 ${
                             active
-                              ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                              : 'bg-white dark:bg-[#202124] text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
+                              ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                              : 'bg-white dark:bg-[#202124] text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
                           }`}
                         >
                           <Icon className="w-3 h-3 shrink-0" />

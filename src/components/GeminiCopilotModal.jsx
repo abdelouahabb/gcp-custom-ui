@@ -676,7 +676,7 @@ export default function GeminiCopilotModal({
                   onClick={() => setActiveSubTab(tab.id)}
                   className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? 'border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400'
+                      ? 'border-amber-500 text-amber-600 dark:text-amber-400'
                       : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >

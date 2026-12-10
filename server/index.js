@@ -41585,8 +41585,22 @@ app.post(
 
       // H. KEYLESS GITHUB ACTIONS OIDC WORKLOAD IDENTITY FEDERATION ARCHITECT ("KILL THE .JSON KEY FOREVER")
       if (action === 'PROVISION_GITHUB_OIDC_WIF') {
+        let detectedOriginRepo = '';
+        if (!req.body?.githubRepo) {
+          try {
+            const rawRemote = execSync('git config --get remote.origin.url', {
+              encoding: 'utf8',
+              timeout: 1500,
+              stdio: ['ignore', 'pipe', 'ignore'],
+            }).trim();
+            const m = rawRemote.match(/github\.com[:/]([^/]+\/[^/.]+)(?:\.git)?$/i);
+            if (m?.[1]) detectedOriginRepo = m[1];
+          } catch {
+            // ignore if not a git repo with github remote
+          }
+        }
         const cleanRepo = String(
-          req.body?.githubRepo || 'abdelouahabb/gcp-custom-ui'
+          req.body?.githubRepo || detectedOriginRepo || ''
         )
           .trim()
           .replace(/^https?:\/\/github\.com\//i, '')
@@ -41595,7 +41609,7 @@ app.post(
         if (!cleanRepo.includes('/')) {
           return res.status(400).json({
             error:
-              'githubRepo must be in "owner/repo" format (e.g. abdelouahabb/gcp-custom-ui).',
+              'githubRepo must be in "owner/repo" format (e.g. your-org/your-repo).',
           });
         }
         const targetSa = String(serviceAccountEmail || '').trim();

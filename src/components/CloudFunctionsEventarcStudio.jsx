@@ -1250,7 +1250,11 @@ main:
         )}
 
         {/* Sub-Tab Switcher (Uniform 5-Column Equal-Width Bento Grid) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-zinc-200/60 dark:border-zinc-800">
+        <div
+          role="tablist"
+          aria-label="Cloud Functions and Eventarc Modules"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-zinc-200/60 dark:border-zinc-800"
+        >
           {[
             {
               id: 'TRIGGER_WIZARD',
@@ -1295,6 +1299,8 @@ main:
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 data-feature-id={`FUNCTIONS_TAB_${tab.id}`}
                 title={`${tab.label} (${tab.badge})`}
                 onClick={() => {
@@ -1313,8 +1319,8 @@ main:
                 }}
                 className={`w-full h-11 px-3 rounded-md text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-between gap-2 text-left ${
                   active
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
+                    ? 'bg-amber-500 text-zinc-950 shadow-sm'
+                    : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">

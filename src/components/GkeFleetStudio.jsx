@@ -691,7 +691,11 @@ spec:
       </div>
 
       {/* Sub-Navigation Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        role="tablist"
+        aria-label="GKE Autopilot and Kubernetes Modules"
+        className="flex flex-wrap items-center gap-2"
+      >
         {[
           {
             id: 'FLEET_DEPLOY',
@@ -720,6 +724,8 @@ spec:
             <button
               key={t.id}
               type="button"
+              role="tab"
+              aria-selected={active}
               data-feature-id={`GKE_TAB_${t.id}`}
               onClick={() => {
                 setActiveSubTab(t.id);
@@ -737,8 +743,8 @@ spec:
               }}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-[8px] text-xs font-bold border transition-all cursor-pointer ${
                 active
-                  ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                  : 'bg-white dark:bg-[#16161a] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
+                  ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                  : 'bg-white dark:bg-[#16161a] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
