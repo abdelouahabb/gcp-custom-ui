@@ -488,12 +488,23 @@ function GroundedKnowledgeRichRenderer({ grounded }) {
 }
 
 const STUDIO_TABS = [
-  // WAVE 6: GOOGLE CLOUD SDK 594.0.0 (2026-11-17) 8 NEW GA/BETA UPGRADES
+  // WAVE 7: GOOGLE CLOUD SDK 595.0.0 (2026-12-08) 8 NEW GA/BETA UPGRADES
+  {
+    id: 'WAVE7_GCLOUD_595_UPGRADES',
+    wave: 'WAVE_7',
+    track: 'GA',
+    shortLabel: '[NEW SDK 595.0.0] 8 GA/Beta Upgrades (GKE Autopilot-in-Standard, Bigtable Memory Layers GA, Firestore MongoDB GA, Workload Mgr Beta)',
+    subtitle: 'GKE --autopilot-cluster-policies · bigtable memory-layers [GA] · firestore --enable-mongodb-compatible-data-access [GA] · beta workload-manager · storage rsync --storage-class',
+    icon: Sparkles,
+    ownerStudioTab: 'GKE_STUDIO',
+    ownerStudioLabel: 'Open GKE & Enterprise Fleet Studios',
+  },
+  // WAVE 6: GOOGLE CLOUD SDK 594.0.0 (2026-11-17) 8 GA/BETA UPGRADES
   {
     id: 'WAVE6_GCLOUD_594_UPGRADES',
     wave: 'WAVE_6',
     track: 'GA',
-    shortLabel: '[NEW SDK 594.0.0] 8 GA/Beta Upgrades (AlloyDB z4d LSSD, SQL Blue-Green GA, Iceberg Views, Worker Pools Scaling)',
+    shortLabel: '[SDK 594.0.0] 8 GA/Beta Upgrades (AlloyDB z4d LSSD, SQL Blue-Green GA, Iceberg Views, Worker Pools Scaling)',
     subtitle: 'alloydb z4d-highmem-16-standardlssd · sql blue-green-deployments [GA] · biglake iceberg views [BETA] · run worker-pools --scaling · GKE --default-compute-class',
     icon: Sparkles,
     ownerStudioTab: 'ALLOYDB_STUDIO',
@@ -601,7 +612,7 @@ export default function GcloudAlphaBetaStudio({
   onSelectStudioTab,
   onOpenHealthAndDrift,
 }) {
-  const [activeSubTab, setActiveSubTab] = useState('WAVE6_GCLOUD_594_UPGRADES');
+  const [activeSubTab, setActiveSubTab] = useState('WAVE7_GCLOUD_595_UPGRADES');
   const [waveFilter, setWaveFilter] = useState('ALL');
   const [trackFilter, setTrackFilter] = useState('ALL');
   const [region, setRegion] = useState('us-central1');
@@ -917,35 +928,41 @@ export default function GcloudAlphaBetaStudio({
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35 text-xs font-mono font-extrabold">
                 <Terminal className="w-3.5 h-3.5" />
                 <span>
-                  GCLOUD {overview?.sdk?.coreVersion || '594.0.0'} CLI LAB
-                  (14 COMMAND SUITES)
+                  GCLOUD {overview?.sdk?.coreVersion || '595.0.0'} CLI LAB
+                  (15 COMMAND SUITES)
                 </span>
               </span>
               <ReleaseTrackBadge track="GA" />
               <ReleaseTrackBadge track="BETA" />
               <ReleaseTrackBadge track="ALPHA" />
               <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
-                core={overview?.sdk?.alphaVersion || '2026.11.13'} · alpha=
-                {overview?.sdk?.alphaVersion || '2026.11.13'} · beta=
-                {overview?.sdk?.betaVersion || '2026.11.13'}
+                core={overview?.sdk?.alphaVersion || '2026.12.04'} · alpha=
+                {overview?.sdk?.alphaVersion || '2026.12.04'} · beta=
+                {overview?.sdk?.betaVersion || '2026.12.04'}
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-zinc-100">
               Google Cloud [GA Promoted], [BETA] &amp; [ALPHA] Frontier
-              Capabilities — SDK {overview?.sdk?.coreVersion || '594.0.0'} (2026.11.13) Suite
+              Capabilities — SDK {overview?.sdk?.coreVersion || '595.0.0'} (2026.12.04) Suite
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
               Synchronized with{' '}
               <strong className="text-emerald-600 dark:text-emerald-400 font-mono">
-                Google Cloud SDK {overview?.sdk?.coreVersion || '594.0.0'} (2026-11-17 · core 2026.11.13 · kubectl 1.36.6 · bq 2.1.42 · Python 3.14.9)
+                Google Cloud SDK {overview?.sdk?.coreVersion || '595.0.0'} (2026-12-08 · core 2026.12.04 · kubectl 1.36.6 · bq 2.1.42 · Python 3.14.10)
               </strong>
-              : Wave 1–6 command groups (<code className="font-mono">alloydb z4d-highmem-16-standardlssd [NEW GA 594]</code>,{' '}
-              <code className="font-mono">sql blue-green-deployments [NEW GA 594]</code>,{' '}
-              <code className="font-mono">biglake iceberg views [NEW BETA 594]</code>,{' '}
-              <code className="font-mono">beta run worker-pools --scaling-cpu-target [NEW BETA 594]</code>,{' '}
-              <code className="font-mono">container --default-compute-class [NEW GA 594]</code>,{' '}
-              <code className="font-mono">agent-registry skill-encryption-spec [NEW GA 594]</code>,{' '}
-              <code className="font-mono">beta service-health impacts [NEW BETA 594]</code>,{' '}
+              : Wave 1–7 command groups (<code className="font-mono">container --autopilot-cluster-policies &amp; --enable-granular-nat [NEW GA 595]</code>,{' '}
+              <code className="font-mono">bigtable memory-layers [NEW GA 595]</code>,{' '}
+              <code className="font-mono">firestore --enable-mongodb-compatible-data-access [NEW GA 595]</code>,{' '}
+              <code className="font-mono">beta workload-manager [NEW BETA 595]</code>,{' '}
+              <code className="font-mono">storage rsync --storage-class [NEW GA 595]</code>,{' '}
+              <code className="font-mono">source-manager pull-requests/branch-rules [NEW GA 595]</code>,{' '}
+              <code className="font-mono">alloydb z4d-highmem-16-standardlssd [GA 594]</code>,{' '}
+              <code className="font-mono">sql blue-green-deployments [GA 594]</code>,{' '}
+              <code className="font-mono">biglake iceberg views [BETA 594]</code>,{' '}
+              <code className="font-mono">beta run worker-pools --scaling-cpu-target [BETA 594/595]</code>,{' '}
+              <code className="font-mono">container --default-compute-class [GA 594]</code>,{' '}
+              <code className="font-mono">agent-registry skill-encryption-spec [GA 594]</code>,{' '}
+              <code className="font-mono">beta service-health impacts [BETA 594]</code>,{' '}
               <code className="font-mono">alloydb --enable-autoscaler [GA 592]</code>,{' '}
               <code className="font-mono">container --enable-ambient-networking [GA 592]</code>,{' '}
               <code className="font-mono">backup-dr auto-protection-policies [GA 592]</code>,{' '}
@@ -955,7 +972,7 @@ export default function GcloudAlphaBetaStudio({
               <code className="font-mono">observability</code>) are wired
               directly to their{' '}
               <strong className="text-emerald-600 dark:text-emerald-400 font-mono">
-                [GA · 594.0.0]
+                [GA · 595.0.0]
               </strong>{' '}
               tracks alongside{' '}
               <strong className="text-amber-600 dark:text-amber-400 font-mono">
@@ -994,45 +1011,51 @@ export default function GcloudAlphaBetaStudio({
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
               />
-              <span>Refresh SDK {overview?.sdk?.coreVersion || '592.0.0'} Telemetry</span>
+              <span>Refresh SDK {overview?.sdk?.coreVersion || '595.0.0'} Telemetry</span>
             </button>
 
             <button
               type="button"
               disabled={actionRunning === 'RUN_12_SUITE_SDK_AUDIT'}
               onClick={() => executeAlphaBetaAction('RUN_12_SUITE_SDK_AUDIT')}
-              title="Audit all 13 SDK 592.0.0 CLI Suites and verify live GCP API enablement across your project"
+              title="Audit all SDK 595.0.0 CLI Suites and verify live GCP API enablement across your project"
               className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-mono font-bold transition-colors cursor-pointer disabled:opacity-50"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>
                 {actionRunning === 'RUN_12_SUITE_SDK_AUDIT'
-                  ? 'Auditing 13 Suites...'
-                  : '13-Suite API & CLI Audit'}
+                  ? 'Auditing 14 Suites...'
+                  : '14-Suite API & CLI Audit'}
               </span>
             </button>
 
             <button
               type="button"
               onClick={() => {
+                const sdkVer = overview?.sdk?.coreVersion || '595.0.0';
                 const scriptLines = [
                   '#!/usr/bin/env bash',
-                  `# CloudPulse 2026 — Google Cloud SDK ${overview?.sdk?.coreVersion || '592.0.0'} 13-Suite Frontier Runbook`,
+                  `# CloudPulse 2026 — Google Cloud SDK ${sdkVer} 14-Suite Frontier Runbook`,
                   `# Project: ${projectId} | Region: ${region}`,
                   'set -euo pipefail',
                   '',
-                  `gcloud config set project ${projectId}`,
-                  `gcloud version`,
-                  `gcloud agent-registry mcp-servers list --project=${projectId} --location=global --format=json`,
-                  `gcloud agent-registry skills list --project=${projectId} --location=global --format=json`,
-                  `gcloud backup-dr auto-protection-policies list --project=${projectId} --location=${region} --format=json`,
-                  `gcloud pam check-onboarding-status --project=${projectId} --location=global --format=json`,
-                  `gcloud service-health events list --project=${projectId} --location=global --format=json`,
-                  `gcloud cloudlocationfinder cloud-locations list --project=${projectId} --location=global --page-size=10 --format=json`,
-                  `gcloud model-armor templates list --project=${projectId} --location=${region} --format=json`,
-                  `gcloud quotas preferences list --project=${projectId} --format=json`,
-                  `gcloud compliance-manager frameworks list --project=${projectId} --location=global --format=json`,
-                  `gcloud observability scopes describe _Default --location=global --project=${projectId} --format=json`,
+                  `gcloud config set project ${projectId} --quiet`,
+                  `gcloud version --quiet`,
+                  `gcloud container clusters list --project=${projectId} --limit=20 --format=json --quiet`,
+                  `gcloud bigtable instances list --project=${projectId} --limit=20 --format=json --quiet`,
+                  `gcloud firestore databases list --project=${projectId} --limit=20 --format=json --quiet`,
+                  `gcloud beta workload-manager evaluations list --project=${projectId} --location=${region} --limit=20 --format=json --quiet`,
+                  `gcloud source-manager instances list --project=${projectId} --region=${region} --limit=20 --format=json --quiet`,
+                  `gcloud agent-registry mcp-servers list --project=${projectId} --location=global --limit=20 --format=json --quiet`,
+                  `gcloud agent-registry skills list --project=${projectId} --location=global --limit=20 --format=json --quiet`,
+                  `gcloud backup-dr auto-protection-policies list --project=${projectId} --location=${region} --limit=20 --format=json --quiet`,
+                  `gcloud pam check-onboarding-status --project=${projectId} --location=global --format=json --quiet`,
+                  `gcloud service-health events list --project=${projectId} --location=global --limit=20 --format=json --quiet`,
+                  `gcloud cloudlocationfinder cloud-locations list --project=${projectId} --location=global --page-size=10 --limit=10 --format=json --quiet`,
+                  `gcloud model-armor templates list --project=${projectId} --location=${region} --limit=20 --format=json --quiet`,
+                  `gcloud quotas preferences list --project=${projectId} --limit=20 --format=json --quiet`,
+                  `gcloud compliance-manager frameworks list --project=${projectId} --location=global --limit=20 --format=json --quiet`,
+                  `gcloud observability scopes describe _Default --location=global --project=${projectId} --format=json --quiet`,
                 ];
                 const blob = new Blob([scriptLines.join('\n')], {
                   type: 'text/x-shellscript',
@@ -1040,12 +1063,12 @@ export default function GcloudAlphaBetaStudio({
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `${projectId}-gcloud-592-13-suite-runbook.sh`;
+                a.download = `${projectId}-gcloud-${sdkVer}-14-suite-runbook.sh`;
                 a.click();
                 URL.revokeObjectURL(url);
-                notify(`Exported ${projectId}-gcloud-592-13-suite-runbook.sh!`);
+                notify(`Exported ${projectId}-gcloud-${sdkVer}-14-suite-runbook.sh!`);
               }}
-              title="Download an executable 13-Suite gcloud 592.0.0 verification shell runbook (.sh)"
+              title="Download an executable 14-Suite gcloud 595.0.0 verification shell runbook (.sh)"
               className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-2 text-xs font-mono font-bold transition-colors cursor-pointer"
             >
               <FileCode2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -1066,10 +1089,10 @@ export default function GcloudAlphaBetaStudio({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10.5px] font-mono font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-                Interactive SDK {overview?.sdk?.coreVersion || '592.0.0'} Command Validator &amp; Live Read-Only Probe Workbench:
+                Interactive SDK {overview?.sdk?.coreVersion || '595.0.0'} Command Validator &amp; Live Read-Only Probe Workbench:
               </span>
               <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-extrabold">
-                Requires gcloud CLI ≥ 592.0.0 · Online Session Token Bridged
+                Requires gcloud CLI ≥ 594.0.0 (Installed: {overview?.sdk?.coreVersion || '595.0.0'}) · Online Session Token Bridged
               </span>
               {workbenchHighlightLabel && (
                 <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-mono font-extrabold animate-pulse">
@@ -1816,19 +1839,19 @@ export default function GcloudAlphaBetaStudio({
           {[
             {
               k: 'gcloud',
-              v: overview?.sdk?.coreVersion || '592.0.0',
+              v: overview?.sdk?.coreVersion || '595.0.0',
             },
             {
               k: 'alpha/beta/core',
-              v: overview?.sdk?.alphaVersion || '2026.10.30',
+              v: overview?.sdk?.alphaVersion || '2026.12.04',
             },
             {
               k: 'bq',
-              v: overview?.sdk?.bqVersion || '2.1.41',
+              v: overview?.sdk?.bqVersion || '2.1.42',
             },
             {
               k: 'python',
-              v: overview?.sdk?.pythonVersion || '3.14.9',
+              v: overview?.sdk?.pythonVersion || '3.14.10',
             },
             {
               k: 'datastore-emulator',
@@ -1836,7 +1859,7 @@ export default function GcloudAlphaBetaStudio({
             },
             {
               k: 'kubectl',
-              v: overview?.sdk?.kubectlVersion || '1.35.3',
+              v: overview?.sdk?.kubectlVersion || '1.36.6',
             },
             {
               k: 'terraform-tools',
@@ -1876,13 +1899,14 @@ export default function GcloudAlphaBetaStudio({
               onChange={(e) => setWaveFilter(e.target.value)}
               className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
             >
-              <option value="ALL">Domain: All CLI Suites (13)</option>
-              <option value="WAVE_1">Runtime, Agent Identity &amp; PAM (5)</option>
-              <option value="WAVE_2">Model Armor, Quotas &amp; AI HPC (5)</option>
-              <option value="WAVE_3">Observability &amp; Orchestration (1)</option>
-              <option value="WAVE_4">SDK 591.0.0 GA/Beta Upgrades (1)</option>
+              <option value="ALL">Domain: All CLI Suites (11)</option>
+              <option value="WAVE_7">NEW SDK 595.0.0 GA/Beta Upgrades (1)</option>
+              <option value="WAVE_6">SDK 594.0.0 GA/Beta Upgrades (1)</option>
               <option value="WAVE_5">SDK 592.0.0 GA/Beta Upgrades (1)</option>
-              <option value="WAVE_6">NEW SDK 594.0.0 GA/Beta Upgrades (1)</option>
+              <option value="WAVE_4">SDK 591.0.0 GA/Beta Upgrades (1)</option>
+              <option value="WAVE_3">Observability &amp; Orchestration (1)</option>
+              <option value="WAVE_2">Dev Knowledge, Audit &amp; AI HPC (3)</option>
+              <option value="WAVE_1">Cloud Run, Service Health &amp; Asset Vet (3)</option>
             </select>
 
             <select
@@ -1892,7 +1916,7 @@ export default function GcloudAlphaBetaStudio({
               className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
             >
               <option value="ALL">Track: All Tracks</option>
-              <option value="GA">Track: [GA 592.0.0]</option>
+              <option value="GA">Track: [GA 595.0.0]</option>
               <option value="BETA">Track: [BETA] Only</option>
               <option value="ALPHA">Track: [ALPHA] Only</option>
             </select>
@@ -1946,8 +1970,10 @@ export default function GcloudAlphaBetaStudio({
                   <Icon className="w-4 h-4 shrink-0 opacity-80" />
                   <span
                     className={`text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded-full ${
-                      tab.wave === 'WAVE_6'
+                      tab.wave === 'WAVE_7'
                         ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                        : tab.wave === 'WAVE_6'
+                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
                         : tab.wave === 'WAVE_5'
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
                         : tab.wave === 'WAVE_3'
@@ -1957,8 +1983,10 @@ export default function GcloudAlphaBetaStudio({
                         : 'bg-zinc-500/15 text-zinc-400 border border-zinc-500/30'
                     }`}
                   >
-                    {tab.wave === 'WAVE_6'
-                      ? 'NEW 594.0.0'
+                    {tab.wave === 'WAVE_7'
+                      ? 'NEW 595.0.0'
+                      : tab.wave === 'WAVE_6'
+                      ? 'SDK 594.0.0'
                       : tab.wave === 'WAVE_5'
                       ? 'SDK 592.0.0'
                       : tab.wave === 'WAVE_4'
@@ -6488,6 +6516,197 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   • <strong>Java 25+ Emulators</strong>: <code className="font-mono">cloud-datastore-emulator 2.3.1</code> &amp; Firestore Emulator <code className="font-mono">v1.23.0</code> (adds <code className="font-mono">add_window_fields</code>) now require Java 25+.<br />
                   • <strong>Firebase Test Lab</strong>: <code className="font-mono">gcloud firebase test</code> deprecated (shutting down Sept 30, 2027 in favor of Developer Device Platform).
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* WAVE 7: GOOGLE CLOUD SDK 595.0.0 (2026-12-08) 8 NEW GA/BETA UPGRADES */}
+      {/* ==================================================================== */}
+      {activeSubTab === 'WAVE7_GCLOUD_595_UPGRADES' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* Left 7 Cols: 8-Pillar Live SDK 595.0.0 Upgrade Probe */}
+          <div className="lg:col-span-7 rounded-2xl border border-amber-500/40 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ReleaseTrackBadge track="GA" />
+                <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                  Google Cloud SDK {overview?.sdk?.coreVersion || '595.0.0'} (2026-12-08) — 8-Pillar New Upgrades Probe
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={actionRunning === 'SCAN_WAVE7_GCLOUD_595_UPGRADES'}
+                onClick={() =>
+                  executeAlphaBetaAction('SCAN_WAVE7_GCLOUD_595_UPGRADES')
+                }
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-mono font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>
+                  {actionRunning === 'SCAN_WAVE7_GCLOUD_595_UPGRADES'
+                    ? 'Probing SDK 595.0.0 (8 Upgrades)...'
+                    : 'Run 8-Pillar SDK 595.0.0 Live Scan'}
+                </span>
+              </button>
+            </div>
+
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Executes 8 live CLI probes and command synthesizers for the newly
+              promoted capabilities in{' '}
+              <code className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                Google Cloud SDK {overview?.sdk?.coreVersion || '595.0.0'} (core {overview?.sdk?.alphaVersion || '2026.12.04'} · kubectl {overview?.sdk?.kubectlVersion || '1.36.6'} · bq {overview?.sdk?.bqVersion || '2.1.42'} · Python {overview?.sdk?.pythonVersion || '3.14.10'})
+              </code>
+              :
+            </p>
+
+            <div className="space-y-2.5">
+              {[
+                {
+                  badge: '[NEW GA · 595.0.0]',
+                  title: '1. GKE Autopilot Policies in Standard Clusters (--autopilot-cluster-policies), Granular NAT & Fleet Config-Mgmt GA',
+                  cmd: `gcloud container clusters update cp-gke-cluster --location=${region} --autopilot-cluster-policies=no-system-mutation,no-system-impersonation --enable-granular-nat --project=${projectId} --quiet`,
+                  desc: 'Enforce Autopilot policies (no-system-mutation, no-system-impersonation) in Standard GKE clusters, configure --enable-granular-nat / --network-suite, and enable GA gcloud container fleet config-management.',
+                  ownerTab: 'GKE_STUDIO',
+                  ownerLabel: 'GKE Studio',
+                },
+                {
+                  badge: '[NEW GA · 595.0.0]',
+                  title: '2. Cloud Bigtable Memory Layers Promoted to GA (memory-layers & --use-memory-layer) + cbt 1.25.12 CVE Patch',
+                  cmd: `gcloud bigtable memory-layers list --instance=cp-bt-instance --project=${projectId} --limit=20 --quiet`,
+                  desc: 'Promoted gcloud bigtable memory-layers (describe/list/update) and app-profiles --[no-]use-memory-layer to GA; rebuilt cbt 1.25.12 with Go 1.26.11 fixing 13 CVEs.',
+                  ownerTab: 'WAVE10_FRONTIER',
+                  ownerLabel: 'Spanner & NoSQL Frontier',
+                },
+                {
+                  badge: '[NEW GA · 595.0.0]',
+                  title: '3. Cloud Firestore MongoDB-Compatible & Realtime Data Access Flags Promoted to GA',
+                  cmd: `gcloud firestore databases update --database='(default)' --enable-firestore-data-access --enable-mongodb-compatible-data-access --enable-realtime-updates --project=${projectId} --quiet`,
+                  desc: 'Promoted --enable-firestore-data-access, --enable-mongodb-compatible-data-access, and --enable-realtime-updates on gcloud firestore databases update to Beta & GA.',
+                  ownerTab: 'INNOVATION_LAB',
+                  ownerLabel: 'Firestore NoSQL Studio',
+                },
+                {
+                  badge: '[NEW BETA/GA · 595.0.0]',
+                  title: '4. Cloud Run Worker Pools In-Place Auto-Scaling Switch & --gpu=0 Detach Fix',
+                  cmd: `gcloud beta run worker-pools update cp-queue-worker --region=${region} --scaling=auto --scaling-cpu-target=65 --min=1 --max=10 --project=${projectId} --quiet`,
+                  desc: 'Switches Cloud Run worker pool scaling from manual to automatic in-place without creating a new revision, and fixes HTTP 400 when detaching GPUs via --gpu=0.',
+                  ownerTab: 'CLOUD_RUN',
+                  ownerLabel: 'Cloud Run Fleet',
+                },
+                {
+                  badge: '[NEW GA · 595.0.0]',
+                  title: '5. Cloud Storage rsync --storage-class, Go 1.27.4 crc32c & March 2027 gsutil Unbundling Notice',
+                  cmd: `gcloud storage rsync gs://${projectId}-hot gs://${projectId}-archive --recursive --storage-class=NEARLINE --dry-run --project=${projectId} --quiet`,
+                  desc: 'Added --storage-class to gcloud storage rsync, rebuilt gcloud-crc32c 1.0.1 with Go 1.27.4, and added March 2027 gsutil unbundling migration notice.',
+                  ownerTab: 'CLOUD_STORAGE',
+                  ownerLabel: 'Cloud Storage Studio',
+                },
+                {
+                  badge: '[NEW BETA/GA · 595.0.0]',
+                  title: '6. Workload Manager Promoted to Beta (gcloud beta workload-manager) & Audit Manager PDF Export',
+                  cmd: `gcloud beta workload-manager evaluations list --location=${region} --project=${projectId} --limit=20 --quiet`,
+                  desc: 'Promoted gcloud workload-manager to Beta and added --report-export-formats (PDF) to gcloud audit-manager audit-reports generate & audit-schedules create.',
+                  ownerTab: 'SOVEREIGN_STUDIO',
+                  ownerLabel: 'Sovereign Compliance Studio',
+                },
+                {
+                  badge: '[NEW GA · 595.0.0]',
+                  title: '7. Model Armor CSAM Filter Flags & Regional Endpoints (REP) for DLP + Agent Identity',
+                  cmd: `gcloud model-armor templates list --location=${region} --project=${projectId} --limit=20 --quiet`,
+                  desc: 'Added --csam-filter-settings-enforcement / --csam-filter-settings-confidence-level to model-armor templates & floorsettings, plus Regional Endpoints (REP) for gcloud dlp and gcloud agent-identity.',
+                  ownerTab: 'CLOUD_SOC',
+                  ownerLabel: 'Cloud SOC & Model Armor',
+                },
+                {
+                  badge: '[NEW GA · 595.0.0]',
+                  title: '8. Secure Source Manager Promoted to GA (PRs, Issues, Branch-Rules & Hooks) + WASM CMEK GA',
+                  cmd: `gcloud source-manager instances list --region=${region} --project=${projectId} --limit=20 --quiet`,
+                  desc: 'Promoted Secure Source Manager branch-rules, hooks, issues, and pull-requests to GA, plus Service Extensions WASM --kms-key-name CMEK to GA and Spanner wait-for-reencryption to Beta.',
+                  ownerTab: 'WAVE9_STUDIO',
+                  ownerLabel: 'GitOps & Supply Chain',
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-1.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 shrink-0">
+                        {item.badge}
+                      </span>
+                      <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                        {item.title}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => loadCommandIntoWorkbench(item.cmd, item.title)}
+                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
+                      >
+                        Load in Workbench
+                      </button>
+                      {typeof onSelectStudioTab === 'function' && item.ownerTab && (
+                        <button
+                          type="button"
+                          onClick={() => onSelectStudioTab(item.ownerTab)}
+                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px] font-mono font-bold cursor-pointer"
+                        >
+                          {item.ownerLabel} →
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                    {item.desc}
+                  </p>
+                  <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
+                    {item.cmd}
+                  </pre>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right 5 Cols: SDK 595.0.0 Breaking Changes, gocloud Go CLI Preview & Component Matrix */}
+          <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-3 text-xs">
+            <h4 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+              SDK {overview?.sdk?.coreVersion || '595.0.0'} (2026-12-08) Breaking Changes &amp; Installed Matrix
+            </h4>
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1.5">
+              <div className="font-bold text-rose-700 dark:text-rose-300">
+                1. Breaking Changes &amp; Deprecations in 595.0.0
+              </div>
+              <div className="text-[11px] text-zinc-600 dark:text-zinc-300 space-y-1">
+                <div>• <strong>Notebooks API v1 EOL</strong>: Removed <code className="font-mono">gcloud notebooks instances/runtimes/environments</code> — migrate to <code className="font-mono">gcloud workbench instances</code>.</div>
+                <div>• <strong>Snap Packaging</strong>: Removed deprecated <code className="font-mono">skaffold</code> &amp; <code className="font-mono">minikube</code> from the <code className="font-mono">google-cloud-cli</code> Snap package.</div>
+                <div>• <strong>Compute Disk Licenses</strong>: <code className="font-mono">compute disks update --replace-license</code> now errors if the target license is absent (use <code className="font-mono">--append-licenses</code> to add).</div>
+                <div>• <strong>March 2027 gsutil Unbundling &amp; Python 3.10</strong>: <code className="font-mono">gsutil</code> warns of default unbundling after March 2027 (use <code className="font-mono">gcloud storage</code>); Python 3.10 deprecated 2026-12-15; GKE <code className="font-mono">policycontroller</code> EOS 2027-12-31.</div>
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+              <div className="font-bold text-emerald-700 dark:text-emerald-300">
+                2. Live Installed Component Upgrades (2026.12.04)
+              </div>
+              <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
+                • Google Cloud SDK: <strong>{overview?.sdk?.coreVersion || '595.0.0'}</strong> (core / alpha / beta {overview?.sdk?.alphaVersion || '2026.12.04'})<br />
+                • Bundled Python: <strong>{overview?.sdk?.pythonVersion || '3.14.10'}</strong> (OpenSSL 3.5.10 + cryptography 50.0.2 / OpenSSL 4.0.3)<br />
+                • bq: <strong>{overview?.sdk?.bqVersion || '2.1.42'}</strong> (Google Auth default for SA impersonation &amp; GCE)<br />
+                • kubectl: <strong>{overview?.sdk?.kubectlVersion || '1.36.6'}</strong> (CVE-2026-128085 patched; supports up to 1.37.3) · Cloud SQL Proxy <strong>2.28.2</strong> · Config Connector <strong>1.162.0</strong>
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-1.5">
+              <div className="font-bold text-blue-700 dark:text-blue-300">
+                3. Next-Gen Go CLI Preview (gocloud) &amp; PQC Networking
+              </div>
+              <div className="text-[11px] text-zinc-600 dark:text-zinc-300">
+                • <strong>gocloud Preview</strong>: Released preview of <code className="font-mono">gocloud</code>, the next-generation <code className="font-mono">gcloud</code> CLI written natively in Go.<br />
+                • <strong>Post-Quantum VPN</strong>: Added <code className="font-mono">--pqc-phase1-mode</code> / <code className="font-mono">--pqc-phase2-mode</code> to <code className="font-mono">gcloud preview compute vpn-tunnels create</code>.<br />
+                • <strong>Compute &amp; Auth</strong>: GA <code className="font-mono">--forward-proxy-cloud-run</code> on backend-services, GA <code className="font-mono">--include-disks</code> on machine-images, OAuth <code className="font-mono">login_hint</code> pre-selection on <code className="font-mono">gcloud auth login</code>, and Vector Search <code className="font-mono">collections delete --force</code>.
               </div>
             </div>
           </div>

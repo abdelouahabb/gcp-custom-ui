@@ -608,7 +608,7 @@ function CloudPulseCockpit() {
     BENCHMARK: 'Cross-Cloud Latency & Throughput Benchmark',
     FINOPS_SLEEP: 'Dev/Staging Night & Weekend Sleep Scheduler',
     FIVE_PERSONA_COUNCIL: '10-Persona Enterprise Launch Council',
-    GCLOUD_ALPHA_BETA: 'Google Cloud SDK 594.0.0 CLI Lab',
+    GCLOUD_ALPHA_BETA: 'Google Cloud SDK 595.0.0 CLI Lab',
     TELEPORT_DIFF: '40-Region Carbon CFE% & GPU SKU Matrix',
     WAVE11_MOONSHOT: 'Release & Multi-Project Studio',
     WAVE12_ROADSTER: 'Autonomous Drift & Cross-Project Migrator',
@@ -2704,7 +2704,7 @@ function CloudPulseCockpit() {
       group: 'COMMAND',
       label: '2026 Innovation',
       isStar: true,
-      tip: '15 Zero-Overlap Beyond-Console Studios: Pre-Crime 30-Day Billing Forecaster, Dream Stack Compiler, DR GameDay Prover, Post-Quantum Vault, Closed-Loop Drift & Cross-Project Migrator, 10-Persona War-Room, SDK 594.0.0 CLI Lab, Reverse-Terraform + C4 Mermaid & Cold-Start Surgeon',
+      tip: '15 Zero-Overlap Beyond-Console Studios: Pre-Crime 30-Day Billing Forecaster, Dream Stack Compiler, DR GameDay Prover, Post-Quantum Vault, Closed-Loop Drift & Cross-Project Migrator, 10-Persona War-Room, SDK 595.0.0 CLI Lab, Reverse-Terraform + C4 Mermaid & Cold-Start Surgeon',
       icon: Sparkles,
     },
     {
@@ -3403,20 +3403,20 @@ function CloudPulseCockpit() {
                 <span>10-Persona Board</span>
               </button>
 
-              {/* 1-Click [GA/BETA/ALPHA] gcloud 594.0.0 Frontier Lab Launcher */}
+              {/* 1-Click [GA/BETA/ALPHA] gcloud 595.0.0 Frontier Lab Launcher */}
               <button
                 type="button"
                 onClick={() =>
                   handleNavigateStudioTab('INNOVATION_LAB', 'GCLOUD_ALPHA_BETA', {
-                    targetLabel: '2026 Innovation Lab → gcloud SDK 594.0.0 CLI Lab',
-                    badgeText: 'gcloud SDK 594.0.0 Lab',
+                    targetLabel: `2026 Innovation Lab → gcloud SDK ${contextData?.gcloudSdkVersion || '595.0.0'} CLI Lab`,
+                    badgeText: `gcloud SDK ${contextData?.gcloudSdkVersion || '595.0.0'} Lab`,
                   })
                 }
-                title="Open [GA/BETA/ALPHA] gcloud SDK 594.0.0 CLI Lab"
+                title={`Open [GA/BETA/ALPHA] gcloud SDK ${contextData?.gcloudSdkVersion || '595.0.0'} CLI Lab`}
                 className="inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                <span>SDK 594.0.0 Lab</span>
+                <span>SDK {contextData?.gcloudSdkVersion || '595.0.0'} Lab</span>
               </button>
 
               {/* 1-Click 30-Day Cloud Recycle Bin Launcher */}

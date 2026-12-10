@@ -70,7 +70,7 @@ export default function DataEngineeringStudio({
   const [busyAction, setBusyAction] = useState('');
   const [copiedKey, setCopiedKey] = useState('');
   const [data, setData] = useState({
-    gcloudSdkVersion: '594.0.0',
+    gcloudSdkVersion: '595.0.0',
     datasets: [],
     buckets: [],
     medallionPipelines: [],

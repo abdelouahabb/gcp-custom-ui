@@ -301,12 +301,12 @@ export default function CommandPaletteModal({
         }
       },
       {
-        id: 'open-gcloud-594-frontier',
+        id: 'open-gcloud-595-frontier',
         category: '2026 Innovation Lab (Star)',
-        title: 'Open [GA/BETA/ALPHA] Google Cloud SDK 594.0.0 CLI Lab (AlloyDB z4d LSSD, SQL Blue-Green, Iceberg Views & Worker Pools)',
-        subtitle: 'Interactive SDK 594.0.0 CLI Workbench across AlloyDB Autoscaler & z4d LSSD, Cloud SQL Blue-Green GA, BigLake Iceberg Views, Cloud Run Worker Pools Scaling, GKE Ambient Mesh & App Hub Design Center',
-        keywords: 'gcloud 594 594.0.0 592 591 ga alpha beta alloydb z4d blue green biglake iceberg views worker pools gke ambient mesh service health fault testing design center lustre',
-        badge: 'GCLOUD 594.0.0',
+        title: 'Open [GA/BETA/ALPHA] Google Cloud SDK 595.0.0 CLI Lab (GKE Autopilot-in-Standard, Bigtable Memory Layers, Firestore MongoDB & Workload Mgr)',
+        subtitle: 'Interactive SDK 595.0.0 CLI Workbench (Waves 1–7) across GKE Autopilot Policies in Standard, Bigtable Memory Layers GA, Firestore MongoDB GA, Workload Manager Beta, AlloyDB z4d LSSD, SQL Blue-Green GA & gocloud Go CLI Preview',
+        keywords: 'gcloud 595 595.0.0 594 594.0.0 592 591 gocloud ga alpha beta bigtable memory layers firestore mongodb workload manager source manager alloydb z4d blue green biglake iceberg views worker pools gke autopilot granular nat',
+        badge: 'GCLOUD 595.0.0',
         badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
         icon: Cpu,
         run: () => {
