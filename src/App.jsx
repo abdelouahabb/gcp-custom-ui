@@ -75,15 +75,9 @@ import TelemetryCharts from './components/TelemetryCharts';
 import ResourceControlCenter from './components/ResourceControlCenter';
 import PersonaContextualHelper from './components/PersonaContextualHelper';
 import LogStreamerAndShell from './components/LogStreamerAndShell';
-import GeminiCopilotModal from './components/GeminiCopilotModal';
-import ResourceProvisionModal from './components/ResourceProvisionModal';
 import EmergencyApiKillSwitch from './components/EmergencyApiKillSwitch';
 import AuthOnboardingGate from './components/AuthOnboardingGate';
-import CloudRunDeployModal from './components/CloudRunDeployModal';
-import Revolutionary2026Suite, {
-  calculateLiveBurnRate,
-} from './components/Revolutionary2026Suite';
-import CommandPaletteModal from './components/CommandPaletteModal';
+import { calculateLiveBurnRate } from './utils/burnRate';
 import OrbitalControlPlaneDrawer, {
   computeOrbitalTelemetry,
 } from './components/OrbitalControlPlaneDrawer';
@@ -103,11 +97,30 @@ import DataLakehouseAiPipelineBar from './components/DataLakehouseAiPipelineBar'
 import SecOpsSreForensicsPipelineBar from './components/SecOpsSreForensicsPipelineBar';
 import OltpDatabaseContinuityBar from './components/OltpDatabaseContinuityBar';
 import FinOpsCostKillPipelineBar from './components/FinOpsCostKillPipelineBar';
-import KeynoteAutopilotModal from './components/KeynoteAutopilotModal';
 import StudioWorkspaceTabs from './components/StudioWorkspaceTabs';
 import SpatialOverviewHero from './components/SpatialOverviewHero';
 import FloatingSpatialDock from './components/FloatingSpatialDock';
 import LocalAuditLogPanel from './components/LocalAuditLogPanel';
+import StudioErrorBoundary from './components/StudioErrorBoundary';
+
+const Revolutionary2026Suite = lazy(() =>
+  import('./components/Revolutionary2026Suite')
+);
+const GeminiCopilotModal = lazy(() =>
+  import('./components/GeminiCopilotModal')
+);
+const ResourceProvisionModal = lazy(() =>
+  import('./components/ResourceProvisionModal')
+);
+const CloudRunDeployModal = lazy(() =>
+  import('./components/CloudRunDeployModal')
+);
+const CommandPaletteModal = lazy(() =>
+  import('./components/CommandPaletteModal')
+);
+const KeynoteAutopilotModal = lazy(() =>
+  import('./components/KeynoteAutopilotModal')
+);
 
 const VmFleetAndSsh = lazy(() => import('./components/VmFleetAndSsh'));
 const VpcNetworksAndFirewalls = lazy(() =>
@@ -278,6 +291,55 @@ function CollapsibleArchitecturePipelineBar({
   );
 }
 
+const VALID_TOP_LEVEL_STUDIOS = new Set([
+  'OVERVIEW',
+  'INNOVATION_LAB',
+  'STARTUP_10X',
+  'MCP_HUB',
+  'LOCAL_EMULATORS',
+  'CLOUD_NEXUS',
+  'GLOBAL_MAP',
+  'VPC_NETWORKS',
+  'VM_SSH',
+  'CLOUD_STORAGE',
+  'CLOUD_RUN',
+  'GKE_STUDIO',
+  'WAVE9_STUDIO',
+  'FUNCTIONS_STUDIO',
+  'CLOUD_SQL_STUDIO',
+  'ALLOYDB_STUDIO',
+  'DATA_ENGINEER_STUDIO',
+  'MANAGED_SPARK_STUDIO',
+  'BIGQUERY_STUDIO',
+  'BIGLAKE_STUDIO',
+  'WAVE10_FRONTIER',
+  'CLOUD_SOC',
+  'SOVEREIGN_STUDIO',
+  'AWS_AZURE_PARITY',
+  'ALIBABA_HUAWEI_PARITY',
+  'SRE_WAR_ROOM',
+  'FINOPS',
+  'LOGS_SHELL',
+  'RECYCLE_BIN',
+  'DOCS_GUIDE',
+]);
+
+function readUrlNavigationParams() {
+  if (typeof window === 'undefined') {
+    return { project: '', studio: '', tab: '' };
+  }
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      project: (params.get('project') || '').trim(),
+      studio: (params.get('studio') || '').trim(),
+      tab: (params.get('tab') || '').trim(),
+    };
+  } catch {
+    return { project: '', studio: '', tab: '' };
+  }
+}
+
 function CloudPulseCockpit() {
   const { isDark, toggleTheme, mobilePreview, setMobilePreview } = useTheme();
   const {
@@ -409,12 +471,20 @@ function CloudPulseCockpit() {
     }
   }, []);
 
-  const [activeTab, setActiveTab] = useState('OVERVIEW');
+  const initialUrlNav = useRef(readUrlNavigationParams()).current;
+  const initialCanonicalStudio = VALID_TOP_LEVEL_STUDIOS.has(
+    initialUrlNav.studio
+  )
+    ? initialUrlNav.studio
+    : 'OVERVIEW';
+
+  const [activeTab, setActiveTab] = useState(initialCanonicalStudio);
   const [studioHistory, setStudioHistory] = useState({
-    stack: ['OVERVIEW'],
+    stack: [initialCanonicalStudio],
     index: 0,
   });
   const isHistoryNavRef = useRef(false);
+  const isPopStateNavRef = useRef(false);
   useEffect(() => {
     if (isHistoryNavRef.current) {
       isHistoryNavRef.current = false;
@@ -457,34 +527,113 @@ function CloudPulseCockpit() {
     });
   }, []);
   const [activeOrbitalDrawer, setActiveOrbitalDrawer] = useState(null); // null | 'STACK_COMPOSER' | 'FLIGHT_RECORDER' | 'AUTOPILOT_GUARD'
-  const [innovationSubTab, setInnovationSubTab] = useState('WAVE11_MOONSHOT');
-  const [sovereignSubTab, setSovereignSubTab] = useState('IAM_SURGEON');
-  const [awsAzureSubTab, setAwsAzureSubTab] = useState('RESOURCE_GROUPS');
-  const [alibabaHuaweiSubTab, setAlibabaHuaweiSubTab] = useState(
-    'ALIYUN_PTS_MSE_FLASH_SALE_SURGE'
+  const [innovationSubTab, setInnovationSubTab] = useState(() =>
+    initialCanonicalStudio === 'INNOVATION_LAB' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'WAVE11_MOONSHOT'
   );
-  const [dataEngineerSubTab, setDataEngineerSubTab] =
-    useState('ICEBERG_50_MATRIX');
-  const [managedSparkSubTab, setManagedSparkSubTab] =
-    useState('SERVERLESS_BATCHES');
-  const [localEmulatorsSubTab, setLocalEmulatorsSubTab] =
-    useState('FLEET_CONTROL');
-  const [cloudNexusSubTab, setCloudNexusSubTab] = useState('TERRAFORM_DRIFT');
-  const [vpcSubTab, setVpcSubTab] = useState('');
-  const [bigLakeSubTab, setBigLakeSubTab] = useState('METASTORE_CATALOGS');
-  const [alloyDbSubTab, setAlloyDbSubTab] = useState('EXPRESS_QUICKSTART');
-  const [wave9SubTab, setWave9SubTab] = useState('CLOUD_BUILD_GITHUB');
-  const [storageSubTab, setStorageSubTab] = useState('BUCKETS');
+  const [sovereignSubTab, setSovereignSubTab] = useState(() =>
+    initialCanonicalStudio === 'SOVEREIGN_STUDIO' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'IAM_SURGEON'
+  );
+  const [awsAzureSubTab, setAwsAzureSubTab] = useState(() =>
+    initialCanonicalStudio === 'AWS_AZURE_PARITY' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'RESOURCE_GROUPS'
+  );
+  const [alibabaHuaweiSubTab, setAlibabaHuaweiSubTab] = useState(() =>
+    initialCanonicalStudio === 'ALIBABA_HUAWEI_PARITY' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'ALIYUN_PTS_MSE_FLASH_SALE_SURGE'
+  );
+  const [dataEngineerSubTab, setDataEngineerSubTab] = useState(() =>
+    initialCanonicalStudio === 'DATA_ENGINEER_STUDIO' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'ICEBERG_50_MATRIX'
+  );
+  const [managedSparkSubTab, setManagedSparkSubTab] = useState(() =>
+    initialCanonicalStudio === 'MANAGED_SPARK_STUDIO' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'SERVERLESS_BATCHES'
+  );
+  const [localEmulatorsSubTab, setLocalEmulatorsSubTab] = useState(() =>
+    initialCanonicalStudio === 'LOCAL_EMULATORS' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'FLEET_CONTROL'
+  );
+  const [cloudNexusSubTab, setCloudNexusSubTab] = useState(() =>
+    initialCanonicalStudio === 'CLOUD_NEXUS' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'TERRAFORM_DRIFT'
+  );
+  const [vpcSubTab, setVpcSubTab] = useState(() =>
+    initialCanonicalStudio === 'VPC_NETWORKS' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : ''
+  );
+  const [bigLakeSubTab, setBigLakeSubTab] = useState(() =>
+    initialCanonicalStudio === 'BIGLAKE_STUDIO' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'METASTORE_CATALOGS'
+  );
+  const [alloyDbSubTab, setAlloyDbSubTab] = useState(() =>
+    initialCanonicalStudio === 'ALLOYDB_STUDIO' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'EXPRESS_QUICKSTART'
+  );
+  const [wave9SubTab, setWave9SubTab] = useState(() =>
+    initialCanonicalStudio === 'WAVE9_STUDIO' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'CLOUD_BUILD_GITHUB'
+  );
+  const [storageSubTab, setStorageSubTab] = useState(() =>
+    initialCanonicalStudio === 'CLOUD_STORAGE' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'BUCKETS'
+  );
   const [storageTargetBucket, setStorageTargetBucket] = useState('');
   const [storageTargetObject, setStorageTargetObject] = useState('');
-  const [recycleBinCategory, setRecycleBinCategory] = useState('ALL');
-  const [overviewSubTab, setOverviewSubTab] = useState('RESOURCES_KPIS');
-  const [logsShellSubTab, setLogsShellSubTab] = useState('CLOUD_LOGS_SHELL');
-  const [bigQuerySubTab, setBigQuerySubTab] = useState('TABLES_SQL');
-  const [sreSubTab, setSreSubTab] = useState('SLI_SLO_ATTAINMENT');
-  const [finopsSubTab, setFinopsSubTab] = useState('BILLING_CREDITS');
-  const [gkeSubTab, setGkeSubTab] = useState('FLEET_DEPLOY');
-  const [functionsSubTab, setFunctionsSubTab] = useState('TRIGGER_WIZARD');
+  const [recycleBinCategory, setRecycleBinCategory] = useState(() =>
+    initialCanonicalStudio === 'RECYCLE_BIN' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'ALL'
+  );
+  const [overviewSubTab, setOverviewSubTab] = useState(() =>
+    initialCanonicalStudio === 'OVERVIEW' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'RESOURCES_KPIS'
+  );
+  const [logsShellSubTab, setLogsShellSubTab] = useState(() =>
+    initialCanonicalStudio === 'LOGS_SHELL' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'CLOUD_LOGS_SHELL'
+  );
+  const [bigQuerySubTab, setBigQuerySubTab] = useState(() =>
+    initialCanonicalStudio === 'BIGQUERY_STUDIO' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'TABLES_SQL'
+  );
+  const [sreSubTab, setSreSubTab] = useState(() =>
+    initialCanonicalStudio === 'SRE_WAR_ROOM' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'SLI_SLO_ATTAINMENT'
+  );
+  const [finopsSubTab, setFinopsSubTab] = useState(() =>
+    initialCanonicalStudio === 'FINOPS' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'BILLING_CREDITS'
+  );
+  const [gkeSubTab, setGkeSubTab] = useState(() =>
+    initialCanonicalStudio === 'GKE_STUDIO' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'FLEET_DEPLOY'
+  );
+  const [functionsSubTab, setFunctionsSubTab] = useState(() =>
+    initialCanonicalStudio === 'FUNCTIONS_STUDIO' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'TRIGGER_WIZARD'
+  );
   const [studioSubTabNonce, setStudioSubTabNonce] = useState(0);
   const [bigQuerySqlNonce, setBigQuerySqlNonce] = useState(0);
 
@@ -626,6 +775,7 @@ function CloudPulseCockpit() {
   const activeSubTabsRef = useRef({});
   useEffect(() => {
     activeSubTabsRef.current = {
+      OVERVIEW: overviewSubTab,
       CLOUD_STORAGE: storageSubTab,
       BIGQUERY_STUDIO: bigQuerySubTab,
       BIGLAKE_STUDIO: bigLakeSubTab,
@@ -638,6 +788,8 @@ function CloudPulseCockpit() {
       SOVEREIGN_STUDIO: sovereignSubTab,
       INNOVATION_LAB: innovationSubTab,
       SRE_WAR_ROOM: sreSubTab,
+      FINOPS: finopsSubTab,
+      LOGS_SHELL: logsShellSubTab,
       GKE_STUDIO: gkeSubTab,
       FUNCTIONS_STUDIO: functionsSubTab,
       WAVE9_STUDIO: wave9SubTab,
@@ -646,6 +798,7 @@ function CloudPulseCockpit() {
       RECYCLE_BIN: recycleBinCategory,
     };
   }, [
+    overviewSubTab,
     storageSubTab,
     bigQuerySubTab,
     bigLakeSubTab,
@@ -658,6 +811,8 @@ function CloudPulseCockpit() {
     sovereignSubTab,
     innovationSubTab,
     sreSubTab,
+    finopsSubTab,
+    logsShellSubTab,
     gkeSubTab,
     functionsSubTab,
     wave9SubTab,
@@ -1567,6 +1722,196 @@ function CloudPulseCockpit() {
     ]
   );
 
+  // Normalize legacy alias ?studio=... params on initial boot + handle Browser Back/Forward (popstate)
+  const applySubTabForStudio = useCallback((studioId, subId) => {
+    if (!subId) return;
+    if (studioId === 'OVERVIEW') setOverviewSubTab(subId);
+    else if (studioId === 'LOGS_SHELL') setLogsShellSubTab(subId);
+    else if (studioId === 'SOVEREIGN_STUDIO') setSovereignSubTab(subId);
+    else if (studioId === 'INNOVATION_LAB') setInnovationSubTab(subId);
+    else if (studioId === 'AWS_AZURE_PARITY') setAwsAzureSubTab(subId);
+    else if (studioId === 'ALIBABA_HUAWEI_PARITY') setAlibabaHuaweiSubTab(subId);
+    else if (studioId === 'DATA_ENGINEER_STUDIO') setDataEngineerSubTab(subId);
+    else if (studioId === 'MANAGED_SPARK_STUDIO') setManagedSparkSubTab(subId);
+    else if (studioId === 'LOCAL_EMULATORS') setLocalEmulatorsSubTab(subId);
+    else if (studioId === 'CLOUD_NEXUS') setCloudNexusSubTab(subId);
+    else if (studioId === 'BIGLAKE_STUDIO') setBigLakeSubTab(subId);
+    else if (studioId === 'ALLOYDB_STUDIO') setAlloyDbSubTab(subId);
+    else if (studioId === 'BIGQUERY_STUDIO') setBigQuerySubTab(subId);
+    else if (studioId === 'VPC_NETWORKS') setVpcSubTab(subId);
+    else if (studioId === 'SRE_WAR_ROOM') setSreSubTab(subId);
+    else if (studioId === 'FINOPS') setFinopsSubTab(subId);
+    else if (studioId === 'WAVE9_STUDIO') setWave9SubTab(subId);
+    else if (studioId === 'GKE_STUDIO') setGkeSubTab(subId);
+    else if (studioId === 'FUNCTIONS_STUDIO') setFunctionsSubTab(subId);
+    else if (studioId === 'RECYCLE_BIN') setRecycleBinCategory(subId);
+    else if (studioId === 'CLOUD_STORAGE') setStorageSubTab(subId);
+  }, []);
+
+  useEffect(() => {
+    if (
+      initialUrlNav.studio &&
+      !VALID_TOP_LEVEL_STUDIOS.has(initialUrlNav.studio)
+    ) {
+      const { normalizedTab, resolvedSubTab } = resolveNavigationTargetMeta(
+        initialUrlNav.studio,
+        initialUrlNav.tab || null
+      );
+      if (resolvedSubTab) {
+        applySubTabForStudio(normalizedTab, resolvedSubTab);
+      }
+      setStudioSubTabNonce((n) => n + 1);
+      setActiveTab(normalizedTab);
+    }
+  }, [initialUrlNav, resolveNavigationTargetMeta, applySubTabForStudio]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const { project, studio, tab } = readUrlNavigationParams();
+      isPopStateNavRef.current = true;
+      isHistoryNavRef.current = true;
+      const targetStudio = studio || 'OVERVIEW';
+      const { normalizedTab, resolvedSubTab } = resolveNavigationTargetMeta(
+        targetStudio,
+        tab || null
+      );
+      if (resolvedSubTab) {
+        applySubTabForStudio(normalizedTab, resolvedSubTab);
+      }
+      setStudioSubTabNonce((n) => n + 1);
+      setActiveTab(normalizedTab);
+      if (project) {
+        setSelectedProjectId((prevProj) =>
+          prevProj && prevProj !== project ? project : prevProj || project
+        );
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [resolveNavigationTargetMeta, applySubTabForStudio]);
+
+  const currentStudioSubTab =
+    activeTab === 'OVERVIEW'
+      ? overviewSubTab
+      : activeTab === 'CLOUD_STORAGE'
+      ? storageSubTab
+      : activeTab === 'BIGQUERY_STUDIO'
+      ? bigQuerySubTab
+      : activeTab === 'BIGLAKE_STUDIO'
+      ? bigLakeSubTab
+      : activeTab === 'ALLOYDB_STUDIO'
+      ? alloyDbSubTab
+      : activeTab === 'DATA_ENGINEER_STUDIO'
+      ? dataEngineerSubTab
+      : activeTab === 'MANAGED_SPARK_STUDIO'
+      ? managedSparkSubTab
+      : activeTab === 'LOCAL_EMULATORS'
+      ? localEmulatorsSubTab
+      : activeTab === 'CLOUD_NEXUS'
+      ? cloudNexusSubTab
+      : activeTab === 'VPC_NETWORKS'
+      ? vpcSubTab
+      : activeTab === 'SOVEREIGN_STUDIO'
+      ? sovereignSubTab
+      : activeTab === 'INNOVATION_LAB'
+      ? innovationSubTab
+      : activeTab === 'SRE_WAR_ROOM'
+      ? sreSubTab
+      : activeTab === 'FINOPS'
+      ? finopsSubTab
+      : activeTab === 'LOGS_SHELL'
+      ? logsShellSubTab
+      : activeTab === 'GKE_STUDIO'
+      ? gkeSubTab
+      : activeTab === 'FUNCTIONS_STUDIO'
+      ? functionsSubTab
+      : activeTab === 'WAVE9_STUDIO'
+      ? wave9SubTab
+      : activeTab === 'AWS_AZURE_PARITY'
+      ? awsAzureSubTab
+      : activeTab === 'ALIBABA_HUAWEI_PARITY'
+      ? alibabaHuaweiSubTab
+      : activeTab === 'RECYCLE_BIN'
+      ? recycleBinCategory
+      : '';
+
+  const prevUrlRouteRef = useRef({
+    initialized: false,
+    project: '',
+    studio: activeTab,
+    tab: currentStudioSubTab,
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (selectedProjectId) {
+      params.set('project', selectedProjectId);
+    }
+    if (activeTab) {
+      params.set('studio', activeTab);
+    }
+    if (currentStudioSubTab) {
+      params.set('tab', currentStudioSubTab);
+    } else {
+      params.delete('tab');
+    }
+    const nextSearch = `?${params.toString()}`;
+    const nextUrl = `${window.location.pathname}${nextSearch}${
+      window.location.hash || ''
+    }`;
+
+    const prev = prevUrlRouteRef.current;
+    const isInitialProjectHydration =
+      !prev.project && Boolean(selectedProjectId);
+    const routeChangedByUser =
+      prev.initialized &&
+      !isInitialProjectHydration &&
+      (prev.studio !== activeTab ||
+        prev.tab !== currentStudioSubTab ||
+        (prev.project &&
+          selectedProjectId &&
+          prev.project !== selectedProjectId));
+
+    prevUrlRouteRef.current = {
+      initialized: true,
+      project: selectedProjectId || prev.project,
+      studio: activeTab,
+      tab: currentStudioSubTab,
+    };
+
+    if (isPopStateNavRef.current) {
+      isPopStateNavRef.current = false;
+      return;
+    }
+
+    if (window.location.search === nextSearch) {
+      return;
+    }
+
+    if (routeChangedByUser) {
+      window.history.pushState(
+        {
+          project: selectedProjectId,
+          studio: activeTab,
+          tab: currentStudioSubTab,
+        },
+        '',
+        nextUrl
+      );
+    } else {
+      window.history.replaceState(
+        {
+          project: selectedProjectId,
+          studio: activeTab,
+          tab: currentStudioSubTab,
+        },
+        '',
+        nextUrl
+      );
+    }
+  }, [selectedProjectId, activeTab, currentStudioSubTab]);
+
   // Listen for cross-studio "Inspect via Official MCP" deep-links from any studio bar
   useEffect(() => {
     const onNavigateMcpServer = (ev) => {
@@ -1863,15 +2208,21 @@ function CloudPulseCockpit() {
       const hashToken = params.get('access_token');
       if (hashToken) {
         sessionStorage.setItem('cloudpulse_access_token', hashToken);
-        window.history.replaceState(null, '', window.location.pathname);
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search || ''}`
+        );
       }
     }
 
+    const urlRequestedProj = readUrlNavigationParams().project;
     const storedToken = sessionStorage.getItem('cloudpulse_access_token');
     const storedAccount =
       sessionStorage.getItem('cloudpulse_account') ||
       localStorage.getItem('cloudpulse_account');
     const explicitUserProj =
+      urlRequestedProj ||
       sessionStorage.getItem('cloudpulse_user_selected_project_v2') ||
       localStorage.getItem('cloudpulse_user_selected_project_v2') ||
       '';
@@ -4320,6 +4671,15 @@ function CloudPulseCockpit() {
               )}
 
               <div key={activeTab} className="cp-studio-enter">
+              <StudioErrorBoundary
+                resetKey={`${activeTab}:${studioSubTabNonce}:${selectedProjectId}`}
+                studioTitle={STUDIO_DISPLAY_NAMES[activeTab] || activeTab}
+                onReturnOverview={() =>
+                  handleNavigateStudioTab('OVERVIEW', null, null, {
+                    skipConfirm: true,
+                  })
+                }
+              >
               <Suspense
                 fallback={
                   <div className="p-8 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0f16] flex items-center justify-center gap-2.5 text-xs font-mono text-zinc-500 dark:text-zinc-400">
@@ -4873,6 +5233,7 @@ function CloudPulseCockpit() {
                           sqlSeedNonce={bigQuerySqlNonce}
                           initialSubTab={bigQuerySubTab}
                           subTabNonce={studioSubTabNonce}
+                          onSubTabChange={setBigQuerySubTab}
                           onOpenBigLakeStudio={(sub) =>
                             handleNavigateStudioTab(
                               'BIGLAKE_STUDIO',
@@ -6371,6 +6732,7 @@ function CloudPulseCockpit() {
                 />
               )}
               </Suspense>
+              </StudioErrorBoundary>
               </div>
           </>
         </main>
@@ -6648,111 +7010,131 @@ function CloudPulseCockpit() {
         />
       )}
 
-      <KeynoteAutopilotModal
-        isOpen={keynoteAutopilotOpen}
-        onClose={() => setKeynoteAutopilotOpen(false)}
-        projectId={selectedProjectId}
-        onNavigateTab={(tabId, subTab) =>
-          handleNavigateStudioTab(tabId, subTab, null, { skipConfirm: true })
-        }
-        onShowToast={showToast}
-      />
-
-      <CommandPaletteModal
-        isOpen={commandPaletteOpen}
-        onClose={() => setCommandPaletteOpen(false)}
-        projectId={selectedProjectId}
-        overview={{
-          ...overview,
-          cloudRun: overview?.cloudRunServices || [],
-        }}
-        vms={(overview?.resources || []).filter(
-          (r) => r.type === 'Compute Engine VM'
-        )}
-        onSelectTab={(tabId, subTab) => {
-          handleNavigateStudioTab(tabId, subTab, null, { skipConfirm: true });
-        }}
-        onOpenCreateModal={(type) => {
-          if (type === 'VM' || type === 'COMPUTE_VM')
-            handleOpenProvision('COMPUTE_VM');
-          else if (type === 'CLOUD_RUN') handleOpenProvision('CLOUD_RUN');
-          else if (type === 'GKE_CLUSTER') handleOpenProvision('GKE_CLUSTER');
-          else if (type === 'CLOUD_SQL') handleOpenProvision('CLOUD_SQL');
-          else if (type === 'BUCKET' || type === 'GCS_BUCKET')
-            handleOpenProvision('GCS_BUCKET');
-          else if (type === 'BIGQUERY_DATASET')
-            handleOpenProvision('BIGQUERY_DATASET');
-          else if (type === 'VPC_NETWORK') handleOpenProvision('VPC_NETWORK');
-          else if (type === 'VPC_FIREWALL') handleOpenProvision('VPC_FIREWALL');
-          else if (type === 'API') handleScrollToApisWithSpotlight();
-          else handleOpenProvision(type || 'COMPUTE_VM');
-        }}
-        onOpenKillSwitch={handleScrollToApisWithSpotlight}
-        onOpenCopilot={() => handleOpenCopilotWithPrompt('')}
-        onToggleGdeMode={() => {
-          setGdePrivacyConfig((prev) => {
-            const next = { ...prev, enabled: !prev.enabled };
-            try {
-              localStorage.setItem(
-                'cloudpulse_gde_tutorial_mode_v1',
-                JSON.stringify(next)
-              );
-            } catch {
-              // ignore
+      {keynoteAutopilotOpen && (
+        <Suspense fallback={null}>
+          <KeynoteAutopilotModal
+            isOpen={keynoteAutopilotOpen}
+            onClose={() => setKeynoteAutopilotOpen(false)}
+            projectId={selectedProjectId}
+            onNavigateTab={(tabId, subTab) =>
+              handleNavigateStudioTab(tabId, subTab, null, { skipConfirm: true })
             }
-            showToast(
-              next.enabled
-                ? 'GDE Tutorial Privacy Shield ENABLED — Emails, Billing IDs & Public IPs are now masked for screen recording.'
-                : 'GDE Tutorial Privacy Shield disabled.'
-            );
-            return next;
-          });
-        }}
-        onRefreshAll={() => {
-          fetchProjectOverview(selectedProjectId);
-          setVmRefreshTrigger((c) => c + 1);
-        }}
-        onShowToast={showToast}
-        onShowError={setErrorBanner}
-      />
+            onShowToast={showToast}
+          />
+        </Suspense>
+      )}
 
-      <ResourceProvisionModal
-        isOpen={provisionOpen}
-        onClose={() => setProvisionOpen(false)}
-        projectId={selectedProjectId}
-        initialServiceType={provisionInitialService}
-        initialLocation={provisionInitialLocation}
-        onProvisionSuccess={handleProvisionSuccess}
-      />
+      {commandPaletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPaletteModal
+            isOpen={commandPaletteOpen}
+            onClose={() => setCommandPaletteOpen(false)}
+            projectId={selectedProjectId}
+            overview={{
+              ...overview,
+              cloudRun: overview?.cloudRunServices || [],
+            }}
+            vms={(overview?.resources || []).filter(
+              (r) => r.type === 'Compute Engine VM'
+            )}
+            onSelectTab={(tabId, subTab) => {
+              handleNavigateStudioTab(tabId, subTab, null, { skipConfirm: true });
+            }}
+            onOpenCreateModal={(type) => {
+              if (type === 'VM' || type === 'COMPUTE_VM')
+                handleOpenProvision('COMPUTE_VM');
+              else if (type === 'CLOUD_RUN') handleOpenProvision('CLOUD_RUN');
+              else if (type === 'GKE_CLUSTER') handleOpenProvision('GKE_CLUSTER');
+              else if (type === 'CLOUD_SQL') handleOpenProvision('CLOUD_SQL');
+              else if (type === 'BUCKET' || type === 'GCS_BUCKET')
+                handleOpenProvision('GCS_BUCKET');
+              else if (type === 'BIGQUERY_DATASET')
+                handleOpenProvision('BIGQUERY_DATASET');
+              else if (type === 'VPC_NETWORK') handleOpenProvision('VPC_NETWORK');
+              else if (type === 'VPC_FIREWALL') handleOpenProvision('VPC_FIREWALL');
+              else if (type === 'API') handleScrollToApisWithSpotlight();
+              else handleOpenProvision(type || 'COMPUTE_VM');
+            }}
+            onOpenKillSwitch={handleScrollToApisWithSpotlight}
+            onOpenCopilot={() => handleOpenCopilotWithPrompt('')}
+            onToggleGdeMode={() => {
+              setGdePrivacyConfig((prev) => {
+                const next = { ...prev, enabled: !prev.enabled };
+                try {
+                  localStorage.setItem(
+                    'cloudpulse_gde_tutorial_mode_v1',
+                    JSON.stringify(next)
+                  );
+                } catch {
+                  // ignore
+                }
+                showToast(
+                  next.enabled
+                    ? 'GDE Tutorial Privacy Shield ENABLED — Emails, Billing IDs & Public IPs are now masked for screen recording.'
+                    : 'GDE Tutorial Privacy Shield disabled.'
+                );
+                return next;
+              });
+            }}
+            onRefreshAll={() => {
+              fetchProjectOverview(selectedProjectId);
+              setVmRefreshTrigger((c) => c + 1);
+            }}
+            onShowToast={showToast}
+            onShowError={setErrorBanner}
+          />
+        </Suspense>
+      )}
 
-      <CloudRunDeployModal
-        isOpen={cloudRunModalOpen}
-        onClose={() => setCloudRunModalOpen(false)}
-        projectId={selectedProjectId}
-      />
+      {provisionOpen && (
+        <Suspense fallback={null}>
+          <ResourceProvisionModal
+            isOpen={provisionOpen}
+            onClose={() => setProvisionOpen(false)}
+            projectId={selectedProjectId}
+            initialServiceType={provisionInitialService}
+            initialLocation={provisionInitialLocation}
+            onProvisionSuccess={handleProvisionSuccess}
+          />
+        </Suspense>
+      )}
 
-      <GeminiCopilotModal
-        isOpen={copilotOpen}
-        onClose={() => setCopilotOpen(false)}
-        projectId={selectedProjectId}
-        overview={overview}
-        liveBurn={liveBurn}
-        gdeSummary={gdeSummary}
-        onDeleteResource={handleDeleteResource}
-        onSwitchProject={(nextProjId) => {
-          if (nextProjId) {
-            sessionStorage.setItem('cloudpulse_project_explicit', 'true');
-            setSelectedProjectId(nextProjId);
-          }
-        }}
-        onRefresh={() => {
-          fetchProjectOverview(selectedProjectId, { force: true });
-          setVmRefreshTrigger((c) => c + 1);
-        }}
-        onSelectTab={handleNavigateStudioTab}
-        onShowToast={showToast}
-        onShowError={setErrorBanner}
-      />
+      {cloudRunModalOpen && (
+        <Suspense fallback={null}>
+          <CloudRunDeployModal
+            isOpen={cloudRunModalOpen}
+            onClose={() => setCloudRunModalOpen(false)}
+            projectId={selectedProjectId}
+          />
+        </Suspense>
+      )}
+
+      {copilotOpen && (
+        <Suspense fallback={null}>
+          <GeminiCopilotModal
+            isOpen={copilotOpen}
+            onClose={() => setCopilotOpen(false)}
+            projectId={selectedProjectId}
+            overview={overview}
+            liveBurn={liveBurn}
+            gdeSummary={gdeSummary}
+            onDeleteResource={handleDeleteResource}
+            onSwitchProject={(nextProjId) => {
+              if (nextProjId) {
+                sessionStorage.setItem('cloudpulse_project_explicit', 'true');
+                setSelectedProjectId(nextProjId);
+              }
+            }}
+            onRefresh={() => {
+              fetchProjectOverview(selectedProjectId, { force: true });
+              setVmRefreshTrigger((c) => c + 1);
+            }}
+            onSelectTab={handleNavigateStudioTab}
+            onShowToast={showToast}
+            onShowError={setErrorBanner}
+          />
+        </Suspense>
+      )}
 
       <MandatoryDeleteConfirmationModal
         activeItem={pendingDeleteQueue[0] || null}

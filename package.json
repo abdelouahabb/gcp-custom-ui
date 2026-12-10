@@ -10,6 +10,7 @@
     "start": "NODE_ENV=production node server/index.js",
     "prod": "vite build && NODE_ENV=production node server/index.js",
     "preview": "vite preview",
+    "check": "node scripts/static-check.mjs",
     "test:smoke": "playwright test"
   },
   "dependencies": {

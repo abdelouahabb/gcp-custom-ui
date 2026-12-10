@@ -182,6 +182,7 @@ export default function BigQueryStudio({
   sqlSeedNonce = 0,
   initialSubTab = null,
   subTabNonce = 0,
+  onSubTabChange,
   onOpenBigLakeStudio,
   onOpenDataEngineerStudio,
   onNavigateTab,
@@ -1271,6 +1272,7 @@ LIMIT 25;`;
                   data-feature-id={`BQ_TAB_${t.id}`}
                   onClick={() => {
                     setActiveSubTab(t.id);
+                    onSubTabChange?.(t.id);
                     if (typeof window !== 'undefined') {
                       window.requestAnimationFrame(() => {
                         const el = document.getElementById('bigquery-active-subtab-anchor');
@@ -1286,16 +1288,16 @@ LIMIT 25;`;
                   title={t.tip}
                   className={`w-full h-11 px-2.5 rounded-md text-xs font-mono font-bold border transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                     active
-                      ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                      : 'bg-zinc-50 dark:bg-[#131314] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
+                      ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                      : 'bg-zinc-50 dark:bg-[#131314] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span
                       className={`p-1 rounded-md shrink-0 ${
                         active
-                          ? 'bg-white/20 text-white'
-                          : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                          ? 'bg-zinc-950/15 text-zinc-950'
+                          : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -1306,7 +1308,7 @@ LIMIT 25;`;
                     <span
                       className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${
                         active
-                          ? 'bg-white/20 text-white'
+                          ? 'bg-zinc-950/15 text-zinc-950'
                           : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500'
                       }`}
                     >
