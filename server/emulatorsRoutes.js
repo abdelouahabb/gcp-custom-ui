@@ -5222,7 +5222,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           stages.push({
             stageOrder: 2,
             emulatorType: 'ALLOYDB_OMNI',
-            role: 'AlloyDB PG 18 OLTP Ledger',
+            role: 'AlloyDB Omni / PG OLTP Ledger',
             status: 'SKIPPED',
             latencyMs: 0,
             detail: !hostReadiness.psqlInstalled

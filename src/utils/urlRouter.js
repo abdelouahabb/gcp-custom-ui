@@ -260,6 +260,14 @@ function toKebabSlug(id) {
     .replace(/^-+|-+$/g, '');
 }
 
+const SUBTAB_SLUG_ALIASES = {
+  LOCAL_EMULATORS: {
+    fleet: 'FLEET_CONTROL',
+    sync: 'CLOUD_SCHEMA_SYNC',
+    env: 'ENV_AND_LOGS',
+  },
+};
+
 function fromKebabSlug(studioId, slug) {
   const clean = String(slug || '')
     .trim()
@@ -270,6 +278,10 @@ function fromKebabSlug(studioId, slug) {
     for (const [subId, subSlug] of Object.entries(map)) {
       if (subSlug === clean) return subId;
     }
+  }
+  const aliasMap = SUBTAB_SLUG_ALIASES[studioId];
+  if (aliasMap && aliasMap[clean]) {
+    return aliasMap[clean];
   }
   return clean.toUpperCase().replace(/-/g, '_');
 }
