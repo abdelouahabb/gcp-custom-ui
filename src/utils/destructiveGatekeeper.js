@@ -818,9 +818,10 @@ export function classifyDestructiveAxiosConfig(config) {
       const emuFriendly = emuDisplayMap[emuType] || `${emuType} Local Emulator`;
       const emuEnvName = emuEnvMap[emuType] || `${emuType}_EMULATOR_HOST`;
 
-      // Exempt non-destructive $0.00 local start, roundtrip smoke-test, 6-engine pipeline & cloud-to-local schema twin seeding
+      // Exempt non-destructive $0.00 local start, container image pull, roundtrip smoke-test, 6-engine pipeline & cloud-to-local schema twin seeding
       if (
         rawUrl.includes('/emulators/start') ||
+        rawUrl.includes('/emulators/pull-image') ||
         rawUrl.includes('/emulators/smoke-test') ||
         rawUrl.includes('/emulators/architecture-pipeline') ||
         rawUrl.includes('/emulators/clone-cloud-schema')

@@ -1466,13 +1466,23 @@ export const INNOVATION_FEATURE_GUIDE = {
     safetyMode: 'READ_ONLY',
   },
   EMU_OPT_OMNI_IMAGE_TAG: {
-    badge: 'POSTGRESQL 18 / OMNI TRACK',
+    badge: 'POSTGRESQL / OMNI TRACK',
     title: 'Active PostgreSQL 18 Binary or google/alloydbomni Image Tag',
     whatItDoes:
-      'Displays the detected Zero-Daemon Host PostgreSQL 18 binary (in NATIVE_PG18 mode) or selects the google/alloydbomni container tag (18.4.0 PG 18 Express parity, 17.10.0, 16.14.0, latest).',
+      'Displays the detected Zero-Daemon Host PostgreSQL 18 binary (in NATIVE_PG18 mode) or selects the google/alloydbomni container tag (18.4.0, 17.10.0, 16.14.0, latest) with live local Docker image cache size.',
     enterpriseValue:
-      'Matches your local PostgreSQL major version to your target Cloud AlloyDB Express or Enterprise cluster.',
-    gcpApis: 'PostgreSQL 18.x / google/alloydbomni:18.4.0',
+      'Auto-selects your locally cached google/alloydbomni image for instant 3-second container startup while letting you switch tracks on demand.',
+    gcpApis: 'docker images · google/alloydbomni (SCaNN + pgvector + Columnar)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_PULL_IMAGE: {
+    badge: 'LOCAL DOCKER IMAGE PULL',
+    title: 'Pre-Pull google/alloydbomni Container Tag into Local Cache',
+    whatItDoes:
+      'Executes docker/podman pull google/alloydbomni:<tag> via POST /api/project/:projectId/emulators/pull-image and refreshes local cached image sizes.',
+    enterpriseValue:
+      'Lets you pre-fetch large multi-gigabyte AlloyDB Omni tracks (such as 18.4.0) before starting the container without hitting startup timeouts.',
+    gcpApis: 'POST /api/project/{project}/emulators/pull-image (docker pull)',
     safetyMode: 'READ_ONLY',
   },
   EMU_OPT_PORT_INPUT: {

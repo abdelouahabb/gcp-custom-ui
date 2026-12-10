@@ -13681,7 +13681,7 @@ app.post('/api/project/:projectId/alloydb/omni-local', async (req, res) => {
   try {
     if (action === 'STATUS') {
       const [psRes, imgRes] = await Promise.all([
-        runDocker(['ps', '-a', '--filter', `name=${safeName}`, '--format', '{{.Names}}|{{.Image}}|{{.Status}}|{{.Ports}}'], 6000).catch((e) => ({ error: e.message, stdout: '' })),
+        runDocker(['ps', '-a', '--format', '{{.Names}}|{{.Image}}|{{.Status}}|{{.Ports}}'], 6000).catch((e) => ({ error: e.message, stdout: '' })),
         runDocker(['images', 'google/alloydbomni', '--format', '{{.Repository}}:{{.Tag}}|{{.Size}}'], 6000).catch(() => ({ stdout: '' })),
       ]);
       if (psRes.error) {
@@ -13725,10 +13725,19 @@ app.post('/api/project/:projectId/alloydb/omni-local', async (req, res) => {
         });
       }
       const containers = psRes.stdout
-        ? psRes.stdout.split('\n').filter(Boolean).map((line) => {
-            const [name, image, status, ports] = line.split('|');
-            return { name, image, status, ports, running: /^Up\b/i.test(status || '') };
-          })
+        ? psRes.stdout
+            .split('\n')
+            .filter(Boolean)
+            .map((line) => {
+              const [name, image, status, ports] = line.split('|');
+              return { name, image, status, ports, running: /^Up\b/i.test(status || '') };
+            })
+            .filter(
+              (c) =>
+                c.name === safeName ||
+                c.name === 'cloudpulse-emu-alloydb_omni' ||
+                String(c.image || '').startsWith('google/alloydbomni')
+            )
         : [];
       const localImages = imgRes.stdout
         ? imgRes.stdout.split('\n').filter(Boolean).map((line) => {
@@ -13736,7 +13745,12 @@ app.post('/api/project/:projectId/alloydb/omni-local', async (req, res) => {
             return { image, size };
           })
         : [];
-      const target = containers.find((c) => c.name === safeName) || containers[0] || null;
+      const target =
+        containers.find((c) => c.running && c.name === safeName) ||
+        containers.find((c) => c.running) ||
+        containers.find((c) => c.name === safeName) ||
+        containers[0] ||
+        null;
       let actualPort = safePort;
       let actualPassword = password;
       if (target) {

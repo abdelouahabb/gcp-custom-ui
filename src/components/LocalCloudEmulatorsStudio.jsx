@@ -82,17 +82,17 @@ const OMNI_IMAGE_TAGS = [
   { id: '18.4.0', label: '18.4.0 (PG 18 — AlloyDB Express Parity)' },
   { id: '17.10.0', label: '17.10.0 (PG 17 LTS)' },
   { id: '16.14.0', label: '16.14.0 (PG 16 LTS)' },
-  { id: 'latest', label: 'latest (Rolling Track)' },
+  { id: 'latest', label: 'latest (Official AlloyDB Omni + SCaNN)' },
 ];
 
 const OMNI_RUNTIME_MODES = [
   {
-    id: 'NATIVE_PG18',
-    label: 'NATIVE_PG18 (Zero-Daemon Host PostgreSQL 18 Engine)',
+    id: 'DOCKER',
+    label: 'DOCKER / PODMAN (google/alloydbomni Official Container)',
   },
   {
-    id: 'DOCKER',
-    label: 'DOCKER / PODMAN (google/alloydbomni:18.4.0 Container)',
+    id: 'NATIVE_PG18',
+    label: 'NATIVE_PG18 (Zero-Daemon Host PostgreSQL 18 Engine)',
   },
 ];
 
@@ -1828,14 +1828,14 @@ function BigtablePanel({
 const OMNI_SQL_TEMPLATES = [
   {
     id: 'UUIDV7_EXTENSIONS',
-    label: '1. PG 18 uuidv7() & Extensions',
-    sql: "SELECT uuidv7() AS pg18_time_ordered_uuidv7, current_setting('server_version') AS pg_version, (SELECT string_agg(extname || ':' || extversion, ', ' ORDER BY extname) FROM pg_extension) AS active_extensions;",
+    label: '1. PG Version, UUID & Omni Extensions',
+    sql: "SELECT gen_random_uuid() AS tx_uuid, current_setting('server_version') AS pg_version, (SELECT EXISTS(SELECT 1 FROM pg_proc WHERE proname = 'uuidv7')) AS has_pg18_uuidv7, (SELECT string_agg(extname || ':' || extversion, ', ' ORDER BY extname) FROM pg_extension) AS active_extensions, (SELECT string_agg(name || ':' || default_version, ', ' ORDER BY name) FROM pg_available_extensions WHERE name IN ('alloydb_scann', 'vector', 'google_columnar_engine', 'pg_stat_statements')) AS available_omni_extensions;",
   },
   {
     id: 'VECTOR_SEARCH',
-    label: '2. PG 18 Cosine Vector Similarity (Zero-Dep)',
+    label: '2. Cosine Vector Similarity (Zero-Dep SQL)',
     sql: [
-      'CREATE TABLE IF NOT EXISTS local_pg18_vectors (id uuid DEFAULT uuidv7() PRIMARY KEY, doc text NOT NULL, emb float8[] NOT NULL);',
+      'CREATE TABLE IF NOT EXISTS local_pg18_vectors (id uuid DEFAULT gen_random_uuid() PRIMARY KEY, doc text NOT NULL, emb float8[] NOT NULL);',
       'TRUNCATE local_pg18_vectors;',
       "INSERT INTO local_pg18_vectors (doc, emb) VALUES ('AlloyDB Express PG 18', ARRAY[0.92, 0.05, 0.03]), ('Spanner Graph GQL', ARRAY[0.10, 0.85, 0.05]), ('AlloyDB Omni SCaNN', ARRAY[0.89, 0.07, 0.04]), ('Bigtable Wide-Column', ARRAY[0.15, 0.12, 0.94]);",
       "WITH q AS (SELECT ARRAY[0.90, 0.06, 0.04]::float8[] AS qv) SELECT v.doc, ROUND(((v.emb[1]*q.qv[1] + v.emb[2]*q.qv[2] + v.emb[3]*q.qv[3]) / (sqrt(v.emb[1]^2 + v.emb[2]^2 + v.emb[3]^2) * sqrt(q.qv[1]^2 + q.qv[2]^2 + q.qv[3]^2)))::numeric, 4) AS cosine_similarity FROM local_pg18_vectors v CROSS JOIN q ORDER BY cosine_similarity DESC;",
@@ -1843,22 +1843,24 @@ const OMNI_SQL_TEMPLATES = [
   },
   {
     id: 'COLUMNAR_SETTINGS',
-    label: '3. PG 18 & Columnar Engine GUC Flags',
-    sql: "SELECT name, setting, COALESCE(unit, '') AS unit FROM pg_settings WHERE name LIKE 'google_columnar%' OR name LIKE 'alloydb%' OR name LIKE 'pg_stat_statements%' OR name IN ('server_version', 'shared_buffers', 'max_connections', 'work_mem') ORDER BY name;",
+    label: '3. AlloyDB & Columnar Engine GUC Flags',
+    sql: "SELECT name, setting, COALESCE(unit, '') AS unit FROM pg_settings WHERE name LIKE 'google_columnar%' OR name LIKE 'alloydb%' OR name LIKE 'scann%' OR name LIKE 'pg_stat_statements%' OR name IN ('server_version', 'shared_buffers', 'max_connections', 'work_mem') ORDER BY name;",
   },
   {
     id: 'EXPLAIN_BUFFERS',
     label: '4. EXPLAIN (ANALYZE, BUFFERS)',
-    sql: 'EXPLAIN (ANALYZE, BUFFERS) SELECT uuidv7() AS tx_uuid, gs AS seq FROM generate_series(1, 250) AS gs;',
+    sql: 'EXPLAIN (ANALYZE, BUFFERS) SELECT gen_random_uuid() AS tx_uuid, gs AS seq FROM generate_series(1, 250) AS gs;',
   },
   {
     id: 'OMNI_SCANN_DDL',
-    label: '5. Omni Container pgvector / SCaNN',
+    label: '5. Omni Container pgvector + alloydb_scann',
     sql: [
       'CREATE EXTENSION IF NOT EXISTS vector;',
-      'CREATE TABLE IF NOT EXISTS omni_scann_items (id SERIAL PRIMARY KEY, title TEXT, embedding vector(3));',
-      "INSERT INTO omni_scann_items (title, embedding) VALUES ('AlloyDB Omni 18.4', '[0.91, 0.06, 0.03]'), ('Vertex Gemini 4', '[0.88, 0.09, 0.03]');",
-      "SELECT id, title, ROUND((1 - (embedding <=> '[0.90, 0.07, 0.03]'))::numeric, 4) AS score FROM omni_scann_items ORDER BY embedding <=> '[0.90, 0.07, 0.03]';",
+      'CREATE EXTENSION IF NOT EXISTS alloydb_scann;',
+      'DROP TABLE IF EXISTS omni_scann_items;',
+      'CREATE TABLE omni_scann_items (id SERIAL PRIMARY KEY, title TEXT, embedding vector(3));',
+      "INSERT INTO omni_scann_items (title, embedding) VALUES ('AlloyDB Omni SCaNN', '[0.91, 0.06, 0.03]'), ('Vertex Gemini 4', '[0.88, 0.09, 0.03]'), ('BigLake Iceberg', '[0.12, 0.85, 0.03]');",
+      "SELECT id, title, ROUND((1 - (embedding <=> '[0.90, 0.07, 0.03]'))::numeric, 4) AS cosine_similarity FROM omni_scann_items ORDER BY embedding <=> '[0.90, 0.07, 0.03]';",
     ].join('\n'),
   },
 ];
@@ -2391,6 +2393,7 @@ export default function LocalCloudEmulatorsStudio({
   const [pipelineReport, setPipelineReport] = useState(null);
   const [harnessData, setHarnessData] = useState(null);
   const [harnessFormat, setHarnessFormat] = useState('nodeTestEsm');
+  const omniTagTouchedRef = useRef(false);
   const logRef = useRef(null);
 
   const toast = useCallback(
@@ -2452,7 +2455,9 @@ export default function LocalCloudEmulatorsStudio({
             }
             if (e.emulatorType === 'ALLOYDB_OMNI' && e.omniImageTag) {
               setOmniTagDraft((cur) =>
-                e.status === 'RUNNING' ? e.omniImageTag : cur
+                e.status === 'RUNNING' || !omniTagTouchedRef.current
+                  ? e.omniImageTag
+                  : cur
               );
             }
           });
@@ -2471,6 +2476,7 @@ export default function LocalCloudEmulatorsStudio({
   );
 
   useEffect(() => {
+    omniTagTouchedRef.current = false;
     setOverview(null);
     setPortDraft({});
     setRemediation({});
@@ -2585,6 +2591,32 @@ export default function LocalCloudEmulatorsStudio({
       if (!isCancelled(err)) {
         toast(errorText(err, 'Local roundtrip smoke test failed.'));
       }
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const handlePullOmniImage = async (tag) => {
+    const cleanTag = String(tag || omniTagDraft || 'latest').trim();
+    setBusy('pull-omni');
+    setRemed('ALLOYDB_OMNI', null);
+    try {
+      const res = await axios.post(`${base}/pull-image`, {
+        omniImageTag: cleanTag,
+      });
+      toast(
+        res.data?.message || `Pulled google/alloydbomni:${cleanTag} into local cache.`
+      );
+      await fetchOverview(true, true);
+    } catch (err) {
+      if (isCancelled(err)) return;
+      const data = err.response?.data || {};
+      setRemed('ALLOYDB_OMNI', {
+        error: errorText(err, `Failed to pull google/alloydbomni:${cleanTag}.`),
+        cmd: data.manualPullCmd || `docker pull google/alloydbomni:${cleanTag}`,
+        stderrTail: data.stderrTail || '',
+      });
+      toast(errorText(err, `Failed to pull google/alloydbomni:${cleanTag}.`));
     } finally {
       setBusy('');
     }
@@ -3112,6 +3144,17 @@ export default function LocalCloudEmulatorsStudio({
           const rm = remediation[type];
           const probe = probeResults[type];
           const isOmni = type === 'ALLOYDB_OMNI';
+          const cachedOmniMap = isOmni
+            ? Object.fromEntries(
+                (em.cachedOmniImages || []).map((img) => [
+                  img.tag,
+                  img.size || 'cached',
+                ])
+              )
+            : {};
+          const selectedOmniCachedSize = isOmni
+            ? cachedOmniMap[omniTagDraft] || null
+            : null;
           const mode =
             runtimeDraft[type] ||
             em.runtimeMode ||
@@ -3259,11 +3302,17 @@ export default function LocalCloudEmulatorsStudio({
                           className={INPUT_CLS}
                           value={omniTagDraft}
                           disabled={running}
-                          onChange={(e) => setOmniTagDraft(e.target.value)}
+                          onChange={(e) => {
+                            omniTagTouchedRef.current = true;
+                            setOmniTagDraft(e.target.value);
+                          }}
                         >
                           {OMNI_IMAGE_TAGS.map((t) => (
                             <option key={t.id} value={t.id}>
                               {t.label}
+                              {cachedOmniMap[t.id]
+                                ? ` [CACHED ${cachedOmniMap[t.id]}]`
+                                : ''}
                             </option>
                           ))}
                         </select>
@@ -3380,16 +3429,25 @@ export default function LocalCloudEmulatorsStudio({
                 )}
 
                 {isOmni && (
-                  <span
-                    data-feature-id="EMU_OPT_PSQL_STATUS_BADGE"
-                    className="inline-flex items-center gap-1.5 cursor-help"
-                  >
-                    <StatusPill tone={host.psqlInstalled ? 'emerald' : 'amber'}>
-                      {host.psqlInstalled
-                        ? host.psqlVersion || 'psql Ready'
-                        : 'psql Client Missing'}
-                    </StatusPill>
-                  </span>
+                  <div className="inline-flex flex-wrap items-center gap-1.5">
+                    {mode === 'DOCKER' && host.containerRuntimeAvailable && (
+                      <StatusPill tone={selectedOmniCachedSize ? 'emerald' : 'amber'}>
+                        {selectedOmniCachedSize
+                          ? `Image Cached (${selectedOmniCachedSize})`
+                          : `Tag ${omniTagDraft} Not Pulled`}
+                      </StatusPill>
+                    )}
+                    <span
+                      data-feature-id="EMU_OPT_PSQL_STATUS_BADGE"
+                      className="inline-flex items-center gap-1.5 cursor-help"
+                    >
+                      <StatusPill tone={host.psqlInstalled ? 'emerald' : 'amber'}>
+                        {host.psqlInstalled
+                          ? host.psqlVersion || 'psql Ready'
+                          : 'psql Client Missing'}
+                      </StatusPill>
+                    </span>
+                  </div>
                 )}
               </div>
 
@@ -3487,6 +3545,21 @@ export default function LocalCloudEmulatorsStudio({
                 >
                   Open Workbench
                 </Btn>
+                {isOmni &&
+                  mode === 'DOCKER' &&
+                  !running &&
+                  !selectedOmniCachedSize &&
+                  host.containerRuntimeAvailable && (
+                    <Btn
+                      icon={Download}
+                      onClick={() => handlePullOmniImage(omniTagDraft)}
+                      busy={busy === 'pull-omni'}
+                      featureId="EMU_BTN_PULL_IMAGE"
+                      ariaLabel={`Pull google/alloydbomni:${omniTagDraft}`}
+                    >
+                      Pull Omni :{omniTagDraft}
+                    </Btn>
+                  )}
                 {isOmni && navigateStudio && (
                   <Btn
                     icon={Layers}

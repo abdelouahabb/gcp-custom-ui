@@ -695,6 +695,34 @@ async function checkHostReadiness(forceRefresh = false) {
         : null;
     const containerRuntimeVersion = dockerVersion || podmanVersion || null;
 
+    let cachedContainerImages = [];
+    let cachedOmniTags = [];
+    if (containerRuntimeAvailable && containerRuntimeBin) {
+      const imgRes = await execFileSafe(
+        containerRuntimeBin,
+        ['images', '--format', '{{.Repository}}:{{.Tag}}|{{.Size}}'],
+        3500
+      );
+      if (imgRes.ok && imgRes.stdout.trim()) {
+        for (const line of imgRes.stdout.trim().split(/\r?\n/)) {
+          const [fullImg, size] = line.split('|');
+          if (!fullImg || fullImg.includes('<none>')) continue;
+          const colonIdx = fullImg.lastIndexOf(':');
+          const repository = colonIdx > 0 ? fullImg.slice(0, colonIdx) : fullImg;
+          const tag = colonIdx > 0 ? fullImg.slice(colonIdx + 1) : 'latest';
+          cachedContainerImages.push({
+            image: fullImg.trim(),
+            repository: repository.trim(),
+            tag: tag.trim(),
+            size: (size || '').trim() || null,
+          });
+          if (repository.trim().endsWith('google/alloydbomni') || repository.trim() === 'google/alloydbomni') {
+            cachedOmniTags.push(tag.trim());
+          }
+        }
+      }
+    }
+
     const psqlInstalled = Boolean(psqlRes.ok && psqlRes.stdout.trim());
     const psqlVersionMatch = String(psqlRes.stdout || '').match(/([0-9]+\.[0-9]+(?:\.[0-9]+)?)/);
     const psqlVersion = psqlVersionMatch
@@ -771,6 +799,8 @@ async function checkHostReadiness(forceRefresh = false) {
       containerRuntimeAvailable,
       containerRuntimeBin,
       containerRuntimeVersion,
+      cachedContainerImages,
+      cachedOmniTags,
       psqlInstalled,
       psqlVersion,
       nativePostgresAvailable: Boolean(nativePg?.available),
@@ -849,17 +879,30 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
       'Requires OpenJDK 25+ JRE for GCLOUD_CLI mode (sudo apt-get install -y openjdk-25-jre-headless) or run via DOCKER mode.';
   }
 
-  const omniTag = entry.omniImageTag || '18.4.0';
-  const resolvedOmniRuntimeMode =
-    entry.runtimeMode === 'NATIVE_PG18'
+  const cachedOmniList = (hostReadiness?.cachedContainerImages || []).filter(
+    (img) =>
+      img.repository === 'google/alloydbomni' || img.repository.endsWith('/google/alloydbomni')
+  );
+  const cachedTagMap = Object.fromEntries(cachedOmniList.map((img) => [img.tag, img.size]));
+  const preferredCachedOmniTag = cachedTagMap['18.4.0']
+    ? '18.4.0'
+    : cachedTagMap.latest
+      ? 'latest'
+      : cachedOmniList[0]?.tag || null;
+  const omniTag =
+    !portOpen && !entry.explicitOmniTagChosen && preferredCachedOmniTag
+      ? preferredCachedOmniTag
+      : entry.omniImageTag || preferredCachedOmniTag || '18.4.0';
+
+  const resolvedOmniRuntimeMode = portOpen
+    ? entry.runtimeMode || (hostReadiness?.containerRuntimeAvailable ? 'DOCKER' : 'NATIVE_PG18')
+    : entry.explicitRuntimeChosen && entry.runtimeMode === 'NATIVE_PG18'
       ? 'NATIVE_PG18'
-      : entry.runtimeMode === 'DOCKER' && hostReadiness?.containerRuntimeAvailable
+      : hostReadiness?.containerRuntimeAvailable
         ? 'DOCKER'
-        : hostReadiness?.containerRuntimeAvailable
-          ? 'DOCKER'
-          : hostReadiness?.nativePostgresAvailable
-            ? 'NATIVE_PG18'
-            : 'DOCKER';
+        : hostReadiness?.nativePostgresAvailable
+          ? 'NATIVE_PG18'
+          : 'DOCKER';
 
   return {
     emulatorType: spec.emulatorType,
@@ -898,6 +941,9 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
     pgbenchAvailable: isOmni ? Boolean(hostReadiness?.pgbenchAvailable) : undefined,
     pgDumpAvailable: isOmni ? Boolean(hostReadiness?.pgDumpAvailable) : undefined,
     omniImageTag: isOmni ? omniTag : undefined,
+    omniImageCached: isOmni ? Boolean(cachedTagMap[omniTag]) : undefined,
+    omniImageCachedSize: isOmni ? cachedTagMap[omniTag] || null : undefined,
+    cachedOmniImages: isOmni ? cachedOmniList : undefined,
     psqlInstalled: isOmni ? Boolean(hostReadiness?.psqlInstalled) : undefined,
     psqlVersion: isOmni ? hostReadiness?.psqlVersion || null : undefined,
     storeOnDisk: Boolean(entry.storeOnDisk),
@@ -1692,9 +1738,21 @@ async function startSingleEmulator({
   }
 
   const cleanOmniTag =
-    String(omniImageTag || entry.omniImageTag || '18.4.0')
+    String(
+      omniImageTag ||
+        (!entry.explicitOmniTagChosen &&
+          (hostReadiness.cachedOmniTags || []).find((t) => t === '18.4.0' || t === 'latest')) ||
+        entry.omniImageTag ||
+        '18.4.0'
+    )
       .trim()
       .replace(/[^a-zA-Z0-9_.-]/g, '') || '18.4.0';
+  if (omniImageTag) {
+    entry.explicitOmniTagChosen = true;
+  }
+  if (rawRequestedMode === 'NATIVE_PG18' || rawRequestedMode === 'DOCKER') {
+    entry.explicitRuntimeChosen = true;
+  }
   const cleanOmniPass =
     String(omniPassword || entry.omniPassword || 'localdevpass').trim() || 'localdevpass';
 
@@ -4315,11 +4373,18 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             return res.status(400).json({ ok: false, error: 'SQL statement is required.' });
           }
 
-          const isTabularQuery = /^\s*(SELECT|WITH|SHOW|TABLE|VALUES|EXPLAIN)\b/i.test(sql);
+          const statements = sql
+            .split(';')
+            .map((s) => s.replace(/^\s*(?:--[^\n]*\n\s*)*/g, '').trim())
+            .filter(Boolean);
+          const lastStmt = statements[statements.length - 1] || sql;
+          const isTabularQuery =
+            /^\s*(SELECT|WITH|SHOW|TABLE|VALUES|EXPLAIN)\b/i.test(lastStmt) ||
+            /\bRETURNING\b/i.test(lastStmt);
           if (isTabularQuery) {
             const qRes = await execFileSafe(
               'psql',
-              [...basePgArgs, '-v', 'ON_ERROR_STOP=1', '--csv', '-c', sql],
+              ['-X', '-q', ...basePgArgs, '-v', 'ON_ERROR_STOP=1', '--csv', '-c', sql],
               10000,
               pgEnv
             );
@@ -4334,7 +4399,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               ok: true,
               emulatorType,
               action,
-              statementType: /^\s*EXPLAIN\b/i.test(sql) ? 'EXPLAIN' : 'QUERY',
+              statementType: /^\s*EXPLAIN\b/i.test(lastStmt) ? 'EXPLAIN' : 'QUERY',
               columns: parsed.columns,
               rows: parsed.rows,
               rowCount: parsed.rows.length,
@@ -4344,7 +4409,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
 
           const dmlRes = await execFileSafe(
             'psql',
-            [...basePgArgs, '-v', 'ON_ERROR_STOP=1', '-c', sql],
+            ['-X', ...basePgArgs, '-v', 'ON_ERROR_STOP=1', '-c', sql],
             10000,
             pgEnv
           );
@@ -4952,6 +5017,14 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             5000,
             pgEnv
           );
+          const verNumRes = await execFileSafe(
+            'psql',
+            [...pgArgs, '-tAc', "SELECT current_setting('server_version_num')::int"],
+            3500,
+            pgEnv
+          );
+          const pgVerNum = Number.parseInt((verNumRes.stdout || '').trim(), 10) || 160000;
+          const uuidExpr = pgVerNum >= 180000 ? 'uuidv7()::text' : 'gen_random_uuid()::text';
           const safeRegion = region.replace(/'/g, "''");
           const safeWorkload = workloadName.replace(/'/g, "''");
           const insRes = await execFileSafe(
@@ -4959,7 +5032,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             [
               ...pgArgs,
               '-tAc',
-              `INSERT INTO cp_arch_ledger (ledger_uuid, tx_id, workload, amount_usd, region) VALUES ((SELECT CASE WHEN current_setting('server_version_num')::int >= 180000 THEN uuidv7()::text ELSE gen_random_uuid()::text END), '${txId}', '${safeWorkload}', ${amountUsd}, '${safeRegion}') RETURNING ledger_uuid`,
+              `INSERT INTO cp_arch_ledger (ledger_uuid, tx_id, workload, amount_usd, region) VALUES (${uuidExpr}, '${txId}', '${safeWorkload}', ${amountUsd}, '${safeRegion}') RETURNING ledger_uuid`,
             ],
             5000,
             pgEnv
@@ -4968,14 +5041,18 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           stages.push({
             stageOrder: 2,
             emulatorType: 'ALLOYDB_OMNI',
-            role: 'AlloyDB PG 18 OLTP Ledger',
+            role: 'AlloyDB Omni / PG OLTP Ledger',
             endpoint: em.hostPort,
             status: insRes.ok && Boolean(ledgerUuid) ? 'PASSED' : 'FAILED',
             latencyMs: ms(),
-            artifactId: ledgerUuid ? `uuidv7:${ledgerUuid}` : null,
+            artifactId: ledgerUuid
+              ? `${pgVerNum >= 180000 ? 'uuidv7' : 'uuid'}:${ledgerUuid}`
+              : null,
             detail:
               insRes.ok && ledgerUuid
-                ? `Committed ACID row into cp_arch_ledger with PG 18 uuidv7=${ledgerUuid}`
+                ? `Committed ACID row into cp_arch_ledger (${
+                    pgVerNum >= 180000 ? 'PG 18 uuidv7' : 'AlloyDB Omni uuid'
+                  }=${ledgerUuid})`
                 : (insRes.stderr || 'psql insert failed').trim().slice(0, 140),
           });
         }
@@ -5451,6 +5528,75 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
       return res.status(500).json({
         ok: false,
         error: err?.message || 'Failed to generate CI/CD integration test harness.',
+      });
+    }
+  });
+
+  // 11. POST /api/project/:id/emulators/pull-image -> Pre-pull Official Emulator / AlloyDB Omni Container Image
+  app.post('/api/project/:id/emulators/pull-image', async (req, res) => {
+    try {
+      const projectId = sanitizeProjectId(req.params.id);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+      const hostReadiness = await checkHostReadiness(true);
+      if (!hostReadiness.containerRuntimeAvailable || !hostReadiness.containerRuntimeBin) {
+        return res.status(422).json({
+          ok: false,
+          error: 'No reachable Docker or Podman daemon detected on this host.',
+        });
+      }
+
+      const rawTag =
+        String(req.body?.omniImageTag || '18.4.0')
+          .trim()
+          .replace(/[^a-zA-Z0-9_.-]/g, '') || '18.4.0';
+      const allowedImages = new Set([
+        `google/alloydbomni:${rawTag}`,
+        'gcr.io/cloud-spanner-emulator/emulator:latest',
+        'gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators',
+      ]);
+      const requestedImage = String(req.body?.image || `google/alloydbomni:${rawTag}`).trim();
+      if (!allowedImages.has(requestedImage)) {
+        return res.status(400).json({
+          ok: false,
+          error: `Disallowed container image "${requestedImage}".`,
+        });
+      }
+
+      const pullRes = await execFileSafe(
+        hostReadiness.containerRuntimeBin,
+        ['pull', requestedImage],
+        300000
+      );
+      hostReadinessCache.expiresAt = 0;
+      await checkHostReadiness(true);
+
+      if (!pullRes.ok) {
+        return res.status(422).json({
+          ok: false,
+          image: requestedImage,
+          error: (pullRes.stderr || pullRes.stdout || 'Container pull failed').trim().slice(-400),
+        });
+      }
+
+      const omniEntry = managedRegistry.get('ALLOYDB_OMNI');
+      if (requestedImage.startsWith('google/alloydbomni:')) {
+        omniEntry.omniImageTag = rawTag;
+        omniEntry.explicitOmniTagChosen = true;
+      }
+
+      return res.json({
+        ok: true,
+        projectId,
+        image: requestedImage,
+        message: `Successfully pulled ${requestedImage} via ${hostReadiness.containerRuntimeBin}.`,
+        outputTail: `${pullRes.stdout}\n${pullRes.stderr}`.trim().slice(-600),
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to pull container image.',
       });
     }
   });
