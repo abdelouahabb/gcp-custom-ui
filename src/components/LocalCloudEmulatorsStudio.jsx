@@ -1960,11 +1960,16 @@ function AlloyDbOmniPanel({
     const data = await run('EXPORT_PG_DUMP', { dbName, dbUser, dbPassword });
     if (data?.ok) {
       setPgDumpText(data.ddl || '-- Empty schema');
-      toast(`Exported live PostgreSQL 18 DDL via pg_dump (${dbName}).`);
+      toast(
+        `Exported live PostgreSQL ${
+          introspection?.serverInfo?.server_version || ''
+        } DDL via pg_dump (${dbName}).`
+      );
     }
   };
 
   const cliConnCmd = `PGPASSWORD=${dbPassword} psql -h 127.0.0.1 -p ${port} -U ${dbUser} -d ${dbName}`;
+  const livePgVer = introspection?.serverInfo?.server_version || null;
 
   return (
     <div className="space-y-3">
@@ -1973,9 +1978,10 @@ function AlloyDbOmniPanel({
           <div className="font-bold text-zinc-900 dark:text-zinc-100 flex flex-wrap items-center gap-2">
             <span>
               {activeRuntime === 'NATIVE_PG18'
-                ? 'Zero-Daemon Native PostgreSQL 18 Engine'
-                : `AlloyDB Omni Container (google/alloydbomni:${em?.omniImageTag || '18.4.0'})`}{' '}
-              — Local AlloyDB Express PG 18 Twin
+                ? `Zero-Daemon Native PostgreSQL ${livePgVer || '18'} Engine — Local AlloyDB Express Twin`
+                : `AlloyDB Omni Container (google/alloydbomni:${
+                    em?.omniImageTag || 'latest'
+                  }${livePgVer ? ` · PG ${livePgVer}` : ''})`}
             </span>
             <StatusPill tone={psqlInstalled ? 'emerald' : 'amber'}>
               {psqlInstalled ? `psql ${psqlVersion || 'Ready'}` : 'psql Client Required'}
@@ -1983,7 +1989,16 @@ function AlloyDbOmniPanel({
             {pgbenchAvailable && <StatusPill tone="blue">pgbench Profiler Ready</StatusPill>}
           </div>
           <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
-            Executes live wire-protocol PostgreSQL 18 queries, <Chip>uuidv7()</Chip>,{' '}
+            Executes live wire-protocol SQL,{' '}
+            {activeRuntime === 'DOCKER' ? (
+              <>
+                <Chip>alloydb_scann</Chip> + <Chip>vector</Chip>,{' '}
+              </>
+            ) : (
+              <>
+                <Chip>uuidv7()</Chip>,{' '}
+              </>
+            )}
             <Chip>pg_stat_statements</Chip>, <Chip>pgbench</Chip> TPS profiling, and{' '}
             <Chip>pg_dump</Chip> snapshots over <Chip>127.0.0.1:{port}</Chip>.
           </div>
@@ -2001,7 +2016,9 @@ function AlloyDbOmniPanel({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Panel
-          title="Connection & Live PG 18 Catalog Introspection"
+          title={`Connection & Live PostgreSQL${
+            livePgVer ? ` ${livePgVer}` : ''
+          } Catalog Introspection`}
           icon={Layers}
           right={
             <Btn
@@ -3031,15 +3048,19 @@ export default function LocalCloudEmulatorsStudio({
         >
           Refresh Fleet
         </Btn>
-        {emulators.some(
-          (e) =>
-            e.status !== 'RUNNING' &&
-            e.componentInstalled &&
-            e.javaRuntimeSatisfied &&
-            (!e.requiresContainerRuntime ||
-              host.containerRuntimeAvailable ||
-              host.nativePostgresAvailable)
-        ) && (
+        {emulators.some((e) => {
+          if (e.status === 'RUNNING') return false;
+          if (e.requiresContainerRuntime) {
+            return Boolean(
+              (host.containerRuntimeAvailable && e.omniImageCached) ||
+                (e.supportsNativePg18 && host.nativePostgresAvailable)
+            );
+          }
+          return Boolean(
+            (e.componentInstalled && e.javaRuntimeSatisfied) ||
+              (host.containerRuntimeAvailable && e.dockerImageCached)
+          );
+        }) && (
           <Btn
             variant="primary"
             icon={Play}
@@ -3049,13 +3070,16 @@ export default function LocalCloudEmulatorsStudio({
           >
             Start All Installed (
             {
-              emulators.filter(
-                (e) =>
-                  e.componentInstalled &&
-                  e.javaRuntimeSatisfied &&
-                  (!e.requiresContainerRuntime ||
-                    host.containerRuntimeAvailable ||
-                    host.nativePostgresAvailable)
+              emulators.filter((e) =>
+                e.requiresContainerRuntime
+                  ? Boolean(
+                      (host.containerRuntimeAvailable && e.omniImageCached) ||
+                        (e.supportsNativePg18 && host.nativePostgresAvailable)
+                    )
+                  : Boolean(
+                      (e.componentInstalled && e.javaRuntimeSatisfied) ||
+                        (host.containerRuntimeAvailable && e.dockerImageCached)
+                    )
               ).length
             }
             )

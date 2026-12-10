@@ -135,7 +135,7 @@ export const EMULATOR_CATALOG = {
     requiresContainerRuntime: true,
     supportsNativePg18: true,
     dockerImage: 'google/alloydbomni:18.4.0',
-    protocol: 'PostgreSQL 18 Wire Protocol (:5433 · Omni Container or Native PG 18)',
+    protocol: 'PostgreSQL Wire Protocol (:5433 · Omni SCaNN Container or Native PG 18)',
     cloudConsoleBurnUsdPerHr: 0.38,
   },
 };
@@ -831,6 +831,26 @@ async function checkHostReadiness(forceRefresh = false) {
   }
 }
 
+function isDockerImageCached(hostReadiness, imageRef) {
+  if (!imageRef) return false;
+  return (hostReadiness?.cachedContainerImages || []).some(
+    (img) =>
+      img.image === imageRef ||
+      `${img.repository}:${img.tag}` === imageRef ||
+      img.image.endsWith(`/${imageRef}`)
+  );
+}
+
+function getOmniDockerVolumeName(projectId, omniImageTag) {
+  const safeProj = String(projectId || 'local')
+    .toLowerCase()
+    .replace(/[^a-z0-9_.-]/g, '_');
+  const safeTag = String(omniImageTag || 'latest')
+    .toLowerCase()
+    .replace(/[^a-z0-9_.-]/g, '_');
+  return `cloudpulse-omni-${safeProj}-${safeTag}`;
+}
+
 async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
   const spec = EMULATOR_CATALOG[emulatorType];
   const entry = managedRegistry.get(emulatorType);
@@ -894,15 +914,22 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
       ? preferredCachedOmniTag
       : entry.omniImageTag || preferredCachedOmniTag || '18.4.0';
 
+  const hasCachedOmniContainer = Boolean(
+    hostReadiness?.containerRuntimeAvailable && cachedOmniList.length > 0
+  );
   const resolvedOmniRuntimeMode = portOpen
     ? entry.runtimeMode || (hostReadiness?.containerRuntimeAvailable ? 'DOCKER' : 'NATIVE_PG18')
     : entry.explicitRuntimeChosen && entry.runtimeMode === 'NATIVE_PG18'
       ? 'NATIVE_PG18'
-      : hostReadiness?.containerRuntimeAvailable
+      : entry.explicitRuntimeChosen &&
+          entry.runtimeMode === 'DOCKER' &&
+          hostReadiness?.containerRuntimeAvailable
         ? 'DOCKER'
-        : hostReadiness?.nativePostgresAvailable
-          ? 'NATIVE_PG18'
-          : 'DOCKER';
+        : hasCachedOmniContainer
+          ? 'DOCKER'
+          : hostReadiness?.nativePostgresAvailable
+            ? 'NATIVE_PG18'
+            : 'DOCKER';
 
   const resolvedDockerImage = isOmni ? `google/alloydbomni:${omniTag}` : spec.dockerImage;
   const cachedDockerHit = (hostReadiness?.cachedContainerImages || []).find(
@@ -1337,7 +1364,7 @@ function buildSpawnCommandAndArgs({
   const spec = EMULATOR_CATALOG[emulatorType];
   if (emulatorType === 'ALLOYDB_OMNI') {
     if (runtimeMode === 'NATIVE_PG18') {
-      const pgdataDir = path.join(dataDir, 'pgdata');
+      const pgdataDir = path.join(dataDir, 'pgdata-native18');
       const sockDir = path.join(dataDir, 'sock');
       fs.mkdirSync(sockDir, { recursive: true });
       return {
@@ -1366,10 +1393,21 @@ function buildSpawnCommandAndArgs({
       '-p',
       `127.0.0.1:${port}:5432`,
     ];
-    if (storeOnDisk && dataDir) {
-      const pgVolDir = path.join(dataDir, 'pgdata');
-      fs.mkdirSync(pgVolDir, { recursive: true });
-      runArgs.push('-e', 'PGDATA=/var/lib/postgresql/data/pgdata', '-v', `${pgVolDir}:/var/lib/postgresql/data`);
+    if (storeOnDisk) {
+      const volName = getOmniDockerVolumeName(projectId, omniImageTag);
+      runArgs.push(
+        '-e',
+        'PGDATA=/var/lib/postgresql/data/pgdata',
+        '-v',
+        `${volName}:/var/lib/postgresql/data`
+      );
+      if (dataDir) {
+        fs.mkdirSync(dataDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(dataDir, `.omni-volume-${volName}.json`),
+          JSON.stringify({ volumeName: volName, omniImageTag, updatedAt: new Date().toISOString() })
+        );
+      }
     }
     runArgs.push(`google/alloydbomni:${omniImageTag}`);
     return { cmd: containerBin || 'docker', args: runArgs };
@@ -1855,7 +1893,7 @@ async function startSingleEmulator({
   }
 
   if (emulatorType === 'ALLOYDB_OMNI' && normalizedMode === 'NATIVE_PG18') {
-    const pgdataDir = path.join(dataDir, 'pgdata');
+    const pgdataDir = path.join(dataDir, 'pgdata-native18');
     const pgVersionMarker = path.join(pgdataDir, 'PG_VERSION');
     if (!effectiveStoreOnDisk && fs.existsSync(pgdataDir)) {
       fs.rmSync(pgdataDir, { recursive: true, force: true });
@@ -2443,34 +2481,68 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           EMULATOR_ORDER.map(async (type) => {
             const spec = EMULATOR_CATALOG[type];
             const entry = managedRegistry.get(type);
-            const compInstalled = spec.requiresContainerRuntime
-              ? Boolean(
-                  hostReadiness?.containerRuntimeAvailable ||
-                    (spec.supportsNativePg18 && hostReadiness?.nativePostgresAvailable)
-                )
-              : Boolean(hostReadiness?.componentsById?.[spec.componentId]?.installed);
-            const javaOk = !spec.requiresJava25 || Boolean(hostReadiness?.java25Ready);
             const probe = await probeTcpPort(entry.port || spec.defaultPort);
             if (probe.open) {
               skipped.push({ emulatorType: type, reason: 'ALREADY_RUNNING' });
               return;
             }
-            if (!compInstalled || !javaOk) {
+            if (spec.requiresContainerRuntime) {
+              const hasCachedOmni =
+                Boolean(hostReadiness?.containerRuntimeAvailable) &&
+                (hostReadiness?.cachedOmniTags || []).length > 0;
+              const hasNativePg =
+                Boolean(spec.supportsNativePg18) && Boolean(hostReadiness?.nativePostgresAvailable);
+              if (!hasCachedOmni && !hasNativePg) {
+                skipped.push({
+                  emulatorType: type,
+                  reason: hostReadiness?.containerRuntimeAvailable
+                    ? 'OMNI_IMAGE_NOT_PULLED'
+                    : 'CONTAINER_RUNTIME_MISSING',
+                });
+                return;
+              }
+              const omniMode =
+                entry.explicitRuntimeChosen && entry.runtimeMode === 'NATIVE_PG18' && hasNativePg
+                  ? 'NATIVE_PG18'
+                  : hasCachedOmni
+                    ? 'DOCKER'
+                    : 'NATIVE_PG18';
+              const out = await startSingleEmulator({
+                projectId,
+                emulatorType: type,
+                port: entry.port || spec.defaultPort,
+                restPort: entry.restPort || spec.defaultRestPort,
+                runtimeMode: omniMode,
+                storeOnDisk: storeOnDiskAll || entry.storeOnDisk,
+                omniImageTag: entry.omniImageTag,
+              });
+              if (out.payload?.ok) {
+                started.push(type);
+              } else {
+                failed.push({ emulatorType: type, error: out.payload?.error || 'Start failed' });
+              }
+              return;
+            }
+
+            const compInstalled = Boolean(
+              hostReadiness?.componentsById?.[spec.componentId]?.installed
+            );
+            const javaOk = !spec.requiresJava25 || Boolean(hostReadiness?.java25Ready);
+            const canRunGcloud = compInstalled && javaOk;
+            const canRunDocker =
+              Boolean(hostReadiness?.containerRuntimeAvailable) &&
+              isDockerImageCached(hostReadiness, spec.dockerImage);
+            if (!canRunGcloud && !canRunDocker) {
               skipped.push({
                 emulatorType: type,
-                reason: spec.requiresContainerRuntime
-                  ? 'CONTAINER_RUNTIME_MISSING'
-                  : !compInstalled
-                    ? 'COMPONENT_MISSING'
-                    : 'JAVA_25_MISSING',
+                reason: !compInstalled ? 'COMPONENT_MISSING' : 'JAVA_25_MISSING',
               });
               return;
             }
-            const autoRuntimeMode = spec.requiresContainerRuntime
-              ? hostReadiness?.containerRuntimeAvailable
+            const autoRuntimeMode =
+              (entry.runtimeMode === 'DOCKER' && canRunDocker) || (!canRunGcloud && canRunDocker)
                 ? 'DOCKER'
-                : 'NATIVE_PG18'
-              : 'GCLOUD_CLI';
+                : 'GCLOUD_CLI';
             const out = await startSingleEmulator({
               projectId,
               emulatorType: type,
@@ -2478,6 +2550,8 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               restPort: entry.restPort || spec.defaultRestPort,
               runtimeMode: autoRuntimeMode,
               storeOnDisk: storeOnDiskAll || entry.storeOnDisk,
+              enableFaultInjection: entry.enableFaultInjection,
+              firestoreEdition: entry.firestoreEdition,
             });
             if (out.payload?.ok) {
               started.push(type);
@@ -2813,10 +2887,14 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         stopped.push(await stopSingleEmulator(emulatorType));
       }
 
+      const singleType = !stopAll ? normalizeEmulatorType(req.body?.emulatorType) : null;
       return res.json({
         ok: true,
         projectId,
         stopped,
+        message: stopAll
+          ? `Stopped ${stopped.length} running local emulator(s).`
+          : `Stopped ${EMULATOR_CATALOG[singleType]?.displayName || 'local emulator'}.`,
       });
     } catch (err) {
       return res.status(500).json({
@@ -2852,13 +2930,45 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
       }
 
       const purgedDirs = [];
+      const purgedVolumes = [];
       if (fs.existsSync(EMULATOR_STATE_ROOT)) {
         const prefix = `${emulatorType.toLowerCase()}-`;
         for (const dirent of fs.readdirSync(EMULATOR_STATE_ROOT)) {
           if (dirent.startsWith(prefix)) {
             const fullPath = path.join(EMULATOR_STATE_ROOT, dirent);
-            fs.rmSync(fullPath, { recursive: true, force: true });
-            purgedDirs.push(fullPath);
+            try {
+              fs.rmSync(fullPath, { recursive: true, force: true });
+              purgedDirs.push(fullPath);
+            } catch (rmErr) {
+              appendEmulatorLog(
+                entry,
+                'reset',
+                `Directory cleanup warning (${fullPath}): ${rmErr?.message || String(rmErr)}`
+              );
+            }
+          }
+        }
+      }
+
+      if (emulatorType === 'ALLOYDB_OMNI') {
+        const hostReadiness = await checkHostReadiness(false);
+        if (hostReadiness?.containerRuntimeAvailable && hostReadiness?.containerRuntimeBin) {
+          const rBin = hostReadiness.containerRuntimeBin;
+          const volFilter = `cloudpulse-omni-${String(projectId || 'local')
+            .toLowerCase()
+            .replace(/[^a-z0-9_.-]/g, '_')}-`;
+          const lsVol = await execFileSafe(
+            rBin,
+            ['volume', 'ls', '-q', '--filter', `name=${volFilter}`],
+            4000
+          );
+          const vols = String(lsVol.stdout || '')
+            .split(/\r?\n/)
+            .map((v) => v.trim())
+            .filter(Boolean);
+          if (vols.length > 0) {
+            await execFileSafe(rBin, ['volume', 'rm', '-f', ...vols], 6000);
+            purgedVolumes.push(...vols);
           }
         }
       }
@@ -2867,7 +2977,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
       appendEmulatorLog(
         entry,
         'reset',
-        `Purged local state directories (${purgedDirs.length} removed).`
+        `Purged local state (${purgedDirs.length} dir(s), ${purgedVolumes.length} container volume(s) removed).`
       );
 
       let restarted = false;
@@ -2885,9 +2995,14 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             emulatorType === 'ALLOYDB_OMNI'
               ? entry.runtimeMode === 'NATIVE_PG18'
                 ? 'NATIVE_PG18'
-                : undefined
+                : entry.runtimeMode === 'DOCKER'
+                  ? 'DOCKER'
+                  : undefined
               : entry.runtimeMode || 'GCLOUD_CLI',
           storeOnDisk: entry.storeOnDisk,
+          omniImageTag: entry.omniImageTag,
+          enableFaultInjection: entry.enableFaultInjection,
+          firestoreEdition: entry.firestoreEdition,
         });
         restarted = Boolean(startRes.payload?.ok);
         if (!restarted) {
@@ -2900,6 +3015,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         projectId,
         emulatorType,
         purgedDirs,
+        purgedVolumes,
         restarted,
         restartError,
       });
@@ -4949,24 +5065,47 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             const entry = managedRegistry.get(type);
             const probe = await probeTcpPort(entry.port || spec.defaultPort);
             if (probe.open) return;
-            const canStart = spec.requiresContainerRuntime
-              ? Boolean(
-                  hostReadiness?.containerRuntimeAvailable ||
-                    (spec.supportsNativePg18 && hostReadiness?.nativePostgresAvailable)
-                )
-              : Boolean(hostReadiness?.componentsById?.[spec.componentId]?.installed) &&
-                (!spec.requiresJava25 || Boolean(hostReadiness?.java25Ready));
-            if (!canStart) return;
+            if (spec.requiresContainerRuntime) {
+              const hasCachedOmni =
+                Boolean(hostReadiness?.containerRuntimeAvailable) &&
+                (hostReadiness?.cachedOmniTags || []).length > 0;
+              const hasNativePg =
+                Boolean(spec.supportsNativePg18) && Boolean(hostReadiness?.nativePostgresAvailable);
+              if (!hasCachedOmni && !hasNativePg) return;
+              const omniMode =
+                entry.explicitRuntimeChosen && entry.runtimeMode === 'NATIVE_PG18' && hasNativePg
+                  ? 'NATIVE_PG18'
+                  : hasCachedOmni
+                    ? 'DOCKER'
+                    : 'NATIVE_PG18';
+              await startSingleEmulator({
+                projectId,
+                emulatorType: type,
+                port: entry.port || spec.defaultPort,
+                restPort: entry.restPort || spec.defaultRestPort,
+                runtimeMode: omniMode,
+                storeOnDisk: entry.storeOnDisk,
+                omniImageTag: entry.omniImageTag,
+              });
+              return;
+            }
+            const canRunGcloud =
+              Boolean(hostReadiness?.componentsById?.[spec.componentId]?.installed) &&
+              (!spec.requiresJava25 || Boolean(hostReadiness?.java25Ready));
+            const canRunDocker =
+              Boolean(hostReadiness?.containerRuntimeAvailable) &&
+              isDockerImageCached(hostReadiness, spec.dockerImage);
+            if (!canRunGcloud && !canRunDocker) return;
+            const resolvedMode =
+              (entry.runtimeMode === 'DOCKER' && canRunDocker) || (!canRunGcloud && canRunDocker)
+                ? 'DOCKER'
+                : 'GCLOUD_CLI';
             await startSingleEmulator({
               projectId,
               emulatorType: type,
               port: entry.port || spec.defaultPort,
               restPort: entry.restPort || spec.defaultRestPort,
-              runtimeMode: spec.requiresContainerRuntime
-                ? hostReadiness?.containerRuntimeAvailable
-                  ? 'DOCKER'
-                  : 'NATIVE_PG18'
-                : 'GCLOUD_CLI',
+              runtimeMode: resolvedMode,
               storeOnDisk: entry.storeOnDisk,
             });
           })
@@ -5530,10 +5669,10 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         `  assert.equal(up.status, 200);`,
         `});`,
         ``,
-        `test('AlloyDB Omni / PG 18 uuidv7() & ACID SQL parity', async () => {`,
+        `test('AlloyDB Omni / PG ACID SQL & UUID parity', async () => {`,
         `  const client = new pg.Client({ connectionString: DATABASE_URL });`,
         `  await client.connect();`,
-        `  const res = await client.query('SELECT uuidv7()::text AS id, current_setting(\\'server_version\\') AS ver');`,
+        `  const res = await client.query('SELECT gen_random_uuid()::text AS id, current_setting(\\'server_version\\') AS ver');`,
         `  assert.ok(res.rows[0].id.length === 36);`,
         `  await client.end();`,
         `});`,
@@ -5561,9 +5700,9 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         `    with urllib.request.urlopen(req) as resp:`,
         `        assert resp.status == 200`,
         ``,
-        `def test_alloydb_pg18_local_twin():`,
+        `def test_alloydb_omni_local_twin():`,
         `    with psycopg.connect(DATABASE_URL) as conn:`,
-        `        row = conn.execute("SELECT uuidv7()::text, 1 + 1").fetchone()`,
+        `        row = conn.execute("SELECT gen_random_uuid()::text, 1 + 1").fetchone()`,
         `        assert len(row[0]) == 36 and row[1] == 2`,
       ].join('\n');
 
