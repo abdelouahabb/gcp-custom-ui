@@ -512,6 +512,32 @@ if (currentOsUser && currentOsUser.length >= 4 && currentOsUser !== 'root' && cu
   }
 }
 
+// 4. 100% Static Hover Explainer Coverage (Zero unmapped static data-feature-id / featureId)
+const explainerPath = path.join(SRC_DIR, 'components', 'InnovationHoverExplainer.jsx');
+let verifiedHoverIds = 0;
+if (fs.existsSync(explainerPath)) {
+  const explainerRaw = fs.readFileSync(explainerPath, 'utf8');
+  const guideKeys = new Set();
+  for (const m of explainerRaw.matchAll(/^\s{2}([A-Z0-9_a-z-]+):\s*\{/gm)) {
+    guideKeys.add(m[1]);
+  }
+  for (const file of srcCodeFiles) {
+    if (file === explainerPath) continue;
+    const raw = fs.readFileSync(file, 'utf8');
+    const rel = path.relative(ROOT_DIR, file);
+    for (const m of raw.matchAll(/(?:data-feature-id|featureId)="([^"$]+)"/g)) {
+      const fid = m[1].trim();
+      if (!fid) continue;
+      verifiedHoverIds += 1;
+      if (!guideKeys.has(fid)) {
+        errors.push(
+          `[UNMAPPED_HOVER_FEATURE_ID] ${rel} references data-feature-id="${fid}" with no curated entry in InnovationHoverExplainer.jsx`
+        );
+      }
+    }
+  }
+}
+
 const elapsedMs = Date.now() - startMs;
 
 if (errors.length > 0) {
@@ -525,5 +551,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Static guardrail check PASSED in ${elapsedMs}ms (${serverFiles.length} server files, ${srcCodeFiles.length} frontend modules, ${checkedMutatingCalls} mutating DELETE/PATCH/PUT/POST calls verified, 0 hardcoded usernames, 0 astral emojis, 0 Mermaid \\n/expanded violations, 0 missing imports).`
+  `Static guardrail check PASSED in ${elapsedMs}ms (${serverFiles.length} server files, ${srcCodeFiles.length} frontend modules, ${checkedMutatingCalls} mutating DELETE/PATCH/PUT/POST calls verified, ${verifiedHoverIds} hover feature IDs verified, 0 hardcoded usernames, 0 astral emojis, 0 Mermaid \\n/expanded violations, 0 missing imports).`
 );

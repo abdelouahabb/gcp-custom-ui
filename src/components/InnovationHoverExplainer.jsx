@@ -135,13 +135,23 @@ export const INNOVATION_FEATURE_GUIDE = {
     safetyMode: 'READ_ONLY',
   },
   LOCAL_EMULATORS: {
-    badge: '5 OFFICIAL 127.0.0.1 EMULATORS · $0.00/HR',
-    title: 'Google Cloud Local Emulators Studio — $0.00/hr 127.0.0.1 Inner-Loop Twin & REST Workbench',
+    badge: '6 LOCAL 127.0.0.1 ENGINES · $0.00/HR',
+    title: 'Google Cloud Local Emulators Studio — 6-Engine 127.0.0.1 Fleet, PG 18 Twin & Pipeline Lab',
     whatItDoes:
-      'Manages official local Google Cloud SDK and Docker emulators on 127.0.0.1 (Pub/Sub, Firestore, Datastore, Spanner, Bigtable), provides an interactive local REST/SQL workbench, clones live cloud schemas locally at $0.00/hr, and exports project-scoped *_EMULATOR_HOST configs.',
+      'Manages 6 local Google Cloud engines on 127.0.0.1 (Pub/Sub, Firestore Enterprise, Datastore, Spanner, Bigtable, and Zero-Daemon PostgreSQL 18 / AlloyDB Omni), drives them via an interactive REST/cbt/psql/pgbench workbench, runs 6-engine event pipelines, mirrors Cloud schemas, and exports CI harnesses.',
     enterpriseValue:
-      'Eliminates hourly cloud dev/staging database burn ($0.00/hr local execution) and prevents accidental test mutations against shared cloud infrastructure.',
-    gcpApis: 'gcloud beta emulators (pubsub · firestore · datastore · spanner · bigtable) · 127.0.0.1 REST',
+      'Eliminates hourly cloud dev/staging database burn ($0.00/hr local execution) and proves Zero-Trust Firestore rules and multi-engine transactions before deploying to production.',
+    gcpApis: 'gcloud beta emulators · Native PostgreSQL 18 / google/alloydbomni:18.4.0 · 127.0.0.1 REST/psql',
+    safetyMode: 'READ_ONLY',
+  },
+  ALLOYDB_STUDIO: {
+    badge: 'ALLOYDB EXPRESS PG 18 & SCANN',
+    title: 'AlloyDB Mastery & Express Studio — PG 18, Zero-Lock-In pglogical, SCaNN RAG & Live psql',
+    whatItDoes:
+      'Unifies 6 live AlloyDB pillars: PG 18 Express ($0.38/hr) + in-place Enterprise upgrade, pglogical zero-lock-in DDL X-Ray, SCaNN vs pgvector benchmarks, 36-month TCO dossier, CMEK/DORA Terraform compiler, and a live /usr/bin/psql + Local Omni runner.',
+    enterpriseValue:
+      'Consolidates OLTP, pgvector/SCaNN semantic search, and Google Columnar Engine HTAP into a single PostgreSQL 18 wire-compatible cluster.',
+    gcpApis: 'alloydb.googleapis.com/v1beta · /usr/bin/psql · Vertex AI text-embedding-005 & Gemini 4',
     safetyMode: 'READ_ONLY',
   },
   LOCAL_EMULATORS_TAB_FLEET_CONTROL: {
@@ -515,22 +525,52 @@ export const INNOVATION_FEATURE_GUIDE = {
     safetyMode: 'READ_ONLY',
   },
   EMU_BTN_REFRESH_FLEET: {
-    badge: 'REFRESH HOST & FLEET TELEMETRY',
-    title: 'Refresh Local Emulator Fleet, PID/RSS Metrics & Cloud Asset Counts',
+    badge: 'REFRESH 6-ENGINE FLEET TELEMETRY',
+    title: 'Refresh All 6 Local Engines, PID/RSS Metrics & Live Cloud Schema Counts',
     whatItDoes:
-      'Re-probes all 5 local emulator TCP ports, process PIDs, RSS memory usage, host SDK/Java/Docker readiness, and live Google Cloud schema counts in parallel.',
+      'Re-probes all 6 local TCP sockets (:8085, :8086, :8081, :9010/:9020, :8089, :5433), process PIDs, RSS memory usage, SDK 595 / Java 25 / Docker / Native PG 18 readiness, and live Cloud asset counts.',
     enterpriseValue:
-      'Keeps local process health and cloud twin drift metrics 100% live without restarting any running emulators.',
-    gcpApis: 'GET /api/project/{project}/emulators/overview',
+      'Keeps local process health and cloud twin drift metrics 100% live without restarting any running engines.',
+    gcpApis: 'GET /api/project/{project}/emulators/overview?refresh=1',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_START_ALL: {
+    badge: 'BOOT ALL 6 LOCAL ENGINES ($0.00/HR)',
+    title: 'Start All Installed Local Google Cloud Emulators & Native PG 18 in Parallel',
+    whatItDoes:
+      'Launches Pub/Sub (:8085), Firestore (:8086), Datastore (:8081), Spanner (:9010/:9020), Bigtable (:8089), and AlloyDB Omni / Zero-Daemon PostgreSQL 18 (:5433) concurrently on 127.0.0.1 and verifies wire-level readiness.',
+    enterpriseValue:
+      'Spins up a complete 6-service Google Cloud integration environment on your workstation in ~2 seconds at $0.00 cloud spend.',
+    gcpApis: 'POST /api/project/{project}/emulators/start ({ startAll: true })',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_SMOKE_TEST: {
+    badge: 'END-TO-END LOOPBACK BENCHMARK',
+    title: 'Verify Running Local Engines with Live Write -> Read -> Cleanup Roundtrips',
+    whatItDoes:
+      'Executes real protocol roundtrips across every running engine—Pub/Sub publish/pull/ack, Firestore doc PATCH/GET, Datastore commit/lookup, Spanner session SELECT 1, Bigtable cbt/gRPC check, and PG 18 psql SELECT—measuring exact millisecond latency.',
+    enterpriseValue:
+      'Proves wire-level read/write health across your active local fleet before running integration suites.',
+    gcpApis: 'POST /api/project/{project}/emulators/smoke-test (127.0.0.1 Loopback)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_JUMP_PIPELINE: {
+    badge: '6-ENGINE ARCHITECTURE LAB',
+    title: 'Open 6-Engine Cross-Emulator Transaction Pipeline & CI Harness Lab',
+    whatItDoes:
+      'Jumps directly to /emulators/pipeline where you can fire a correlated transaction across Pub/Sub -> AlloyDB PG 18 uuidv7() -> Spanner -> Firestore -> Datastore -> Bigtable and export CI test suites.',
+    enterpriseValue:
+      'Tests how all 6 local Google Cloud engines work together in a single event-driven architecture.',
+    gcpApis: 'Local Cloud Emulators Studio -> /emulators/pipeline',
     safetyMode: 'READ_ONLY',
   },
   EMU_BTN_STOP_ALL: {
-    badge: 'TEARDOWN ALL LOCAL EMULATORS',
-    title: 'Stop All Running Local Cloud Emulators on 127.0.0.1',
+    badge: 'TEARDOWN ALL 6 LOCAL ENGINES',
+    title: 'Stop All Running Local Emulators & PG 18 Engines on 127.0.0.1',
     whatItDoes:
-      'Gracefully stops every active local Google Cloud emulator process group and managed emulator container on 127.0.0.1 in a single confirmed action.',
+      'Flushes persistent Firestore/PGDATA snapshots if enabled, then cleanly terminates every active local emulator process group, Native PG 18 postmaster, and managed container on 127.0.0.1.',
     enterpriseValue:
-      'Frees all localhost emulator ports (8081, 8085, 8086, 8089, 9010/9020) and workstation memory in one click when switching tasks.',
+      'Frees all localhost ports (5433, 8081, 8085, 8086, 8089, 9010/9020) and workstation RAM in one confirmed click.',
     gcpApis: 'POST /api/project/{project}/emulators/stop ({ stopAll: true })',
     safetyMode: 'LIVE_MUTATION',
   },
@@ -926,12 +966,563 @@ export const INNOVATION_FEATURE_GUIDE = {
   },
   EMU_FMT_sdk: {
     badge: 'EXPORT FORMAT · NODE / PYTHON / GO SDK',
-    title: 'Preview Official Google Cloud Client SDK Initialization Code',
+    title: 'Preview Official Google Cloud Client SDK & PostgreSQL 18 Initialization Code',
     whatItDoes:
-      'Displays ready-to-run Node.js (@google-cloud/*), Python (google-cloud-*), and Go client SDK initialization snippets wired to your active project ID and 127.0.0.1 emulator ports.',
+      'Displays ready-to-run Node.js (@google-cloud/* + pg), Python (google-cloud-* + psycopg), and Go (cloud.google.com/go/* + pgx) snippets wired to your active project ID and 127.0.0.1 ports.',
     enterpriseValue:
-      'Shows the exact zero-credential client setup needed to talk to local emulators without touching production.',
-    gcpApis: '@google-cloud/pubsub · @google-cloud/firestore · @google-cloud/datastore · @google-cloud/spanner',
+      'Shows the exact zero-credential client setup needed to talk to all 6 local engines without touching production.',
+    gcpApis: '@google-cloud/pubsub · firestore · datastore · spanner · bigtable · pg / psycopg',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PILL_ALLOYDB_OMNI: {
+    badge: 'WORKBENCH · ALLOYDB OMNI / PG 18 (:5433)',
+    title: 'Switch Workbench to AlloyDB Omni / Zero-Daemon PostgreSQL 18 Engine',
+    whatItDoes:
+      'Opens the interactive PostgreSQL 18 workbench backed by /usr/bin/psql, pgbench, and pg_dump—supporting uuidv7(), vector similarity, pg_stat_statements hot queries, and live TPS micro-benchmarks.',
+    enterpriseValue:
+      'Gives you a $0.00/hr local AlloyDB Express PostgreSQL 18 twin on 127.0.0.1:5433 with zero cloud instance cost.',
+    gcpApis: 'ALLOYDB_OMNI_DATABASE_URL -> 127.0.0.1:5433 (/usr/bin/psql · pgbench · pg_dump)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_LOGPILL_ALLOYDB_OMNI: {
+    badge: 'PROCESS LOGS · ALLOYDB OMNI / PG 18',
+    title: 'Tail Live Postmaster & initdb Logs for Local AlloyDB Omni / PostgreSQL 18',
+    whatItDoes:
+      'Selects the stdout/stderr log buffer for your local AlloyDB Omni container or Zero-Daemon Native PostgreSQL 18 postmaster on :5433.',
+    enterpriseValue:
+      'Surfaces PostgreSQL 18 checkpoint, initdb, extension preload, and SQL error logs in real time.',
+    gcpApis: 'GET /api/project/{project}/emulators/ALLOYDB_OMNI/logs',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OPEN_ALLOYDB_STUDIO: {
+    badge: 'CROSS-STUDIO BRIDGE · /alloydb/sql-omni',
+    title: 'Open AlloyDB Mastery Studio Paired with Local 127.0.0.1:5433 Engine',
+    whatItDoes:
+      'Navigates to AlloyDB Mastery Studio (/alloydb/sql-omni), which automatically detects your running 127.0.0.1:5433 PostgreSQL 18 / Omni engine for dual-engine NL2SQL, DDL compatibility X-Ray, and Cloud Express comparison.',
+    enterpriseValue:
+      'Bridges local $0.00/hr PG 18 schema prototyping directly into Cloud AlloyDB Express deployment and TCO planning.',
+    gcpApis: 'AlloyDB Mastery Studio -> /alloydb/sql-omni (127.0.0.1:5433 DSN)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OPEN_ALLOYDB_STUDIO_WB: {
+    badge: 'CROSS-STUDIO BRIDGE · /alloydb/sql-omni',
+    title: 'Open Full AlloyDB Mastery & Express Studio (/alloydb/sql-omni)',
+    whatItDoes:
+      'Opens AlloyDB Mastery Studio pre-focused on Pillar 6 (Live Wire-Protocol psql Runner & Omni Control Plane), pre-pointed at postgres://postgres:localdevpass@127.0.0.1:5433/postgres.',
+    enterpriseValue:
+      'Lets you run Gemini 4 NL2SQL, SCaNN vector benchmarks, and pglogical migration checks against your local PG 18 database.',
+    gcpApis: 'AlloyDB Mastery Studio -> /alloydb/sql-omni',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_SAVE_FS_RULES: {
+    badge: 'BIND LOCAL FIRESTORE.RULES',
+    title: 'Save & Hot-Restart Local Firestore Emulator with --rules=firestore.rules',
+    whatItDoes:
+      'Writes your custom Firestore Security Rules to /tmp/cloudpulse-emulators/firestore-{project}/firestore.rules and hot-restarts the local Firestore emulator with --rules bound.',
+    enterpriseValue:
+      'Enforces real production security rules on 127.0.0.1:8086 so you can verify tenant isolation before running firebase-rules-deploy.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (FIRESTORE · SAVE_RULES_FILE)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_CLEAR_FS_RULES: {
+    badge: 'RESET TO OPEN DEV RULES',
+    title: 'Clear Custom firestore.rules Override on Local Firestore Emulator',
+    whatItDoes:
+      'Removes the staged custom firestore.rules file and restarts the local Firestore emulator in default open development mode.',
+    enterpriseValue:
+      'Quickly returns local Firestore to unrestricted prototyping mode when testing backend-only flows.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (FIRESTORE · SAVE_RULES_FILE)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_FS_RULES_TPL_OPEN_DEV: {
+    badge: 'RULES TEMPLATE · OPEN DEV',
+    title: 'Load Open Local Sandbox Template (allow read, write: if true)',
+    whatItDoes:
+      'Populates the Firestore rules editor with a permissive local-only development ruleset allowing all reads and writes on 127.0.0.1.',
+    enterpriseValue:
+      'Useful as a baseline to confirm the Zero-Trust JWT Attacker Matrix flags OPEN_ACCESS_WARNING when rules are unlocked.',
+    gcpApis: 'Firestore Rules v2 Template (Local Sandbox)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_FS_RULES_TPL_AUTH_ONLY: {
+    badge: 'RULES TEMPLATE · AUTHENTICATED USERS',
+    title: 'Load Signed-In Users Only Template (request.auth != null)',
+    whatItDoes:
+      'Loads a Firestore v2 ruleset requiring a valid Firebase Auth JWT (request.auth != null) for all document reads and writes while blocking anonymous callers.',
+    enterpriseValue:
+      'Blocks unauthenticated anonymous writes (HTTP 403) while permitting any signed-in user token.',
+    gcpApis: 'Firestore Rules v2 Template (Authenticated Guard)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_FS_RULES_TPL_OWNER_UID: {
+    badge: 'RULES TEMPLATE · STRICT TENANT ISOLATION',
+    title: 'Load Per-User Tenant Ownership Template (/users/{uid} -> request.auth.uid == uid)',
+    whatItDoes:
+      'Loads a Zero-Trust multi-tenant Firestore v2 ruleset where each user can read and write only their own /users/{uid} document subtree.',
+    enterpriseValue:
+      'Passes the 4-Actor Zero-Trust JWT Matrix with ZERO_TRUST_TENANT_ISOLATED (Alice 200 ALLOWED, Mallory 403 DENIED, Anonymous 403 DENIED).',
+    gcpApis: 'Firestore Rules v2 Template (UID Tenant Isolation)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_FS_RULES_TPL_ZERO_TRUST_READONLY: {
+    badge: 'RULES TEMPLATE · LOCKED DENY-ALL',
+    title: 'Load Zero-Trust Default-Deny Template (allow read, write: if false)',
+    whatItDoes:
+      'Loads a locked Firestore v2 ruleset that denies all client SDK reads and writes while still allowing backend Admin SDK (Bearer owner) operations.',
+    enterpriseValue:
+      'Ideal for server-only Firestore collections accessed exclusively by Cloud Run backend services.',
+    gcpApis: 'Firestore Rules v2 Template (Admin-Only Zero-Trust)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_SPANNER_TPL_GRAPH_DDL: {
+    badge: 'SPANNER SQL · INTERLEAVED GRAPH TABLES',
+    title: 'Load Spanner FinAccount & Interleaved FinTransfer DDL Template',
+    whatItDoes:
+      'Stages GoogleSQL CREATE TABLE DDL for FinAccount and child table FinTransfer using INTERLEAVE IN PARENT FinAccount ON DELETE CASCADE.',
+    enterpriseValue:
+      'Demonstrates Spanner physical parent-child co-location for sub-millisecond join and graph traversal locality.',
+    gcpApis: 'Local Spanner REST :9020 (updateDatabaseDdl · GOOGLE_STANDARD_SQL)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_SPANNER_TPL_SEED_DATA: {
+    badge: 'SPANNER SQL · DML TRANSACTION SEED',
+    title: 'Load Sample FinAccount DML INSERT Statement',
+    whatItDoes:
+      'Stages a GoogleSQL INSERT statement seeding Treasury Vault and Edge Gateway account rows inside a read-write Spanner transaction.',
+    enterpriseValue:
+      'Populates test vertices in milliseconds so you can query relational tables or Spanner Graph topologies.',
+    gcpApis: 'Local Spanner REST :9020 (beginTransaction + executeSql + commit)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_SPANNER_TPL_PROP_GRAPH: {
+    badge: 'SPANNER GRAPH · PROPERTY GRAPH DDL',
+    title: 'Load Spanner Graph CREATE OR REPLACE PROPERTY GRAPH FinGraph DDL',
+    whatItDoes:
+      'Stages SDK 595 Spanner Graph DDL defining NODE TABLES (FinAccount) and EDGE TABLES (FinTransfer) over existing relational tables with zero data duplication.',
+    enterpriseValue:
+      'Tests ISO GQL property graph schema definitions locally on 127.0.0.1:9020 before provisioning Cloud Spanner.',
+    gcpApis: 'Local Spanner REST :9020 (CREATE PROPERTY GRAPH)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_SPANNER_TPL_QUERY_ACCOUNTS: {
+    badge: 'SPANNER SQL · SELECT QUERY',
+    title: 'Load Spanner FinAccount SELECT Verification Query',
+    whatItDoes:
+      'Stages SELECT id, owner, risk_tier FROM FinAccount ORDER BY id to inspect committed rows from your local Spanner database.',
+    enterpriseValue:
+      'Verifies strong-consistency SQL reads against your local Spanner session.',
+    gcpApis: 'Local Spanner REST :9020 (sessions:executeSql)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_SPANNER_TPL_PG_CATALOG: {
+    badge: 'SPANNER PG · INFORMATION_SCHEMA',
+    title: 'Load Spanner PostgreSQL-Dialect Catalog Introspection Query',
+    whatItDoes:
+      'Switches dialect to POSTGRESQL and stages a query against information_schema.tables for Spanner PG-interface databases.',
+    enterpriseValue:
+      'Validates PostgreSQL-dialect compatibility on local Cloud Spanner.',
+    gcpApis: 'Local Spanner REST :9020 (databaseDialect=POSTGRESQL)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_INSTALL_CBT: {
+    badge: 'INSTALL OFFICIAL CBT CLI',
+    title: 'Install Official Cloud Bigtable cbt CLI Binary via gcloud',
+    whatItDoes:
+      'Runs gcloud components install cbt --quiet after confirmation (or provides the exact google-cloud-cli-cbt apt command) to unlock interactive Bigtable table, column-family, and cell CRUD.',
+    enterpriseValue:
+      'Upgrades local Bigtable from raw gRPC socket mode to full row-level read/write inspection.',
+    gcpApis: 'POST /api/project/{project}/emulators/install-component ({ componentId: "cbt" })',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  EMU_BTN_BT_CREATE_TABLE: {
+    badge: 'BIGTABLE CBT · CREATE TABLE & FAMILY',
+    title: 'Create Table & Column Family on Local Bigtable Emulator (:8089)',
+    whatItDoes:
+      'Executes cbt createtable and cbt createfamily against BIGTABLE_EMULATOR_HOST=127.0.0.1:8089 for your specified table and column family.',
+    enterpriseValue:
+      'Prototypes wide-column Bigtable schemas and column families locally at $0.00/hr (saving $0.65/hr vs a live dev node).',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (BIGTABLE · CREATE_TABLE_WITH_FAMILY)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_BT_LIST_TABLES: {
+    badge: 'BIGTABLE CBT · LIST TABLES',
+    title: 'List All Tables & Column Families in Local Bigtable Emulator',
+    whatItDoes:
+      'Runs cbt ls against BIGTABLE_EMULATOR_HOST=127.0.0.1:8089 to enumerate all local wide-column tables and their column families.',
+    enterpriseValue:
+      'Confirms local Bigtable schema state and mirrored Cloud Bigtable tables in milliseconds.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (BIGTABLE · LIST_TABLES)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_BT_SCAN_TABLE: {
+    badge: 'BIGTABLE CBT · SCAN TABLE ROWS',
+    title: 'Read & Decode Wide-Column Rows from Selected Local Bigtable Table',
+    whatItDoes:
+      'Focuses this table and executes cbt read count=25 against 127.0.0.1:8089, parsing row keys, column qualifiers, values, and microsecond cell timestamps.',
+    enterpriseValue:
+      'Lets you visually inspect wide-column row-key design and cell versions without writing Java/Go scanner boilerplate.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (BIGTABLE · READ_ROWS)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_BT_DELETE_TABLE: {
+    badge: 'DELETE LOCAL BIGTABLE TABLE',
+    title: 'Delete Table from Local Bigtable Emulator on 127.0.0.1',
+    whatItDoes:
+      'Executes cbt deletetable against BIGTABLE_EMULATOR_HOST=127.0.0.1:8089 after Gatekeeper confirmation while leaving live Cloud Bigtable instances untouched.',
+    enterpriseValue:
+      'Cleans up obsolete local wide-column test tables cleanly.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (BIGTABLE · DELETE_TABLE)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  EMU_BTN_BT_PUT_CELL: {
+    badge: 'BIGTABLE CBT · WRITE CELL',
+    title: 'Write Row Key & Column-Family Cell to Local Bigtable Emulator',
+    whatItDoes:
+      'Executes cbt set <table> <rowKey> <family>:<column>=<value> against BIGTABLE_EMULATOR_HOST=127.0.0.1:8089.',
+    enterpriseValue:
+      'Seeds time-series or IoT row-key patterns locally to test prefix scans.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (BIGTABLE · PUT_CELL)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_BT_READ_ROWS: {
+    badge: 'BIGTABLE CBT · PREFIX SCAN',
+    title: 'Scan Rows (with Optional Row-Key Prefix Filter) from Local Bigtable',
+    whatItDoes:
+      'Executes cbt read <table> [prefix=...] against 127.0.0.1:8089 and displays structured row keys, column families, values, and timestamps.',
+    enterpriseValue:
+      'Validates tall-and-narrow Bigtable row-key prefix design for range scan efficiency.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (BIGTABLE · READ_ROWS)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_INTROSPECT: {
+    badge: 'PG 18 CATALOG INTROSPECTION',
+    title: 'Introspect Live PostgreSQL 18 Version, Extensions & Schemas via /usr/bin/psql',
+    whatItDoes:
+      'Queries server_version, pg_extension, pg_available_extensions, and information_schema.tables over 127.0.0.1:5433 using /usr/bin/psql --csv.',
+    enterpriseValue:
+      'Verifies active PostgreSQL 18 extensions (pg_stat_statements, vector, pg_trgm, pgcrypto) and user tables in one click.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (ALLOYDB_OMNI · INTROSPECT_OMNI)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_COPY_OMNI_PSQL: {
+    badge: 'COPY PSQL CLI ONE-LINER',
+    title: 'Copy Direct /usr/bin/psql Wire-Protocol Connection Command',
+    whatItDoes:
+      'Copies PGPASSWORD=... psql -h 127.0.0.1 -p 5433 -U postgres -d postgres to your clipboard so you can connect directly from any terminal or IDE.',
+    enterpriseValue:
+      'Zero friction connecting external migration tools (Flyway, Prisma, Drizzle, psql) to your local PG 18 twin.',
+    gcpApis: '/usr/bin/psql -> 127.0.0.1:5433',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_EXEC_PSQL: {
+    badge: 'EXECUTE LIVE PSQL QUERY',
+    title: 'Execute PostgreSQL 18 SQL, DDL or EXPLAIN (ANALYZE, BUFFERS) via /usr/bin/psql',
+    whatItDoes:
+      'Runs your SQL statement directly against 127.0.0.1:5433 using /usr/bin/psql -v ON_ERROR_STOP=1 --csv (with Gatekeeper protection on DROP/TRUNCATE) and renders structured columns and rows.',
+    enterpriseValue:
+      'Tests real PostgreSQL 18 queries, uuidv7() keys, indexes, and buffer plans locally at $0.00/hr.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (ALLOYDB_OMNI · EXECUTE_PSQL)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_TOP_QUERIES: {
+    badge: 'PG_STAT_STATEMENTS PROFILER',
+    title: 'Inspect Top Slowest & Most Frequent SQL Queries (pg_stat_statements)',
+    whatItDoes:
+      'Queries pg_stat_statements on 127.0.0.1:5433 to rank your local SQL workload by total execution time (ms), mean latency (ms), call count, and rows returned.',
+    enterpriseValue:
+      'Spots N+1 ORM loops and high-latency queries locally before deploying to Cloud AlloyDB Express.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (ALLOYDB_OMNI · TOP_QUERIES_OMNI)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_PG_DUMP: {
+    badge: 'PORTABLE PG_DUMP DDL SNAPSHOT',
+    title: 'Extract Clean PostgreSQL 18 Schema DDL via /usr/bin/pg_dump',
+    whatItDoes:
+      'Executes pg_dump --schema-only --no-owner --no-privileges against 127.0.0.1:5433 to extract portable CREATE TABLE, INDEX, and EXTENSION statements.',
+    enterpriseValue:
+      'Produces clean DDL ready to commit to Git migrations or apply directly to Cloud AlloyDB Express.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (ALLOYDB_OMNI · EXPORT_PG_DUMP)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_COPY_PGDUMP: {
+    badge: 'COPY PORTABLE PG 18 DDL',
+    title: 'Copy Extracted pg_dump Schema Snapshot to Clipboard',
+    whatItDoes:
+      'Copies the clean, owner-free PostgreSQL 18 DDL extracted by pg_dump directly to your clipboard.',
+    enterpriseValue:
+      'Ready to paste straight into AlloyDB Mastery Studio (/alloydb/sql-omni) or sql/migrations/.',
+    gcpApis: '/usr/bin/pg_dump --schema-only',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_TPL_UUIDV7_EXTENSIONS: {
+    badge: 'PG 18 TEMPLATE · UUIDV7()',
+    title: 'Load PostgreSQL 18 Native Time-Ordered uuidv7() & Extension Check',
+    whatItDoes:
+      'Stages a query calling PostgreSQL 18’s built-in RFC 9562 time-ordered uuidv7() generator alongside server_version and active extensions.',
+    enterpriseValue:
+      'Eliminates B-tree index page fragmentation caused by random UUIDv4 primary keys without needing external extensions.',
+    gcpApis: 'PostgreSQL 18 Built-in uuidv7() -> 127.0.0.1:5433',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_TPL_VECTOR_SEARCH: {
+    badge: 'PG 18 TEMPLATE · COSINE SIMILARITY',
+    title: 'Load Zero-Dependency PostgreSQL 18 Cosine Vector Similarity Search',
+    whatItDoes:
+      'Creates a local vector table keyed by uuidv7(), inserts 4 sample embeddings, and computes exact normalized cosine similarity in pure PostgreSQL 18 SQL.',
+    enterpriseValue:
+      'Runs out of the box on both Zero-Daemon Native PostgreSQL 18 and AlloyDB Omni containers.',
+    gcpApis: 'PostgreSQL 18 Vector Math -> 127.0.0.1:5433',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_TPL_COLUMNAR_SETTINGS: {
+    badge: 'PG 18 TEMPLATE · GUC FLAGS',
+    title: 'Load PostgreSQL 18, pg_stat_statements & Columnar Engine GUC Inspector',
+    whatItDoes:
+      'Stages a query against pg_settings to inspect shared_buffers, work_mem, max_connections, pg_stat_statements, and AlloyDB columnar flags.',
+    enterpriseValue:
+      'Audits memory and query-planner configuration on your local PG 18 instance.',
+    gcpApis: 'pg_settings -> 127.0.0.1:5433',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_TPL_EXPLAIN_BUFFERS: {
+    badge: 'PG 18 TEMPLATE · EXPLAIN BUFFERS',
+    title: 'Load EXPLAIN (ANALYZE, BUFFERS) Execution Plan Template',
+    whatItDoes:
+      'Stages an EXPLAIN (ANALYZE, BUFFERS) query generating 250 uuidv7() rows so you can inspect actual execution milliseconds and shared buffer hits.',
+    enterpriseValue:
+      'Verifies query planner costs and buffer cache efficiency locally.',
+    gcpApis: 'PostgreSQL 18 EXPLAIN (ANALYZE, BUFFERS)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_TPL_OMNI_SCANN_DDL: {
+    badge: 'OMNI CONTAINER · PGVECTOR & SCANN',
+    title: 'Load google/alloydbomni Container pgvector (<=>) Similarity Template',
+    whatItDoes:
+      'Stages CREATE EXTENSION vector and cosine distance (<=>) nearest-neighbor search for use when running the google/alloydbomni:18.4.0 container image.',
+    enterpriseValue:
+      'Tests exact pgvector / AlloyDB SCaNN operator syntax locally.',
+    gcpApis: 'google/alloydbomni:18.4.0 (vector / alloydb_scann)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_OMNI_ENABLE_EXT: {
+    badge: 'ENABLE PG 18 EXTENSION',
+    title: 'Stage CREATE EXTENSION IF NOT EXISTS for Selected PostgreSQL 18 Module',
+    whatItDoes:
+      'Populates the SQL runner with CREATE EXTENSION IF NOT EXISTS for this installed host PostgreSQL 18 module so you can activate it in one click.',
+    enterpriseValue:
+      'Enables pg_trgm, pgcrypto, hstore, ltree, cube, or uuid-ossp without typing DDL by hand.',
+    gcpApis: 'PostgreSQL 18 pg_available_extensions',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_REFRESH_HARNESS: {
+    badge: 'REGENERATE CI TEST HARNESS',
+    title: 'Regenerate Project-Scoped CI Integration Suites from Active Fleet Ports',
+    whatItDoes:
+      'Re-queries live local emulator port bindings and project metadata to refresh the Node.js, Python pytest, and GitHub Actions YAML harnesses.',
+    enterpriseValue:
+      'Keeps generated CI test code synchronized if you customized any local emulator port.',
+    gcpApis: 'GET /api/project/{project}/emulators/test-harness',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_HARNESS_nodeTestEsm: {
+    badge: 'CI HARNESS · NODE.JS ESM',
+    title: 'Preview Zero-Dependency Node.js (node --test + pg) Integration Suite',
+    whatItDoes:
+      'Displays a runnable gcp-local-emulators.test.mjs suite testing Pub/Sub publish/pull, Firestore document upsert, and PostgreSQL 18 uuidv7() over 127.0.0.1.',
+    enterpriseValue:
+      'Runs directly with node --test in Node 22+ with zero Jest/Mocha config overhead.',
+    gcpApis: 'node:test · PUBSUB_EMULATOR_HOST · FIRESTORE_EMULATOR_HOST · DATABASE_URL',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_HARNESS_pytestSuite: {
+    badge: 'CI HARNESS · PYTHON PYTEST',
+    title: 'Preview Python (pytest + psycopg) Local Emulator Integration Suite',
+    whatItDoes:
+      'Displays a runnable test_gcp_local_emulators.py suite verifying local Firestore REST writes and PostgreSQL 18 uuidv7() SQL execution.',
+    enterpriseValue:
+      'Drops straight into Python FastAPI, Django, or Data Engineering repositories.',
+    gcpApis: 'pytest · psycopg · FIRESTORE_EMULATOR_HOST · DATABASE_URL',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_HARNESS_githubActionsYaml: {
+    badge: 'CI HARNESS · GITHUB ACTIONS',
+    title: 'Preview .github/workflows/gcp-local-emulators.yml ($0.00 Cloud-Bill CI)',
+    whatItDoes:
+      'Generates a complete GitHub Actions workflow pairing google/alloydbomni:18.4.0 and Spanner service containers with Java 25 gcloud emulators on ubuntu-latest.',
+    enterpriseValue:
+      'Runs full pull-request GCP integration tests in GitHub Actions with $0.00 Google Cloud spend and zero cloud credentials required.',
+    gcpApis: 'GitHub Actions Service Containers + gcloud beta emulators',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_COPY_HARNESS: {
+    badge: 'COPY CI HARNESS FILE',
+    title: 'Copy Selected CI Integration Test Suite to Clipboard',
+    whatItDoes:
+      'Copies the active Node.js test file, Python pytest file, or GitHub Actions workflow YAML directly to your clipboard.',
+    enterpriseValue:
+      'Ready to paste straight into your repository’s test/ or .github/workflows/ folder.',
+    gcpApis: 'GET /api/project/{project}/emulators/test-harness',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_DOWNLOAD_HARNESS: {
+    badge: 'DOWNLOAD CI HARNESS FILE',
+    title: 'Download Ready-to-Run Integration Test or GitHub Actions File',
+    whatItDoes:
+      'Downloads gcp-local-emulators.test.mjs, test_gcp_local_emulators.py, or gcp-local-emulators.yml directly to your workstation.',
+    enterpriseValue:
+      'Commits clean, project-wired local emulator CI tests into Git in seconds.',
+    gcpApis: 'Local Browser File Download',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_SHELL_ENV_BUNDLE: {
+    badge: 'EXPORT TO CLOUD SHELL',
+    title: 'Send export *_EMULATOR_HOST & DATABASE_URL Bundle to Embedded Shell',
+    whatItDoes:
+      'Injects the project-scoped Bash export commands for all 6 local engines directly into CloudPulse’s terminal runner.',
+    enterpriseValue:
+      'Wires interactive CLI sessions to your active 127.0.0.1 ports in one click.',
+    gcpApis: 'PUBSUB/FIRESTORE/DATASTORE/SPANNER/BIGTABLE_EMULATOR_HOST + DATABASE_URL',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_JUMP_CLOUD_PUBSUB: {
+    badge: 'CROSS-STUDIO BRIDGE · /functions',
+    title: 'Open Live Cloud Functions Gen2, Eventarc & Pub/Sub Studio',
+    whatItDoes:
+      'Navigates to Cloud Functions & Eventarc Studio (/functions) to compare your local 127.0.0.1 Pub/Sub topology against live production triggers and DLQs.',
+    enterpriseValue:
+      'Moves seamlessly from local $0.00 event prototyping to live Eventarc & Cloud Run deployment.',
+    gcpApis: 'eventarc.googleapis.com/v1 · pubsub.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  // Cross-Studio Wave 26–27 & Frontier Tab Coverage
+  DATA_FABRIC_MESH: {
+    badge: '6-ENGINE DATA FABRIC & RAG LOOP',
+    title: 'Live 6-Engine Data Fabric Mesh, 4-Stage RAG Loop & Auto-Orchestrator',
+    whatItDoes:
+      'Unifies Cloud Storage, AlloyDB, Cloud SQL, Managed Spark 3.5, BigLake Iceberg, and BigQuery Gemini 4 with a live 4-stage RAG Loop and Cloud Workflows / Composer / Dataform auto-orchestration.',
+    enterpriseValue:
+      'Executes cross-engine vector embedding pipelines and deploys real Cloud Workflows YAML from one canvas.',
+    gcpApis: 'POST /api/project/{project}/data-fabric/rag-loop & /orchestrate',
+    safetyMode: 'READ_ONLY',
+  },
+  BQ_PROPERTY_GRAPH: {
+    badge: 'BIGQUERY GQL PROPERTY GRAPH',
+    title: 'BigQuery Property Graph (ISO GQL) & Hybrid Vector+Graph Fusion Workbench',
+    whatItDoes:
+      'Discovers INFORMATION_SCHEMA.PROPERTY_GRAPHS, bootstraps CREATE PROPERTY GRAPH DDL, runs Gemini 4 NL2GQL + $0.00 Dry-Run GQL traversals, and fuses vector similarity with multi-hop graph edges.',
+    enterpriseValue:
+      'Runs graph fraud-ring, lineage, and RAG relationship traversals directly on existing BigQuery tables with zero graph-DB ETL.',
+    gcpApis: 'POST /api/project/{project}/bigquery/property-graph (GoogleSQL GQL)',
+    safetyMode: 'READ_ONLY',
+  },
+  STREAMING_ICEBERG_CDC: {
+    badge: 'SUB-SECOND STREAMING ICEBERG',
+    title: 'Real-Time Streaming Lakehouse (Pub/Sub -> Dataflow Prime -> BigLake Iceberg)',
+    whatItDoes:
+      'Architects and inspects sub-second streaming CDC pipelines landing directly into open Apache Iceberg tables in Cloud Storage and BigQuery.',
+    enterpriseValue:
+      'Eliminates batch warehouse lag while keeping open Parquet/Iceberg storage portability.',
+    gcpApis: 'pubsub.googleapis.com · dataflow.googleapis.com · biglake.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  BQ_TAB_LIVE_JOBS: {
+    badge: 'BIGQUERY OBSERVABILITY DOCTOR',
+    title: 'Live INFORMATION_SCHEMA.JOBS_BY_PROJECT Cost-Spike & Slot Contention Doctor',
+    whatItDoes:
+      'Queries real BigQuery job history to pinpoint top TB-billed queries, slot bottlenecks, unpartitioned scans, and failed jobs with Gemini 4 FinOps triage.',
+    enterpriseValue:
+      'Catches runaway SELECT * queries and recommends partitioning/clustering DDL before monthly BigQuery spend spikes.',
+    gcpApis: 'POST /api/project/{project}/bigquery/observability-doctor',
+    safetyMode: 'READ_ONLY',
+  },
+  BQ_TAB_AI_VECTOR_STREAMING: {
+    badge: 'BQ GEMINI 4, VECTOR & TIMESFM',
+    title: 'BigQuery AI.GENERATE, Vector Search & TimesFM Time-Series Forecasting Lab',
+    whatItDoes:
+      'Runs inline BigQuery ML / Gemini 4 SQL inference, VECTOR_SEARCH cosine retrieval, and zero-shot AI.FORECAST (TimesFM) directly inside Dremel SQL.',
+    enterpriseValue:
+      'Brings foundation models to petabyte warehouse tables with zero data movement or Python glue.',
+    gcpApis: 'bigquery.googleapis.com/bigquery/v2 · Vertex AI Connection Bridge',
+    safetyMode: 'READ_ONLY',
+  },
+  BQ_TAB_LINEAGE_BLAST_RADIUS: {
+    badge: 'DATAPLEX DATA LINEAGE DAG',
+    title: 'BigQuery Data Lineage & Downstream Blast-Radius Impact Analyzer',
+    whatItDoes:
+      'Traces upstream sources and downstream dependent tables/views via the Data Lineage API + INFORMATION_SCHEMA.VIEWS with a Gemini 4 Neon breaking-change risk brief.',
+    enterpriseValue:
+      'Prevents broken executive dashboards and downstream pipelines before altering or dropping a BigQuery table.',
+    gcpApis: 'datalineage.googleapis.com/v1 · INFORMATION_SCHEMA.VIEWS',
+    safetyMode: 'READ_ONLY',
+  },
+  BQ_TAB_ALLOYDB_BRIDGE: {
+    badge: 'FEDERATED OLTP -> OLAP BRIDGE',
+    title: 'BigQuery Federated EXTERNAL_QUERY Bridge to AlloyDB & Cloud SQL',
+    whatItDoes:
+      'Connects BigQuery analytics directly to operational PostgreSQL / AlloyDB databases via federated connections for zero-ETL live joins.',
+    enterpriseValue:
+      'Joins real-time transactional AlloyDB state with historical BigQuery warehouse tables in a single SQL query.',
+    gcpApis: 'bigqueryconnection.googleapis.com/v1 · EXTERNAL_QUERY()',
+    safetyMode: 'READ_ONLY',
+  },
+  NEXUS_TAB_BLAST_RADIUS: {
+    badge: 'DEPENDENCY & PACKET BLAST RADIUS',
+    title: 'Live Infrastructure Dependency Graph & VPC Packet-Path Blast-Radius X-Ray',
+    whatItDoes:
+      'Maps live topology edges across VMs, VPC subnets, firewall rules, Cloud Run services, and buckets to quantify the exact blast radius of modifying or deleting any node.',
+    enterpriseValue:
+      'Prevents cascading outages by exposing hidden service and network dependencies before change execution.',
+    gcpApis: 'GET /api/project/{project}/nexus/blast-radius',
+    safetyMode: 'READ_ONLY',
+  },
+  NEXUS_TAB_FLIGHT_RECORDER: {
+    badge: 'CAUSAL INCIDENT FLIGHT RECORDER',
+    title: 'Causal Audit-to-Error Flight Recorder & Canary Rollback Rehearsal',
+    whatItDoes:
+      'Correlates Cloud Audit Logs (IAM, firewall, revision deployments) chronologically against HTTP 5xx / crash spikes to isolate the exact root-cause change.',
+    enterpriseValue:
+      'Cuts incident Mean-Time-to-Identify (MTTI) from hours of log grepping down to seconds.',
+    gcpApis: 'logging.googleapis.com/v2/entries:list (cloudaudit.googleapis.com)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_WIZARD_MODAL: {
+    badge: '5-STEP ZERO-TRUST FIREWALL WIZARD',
+    title: 'Launch Guided 5-Step VPC Firewall Rule Architect & CIDR Guardrail Wizard',
+    whatItDoes:
+      'Opens an interactive 5-step VPC firewall builder with IAP bastion presets (35.235.240.0/20), target tag scoping, port validation, and 0.0.0.0/0 SSH/RDP block warnings.',
+    enterpriseValue:
+      'Eliminates accidental open-internet 0.0.0.0/0 exposure while generating exact gcloud compute firewall-rules create equivalents.',
+    gcpApis: 'POST https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE7_GCLOUD_595_UPGRADES: {
+    badge: 'GCLOUD SDK 595.0.0 FRONTIER',
+    title: 'Google Cloud SDK 595.0.0 Release Track — Firestore Enterprise, Spanner Chaos & AlloyDB PG 18',
+    whatItDoes:
+      'Explores and live-probes the newest Google Cloud CLI 595.0.0 command groups, flags, and local emulator capabilities against your authenticated project.',
+    enterpriseValue:
+      'Lets platform engineers test bleeding-edge SDK 595.0.0 GA/Beta/Alpha primitives safely with built-in --help verification.',
+    gcpApis: 'Google Cloud SDK 595.0.0 Live Read-Only Probe Bridge',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE6_GCLOUD_594_UPGRADES: {
+    badge: 'GCLOUD SDK 594.0.0 TRACK',
+    title: 'Google Cloud SDK 594.0.0 Release Track — Agent Registry, PAM & ComputeClasses',
+    whatItDoes:
+      'Inspects and runs read-only probes for Google Cloud SDK 594.0.0 features across Agent Registry, Privileged Access Manager, and GKE ComputeClasses.',
+    enterpriseValue:
+      'Provides verified CLI syntax and live JSON responses for SDK 594.0.0 platform capabilities.',
+    gcpApis: 'Google Cloud SDK 594.0.0 Read-Only Probe Bridge',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE5_GCLOUD_592_UPGRADES: {
+    badge: 'GCLOUD SDK 592.0.0 TRACK',
+    title: 'Google Cloud SDK 592.0.0 Release Track — Model Armor, BigLake & Cloud Run Worker Pools',
+    whatItDoes:
+      'Runs safe read-only CLI probes and syntax anatomy breakdowns for SDK 592.0.0 AI safety, lakehouse, and serverless primitives.',
+    enterpriseValue:
+      'Accelerates CLI adoption with live --format=json output and zero-mutation safety guards.',
+    gcpApis: 'Google Cloud SDK 592.0.0 Read-Only Probe Bridge',
     safetyMode: 'READ_ONLY',
   },
   CLOUD_NEXUS: {
@@ -9942,10 +10533,207 @@ function synthesizeRealUseCaseExplanation(buttonEl, cleanLabel, rawText, rawTitl
  * Matches explicit feature IDs first, then top-level studio launchers, then synthesizes
  * context-aware real engineering use cases for EVERY `<button>` in the platform (0 nulls!).
  */
+function resolveEmulatorScopedHover(explicitId, buttonEl) {
+  const ctxEl = buttonEl.closest?.('[data-emulator-type]');
+  const emuType = ctxEl?.getAttribute('data-emulator-type');
+  if (!emuType) return null;
+
+  const port = ctxEl?.getAttribute('data-emulator-port') || '';
+  const mode = ctxEl?.getAttribute('data-emulator-mode') || '';
+
+  const ENGINE_SPECS = {
+    PUBSUB: {
+      name: 'Cloud Pub/Sub Emulator',
+      portLabel: `127.0.0.1:${port || '8085'}`,
+      env: `PUBSUB_EMULATOR_HOST=127.0.0.1:${port || '8085'}`,
+      startHow: `Spawns gcloud beta emulators pubsub start on 127.0.0.1:${port || '8085'} for local topic creation, JSON/Base64 publishing, pull subscriptions, and ack testing.`,
+      probeHow: `Opens a live TCP & HTTP v1 probe to 127.0.0.1:${port || '8085'} to measure Pub/Sub loopback RTT and verify the topic/subscription REST listener.`,
+      cloneHow: `Reads live Pub/Sub topics and pull subscriptions from pubsub.googleapis.com/v1 in read-only mode and mirrors them into 127.0.0.1:${port || '8085'}.`,
+      wbHow: 'Opens the Pub/Sub Workbench to create topics/subscriptions, publish JSON events with attributes, and pull/acknowledge messages.',
+      cloudBurn: '$0.05/hr throughput & dev topic noise -> $0.00/hr',
+    },
+    FIRESTORE: {
+      name: 'Cloud Firestore Emulator (Standard / Enterprise)',
+      portLabel: `127.0.0.1:${port || '8086'}`,
+      env: `FIRESTORE_EMULATOR_HOST=127.0.0.1:${port || '8086'}`,
+      startHow: `Spawns gcloud beta emulators firestore start on 127.0.0.1:${port || '8086'} with optional SDK 595 Enterprise edition, --rules=firestore.rules enforcement, and REST :export/--import-data disk persistence.`,
+      probeHow: `Probes 127.0.0.1:${port || '8086'} over TCP & HTTP to verify the local Firestore v1 REST & Rules listener and measure sub-millisecond loopback RTT.`,
+      cloneHow: `Inspects live Cloud Firestore databases and root collection IDs via firestore.googleapis.com/v1 and seeds matching collection anchors into 127.0.0.1:${port || '8086'}.`,
+      wbHow: 'Opens the Firestore Workbench to upsert/query JSON documents, hot-reload firestore.rules, and run the 4-Actor Zero-Trust JWT Attacker Matrix.',
+      cloudBurn: '$0.18/hr read/write document ops -> $0.00/hr',
+    },
+    DATASTORE: {
+      name: 'Cloud Datastore Emulator (Strong Consistency 1.0)',
+      portLabel: `127.0.0.1:${port || '8081'}`,
+      env: `DATASTORE_EMULATOR_HOST=127.0.0.1:${port || '8081'}`,
+      startHow: `Spawns gcloud beta emulators datastore start --consistency=1.0 on 127.0.0.1:${port || '8081'} with optional on-disk entity persistence.`,
+      probeHow: `Probes 127.0.0.1:${port || '8081'} to confirm the local Datastore v1 commit/runQuery HTTP endpoint is accepting connections.`,
+      cloneHow: `Queries live __kind__ metadata from datastore.googleapis.com/v1 in read-only mode and seeds a Cloud-Parity manifest into 127.0.0.1:${port || '8081'}.`,
+      wbHow: 'Opens the Datastore Workbench to commit typed entities by Kind/Key, inspect properties, and run local Kind queries.',
+      cloudBurn: '$0.12/hr entity operations -> $0.00/hr',
+    },
+    SPANNER: {
+      name: 'Cloud Spanner Emulator (GoogleSQL, PG & Graph)',
+      portLabel: `127.0.0.1:${port || '9010'} (gRPC) + :9020 (REST)`,
+      env: `SPANNER_EMULATOR_HOST=127.0.0.1:${port || '9010'}`,
+      startHow: `Spawns gcloud beta emulators spanner start exposing gRPC on 127.0.0.1:${port || '9010'} and REST v1 on :9020 (with optional --enable-fault-injection transaction chaos testing).`,
+      probeHow: `Probes both Spanner gRPC (:${port || '9010'}) and REST (:9020) sockets to confirm HTTP 200 readiness on /v1/projects/{project}/instances.`,
+      cloneHow: `Reads live Spanner instances, databases, and full CREATE TABLE / INDEX / PROPERTY GRAPH DDL from spanner.googleapis.com/v1 and recreates them locally on :9020.`,
+      wbHow: 'Opens the Spanner Workbench to bootstrap GoogleSQL or PostgreSQL-dialect databases, create Property Graphs, and execute DML/SQL.',
+      cloudBurn: '$0.90/hr Cloud Spanner node burn -> $0.00/hr',
+    },
+    BIGTABLE: {
+      name: 'Cloud Bigtable Emulator (gRPC + cbt CLI)',
+      portLabel: `127.0.0.1:${port || '8089'}`,
+      env: `BIGTABLE_EMULATOR_HOST=127.0.0.1:${port || '8089'}`,
+      startHow: `Spawns the official in-memory Go gRPC Cloud Bigtable emulator on 127.0.0.1:${port || '8089'} for wide-column cbt and client SDK testing.`,
+      probeHow: `Verifies instant gRPC HTTP/2 binary socket reachability and sub-millisecond loopback RTT on 127.0.0.1:${port || '8089'} without HTTP/1.1 timeout lag.`,
+      cloneHow: `Reads live Bigtable table & column-family schemas from bigtableadmin.googleapis.com/v2 and mirrors them into 127.0.0.1:${port || '8089'} via cbt.`,
+      wbHow: 'Opens the Bigtable Workbench to create wide-column tables & column families, write cells, and run row-prefix scans via cbt.',
+      cloudBurn: '$0.65/hr Bigtable dev node burn -> $0.00/hr',
+    },
+    ALLOYDB_OMNI: {
+      name:
+        mode === 'DOCKER'
+          ? 'AlloyDB Omni Container (google/alloydbomni:18.4.0)'
+          : 'Zero-Daemon Native PostgreSQL 18 (AlloyDB Express Twin)',
+      portLabel: `127.0.0.1:${port || '5433'}`,
+      env: `ALLOYDB_OMNI_DATABASE_URL=postgresql://postgres:***@127.0.0.1:${port || '5433'}/postgres`,
+      startHow:
+        mode === 'DOCKER'
+          ? `Launches google/alloydbomni:18.4.0 on 127.0.0.1:${port || '5433'} with vector, alloydb_scann, and google_columnar_engine parity and verifies SELECT 1 via /usr/bin/psql.`
+          : `Initializes an isolated unprivileged PostgreSQL 18 PGDATA cluster (with pg_stat_statements preloaded) and starts postmaster on 127.0.0.1:${port || '5433'} with zero Docker daemon required.`,
+      probeHow: `Executes pg_isready -h 127.0.0.1 -p ${port || '5433'} to verify PostgreSQL 18 wire-protocol readiness in <5 ms with zero protocol log noise.`,
+      cloneHow: `Reads live Cloud AlloyDB clusters from alloydb.googleapis.com/v1beta in read-only mode and syncs cluster parity metadata into _cloudpulse_alloydb_parity on 127.0.0.1:${port || '5433'}.`,
+      wbHow: 'Opens the PostgreSQL 18 / Omni Workbench to run /usr/bin/psql queries, uuidv7(), pg_stat_statements hot queries, 43k+ TPS pgbench tests, and pg_dump exports.',
+      cloudBurn: '$0.38/hr Cloud AlloyDB Express burn -> $0.00/hr',
+    },
+  };
+
+  const s = ENGINE_SPECS[emuType];
+  if (!s) return null;
+
+  if (explicitId === 'EMU_BTN_START_EMULATOR' || explicitId === 'EMU_BTN_START_SELECTED') {
+    return {
+      badge: `START ${emuType.replace('_', ' ')} · $0.00/HR`,
+      title: `Start Local ${s.name} on ${s.portLabel}`,
+      whatItDoes: s.startHow,
+      enterpriseValue: `Eliminates ${s.cloudBurn} while keeping 100% wire-protocol parity via ${s.env}.`,
+      gcpApis: `POST /api/project/{project}/emulators/start (${emuType} -> ${s.portLabel})`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+  if (explicitId === 'EMU_BTN_STOP_EMULATOR') {
+    return {
+      badge: `STOP ${emuType.replace('_', ' ')}`,
+      title: `Stop Local ${s.name} (${s.portLabel})`,
+      whatItDoes: `Cleanly stops the local ${s.name} process on ${s.portLabel} (flushing disk snapshots if enabled) and releases the localhost TCP port after Gatekeeper confirmation.`,
+      enterpriseValue: 'Frees workstation RAM and ports cleanly while leaving live Google Cloud resources 100% untouched.',
+      gcpApis: `POST /api/project/{project}/emulators/stop ({ emulatorType: "${emuType}" })`,
+      safetyMode: 'LIVE_MUTATION',
+    };
+  }
+  if (explicitId === 'EMU_BTN_RESET_EMULATOR') {
+    return {
+      badge: `WIPE LOCAL ${emuType.replace('_', ' ')} DATA`,
+      title: `Purge Local State & Reset ${s.name}`,
+      whatItDoes: `Stops ${s.name} if running, wipes its isolated /tmp/cloudpulse-emulators/${emuType.toLowerCase()}-{project} directory, and restarts cleanly from an empty baseline.`,
+      enterpriseValue: 'Guarantees repeatable zero-state integration test runs without touching any cloud data.',
+      gcpApis: `POST /api/project/{project}/emulators/reset-data ({ emulatorType: "${emuType}" })`,
+      safetyMode: 'LIVE_MUTATION',
+    };
+  }
+  if (explicitId === 'EMU_BTN_OPEN_WORKBENCH') {
+    return {
+      badge: `OPEN ${emuType.replace('_', ' ')} WORKBENCH`,
+      title: `Open ${s.name} in Interactive Workbench (${s.portLabel})`,
+      whatItDoes: s.wbHow,
+      enterpriseValue: `Test live ${emuType} payloads and schemas directly against ${s.portLabel} at $0.00 API cost.`,
+      gcpApis: `${s.env}`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+  if (explicitId === 'EMU_BTN_PROBE_PORT') {
+    return {
+      badge: `WIRE PROBE · ${s.portLabel}`,
+      title: `Probe ${s.name} Listener (${s.portLabel})`,
+      whatItDoes: s.probeHow,
+      enterpriseValue: 'Confirms instant local port health, protocol banner, and sub-millisecond loopback RTT.',
+      gcpApis: `POST /api/project/{project}/emulators/workbench (${emuType} · PROBE_PORT)`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+  if (explicitId === 'EMU_BTN_CLONE_SCHEMA') {
+    return {
+      badge: `CLOUD -> LOCAL SYNC · ${emuType.replace('_', ' ')}`,
+      title: `Mirror Live Cloud Schema into Local ${s.name}`,
+      whatItDoes: s.cloneHow,
+      enterpriseValue: `Replicates real project schema topology onto ${s.portLabel} in 100% read-only cloud mode (${s.cloudBurn}).`,
+      gcpApis: `POST /api/project/{project}/emulators/clone-cloud-schema (${emuType})`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+  if (explicitId === 'EMU_BTN_REFRESH_LOGS') {
+    return {
+      badge: `REFRESH LOGS · ${emuType.replace('_', ' ')}`,
+      title: `Fetch Latest Stdout/Stderr Log Buffer for ${s.name}`,
+      whatItDoes: `Pulls the latest process stdout/stderr lines, live PID, RSS memory (MB), and socket RTT for ${s.name} on ${s.portLabel}.`,
+      enterpriseValue: 'Surfaces startup flags, port bindings, and protocol diagnostics in real time.',
+      gcpApis: `GET /api/project/{project}/emulators/${emuType}/logs`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+  return null;
+}
+
 function resolveFeatureExplanation(buttonEl) {
   if (!buttonEl) return null;
 
   const explicitId = buttonEl.getAttribute('data-feature-id');
+
+  // 1. Dynamic Studio-Specific Left-Rail Pin Star
+  if (explicitId === 'RAIL_PIN_STUDIO') {
+    const tip =
+      buttonEl.getAttribute('data-original-title') ||
+      buttonEl.getAttribute('title') ||
+      '';
+    const isUnpin = /^unpin\b/i.test(tip);
+    const studioMatch = tip.match(/^(?:Pin|Unpin)\s+(.+?)\s+(?:to|from)\s+/i);
+    const studioLabel = studioMatch ? studioMatch[1] : 'This Studio';
+    return {
+      badge: isUnpin ? 'UNPIN FAVORITE STUDIO' : 'PIN FAVORITE STUDIO',
+      title: isUnpin
+        ? `Remove "${studioLabel}" from Pinned Studios`
+        : `Pin "${studioLabel}" to Top of Left Navigation Rail`,
+      whatItDoes: isUnpin
+        ? `Removes "${studioLabel}" from your Pinned Studios quick-access bar while keeping it in its domain section below.`
+        : `Pins "${studioLabel}" to the very top of the left navigation rail so it stays 1 click away across reloads.`,
+      enterpriseValue:
+        'Persists your personalized daily-driver Google Cloud studio layout in localStorage.',
+      gcpApis: 'Workspace Favorites · Persisted in localStorage',
+      safetyMode: 'READ_ONLY',
+    };
+  }
+
+  // 2. Dynamic PostgreSQL 18 Extension Chip (+ <extname>)
+  if (explicitId === 'EMU_BTN_OMNI_ENABLE_EXT') {
+    const extName = buttonEl.getAttribute('data-omni-ext') || 'extension';
+    return {
+      badge: `PG 18 MODULE · ${extName.toUpperCase()}`,
+      title: `Stage CREATE EXTENSION IF NOT EXISTS "${extName}"`,
+      whatItDoes: `Loads CREATE EXTENSION IF NOT EXISTS "${extName}" into the PostgreSQL 18 SQL runner so you can enable "${extName}" on 127.0.0.1:5433 via /usr/bin/psql.`,
+      enterpriseValue: `Activates real PostgreSQL 18 "${extName}" capabilities locally at $0.00/hr before deploying to Cloud AlloyDB Express.`,
+      gcpApis: `/usr/bin/psql -> CREATE EXTENSION "${extName}"`,
+      safetyMode: 'READ_ONLY',
+    };
+  }
+
+  // 3. Engine-Specific Local Emulator Fleet, Workbench, Probe & Cloud-Sync Actions
+  if (explicitId && explicitId.startsWith('EMU_BTN_')) {
+    const scoped = resolveEmulatorScopedHover(explicitId, buttonEl);
+    if (scoped) return scoped;
+  }
+
   if (explicitId && INNOVATION_FEATURE_GUIDE[explicitId]) {
     return INNOVATION_FEATURE_GUIDE[explicitId];
   }

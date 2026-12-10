@@ -2090,6 +2090,8 @@ function AlloyDbOmniPanel({
                       <button
                         key={ae.name}
                         type="button"
+                        data-feature-id="EMU_BTN_OMNI_ENABLE_EXT"
+                        data-omni-ext={ae.name}
                         onClick={() =>
                           setSql(
                             `CREATE EXTENSION IF NOT EXISTS "${ae.name}";\nSELECT extname, extversion FROM pg_extension ORDER BY extname;`
@@ -3123,6 +3125,9 @@ export default function LocalCloudEmulatorsStudio({
           return (
             <div
               key={type}
+              data-emulator-type={type}
+              data-emulator-port={d.port || em.port}
+              data-emulator-mode={mode}
               className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3580,7 +3585,11 @@ export default function LocalCloudEmulatorsStudio({
       </div>
 
       {wbEm && (
-        <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div
+          data-emulator-type={workbenchType}
+          data-emulator-port={portDraft[workbenchType]?.port || wbEm.port}
+          className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 flex flex-wrap items-center justify-between gap-2"
+        >
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             <StatusPill tone={wbRunning ? 'emerald' : 'zinc'}>
               {wbRunning ? 'RUNNING' : 'STOPPED'}
@@ -4068,6 +4077,8 @@ export default function LocalCloudEmulatorsStudio({
           return (
             <div
               key={type}
+              data-emulator-type={type}
+              data-emulator-port={em.port}
               className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 space-y-3"
             >
               <div className="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-100">
@@ -4364,7 +4375,12 @@ export default function LocalCloudEmulatorsStudio({
           })}
         </div>
 
-        <div data-action-toolbar="true" className="flex flex-wrap items-center gap-2">
+        <div
+          data-action-toolbar="true"
+          data-emulator-type={logType}
+          data-emulator-port={byType[logType]?.port}
+          className="flex flex-wrap items-center gap-2"
+        >
           <Btn
             icon={RefreshCw}
             busy={logBusy}
