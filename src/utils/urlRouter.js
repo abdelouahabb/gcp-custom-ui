@@ -1,0 +1,399 @@
+/**
+ * Clean 2026 Path-Based URL Router for CloudPulse Studios.
+ * Maps internal STUDIO_ID + SUB_TAB_ID state to clean lowercase paths:
+ *   /                        -> OVERVIEW (RESOURCES_KPIS)
+ *   /apis                    -> OVERVIEW (APIS_KILLSWITCH)
+ *   /bigquery                -> BIGQUERY_STUDIO
+ *   /bigquery/lineage        -> BIGQUERY_STUDIO (DATA_LINEAGE)
+ *   /storage/objects         -> CLOUD_STORAGE (OBJECTS)
+ *   /finops/zombies          -> FINOPS (ZOMBIE_EXECUTOR)
+ *   /sre/vulnerabilities     -> SRE_WAR_ROOM (SCC_VULN_CONTROL)
+ * Also transparently accepts optional `/p/:projectId/...` prefixes and legacy
+ * `?studio=...&tab=...&project=...` bookmarks, rewriting them to clean paths.
+ */
+
+export const VALID_TOP_LEVEL_STUDIOS = new Set([
+  'OVERVIEW',
+  'INNOVATION_LAB',
+  'STARTUP_10X',
+  'MCP_HUB',
+  'LOCAL_EMULATORS',
+  'CLOUD_NEXUS',
+  'GLOBAL_MAP',
+  'VPC_NETWORKS',
+  'VM_SSH',
+  'CLOUD_STORAGE',
+  'CLOUD_RUN',
+  'GKE_STUDIO',
+  'WAVE9_STUDIO',
+  'FUNCTIONS_STUDIO',
+  'CLOUD_SQL_STUDIO',
+  'ALLOYDB_STUDIO',
+  'DATA_ENGINEER_STUDIO',
+  'MANAGED_SPARK_STUDIO',
+  'BIGQUERY_STUDIO',
+  'BIGLAKE_STUDIO',
+  'WAVE10_FRONTIER',
+  'CLOUD_SOC',
+  'SOVEREIGN_STUDIO',
+  'AWS_AZURE_PARITY',
+  'ALIBABA_HUAWEI_PARITY',
+  'SRE_WAR_ROOM',
+  'FINOPS',
+  'LOGS_SHELL',
+  'RECYCLE_BIN',
+  'DOCS_GUIDE',
+]);
+
+const STUDIO_TO_PATH = {
+  OVERVIEW: '',
+  GLOBAL_MAP: 'global-map',
+  INNOVATION_LAB: 'lab',
+  STARTUP_10X: 'startup',
+  MCP_HUB: 'mcp',
+  LOCAL_EMULATORS: 'emulators',
+  CLOUD_NEXUS: 'nexus',
+  VM_SSH: 'vms',
+  VPC_NETWORKS: 'vpc',
+  CLOUD_RUN: 'cloud-run',
+  GKE_STUDIO: 'gke',
+  FUNCTIONS_STUDIO: 'functions',
+  WAVE9_STUDIO: 'cloud-build',
+  CLOUD_STORAGE: 'storage',
+  CLOUD_SQL_STUDIO: 'cloud-sql',
+  ALLOYDB_STUDIO: 'alloydb',
+  DATA_ENGINEER_STUDIO: 'data-engineering',
+  MANAGED_SPARK_STUDIO: 'spark',
+  BIGQUERY_STUDIO: 'bigquery',
+  BIGLAKE_STUDIO: 'biglake',
+  WAVE10_FRONTIER: 'spanner',
+  SOVEREIGN_STUDIO: 'iam',
+  CLOUD_SOC: 'soc',
+  SRE_WAR_ROOM: 'sre',
+  AWS_AZURE_PARITY: 'aws-azure',
+  ALIBABA_HUAWEI_PARITY: 'alibaba-huawei',
+  FINOPS: 'finops',
+  LOGS_SHELL: 'logs',
+  RECYCLE_BIN: 'recycle-bin',
+  DOCS_GUIDE: 'docs',
+};
+
+const PATH_TO_STUDIO = Object.fromEntries(
+  Object.entries(STUDIO_TO_PATH)
+    .filter(([, slug]) => Boolean(slug))
+    .map(([studioId, slug]) => [slug, studioId])
+);
+
+// Default sub-tab omitted from URL so `/storage`, `/bigquery`, `/finops`, `/` stay crisp
+export const STUDIO_DEFAULT_SUBTAB = {
+  OVERVIEW: 'RESOURCES_KPIS',
+  CLOUD_STORAGE: 'BUCKETS',
+  BIGQUERY_STUDIO: 'TABLES_SQL',
+  BIGLAKE_STUDIO: 'METASTORE_CATALOGS',
+  ALLOYDB_STUDIO: 'EXPRESS_QUICKSTART',
+  DATA_ENGINEER_STUDIO: 'ICEBERG_50_MATRIX',
+  MANAGED_SPARK_STUDIO: 'SERVERLESS_BATCHES',
+  LOCAL_EMULATORS: 'FLEET_CONTROL',
+  CLOUD_NEXUS: 'TERRAFORM_DRIFT',
+  VPC_NETWORKS: '',
+  SOVEREIGN_STUDIO: 'IAM_SURGEON',
+  INNOVATION_LAB: 'WAVE11_MOONSHOT',
+  SRE_WAR_ROOM: 'SLI_SLO_ATTAINMENT',
+  FINOPS: 'BILLING_CREDITS',
+  LOGS_SHELL: 'CLOUD_LOGS_SHELL',
+  GKE_STUDIO: 'FLEET_DEPLOY',
+  FUNCTIONS_STUDIO: 'TRIGGER_WIZARD',
+  WAVE9_STUDIO: 'CLOUD_BUILD_GITHUB',
+  AWS_AZURE_PARITY: 'RESOURCE_GROUPS',
+  ALIBABA_HUAWEI_PARITY: 'ALIYUN_PTS_MSE_FLASH_SALE_SURGE',
+  RECYCLE_BIN: 'ALL',
+};
+
+// Clean human-friendly sub-tab slugs per studio (with automatic kebab-case fallback for all others)
+const SUBTAB_SHORT_SLUGS = {
+  OVERVIEW: {
+    RESOURCES_KPIS: '',
+    APIS_KILLSWITCH: 'apis',
+    STUDIO_DIRECTORY: 'studios',
+  },
+  CLOUD_STORAGE: {
+    BUCKETS: '',
+    OBJECTS: 'objects',
+    S3_COMPATIBLE_IMPORT: 's3-import',
+    FINOPS_LIFECYCLE: 'lifecycle',
+    WORM_LOCK: 'worm',
+    DLP_XRAY: 'dlp',
+    RANSOMWARE_AIRGAP: 'ransomware',
+  },
+  BIGQUERY_STUDIO: {
+    TABLES_SQL: '',
+    DATASETS: 'datasets',
+    SQL_WORKBENCH: 'sql',
+    DATA_LINEAGE: 'lineage',
+    LIVE_JOBS: 'jobs',
+    FINOPS_CRYSTAL: 'finops',
+    TIME_MACHINE: 'time-machine',
+    AI_VECTOR_STREAMING: 'ai-vectors',
+    LINEAGE_BLAST_RADIUS: 'partition-surgeon',
+    ALLOYDB_BRIDGE: 'alloydb-bridge',
+  },
+  BIGLAKE_STUDIO: {
+    METASTORE_CATALOGS: '',
+    COMPACTION_DOCTOR: 'compaction',
+    DATABRICKS_UNITY_BRIDGE: 'unity-glue',
+  },
+  ALLOYDB_STUDIO: {
+    EXPRESS_QUICKSTART: '',
+    ZERO_LOCKIN_PGLOGICAL: 'zero-lockin',
+    SCANN_VECTOR_RAG: 'scann-rag',
+    BEYOND_AURORA_AGENTS: 'beyond-aurora',
+    LIVE_SQL_AND_OMNI: 'sql-omni',
+    PLAYBOOK_MATRIX: 'playbooks',
+  },
+  DATA_ENGINEER_STUDIO: {
+    ICEBERG_50_MATRIX: '',
+    DATA_FABRIC_MESH: 'fabric',
+    BQ_PROPERTY_GRAPH: 'property-graph',
+    MEDALLION_ELT: 'medallion',
+    DATAFORM_SQLX: 'dataform',
+    DATAPLEX_MESH: 'dataplex',
+    SCHEMA_CONTRACTS: 'contracts',
+    SLOT_DOCTOR_DAGS: 'slot-doctor',
+    DATA_AGENT_KIT: 'agent-kit',
+    SERVERLESS_SPARK: 'spark',
+    GCP_LAKEHOUSE_WORKSPACE: 'lakehouse',
+    STREAMING_ICEBERG_CDC: 'streaming-cdc',
+  },
+  MANAGED_SPARK_STUDIO: {
+    SERVERLESS_BATCHES: '',
+    SPARK_CONNECT_NOTEBOOKS: 'notebooks',
+    DIAGNOSTICS_RCA: 'rca',
+    KNOWLEDGE_LINEAGE_BIGFRAMES: 'bigframes',
+  },
+  LOCAL_EMULATORS: {
+    FLEET_CONTROL: '',
+    LIVE_WORKBENCH: 'workbench',
+    CLOUD_SCHEMA_SYNC: 'schema-sync',
+    ENV_AND_LOGS: 'logs',
+  },
+  CLOUD_NEXUS: {
+    TERRAFORM_DRIFT: '',
+    BLAST_RADIUS: 'blast-radius',
+    VERTEX_ARENA: 'vertex-arena',
+    FLIGHT_RECORDER: 'flight-recorder',
+  },
+  SOVEREIGN_STUDIO: {
+    IAM_SURGEON: '',
+    TIME_MACHINE: 'time-machine',
+    SECRETS_KMS_WAF: 'secrets',
+    WIF_KEYLESS: 'wif',
+    DORA_BLUEPRINT: 'dora-blueprint',
+  },
+  SRE_WAR_ROOM: {
+    SLI_SLO_ATTAINMENT: '',
+    SCC_VULN_CONTROL: 'vulnerabilities',
+    IAM_PAM_GOVERNANCE: 'pam',
+    AGENTIC_COMMANDER: 'commander',
+    GPU_QUOTA_RADAR: 'quotas',
+    CAUSAL_FLIGHT_RECORDER: 'flight-recorder',
+    SLO_BURN_AND_RCA: 'slo-burn',
+    TOXIC_GRAPH: 'attack-graph',
+  },
+  FINOPS: {
+    BILLING_CREDITS: '',
+    LOGGING_FINOPS: 'logging',
+    ZOMBIE_EXECUTOR: 'zombies',
+    AUTOPILOT_MATRIX: 'autopilot',
+  },
+  LOGS_SHELL: {
+    CLOUD_LOGS_SHELL: '',
+    LOCAL_AUDIT_LOG: 'audit',
+  },
+  GKE_STUDIO: {
+    FLEET_DEPLOY: '',
+    WORKLOAD_YAML: 'workloads',
+    GPU_FINOPS: 'gpu-finops',
+    COMPUTECLASS_GATEWAY_2027: 'compute-class',
+  },
+  FUNCTIONS_STUDIO: {
+    TRIGGER_WIZARD: '',
+    LIVE_FLEET: 'fleet',
+    FINOPS_COMPARE: 'finops',
+    CHOREOGRAPHER: 'workflows',
+    EVENTARC_BUS_3ENGINE_2027: 'eventarc-bus',
+    PUBSUB_TIMEMACHINE: 'pubsub',
+  },
+  WAVE9_STUDIO: {
+    CLOUD_BUILD_GITHUB: '',
+    SUPPLY_CHAIN_AR: 'artifact-registry',
+  },
+  INNOVATION_LAB: {
+    WAVE11_MOONSHOT: '',
+    TOPOLOGY: 'topology',
+    GCLOUD_ALPHA_BETA: 'cli',
+    TELEPORT_DIFF: 'carbon-gpu',
+    FINOPS_SLEEP: 'sleep-scheduler',
+    TERRAFORM: 'terraform',
+    BENCHMARK: 'benchmark',
+    FIVE_PERSONA_COUNCIL: 'council',
+    WAVE12_ROADSTER: 'drift-migrator',
+    WAVE13_STARLINK_NEURALINK: 'edge-dag',
+    WAVE14_QUANTUM_DOCTOR: 'pqc-vault',
+    WAVE15_DYSON_MOONSHOT: 'anomaly-tls',
+    WAVE16_ENTERPRISE_MOONSHOT: 'dr-gameday',
+  },
+  RECYCLE_BIN: {
+    ALL: '',
+    CLOUD_RUN: 'cloud-run',
+    COMPUTE_VM: 'vms',
+    DISABLED_API: 'apis',
+    VPC_FIREWALL: 'firewalls',
+  },
+};
+
+function toKebabSlug(id) {
+  return String(id || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function fromKebabSlug(studioId, slug) {
+  const clean = String(slug || '')
+    .trim()
+    .toLowerCase();
+  if (!clean) return STUDIO_DEFAULT_SUBTAB[studioId] || '';
+  const map = SUBTAB_SHORT_SLUGS[studioId];
+  if (map) {
+    for (const [subId, subSlug] of Object.entries(map)) {
+      if (subSlug === clean) return subId;
+    }
+  }
+  return clean.toUpperCase().replace(/-/g, '_');
+}
+
+/**
+ * Builds a clean, modern path URL (e.g. `/`, `/apis`, `/bigquery/lineage`, `/storage/objects`)
+ * with zero query-string clutter.
+ */
+export function buildCleanStudioPath(studioId, subTabId = '') {
+  const studio = VALID_TOP_LEVEL_STUDIOS.has(studioId) ? studioId : 'OVERVIEW';
+  const defaultSub = STUDIO_DEFAULT_SUBTAB[studio] ?? '';
+  const rawSub = String(subTabId || '').trim();
+
+  if (studio === 'OVERVIEW') {
+    if (!rawSub || rawSub === 'RESOURCES_KPIS') return '/';
+    const ovSlug = SUBTAB_SHORT_SLUGS.OVERVIEW[rawSub] ?? toKebabSlug(rawSub);
+    return ovSlug ? `/${ovSlug}` : '/';
+  }
+
+  const baseSlug = STUDIO_TO_PATH[studio] || toKebabSlug(studio);
+  if (!rawSub || rawSub === defaultSub) {
+    return `/${baseSlug}`;
+  }
+
+  const studioMap = SUBTAB_SHORT_SLUGS[studio];
+  const subSlug =
+    studioMap && Object.prototype.hasOwnProperty.call(studioMap, rawSub)
+      ? studioMap[rawSub]
+      : toKebabSlug(rawSub);
+
+  return subSlug ? `/${baseSlug}/${subSlug}` : `/${baseSlug}`;
+}
+
+/**
+ * Parses either a clean path (`/bigquery/lineage`, `/p/my-proj/storage/objects`, `/apis`)
+ * OR a legacy query-param URL (`/?studio=BIGQUERY_STUDIO&tab=DATA_LINEAGE&project=...`)
+ * into `{ project, studio, tab }`.
+ */
+export function readUrlNavigationParams() {
+  if (typeof window === 'undefined') {
+    return { project: '', studio: '', tab: '' };
+  }
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const queryProject = (params.get('project') || '').trim();
+    const queryStudio = (params.get('studio') || '').trim();
+    const queryTab = (params.get('tab') || '').trim();
+
+    let segments = String(window.location.pathname || '/')
+      .split('/')
+      .map((s) => decodeURIComponent(s.trim()))
+      .filter(Boolean);
+
+    let pathProject = '';
+    if (segments[0] === 'p' && segments[1]) {
+      pathProject = segments[1];
+      segments = segments.slice(2);
+    }
+
+    // Legacy `?studio=...` fallback if pathname is root `/`
+    if (segments.length === 0 && queryStudio) {
+      return {
+        project: pathProject || queryProject,
+        studio: queryStudio,
+        tab: queryTab,
+      };
+    }
+
+    if (segments.length === 0) {
+      return {
+        project: pathProject || queryProject,
+        studio: '',
+        tab: queryTab,
+      };
+    }
+
+    const first = segments[0].toLowerCase();
+    const second = (segments[1] || '').toLowerCase();
+
+    // Overview root sub-routes (`/apis`, `/studios`)
+    if (first === 'apis') {
+      return {
+        project: pathProject || queryProject,
+        studio: 'OVERVIEW',
+        tab: 'APIS_KILLSWITCH',
+      };
+    }
+    if (first === 'studios') {
+      return {
+        project: pathProject || queryProject,
+        studio: 'OVERVIEW',
+        tab: 'STUDIO_DIRECTORY',
+      };
+    }
+
+    // Optional `/multi-cloud/aws-azure` or `/parity/aws-azure` alias
+    if ((first === 'multi-cloud' || first === 'parity') && second) {
+      const mcStudio =
+        second === 'alibaba-huawei'
+          ? 'ALIBABA_HUAWEI_PARITY'
+          : 'AWS_AZURE_PARITY';
+      const third = (segments[2] || '').toLowerCase();
+      return {
+        project: pathProject || queryProject,
+        studio: mcStudio,
+        tab: third ? fromKebabSlug(mcStudio, third) : '',
+      };
+    }
+
+    const matchedStudio =
+      PATH_TO_STUDIO[first] ||
+      (VALID_TOP_LEVEL_STUDIOS.has(segments[0].toUpperCase().replace(/-/g, '_'))
+        ? segments[0].toUpperCase().replace(/-/g, '_')
+        : segments[0].toUpperCase().replace(/-/g, '_'));
+
+    const resolvedTab = second
+      ? fromKebabSlug(matchedStudio, second)
+      : queryTab || '';
+
+    return {
+      project: pathProject || queryProject,
+      studio: matchedStudio,
+      tab: resolvedTab,
+    };
+  } catch {
+    return { project: '', studio: '', tab: '' };
+  }
+}

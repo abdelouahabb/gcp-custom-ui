@@ -89,7 +89,7 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
       });
       expect(hasOverflow).toBe(false);
 
-      // 7. Verify Cloud Storage Studio & StudioGcpAdvantageBar mount cleanly with zero ReferenceErrors
+      // 7. Verify Cloud Storage Studio & StudioGcpAdvantageBar mount cleanly on clean `/storage` path
       await page.getByPlaceholder(/Filter .* studios/i).fill('Cloud Storage');
       await page
         .locator('aside')
@@ -99,27 +99,26 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
       await expect(
         page.getByText(/Inspect via storage MCP/i).first()
       ).toBeVisible();
-      await expect(page).toHaveURL(/studio=CLOUD_STORAGE/);
+      await expect(page).toHaveURL(/\/storage$/);
 
-      // 8. Verify direct URL deep-linking (?studio=BIGQUERY_STUDIO&tab=DATA_LINEAGE) & Browser Back/Forward (popstate)
-      await page.goto('/?studio=BIGQUERY_STUDIO&tab=DATA_LINEAGE');
+      // 8. Verify direct clean-path deep-linking (/bigquery/lineage -> / -> Browser Back) with zero query clutter
+      await page.goto('/bigquery/lineage');
       await expect(
         page.getByText('BigQuery Analytics & Lineage Studio')
       ).toBeVisible();
-      await expect(page).toHaveURL(/studio=BIGQUERY_STUDIO/);
-      await expect(page).toHaveURL(/tab=DATA_LINEAGE/);
+      await expect(page).toHaveURL(/\/bigquery\/lineage$/);
 
       await page.locator('aside').getByText('Overview', { exact: true }).first().click();
       await expect(
         page.getByText('Project Overview & Control Center').first()
       ).toBeVisible();
-      await expect(page).toHaveURL(/studio=OVERVIEW/);
+      await expect(page).toHaveURL(/\/$/);
 
       await page.goBack();
       await expect(
         page.getByText('BigQuery Analytics & Lineage Studio')
       ).toBeVisible();
-      await expect(page).toHaveURL(/studio=BIGQUERY_STUDIO/);
+      await expect(page).toHaveURL(/\/bigquery\/lineage$/);
     }
 
     expect(pageErrors).toEqual([]);

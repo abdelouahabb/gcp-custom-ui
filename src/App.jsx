@@ -240,6 +240,12 @@ import {
   GcpCloudBuildIcon,
 } from './components/GcpProductIcons';
 import { classifyDestructiveAxiosConfig } from './utils/destructiveGatekeeper';
+import {
+  VALID_TOP_LEVEL_STUDIOS,
+  STUDIO_DEFAULT_SUBTAB,
+  buildCleanStudioPath,
+  readUrlNavigationParams,
+} from './utils/urlRouter';
 import GitOpsReleaseFactoryPipelineBar from './components/GitOpsReleaseFactoryPipelineBar';
 import MultiCloudGlobalParityPipelineBar from './components/MultiCloudGlobalParityPipelineBar';
 
@@ -289,55 +295,6 @@ function CollapsibleArchitecturePipelineBar({
       )}
     </div>
   );
-}
-
-const VALID_TOP_LEVEL_STUDIOS = new Set([
-  'OVERVIEW',
-  'INNOVATION_LAB',
-  'STARTUP_10X',
-  'MCP_HUB',
-  'LOCAL_EMULATORS',
-  'CLOUD_NEXUS',
-  'GLOBAL_MAP',
-  'VPC_NETWORKS',
-  'VM_SSH',
-  'CLOUD_STORAGE',
-  'CLOUD_RUN',
-  'GKE_STUDIO',
-  'WAVE9_STUDIO',
-  'FUNCTIONS_STUDIO',
-  'CLOUD_SQL_STUDIO',
-  'ALLOYDB_STUDIO',
-  'DATA_ENGINEER_STUDIO',
-  'MANAGED_SPARK_STUDIO',
-  'BIGQUERY_STUDIO',
-  'BIGLAKE_STUDIO',
-  'WAVE10_FRONTIER',
-  'CLOUD_SOC',
-  'SOVEREIGN_STUDIO',
-  'AWS_AZURE_PARITY',
-  'ALIBABA_HUAWEI_PARITY',
-  'SRE_WAR_ROOM',
-  'FINOPS',
-  'LOGS_SHELL',
-  'RECYCLE_BIN',
-  'DOCS_GUIDE',
-]);
-
-function readUrlNavigationParams() {
-  if (typeof window === 'undefined') {
-    return { project: '', studio: '', tab: '' };
-  }
-  try {
-    const params = new URLSearchParams(window.location.search);
-    return {
-      project: (params.get('project') || '').trim(),
-      studio: (params.get('studio') || '').trim(),
-      tab: (params.get('tab') || '').trim(),
-    };
-  } catch {
-    return { project: '', studio: '', tab: '' };
-  }
 }
 
 function CloudPulseCockpit() {
@@ -1722,8 +1679,12 @@ function CloudPulseCockpit() {
     ]
   );
 
-  // Normalize legacy alias ?studio=... params on initial boot + handle Browser Back/Forward (popstate)
+  // Normalize legacy alias routes on initial boot + handle Browser Back/Forward (popstate)
   const applySubTabForStudio = useCallback((studioId, subId) => {
+    if (studioId === 'VPC_NETWORKS') {
+      setVpcSubTab(subId || '');
+      return;
+    }
     if (!subId) return;
     if (studioId === 'OVERVIEW') setOverviewSubTab(subId);
     else if (studioId === 'LOGS_SHELL') setLogsShellSubTab(subId);
@@ -1738,7 +1699,6 @@ function CloudPulseCockpit() {
     else if (studioId === 'BIGLAKE_STUDIO') setBigLakeSubTab(subId);
     else if (studioId === 'ALLOYDB_STUDIO') setAlloyDbSubTab(subId);
     else if (studioId === 'BIGQUERY_STUDIO') setBigQuerySubTab(subId);
-    else if (studioId === 'VPC_NETWORKS') setVpcSubTab(subId);
     else if (studioId === 'SRE_WAR_ROOM') setSreSubTab(subId);
     else if (studioId === 'FINOPS') setFinopsSubTab(subId);
     else if (studioId === 'WAVE9_STUDIO') setWave9SubTab(subId);
@@ -1757,9 +1717,10 @@ function CloudPulseCockpit() {
         initialUrlNav.studio,
         initialUrlNav.tab || null
       );
-      if (resolvedSubTab) {
-        applySubTabForStudio(normalizedTab, resolvedSubTab);
-      }
+      applySubTabForStudio(
+        normalizedTab,
+        resolvedSubTab || STUDIO_DEFAULT_SUBTAB[normalizedTab] || ''
+      );
       setStudioSubTabNonce((n) => n + 1);
       setActiveTab(normalizedTab);
     }
@@ -1775,9 +1736,10 @@ function CloudPulseCockpit() {
         targetStudio,
         tab || null
       );
-      if (resolvedSubTab) {
-        applySubTabForStudio(normalizedTab, resolvedSubTab);
-      }
+      applySubTabForStudio(
+        normalizedTab,
+        resolvedSubTab || STUDIO_DEFAULT_SUBTAB[normalizedTab] || ''
+      );
       setStudioSubTabNonce((n) => n + 1);
       setActiveTab(normalizedTab);
       if (project) {
@@ -1837,45 +1799,22 @@ function CloudPulseCockpit() {
 
   const prevUrlRouteRef = useRef({
     initialized: false,
-    project: '',
     studio: activeTab,
     tab: currentStudioSubTab,
   });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    if (selectedProjectId) {
-      params.set('project', selectedProjectId);
-    }
-    if (activeTab) {
-      params.set('studio', activeTab);
-    }
-    if (currentStudioSubTab) {
-      params.set('tab', currentStudioSubTab);
-    } else {
-      params.delete('tab');
-    }
-    const nextSearch = `?${params.toString()}`;
-    const nextUrl = `${window.location.pathname}${nextSearch}${
-      window.location.hash || ''
-    }`;
+    const cleanPath = buildCleanStudioPath(activeTab, currentStudioSubTab);
+    const nextUrl = `${cleanPath}${window.location.hash || ''}`;
 
     const prev = prevUrlRouteRef.current;
-    const isInitialProjectHydration =
-      !prev.project && Boolean(selectedProjectId);
     const routeChangedByUser =
       prev.initialized &&
-      !isInitialProjectHydration &&
-      (prev.studio !== activeTab ||
-        prev.tab !== currentStudioSubTab ||
-        (prev.project &&
-          selectedProjectId &&
-          prev.project !== selectedProjectId));
+      (prev.studio !== activeTab || prev.tab !== currentStudioSubTab);
 
     prevUrlRouteRef.current = {
       initialized: true,
-      project: selectedProjectId || prev.project,
       studio: activeTab,
       tab: currentStudioSubTab,
     };
@@ -1885,14 +1824,16 @@ function CloudPulseCockpit() {
       return;
     }
 
-    if (window.location.search === nextSearch) {
+    if (
+      window.location.pathname === cleanPath &&
+      !window.location.search
+    ) {
       return;
     }
 
     if (routeChangedByUser) {
       window.history.pushState(
         {
-          project: selectedProjectId,
           studio: activeTab,
           tab: currentStudioSubTab,
         },
@@ -1902,7 +1843,6 @@ function CloudPulseCockpit() {
     } else {
       window.history.replaceState(
         {
-          project: selectedProjectId,
           studio: activeTab,
           tab: currentStudioSubTab,
         },
@@ -1910,7 +1850,7 @@ function CloudPulseCockpit() {
         nextUrl
       );
     }
-  }, [selectedProjectId, activeTab, currentStudioSubTab]);
+  }, [activeTab, currentStudioSubTab]);
 
   // Listen for cross-studio "Inspect via Official MCP" deep-links from any studio bar
   useEffect(() => {
