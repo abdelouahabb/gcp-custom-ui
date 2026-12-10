@@ -2564,6 +2564,9 @@ export default function LocalCloudEmulatorsStudio({
       });
       toast(res.data?.message || `${EMULATOR_META[type].short} emulator started.`);
       await fetchOverview(true);
+      if (activeSubTab === 'ENV_AND_LOGS' && logType === type) {
+        fetchLogs(type);
+      }
     } catch (err) {
       if (isCancelled(err)) return;
       const data = err.response?.data || {};
@@ -2682,9 +2685,12 @@ export default function LocalCloudEmulatorsStudio({
   const handleStop = async (type) => {
     setBusy(`stop-${type}`);
     try {
-      await axios.post(`${base}/stop`, { emulatorType: type });
-      toast(`${EMULATOR_META[type].short} emulator stopped.`);
+      const res = await axios.post(`${base}/stop`, { emulatorType: type });
+      toast(res.data?.message || `${EMULATOR_META[type].short} emulator stopped.`);
       await fetchOverview(true);
+      if (activeSubTab === 'ENV_AND_LOGS' && logType === type) {
+        fetchLogs(type);
+      }
     } catch (err) {
       if (!isCancelled(err)) toast(errorText(err, 'Failed to stop emulator.'));
     } finally {
@@ -3863,6 +3869,15 @@ export default function LocalCloudEmulatorsStudio({
         <div
           data-emulator-type={workbenchType}
           data-emulator-port={portDraft[workbenchType]?.port || wbEm.port}
+          data-emulator-mode={
+            runtimeDraft[workbenchType] ||
+            wbEm.runtimeMode ||
+            (workbenchType === 'ALLOYDB_OMNI'
+              ? host.containerRuntimeAvailable && wbEm.omniImageCached
+                ? 'DOCKER'
+                : 'NATIVE_PG18'
+              : 'GCLOUD_CLI')
+          }
           className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 flex flex-wrap items-center justify-between gap-2"
         >
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
@@ -3880,34 +3895,66 @@ export default function LocalCloudEmulatorsStudio({
               </span>
             )}
           </div>
-          {!wbRunning && (
-            <Btn
-              variant="primary"
-              icon={Play}
-              onClick={() => handleStart(workbenchType)}
-              busy={busy === `start-${workbenchType}`}
-              disabled={
-                !(portDraft[workbenchType]?.port || wbEm.port) ||
-                (workbenchType === 'ALLOYDB_OMNI' &&
+          <div data-action-toolbar="true" className="flex flex-wrap items-center gap-2">
+            {!wbRunning ? (
+              <Btn
+                variant="primary"
+                icon={Play}
+                onClick={() => handleStart(workbenchType)}
+                busy={busy === `start-${workbenchType}`}
+                disabled={
+                  !(portDraft[workbenchType]?.port || wbEm.port) ||
+                  (workbenchType === 'ALLOYDB_OMNI' &&
+                    !host.containerRuntimeAvailable &&
+                    !host.nativePostgresAvailable)
+                }
+                title={
+                  workbenchType === 'ALLOYDB_OMNI' &&
                   !host.containerRuntimeAvailable &&
-                  !host.nativePostgresAvailable)
-              }
-              title={
-                workbenchType === 'ALLOYDB_OMNI' &&
-                !host.containerRuntimeAvailable &&
-                !host.nativePostgresAvailable
-                  ? 'Install Docker/Podman or PostgreSQL 18 to launch AlloyDB PG 18 twin'
-                  : undefined
-              }
-              featureId="EMU_BTN_START_SELECTED"
-            >
-              {workbenchType === 'ALLOYDB_OMNI'
-                ? host.containerRuntimeAvailable
-                  ? 'Start Omni Container'
-                  : 'Start Native PG 18'
-                : 'Start Selected Emulator'}
-            </Btn>
-          )}
+                  !host.nativePostgresAvailable
+                    ? 'Install Docker/Podman or PostgreSQL 18 to launch AlloyDB PG 18 twin'
+                    : undefined
+                }
+                featureId="EMU_BTN_START_SELECTED"
+              >
+                {workbenchType === 'ALLOYDB_OMNI'
+                  ? (runtimeDraft.ALLOYDB_OMNI || wbEm.runtimeMode) === 'NATIVE_PG18'
+                    ? 'Start Native PG 18'
+                    : 'Start Omni Container'
+                  : (runtimeDraft[workbenchType] || wbEm.runtimeMode) === 'DOCKER'
+                    ? `Start ${EMULATOR_META[workbenchType].short} Container`
+                    : `Start ${EMULATOR_META[workbenchType].short} Emulator`}
+              </Btn>
+            ) : (
+              <>
+                <Btn
+                  icon={RotateCcw}
+                  onClick={() => handleReset(workbenchType)}
+                  busy={busy === `reset-${workbenchType}`}
+                  featureId="EMU_BTN_RESET_EMULATOR"
+                  ariaLabel={`Reset Emulator State ${EMULATOR_META[workbenchType].short}`}
+                >
+                  Reset State
+                </Btn>
+                <Btn
+                  variant="danger"
+                  icon={Square}
+                  onClick={() => handleStop(workbenchType)}
+                  busy={busy === `stop-${workbenchType}`}
+                  featureId="EMU_BTN_STOP_EMULATOR"
+                  ariaLabel={`Stop Emulator ${EMULATOR_META[workbenchType].short}`}
+                >
+                  {workbenchType === 'ALLOYDB_OMNI'
+                    ? wbEm.runtimeMode === 'NATIVE_PG18'
+                      ? 'Stop Native PG 18'
+                      : 'Stop Omni Container'
+                    : wbEm.runtimeMode === 'DOCKER'
+                      ? `Stop ${EMULATOR_META[workbenchType].short} Container`
+                      : `Stop ${EMULATOR_META[workbenchType].short} Emulator`}
+                </Btn>
+              </>
+            )}
+          </div>
         </div>
       )}
 
@@ -4411,8 +4458,31 @@ export default function LocalCloudEmulatorsStudio({
               </div>
 
               <div data-action-toolbar="true" className="flex flex-wrap items-center gap-2">
+                {!running ? (
+                  <Btn
+                    variant="primary"
+                    icon={Play}
+                    onClick={() => handleStart(type)}
+                    busy={busy === `start-${type}`}
+                    featureId="EMU_BTN_START_EMULATOR"
+                    ariaLabel={`Start Emulator ${meta.short}`}
+                  >
+                    Start {meta.short}
+                  </Btn>
+                ) : (
+                  <Btn
+                    variant="danger"
+                    icon={Square}
+                    onClick={() => handleStop(type)}
+                    busy={busy === `stop-${type}`}
+                    featureId="EMU_BTN_STOP_EMULATOR"
+                    ariaLabel={`Stop Emulator ${meta.short}`}
+                  >
+                    Stop {meta.short}
+                  </Btn>
+                )}
                 <Btn
-                  variant="primary"
+                  variant={running ? 'primary' : 'default'}
                   icon={GitCompareArrows}
                   onClick={() => handleClone(type)}
                   busy={busy === `clone-${type}`}
@@ -4423,11 +4493,6 @@ export default function LocalCloudEmulatorsStudio({
                 >
                   Clone Cloud Schema to Local Emulator
                 </Btn>
-                {!running && (
-                  <span className="text-[10px] text-zinc-500">
-                    Start the emulator in Fleet Control first.
-                  </span>
-                )}
               </div>
 
               {clone && (
@@ -4679,6 +4744,29 @@ export default function LocalCloudEmulatorsStudio({
           >
             Probe TCP Port
           </Btn>
+          {byType[logType]?.status === 'RUNNING' ? (
+            <Btn
+              variant="danger"
+              icon={Square}
+              busy={busy === `stop-${logType}`}
+              onClick={() => handleStop(logType)}
+              featureId="EMU_BTN_STOP_EMULATOR"
+              ariaLabel={`Stop Emulator ${EMULATOR_META[logType].short}`}
+            >
+              Stop {EMULATOR_META[logType].short}
+            </Btn>
+          ) : (
+            <Btn
+              variant="primary"
+              icon={Play}
+              busy={busy === `start-${logType}`}
+              onClick={() => handleStart(logType)}
+              featureId="EMU_BTN_START_EMULATOR"
+              ariaLabel={`Start Emulator ${EMULATOR_META[logType].short}`}
+            >
+              Start {EMULATOR_META[logType].short}
+            </Btn>
+          )}
           {logData && (
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
               <StatusPill tone={logData.portOpen ? 'emerald' : 'zinc'}>
