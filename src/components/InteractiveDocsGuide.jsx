@@ -2050,30 +2050,30 @@ const DOC_SECTIONS = [
   },
   {
     id: 'wave24-local-cloud-emulators-studio',
-    wave: 'WAVE 24 LOCAL CLOUD EMULATORS STUDIO · 5 OFFICIAL 127.0.0.1 EMULATORS, INTERACTIVE LOCAL REST WORKBENCH, $0.00 CLOUD-TO-LOCAL SCHEMA TWIN SYNC & *_EMULATOR_HOST EXPORTER',
+    wave: 'WAVE 24 LOCAL CLOUD EMULATORS STUDIO · 6 OFFICIAL 127.0.0.1 EMULATORS + ALLOYDB OMNI PG 18, INTERACTIVE REST/CBT/PSQL WORKBENCH, $0.00 CLOUD-TO-LOCAL SCHEMA TWIN SYNC & *_EMULATOR_HOST EXPORTER',
     title:
-      '53. Google Cloud Local Emulators Studio — Pub/Sub, Firestore, Datastore, Spanner & Bigtable Local Fleet Manager, Interactive REST Workbench, Cloud Schema Twin Sync & SDK Environment Exporter',
+      '53. Google Cloud Local Emulators Studio — Pub/Sub, Firestore Enterprise, Datastore, Spanner, Bigtable & AlloyDB Omni (PG 18) Local Fleet Manager, Interactive REST/cbt/psql Workbench & Cloud Schema Twin Sync',
     badge: 'Local Cloud Emulators Studio (LocalCloudEmulatorsStudio.jsx)',
     badgeColor:
       'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
     icon: Boxes,
     targetTab: 'LOCAL_EMULATORS',
     problemSolved:
-      'Running inner-loop integration tests against live cloud instances burns hourly Spanner, Bigtable, and Pub/Sub/Firestore developer budgets while risking accidental mutations against shared staging environments. Engineers need a unified 127.0.0.1 local twin cockpit that manages official Google Cloud SDK and Docker emulators, tests local REST payloads interactively, mirrors real cloud schemas locally at $0.00/hr, and exports ready-to-paste *_EMULATOR_HOST bundles.',
+      'Running inner-loop integration tests against live cloud instances burns hourly AlloyDB, Spanner, Bigtable, and Pub/Sub/Firestore developer budgets while risking accidental mutations against shared staging environments. Engineers need a unified 127.0.0.1 local twin cockpit that manages official Google Cloud SDK emulators and AlloyDB Omni PG 18 containers, tests local REST/cbt/psql payloads interactively, mirrors real cloud schemas locally at $0.00/hr, and exports ready-to-paste *_EMULATOR_HOST and DATABASE_URL bundles.',
     howItWorks: [
-      'Pillar 1 — 5-Emulator Fleet & Host Readiness Cockpit (GET /api/project/:id/emulators/overview, POST .../start, .../stop, .../reset-data, .../install-component): Probes local Google Cloud SDK version, installed emulator components, Java JRE runtime, Docker Engine availability, process RSS MB, and live TCP socket RTT across Pub/Sub (:8085), Datastore (:8081), Firestore (:8086), Spanner (:9010/:9020), and Bigtable (:8089).',
-      'Pillar 2 — Interactive Local REST & SQL Workbench (POST /api/project/:id/emulators/workbench): Executes real HTTP/REST and SQL operations directly against 127.0.0.1 emulators — creating Pub/Sub topics/subscriptions and publishing/pulling messages, committing/querying Datastore entities, upserting/listing Firestore documents, executing Spanner DDL/SQL, and probing Bigtable gRPC sockets.',
-      'Pillar 3 — Cloud-to-Local $0.00 Twin Schema Sync (POST /api/project/:id/emulators/clone-cloud-schema): Reads live Pub/Sub topic/subscription topology, Firestore collection metadata, and Spanner instance/database DDL from your active Google Cloud project in 100% read-only mode and seeds matching resources into your local 127.0.0.1 emulators.',
-      'Pillar 4 — Multi-Format *_EMULATOR_HOST Exporter & Live Process Logs (GET /api/project/:id/emulators/:type/logs): Synthesizes project-scoped Bash exports, .env files, docker-compose.yml sidecars, and Node.js/Python/Go client SDK snippets alongside a live stdout/stderr ring-buffer log viewer.',
+      'Pillar 1 — 6-Engine Fleet, Persistence & Roundtrip Smoke Cockpit (GET /api/project/:id/emulators/overview, POST .../start, .../stop, .../reset-data, .../smoke-test): Probes Google Cloud SDK 595.0.0, Java 25+ JRE, Docker/Podman, cbt, and /usr/bin/psql across Pub/Sub (:8085), Datastore (:8081), Firestore Standard/Enterprise (:8086 with REST :export/--import-data disk persistence), Spanner (:9010/:9020 with --enable-fault-injection), Bigtable (:8089), and AlloyDB Omni (:5433, google/alloydbomni:18.4.0 PG 18 Express twin).',
+      'Pillar 2 — Interactive Local REST, cbt & psql Workbench (POST /api/project/:id/emulators/workbench): Executes real operations against 127.0.0.1 — Pub/Sub publish/pull, Datastore commits/GQL, Firestore document CRUD & security rules hot-reload, Spanner GoogleSQL/POSTGRESQL/Property Graph DDL, Bigtable table/family/cell CRUD via cbt, and AlloyDB Omni PostgreSQL 18 / pgvector / alloydb_scann queries via /usr/bin/psql --csv.',
+      'Pillar 3 — Cloud-to-Local $0.00 Twin Schema Sync (POST /api/project/:id/emulators/clone-cloud-schema): Reads live Pub/Sub topology, Firestore databases, Spanner DDL, Bigtable tables, and Cloud AlloyDB cluster metadata from your active Google Cloud project in 100% read-only mode and seeds matching schemas into your local 127.0.0.1 engines.',
+      'Pillar 4 — Multi-Format *_EMULATOR_HOST & DATABASE_URL Exporter + Live Process Logs (GET /api/project/:id/emulators/:type/logs): Synthesizes project-scoped Bash exports, .env files, docker-compose.yml sidecars (all 6 services), and Node.js/Python/Go client SDK snippets alongside a live stdout/stderr ring-buffer log viewer.',
     ],
     apisUsed: [
-      'GET /api/project/:id/emulators/overview & GET /api/project/:id/emulators/:type/logs (gcloud beta emulators + 127.0.0.1 TCP probes)',
-      'POST /api/project/:id/emulators/start, /stop, /reset-data & /install-component (Detached process group & Docker lifecycle)',
-      'POST /api/project/:id/emulators/workbench (Local 127.0.0.1 REST APIs for Pub/Sub v1, Datastore v1, Firestore v1 & Spanner v1)',
-      'POST /api/project/:id/emulators/clone-cloud-schema (Read-only pubsub.googleapis.com, firestore.googleapis.com & spanner.googleapis.com -> 127.0.0.1)',
+      'GET /api/project/:id/emulators/overview, POST .../smoke-test & GET .../:type/logs (gcloud beta emulators + google/alloydbomni:18.4.0 + 127.0.0.1 TCP/REST/psql probes)',
+      'POST /api/project/:id/emulators/start, /stop, /reset-data & /install-component (Detached process group, Firestore :export snapshot & Docker/Podman lifecycle)',
+      'POST /api/project/:id/emulators/workbench (Local 127.0.0.1 REST APIs, cbt CLI for Bigtable, and /usr/bin/psql --csv for AlloyDB Omni PG 18)',
+      'POST /api/project/:id/emulators/clone-cloud-schema (Read-only pubsub, firestore, spanner, bigtableadmin & alloydb.googleapis.com/v1beta -> 127.0.0.1)',
     ],
     billingImpact:
-      '100% $0.00/hr local compute and storage — all emulator processes run strictly on 127.0.0.1 loopback and read-only cloud schema discovery incurs $0.00 in cloud mutation charges.',
+      '100% $0.00/hr local compute and storage — all emulator processes and AlloyDB Omni containers run strictly on 127.0.0.1 loopback and read-only cloud schema discovery incurs $0.00 in cloud mutation charges.',
   },
   {
     id: 'wave25-cloud-flight-deck-nexus-studio',

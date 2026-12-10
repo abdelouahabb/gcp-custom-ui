@@ -48,8 +48,22 @@ import {
  * Ports, PIDs, status, assets, logs and every number come from live backend calls.
  * ============================================================================ */
 
-const EMULATOR_ORDER = ['PUBSUB', 'FIRESTORE', 'DATASTORE', 'SPANNER', 'BIGTABLE'];
-const WORKBENCH_ORDER = ['PUBSUB', 'DATASTORE', 'FIRESTORE', 'SPANNER', 'BIGTABLE'];
+const EMULATOR_ORDER = [
+  'PUBSUB',
+  'FIRESTORE',
+  'DATASTORE',
+  'SPANNER',
+  'BIGTABLE',
+  'ALLOYDB_OMNI',
+];
+const WORKBENCH_ORDER = [
+  'PUBSUB',
+  'DATASTORE',
+  'FIRESTORE',
+  'SPANNER',
+  'BIGTABLE',
+  'ALLOYDB_OMNI',
+];
 
 const EMULATOR_META = {
   PUBSUB: { short: 'Pub/Sub', icon: Radio },
@@ -57,14 +71,22 @@ const EMULATOR_META = {
   DATASTORE: { short: 'Datastore', icon: Database },
   SPANNER: { short: 'Spanner', icon: Network },
   BIGTABLE: { short: 'Bigtable', icon: Table2 },
+  ALLOYDB_OMNI: { short: 'AlloyDB Omni', icon: Layers },
 };
+
+const OMNI_IMAGE_TAGS = [
+  { id: '18.4.0', label: '18.4.0 (PG 18 — AlloyDB Express Parity)' },
+  { id: '17.10.0', label: '17.10.0 (PG 17 LTS)' },
+  { id: '16.14.0', label: '16.14.0 (PG 16 LTS)' },
+  { id: 'latest', label: 'latest (Rolling Track)' },
+];
 
 const SUB_TABS = [
   {
     id: 'FLEET_CONTROL',
     label: 'Emulator Fleet & Host Readiness',
     shortDesc:
-      'Start, stop, reset and probe the 5 official Google Cloud local emulators',
+      'Start, stop, reset and probe the 6 official Google Cloud local emulators & AlloyDB Omni',
     icon: Server,
   },
   {
@@ -1660,6 +1682,319 @@ function BigtablePanel({
   );
 }
 
+/* ----------------------------------------------------------------------------
+ * 6. AlloyDB Omni (PostgreSQL 18 — Local AlloyDB Express Twin via /usr/bin/psql)
+ * ---------------------------------------------------------------------------- */
+
+const OMNI_SQL_TEMPLATES = [
+  {
+    id: 'EXTENSIONS',
+    label: '1. PG 18 & Omni Extensions',
+    sql: "SELECT extname, extversion FROM pg_extension ORDER BY extname;",
+  },
+  {
+    id: 'VECTOR_SEARCH',
+    label: '2. Vector Cosine Similarity (pgvector / SCaNN)',
+    sql: [
+      'CREATE EXTENSION IF NOT EXISTS vector;',
+      'CREATE TABLE IF NOT EXISTS local_omni_vectors (id SERIAL PRIMARY KEY, doc TEXT NOT NULL, embedding vector(3));',
+      "INSERT INTO local_omni_vectors (doc, embedding) VALUES ('AlloyDB Express PG 18', '[0.92, 0.05, 0.03]'), ('Spanner Graph GQL', '[0.10, 0.85, 0.05]'), ('AlloyDB Omni SCaNN', '[0.89, 0.07, 0.04]');",
+      "SELECT id, doc, ROUND((1 - (embedding <=> '[0.90, 0.06, 0.04]'))::numeric, 4) AS cosine_similarity FROM local_omni_vectors ORDER BY embedding <=> '[0.90, 0.06, 0.04]' LIMIT 5;",
+    ].join('\n'),
+  },
+  {
+    id: 'COLUMNAR_SETTINGS',
+    label: '3. PG 18 & Columnar Engine GUC Flags',
+    sql: "SELECT name, setting, COALESCE(unit, '') AS unit FROM pg_settings WHERE name LIKE 'google_columnar%' OR name LIKE 'alloydb%' OR name IN ('server_version', 'shared_buffers', 'max_connections', 'work_mem') ORDER BY name;",
+  },
+  {
+    id: 'EXPLAIN_BUFFERS',
+    label: '4. EXPLAIN (ANALYZE, BUFFERS)',
+    sql: 'EXPLAIN (ANALYZE, BUFFERS) SELECT generate_series(1, 500) AS row_id;',
+  },
+];
+
+function AlloyDbOmniPanel({
+  run,
+  busy,
+  running,
+  em,
+  psqlInstalled,
+  psqlVersion,
+  toast,
+  copy,
+  copiedKey,
+  navigateStudio,
+}) {
+  const [dbName, setDbName] = useState('postgres');
+  const [dbUser, setDbUser] = useState('postgres');
+  const [dbPassword, setDbPassword] = useState('localdevpass');
+  const [introspection, setIntrospection] = useState(null);
+  const [sql, setSql] = useState(OMNI_SQL_TEMPLATES[0].sql);
+  const [sqlResult, setSqlResult] = useState(null);
+
+  const port = em?.port || 5433;
+
+  const handleIntrospect = useCallback(async () => {
+    const data = await run('INTROSPECT_OMNI', { dbName, dbUser, dbPassword });
+    if (data?.ok) {
+      setIntrospection(data);
+      toast(
+        `Connected to ${data.serverInfo?.database || dbName} (PG ${
+          data.serverInfo?.server_version || '18'
+        }).`
+      );
+    }
+  }, [run, dbName, dbUser, dbPassword, toast]);
+
+  useEffect(() => {
+    if (running && psqlInstalled) {
+      handleIntrospect();
+    }
+  }, [running, psqlInstalled, handleIntrospect]);
+
+  const handleExecutePsql = async () => {
+    if (!sql.trim()) return;
+    const data = await run('EXECUTE_PSQL', {
+      dbName,
+      dbUser,
+      dbPassword,
+      sql,
+    });
+    if (data?.ok) {
+      setSqlResult(data);
+      toast(
+        data.columns
+          ? `psql returned ${data.rowCount ?? (data.rows || []).length} row(s).`
+          : 'PostgreSQL statement executed via /usr/bin/psql.'
+      );
+    }
+  };
+
+  const cliConnCmd = `PGPASSWORD=${dbPassword} psql -h 127.0.0.1 -p ${port} -U ${dbUser} -d ${dbName}`;
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="space-y-0.5">
+          <div className="font-bold text-zinc-900 dark:text-zinc-100 flex flex-wrap items-center gap-2">
+            <span>
+              AlloyDB Omni (<Chip>google/alloydbomni:{em?.omniImageTag || '18.4.0'}</Chip>) — Local
+              AlloyDB Express PG 18 Twin
+            </span>
+            <StatusPill tone={psqlInstalled ? 'emerald' : 'amber'}>
+              {psqlInstalled ? psqlVersion || '/usr/bin/psql Ready' : 'psql Client Required'}
+            </StatusPill>
+          </div>
+          <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
+            Executes live wire-protocol PostgreSQL queries over <Chip>127.0.0.1:{port}</Chip> via{' '}
+            <Chip>/usr/bin/psql --csv</Chip> with full <Chip>vector</Chip>,{' '}
+            <Chip>alloydb_scann</Chip>, and <Chip>google_columnar_engine</Chip> parity.
+          </div>
+        </div>
+        {navigateStudio && (
+          <Btn
+            icon={ArrowRight}
+            onClick={() => navigateStudio('ALLOYDB_STUDIO', 'LIVE_SQL_AND_OMNI')}
+            featureId="EMU_BTN_OPEN_ALLOYDB_STUDIO_WB"
+          >
+            Open AlloyDB Mastery Studio
+          </Btn>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <Panel
+          title="Connection & Live PG 18 Catalog Introspection"
+          icon={Layers}
+          right={
+            <Btn
+              icon={RefreshCw}
+              onClick={handleIntrospect}
+              disabled={!running || !psqlInstalled}
+              busy={busy === 'INTROSPECT_OMNI'}
+              featureId="EMU_BTN_OMNI_INTROSPECT"
+            >
+              Introspect Catalog
+            </Btn>
+          }
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label className={LABEL_CLS}>Database</label>
+              <input
+                className={INPUT_CLS}
+                value={dbName}
+                onChange={(e) => setDbName(e.target.value)}
+                placeholder="postgres"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Role / User</label>
+              <input
+                className={INPUT_CLS}
+                value={dbUser}
+                onChange={(e) => setDbUser(e.target.value)}
+                placeholder="postgres"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Password</label>
+              <input
+                type="password"
+                className={INPUT_CLS}
+                value={dbPassword}
+                onChange={(e) => setDbPassword(e.target.value)}
+                placeholder="localdevpass"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Chip className="flex-1 break-all">{cliConnCmd}</Chip>
+            <Btn
+              icon={copiedKey === 'omni-psql-cli' ? Check : Copy}
+              onClick={() => copy('omni-psql-cli', cliConnCmd, 'Copied psql connection command.')}
+              featureId="EMU_BTN_COPY_OMNI_PSQL"
+            >
+              Copy
+            </Btn>
+          </div>
+
+          {introspection ? (
+            <div className="space-y-2 text-[11px] font-mono">
+              <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 space-y-1">
+                <div className="font-bold text-zinc-900 dark:text-zinc-100">
+                  DB: {introspection.serverInfo?.database || dbName} | Server:{' '}
+                  {introspection.serverInfo?.server_version || 'n/a'}
+                </div>
+                {introspection.serverInfo?.banner && (
+                  <div className="text-[10px] text-zinc-500 break-words">
+                    {introspection.serverInfo.banner}
+                  </div>
+                )}
+              </div>
+              <div>
+                <div className="text-[10px] uppercase font-bold text-zinc-500 mb-1">
+                  Installed Extensions ({(introspection.extensions || []).length})
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {(introspection.extensions || []).map((ext) => (
+                    <Chip key={ext.extname}>
+                      {ext.extname} v{ext.extversion}
+                    </Chip>
+                  ))}
+                  {(introspection.extensions || []).length === 0 && (
+                    <span className="text-zinc-500">No extensions returned.</span>
+                  )}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase font-bold text-zinc-500 mb-1">
+                  User Tables ({(introspection.tables || []).length})
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {(introspection.tables || []).map((t) => (
+                    <Chip key={`${t.table_schema}.${t.table_name}`}>
+                      {t.table_schema}.{t.table_name}
+                    </Chip>
+                  ))}
+                  {(introspection.tables || []).length === 0 && (
+                    <span className="text-zinc-500">
+                      No user tables yet — run a template or Clone Cloud Schema.
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-xs text-zinc-500">
+              {running
+                ? 'Click Introspect Catalog to list live PostgreSQL 18 extensions and user schemas.'
+                : 'Start AlloyDB Omni (via Docker / Podman) or bind a local PostgreSQL instance on this port to introspect live extensions and tables.'}
+            </div>
+          )}
+        </Panel>
+
+        <Panel title="Interactive PostgreSQL 18 / SCaNN SQL Runner (/usr/bin/psql)" icon={Terminal}>
+          <div className="flex flex-wrap gap-1.5">
+            {OMNI_SQL_TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => setSql(tpl.sql)}
+                data-feature-id={`EMU_BTN_OMNI_TPL_${tpl.id}`}
+                className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 bg-zinc-50 dark:bg-zinc-900 text-[10px] font-mono font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer transition"
+              >
+                {tpl.label}
+              </button>
+            ))}
+          </div>
+
+          <div>
+            <label className={LABEL_CLS}>PostgreSQL 18 SQL / DDL / EXPLAIN</label>
+            <textarea
+              rows={5}
+              className={INPUT_CLS}
+              value={sql}
+              onChange={(e) => setSql(e.target.value)}
+            />
+          </div>
+
+          <div data-action-toolbar="true" className="flex flex-wrap gap-2">
+            <Btn
+              variant="primary"
+              icon={Play}
+              onClick={handleExecutePsql}
+              disabled={!running || !psqlInstalled || !sql.trim()}
+              busy={busy === 'EXECUTE_PSQL'}
+              featureId="EMU_BTN_OMNI_EXEC_PSQL"
+            >
+              Execute via /usr/bin/psql
+            </Btn>
+          </div>
+
+          {sqlResult && (
+            <div className="space-y-1.5">
+              {Array.isArray(sqlResult.columns) && sqlResult.columns.length > 0 ? (
+                <div className="max-h-56 overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800">
+                  <table className="w-full text-[11px] font-mono">
+                    <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
+                      <tr>
+                        {sqlResult.columns.map((c) => (
+                          <th key={c.name} className="text-left px-2 py-1">
+                            {c.name}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(sqlResult.rows || []).map((row, idx) => (
+                        <tr
+                          key={idx}
+                          className="border-t border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200"
+                        >
+                          {sqlResult.columns.map((c) => (
+                            <td key={c.name} className="px-2 py-1 break-all">
+                              {String(row[c.name] ?? '')}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <JsonBlock value={sqlResult.rawStdout || sqlResult} />
+              )}
+            </div>
+          )}
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
 /* ============================================================================
  * Main Studio
  * ============================================================================ */
@@ -1696,6 +2031,7 @@ export default function LocalCloudEmulatorsStudio({
   const [storeOnDiskDraft, setStoreOnDiskDraft] = useState({});
   const [faultInjectionDraft, setFaultInjectionDraft] = useState(false);
   const [firestoreEditionDraft, setFirestoreEditionDraft] = useState('standard');
+  const [omniTagDraft, setOmniTagDraft] = useState('18.4.0');
   const [smokeReport, setSmokeReport] = useState(null);
   const [remediation, setRemediation] = useState({});
   const [probeResults, setProbeResults] = useState({});
@@ -1764,6 +2100,11 @@ export default function LocalCloudEmulatorsStudio({
             if (e.emulatorType === 'FIRESTORE' && e.firestoreEdition) {
               setFirestoreEditionDraft((cur) =>
                 e.status === 'RUNNING' ? e.firestoreEdition : cur
+              );
+            }
+            if (e.emulatorType === 'ALLOYDB_OMNI' && e.omniImageTag) {
+              setOmniTagDraft((cur) =>
+                e.status === 'RUNNING' ? e.omniImageTag : cur
               );
             }
           });
@@ -1836,10 +2177,14 @@ export default function LocalCloudEmulatorsStudio({
         port: Number(d.port) || em?.port,
         restPort:
           type === 'SPANNER' ? Number(d.restPort) || em?.restPort : undefined,
-        runtimeMode: runtimeDraft[type] || em?.runtimeMode || 'GCLOUD_CLI',
+        runtimeMode:
+          type === 'ALLOYDB_OMNI'
+            ? 'DOCKER'
+            : runtimeDraft[type] || em?.runtimeMode || 'GCLOUD_CLI',
         storeOnDisk: Boolean(storeOnDiskDraft[type]),
         enableFaultInjection: type === 'SPANNER' ? Boolean(faultInjectionDraft) : undefined,
         firestoreEdition: type === 'FIRESTORE' ? firestoreEditionDraft : undefined,
+        omniImageTag: type === 'ALLOYDB_OMNI' ? omniTagDraft : undefined,
       });
       toast(res.data?.message || `${EMULATOR_META[type].short} emulator started.`);
       await fetchOverview(true);
@@ -2093,6 +2438,8 @@ export default function LocalCloudEmulatorsStudio({
 
   const pillLabel = (e) => {
     if (e.status === 'RUNNING') return { tone: 'emerald', text: 'RUNNING' };
+    if (e.readinessState === 'CONTAINER_RUNTIME_REQUIRED')
+      return { tone: 'amber', text: 'DOCKER / PODMAN REQUIRED' };
     if (!e.componentInstalled && (runtimeDraft[e.emulatorType] || e.runtimeMode) !== 'DOCKER')
       return { tone: 'amber', text: 'SDK COMPONENT MISSING' };
     if (e.readinessState === 'JAVA_25_REQUIRED_OR_DOCKER')
@@ -2126,11 +2473,12 @@ export default function LocalCloudEmulatorsStudio({
             Local Cloud Emulators Studio
           </h2>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            Run Pub/Sub, Firestore, Datastore, Spanner and Bigtable on{' '}
-            <Chip>127.0.0.1</Chip>, drive them through a live REST workbench,
-            mirror the schema of{' '}
-            <Chip>{projectId || 'your-gcp-project'}</Chip> into them, and export{' '}
-            <Chip>*_EMULATOR_HOST</Chip> variables for your SDKs.
+            Run Pub/Sub, Firestore, Datastore, Spanner, Bigtable and AlloyDB Omni
+            (PostgreSQL 18 — Local AlloyDB Express Twin) on <Chip>127.0.0.1</Chip>,
+            drive them through a live REST &amp; <Chip>psql</Chip> workbench, mirror
+            the schema of <Chip>{projectId || 'your-gcp-project'}</Chip> into them,
+            and export <Chip>*_EMULATOR_HOST</Chip> &amp; <Chip>DATABASE_URL</Chip>{' '}
+            bundles for your SDKs.
           </p>
         </div>
       </div>
@@ -2190,9 +2538,15 @@ export default function LocalCloudEmulatorsStudio({
       sub: host.java25Ready ? 'Java 25+ ready' : 'Java 25+ needed for SDK mode',
     },
     {
-      label: 'Docker Engine',
-      value: host.dockerAvailable ? host.dockerVersion || 'running' : overview ? 'Unavailable' : '...',
-      sub: host.dockerAvailable ? 'DOCKER mode ready' : 'daemon not reachable',
+      label: 'Container Engine',
+      value: host.containerRuntimeAvailable
+        ? host.containerRuntimeVersion || host.dockerVersion || 'running'
+        : overview
+          ? 'Unavailable'
+          : '...',
+      sub: host.containerRuntimeAvailable
+        ? `${(host.containerRuntimeBin || 'docker').toUpperCase()} ready (Omni PG 18)`
+        : 'Docker / Podman not reachable',
     },
     {
       label: 'Local Compute Burn',
@@ -2228,7 +2582,13 @@ export default function LocalCloudEmulatorsStudio({
         >
           Refresh Fleet
         </Btn>
-        {activeCount < emulators.filter((e) => e.componentInstalled && e.javaRuntimeSatisfied).length && (
+        {emulators.some(
+          (e) =>
+            e.status !== 'RUNNING' &&
+            e.componentInstalled &&
+            e.javaRuntimeSatisfied &&
+            (!e.requiresContainerRuntime || host.containerRuntimeAvailable)
+        ) && (
           <Btn
             variant="primary"
             icon={Play}
@@ -2236,7 +2596,16 @@ export default function LocalCloudEmulatorsStudio({
             onClick={handleStartAll}
             featureId="EMU_BTN_START_ALL"
           >
-            Start All Installed ({emulators.filter((e) => e.componentInstalled && e.javaRuntimeSatisfied).length})
+            Start All Installed (
+            {
+              emulators.filter(
+                (e) =>
+                  e.componentInstalled &&
+                  e.javaRuntimeSatisfied &&
+                  (!e.requiresContainerRuntime || host.containerRuntimeAvailable)
+              ).length
+            }
+            )
           </Btn>
         )}
         {activeCount > 0 && (
@@ -2327,9 +2696,13 @@ export default function LocalCloudEmulatorsStudio({
           const d = portDraft[type] || { port: '', restPort: '' };
           const rm = remediation[type];
           const probe = probeResults[type];
-          const mode = runtimeDraft[type] || em.runtimeMode || 'GCLOUD_CLI';
-          const startBlocked =
-            mode === 'GCLOUD_CLI' && !em.componentInstalled;
+          const isOmni = type === 'ALLOYDB_OMNI';
+          const mode = isOmni
+            ? 'DOCKER'
+            : runtimeDraft[type] || em.runtimeMode || 'GCLOUD_CLI';
+          const startBlocked = isOmni
+            ? !host.containerRuntimeAvailable
+            : mode === 'GCLOUD_CLI' && !em.componentInstalled;
           return (
             <div
               key={type}
@@ -2355,7 +2728,9 @@ export default function LocalCloudEmulatorsStudio({
                   {em.envVarName}={em.envVarValue}
                 </Chip>
                 {em.restHostPort && <Chip>REST {em.restHostPort}</Chip>}
-                <Chip>SDK component {em.componentId}</Chip>
+                <Chip>
+                  {isOmni ? `Image ${em.componentId}` : `SDK component ${em.componentId}`}
+                </Chip>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2">
@@ -2420,31 +2795,50 @@ export default function LocalCloudEmulatorsStudio({
                     />
                   </div>
                 )}
-                <div className={type === 'SPANNER' ? '' : 'sm:col-span-2'}>
-                  <label className={LABEL_CLS}>Runtime Mode</label>
-                  <select
-                    className={INPUT_CLS}
-                    value={mode}
-                    disabled={running}
-                    onChange={(e) =>
-                      setRuntimeDraft((prev) => ({ ...prev, [type]: e.target.value }))
-                    }
-                  >
-                    {RUNTIME_MODES.map((m) => {
-                      const dockerDisabled = m.id === 'DOCKER' && host.dockerAvailable === false;
-                      return (
-                        <option key={m.id} value={m.id} disabled={dockerDisabled}>
-                          {dockerDisabled ? `${m.label} — daemon unavailable` : m.label}
+                {isOmni ? (
+                  <div className="sm:col-span-2">
+                    <label className={LABEL_CLS}>AlloyDB Omni Container Image Tag</label>
+                    <select
+                      className={INPUT_CLS}
+                      value={omniTagDraft}
+                      disabled={running}
+                      onChange={(e) => setOmniTagDraft(e.target.value)}
+                    >
+                      {OMNI_IMAGE_TAGS.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          google/alloydbomni:{t.label}
                         </option>
-                      );
-                    })}
-                  </select>
-                </div>
+                      ))}
+                    </select>
+                  </div>
+                ) : (
+                  <div className={type === 'SPANNER' ? '' : 'sm:col-span-2'}>
+                    <label className={LABEL_CLS}>Runtime Mode</label>
+                    <select
+                      className={INPUT_CLS}
+                      value={mode}
+                      disabled={running}
+                      onChange={(e) =>
+                        setRuntimeDraft((prev) => ({ ...prev, [type]: e.target.value }))
+                      }
+                    >
+                      {RUNTIME_MODES.map((m) => {
+                        const dockerDisabled =
+                          m.id === 'DOCKER' && !host.containerRuntimeAvailable;
+                        return (
+                          <option key={m.id} value={m.id} disabled={dockerDisabled}>
+                            {dockerDisabled ? `${m.label} — daemon unavailable` : m.label}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+                )}
               </div>
 
               {/* Persistence & SDK 595.0.0 Native Runtime Controls */}
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/60 px-2.5 py-1.5 text-[11px] font-mono">
-                {['PUBSUB', 'FIRESTORE', 'DATASTORE'].includes(type) ? (
+                {['PUBSUB', 'FIRESTORE', 'DATASTORE', 'ALLOYDB_OMNI'].includes(type) ? (
                   <label className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 cursor-pointer">
                     <input
                       type="checkbox"
@@ -2459,7 +2853,9 @@ export default function LocalCloudEmulatorsStudio({
                       className="accent-amber-500"
                     />
                     <HardDrive className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Persist State on Disk</span>
+                    <span>
+                      {isOmni ? 'Persist PGDATA Volume on Disk' : 'Persist State on Disk'}
+                    </span>
                     {em.diskSnapshotAvailable && (
                       <StatusPill tone="emerald">Snapshot Ready</StatusPill>
                     )}
@@ -2505,6 +2901,16 @@ export default function LocalCloudEmulatorsStudio({
                   <span className="inline-flex items-center gap-1.5">
                     <StatusPill tone={host.cbtInstalled ? 'emerald' : 'amber'}>
                       {host.cbtInstalled ? 'cbt CLI Ready' : 'cbt CLI Optional'}
+                    </StatusPill>
+                  </span>
+                )}
+
+                {isOmni && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <StatusPill tone={host.psqlInstalled ? 'emerald' : 'amber'}>
+                      {host.psqlInstalled
+                        ? host.psqlVersion || 'psql Ready'
+                        : 'psql Client Missing'}
                     </StatusPill>
                   </span>
                 )}
@@ -2556,13 +2962,15 @@ export default function LocalCloudEmulatorsStudio({
                     disabled={startBlocked || !d.port}
                     title={
                       startBlocked
-                        ? 'Install the SDK component or switch Runtime Mode to DOCKER first'
+                        ? isOmni
+                          ? 'Start Docker or Podman daemon to launch google/alloydbomni container'
+                          : 'Install the SDK component or switch Runtime Mode to DOCKER first'
                         : undefined
                     }
                     featureId="EMU_BTN_START_EMULATOR"
                     ariaLabel={`Start Emulator ${meta.short}`}
                   >
-                    Start Emulator
+                    {isOmni ? 'Start Omni Container' : 'Start Emulator'}
                   </Btn>
                 )}
                 {running && (
@@ -2574,7 +2982,7 @@ export default function LocalCloudEmulatorsStudio({
                     featureId="EMU_BTN_STOP_EMULATOR"
                     ariaLabel={`Stop Emulator ${meta.short}`}
                   >
-                    Stop Emulator
+                    {isOmni ? 'Stop Omni Container' : 'Stop Emulator'}
                   </Btn>
                 )}
                 <Btn
@@ -2594,7 +3002,17 @@ export default function LocalCloudEmulatorsStudio({
                 >
                   Open Workbench
                 </Btn>
-                {!em.componentInstalled && (
+                {isOmni && navigateStudio && (
+                  <Btn
+                    icon={Layers}
+                    onClick={() => navigateStudio('ALLOYDB_STUDIO', 'LIVE_SQL_AND_OMNI')}
+                    featureId="EMU_BTN_OPEN_ALLOYDB_STUDIO"
+                    ariaLabel="Open AlloyDB Mastery Studio"
+                  >
+                    AlloyDB Studio
+                  </Btn>
+                )}
+                {!em.componentInstalled && !em.requiresContainerRuntime && (
                   <Btn
                     icon={Download}
                     onClick={() => handleInstall(type)}
@@ -2725,10 +3143,20 @@ export default function LocalCloudEmulatorsStudio({
               icon={Play}
               onClick={() => handleStart(workbenchType)}
               busy={busy === `start-${workbenchType}`}
-              disabled={!(portDraft[workbenchType]?.port || wbEm.port)}
+              disabled={
+                !(portDraft[workbenchType]?.port || wbEm.port) ||
+                (workbenchType === 'ALLOYDB_OMNI' && !host.containerRuntimeAvailable)
+              }
+              title={
+                workbenchType === 'ALLOYDB_OMNI' && !host.containerRuntimeAvailable
+                  ? 'Start Docker or Podman daemon to launch google/alloydbomni container'
+                  : undefined
+              }
               featureId="EMU_BTN_START_SELECTED"
             >
-              Start Selected Emulator
+              {workbenchType === 'ALLOYDB_OMNI'
+                ? 'Start Omni Container'
+                : 'Start Selected Emulator'}
             </Btn>
           )}
         </div>
@@ -2801,6 +3229,20 @@ export default function LocalCloudEmulatorsStudio({
           copiedKey={copiedKey}
         />
       )}
+      {workbenchType === 'ALLOYDB_OMNI' && (
+        <AlloyDbOmniPanel
+          run={runWorkbench}
+          busy={wbBusyAction}
+          running={wbRunning}
+          em={wbEm}
+          psqlInstalled={Boolean(host.psqlInstalled ?? wbEm?.psqlInstalled)}
+          psqlVersion={host.psqlVersion || wbEm?.psqlVersion}
+          toast={toast}
+          copy={copy}
+          copiedKey={copiedKey}
+          navigateStudio={navigateStudio}
+        />
+      )}
     </div>
   );
 
@@ -2837,6 +3279,14 @@ export default function LocalCloudEmulatorsStudio({
           count: `${counts.spannerInstances ?? 0} instance(s)`,
           names: (assets.spannerInstances || []).map((i) => i.shortName),
           api: apiStatus.spanner,
+        };
+      case 'ALLOYDB_OMNI':
+        return {
+          count: `${counts.alloydbClusters ?? 0} AlloyDB cluster(s)`,
+          names: (assets.alloydbClusters || []).map((c) =>
+            c.location ? `${c.shortName} (${c.location})` : c.shortName
+          ),
+          api: apiStatus.alloydb,
         };
       default:
         return {
@@ -3010,7 +3460,7 @@ export default function LocalCloudEmulatorsStudio({
                 </tr>
               ))}
               <tr className="border-t border-zinc-300 dark:border-zinc-700 font-bold text-zinc-900 dark:text-zinc-100">
-                <td className="px-2.5 py-1.5">All 5 services</td>
+                <td className="px-2.5 py-1.5">All {emulators.length || EMULATOR_ORDER.length} services</td>
                 <td className="px-2.5 py-1.5 text-emerald-700 dark:text-emerald-300">
                   {fmtUsd(burnTotal)}/hr
                 </td>

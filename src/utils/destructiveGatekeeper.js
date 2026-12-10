@@ -805,6 +805,7 @@ export function classifyDestructiveAxiosConfig(config) {
         DATASTORE: 'Cloud Datastore Emulator',
         SPANNER: 'Cloud Spanner Emulator',
         BIGTABLE: 'Cloud Bigtable Emulator',
+        ALLOYDB_OMNI: 'AlloyDB Omni (PG 18.4 Local Container)',
       };
       const emuEnvMap = {
         PUBSUB: 'PUBSUB_EMULATOR_HOST',
@@ -812,6 +813,7 @@ export function classifyDestructiveAxiosConfig(config) {
         DATASTORE: 'DATASTORE_EMULATOR_HOST',
         SPANNER: 'SPANNER_EMULATOR_HOST',
         BIGTABLE: 'BIGTABLE_EMULATOR_HOST',
+        ALLOYDB_OMNI: 'ALLOYDB_OMNI_DATABASE_URL',
       };
       const emuFriendly = emuDisplayMap[emuType] || `${emuType} Local Emulator`;
       const emuEnvName = emuEnvMap[emuType] || `${emuType}_EMULATOR_HOST`;
@@ -838,7 +840,7 @@ export function classifyDestructiveAxiosConfig(config) {
             resourceKind:
               'Google Cloud SDK Local Emulator Fleet (gcloud beta emulators / Docker)',
             targetName:
-              'All Running Local Emulators (Pub/Sub, Firestore, Datastore, Spanner, Bigtable)',
+              'All Running Local Emulators (Pub/Sub, Firestore, Datastore, Spanner, Bigtable, AlloyDB Omni)',
             location: '127.0.0.1 (Local Host)',
             projectId,
             method: 'STOP ALL LOCAL EMULATORS',
@@ -846,8 +848,8 @@ export function classifyDestructiveAxiosConfig(config) {
             confirmLabel: 'Confirm & Stop All Running Emulators',
             cancelToast:
               'Stop All Local Emulators cancelled — local emulator processes remain active.',
-            laymanSummary: `In Plain English: Terminates every currently running Google Cloud emulator process group on your local workstation (127.0.0.1) and drops any ephemeral in-memory Pub/Sub messages, Firestore documents, Datastore entities, or Spanner SQL tables. Live cloud resources in Google Cloud project "${projectId}" remain 100% untouched.`,
-            whatHappensNext: `1. Sends SIGTERM (with clean process-group cleanup) to all active local emulator processes and stops any managed cloudpulse-emu-* Docker containers.\n2. Releases bound localhost TCP ports (8081, 8085, 8086, 8089, 9010/9020) on 127.0.0.1.\n3. Clears ephemeral in-memory emulator sessions while leaving cloud resources in "${projectId}" untouched.`,
+            laymanSummary: `In Plain English: Terminates every currently running Google Cloud emulator process group and managed AlloyDB Omni container on your local workstation (127.0.0.1) and drops any ephemeral in-memory Pub/Sub messages, Firestore documents, Datastore entities, Spanner tables, or non-persisted PG data. Live cloud resources in Google Cloud project "${projectId}" remain 100% untouched.`,
+            whatHappensNext: `1. Sends SIGTERM (with clean process-group cleanup) to all active local emulator processes and stops any managed cloudpulse-emu-* Docker/Podman containers.\n2. Releases bound localhost TCP ports (5433, 8081, 8085, 8086, 8089, 9010/9020) on 127.0.0.1.\n3. Clears ephemeral in-memory emulator sessions while leaving cloud resources in "${projectId}" untouched.`,
             costWarning:
               'ZERO CLOUD COST ($0.00/HR): Local emulators run strictly on 127.0.0.1 using workstation CPU/RAM and incur $0.00 in Google Cloud charges.',
             impactWarning:
@@ -1022,7 +1024,38 @@ export function classifyDestructiveAxiosConfig(config) {
             impactWarning: `Permanently deletes local table "${tbl}" from the running Bigtable emulator on 127.0.0.1.`,
           };
         }
-        // Exempt non-destructive local workbench actions (LIST_TOPICS, CREATE_TOPIC, PUBLISH_MESSAGE, PULL_MESSAGES, LIST_ENTITIES, PUT_ENTITY, LIST_DOCUMENTS, UPSERT_DOCUMENT, GET_ACTIVE_RULES, SAVE_RULES_FILE, LIST_INSTANCES, BOOTSTRAP_INSTANCE_DB, EXECUTE_SQL, LIST_TABLES, CREATE_TABLE_WITH_FAMILY, PUT_CELL, READ_ROWS, PROBE_PORT)
+        if (
+          wbAct === 'EXECUTE_PSQL' &&
+          /\b(DROP\s+(TABLE|SCHEMA|DATABASE|INDEX|EXTENSION)|TRUNCATE)\b/i.test(
+            String(body.sql || '')
+          )
+        ) {
+          const sqlPreview = String(body.sql || '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .slice(0, 80);
+          return {
+            gateType: 'DELETE',
+            releaseTrack: 'GA',
+            title: 'Execute Destructive DROP / TRUNCATE SQL on Local AlloyDB Omni (127.0.0.1)?',
+            headerBadge: 'Local AlloyDB Omni PostgreSQL 18 Destructive DDL Gatekeeper',
+            targetLabel: 'Target Local PostgreSQL Statement',
+            resourceKind: 'Local AlloyDB Omni Container (ALLOYDB_OMNI_DATABASE_URL)',
+            targetName: `${body.dbName || 'postgres'} :: ${sqlPreview}`,
+            location: '127.0.0.1 (Local Host)',
+            projectId,
+            method: 'EXECUTE DESTRUCTIVE LOCAL PSQL',
+            endpoint: rawUrl,
+            confirmLabel: 'Confirm & Run Destructive Local SQL',
+            cancelToast: 'Destructive local PostgreSQL statement cancelled.',
+            laymanSummary: `In Plain English: Runs "${sqlPreview}" via /usr/bin/psql against your local AlloyDB Omni / PostgreSQL instance on 127.0.0.1, permanently dropping or truncating the targeted local table/object. Live Cloud AlloyDB clusters in project "${projectId}" are 100% untouched.`,
+            whatHappensNext: `1. Executes /usr/bin/psql -h 127.0.0.1 against database "${body.dbName || 'postgres'}".\n2. Commits the DROP or TRUNCATE DDL inside the local container.\n3. Returns the PostgreSQL command tag to the Interactive Workbench.`,
+            costWarning:
+              'ZERO CLOUD COST ($0.00): Local AlloyDB Omni queries run strictly on 127.0.0.1 at $0.00 Google Cloud cost.',
+            impactWarning: `Permanently drops or truncates local data matched by "${sqlPreview}" on 127.0.0.1.`,
+          };
+        }
+        // Exempt non-destructive local workbench actions (LIST_TOPICS, CREATE_TOPIC, PUBLISH_MESSAGE, PULL_MESSAGES, LIST_ENTITIES, PUT_ENTITY, LIST_DOCUMENTS, UPSERT_DOCUMENT, GET_ACTIVE_RULES, SAVE_RULES_FILE, LIST_INSTANCES, BOOTSTRAP_INSTANCE_DB, EXECUTE_SQL, LIST_TABLES, CREATE_TABLE_WITH_FAMILY, PUT_CELL, READ_ROWS, INTROSPECT_OMNI, EXECUTE_PSQL, PROBE_PORT)
         return null;
       }
     }

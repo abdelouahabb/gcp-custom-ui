@@ -4711,7 +4711,7 @@ function CloudPulseCockpit() {
                                   { id: 'STARTUP_10X', label: 'Startup 10X', meta: 'Scale & Credit Radar' },
                                   { id: 'INNOVATION_LAB', label: '2026 Innovation', meta: 'Beyond-Console Studios' },
                                   { id: 'MCP_HUB', label: 'MCP Servers', meta: 'Official MCP Hub' },
-                                  { id: 'LOCAL_EMULATORS', label: 'Local Emulators', meta: '5 Local $0/hr Emulators' },
+                                  { id: 'LOCAL_EMULATORS', label: 'Local Emulators', meta: '6 Local $0/hr Emulators' },
                                   { id: 'CLOUD_NEXUS', label: 'Terraform & Vertex', meta: 'Drift & Multi-Model Arena' },
                                   { id: 'GLOBAL_MAP', label: 'Global Map', meta: '40 Regions & Carbon' },
                                 ],
@@ -5027,7 +5027,7 @@ function CloudPulseCockpit() {
                 <div className="space-y-4">
                   <CollapsibleArchitecturePipelineBar
                     label="Local 127.0.0.1 $0.00 Twin -> Cloud Serverless & Database Architecture Chain"
-                    chainSummary="Pub/Sub · Firestore · Datastore · Spanner · Bigtable Local Emulators -> Cloud Run & Lakehouse"
+                    chainSummary="Pub/Sub · Firestore · Datastore · Spanner · Bigtable · AlloyDB Omni (PG 18) Local Emulators -> Cloud Run & Lakehouse"
                   >
                     <DataLakehouseAiPipelineBar
                       projectId={selectedProjectId}

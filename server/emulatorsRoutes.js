@@ -123,9 +123,30 @@ export const EMULATOR_CATALOG = {
     protocol: 'gRPC (cbt / Client SDK)',
     cloudConsoleBurnUsdPerHr: 0.65,
   },
+  ALLOYDB_OMNI: {
+    emulatorType: 'ALLOYDB_OMNI',
+    displayName: 'AlloyDB Omni (PG 18.4 — Express Twin)',
+    gcloudSubcommand: null,
+    defaultPort: 5433,
+    defaultRestPort: null,
+    envVarName: 'ALLOYDB_OMNI_DATABASE_URL',
+    componentId: 'google/alloydbomni:18.4.0',
+    requiresJava25: false,
+    requiresContainerRuntime: true,
+    dockerImage: 'google/alloydbomni:18.4.0',
+    protocol: 'PostgreSQL 18 Wire Protocol (:5433 · psql + SCaNN)',
+    cloudConsoleBurnUsdPerHr: 0.38,
+  },
 };
 
-const EMULATOR_ORDER = ['PUBSUB', 'FIRESTORE', 'DATASTORE', 'SPANNER', 'BIGTABLE'];
+const EMULATOR_ORDER = [
+  'PUBSUB',
+  'FIRESTORE',
+  'DATASTORE',
+  'SPANNER',
+  'BIGTABLE',
+  'ALLOYDB_OMNI',
+];
 
 // Managed runtime registry keyed by emulatorType
 const managedRegistry = new Map();
@@ -135,12 +156,14 @@ for (const key of EMULATOR_ORDER) {
     emulatorType: key,
     port: spec.defaultPort,
     restPort: spec.defaultRestPort,
-    runtimeMode: 'GCLOUD_CLI',
+    runtimeMode: spec.requiresContainerRuntime ? 'DOCKER' : 'GCLOUD_CLI',
     storeOnDisk: false,
     enableFaultInjection: false,
     firestoreEdition: 'standard',
     firestoreRulesText: '',
     firestoreRulesPath: null,
+    omniImageTag: '18.4.0',
+    omniPassword: 'localdevpass',
     child: null,
     pid: null,
     containerName: `cloudpulse-emu-${key.toLowerCase()}`,
@@ -299,9 +322,59 @@ async function measureProcessRssMb(pid) {
   return Math.round((totalKb / 1024) * 10) / 10;
 }
 
-async function inspectDockerContainerPid(containerName) {
+function parseCsvTable(csvText) {
+  const text = String(csvText || '').trim();
+  if (!text) return { columns: [], rows: [] };
+  const matrix = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i += 1;
+      row.push(cell);
+      matrix.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    matrix.push(row);
+  }
+  if (matrix.length === 0) return { columns: [], rows: [] };
+  const headers = matrix[0];
+  const columns = headers.map((h, idx) => ({ name: h || `col_${idx}`, type: 'TEXT' }));
+  const rows = matrix.slice(1).map((vals) => {
+    const obj = {};
+    columns.forEach((c, idx) => {
+      obj[c.name] = vals[idx] ?? '';
+    });
+    return obj;
+  });
+  return { columns, rows };
+}
+
+async function inspectDockerContainerPid(containerName, runtimeBin = 'docker') {
   const res = await execFileSafe(
-    'docker',
+    runtimeBin,
     ['inspect', '--format', '{{.State.Running}}:{{.State.Pid}}', containerName],
     2000
   );
@@ -387,17 +460,20 @@ async function checkHostReadiness(forceRefresh = false) {
     const componentFilter =
       'id:(pubsub-emulator OR cloud-firestore-emulator OR cloud-spanner-emulator OR bigtable OR cloud-datastore-emulator OR cbt)';
 
-    const [gcloudVerRes, gcloudCompRes, javaRes, dockerRes, cbtBinPath] = await Promise.all([
-      execFileSafe('gcloud', ['--version'], 5000),
-      execFileSafe(
-        'gcloud',
-        ['components', 'list', `--filter=${componentFilter}`, '--format=json'],
-        7000
-      ),
-      execFileSafe('java', ['-version'], 3500),
-      execFileSafe('docker', ['info', '--format', '{{json .ServerVersion}}'], 4000),
-      resolveCbtBinaryPath(),
-    ]);
+    const [gcloudVerRes, gcloudCompRes, javaRes, dockerRes, podmanRes, psqlRes, cbtBinPath] =
+      await Promise.all([
+        execFileSafe('gcloud', ['--version'], 5000),
+        execFileSafe(
+          'gcloud',
+          ['components', 'list', `--filter=${componentFilter}`, '--format=json'],
+          7000
+        ),
+        execFileSafe('java', ['-version'], 3500),
+        execFileSafe('docker', ['info', '--format', '{{json .ServerVersion}}'], 4000),
+        execFileSafe('podman', ['version', '--format', '{{.Version}}'], 3500),
+        execFileSafe('psql', ['--version'], 2500),
+        resolveCbtBinaryPath(),
+      ]);
 
     const gcloudCombined = `${gcloudVerRes.stdout}\n${gcloudVerRes.stderr}`;
     const sdkMatch = gcloudCombined.match(/Google Cloud SDK\s+([0-9.]+)/i);
@@ -436,6 +512,29 @@ async function checkHostReadiness(forceRefresh = false) {
         dockerVersion = cleaned;
       }
     }
+
+    let podmanAvailable = false;
+    let podmanVersion = null;
+    if (podmanRes.ok && podmanRes.stdout.trim()) {
+      podmanAvailable = true;
+      podmanVersion = podmanRes.stdout.trim().split(/\r?\n/)[0].slice(0, 32);
+    }
+
+    const containerRuntimeAvailable = Boolean(dockerAvailable || podmanAvailable);
+    const containerRuntimeBin = dockerAvailable
+      ? 'docker'
+      : podmanAvailable
+        ? 'podman'
+        : null;
+    const containerRuntimeVersion = dockerVersion || podmanVersion || null;
+
+    const psqlInstalled = Boolean(psqlRes.ok && psqlRes.stdout.trim());
+    const psqlVersionMatch = String(psqlRes.stdout || '').match(/([0-9]+\.[0-9]+(?:\.[0-9]+)?)/);
+    const psqlVersion = psqlVersionMatch
+      ? psqlVersionMatch[1]
+      : psqlInstalled
+        ? psqlRes.stdout.trim().slice(0, 32)
+        : null;
 
     const componentsById = {};
     const componentsList = [];
@@ -500,6 +599,13 @@ async function checkHostReadiness(forceRefresh = false) {
       java25Ready,
       dockerAvailable,
       dockerVersion,
+      podmanAvailable,
+      podmanVersion,
+      containerRuntimeAvailable,
+      containerRuntimeBin,
+      containerRuntimeVersion,
+      psqlInstalled,
+      psqlVersion,
       cbtInstalled,
       cbtBinPath: cbtBinPath || null,
       components: componentsList,
@@ -538,9 +644,11 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
       ? Boolean(primaryProbe.open || restProbe.open)
       : Boolean(primaryProbe.open);
 
+  const isOmni = spec.emulatorType === 'ALLOYDB_OMNI';
+  const containerBin = hostReadiness?.containerRuntimeBin || 'docker';
   let effectivePid = entry.pid && isPidAlive(entry.pid) ? entry.pid : null;
-  if (!effectivePid && portOpen && entry.runtimeMode === 'DOCKER') {
-    effectivePid = await inspectDockerContainerPid(entry.containerName);
+  if (!effectivePid && portOpen && (entry.runtimeMode === 'DOCKER' || isOmni)) {
+    effectivePid = await inspectDockerContainerPid(entry.containerName, containerBin);
   }
   const rssMb = effectivePid ? await measureProcessRssMb(effectivePid) : null;
   const uptimeSec =
@@ -549,16 +657,23 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
       : null;
 
   const compMeta = hostReadiness?.componentsById?.[spec.componentId] || null;
-  const componentInstalled = Boolean(compMeta?.installed);
+  const componentInstalled = isOmni
+    ? Boolean(hostReadiness?.containerRuntimeAvailable || portOpen)
+    : Boolean(compMeta?.installed);
   const javaSatisfied = !spec.requiresJava25 || Boolean(hostReadiness?.java25Ready);
 
   let installHint = null;
-  if (!componentInstalled) {
+  if (isOmni && !hostReadiness?.containerRuntimeAvailable && !portOpen) {
+    installHint =
+      'Install Docker or Podman (sudo apt-get install -y docker.io || sudo apt-get install -y podman) to pull google/alloydbomni:18.4.0, or point Port to an existing local PostgreSQL instance.';
+  } else if (!componentInstalled) {
     installHint = `gcloud components install ${spec.componentId} --quiet`;
   } else if (spec.requiresJava25 && !javaSatisfied) {
     installHint =
       'Requires OpenJDK 25+ JRE for GCLOUD_CLI mode (sudo apt-get install -y openjdk-25-jre-headless) or run via DOCKER mode.';
   }
+
+  const omniTag = entry.omniImageTag || '18.4.0';
 
   return {
     emulatorType: spec.emulatorType,
@@ -567,11 +682,13 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
     status: portOpen ? 'RUNNING' : 'STOPPED',
     readinessState: portOpen
       ? 'RUNNING'
-      : !componentInstalled
-        ? 'SDK_COMPONENT_MISSING'
-        : !javaSatisfied
-          ? 'JAVA_25_REQUIRED_OR_DOCKER'
-          : 'READY',
+      : isOmni && !hostReadiness?.containerRuntimeAvailable
+        ? 'CONTAINER_RUNTIME_REQUIRED'
+        : !componentInstalled
+          ? 'SDK_COMPONENT_MISSING'
+          : !javaSatisfied
+            ? 'JAVA_25_REQUIRED_OR_DOCKER'
+            : 'READY',
     port,
     restPort,
     hostPort: `127.0.0.1:${port}`,
@@ -585,7 +702,11 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
     uptimeSec,
     startedAt: portOpen ? entry.startedAt : null,
     startedForProject: portOpen ? entry.startedForProject || projectId : null,
-    runtimeMode: entry.runtimeMode || 'GCLOUD_CLI',
+    runtimeMode: isOmni ? 'DOCKER' : entry.runtimeMode || 'GCLOUD_CLI',
+    requiresContainerRuntime: Boolean(spec.requiresContainerRuntime),
+    omniImageTag: isOmni ? omniTag : undefined,
+    psqlInstalled: isOmni ? Boolean(hostReadiness?.psqlInstalled) : undefined,
+    psqlVersion: isOmni ? hostReadiness?.psqlVersion || null : undefined,
     storeOnDisk: Boolean(entry.storeOnDisk),
     enableFaultInjection:
       spec.emulatorType === 'SPANNER' ? Boolean(entry.enableFaultInjection) : undefined,
@@ -608,8 +729,10 @@ async function buildEmulatorStatusItem(emulatorType, hostReadiness, projectId) {
       return fs.readdirSync(dir).length > 0;
     })(),
     envVarName: spec.envVarName,
-    envVarValue: `127.0.0.1:${port}`,
-    componentId: spec.componentId,
+    envVarValue: isOmni
+      ? `postgresql://postgres:${entry.omniPassword || 'localdevpass'}@127.0.0.1:${port}/postgres`
+      : `127.0.0.1:${port}`,
+    componentId: isOmni ? `google/alloydbomni:${omniTag}` : spec.componentId,
     componentInstalled,
     componentVersion: compMeta?.version || null,
     requiresJava25: spec.requiresJava25,
@@ -635,18 +758,21 @@ async function fetchLiveCloudAssets(projectId, getLocalOrMetadataAccessToken) {
     firestoreDatabases: [],
     spannerInstances: [],
     bigtableInstances: [],
+    alloydbClusters: [],
     counts: {
       pubsubTopics: 0,
       pubsubSubscriptions: 0,
       firestoreDatabases: 0,
       spannerInstances: 0,
       bigtableInstances: 0,
+      alloydbClusters: 0,
     },
     apiStatus: {
       pubsub: 'UNAUTHENTICATED',
       firestore: 'UNAUTHENTICATED',
       spanner: 'UNAUTHENTICATED',
       bigtable: 'UNAUTHENTICATED',
+      alloydb: 'UNAUTHENTICATED',
     },
   };
 
@@ -680,23 +806,27 @@ async function fetchLiveCloudAssets(projectId, getLocalOrMetadataAccessToken) {
     }
   };
 
-  const [topicsRes, subsRes, firestoreRes, spannerRes, bigtableRes] = await Promise.all([
-    safeGet(
-      `https://pubsub.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/topics?pageSize=100`
-    ),
-    safeGet(
-      `https://pubsub.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/subscriptions?pageSize=100`
-    ),
-    safeGet(
-      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases`
-    ),
-    safeGet(
-      `https://spanner.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances?pageSize=50`
-    ),
-    safeGet(
-      `https://bigtableadmin.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/instances`
-    ),
-  ]);
+  const [topicsRes, subsRes, firestoreRes, spannerRes, bigtableRes, alloydbRes] =
+    await Promise.all([
+      safeGet(
+        `https://pubsub.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/topics?pageSize=100`
+      ),
+      safeGet(
+        `https://pubsub.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/subscriptions?pageSize=100`
+      ),
+      safeGet(
+        `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases`
+      ),
+      safeGet(
+        `https://spanner.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances?pageSize=50`
+      ),
+      safeGet(
+        `https://bigtableadmin.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/instances`
+      ),
+      safeGet(
+        `https://alloydb.googleapis.com/v1beta/projects/${encodeURIComponent(projectId)}/locations/-/clusters`
+      ),
+    ]);
 
   const pubsubTopics = (topicsRes.ok ? topicsRes.data?.topics || [] : []).map((t) => ({
     name: extractShortId(t.name),
@@ -748,6 +878,21 @@ async function fetchLiveCloudAssets(projectId, getLocalOrMetadataAccessToken) {
     })
   );
 
+  const alloydbClusters = (alloydbRes.ok ? alloydbRes.data?.clusters || [] : []).map((cl) => {
+    const parts = String(cl.name || '').split('/');
+    const locIdx = parts.indexOf('locations');
+    const location = locIdx >= 0 && parts[locIdx + 1] ? parts[locIdx + 1] : 'global';
+    return {
+      name: extractShortId(cl.name),
+      shortName: extractShortId(cl.name),
+      fullName: cl.name,
+      location,
+      databaseVersion: cl.databaseVersion || 'POSTGRES_18',
+      state: cl.state || null,
+      subscriptionType: cl.subscriptionType || null,
+    };
+  });
+
   const classifyStatus = (r) =>
     r.ok ? 'ENABLED' : r.disabled ? 'API_DISABLED' : r.status === 403 ? 'PERMISSION_DENIED' : 'UNAVAILABLE';
 
@@ -757,18 +902,21 @@ async function fetchLiveCloudAssets(projectId, getLocalOrMetadataAccessToken) {
     firestoreDatabases,
     spannerInstances,
     bigtableInstances,
+    alloydbClusters,
     counts: {
       pubsubTopics: pubsubTopics.length,
       pubsubSubscriptions: pubsubSubscriptions.length,
       firestoreDatabases: firestoreDatabases.length,
       spannerInstances: spannerInstances.length,
       bigtableInstances: bigtableInstances.length,
+      alloydbClusters: alloydbClusters.length,
     },
     apiStatus: {
       pubsub: classifyStatus(topicsRes),
       firestore: classifyStatus(firestoreRes),
       spanner: classifyStatus(spannerRes),
       bigtable: classifyStatus(bigtableRes),
+      alloydb: classifyStatus(alloydbRes),
     },
   };
 }
@@ -805,9 +953,11 @@ function buildEnvExportBundle(projectId, emulators) {
   const spGrpc = byType.SPANNER?.port || 9010;
   const spRest = byType.SPANNER?.restPort || 9020;
   const btPort = byType.BIGTABLE?.port || 8089;
+  const omniPort = byType.ALLOYDB_OMNI?.port || 5433;
+  const omniTag = byType.ALLOYDB_OMNI?.omniImageTag || '18.4.0';
 
   const dockerCompose = [
-    `# docker-compose.emulators.yml — $0.00/hr Local GCP Parity Suite (${projectId})`,
+    `# docker-compose.emulators.yml — $0.00/hr Local GCP 6-Engine Parity Suite (${projectId})`,
     `services:`,
     `  pubsub-emulator:`,
     `    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators`,
@@ -834,25 +984,32 @@ function buildEnvExportBundle(projectId, emulators) {
     `    command: gcloud beta emulators bigtable start --project=${projectId} --host-port=0.0.0.0:${btPort} --quiet`,
     `    ports:`,
     `      - "127.0.0.1:${btPort}:${btPort}"`,
+    `  alloydb-omni:`,
+    `    image: google/alloydbomni:${omniTag}`,
+    `    environment:`,
+    `      POSTGRES_PASSWORD: localdevpass`,
+    `    ports:`,
+    `      - "127.0.0.1:${omniPort}:5432"`,
   ].join('\n');
 
   const nodejsSnippet = [
-    `// Node.js — Official @google-cloud/* SDKs auto-detect *_EMULATOR_HOST`,
+    `// Node.js — Official @google-cloud/* SDKs + pg (AlloyDB Omni / Express PG 18)`,
     `process.env.GOOGLE_CLOUD_PROJECT = '${projectId}';`,
     `process.env.PUBSUB_EMULATOR_HOST = '127.0.0.1:${psPort}';`,
     `process.env.DATASTORE_EMULATOR_HOST = '127.0.0.1:${dsPort}';`,
     `process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:${fsPort}';`,
     `process.env.SPANNER_EMULATOR_HOST = '127.0.0.1:${spGrpc}';`,
     `process.env.BIGTABLE_EMULATOR_HOST = '127.0.0.1:${btPort}';`,
+    `process.env.DATABASE_URL = 'postgresql://postgres:localdevpass@127.0.0.1:${omniPort}/postgres';`,
     ``,
     `import { PubSub } from '@google-cloud/pubsub';`,
-    `import { Datastore } from '@google-cloud/datastore';`,
+    `import pg from 'pg';`,
     `const pubsub = new PubSub({ projectId: '${projectId}' });`,
-    `const datastore = new Datastore({ projectId: '${projectId}' });`,
+    `const alloyPool = new pg.Pool({ connectionString: process.env.DATABASE_URL });`,
   ].join('\n');
 
   const pythonSnippet = [
-    `# Python — google-cloud-* client libraries auto-bind to *_EMULATOR_HOST`,
+    `# Python — google-cloud-* SDKs + psycopg (AlloyDB Omni / Express PG 18)`,
     `import os`,
     `os.environ["GOOGLE_CLOUD_PROJECT"] = "${projectId}"`,
     `os.environ["PUBSUB_EMULATOR_HOST"] = "127.0.0.1:${psPort}"`,
@@ -860,6 +1017,7 @@ function buildEnvExportBundle(projectId, emulators) {
     `os.environ["FIRESTORE_EMULATOR_HOST"] = "127.0.0.1:${fsPort}"`,
     `os.environ["SPANNER_EMULATOR_HOST"] = "127.0.0.1:${spGrpc}"`,
     `os.environ["BIGTABLE_EMULATOR_HOST"] = "127.0.0.1:${btPort}"`,
+    `os.environ["DATABASE_URL"] = "postgresql://postgres:localdevpass@127.0.0.1:${omniPort}/postgres"`,
     ``,
     `from google.cloud import pubsub_v1, datastore`,
     `publisher = pubsub_v1.PublisherClient()`,
@@ -867,7 +1025,7 @@ function buildEnvExportBundle(projectId, emulators) {
   ].join('\n');
 
   const goSnippet = [
-    `// Go — cloud.google.com/go/* honours *_EMULATOR_HOST automatically`,
+    `// Go — cloud.google.com/go/* + pgx/v5 (AlloyDB Omni / Express PG 18)`,
     `package main`,
     ``,
     `import (`,
@@ -879,6 +1037,7 @@ function buildEnvExportBundle(projectId, emulators) {
     `func connectLocalEmulator(ctx context.Context) (*pubsub.Client, error) {`,
     `\t_ = os.Setenv("PUBSUB_EMULATOR_HOST", "127.0.0.1:${psPort}")`,
     `\t_ = os.Setenv("SPANNER_EMULATOR_HOST", "127.0.0.1:${spGrpc}")`,
+    `\t_ = os.Setenv("DATABASE_URL", "postgresql://postgres:localdevpass@127.0.0.1:${omniPort}/postgres")`,
     `\treturn pubsub.NewClient(ctx, "${projectId}")`,
     `}`,
   ].join('\n');
@@ -902,6 +1061,9 @@ function buildSpawnCommandAndArgs({
   port,
   restPort,
   runtimeMode,
+  containerBin = 'docker',
+  omniImageTag = '18.4.0',
+  omniPassword = 'localdevpass',
   storeOnDisk,
   enableFaultInjection,
   firestoreEdition,
@@ -912,10 +1074,30 @@ function buildSpawnCommandAndArgs({
   containerName,
 }) {
   const spec = EMULATOR_CATALOG[emulatorType];
+  if (emulatorType === 'ALLOYDB_OMNI') {
+    const runArgs = [
+      'run',
+      '--rm',
+      '--name',
+      containerName,
+      '-e',
+      `POSTGRES_PASSWORD=${omniPassword}`,
+      '-p',
+      `127.0.0.1:${port}:5432`,
+    ];
+    if (storeOnDisk && dataDir) {
+      const pgVolDir = path.join(dataDir, 'pgdata');
+      fs.mkdirSync(pgVolDir, { recursive: true });
+      runArgs.push('-e', 'PGDATA=/var/lib/postgresql/data/pgdata', '-v', `${pgVolDir}:/var/lib/postgresql/data`);
+    }
+    runArgs.push(`google/alloydbomni:${omniImageTag}`);
+    return { cmd: containerBin || 'docker', args: runArgs };
+  }
+
   if (runtimeMode === 'DOCKER') {
     if (emulatorType === 'SPANNER') {
       return {
-        cmd: 'docker',
+        cmd: containerBin || 'docker',
         args: [
           'run',
           '--rm',
@@ -949,7 +1131,7 @@ function buildSpawnCommandAndArgs({
     innerArgs.push('--quiet');
 
     return {
-      cmd: 'docker',
+      cmd: containerBin || 'docker',
       args: [
         'run',
         '--rm',
@@ -1069,7 +1251,10 @@ async function stopSingleEmulator(emulatorType) {
   }
 
   if (entry.runtimeMode === 'DOCKER' || entry.containerName) {
-    await execFileSafe('docker', ['rm', '-f', entry.containerName], 3500);
+    await Promise.all([
+      execFileSafe('docker', ['rm', '-f', entry.containerName], 3500),
+      execFileSafe('podman', ['rm', '-f', entry.containerName], 3500),
+    ]);
   }
 
   const deadline = Date.now() + 1500;
@@ -1113,12 +1298,15 @@ async function startSingleEmulator({
   enableFaultInjection,
   firestoreEdition,
   firestoreRulesText,
+  omniImageTag,
+  omniPassword,
 }) {
   const spec = EMULATOR_CATALOG[emulatorType];
   const entry = managedRegistry.get(emulatorType);
-  const normalizedMode = String(runtimeMode || 'GCLOUD_CLI').toUpperCase() === 'DOCKER'
-    ? 'DOCKER'
-    : 'GCLOUD_CLI';
+  const normalizedMode =
+    spec.requiresContainerRuntime || String(runtimeMode || 'GCLOUD_CLI').toUpperCase() === 'DOCKER'
+      ? 'DOCKER'
+      : 'GCLOUD_CLI';
 
   const portCheck = validateLocalPort(port, entry.port || spec.defaultPort);
   if (!portCheck.ok) {
@@ -1176,22 +1364,26 @@ async function startSingleEmulator({
   }
 
   const hostReadiness = await checkHostReadiness(false);
+  const containerBin = hostReadiness.containerRuntimeBin || 'docker';
   if (normalizedMode === 'DOCKER') {
-    if (!hostReadiness.dockerAvailable) {
+    if (!hostReadiness.containerRuntimeAvailable) {
       return {
         httpStatus: 422,
         payload: {
           ok: false,
           emulatorType,
           runtimeMode: normalizedMode,
-          error: 'Docker Engine is not available or not running on this host.',
-          stderrTail: 'docker info failed to connect to local Docker daemon.',
-          installCommand: 'sudo systemctl start docker',
-          manualInstallCmd: 'sudo systemctl start docker',
+          error:
+            emulatorType === 'ALLOYDB_OMNI'
+              ? 'AlloyDB Omni runs as a local container (google/alloydbomni:18.4.0) and requires Docker or Podman on this host.'
+              : 'Docker / Podman Engine is not available or not running on this host.',
+          stderrTail: 'No reachable local Docker or Podman daemon detected.',
+          installCommand: 'sudo apt-get update && sudo apt-get install -y docker.io',
+          manualInstallCmd: 'sudo apt-get update && sudo apt-get install -y docker.io',
         },
       };
     }
-    await execFileSafe('docker', ['rm', '-f', entry.containerName], 3500);
+    await execFileSafe(containerBin, ['rm', '-f', entry.containerName], 3500);
   }
 
   const dataDir = path.join(EMULATOR_STATE_ROOT, `${emulatorType.toLowerCase()}-${projectId}`);
@@ -1245,12 +1437,22 @@ async function startSingleEmulator({
     firestoreExportDir = savedExportDir;
   }
 
+  const cleanOmniTag =
+    String(omniImageTag || entry.omniImageTag || '18.4.0')
+      .trim()
+      .replace(/[^a-zA-Z0-9_.-]/g, '') || '18.4.0';
+  const cleanOmniPass =
+    String(omniPassword || entry.omniPassword || 'localdevpass').trim() || 'localdevpass';
+
   const { cmd, args } = buildSpawnCommandAndArgs({
     emulatorType,
     projectId,
     port: targetPort,
     restPort: targetRestPort,
     runtimeMode: normalizedMode,
+    containerBin,
+    omniImageTag: cleanOmniTag,
+    omniPassword: cleanOmniPass,
     storeOnDisk: effectiveStoreOnDisk,
     enableFaultInjection: effectiveFaultInjection,
     firestoreEdition: effectiveEdition,
@@ -1264,6 +1466,8 @@ async function startSingleEmulator({
   entry.port = targetPort;
   entry.restPort = targetRestPort;
   entry.runtimeMode = normalizedMode;
+  entry.omniImageTag = cleanOmniTag;
+  entry.omniPassword = cleanOmniPass;
   entry.storeOnDisk = effectiveStoreOnDisk;
   entry.enableFaultInjection = effectiveFaultInjection;
   entry.firestoreEdition = effectiveEdition;
@@ -1355,6 +1559,28 @@ async function startSingleEmulator({
             // gateway not serving HTTP yet; keep polling
           }
         }
+      } else if (emulatorType === 'ALLOYDB_OMNI' && hostReadiness.psqlInstalled) {
+        const pgReady = await execFileSafe(
+          'psql',
+          [
+            '-h',
+            '127.0.0.1',
+            '-p',
+            String(targetPort),
+            '-U',
+            'postgres',
+            '-d',
+            'postgres',
+            '-tAc',
+            'SELECT 1',
+          ],
+          2000,
+          { PGPASSWORD: cleanOmniPass, PGCONNECT_TIMEOUT: '2' }
+        );
+        if (pgReady.ok && pgReady.stdout.trim() === '1') {
+          ready = true;
+          break;
+        }
       } else {
         ready = true;
         break;
@@ -1373,7 +1599,7 @@ async function startSingleEmulator({
       if (isPidAlive(child.pid)) killProcessGroupSafe(child.pid, 'SIGKILL');
     }
     if (normalizedMode === 'DOCKER') {
-      await execFileSafe('docker', ['rm', '-f', entry.containerName], 3500);
+      await execFileSafe(containerBin, ['rm', '-f', entry.containerName], 3500);
     }
     entry.pid = null;
     entry.child = null;
@@ -1723,7 +1949,9 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           EMULATOR_ORDER.map(async (type) => {
             const spec = EMULATOR_CATALOG[type];
             const entry = managedRegistry.get(type);
-            const compInstalled = Boolean(hostReadiness?.componentsById?.[spec.componentId]?.installed);
+            const compInstalled = spec.requiresContainerRuntime
+              ? Boolean(hostReadiness?.containerRuntimeAvailable)
+              : Boolean(hostReadiness?.componentsById?.[spec.componentId]?.installed);
             const javaOk = !spec.requiresJava25 || Boolean(hostReadiness?.java25Ready);
             const probe = await probeTcpPort(entry.port || spec.defaultPort);
             if (probe.open) {
@@ -1733,7 +1961,11 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             if (!compInstalled || !javaOk) {
               skipped.push({
                 emulatorType: type,
-                reason: !compInstalled ? 'COMPONENT_MISSING' : 'JAVA_25_MISSING',
+                reason: spec.requiresContainerRuntime
+                  ? 'CONTAINER_RUNTIME_MISSING'
+                  : !compInstalled
+                    ? 'COMPONENT_MISSING'
+                    : 'JAVA_25_MISSING',
               });
               return;
             }
@@ -1742,7 +1974,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               emulatorType: type,
               port: entry.port || spec.defaultPort,
               restPort: entry.restPort || spec.defaultRestPort,
-              runtimeMode: 'GCLOUD_CLI',
+              runtimeMode: spec.requiresContainerRuntime ? 'DOCKER' : 'GCLOUD_CLI',
               storeOnDisk: storeOnDiskAll || entry.storeOnDisk,
             });
             if (out.payload?.ok) {
@@ -1783,6 +2015,8 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         enableFaultInjection: req.body?.enableFaultInjection,
         firestoreEdition: req.body?.firestoreEdition,
         firestoreRulesText: req.body?.firestoreRulesText,
+        omniImageTag: req.body?.omniImageTag,
+        omniPassword: req.body?.omniPassword,
       });
 
       return res.status(outcome.httpStatus).json(outcome.payload);
@@ -1945,6 +2179,44 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                 ok: iRes.status === 200,
                 roundtripMs: elapsed(),
                 detail: 'REST gateway :9020 + gRPC :9010 instances list verified',
+              };
+            }
+
+            if (em.emulatorType === 'ALLOYDB_OMNI') {
+              const entry = managedRegistry.get('ALLOYDB_OMNI');
+              if (hostReadiness?.psqlInstalled) {
+                const pgRes = await execFileSafe(
+                  'psql',
+                  [
+                    '-h',
+                    '127.0.0.1',
+                    '-p',
+                    String(em.port),
+                    '-U',
+                    'postgres',
+                    '-d',
+                    'postgres',
+                    '-tAc',
+                    `SELECT '${tokenId}'`,
+                  ],
+                  4000,
+                  { PGPASSWORD: entry?.omniPassword || 'localdevpass', PGCONNECT_TIMEOUT: '3' }
+                );
+                return {
+                  emulatorType: 'ALLOYDB_OMNI',
+                  ok: pgRes.ok && pgRes.stdout.trim() === tokenId,
+                  roundtripMs: elapsed(),
+                  detail: pgRes.ok
+                    ? 'PostgreSQL wire-protocol SELECT roundtrip via /usr/bin/psql verified'
+                    : (pgRes.stderr || 'psql failed').trim().slice(0, 120),
+                };
+              }
+              const probe = await probeTcpPort(em.port, '127.0.0.1', 700);
+              return {
+                emulatorType: 'ALLOYDB_OMNI',
+                ok: probe.open,
+                roundtripMs: elapsed(),
+                detail: 'PostgreSQL wire-protocol TCP socket verified',
               };
             }
 
@@ -3276,6 +3548,143 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         }
       }
 
+      // ---------------- ALLOYDB OMNI WORKBENCH (Live /usr/bin/psql Wire-Protocol Runner) ----------------
+      if (emulatorType === 'ALLOYDB_OMNI') {
+        const hostReadiness = await checkHostReadiness(false);
+        if (!hostReadiness.psqlInstalled) {
+          return res.status(422).json({
+            ok: false,
+            error:
+              'psql client binary is not installed on this host (sudo apt-get install -y postgresql-client).',
+          });
+        }
+
+        const dbName = String(req.body?.dbName || 'postgres').trim() || 'postgres';
+        const dbUser = String(req.body?.dbUser || 'postgres').trim() || 'postgres';
+        const dbPass = String(
+          req.body?.dbPassword ?? entry.omniPassword ?? 'localdevpass'
+        );
+        const pgEnv = {
+          PGPASSWORD: dbPass,
+          PGCONNECT_TIMEOUT: '4',
+        };
+        const basePgArgs = ['-h', '127.0.0.1', '-p', String(port), '-U', dbUser, '-d', dbName];
+
+        if (action === 'INTROSPECT_OMNI') {
+          const [verRes, extRes, tblRes] = await Promise.all([
+            execFileSafe(
+              'psql',
+              [
+                ...basePgArgs,
+                '--csv',
+                '-c',
+                "SELECT current_database() AS database, current_setting('server_version') AS server_version, version() AS banner",
+              ],
+              5000,
+              pgEnv
+            ),
+            execFileSafe(
+              'psql',
+              [
+                ...basePgArgs,
+                '--csv',
+                '-c',
+                'SELECT extname, extversion FROM pg_extension ORDER BY extname',
+              ],
+              5000,
+              pgEnv
+            ),
+            execFileSafe(
+              'psql',
+              [
+                ...basePgArgs,
+                '--csv',
+                '-c',
+                "SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY 1, 2 LIMIT 50",
+              ],
+              5000,
+              pgEnv
+            ),
+          ]);
+
+          if (!verRes.ok) {
+            return res.status(422).json({
+              ok: false,
+              error: (verRes.stderr || verRes.stdout || 'psql introspection failed').trim(),
+            });
+          }
+
+          const verParsed = parseCsvTable(verRes.stdout);
+          const extParsed = parseCsvTable(extRes.stdout);
+          const tblParsed = parseCsvTable(tblRes.stdout);
+
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            serverInfo: verParsed.rows[0] || {},
+            extensions: extParsed.rows,
+            tables: tblParsed.rows,
+          });
+        }
+
+        if (action === 'EXECUTE_PSQL') {
+          const sql = String(req.body?.sql || '').trim();
+          if (!sql) {
+            return res.status(400).json({ ok: false, error: 'SQL statement is required.' });
+          }
+
+          const isTabularQuery = /^\s*(SELECT|WITH|SHOW|TABLE|VALUES|EXPLAIN)\b/i.test(sql);
+          if (isTabularQuery) {
+            const qRes = await execFileSafe(
+              'psql',
+              [...basePgArgs, '-v', 'ON_ERROR_STOP=1', '--csv', '-c', sql],
+              10000,
+              pgEnv
+            );
+            if (!qRes.ok) {
+              return res.status(422).json({
+                ok: false,
+                error: (qRes.stderr || qRes.stdout || 'psql query failed').trim(),
+              });
+            }
+            const parsed = parseCsvTable(qRes.stdout);
+            return res.json({
+              ok: true,
+              emulatorType,
+              action,
+              statementType: /^\s*EXPLAIN\b/i.test(sql) ? 'EXPLAIN' : 'QUERY',
+              columns: parsed.columns,
+              rows: parsed.rows,
+              rowCount: parsed.rows.length,
+              rawStdout: qRes.stdout,
+            });
+          }
+
+          const dmlRes = await execFileSafe(
+            'psql',
+            [...basePgArgs, '-v', 'ON_ERROR_STOP=1', '-c', sql],
+            10000,
+            pgEnv
+          );
+          if (!dmlRes.ok) {
+            return res.status(422).json({
+              ok: false,
+              error: (dmlRes.stderr || dmlRes.stdout || 'psql command failed').trim(),
+            });
+          }
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            statementType: 'COMMAND',
+            columns: [],
+            rows: [],
+            commandOutput: (dmlRes.stdout || 'OK').trim(),
+          });
+        }
+      }
+
       return res.status(400).json({
         ok: false,
         error: `Unsupported workbench action "${action}" for emulator "${emulatorType}".`,
@@ -3561,6 +3970,61 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           emulatorType,
           clonedItems,
           summary: `Seeded Cloud-Parity metadata record in local Datastore 127.0.0.1:${port} (${cloudKinds.length} live cloud Kind(s) discovered).`,
+        });
+      }
+
+      if (emulatorType === 'ALLOYDB_OMNI') {
+        const hostReadiness = await checkHostReadiness(false);
+        const pgEnv = {
+          PGPASSWORD: entry.omniPassword || 'localdevpass',
+          PGCONNECT_TIMEOUT: '4',
+        };
+        const basePgArgs = ['-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres'];
+
+        if (hostReadiness.psqlInstalled) {
+          await execFileSafe(
+            'psql',
+            [
+              ...basePgArgs,
+              '-c',
+              'CREATE TABLE IF NOT EXISTS _cloudpulse_alloydb_parity (cluster_id text PRIMARY KEY, location text, database_version text, synced_at timestamptz DEFAULT now())',
+            ],
+            5000,
+            pgEnv
+          );
+          for (const cl of cloudAssets.alloydbClusters) {
+            const safeId = String(cl.shortName || '').replace(/'/g, "''");
+            const safeLoc = String(cl.location || '').replace(/'/g, "''");
+            const safeVer = String(cl.databaseVersion || 'POSTGRES_18').replace(/'/g, "''");
+            const ins = await execFileSafe(
+              'psql',
+              [
+                ...basePgArgs,
+                '-c',
+                `INSERT INTO _cloudpulse_alloydb_parity (cluster_id, location, database_version, synced_at) VALUES ('${safeId}', '${safeLoc}', '${safeVer}', now()) ON CONFLICT (cluster_id) DO UPDATE SET location = EXCLUDED.location, database_version = EXCLUDED.database_version, synced_at = now()`,
+              ],
+              5000,
+              pgEnv
+            );
+            if (ins.ok) {
+              clonedItems.push({
+                kind: 'ALLOYDB_CLUSTER_PARITY',
+                name: `${cl.shortName} (${cl.location} · ${cl.databaseVersion})`,
+                status: 'SYNCED',
+              });
+            }
+          }
+        }
+
+        return res.json({
+          ok: true,
+          projectId,
+          emulatorType,
+          clonedItems,
+          summary:
+            cloudAssets.alloydbClusters.length > 0
+              ? `Synced ${clonedItems.length} live Cloud AlloyDB cluster manifest(s) from "${projectId}" into local AlloyDB Omni 127.0.0.1:${port} (_cloudpulse_alloydb_parity).`
+              : `Inspected live Cloud AlloyDB in "${projectId}": 0 cloud clusters currently provisioned (local _cloudpulse_alloydb_parity table initialized on 127.0.0.1:${port}).`,
         });
       }
 
