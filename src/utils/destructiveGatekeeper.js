@@ -3448,6 +3448,28 @@ export function classifyDestructiveAxiosConfig(config) {
       const dbId = body.databaseId || '(default)';
       const locId = body.locationId || 'nam5';
       const dbType = body.type || 'FIRESTORE_NATIVE';
+      if (rawUrl.includes('/objects/metadata') && method === 'patch') {
+        const objName = body.objectName || 'selected-object';
+        return {
+          gateType: 'ONE_TAP_CLOUD_ACTION',
+          releaseTrack: 'GA',
+          title: `Update Object Metadata on "gs://${bktName}/${objName}"?`,
+          laymanSummary: `In Plain English: Updates HTTP headers (Content-Type, Cache-Control) and custom key-value metadata on live object "gs://${bktName}/${objName}" in project "${projectId}" without modifying the file's binary contents.`,
+          headerBadge: 'Cloud Storage Object Metadata Patch Gatekeeper',
+          targetLabel: 'Target Cloud Storage Object',
+          resourceKind: 'Cloud Storage Object Metadata Patch (storage.googleapis.com/storage/v1)',
+          targetName: `gs://${bktName}/${objName}`,
+          location: 'Cloud Storage',
+          projectId,
+          method: 'PATCH OBJECT METADATA',
+          endpoint: rawUrl,
+          confirmLabel: `Save Metadata on "${objName}"`,
+          cancelToast: `Object metadata update on "${objName}" cancelled.`,
+          whatHappensNext: `1. Calls PATCH https://storage.googleapis.com/storage/v1/b/${bktName}/o/${encodeURIComponent(objName)}.\n2. Applies Content-Type="${body.contentType || 'unchanged'}", Cache-Control="${body.cacheControl || 'unchanged'}", and custom metadata keys while keeping object bytes intact.`,
+          costWarning: `CLASS A OPS NOTICE: Counts as 1 Class A metadata operation (first 5,000 Class A operations/month are Always Free).`,
+          impactWarning: `Mutates live HTTP headers and custom metadata on "gs://${bktName}/${objName}" in project "${projectId}".`,
+        };
+      }
       if (method === 'patch') {
         const isPitr = typeof body.pointInTimeRecovery === 'boolean';
         const enabledVal = isPitr ? body.pointInTimeRecovery : body.deleteProtection;
@@ -3598,7 +3620,7 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/objects/signed-url') ||
       rawUrl.includes('/objects/bundle-download') ||
       rawUrl.includes('/objects/public-access') ||
-      rawUrl.includes('/objects/metadata') ||
+      (rawUrl.includes('/objects/metadata') && method === 'get') ||
       rawUrl.includes('/objects/versions') ||
       (rawUrl.includes('/storage/buckets/') &&
         (rawUrl.endsWith('/objects') || rawUrl.includes('/objects/rewrite')) &&
@@ -5010,6 +5032,28 @@ export function classifyDestructiveAxiosConfig(config) {
           whatHappensNext: `1. Streams payload to POST https://storage.googleapis.com/upload/storage/v1/b/${bktName}/o?uploadType=media&name=${encodeURIComponent(uploadedObjName)}.\n2. Verifies CRC32C/MD5 object checksum in bucket "gs://${bktName}".`,
           costWarning: `STORAGE & CLASS A OPS NOTICE: Counts as 1 Class A write operation (first 5,000 Class A ops/mo and 5 GB Standard storage in US regions are Always Free).`,
           impactWarning: `Writes live object "${uploadedObjName}" into bucket "gs://${bktName}" on project "${projectId}".`,
+        };
+      }
+      if (rawUrl.includes('/objects/metadata') && method === 'patch') {
+        const objName = body.objectName || 'selected-object';
+        return {
+          gateType: 'ONE_TAP_CLOUD_ACTION',
+          releaseTrack: 'GA',
+          title: `Update Object Metadata on "gs://${bktName}/${objName}"?`,
+          laymanSummary: `In Plain English: Updates HTTP headers (Content-Type, Cache-Control) and custom key-value metadata on live object "gs://${bktName}/${objName}" in project "${projectId}" without modifying the file's binary contents.`,
+          headerBadge: 'Cloud Storage Object Metadata Patch Gatekeeper',
+          targetLabel: 'Target Cloud Storage Object',
+          resourceKind: 'Cloud Storage Object Metadata Patch (storage.googleapis.com/storage/v1)',
+          targetName: `gs://${bktName}/${objName}`,
+          location: 'Cloud Storage',
+          projectId,
+          method: 'PATCH OBJECT METADATA',
+          endpoint: rawUrl,
+          confirmLabel: `Save Metadata on "${objName}"`,
+          cancelToast: `Object metadata update on "${objName}" cancelled.`,
+          whatHappensNext: `1. Calls PATCH https://storage.googleapis.com/storage/v1/b/${bktName}/o/${encodeURIComponent(objName)}.\n2. Applies Content-Type="${body.contentType || 'unchanged'}", Cache-Control="${body.cacheControl || 'unchanged'}", and custom metadata keys while keeping object bytes intact.`,
+          costWarning: `CLASS A OPS NOTICE: Counts as 1 Class A metadata operation (first 5,000 Class A operations/month are Always Free).`,
+          impactWarning: `Mutates live HTTP headers and custom metadata on "gs://${bktName}/${objName}" in project "${projectId}".`,
         };
       }
       if (method === 'patch') {

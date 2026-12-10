@@ -2606,27 +2606,27 @@ spec:
   subgraph Ingress["Cloud Run L7 / Pull Queue"]
     ${
       workerPoolWorkloadKind === 'WORKER_POOL'
-        ? `Q["${workerPoolQueueSource}\\n(0 Open HTTP Ports)"]`
-        : `GFE["Global HTTPS Load Balancer\\nCanary Split"]\n    STABLE["Revision: stable (${100 - workerPoolCanaryPct}%)"]\n    CANARY["Revision: canary (${workerPoolCanaryPct}%)\\nhttps://canary---${workerPoolName}.run.app"]\n    GFE -->|${100 - workerPoolCanaryPct}%| STABLE\n    GFE -->|${workerPoolCanaryPct}%| CANARY`
+        ? `Q["${workerPoolQueueSource} · 0 Open HTTP Ports"]`
+        : `GFE["Global HTTPS Load Balancer · Canary Split"]\n    STABLE["Revision: stable (${100 - workerPoolCanaryPct}%)"]\n    CANARY["Revision: canary (${workerPoolCanaryPct}%) · https://canary---${workerPoolName}.run.app"]\n    GFE -->|${100 - workerPoolCanaryPct}%| STABLE\n    GFE -->|${workerPoolCanaryPct}%| CANARY`
     }
   end
   subgraph MicroVM["Cloud Run Gen2 MicroVM (${cpuLimit} vCPU · ${memLimit}${isGpu ? ` · 1x ${workerPoolGpuSku}` : ''})"]
-    APP["Primary Container\\n(${workerPoolName})"]
-    SHM[("In-Memory Volume\\n/mnt/shared-ram (2Gi)")]
+    APP["Primary Container (${workerPoolName})"]
+    SHM[("In-Memory Volume · /mnt/shared-ram (2Gi)")]
     APP <--> SHM
     ${
       workerPoolSidecars.otelCollector
-        ? `OTEL["Sidecar: otel-collector\\n:4318 OTLP Trace/Metrics"]\n    APP -->|dependsOn| OTEL`
+        ? `OTEL["Sidecar: otel-collector · :4318 OTLP Trace/Metrics"]\n    APP -->|dependsOn| OTEL`
         : ''
     }
     ${
       workerPoolSidecars.cloudSqlProxy
-        ? `SQLP["Sidecar: cloud-sql-proxy\\nIAM Auto-Authn Unix Socket"]\n    APP -->|dependsOn| SQLP\n    SQLP <--> SHM`
+        ? `SQLP["Sidecar: cloud-sql-proxy · IAM Auto-Authn Unix Socket"]\n    APP -->|dependsOn| SQLP\n    SQLP <--> SHM`
         : ''
     }
     ${
       workerPoolSidecars.redisRamCache
-        ? `REDIS["Sidecar: redis-l1-cache\\n127.0.0.1:6379 (<0.2ms)"]\n    APP -->|dependsOn| REDIS`
+        ? `REDIS["Sidecar: redis-l1-cache · 127.0.0.1:6379 (<0.2ms)"]\n    APP -->|dependsOn| REDIS`
         : ''
     }
   end
