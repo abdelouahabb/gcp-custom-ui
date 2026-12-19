@@ -3414,7 +3414,10 @@ export default function FrontierOpsStudio({
                     Query any live Google Cloud Monitoring v3 time series over 1h–7d and automatically compile a ready-to-deploy Alert Policy JSON + gcloud CLI.
                   </p>
                 </div>
-                <div className="inline-flex items-center rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 overflow-hidden text-[11px] font-bold">
+                <div
+                  data-feature-id="FOPS_MX_WINDOW_SELECT"
+                  className="inline-flex items-center rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 overflow-hidden text-[11px] font-bold"
+                >
                   {[
                     { h: 1, label: '1h' },
                     { h: 6, label: '6h' },
@@ -3504,25 +3507,37 @@ export default function FrontierOpsStudio({
                   )}
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                    <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                    <div
+                      data-feature-id="FOPS_MX_KPI_MAX"
+                      className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                    >
                       <div className="text-base font-extrabold text-amber-700 dark:text-amber-300">
                         {mxData.stats?.max ?? 0}
                       </div>
                       <div className="text-[10px] text-zinc-500">Peak (Max)</div>
                     </div>
-                    <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                    <div
+                      data-feature-id="FOPS_MX_KPI_AVG"
+                      className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                    >
                       <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
                         {mxData.stats?.avg ?? 0}
                       </div>
                       <div className="text-[10px] text-zinc-500">Average ({mxData.aligner})</div>
                     </div>
-                    <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                    <div
+                      data-feature-id="FOPS_MX_KPI_LATEST"
+                      className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                    >
                       <div className="text-base font-extrabold text-emerald-700 dark:text-emerald-300">
                         {mxData.stats?.latest ?? 0}
                       </div>
                       <div className="text-[10px] text-zinc-500">Latest Bucket</div>
                     </div>
-                    <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                    <div
+                      data-feature-id="FOPS_MX_KPI_COVERAGE"
+                      className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                    >
                       <div className="text-base font-extrabold text-blue-700 dark:text-blue-300">
                         {mxData.pointCount} pts / {mxData.seriesCount} series
                       </div>

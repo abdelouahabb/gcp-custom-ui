@@ -4258,6 +4258,56 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_MX_WINDOW_SELECT: {
+    badge: 'LOOKBACK WINDOW',
+    title: 'Select Metric Time Window (1h / 6h / 24h / 7d)',
+    whatItDoes:
+      'Switches the Cloud Monitoring query interval and automatically adjusts alignment bucket size (60s for 1h, 300s for 6h, 900s for 24h, 3600s for 7d). Re-queries immediately when data is loaded.',
+    enterpriseValue:
+      'Lets you zoom into recent spikes or zoom out to inspect weekly traffic and cost trends.',
+    gcpApis: 'monitoring.googleapis.com/v3/projects/:id/timeSeries',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_MX_KPI_MAX: {
+    badge: 'PEAK BUCKET VALUE',
+    title: 'Highest Observed Value Across the Selected Window',
+    whatItDoes:
+      'Shows the maximum aggregated value recorded in any single alignment bucket during the lookback window. Also anchors the auto-calibrated Alert Policy threshold (1.25× peak).',
+    enterpriseValue:
+      'Identifies burst capacity requirements and prevents alert fatigue by calibrating thresholds above normal peaks.',
+    gcpApis: 'Cloud Monitoring v3 Time-Series Aggregation',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_MX_KPI_AVG: {
+    badge: 'BASELINE AVERAGE',
+    title: 'Mean Value Per Alignment Bucket (ALIGN_SUM / ALIGN_MEAN)',
+    whatItDoes:
+      'Displays the steady-state average across all non-empty time buckets using ALIGN_SUM for counters/bytes or ALIGN_MEAN for utilization gauges.',
+    enterpriseValue:
+      'Establishes your normal operating baseline so anomalies stand out immediately.',
+    gcpApis: 'Cloud Monitoring v3 Time-Series Aggregation',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_MX_KPI_LATEST: {
+    badge: 'CURRENT PULSE',
+    title: 'Most Recent Alignment Bucket Value',
+    whatItDoes:
+      'Reports the newest live data point returned by Google Cloud Monitoring so you can tell immediately if a spike is still active or has already subsided.',
+    enterpriseValue:
+      'Essential during live incidents to verify whether a mitigation actually dropped traffic, errors, or ingest volume.',
+    gcpApis: 'Cloud Monitoring v3 Time-Series Aggregation',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_MX_KPI_COVERAGE: {
+    badge: 'SERIES COVERAGE',
+    title: 'Time-Series Points & Distinct Resource Series Count',
+    whatItDoes:
+      'Shows how many timestamp buckets (pts) and distinct GCP metric streams (series, e.g., per API, service, or instance) were aggregated into the chart.',
+    enterpriseValue:
+      'Confirms telemetry completeness and tells you how many underlying GCP endpoints contributed to the aggregate.',
+    gcpApis: 'monitoring.googleapis.com/v3/projects/:id/timeSeries',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',
