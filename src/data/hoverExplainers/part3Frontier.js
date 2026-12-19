@@ -3138,4 +3138,64 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  H2027_LAB_TARGET_A: {
+    badge: 'CANDIDATE ENDPOINT A',
+    title: 'Target A — Baseline / Candidate Endpoint Picker',
+    whatItDoes:
+      'Auto-discovers your live Cloud Run services, Cloud Functions v2, and enabled GCP APIs in a grouped selector, or accepts any custom public HTTPS URL as Variant A.',
+    enterpriseValue:
+      'Compare a new Cloud Run revision, regional edge, or canary deployment directly against a control endpoint without writing load-test scripts.',
+    gcpApis: 'GET /api/project/:id/horizon2027/experiment-targets (run.googleapis.com, cloudfunctions.googleapis.com, serviceusage.googleapis.com)',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_LAB_TARGET_B: {
+    badge: 'CONTROL ENDPOINT B',
+    title: 'Target B — Comparison / Control Endpoint Picker',
+    whatItDoes:
+      'Selects the reference endpoint (another Cloud Run service, Cloud Function, enabled GCP API, or custom HTTPS URL) that Target A is statistically benchmarked against.',
+    enterpriseValue:
+      'Provides an apples-to-apples live control group under identical network conditions so latency deltas reflect true endpoint performance.',
+    gcpApis: 'GET /api/project/:id/horizon2027/experiment-targets',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_LAB_SWAP_AB: {
+    badge: 'INSTANT A/B INVERSION',
+    title: 'Swap Target A and Target B Endpoints',
+    whatItDoes:
+      'Atomically swaps Target A and Target B URLs and auto-updates the Test Assertion claim so you can invert the hypothesis direction in one click.',
+    enterpriseValue:
+      'Eliminates copy-paste mistakes when testing bidirectional SLO claims or flipping canary vs. stable baselines.',
+    gcpApis: 'Client-side state swap',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_LAB_SAMPLES_N: {
+    badge: 'STATISTICAL POWER (N)',
+    title: 'Live HTTPS Probe Sample Size per Target (N = 4–16)',
+    whatItDoes:
+      'Controls how many sequential live HTTPS socket probes (DNS -> TCP -> TLS -> TTFB) are executed per target. Higher N tightens the 95% confidence interval and increases Welch t-test power.',
+    enterpriseValue:
+      'Balances fast interactive feedback (N=6–8) against higher statistical certainty (N=12–16) when proving small latency regressions.',
+    gcpApis: 'POST /api/project/:id/horizon2027/scientific-experiment (sampleCount)',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_LAB_P95_SLO: {
+    badge: 'P95 SLO GATE (MS)',
+    title: 'p95 Tail-Latency SLO Threshold (Milliseconds)',
+    whatItDoes:
+      'Sets the maximum acceptable 95th-percentile latency for Target A. The lab evaluates whether Target A stays under this SLO and updates the auto-synced Test Assertion live.',
+    enterpriseValue:
+      'Turns raw latency numbers into an explicit release gate (PASS / FAIL) aligned with your production SLA/SLO budget.',
+    gcpApis: 'POST /api/project/:id/horizon2027/scientific-experiment (p95ThresholdMs)',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_LAB_TEST_ASSERTION: {
+    badge: 'AUTO-SYNCED HYPOTHESIS H1',
+    title: 'Dynamic Test Assertion & Pass-Fail Claim',
+    whatItDoes:
+      'Automatically synthesizes a clear pass/fail hypothesis from Target A, Target B, and your p95 SLO threshold — or lets you write a custom claim that is recorded in the exported Lab Notebook (.md).',
+    enterpriseValue:
+      'Ensures every experiment is anchored to a falsifiable engineering claim rather than unlabelled latency charts.',
+    gcpApis: 'POST /api/project/:id/horizon2027/scientific-experiment (hypothesis)',
+    safetyMode: 'READ_ONLY',
+  },
 };

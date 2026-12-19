@@ -1551,7 +1551,10 @@ export default function Horizon2027Studio({
             return (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch font-mono">
                 {/* Target A Card */}
-                <div className="lg:col-span-5 rounded-lg border border-amber-500/35 bg-amber-500/[0.03] dark:bg-amber-950/15 p-3 space-y-2">
+                <div
+                  data-feature-id="H2027_LAB_TARGET_A"
+                  className="lg:col-span-5 rounded-lg border border-amber-500/35 hover:border-amber-500/70 bg-amber-500/[0.03] dark:bg-amber-950/15 hover:shadow-md hover:shadow-amber-500/10 transition-all p-3 space-y-2"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">
@@ -1588,19 +1591,20 @@ export default function Horizon2027Studio({
                 <div className="lg:col-span-2 flex flex-col justify-between gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3">
                   <button
                     type="button"
+                    data-feature-id="H2027_LAB_SWAP_AB"
                     onClick={() => {
                       const prevA = expTargetA;
                       setExpTargetA(expTargetB);
                       setExpTargetB(prevA);
                     }}
                     title="Swap Target A and Target B"
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/60 hover:text-amber-600 dark:hover:text-amber-400 px-2.5 py-1.5 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/70 hover:text-amber-600 dark:hover:text-amber-400 hover:shadow-sm px-2.5 py-1.5 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer transition-all"
                   >
                     <ArrowLeftRight className="w-3.5 h-3.5" />
                     <span>Swap A / B</span>
                   </button>
                   <div className="grid grid-cols-2 gap-1.5">
-                    <div>
+                    <div data-feature-id="H2027_LAB_SAMPLES_N">
                       <label className="block text-[10px] text-zinc-500 mb-1">Samples (N)</label>
                       <input
                         type="number"
@@ -1608,10 +1612,10 @@ export default function Horizon2027Studio({
                         max={16}
                         value={expSamples}
                         onChange={(e) => setExpSamples(Number(e.target.value) || 8)}
-                        className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1 text-xs text-center"
+                        className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 hover:border-amber-500/50 bg-white dark:bg-zinc-950 px-2 py-1 text-xs text-center transition-colors"
                       />
                     </div>
-                    <div>
+                    <div data-feature-id="H2027_LAB_P95_SLO">
                       <label className="block text-[10px] text-zinc-500 mb-1">p95 SLO ms</label>
                       <input
                         type="number"
@@ -1619,14 +1623,17 @@ export default function Horizon2027Studio({
                         max={5000}
                         value={expP95Threshold}
                         onChange={(e) => setExpP95Threshold(Number(e.target.value) || 450)}
-                        className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1 text-xs text-center"
+                        className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 hover:border-amber-500/50 bg-white dark:bg-zinc-950 px-2 py-1 text-xs text-center transition-colors"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Target B Card */}
-                <div className="lg:col-span-5 rounded-lg border border-blue-500/35 bg-blue-500/[0.03] dark:bg-blue-950/15 p-3 space-y-2">
+                <div
+                  data-feature-id="H2027_LAB_TARGET_B"
+                  className="lg:col-span-5 rounded-lg border border-blue-500/35 hover:border-blue-500/70 bg-blue-500/[0.03] dark:bg-blue-950/15 hover:shadow-md hover:shadow-blue-500/10 transition-all p-3 space-y-2"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[11px] font-extrabold">
@@ -1662,7 +1669,7 @@ export default function Horizon2027Studio({
             );
           })()}
 
-          <div className="space-y-1 font-mono">
+          <div data-feature-id="H2027_LAB_TEST_ASSERTION" className="space-y-1 font-mono">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
               <label className="text-zinc-500 font-bold">
                 Test Assertion / Pass-Fail Claim (auto-updates with Target A, Target B &amp; p95 SLO — saved to Lab Notebook .md)
