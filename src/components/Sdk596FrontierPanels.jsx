@@ -74,6 +74,7 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
             disabled={running}
             onClick={() => runAudit('WORKSPACE_SCAN')}
             data-testid="sdk596-workspace-scan-btn"
+            data-feature-id="SDK596_BTN_SCAN_REPO"
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[10.5px] font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer disabled:opacity-50"
           >
             <FileSearch className="w-3 h-3" />
@@ -84,6 +85,7 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
             disabled={running}
             onClick={() => runAudit('PASTE')}
             data-testid="sdk596-audit-script-btn"
+            data-feature-id="SDK596_BTN_AUDIT_REWRITE"
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-mono font-bold cursor-pointer disabled:opacity-50"
           >
             <Sparkles className="w-3 h-3" />
@@ -168,11 +170,54 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
           )}
         </div>
       )}
+
+      {compStatus && (
+        <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-zinc-900 dark:text-zinc-100">
+              {compStatus.ok
+                ? `gcloud Components: ${compStatus.installedCount} installed · ${compStatus.updatesAvailableCount} update(s) available`
+                : compStatus.error}
+            </span>
+            {compStatus.updatesAvailableCount > 0 && compStatus.updateCommand && (
+              <button
+                type="button"
+                onClick={() =>
+                  typeof onRunInShell === 'function'
+                    ? onRunInShell(compStatus.updateCommand)
+                    : navigator.clipboard?.writeText(compStatus.updateCommand)
+                }
+                className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold text-[10px] cursor-pointer"
+              >
+                {typeof onRunInShell === 'function' ? '$ Run Update' : 'Copy Update CLI'}
+              </button>
+            )}
+          </div>
+          {Array.isArray(compStatus.keyComponents) && compStatus.keyComponents.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {compStatus.keyComponents.map((c) => (
+                <span
+                  key={c.id}
+                  className={`px-2 py-0.5 rounded border text-[10px] ${
+                    /update available/i.test(c.state)
+                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
+                      : /installed/i.test(c.state)
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-500'
+                  }`}
+                >
+                  {c.id}: {c.currentVersion !== '-' ? c.currentVersion : c.state}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-export function DataplexSemanticSearchPanel({ projectId, onNotify }) {
+export function DataplexSemanticSearchPanel({ projectId, onNotify, onRunInShell }) {
   const [query, setQuery] = useState('*');
   const [semanticSearch, setSemanticSearch] = useState(true);
   const [running, setRunning] = useState(false);
@@ -236,6 +281,7 @@ export function DataplexSemanticSearchPanel({ projectId, onNotify }) {
         <button
           type="submit"
           disabled={running}
+          data-feature-id="SDK596_BTN_DATAPLEX_SEARCH"
           className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
         >
           <Search className="w-3.5 h-3.5" />
@@ -262,16 +308,27 @@ export function DataplexSemanticSearchPanel({ projectId, onNotify }) {
           {result.enableCommand && (
             <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-950 text-amber-300 font-mono text-[10.5px]">
               <code className="truncate">{result.enableCommand}</code>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard?.writeText(result.enableCommand);
-                  onNotify?.('Copied enable-API command.');
-                }}
-                className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] shrink-0 cursor-pointer"
-              >
-                Copy
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                {typeof onRunInShell === 'function' && (
+                  <button
+                    type="button"
+                    onClick={() => onRunInShell(result.enableCommand)}
+                    className="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                  >
+                    $ Shell
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(result.enableCommand);
+                    onNotify?.('Copied enable-API command.');
+                  }}
+                  className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
             </div>
           )}
           {Array.isArray(result.entries) && result.entries.length > 0 && (
@@ -300,6 +357,49 @@ export function DataplexSemanticSearchPanel({ projectId, onNotify }) {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {compStatus && (
+        <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-zinc-900 dark:text-zinc-100">
+              {compStatus.ok
+                ? `gcloud Components: ${compStatus.installedCount} installed · ${compStatus.updatesAvailableCount} update(s) available`
+                : compStatus.error}
+            </span>
+            {compStatus.updatesAvailableCount > 0 && compStatus.updateCommand && (
+              <button
+                type="button"
+                onClick={() =>
+                  typeof onRunInShell === 'function'
+                    ? onRunInShell(compStatus.updateCommand)
+                    : navigator.clipboard?.writeText(compStatus.updateCommand)
+                }
+                className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold text-[10px] cursor-pointer"
+              >
+                {typeof onRunInShell === 'function' ? '$ Run Update' : 'Copy Update CLI'}
+              </button>
+            )}
+          </div>
+          {Array.isArray(compStatus.keyComponents) && compStatus.keyComponents.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {compStatus.keyComponents.map((c) => (
+                <span
+                  key={c.id}
+                  className={`px-2 py-0.5 rounded border text-[10px] ${
+                    /update available/i.test(c.state)
+                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
+                      : /installed/i.test(c.state)
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-500'
+                  }`}
+                >
+                  {c.id}: {c.currentVersion !== '-' ? c.currentVersion : c.state}
+                </span>
+              ))}
             </div>
           )}
         </div>
@@ -349,6 +449,7 @@ export function AiSemanticGovernancePanel({ projectId, region = 'us-central1', o
           type="button"
           disabled={running}
           onClick={runGovernanceAudit}
+          data-feature-id="SDK596_BTN_GOV_AUDIT"
           className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
@@ -445,10 +546,33 @@ const SDK596_DOMAINS = [
   { id: 'VPC_NETWORK_ATTACHMENTS', label: 'VPC Attachments & Run Revision Tests' },
 ];
 
-export function Sdk596InteractiveDomainLab({ projectId, region = 'us-central1', onLoadCommand, onNotify }) {
+export function Sdk596InteractiveDomainLab({
+  projectId,
+  region = 'us-central1',
+  onLoadCommand,
+  onRunInShell,
+  onNotify,
+}) {
   const [activeDomain, setActiveDomain] = useState('FILESTORE_VOLUME_POOLS');
   const [running, setRunning] = useState(false);
   const [probe, setProbe] = useState(null);
+  const [compLoading, setCompLoading] = useState(false);
+  const [compStatus, setCompStatus] = useState(null);
+
+  const checkComponentsDrift = async () => {
+    setCompLoading(true);
+    try {
+      const { data } = await axios.get('/api/sdk/components-status?force=1');
+      setCompStatus(data);
+    } catch (err) {
+      setCompStatus({
+        ok: false,
+        error: err?.response?.data?.error || err?.message || 'Components check failed',
+      });
+    } finally {
+      setCompLoading(false);
+    }
+  };
 
   const runDomainProbe = async (domainId = activeDomain) => {
     if (!projectId) return;
@@ -487,15 +611,28 @@ export function Sdk596InteractiveDomainLab({ projectId, region = 'us-central1', 
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          disabled={running}
-          onClick={() => runDomainProbe(activeDomain)}
-          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
-          <span>{running ? 'Probing...' : 'Probe Active Domain'}</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={compLoading}
+            onClick={checkComponentsDrift}
+            data-feature-id="SDK596_BTN_COMPONENTS_CHECK"
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${compLoading ? 'animate-spin' : ''}`} />
+            <span>{compLoading ? 'Checking...' : 'Check gcloud Components'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={running}
+            onClick={() => runDomainProbe(activeDomain)}
+            data-feature-id="SDK596_BTN_DOMAIN_PROBE"
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
+            <span>{running ? 'Probing...' : 'Probe Active Domain'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
@@ -552,6 +689,15 @@ export function Sdk596InteractiveDomainLab({ projectId, region = 'us-central1', 
                 >
                   <code className="overflow-x-auto whitespace-pre-wrap">{cmd}</code>
                   <div className="flex items-center gap-1 shrink-0">
+                    {typeof onRunInShell === 'function' && (
+                      <button
+                        type="button"
+                        onClick={() => onRunInShell(cmd)}
+                        className="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                      >
+                        $ Shell
+                      </button>
+                    )}
                     {typeof onLoadCommand === 'function' && cmd.startsWith('gcloud ') && (
                       <button
                         type="button"
@@ -573,6 +719,49 @@ export function Sdk596InteractiveDomainLab({ projectId, region = 'us-central1', 
                     </button>
                   </div>
                 </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {compStatus && (
+        <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-zinc-900 dark:text-zinc-100">
+              {compStatus.ok
+                ? `gcloud Components: ${compStatus.installedCount} installed · ${compStatus.updatesAvailableCount} update(s) available`
+                : compStatus.error}
+            </span>
+            {compStatus.updatesAvailableCount > 0 && compStatus.updateCommand && (
+              <button
+                type="button"
+                onClick={() =>
+                  typeof onRunInShell === 'function'
+                    ? onRunInShell(compStatus.updateCommand)
+                    : navigator.clipboard?.writeText(compStatus.updateCommand)
+                }
+                className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold text-[10px] cursor-pointer"
+              >
+                {typeof onRunInShell === 'function' ? '$ Run Update' : 'Copy Update CLI'}
+              </button>
+            )}
+          </div>
+          {Array.isArray(compStatus.keyComponents) && compStatus.keyComponents.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {compStatus.keyComponents.map((c) => (
+                <span
+                  key={c.id}
+                  className={`px-2 py-0.5 rounded border text-[10px] ${
+                    /update available/i.test(c.state)
+                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
+                      : /installed/i.test(c.state)
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-500'
+                  }`}
+                >
+                  {c.id}: {c.currentVersion !== '-' ? c.currentVersion : c.state}
+                </span>
               ))}
             </div>
           )}

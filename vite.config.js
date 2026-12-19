@@ -170,10 +170,20 @@ export default defineConfig(({ mode }) => {
               return 'studio-soc-mcp';
             }
             if (
-              id.includes('src/components/FivePersonaCommandCenter') ||
+              id.includes('src/components/InnovationHoverExplainer') ||
+              id.includes('src/data/hoverExplainers')
+            ) {
+              return 'core-hover-explainers';
+            }
+            if (
               id.includes('src/components/GcloudAlphaBetaStudio') ||
-              id.includes('src/components/Startup10xMentorStudio') ||
-              id.includes('src/components/InnovationHoverExplainer')
+              id.includes('src/components/Sdk596FrontierPanels')
+            ) {
+              return 'studio-gcloud-cli-lab';
+            }
+            if (
+              id.includes('src/components/FivePersonaCommandCenter') ||
+              id.includes('src/components/Startup10xMentorStudio')
             ) {
               return 'studio-persona-frontier';
             }

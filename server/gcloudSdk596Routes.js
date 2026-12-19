@@ -226,6 +226,9 @@ async function getLiveSdkVersionMatrix() {
   return cachedSdkMatrix;
 }
 
+let cachedComponentsStatus = null;
+let cachedComponentsStatusAt = 0;
+
 export function registerGcloudSdk596Routes(app) {
   // 1. Live SDK & Emulator Component Version Matrix (Zero Hardcoding)
   app.get('/api/sdk/version-matrix', async (_req, res) => {
@@ -234,6 +237,58 @@ export function registerGcloudSdk596Routes(app) {
       return res.json(matrix);
     } catch (err) {
       return res.status(500).json({ ok: false, error: err?.message || 'Failed to inspect gcloud version' });
+    }
+  });
+
+  // 1B. Live gcloud components list Drift & Update Checker (SDK 596.0.1)
+  app.get('/api/sdk/components-status', async (req, res) => {
+    try {
+      const force = String(req.query?.force || '') === '1';
+      if (!force && cachedComponentsStatus && Date.now() - cachedComponentsStatusAt < 120_000) {
+        return res.json(cachedComponentsStatus);
+      }
+      const cliRes = await runCliCommand('gcloud', ['components', 'list', '--format=json', '--quiet'], 12000);
+      const list = Array.isArray(cliRes.data) ? cliRes.data : [];
+      const keyIds = new Set([
+        'core',
+        'alpha',
+        'beta',
+        'bq',
+        'cbt',
+        'gsutil',
+        'kubectl',
+        'cloud-spanner-emulator',
+        'cloud-firestore-emulator',
+        'cloud-datastore-emulator',
+        'pubsub-emulator',
+        'bigtable',
+      ]);
+      const installed = list.filter((c) => /installed|update available/i.test(c?.state?.name || ''));
+      const updatesAvailable = list.filter((c) => /update available/i.test(c?.state?.name || ''));
+      const keyComponents = list
+        .filter((c) => keyIds.has(c.id))
+        .map((c) => ({
+          id: c.id,
+          name: c.name || c.id,
+          state: c.state?.name || 'Unknown',
+          currentVersion: c.current_version_string || '-',
+          latestVersion: c.latest_version_string || '-',
+        }));
+
+      cachedComponentsStatus = {
+        ok: cliRes.ok,
+        durationMs: cliRes.durationMs,
+        totalComponents: list.length,
+        installedCount: installed.length,
+        updatesAvailableCount: updatesAvailable.length,
+        keyComponents,
+        updateCommand: 'gcloud components update --quiet',
+        checkedAt: new Date().toISOString(),
+      };
+      cachedComponentsStatusAt = Date.now();
+      return res.json(cachedComponentsStatus);
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: err?.message || 'Failed to check gcloud components' });
     }
   });
 

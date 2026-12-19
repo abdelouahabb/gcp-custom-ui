@@ -1145,6 +1145,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
           <DataplexSemanticSearchPanel
             projectId={projectId}
             onNotify={onShowToast}
+            onRunInShell={onRunInShell}
           />
         </div>
       )}

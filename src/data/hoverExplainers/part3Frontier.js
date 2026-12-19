@@ -2928,4 +2928,64 @@ export const part3Frontier = {
     gcpApis: 'navigator.clipboard.writeText',
     safetyMode: 'READ_ONLY',
   },
+  SDK596_BTN_SCAN_REPO: {
+    badge: 'SDK 596.0.1 REPO AUDITOR',
+    title: 'Scan Local Repository for SDK 596.0.1 Breaking CLI Calls',
+    whatItDoes:
+      'Scans scripts, server routes, and frontend code for removed gcloud data-catalog commands, removed bq --s3_service_directory_service flags, and Notebooks v1 removals.',
+    enterpriseValue:
+      'Catches silent CI/CD breakages immediately after upgrading Google Cloud SDK to 596.0.1.',
+    gcpApis: 'POST /api/project/:id/sdk596/migration-doctor (mode=WORKSPACE_SCAN)',
+    safetyMode: 'READ_ONLY',
+  },
+  SDK596_BTN_AUDIT_REWRITE: {
+    badge: 'SDK 596.0.1 AUTO-MIGRATOR',
+    title: 'Audit & Auto-Rewrite Legacy Scripts for SDK 596.0.1',
+    whatItDoes:
+      'Analyzes pasted shell scripts or CI YAML for SDK 596.0.1 breaking removals and deprecations, producing a copy-ready migrated script using gcloud dataplex and gcloud storage.',
+    enterpriseValue:
+      'Eliminates manual find-and-replace errors when migrating legacy data-catalog, gsutil, and bq scripts.',
+    gcpApis: 'POST /api/project/:id/sdk596/migration-doctor (mode=PASTE)',
+    safetyMode: 'READ_ONLY',
+  },
+  SDK596_BTN_DATAPLEX_SEARCH: {
+    badge: 'DATAPLEX SEMANTIC SEARCH',
+    title: 'Live Dataplex Semantic Entry Search (Replaces Removed data-catalog CLI)',
+    whatItDoes:
+      'Executes gcloud dataplex entries search --semantic-search against your live GCP project to discover tables, datasets, buckets, and governed assets.',
+    enterpriseValue:
+      'Replaces the removed gcloud data-catalog search command with Dataplex Knowledge Catalog semantic discovery.',
+    gcpApis: 'POST /api/project/:id/sdk596/dataplex-search (dataplex.googleapis.com)',
+    safetyMode: 'READ_ONLY',
+  },
+  SDK596_BTN_GOV_AUDIT: {
+    badge: 'AI GOVERNANCE & RESIDENCY',
+    title: 'Run Live AI Semantic Governance, Model Armor Residency & Agent Identity Audit',
+    whatItDoes:
+      'Probes ai semantic-governance-policies, model-armor floorsettings (--data-residency-compliant), and GA agent-identity auth-providers in parallel.',
+    enterpriseValue:
+      'Verifies agentic guardrails, MCP tool governance policies, and sovereign Model Armor floor settings in one click.',
+    gcpApis: 'POST /api/project/:id/sdk596/governance-audit',
+    safetyMode: 'READ_ONLY',
+  },
+  SDK596_BTN_DOMAIN_PROBE: {
+    badge: 'SDK 596.0.1 LIVE PROBE',
+    title: 'Probe Active SDK 596.0.1 Domain & Synthesize Project-Bound CLI',
+    whatItDoes:
+      'Discovers live resources for Filestore Volume Pools, GKE target-node-version, BigQuery bq 2.1.43 reservations, Cloud Build ranked pools, Bigtable/Backup-DR, or VPC Network Attachments.',
+    enterpriseValue:
+      'Generates exact, verified SDK 596.0.1 commands pre-populated with your real project ID, region, and resource names.',
+    gcpApis: 'POST /api/project/:id/sdk596/live-probe',
+    safetyMode: 'READ_ONLY',
+  },
+  SDK596_BTN_COMPONENTS_CHECK: {
+    badge: 'SDK COMPONENT DRIFT',
+    title: 'Check Live Installed gcloud Components & Available Updates',
+    whatItDoes:
+      'Runs gcloud components list --format=json --quiet to compare installed versions of core, bq, cbt, kubectl, and local emulators against the latest release.',
+    enterpriseValue:
+      'Keeps local developer workstations and CI runners aligned with security patches and emulator upgrades.',
+    gcpApis: 'GET /api/sdk/components-status',
+    safetyMode: 'READ_ONLY',
+  },
 };

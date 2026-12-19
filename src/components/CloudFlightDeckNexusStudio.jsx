@@ -366,6 +366,8 @@ export default function CloudFlightDeckNexusStudio({
   const [probeResult, setProbeResult] = useState(null);
   const [ctSourceVm, setCtSourceVm] = useState('');
   const [ctDestIp, setCtDestIp] = useState('');
+  const [ctDestMode, setCtDestMode] = useState('IPV4');
+  const [ctCloudRunRevision, setCtCloudRunRevision] = useState('');
   const [ctPort, setCtPort] = useState('');
   const [ctProtocol, setCtProtocol] = useState('TCP');
 
@@ -692,16 +694,18 @@ export default function CloudFlightDeckNexusStudio({
   };
 
   const handleCreateConnTest = async () => {
-    const data = await postProbe(
-      {
-        action: 'CREATE_CONNECTIVITY_TEST',
-        sourceVm: ctSourceVm.trim(),
-        destIp: ctDestIp.trim(),
-        targetPort: Number(ctPort) || 443,
-        protocol: ctProtocol,
-      },
-      'create-ct'
-    );
+    const payload = {
+      action: 'CREATE_CONNECTIVITY_TEST',
+      sourceVm: ctSourceVm.trim(),
+      targetPort: Number(ctPort) || 443,
+      protocol: ctProtocol,
+    };
+    if (ctDestMode === 'CLOUD_RUN_REVISION') {
+      payload.destinationCloudRunRevision = ctCloudRunRevision.trim();
+    } else {
+      payload.destIp = ctDestIp.trim();
+    }
+    const data = await postProbe(payload, 'create-ct');
     if (data) {
       toast('Connectivity Test created in Network Intelligence Center.');
       await loadGraph();
@@ -1543,13 +1547,35 @@ export default function CloudFlightDeckNexusStudio({
               </select>
             </div>
             <div>
-              <label className={LABEL_CLS}>Destination IP</label>
-              <input
+              <label className={LABEL_CLS}>Destination Target (SDK 596.0.1)</label>
+              <select
                 className={INPUT_CLS}
-                value={ctDestIp}
-                onChange={(e) => setCtDestIp(e.target.value)}
-                placeholder="10.0.0.5"
-              />
+                value={ctDestMode}
+                onChange={(e) => setCtDestMode(e.target.value)}
+              >
+                <option value="IPV4">IPv4 Address</option>
+                <option value="CLOUD_RUN_REVISION">Cloud Run Worker Pool Revision [GA 596]</option>
+              </select>
+            </div>
+            <div>
+              <label className={LABEL_CLS}>
+                {ctDestMode === 'CLOUD_RUN_REVISION' ? 'Cloud Run Revision URI' : 'Destination IP'}
+              </label>
+              {ctDestMode === 'CLOUD_RUN_REVISION' ? (
+                <input
+                  className={INPUT_CLS}
+                  value={ctCloudRunRevision}
+                  onChange={(e) => setCtCloudRunRevision(e.target.value)}
+                  placeholder={`projects/${projectId}/locations/us-central1/workerPools/cp-worker/revisions/cp-worker-00001`}
+                />
+              ) : (
+                <input
+                  className={INPUT_CLS}
+                  value={ctDestIp}
+                  onChange={(e) => setCtDestIp(e.target.value)}
+                  placeholder="10.0.0.5"
+                />
+              )}
             </div>
             <div>
               <label className={LABEL_CLS}>Destination Port</label>
@@ -1578,7 +1604,12 @@ export default function CloudFlightDeckNexusStudio({
             <Btn
               icon={Play}
               busy={busy === 'create-ct'}
-              disabled={!ctSourceVm || !ctDestIp.trim()}
+              disabled={
+                !ctSourceVm ||
+                (ctDestMode === 'CLOUD_RUN_REVISION'
+                  ? !ctCloudRunRevision.trim()
+                  : !ctDestIp.trim())
+              }
               onClick={handleCreateConnTest}
               featureId="NEXUS_BTN_CREATE_CONN_TEST"
             >

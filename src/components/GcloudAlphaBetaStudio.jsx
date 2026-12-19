@@ -6747,6 +6747,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
               projectId={projectId}
               region={region}
               onLoadCommand={loadCommandIntoWorkbench}
+              onRunInShell={onOpenShellWithCommand}
               onNotify={notify}
             />
           </div>
