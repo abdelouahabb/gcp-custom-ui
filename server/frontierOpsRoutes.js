@@ -1405,6 +1405,118 @@ Return STRICT JSON with keys:
     });
   });
 
+  app.post('/api/project/:projectId/frontier-ops/flight-recorder/metric-query', async (req, res) => {
+    const { projectId } = req.params;
+    const { token } = await resolveRequestAuth(req);
+    if (!token) {
+      return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
+    }
+    const metricType = String(
+      req.body?.metricType || 'serviceruntime.googleapis.com/api/request_count'
+    ).trim();
+    if (!/^[a-zA-Z0-9._/-]+$/.test(metricType)) {
+      return res.status(400).json({ ok: false, error: 'Invalid Cloud Monitoring metricType.' });
+    }
+    const hours = Math.min(Math.max(Number(req.body?.hours) || 6, 1), 168);
+    const alignSec = hours <= 1 ? 60 : hours <= 6 ? 300 : hours <= 24 ? 900 : 3600;
+    const aligner = metricType.includes('utilization') ? 'ALIGN_MEAN' : 'ALIGN_SUM';
+    const now = new Date();
+    const startIso = new Date(now.getTime() - hours * 3600 * 1000).toISOString();
+    const endIso = now.toISOString();
+    const enc = encodeURIComponent(projectId);
+
+    let timeSeries = [];
+    let queryError = null;
+    try {
+      const url = `https://monitoring.googleapis.com/v3/projects/${enc}/timeSeries?filter=${encodeURIComponent(
+        `metric.type="${metricType}"`
+      )}&interval.startTime=${encodeURIComponent(startIso)}&interval.endTime=${encodeURIComponent(
+        endIso
+      )}&aggregation.alignmentPeriod=${alignSec}s&aggregation.perSeriesAligner=${aligner}`;
+      const data = await gcpFetch(url, token, projectId, { timeout: 9000 });
+      timeSeries = Array.isArray(data?.timeSeries) ? data.timeSeries : [];
+    } catch (err) {
+      queryError = err?.response?.data?.error?.message || err?.message || 'Cloud Monitoring query failed.';
+    }
+
+    // Aggregate points by timestamp bucket across returned series
+    const bucketMap = new Map();
+    for (const ts of timeSeries) {
+      for (const pt of Array.isArray(ts.points) ? ts.points : []) {
+        const t = pt.interval?.endTime || pt.interval?.startTime;
+        if (!t) continue;
+        const val = Number(pt.value?.doubleValue ?? pt.value?.int64Value ?? 0);
+        if (!Number.isFinite(val)) continue;
+        bucketMap.set(t, (bucketMap.get(t) || 0) + val);
+      }
+    }
+
+    const points = [...bucketMap.entries()]
+      .sort((a, b) => Date.parse(a[0]) - Date.parse(b[0]))
+      .map(([timestamp, value]) => ({
+        timestamp,
+        label: timestamp.slice(5, 16).replace('T', ' '),
+        value: Number(value.toFixed(4)),
+      }));
+
+    const vals = points.map((p) => p.value);
+    const total = vals.reduce((s, v) => s + v, 0);
+    const max = vals.length > 0 ? Math.max(...vals) : 0;
+    const min = vals.length > 0 ? Math.min(...vals) : 0;
+    const avg = vals.length > 0 ? total / vals.length : 0;
+    const latest = vals.length > 0 ? vals[vals.length - 1] : 0;
+    const suggestedThreshold = Number((max > 0 ? max * 1.25 : 100).toFixed(2));
+
+    const alertPolicyJson = {
+      displayName: `CloudPulse Alert: ${metricType.split('/').slice(-2).join('/')}`,
+      combiner: 'OR',
+      conditions: [
+        {
+          displayName: `${metricType} exceeds ${suggestedThreshold}`,
+          conditionThreshold: {
+            filter: `metric.type="${metricType}"`,
+            comparison: 'COMPARISON_GT',
+            thresholdValue: suggestedThreshold,
+            duration: '300s',
+            aggregations: [
+              {
+                alignmentPeriod: `${alignSec}s`,
+                perSeriesAligner: aligner,
+              },
+            ],
+          },
+        },
+      ],
+      enabled: true,
+    };
+
+    const alertPolicyCli = `gcloud monitoring policies create --project=${projectId} --policy-from-file=alert-policy.json --quiet`;
+
+    return res.json({
+      ok: true,
+      projectId,
+      metricType,
+      hours,
+      alignSec,
+      aligner,
+      seriesCount: timeSeries.length,
+      pointCount: points.length,
+      points,
+      stats: {
+        min: Number(min.toFixed(2)),
+        avg: Number(avg.toFixed(2)),
+        max: Number(max.toFixed(2)),
+        latest: Number(latest.toFixed(2)),
+        total: Number(total.toFixed(2)),
+      },
+      suggestedThreshold,
+      alertPolicyJson,
+      alertPolicyCli,
+      queryError,
+      queriedAt: endIso,
+    });
+  });
+
   app.post('/api/project/:projectId/frontier-ops/flight-recorder/freeze-plan', async (req, res) => {
     const { projectId } = req.params;
     const { token } = await resolveRequestAuth(req);

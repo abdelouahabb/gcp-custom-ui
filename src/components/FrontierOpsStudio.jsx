@@ -60,6 +60,44 @@ const PILLARS = [
   },
 ];
 
+const FLIGHT_RECORDER_METRICS = [
+  {
+    type: 'serviceruntime.googleapis.com/api/request_count',
+    label: 'GCP Enabled API Requests (Service Runtime)',
+    desc: 'Total live API calls across all enabled GCP services',
+  },
+  {
+    type: 'logging.googleapis.com/billing/bytes_ingested',
+    label: 'Cloud Logging Ingest Bytes',
+    desc: 'Billable log volume written to Cloud Logging',
+  },
+  {
+    type: 'logging.googleapis.com/log_entry_count',
+    label: 'Cloud Logging Entry Count',
+    desc: 'Total log entries ingested across all sinks',
+  },
+  {
+    type: 'run.googleapis.com/request_count',
+    label: 'Cloud Run Request Count',
+    desc: 'HTTP/gRPC requests served by Cloud Run revisions',
+  },
+  {
+    type: 'storage.googleapis.com/api/request_count',
+    label: 'Cloud Storage API Requests',
+    desc: 'Object & bucket read/write API calls',
+  },
+  {
+    type: 'bigquery.googleapis.com/query/scanned_bytes_billed',
+    label: 'BigQuery Scanned Bytes Billed',
+    desc: 'Billable analytical bytes scanned by BigQuery',
+  },
+  {
+    type: 'compute.googleapis.com/instance/cpu/utilization',
+    label: 'Compute Engine CPU Utilization',
+    desc: 'Fractional CPU load across running GCE VMs',
+  },
+];
+
 const TIME_MACHINE_DOMAIN_LABELS = {
   iamBindings: 'IAM Bindings',
   firewalls: 'VPC Firewalls',
@@ -207,6 +245,7 @@ export default function FrontierOpsStudio({
     setFrSamples([]);
     setFrLatest(null);
     setFreezePlan(null);
+    setMxData(null);
   }, [projectId]);
 
   useEffect(() => {
@@ -666,7 +705,11 @@ export default function FrontierOpsStudio({
   const [freezeBusy, setFreezeBusy] = useState(false);
   const [freezePlan, setFreezePlan] = useState(null);
   const [showFrExplainer, setShowFrExplainer] = useState(false);
-  const [frMode, setFrMode] = useState('TELEMETRY'); // 'TELEMETRY' | 'SPEND_FREEZE'
+  const [frMode, setFrMode] = useState('TELEMETRY'); // 'TELEMETRY' | 'METRIC_EXPLORER'
+  const [mxMetricType, setMxMetricType] = useState('serviceruntime.googleapis.com/api/request_count');
+  const [mxHours, setMxHours] = useState(6);
+  const [mxBusy, setMxBusy] = useState(false);
+  const [mxData, setMxData] = useState(null);
   const [frThresholds, setFrThresholds] = useState({
     logKb: 10240, // 10 MB/hr
     bqMb: 1024, // 1 GB recent scan
@@ -785,6 +828,59 @@ export default function FrontierOpsStudio({
     const id = setInterval(pollFlightRecorder, frIntervalSec * 1000);
     return () => clearInterval(id);
   }, [activeTab, frStreaming, frIntervalSec, pollFlightRecorder]);
+
+  const runMetricExplorer = async (overrideMetric, overrideHours) => {
+    if (!projectId) return;
+    const metricToUse = (typeof overrideMetric === 'string' && overrideMetric.trim()) || mxMetricType;
+    const hoursToUse = typeof overrideHours === 'number' ? overrideHours : mxHours;
+    if (overrideMetric) setMxMetricType(metricToUse);
+    if (typeof overrideHours === 'number') setMxHours(hoursToUse);
+    setMxBusy(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/flight-recorder/metric-query`,
+        { metricType: metricToUse, hours: hoursToUse }
+      );
+      setMxData(data);
+      notify(
+        `Queried ${metricToUse.split('/').slice(-2).join('/')}: ${data?.pointCount || 0} live points (${data?.seriesCount || 0} series)`
+      );
+    } catch (err) {
+      fail(err, 'Cloud Monitoring metric query failed.');
+    } finally {
+      setMxBusy(false);
+    }
+  };
+
+  const metricExplorerChartOption = useMemo(() => {
+    if (!mxData?.points?.length) return null;
+    return {
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis' },
+      grid: { left: 54, right: 20, top: 24, bottom: 28 },
+      xAxis: {
+        type: 'category',
+        data: mxData.points.map((p) => p.label),
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
+      },
+      yAxis: {
+        type: 'value',
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
+        splitLine: { lineStyle: { color: 'rgba(148,163,184,0.12)' } },
+      },
+      series: [
+        {
+          name: mxData.metricType,
+          type: 'line',
+          smooth: true,
+          areaStyle: { color: 'rgba(245, 158, 11, 0.14)' },
+          lineStyle: { color: '#f59e0b', width: 2 },
+          itemStyle: { color: '#f59e0b' },
+          data: mxData.points.map((p) => p.value),
+        },
+      ],
+    };
+  }, [mxData]);
 
   const generateFreezePlan = async () => {
     if (!projectId) return;
@@ -3016,10 +3112,10 @@ export default function FrontierOpsStudio({
 
             <button
               type="button"
-              data-feature-id="FOPS_FR_MODE_FREEZE"
-              onClick={() => setFrMode('SPEND_FREEZE')}
+              data-feature-id="FOPS_FR_MODE_METRIC_EXPLORER"
+              onClick={() => setFrMode('METRIC_EXPLORER')}
               className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                frMode === 'SPEND_FREEZE'
+                frMode === 'METRIC_EXPLORER'
                   ? 'border-amber-500 bg-amber-500/10'
                   : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 hover:border-amber-500/40'
               }`}
@@ -3027,20 +3123,20 @@ export default function FrontierOpsStudio({
               <div>
                 <div
                   className={`text-xs font-extrabold flex items-center gap-1.5 ${
-                    frMode === 'SPEND_FREEZE'
+                    frMode === 'METRIC_EXPLORER'
                       ? 'text-amber-800 dark:text-amber-300'
                       : 'text-zinc-800 dark:text-zinc-200'
                   }`}
                 >
-                  <Snowflake className="w-3.5 h-3.5" />
-                  <span>2. Reversible Non-Prod Spend Freeze &amp; Wake-Up</span>
+                  <Search className="w-3.5 h-3.5" />
+                  <span>2. Live Cloud Monitoring Metric Explorer &amp; Alert Compiler</span>
                 </div>
                 <div className="text-[10.5px] text-zinc-500 mt-0.5">
-                  Scan idle VMs, Cloud SQL &amp; Cloud Run → Generate Freeze (.sh) + Thaw (.sh)
+                  Chart any GCP metric (1h–7d) live &amp; compile Cloud Monitoring Alert Policy JSON/CLI
                 </div>
               </div>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
-                {freezePlan ? `${freezePlan.actionCount} actions` : 'Dry-Run'}
+              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 shrink-0">
+                {mxData ? `${mxData.pointCount} pts` : '7 Metrics + Custom'}
               </span>
             </button>
           </div>
@@ -3302,43 +3398,213 @@ export default function FrontierOpsStudio({
             </div>
           )}
 
-          {/* Reversible Spend Freeze & Thaw Workspace (Mode 2) */}
+          {/* Mode 2: Live Cloud Monitoring Metric Explorer & Alert Policy Compiler */}
           </div>
           )}
 
-          {frMode === 'SPEND_FREEZE' && (
-            <div className="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 p-4">
+          {frMode === 'METRIC_EXPLORER' && (
+            <div className="space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                    <Snowflake className="w-4 h-4 text-amber-500" />
-                    <span>Reversible Non-Prod Spend Freeze &amp; Wake-Up Planner</span>
+                    <Activity className="w-4 h-4 text-amber-500" />
+                    <span>Live Cloud Monitoring Metric Explorer &amp; Alert Policy Compiler</span>
                   </div>
                   <p className="text-[11px] text-zinc-500 mt-0.5">
-                    100% read-only dry-run scan of running GCE VMs, always-on Cloud SQL instances, and Cloud Run services with min-instances &gt; 0. Generates both Freeze (.sh) and Wake-Up / Thaw (.sh) scripts.
+                    Query any live Google Cloud Monitoring v3 time series over 1h–7d and automatically compile a ready-to-deploy Alert Policy JSON + gcloud CLI.
                   </p>
                 </div>
+                <div className="inline-flex items-center rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 overflow-hidden text-[11px] font-bold">
+                  {[
+                    { h: 1, label: '1h' },
+                    { h: 6, label: '6h' },
+                    { h: 24, label: '24h' },
+                    { h: 168, label: '7d' },
+                  ].map((w) => (
+                    <button
+                      key={w.h}
+                      type="button"
+                      onClick={() => {
+                        setMxHours(w.h);
+                        if (mxData) runMetricExplorer(mxMetricType, w.h);
+                      }}
+                      className={`px-2.5 py-1 cursor-pointer ${
+                        mxHours === w.h
+                          ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                          : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      {w.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Metric Selector + Custom Metric Input */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end text-xs">
+                <div className="md:col-span-5">
+                  <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                    Curated GCP Metric
+                  </label>
+                  <select
+                    value={
+                      FLIGHT_RECORDER_METRICS.some((m) => m.type === mxMetricType)
+                        ? mxMetricType
+                        : '__CUSTOM__'
+                    }
+                    onChange={(e) => {
+                      if (e.target.value !== '__CUSTOM__') {
+                        setMxMetricType(e.target.value);
+                        if (mxData) runMetricExplorer(e.target.value, mxHours);
+                      }
+                    }}
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+                  >
+                    {FLIGHT_RECORDER_METRICS.map((m) => (
+                      <option key={m.type} value={m.type}>
+                        {m.label}
+                      </option>
+                    ))}
+                    <option value="__CUSTOM__">Custom metric.type...</option>
+                  </select>
+                </div>
+                <div className="md:col-span-4">
+                  <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                    Metric Type (Editable)
+                  </label>
+                  <input
+                    value={mxMetricType}
+                    onChange={(e) => setMxMetricType(e.target.value)}
+                    placeholder="e.g. serviceruntime.googleapis.com/api/request_count"
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div className="md:col-span-3">
+                  <button
+                    type="button"
+                    disabled={mxBusy || !mxMetricType.trim()}
+                    onClick={() => runMetricExplorer()}
+                    data-testid="fops-metric-query-btn"
+                    data-feature-id="FOPS_BTN_RUN_METRIC_QUERY"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  >
+                    <Activity className="w-3.5 h-3.5" />
+                    <span>{mxBusy ? 'Querying Monitoring...' : 'Query Live Metric'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Live Metric Results */}
+              {mxData && (
+                <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+                  {mxData.queryError && (
+                    <div className="p-2.5 rounded-lg border border-red-500/35 bg-red-500/10 text-xs text-red-700 dark:text-red-300">
+                      {mxData.queryError}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                      <div className="text-base font-extrabold text-amber-700 dark:text-amber-300">
+                        {mxData.stats?.max ?? 0}
+                      </div>
+                      <div className="text-[10px] text-zinc-500">Peak (Max)</div>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                      <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
+                        {mxData.stats?.avg ?? 0}
+                      </div>
+                      <div className="text-[10px] text-zinc-500">Average ({mxData.aligner})</div>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                      <div className="text-base font-extrabold text-emerald-700 dark:text-emerald-300">
+                        {mxData.stats?.latest ?? 0}
+                      </div>
+                      <div className="text-[10px] text-zinc-500">Latest Bucket</div>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                      <div className="text-base font-extrabold text-blue-700 dark:text-blue-300">
+                        {mxData.pointCount} pts / {mxData.seriesCount} series
+                      </div>
+                      <div className="text-[10px] text-zinc-500">Last {mxData.hours}h ({mxData.alignSec}s step)</div>
+                    </div>
+                  </div>
+
+                  {metricExplorerChartOption ? (
+                    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3">
+                      <ReactECharts option={metricExplorerChartOption} style={{ height: 240 }} />
+                    </div>
+                  ) : (
+                    <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs text-zinc-500">
+                      No data points returned for <code className="font-mono">{mxData.metricType}</code> in the last {mxData.hours}h. Try switching to <strong>GCP Enabled API Requests</strong> or expanding to <strong>24h / 7d</strong>.
+                    </div>
+                  )}
+
+                  {/* Compiled Cloud Monitoring Alert Policy JSON + CLI */}
+                  <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                          Compiled Cloud Monitoring Alert Policy (Threshold &gt; {mxData.suggestedThreshold})
+                        </div>
+                        <div className="text-[10.5px] text-zinc-500">
+                          Auto-calibrated at 1.25× observed peak — download JSON or deploy via gcloud.
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          data-feature-id="FOPS_BTN_EXPORT_ALERT_JSON"
+                          onClick={() => {
+                            downloadTextFile(
+                              `${projectId}-alert-policy.json`,
+                              JSON.stringify(mxData.alertPolicyJson, null, 2),
+                              'application/json'
+                            );
+                            notify('Downloaded Cloud Monitoring alert-policy.json');
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-amber-500/40 bg-white dark:bg-zinc-950 hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold cursor-pointer"
+                        >
+                          <FileJson className="w-3.5 h-3.5" />
+                          <span>Download alert-policy.json</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-feature-id="FOPS_BTN_COPY_CLI"
+                          onClick={() => copyText(mxData.alertPolicyCli, 'alert policy CLI')}
+                          className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold cursor-pointer"
+                        >
+                          Copy gcloud CLI
+                        </button>
+                      </div>
+                    </div>
+                    <code className="font-mono text-[10.5px] text-zinc-800 dark:text-zinc-200 break-all block">
+                      {mxData.alertPolicyCli}
+                    </code>
+                  </div>
+                </div>
+              )}
+
+              {/* Compact On-Demand Off-Hours Spend Freeze Drawer */}
+              <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-zinc-500">
+                  Need overnight non-prod VM / Cloud SQL / Cloud Run pause &amp; wake-up scripts?
+                </span>
                 <button
                   type="button"
                   disabled={freezeBusy}
                   onClick={generateFreezePlan}
                   data-testid="fops-freeze-plan-btn"
                   data-feature-id="FOPS_BTN_FREEZE_PLAN"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:border-amber-500/50 px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
                 >
-                  <Snowflake className="w-3.5 h-3.5" />
-                  <span>
-                    {freezeBusy
-                      ? 'Scanning Active Spend...'
-                      : freezePlan
-                        ? 'Re-Scan Active Spend'
-                        : 'Build Spend Freeze Plan'}
-                  </span>
+                  <Snowflake className="w-3.5 h-3.5 text-blue-500" />
+                  <span>{freezeBusy ? 'Scanning...' : 'Scan Non-Prod Spend Freeze'}</span>
                 </button>
               </div>
 
           {freezePlan && (
-            <div className="space-y-3 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+            <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">

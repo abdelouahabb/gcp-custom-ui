@@ -4228,14 +4228,34 @@ export const part3Frontier = {
     gcpApis: 'GET /api/project/:id/frontier-ops/flight-recorder',
     safetyMode: 'READ_ONLY',
   },
-  FOPS_FR_MODE_FREEZE: {
-    badge: 'REVERSIBLE FINOPS MODE',
-    title: 'Mode 2: Reversible Non-Prod Spend Freeze & Wake-Up',
+  FOPS_FR_MODE_METRIC_EXPLORER: {
+    badge: 'LIVE METRIC EXPLORER',
+    title: 'Mode 2: Live Cloud Monitoring Metric Explorer & Alert Policy Compiler',
     whatItDoes:
-      'Focuses the workspace on dry-run scanning running GCE VMs, always-on Cloud SQL instances, and Cloud Run min-instances to synthesize matching Freeze (.sh) and Wake-Up / Thaw (.sh) scripts.',
+      'Queries any Google Cloud Monitoring v3 time series over 1h–7d, plots it live in ECharts, computes peak/avg/latest stats, and compiles a ready-to-deploy Alert Policy JSON + gcloud CLI.',
     enterpriseValue:
-      'Places the Spend Freeze trigger directly above its generated plan and scripts with zero scrolling.',
-    gcpApis: 'POST /api/project/:id/frontier-ops/flight-recorder/freeze-plan',
+      'Turns Flight Recorder into a full live GCP observability & alerting workbench on every project.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/flight-recorder/metric-query',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_RUN_METRIC_QUERY: {
+    badge: 'CLOUD MONITORING V3',
+    title: 'Query Live Cloud Monitoring Time Series',
+    whatItDoes:
+      'Executes a live monitoring.googleapis.com/v3/projects/:id/timeSeries query for the selected or custom metric.type across your chosen time window (1h, 6h, 24h, or 7d).',
+    enterpriseValue:
+      'Gives instant live visibility into API traffic, logging volume, Cloud Run requests, GCS, BigQuery scans, or Compute CPU.',
+    gcpApis: 'monitoring.googleapis.com/v3/projects/:id/timeSeries',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_EXPORT_ALERT_JSON: {
+    badge: 'ALERT POLICY COMPILER',
+    title: 'Download Compiled Cloud Monitoring Alert Policy (.json)',
+    whatItDoes:
+      'Exports a valid Cloud Monitoring Alert Policy JSON pre-calibrated at 1.25× observed peak for direct deployment with gcloud monitoring policies create.',
+    enterpriseValue:
+      'Turns live metric exploration directly into production SRE alerting in seconds.',
+    gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
   FOPS_BTN_OPEN_TIME_MACHINE: {
