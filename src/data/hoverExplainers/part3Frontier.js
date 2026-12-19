@@ -3408,6 +3408,36 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/horizon2027/run-readonly-step',
     safetyMode: 'READ_ONLY',
   },
+  H2027_CARBON_ESG_MD: {
+    badge: 'CSRD / ISO-14064 ESG',
+    title: 'Export 2027 Carbon-Zero & Sovereign ESG Report (.md)',
+    whatItDoes:
+      'Downloads a board-ready Markdown ESG report with live Avg CFE%, grid gCO2/kWh intensity, annual kg CO2 saved, sovereign region matrix, and workload placement table.',
+    enterpriseValue:
+      'Directly supports EU CSRD, ISO-14064, and enterprise FinOps/GreenOps sustainability reporting.',
+    gcpApis: 'Client-side Markdown ESG export',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_CARBON_SEND_AUTOPILOT: {
+    badge: 'CLOSED-LOOP GREENOPS',
+    title: 'Send Carbon-Zero Migration Objective to Intent Autopilot',
+    whatItDoes:
+      'Loads your optimizable carbon-heavy workloads (or target 90%+ CFE sovereign region) straight into Autonomous Cloud Intent Autopilot to synthesize a verified, rollback-sealed migration plan.',
+    enterpriseValue:
+      'Turns GreenOps telemetry into an executable, pre-verified migration runbook in one click.',
+    gcpApis: 'Cross-pillar handoff -> POST /horizon2027/autopilot-intent',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_CARBON_SIMULATOR: {
+    badge: 'WHAT-IF CARBON SIMULATOR',
+    title: 'Interactive Sovereign Carbon Placement & Savings Calculator',
+    whatItDoes:
+      'Simulates moving any monthly compute budget from a baseline GCP region to the cleanest region inside your chosen sovereignty boundary (EU, US, CA, CH, APAC), computing annual kg CO2 saved and tree equivalents.',
+    enterpriseValue:
+      'Lets architects quantify carbon savings before deploying new AI, Cloud Run, or AlloyDB workloads.',
+    gcpApis: 'Official Google Cloud CFE% × gCO2/kWh regional grid index',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_BTN_RUN_SHELL: {
     badge: 'LIVE TERMINAL DISPATCH',
     title: 'Send Command Directly to CloudPulse Interactive Shell',

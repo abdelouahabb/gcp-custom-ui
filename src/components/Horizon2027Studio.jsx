@@ -128,6 +128,9 @@ export default function Horizon2027Studio({
   const [carbonBusy, setCarbonBusy] = useState(false);
   const [carbonData, setCarbonData] = useState(null);
   const [carbonFilter, setCarbonFilter] = useState('ALL'); // ALL | EU | US | OPTIMIZABLE
+  const [simSovereignty, setSimSovereignty] = useState('EU'); // EU | US | CA | CH | APAC | ALL
+  const [simFromRegion, setSimFromRegion] = useState('europe-west3');
+  const [simMonthlyUsd, setSimMonthlyUsd] = useState(250);
 
   // Pillar 4: Agentic Zero-Trust Mesh + Interactive Semantic Governance Policy Builder
   const [agenticBusy, setAgenticBusy] = useState(false);
@@ -936,6 +939,80 @@ export default function Horizon2027Studio({
       'text/x-shellscript'
     );
     notify(`Exported ${projectId}-carbon-zero-migration.sh (${targets.length} workloads).`);
+  };
+
+  const exportCarbonEsgReport = () => {
+    if (!carbonData) return;
+    const md = [
+      `# CloudPulse 2027 Carbon-Zero & Sovereign ESG Report — \`${projectId}\``,
+      '',
+      `- **Scanned At**: ${carbonData.scannedAt || new Date().toISOString()}`,
+      `- **Live Workloads Audited**: ${carbonData.workloads?.length || 0}`,
+      `- **Average Carbon-Free Energy (CFE%)**: **${carbonData.avgCfePct}%**`,
+      `- **Average Grid Carbon Intensity**: **${carbonData.avgGridCo2} gCO₂eq/kWh**`,
+      `- **Optimizable Workloads (-15%+ CO₂)**: ${carbonData.optimizableCount}`,
+      `- **Estimated Annual Carbon Savings**: **${carbonData.estAnnualCo2SavedKg} kg CO₂/yr**`,
+      '',
+      '## Top Ultra-Low-Carbon Sovereign Regions',
+      '| Region | Location | Jurisdiction | CFE% | gCO₂/kWh |',
+      '|---|---|---|---:|---:|',
+      ...(carbonData.greenestRegions || []).map(
+        (r) => `| \`${r.region}\` | ${r.label} | ${r.sovereign} | ${r.cfe}% | ${r.gCo2} |`
+      ),
+      '',
+      '## Live Workload Placement Audit',
+      ...(carbonData.workloads?.length
+        ? [
+            '| Resource | Kind | Current Region | CFE% | Sovereign Target | Reduction |',
+            '|---|---|---|---:|---|---:|',
+            ...carbonData.workloads.map(
+              (w) =>
+                `| \`${w.name}\` | ${w.kind} | \`${w.region}\` | ${w.cfePct}% | \`${w.recommendedRegion}\` | ${
+                  w.carbonReductionPct > 0 ? `-${w.carbonReductionPct}%` : 'Optimal'
+                } |`
+            ),
+          ]
+        : ['No active compute/data workloads detected; use the Sovereign Placement Simulator to pick a 90%+ CFE region before deploying.']),
+    ].join('\n');
+    downloadTextFile(`${projectId}-2027-carbon-esg-report.md`, md, 'text/markdown');
+    notify(`Exported ${projectId}-2027-carbon-esg-report.md`);
+  };
+
+  const simResult = useMemo(() => {
+    const catalog = carbonData?.allRegions || carbonData?.greenestRegions || [];
+    if (catalog.length === 0) return null;
+    const pool =
+      simSovereignty === 'ALL'
+        ? catalog
+        : catalog.filter((r) => r.sovereign === simSovereignty);
+    const best = (pool.length > 0 ? pool : catalog)[0];
+    const from =
+      catalog.find((r) => r.region === simFromRegion) ||
+      catalog[catalog.length - 1] ||
+      best;
+    const estAnnualKwh = Math.max(10, Number(simMonthlyUsd || 0)) * 2.8 * 12;
+    const currentKg = Math.round((estAnnualKwh * (from.gCo2 || 200)) / 1000);
+    const targetKg = Math.round((estAnnualKwh * (best.gCo2 || 50)) / 1000);
+    const savedKg = Math.max(0, currentKg - targetKg);
+    const pctSaved = currentKg > 0 ? Math.round((savedKg / currentKg) * 100) : 0;
+    const treesEq = Number((savedKg / 21).toFixed(1));
+    return { from, best, currentKg, targetKg, savedKg, pctSaved, treesEq, catalog };
+  }, [carbonData, simSovereignty, simFromRegion, simMonthlyUsd]);
+
+  const sendCarbonPlanToAutopilot = () => {
+    const optimizable = (carbonData?.workloads || []).filter((w) => w.carbonReductionPct >= 15);
+    const targetRegion =
+      simResult?.best?.region || carbonData?.greenestRegions?.[0]?.region || 'europe-north1';
+    const intent =
+      optimizable.length > 0
+        ? `Migrate ${optimizable.length} carbon-heavy workloads in ${projectId} (${optimizable
+            .slice(0, 4)
+            .map((w) => `${w.name} -> ${w.recommendedRegion}`)
+            .join(', ')}) to achieve ${carbonData?.estAnnualCo2SavedKg || 0} kg CO2/yr savings within sovereign boundaries`
+        : `Configure default low-carbon sovereign deployment posture for ${projectId} targeting ${targetRegion} (90%+ CFE) and audit FinOps/Carbon placement`;
+    setIntentText(intent);
+    switchTab('AUTOPILOT');
+    notify('Loaded Carbon-Zero migration objective into Autonomous Cloud Intent Autopilot.');
   };
 
   const runAgenticAudit = useCallback(async () => {
@@ -1854,6 +1931,24 @@ export default function Horizon2027Studio({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
+                    onClick={sendCarbonPlanToAutopilot}
+                    data-feature-id="H2027_CARBON_SEND_AUTOPILOT"
+                    className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                  >
+                    <Bot className="w-3 h-3" />
+                    <span>Plan in Autopilot</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportCarbonEsgReport}
+                    data-feature-id="H2027_CARBON_ESG_MD"
+                    className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>ESG .md</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={exportCarbonMigrationPlan}
                     data-feature-id="H2027_BTN_EXPORT_CARBON"
                     className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
@@ -1970,6 +2065,78 @@ export default function Horizon2027Studio({
               </div>
             </div>
           </div>
+
+          {/* Interactive What-If Sovereign Placement & Carbon Savings Simulator */}
+          {simResult && (
+            <div
+              data-feature-id="H2027_CARBON_SIMULATOR"
+              className="rounded-2xl border border-emerald-500/35 bg-emerald-500/[0.04] dark:bg-emerald-950/15 p-4 space-y-3 font-mono"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Leaf className="w-4 h-4 text-emerald-500" />
+                  <h4 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                    Interactive What-If Sovereign Carbon Placement Simulator (CSRD / ISO-14064)
+                  </h4>
+                </div>
+                <span className="text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400">
+                  Cleanest in {simSovereignty}: {simResult.best.region} ({simResult.best.cfe}% CFE · {simResult.best.gCo2}g CO₂/kWh)
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs items-end">
+                <div className="md:col-span-3">
+                  <label className="block text-[10px] text-zinc-500 mb-1">Sovereignty Boundary</label>
+                  <select
+                    value={simSovereignty}
+                    onChange={(e) => setSimSovereignty(e.target.value)}
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                  >
+                    <option value="EU">EU Sovereign (GDPR/DORA)</option>
+                    <option value="US">US Sovereign (FedRAMP)</option>
+                    <option value="CA">Canada (CA)</option>
+                    <option value="CH">Switzerland (CH)</option>
+                    <option value="APAC">Asia-Pacific (APAC)</option>
+                    <option value="ALL">Global (Unrestricted)</option>
+                  </select>
+                </div>
+                <div className="md:col-span-4">
+                  <label className="block text-[10px] text-zinc-500 mb-1">Baseline / Current Region</label>
+                  <select
+                    value={simFromRegion}
+                    onChange={(e) => setSimFromRegion(e.target.value)}
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                  >
+                    {simResult.catalog.map((r) => (
+                      <option key={r.region} value={r.region}>
+                        {r.region} — {r.label} ({r.cfe}% CFE · {r.gCo2}g)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-[10px] text-zinc-500 mb-1">Monthly Spend ($)</label>
+                  <input
+                    type="number"
+                    min={10}
+                    max={500000}
+                    value={simMonthlyUsd}
+                    onChange={(e) => setSimMonthlyUsd(Number(e.target.value) || 100)}
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div className="md:col-span-3 flex items-center justify-between gap-2 p-2 rounded-lg bg-white/80 dark:bg-zinc-950/70 border border-emerald-500/30">
+                  <div>
+                    <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                      -{simResult.savedKg} kg CO₂/yr ({simResult.pctSaved}%)
+                    </div>
+                    <div className="text-[9.5px] text-zinc-500">
+                      ≈ {simResult.treesEq} trees/yr · {simResult.from.region} → {simResult.best.region}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {filteredWorkloads.length > 0 && (
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 overflow-x-auto">

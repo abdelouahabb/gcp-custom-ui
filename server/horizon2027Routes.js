@@ -1097,7 +1097,7 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
     }
 
-    const [vmsRes, runRes, bucketsRes, sqlRes] = await Promise.allSettled([
+    const [vmsRes, runRes, bucketsRes, sqlRes, bqRes, gkeRes] = await Promise.allSettled([
       gcpFetch(
         `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/instances`,
         token,
@@ -1118,6 +1118,18 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       ),
       gcpFetch(
         `https://sqladmin.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances`,
+        token,
+        projectId,
+        { timeout: 5500 }
+      ),
+      gcpFetch(
+        `https://bigquery.googleapis.com/bigquery/v2/projects/${encodeURIComponent(projectId)}/datasets?maxResults=40`,
+        token,
+        projectId,
+        { timeout: 5500 }
+      ),
+      gcpFetch(
+        `https://container.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/-/clusters`,
         token,
         projectId,
         { timeout: 5500 }
@@ -1214,6 +1226,34 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       }
     }
 
+    if (bqRes.status === 'fulfilled' && Array.isArray(bqRes.value?.datasets)) {
+      for (const d of bqRes.value.datasets) {
+        const dsId = d.datasetReference?.datasetId || d.id;
+        if (!dsId) continue;
+        addWorkload(
+          'BQ_DATASET',
+          dsId,
+          d.location || 'US',
+          15,
+          (targetReg) =>
+            `bq mk --location=${targetReg} --dataset ${projectId}:${dsId}_green`
+        );
+      }
+    }
+
+    if (gkeRes.status === 'fulfilled' && Array.isArray(gkeRes.value?.clusters)) {
+      for (const c of gkeRes.value.clusters) {
+        addWorkload(
+          'GKE_CLUSTER',
+          c.name,
+          c.location || 'us-central1',
+          140,
+          (targetReg) =>
+            `gcloud container clusters create-auto ${c.name}-green --region=${targetReg} --project=${projectId} --quiet`
+        );
+      }
+    }
+
     const avgCfePct =
       workloads.length > 0
         ? Math.round(workloads.reduce((acc, w) => acc + w.cfePct, 0) / workloads.length)
@@ -1249,6 +1289,10 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
         { region: 'europe-west9', label: 'Paris', cfe: 91, gCo2: 59, sovereign: 'EU' },
         { region: 'us-west1', label: 'Oregon', cfe: 89, gCo2: 78, sovereign: 'US' },
       ],
+      allRegions: Object.entries(GCP_REGION_CARBON_INDEX)
+        .filter(([r]) => r.includes('-'))
+        .map(([r, p]) => ({ region: r, ...p }))
+        .sort((a, b) => b.cfe - a.cfe),
       scannedAt: new Date().toISOString(),
     });
   });
