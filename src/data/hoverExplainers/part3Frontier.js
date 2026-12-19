@@ -3448,6 +3448,56 @@ export const part3Frontier = {
     gcpApis: 'github.com/GoogleCloudPlatform/region-carbon-info/data/yearly/*.csv',
     safetyMode: 'READ_ONLY',
   },
+  H2027_AGENTIC_TEMPLATE: {
+    badge: 'ZERO-TRUST TEMPLATE',
+    title: 'Load Production AI Semantic Governance Policy Template',
+    whatItDoes:
+      'Pre-fills Policy ID, Target Agent, governed --mcp-tools list, and natural-language guardrail constraint for common enterprise zero-trust scenarios.',
+    enterpriseValue:
+      'Accelerates safe deployment of SDK 596.0.1 AI Semantic Governance guardrails across ops, data, and FinOps agents.',
+    gcpApis: 'Client-side policy template loader',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AGENTIC_VERIFY_POLICY: {
+    badge: 'SDK 596 POLICY VERIFIER',
+    title: 'Verify Synthesized Semantic Governance Policy CLI Live',
+    whatItDoes:
+      'Validates your generated gcloud ai semantic-governance-policies create command against your local Google Cloud SDK 596.0.1 manpages before dispatch.',
+    enterpriseValue:
+      'Ensures zero syntax or flag drift before applying AI agent governance policies.',
+    gcpApis: 'POST /api/project/:id/horizon2027/verify-step',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AGENTIC_EXPORT_SH: {
+    badge: 'ZERO-TRUST HARDENING .SH',
+    title: 'Export Agentic Zero-Trust Hardening Script (.sh)',
+    whatItDoes:
+      'Bundles API enablement, Model Armor --data-residency-compliant floor settings, your synthesized Semantic Governance policy, and commented SA revocations into one executable bash script.',
+    enterpriseValue:
+      'Ready for security peer review and reproducible CI/CD rollout across projects.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AGENTIC_EXPORT_MD: {
+    badge: 'BOARD SECURITY DOSSIER',
+    title: 'Export Agentic Zero-Trust Posture Dossier (.md)',
+    whatItDoes:
+      'Downloads a Markdown security audit summarizing your Zero-Trust score, 4-pillar live control-plane status, Model Armor residency, over-privileged SAs, and synthesized policy CLI.',
+    enterpriseValue:
+      'Provides audit-ready documentation for AI security governance and ISO/DORA reviews.',
+    gcpApis: 'Client-side Markdown export',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AGENTIC_SEND_AUTOPILOT: {
+    badge: 'CLOSED-LOOP ZERO-TRUST',
+    title: 'Send Agentic Zero-Trust Gaps to Intent Autopilot',
+    whatItDoes:
+      'Pre-fills Autonomous Cloud Intent Autopilot with your live Agentic Mesh gaps and over-privileged SA count to synthesize a verified, rollback-sealed hardening plan.',
+    enterpriseValue:
+      'Connects AI security posture detection directly to automated remediation planning.',
+    gcpApis: 'Cross-pillar handoff -> POST /horizon2027/autopilot-intent',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_BTN_RUN_SHELL: {
     badge: 'LIVE TERMINAL DISPATCH',
     title: 'Send Command Directly to CloudPulse Interactive Shell',

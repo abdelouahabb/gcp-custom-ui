@@ -142,6 +142,8 @@ export default function Horizon2027Studio({
   );
   const [policyMcpTools, setPolicyMcpTools] = useState('bigquery_execute,gcs_delete,iam_mutate');
   const [policyIgnoreConflicts, setPolicyIgnoreConflicts] = useState(false);
+  const [policyVerifyRes, setPolicyVerifyRes] = useState(null);
+  const [policyVerifying, setPolicyVerifying] = useState(false);
 
   // Pillar 5: Cloud Scientific Hypothesis & Live A/B Telemetry Lab
   const [expTargetA, setExpTargetA] = useState('https://storage.googleapis.com/generate_204');
@@ -1037,6 +1039,116 @@ export default function Horizon2027Studio({
       setAgenticBusy(false);
     }
   }, [projectId, region]);
+
+  const AGENTIC_POLICY_TEMPLATES = [
+    {
+      label: 'Prod Blast-Radius Guard',
+      id: 'cp-2027-prod-guard',
+      agent: 'cp-ops-agent',
+      tools: 'bigquery_execute,gcs_delete,iam_mutate,compute_delete',
+      constraint: 'Block destructive production mutations and IAM changes unless approved by a human SRE',
+    },
+    {
+      label: 'EU GDPR / DORA PII Shield',
+      id: 'cp-2027-eu-pii-shield',
+      agent: 'cp-data-agent',
+      tools: 'bigquery_export,gcs_copy,vertex_predict',
+      constraint: 'Block any PII or regulated EU customer data export outside european-union sovereign regions',
+    },
+    {
+      label: 'FinOps Spend Cap Guard',
+      id: 'cp-2027-finops-cap',
+      agent: 'cp-finops-agent',
+      tools: 'compute_create,gke_scale,bigquery_query',
+      constraint: 'Require human FinOps approval before GPU/TPU provisioning or BigQuery scans exceeding 1TB',
+    },
+    {
+      label: 'MCP Read-Only Allowlist',
+      id: 'cp-2027-mcp-readonly',
+      agent: 'cp-audit-agent',
+      tools: 'mcp_list,mcp_describe,logging_read,monitoring_read',
+      constraint: 'Restrict agent strictly to read-only observability MCP tools and deny all write actions',
+    },
+  ];
+
+  const verifyPolicyCliLive = async () => {
+    if (!projectId || !synthesizedPolicyCli) return;
+    setPolicyVerifying(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/horizon2027/verify-step`,
+        { command: synthesizedPolicyCli }
+      );
+      setPolicyVerifyRes(data);
+      notify(data?.note || 'Verified Semantic Governance policy CLI against SDK 596.0.1.');
+    } catch (err) {
+      fail(err, 'Policy CLI verification failed.');
+    } finally {
+      setPolicyVerifying(false);
+    }
+  };
+
+  const exportAgenticHardeningSh = () => {
+    const lines = [
+      '#!/usr/bin/env bash',
+      `# CloudPulse 2027 Agentic Identity & MCP Zero-Trust Hardening Script — Project: ${projectId}`,
+      `# Current Zero-Trust Score: ${agenticData?.postureScore ?? 'N/A'}/100`,
+      'set -euo pipefail',
+      '',
+      '# 1. Enable Required Agentic Governance APIs',
+      ...((agenticData?.pillars || [])
+        .filter((p) => p.enableCommand)
+        .map((p) => p.enableCommand)),
+      '',
+      '# 2. Enforce Model Armor Data-Residency Floor & Semantic Governance Policy',
+      ...(agenticData?.hardeningCommands || []),
+      synthesizedPolicyCli,
+      '',
+      '# 3. Over-Privileged Service Account Revocations (review before uncommenting)',
+      ...((agenticData?.overPrivilegedSas || []).map(
+        (sa) =>
+          `# gcloud projects remove-iam-policy-binding ${projectId} --member="${sa.member}" --role="${sa.role}" --quiet`
+      )),
+    ];
+    downloadTextFile(`${projectId}-agentic-zero-trust.sh`, lines.join('\n'), 'text/x-shellscript');
+    notify(`Exported ${projectId}-agentic-zero-trust.sh`);
+  };
+
+  const exportAgenticDossierMd = () => {
+    if (!agenticData) return;
+    const md = [
+      `# CloudPulse 2027 Agentic Identity & MCP Zero-Trust Dossier — \`${projectId}\``,
+      '',
+      `- **Scanned At**: ${agenticData.scannedAt || new Date().toISOString()}`,
+      `- **Zero-Trust Posture Score**: **${agenticData.postureScore}/100**`,
+      `- **Model Armor Data Residency**: ${agenticData.residencyCompliant ? 'COMPLIANT' : 'NOT ENABLED'}`,
+      `- **Over-Privileged Non-Human SAs**: ${agenticData.overPrivilegedSas?.length || 0}`,
+      '',
+      '## 4-Pillar Control Plane Audit',
+      '| Pillar | Status | Diagnostic |',
+      '|---|---|---|',
+      ...(agenticData.pillars || []).map((p) => `| ${p.title} | **${p.status}** | ${p.diagnostic} |`),
+      '',
+      '## Synthesized AI Semantic Governance Policy (SDK 596.0.1)',
+      '```bash',
+      synthesizedPolicyCli,
+      '```',
+    ].join('\n');
+    downloadTextFile(`${projectId}-agentic-zero-trust-dossier.md`, md, 'text/markdown');
+    notify(`Exported ${projectId}-agentic-zero-trust-dossier.md`);
+  };
+
+  const sendAgenticGapsToAutopilot = () => {
+    const gaps = (agenticData?.pillars || []).filter((p) => p.status !== 'OK' && p.status !== 'EMPTY_OK');
+    const intent = `Harden Agentic Identity & MCP Zero-Trust Mesh in ${projectId} (current score ${
+      agenticData?.postureScore ?? 0
+    }/100): enable Model Armor data-residency, deploy AI Semantic Governance policy "${policyId}", and address ${
+      gaps.length
+    } control-plane gaps + ${agenticData?.overPrivilegedSas?.length || 0} over-privileged SAs`;
+    setIntentText(intent);
+    switchTab('AUTOPILOT');
+    notify('Loaded Agentic Zero-Trust hardening objective into Autonomous Cloud Intent Autopilot.');
+  };
 
   const synthesizedPolicyCli = useMemo(() => {
     const cleanId = policyId.trim() || 'cp-2027-guard';
@@ -2238,11 +2350,40 @@ export default function Horizon2027Studio({
                   2027 Agentic Identity &amp; MCP Zero-Trust Mesh Auditor
                 </h3>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {agenticData && (
-                  <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-extrabold">
-                    Zero-Trust Score: {agenticData.postureScore}/100
-                  </span>
+                  <>
+                    <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-extrabold">
+                      Zero-Trust Score: {agenticData.postureScore}/100
+                    </span>
+                    <button
+                      type="button"
+                      onClick={sendAgenticGapsToAutopilot}
+                      data-feature-id="H2027_AGENTIC_SEND_AUTOPILOT"
+                      className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                    >
+                      <Bot className="w-3.5 h-3.5" />
+                      <span>Plan in Autopilot</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={exportAgenticHardeningSh}
+                      data-feature-id="H2027_AGENTIC_EXPORT_SH"
+                      className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Hardening .sh</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={exportAgenticDossierMd}
+                      data-feature-id="H2027_AGENTIC_EXPORT_MD"
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2.5 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Dossier .md</span>
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
@@ -2257,6 +2398,67 @@ export default function Horizon2027Studio({
               </div>
             </div>
 
+            {/* Zero-Trust Posture Progress Strip & 3-KPI Summary */}
+            {agenticData && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/50 font-mono">
+                <div className="lg:col-span-5 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-zinc-700 dark:text-zinc-300">
+                      Agentic Zero-Trust Maturity
+                    </span>
+                    <span className="font-extrabold text-amber-600 dark:text-amber-400">
+                      {agenticData.postureScore}/100
+                    </span>
+                  </div>
+                  <div className="w-full h-2.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        agenticData.postureScore >= 80
+                          ? 'bg-emerald-500'
+                          : agenticData.postureScore >= 50
+                          ? 'bg-amber-500'
+                          : 'bg-rose-500'
+                      }`}
+                      style={{ width: `${Math.max(4, Math.min(100, agenticData.postureScore || 0))}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="lg:col-span-7 grid grid-cols-3 gap-2 text-center">
+                  <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                      {(agenticData.pillars || []).filter((p) => p.status === 'OK' || p.status === 'EMPTY_OK').length}/
+                      {(agenticData.pillars || []).length}
+                    </div>
+                    <div className="text-[9.5px] text-zinc-500">Controls Active</div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                    <div
+                      className={`text-sm font-extrabold ${
+                        agenticData.residencyCompliant
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-amber-600 dark:text-amber-400'
+                      }`}
+                    >
+                      {agenticData.residencyCompliant ? 'ENFORCED' : 'PENDING'}
+                    </div>
+                    <div className="text-[9.5px] text-zinc-500">Model Armor Residency</div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                    <div
+                      className={`text-sm font-extrabold ${
+                        (agenticData.overPrivilegedSas?.length || 0) === 0
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {agenticData.overPrivilegedSas?.length || 0}
+                    </div>
+                    <div className="text-[9.5px] text-zinc-500">Broad Non-Human SAs</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {agenticData?.mermaidGraph && (
               <MermaidArchitectureDiagram
                 title="Agentic Zero-Trust Control Plane Graph"
@@ -2266,48 +2468,61 @@ export default function Horizon2027Studio({
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-              {(agenticData?.pillars || []).map((p) => (
-                <div
-                  key={p.id}
-                  className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-1.5 font-mono text-[11px]"
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100">{p.title}</span>
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${
-                        p.status === 'OK' || p.status === 'EMPTY_OK'
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                          : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
-                      }`}
-                    >
-                      {p.status}
-                    </span>
-                  </div>
-                  <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{p.diagnostic}</div>
-                  {p.enableCommand && (
-                    <div className="flex items-center gap-2 pt-1">
-                      {typeof onRunInShell === 'function' && (
+              {(agenticData?.pillars || []).map((p) => {
+                const isHealthy = p.status === 'OK' || p.status === 'EMPTY_OK';
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex flex-col justify-between p-3.5 rounded-xl border border-l-4 transition-all hover:shadow-md font-mono text-[11px] ${
+                      isHealthy
+                        ? 'border-zinc-200 dark:border-zinc-800 border-l-emerald-500 bg-emerald-500/[0.03] dark:bg-emerald-950/15 hover:border-emerald-500/60'
+                        : 'border-zinc-200 dark:border-zinc-800 border-l-amber-500 bg-amber-500/[0.03] dark:bg-amber-950/15 hover:border-amber-500/60'
+                    }`}
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-extrabold text-zinc-900 dark:text-zinc-100 leading-snug">
+                          {p.title}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold shrink-0 ${
+                            isHealthy
+                              ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                          }`}
+                        >
+                          {p.status}
+                        </span>
+                      </div>
+                      <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                        {p.diagnostic}
+                      </div>
+                    </div>
+                    {p.enableCommand && (
+                      <div className="flex items-center justify-between gap-2 pt-2.5 mt-2.5 border-t border-zinc-200/70 dark:border-zinc-800/70">
+                        {typeof onRunInShell === 'function' && (
+                          <button
+                            type="button"
+                            data-feature-id="H2027_BTN_RUN_SHELL"
+                            onClick={() => onRunInShell(p.enableCommand)}
+                            className="px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-extrabold cursor-pointer transition-colors"
+                          >
+                            $ Enable API
+                          </button>
+                        )}
                         <button
                           type="button"
-                          data-feature-id="H2027_BTN_RUN_SHELL"
-                          onClick={() => onRunInShell(p.enableCommand)}
-                          className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                          data-feature-id="H2027_BTN_COPY_CLI"
+                          onClick={() => copyCli(p.enableCommand, p.serviceApi)}
+                          className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline font-bold cursor-pointer"
                         >
-                          $ Enable API
+                          Copy CLI
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        data-feature-id="H2027_BTN_COPY_CLI"
-                        onClick={() => copyCli(p.enableCommand, p.serviceApi)}
-                        className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                      >
-                        Copy CLI
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             {/* Live Over-Privileged Service Accounts Table */}
@@ -2356,77 +2571,149 @@ export default function Horizon2027Studio({
             )}
           </div>
 
-          {/* Interactive SDK 596.0.1 AI Semantic Governance Policy Builder */}
-          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-3">
-            <div className="flex items-center gap-2">
-              <Wrench className="w-4 h-4 text-amber-500" />
-              <h4 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-                Interactive AI Semantic Governance Policy Builder (SDK 596.0.1 --mcp-tools &amp; --ignore-conflicts)
-              </h4>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs font-mono">
-              <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">Policy ID</label>
-                <input
-                  value={policyId}
-                  onChange={(e) => setPolicyId(e.target.value)}
-                  className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
-                />
+          {/* 2-Column Interactive SDK 596.0.1 AI Semantic Governance Policy Studio */}
+          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-amber-500" />
+                <h4 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                  Interactive AI Semantic Governance Policy Builder (SDK 596.0.1 --mcp-tools &amp; --ignore-conflicts)
+                </h4>
               </div>
-              <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">Target Agent ID</label>
-                <input
-                  value={policyAgent}
-                  onChange={(e) => setPolicyAgent(e.target.value)}
-                  className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">Governed MCP Tools (--mcp-tools)</label>
-                <input
-                  value={policyMcpTools}
-                  onChange={(e) => setPolicyMcpTools(e.target.value)}
-                  className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
-                />
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                <span className="text-zinc-500 font-bold">Quick Templates:</span>
+                {AGENTIC_POLICY_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    data-feature-id="H2027_AGENTIC_TEMPLATE"
+                    onClick={() => {
+                      setPolicyId(tpl.id);
+                      setPolicyAgent(tpl.agent);
+                      setPolicyMcpTools(tpl.tools);
+                      setPolicyConstraint(tpl.constraint);
+                      setPolicyVerifyRes(null);
+                    }}
+                    className={`px-2 py-1 rounded-md border font-bold cursor-pointer transition-colors ${
+                      policyId === tpl.id
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-700 dark:text-zinc-300'
+                    }`}
+                  >
+                    {tpl.label}
+                  </button>
+                ))}
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-              <input
-                value={policyConstraint}
-                onChange={(e) => setPolicyConstraint(e.target.value)}
-                placeholder="Natural-language guardrail constraint..."
-                className="flex-1 min-w-[260px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
-              />
-              <label className="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={policyIgnoreConflicts}
-                  onChange={(e) => setPolicyIgnoreConflicts(e.target.checked)}
-                />
-                <span>--ignore-conflicts</span>
-              </label>
-            </div>
-            <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10px]">
-              <code className="overflow-x-auto whitespace-pre-wrap">{synthesizedPolicyCli}</code>
-              <div className="flex items-center gap-1.5 shrink-0">
-                {typeof onRunInShell === 'function' && (
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch font-mono">
+              {/* Left: Policy Parameters */}
+              <div className="lg:col-span-7 space-y-2.5 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[10px] text-zinc-500 font-bold mb-1">Policy ID</label>
+                    <input
+                      value={policyId}
+                      onChange={(e) => setPolicyId(e.target.value)}
+                      className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-zinc-500 font-bold mb-1">Target Agent ID</label>
+                    <input
+                      value={policyAgent}
+                      onChange={(e) => setPolicyAgent(e.target.value)}
+                      className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                    Governed MCP Tools (--mcp-tools)
+                  </label>
+                  <input
+                    value={policyMcpTools}
+                    onChange={(e) => setPolicyMcpTools(e.target.value)}
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[10px] text-zinc-500 font-bold">
+                      Natural-Language Guardrail Constraint
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 text-[10.5px] cursor-pointer text-zinc-600 dark:text-zinc-300">
+                      <input
+                        type="checkbox"
+                        checked={policyIgnoreConflicts}
+                        onChange={(e) => setPolicyIgnoreConflicts(e.target.checked)}
+                        className="accent-amber-500"
+                      />
+                      <span>--ignore-conflicts</span>
+                    </label>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={policyConstraint}
+                    onChange={(e) => setPolicyConstraint(e.target.value)}
+                    placeholder="Natural-language guardrail constraint..."
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* Right: Synthesized Terminal Command Preview Card */}
+              <div className="lg:col-span-5 flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+                  <span className="text-[10px] font-extrabold text-zinc-400 uppercase tracking-wider">
+                    Live SDK 596.0.1 Command
+                  </span>
+                  {policyVerifyRes && (
+                    <span
+                      className={`px-2 py-0.5 rounded text-[9.5px] font-bold ${
+                        policyVerifyRes.verified
+                          ? 'bg-emerald-500/20 text-emerald-300'
+                          : 'bg-rose-500/20 text-rose-300'
+                      }`}
+                    >
+                      {policyVerifyRes.verified
+                        ? `VERIFIED (${policyVerifyRes.durationMs}ms)`
+                        : 'CHECK CLI'}
+                    </span>
+                  )}
+                </div>
+                <pre className="text-emerald-300 text-[10.5px] leading-relaxed overflow-x-auto whitespace-pre-wrap break-all flex-1">
+                  {synthesizedPolicyCli}
+                </pre>
+                <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-zinc-800">
                   <button
                     type="button"
-                    data-feature-id="H2027_BTN_RUN_SHELL"
-                    onClick={() => onRunInShell(synthesizedPolicyCli)}
-                    className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold cursor-pointer"
+                    disabled={policyVerifying}
+                    onClick={verifyPolicyCliLive}
+                    data-feature-id="H2027_AGENTIC_VERIFY_POLICY"
+                    className="px-2.5 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
                   >
-                    $ Shell
+                    {policyVerifying ? 'Verifying...' : 'Verify CLI'}
                   </button>
-                )}
-                <button
-                  type="button"
-                  data-feature-id="H2027_BTN_COPY_CLI"
-                  onClick={() => copyCli(synthesizedPolicyCli, 'Semantic Governance policy CLI')}
-                  className="px-2 py-0.5 rounded bg-zinc-800 text-white cursor-pointer"
-                >
-                  Copy
-                </button>
+                  {typeof onRunInShell === 'function' && (
+                    <button
+                      type="button"
+                      data-feature-id="H2027_BTN_RUN_SHELL"
+                      onClick={() => onRunInShell(synthesizedPolicyCli)}
+                      className="px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10.5px] font-extrabold cursor-pointer"
+                    >
+                      $ Run in Shell
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    data-feature-id="H2027_BTN_COPY_CLI"
+                    onClick={() => copyCli(synthesizedPolicyCli, 'Semantic Governance policy CLI')}
+                    className="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-white text-[10.5px] font-bold cursor-pointer"
+                  >
+                    Copy
+                  </button>
+                </div>
               </div>
             </div>
           </div>
