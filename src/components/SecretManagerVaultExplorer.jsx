@@ -391,7 +391,7 @@ export default function SecretManagerVaultExplorer({
   };
 
   return (
-    <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-500/40 shadow-sm space-y-3.5 font-mono text-xs">
+    <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-500/40 shadow-sm space-y-3.5 text-xs">
       {/* Top Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
         <div className="flex items-center gap-2 flex-wrap">

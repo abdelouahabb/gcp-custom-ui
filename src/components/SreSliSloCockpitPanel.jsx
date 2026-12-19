@@ -329,7 +329,7 @@ export default function SreSliSloCockpitPanel({
               Scanning live Google Cloud logs &amp; Monitoring SLOs for <strong>{windowLabel(hours)}</strong>…
             </span>
           </span>
-          <span className="text-[10px] font-mono uppercase">Live Sync</span>
+          <span className="text-[10px] uppercase">Live Sync</span>
         </div>
       )}
 
@@ -431,7 +431,7 @@ export default function SreSliSloCockpitPanel({
                 ? `${overallCushion.burnMultiplier}x over`
                 : `${overallCushion.remainingPct}% left`}
             </span>
-            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
               {overallCushion.actualErrors} / {overallCushion.allowedErrorsInWindow} allowed
             </span>
           </div>
@@ -610,7 +610,7 @@ export default function SreSliSloCockpitPanel({
               <Activity className="w-3.5 h-3.5 text-blue-500" />
               Daily Live SLI Trend vs. {selectedTier.label} SLO Target Line
             </span>
-            <span className="text-[11px] text-zinc-500 font-mono">
+            <span className="text-[11px] text-zinc-500">
               Native GCP SLOs: {data.nativeSlos?.length || 0} · Uptime Checks: {data.uptimeChecks?.length || 0}
             </span>
           </div>
@@ -690,7 +690,7 @@ export default function SreSliSloCockpitPanel({
                   </div>
 
                   {svc.lastErrorSummary && (
-                    <div className="truncate rounded-md bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-700 dark:text-red-300 font-mono">
+                    <div className="truncate rounded-md bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-700 dark:text-red-300">
                       Latest: {svc.lastErrorSummary}
                     </div>
                   )}

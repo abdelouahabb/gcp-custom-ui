@@ -321,7 +321,7 @@ function MultiCloudMermaidFlowchartSvg({ dsl, onNodeClick }) {
 
   return (
     <div className="relative overflow-x-auto rounded-xl bg-slate-950 border border-slate-800/90 p-2.5 select-none">
-      <div className="flex items-center justify-between gap-2 px-1 pb-1.5 text-[10px] font-mono text-slate-400">
+      <div className="flex items-center justify-between gap-2 px-1 pb-1.5 text-[10px] text-slate-400">
         <span>
           Interactive SVG · Drag any node or subgraph header to rearrange · Click node to jump to studio
         </span>
@@ -792,7 +792,7 @@ export default function MultiCloudGlobalParityPipelineBar({
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30">
                 Wave 7 · 6-Stage Global Subsea Backbone, Multi-Cloud Parity & 2026 Frontier
               </span>
-              <span className="text-[11px] font-mono text-slate-400">
+              <span className="text-[11px] text-slate-400">
                 {counts.activeRegions ?? 1} Active Region(s) ({counts.avgCfePct ?? 93}% CFE) · {counts.principals ?? 0} IAM · {counts.vms ?? 0} VMs · {counts.firewalls ?? 0} Firewalls · {counts.secrets ?? 0} Secrets · {counts.auditEvents ?? 0} Audit Events · {counts.enabledApis ?? 0} APIs
               </span>
             </div>
@@ -948,7 +948,7 @@ export default function MultiCloudGlobalParityPipelineBar({
                 <button
                   type="button"
                   onClick={() => onRunInShell(selectedStageObj.cliCmd)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] font-mono text-cyan-300 hover:border-cyan-500/40 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] text-cyan-300 hover:border-cyan-500/40 cursor-pointer"
                   title={selectedStageObj.cliCmd}
                 >
                   <Terminal className="w-3 h-3" />
@@ -1018,7 +1018,7 @@ export default function MultiCloudGlobalParityPipelineBar({
                       <div className="truncate text-xs font-bold text-slate-100">
                         {item.name}
                       </div>
-                      <div className="truncate text-[10px] font-mono text-teal-300/90">
+                      <div className="truncate text-[10px] text-teal-300/90">
                         {item.meta}
                       </div>
                     </div>
@@ -1037,13 +1037,13 @@ export default function MultiCloudGlobalParityPipelineBar({
                     onClick={() => setMermaidExpanded((prev) => !prev)}
                     className="flex items-center gap-2 flex-wrap cursor-pointer select-none"
                   >
-                    <span className="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 text-[10px] font-mono font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 text-[10px] font-bold">
                       LIVE MERMAID ARCHITECTURE
                     </span>
                     <span className="text-xs font-extrabold text-slate-200">
                       {selectedStageObj.shortTitle} Topology (`flowchart LR`)
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] text-slate-400">
                       — Synthesized from live `{projectId}` resources
                     </span>
                   </div>
@@ -1055,7 +1055,7 @@ export default function MultiCloudGlobalParityPipelineBar({
                           <button
                             type="button"
                             onClick={() => setMermaidViewMode('VISUAL')}
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold cursor-pointer ${
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer ${
                               mermaidViewMode === 'VISUAL'
                                 ? 'bg-teal-600 text-white'
                                 : 'text-slate-400 hover:text-slate-200'
@@ -1066,7 +1066,7 @@ export default function MultiCloudGlobalParityPipelineBar({
                           <button
                             type="button"
                             onClick={() => setMermaidViewMode('CODE')}
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold cursor-pointer ${
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer ${
                               mermaidViewMode === 'CODE'
                                 ? 'bg-teal-600 text-white'
                                 : 'text-slate-400 hover:text-slate-200'
@@ -1103,7 +1103,7 @@ export default function MultiCloudGlobalParityPipelineBar({
                     <button
                       type="button"
                       onClick={() => setMermaidExpanded((prev) => !prev)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 px-2.5 py-1 text-[10px] font-mono font-bold text-teal-200 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 px-2.5 py-1 text-[10px] font-bold text-teal-200 cursor-pointer"
                     >
                       <span>
                         {mermaidExpanded

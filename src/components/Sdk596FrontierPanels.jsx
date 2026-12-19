@@ -64,7 +64,7 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <Wrench className="w-4 h-4 text-amber-500 shrink-0" />
-          <span className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+          <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
             SDK 596.0.1 Breaking-Change &amp; Migration Doctor
           </span>
         </div>
@@ -75,7 +75,7 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
             onClick={() => runAudit('WORKSPACE_SCAN')}
             data-testid="sdk596-workspace-scan-btn"
             data-feature-id="SDK596_BTN_SCAN_REPO"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[10.5px] font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[10.5px] font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer disabled:opacity-50"
           >
             <FileSearch className="w-3 h-3" />
             <span>Scan Repo</span>
@@ -86,7 +86,7 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
             onClick={() => runAudit('PASTE')}
             data-testid="sdk596-audit-script-btn"
             data-feature-id="SDK596_BTN_AUDIT_REWRITE"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-mono font-bold cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
           >
             <Sparkles className="w-3 h-3" />
             <span>{running ? 'Auditing...' : 'Audit & Auto-Rewrite'}</span>
@@ -109,7 +109,7 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
           className="space-y-2 pt-1 border-t border-zinc-200 dark:border-zinc-800"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold">
               {result.ok === false ? (
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
               ) : result.breakingCount > 0 ? (
@@ -125,7 +125,7 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
               <button
                 type="button"
                 onClick={handleCopyRewrite}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-mono font-bold cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
               >
                 <Copy className="w-3 h-3" />
                 <span>{copied ? 'Copied!' : 'Copy Migrated Script'}</span>
@@ -138,7 +138,7 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
               {result.findings.map((f, idx) => (
                 <div
                   key={`${f.ruleId}-${f.lineNumber}-${idx}`}
-                  className={`p-2 rounded-lg border text-[10.5px] font-mono ${
+                  className={`p-2 rounded-lg border text-[10.5px] ${
                     f.severity === 'BREAKING'
                       ? 'bg-rose-500/10 border-rose-500/30 text-rose-800 dark:text-rose-200'
                       : 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-200'
@@ -208,7 +208,7 @@ export function DataplexSemanticSearchPanel({ projectId, onNotify, onRunInShell 
         <div className="flex items-center gap-2">
           <Search className="w-4 h-4 text-amber-500 shrink-0" />
           <div>
-            <h4 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+            <h4 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
               Live Dataplex Semantic Entry Search (SDK 596.0.1 — Replaces Removed data-catalog CLI)
             </h4>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -224,9 +224,9 @@ export function DataplexSemanticSearchPanel({ projectId, onNotify, onRunInShell 
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search tables, datasets, buckets, or semantic concepts (e.g. revenue, customer)..."
-          className="flex-1 min-w-[220px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-3 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+          className="flex-1 min-w-[220px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
         />
-        <label className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer">
+        <label className="inline-flex items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
           <input
             type="checkbox"
             checked={semanticSearch}
@@ -239,7 +239,7 @@ export function DataplexSemanticSearchPanel({ projectId, onNotify, onRunInShell 
           type="submit"
           disabled={running}
           data-feature-id="SDK596_BTN_DATAPLEX_SEARCH"
-          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
         >
           <Search className="w-3.5 h-3.5" />
           <span>{running ? 'Searching...' : 'Search Dataplex'}</span>
@@ -248,7 +248,7 @@ export function DataplexSemanticSearchPanel({ projectId, onNotify, onRunInShell 
 
       {result && (
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <span
               className={
                 result.ok
@@ -290,7 +290,7 @@ export function DataplexSemanticSearchPanel({ projectId, onNotify, onRunInShell 
           )}
           {Array.isArray(result.entries) && result.entries.length > 0 && (
             <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
-              <table className="w-full text-left text-[11px] font-mono">
+              <table className="w-full text-left text-[11px]">
                 <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
                   <tr>
                     <th className="px-2.5 py-1.5">Display Name</th>
@@ -351,7 +351,7 @@ export function AiSemanticGovernancePanel({ projectId, region = 'us-central1', o
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
           <div>
-            <h4 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+            <h4 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
               SDK 596.0.1 Live AI Semantic Governance, Model Armor Residency &amp; Agent Identity Audit
             </h4>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -364,7 +364,7 @@ export function AiSemanticGovernancePanel({ projectId, region = 'us-central1', o
           disabled={running}
           onClick={runGovernanceAudit}
           data-feature-id="SDK596_BTN_GOV_AUDIT"
-          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
           <span>{running ? 'Auditing...' : 'Run Live Governance Audit'}</span>
@@ -372,7 +372,7 @@ export function AiSemanticGovernancePanel({ projectId, region = 'us-central1', o
       </div>
 
       {audit && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] font-mono">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
           {[
             {
               title: 'AI Semantic Governance Policies',
@@ -517,7 +517,7 @@ export function Sdk596InteractiveDomainLab({
         <div className="flex items-center gap-2">
           <Terminal className="w-4 h-4 text-amber-500 shrink-0" />
           <div>
-            <h4 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+            <h4 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
               SDK 596.0.1 Live 6-Domain Explorer &amp; Command Synthesizer
             </h4>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -531,7 +531,7 @@ export function Sdk596InteractiveDomainLab({
             disabled={compLoading}
             onClick={checkComponentsDrift}
             data-feature-id="SDK596_BTN_COMPONENTS_CHECK"
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${compLoading ? 'animate-spin' : ''}`} />
             <span>{compLoading ? 'Checking...' : 'Check gcloud Components'}</span>
@@ -541,7 +541,7 @@ export function Sdk596InteractiveDomainLab({
             disabled={running}
             onClick={() => runDomainProbe(activeDomain)}
             data-feature-id="SDK596_BTN_DOMAIN_PROBE"
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
             <span>{running ? 'Probing...' : 'Probe Active Domain'}</span>
@@ -557,7 +557,7 @@ export function Sdk596InteractiveDomainLab({
               key={d.id}
               type="button"
               onClick={() => runDomainProbe(d.id)}
-              className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold border transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold border transition-colors cursor-pointer ${
                 selected
                   ? 'bg-amber-500 text-zinc-950 border-amber-500'
                   : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
@@ -570,7 +570,7 @@ export function Sdk596InteractiveDomainLab({
       </div>
 
       {probe && (
-        <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
+        <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-bold text-zinc-900 dark:text-zinc-100">
               [{probe.status}] {probe.diagnostic}
@@ -640,7 +640,7 @@ export function Sdk596InteractiveDomainLab({
       )}
 
       {compStatus && (
-        <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
+        <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-bold text-zinc-900 dark:text-zinc-100">
               {compStatus.ok

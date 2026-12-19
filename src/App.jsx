@@ -277,7 +277,7 @@ function CollapsibleArchitecturePipelineBar({
             {label}
           </span>
           {chainSummary && (
-            <span className="hidden xl:inline text-[10.5px] font-mono text-zinc-400 dark:text-[#647087] truncate">
+            <span className="hidden xl:inline text-[10.5px] text-zinc-400 dark:text-[#647087] truncate">
               · {chainSummary}
             </span>
           )}
@@ -2991,7 +2991,7 @@ function CloudPulseCockpit() {
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-zinc-50 dark:bg-[#131314] flex items-center justify-center p-6">
-        <div className="text-xs font-mono text-zinc-500 animate-pulse">
+        <div className="text-xs text-zinc-500 animate-pulse">
           Initializing CloudPulse 2026 Multi-Account Bridge...
         </div>
       </div>
@@ -3363,7 +3363,7 @@ function CloudPulseCockpit() {
                   </div>
                   <div
                     data-gde-ignore="true"
-                    className="text-[10px] text-zinc-500 dark:text-[#7c879c] font-mono truncate max-w-[160px]"
+                    className="text-[10px] text-zinc-500 dark:text-[#7c879c] truncate max-w-[160px]"
                   >
                     {gdePrivacyConfig.enabled
                       ? redactTextForGdeMode(
@@ -3399,7 +3399,7 @@ function CloudPulseCockpit() {
                     }
                   }}
                   title={`Active GCP Project: ${selectedProjectId} — Click to filter & switch between your authenticated Google Cloud projects`}
-                  className="inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#151a25] dark:hover:bg-[#1e2636] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#262e42] rounded-md px-2.5 h-8 text-xs font-mono font-bold transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#151a25] dark:hover:bg-[#1e2636] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#262e42] rounded-md px-2.5 h-8 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                   <span className="max-w-[130px] sm:max-w-[175px] truncate">
@@ -3410,7 +3410,7 @@ function CloudPulseCockpit() {
 
                 {projectMenuOpen && (
                   <div className="absolute left-0 mt-2 w-80 bg-white dark:bg-[#10141d] shadow-2xl border border-zinc-200 dark:border-[#262e42] rounded-lg py-1.5 z-[80] overflow-hidden">
-                    <div className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-[#7c879c] border-b border-zinc-100 dark:border-[#1e2433] flex items-center justify-between gap-2">
+                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#7c879c] border-b border-zinc-100 dark:border-[#1e2433] flex items-center justify-between gap-2">
                       <span>
                         GCP Projects ({contextData.projects?.length || 1})
                       </span>
@@ -3494,7 +3494,7 @@ function CloudPulseCockpit() {
                             }`}
                           >
                             <div className="min-w-0">
-                              <div className="font-mono truncate">{proj.projectId}</div>
+                              <div className="truncate">{proj.projectId}</div>
                               <div className="text-[10px] text-zinc-500 dark:text-[#7c879c] truncate">
                                 {proj.name} · #{proj.projectNumber}
                               </div>
@@ -3532,7 +3532,7 @@ function CloudPulseCockpit() {
               {gdePrivacyConfig.enabled && (
                 <span
                   title="GDE Streamer & Tutorial Privacy Mode is active (Shortcut: Alt+G)"
-                  className="hidden md:inline-flex items-center gap-1 text-[10px] font-mono font-semibold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/40 px-1.5 py-0.5 rounded shrink-0"
+                  className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/40 px-1.5 py-0.5 rounded shrink-0"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                   <span>GDE SHIELD</span>
@@ -3573,7 +3573,7 @@ function CloudPulseCockpit() {
                 title="Open ⌘K Natural Language & Voice-to-Cloud Command Palette (Shortcut: Ctrl+K or Cmd+K)"
                 className={`${
                   mobilePreview ? 'inline-flex' : 'inline-flex lg:hidden'
-                } items-center gap-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#151a25] dark:hover:bg-[#1e2636] text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-[#262e42] rounded-md px-2.5 h-8 text-[11px] font-mono font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer`}
+                } items-center gap-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#151a25] dark:hover:bg-[#1e2636] text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-[#262e42] rounded-md px-2.5 h-8 text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer`}
               >
                 <Search className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
                 <span>⌘K</span>
@@ -3606,7 +3606,7 @@ function CloudPulseCockpit() {
                 type="button"
                 onClick={() => setHeaderToolsExpanded((v) => !v)}
                 title="Expand or collapse Cockpit Telemetry, Flight Recorder, Auto-Pilot Guard, 10-Persona Board, SDK 592 Lab & Timezone controls"
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 h-8 text-[11px] font-mono font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 h-8 text-[11px] font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   headerToolsExpanded || activeOrbitalDrawer
                     ? 'bg-blue-600 text-white border-blue-500'
                     : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-[#151a25] dark:hover:bg-[#1e2636] text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-[#262e42]'
@@ -3709,7 +3709,7 @@ function CloudPulseCockpit() {
                 data-feature-id="OVERVIEW"
                 onClick={() => handleNavigateStudioTab('OVERVIEW')}
                 title="Open Project Overview, Resource Lineage & Stale/Orphaned Resource Detector"
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap border ${
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap border ${
                   activeTab === 'OVERVIEW'
                     ? 'bg-blue-600 text-white border-blue-400/40'
                     : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700'
@@ -3729,7 +3729,7 @@ function CloudPulseCockpit() {
                   })
                 }
                 title="Open 10-Persona Enterprise Architecture Board & Pre-Flight War-Room"
-                className="inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
                 <span>10-Persona Board</span>
@@ -3745,7 +3745,7 @@ function CloudPulseCockpit() {
                   })
                 }
                 title={`Open [GA/BETA/ALPHA] gcloud SDK ${contextData?.gcloudSdkVersion || '596.0.1'} CLI Lab`}
-                className="inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                 <span>SDK {contextData?.gcloudSdkVersion || '596.0.1'} Lab</span>
@@ -3757,7 +3757,7 @@ function CloudPulseCockpit() {
                 data-feature-id="RECYCLE_BIN"
                 onClick={() => handleNavigateStudioTab('RECYCLE_BIN')}
                 title="Open 30-Day Cloud Recycle Bin"
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold transition-colors cursor-pointer whitespace-nowrap border ${
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap border ${
                   activeTab === 'RECYCLE_BIN'
                     ? 'bg-blue-600 text-white border-blue-400/40'
                     : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
@@ -3773,7 +3773,7 @@ function CloudPulseCockpit() {
                 data-feature-id="DOCS_GUIDE"
                 onClick={() => handleNavigateStudioTab('DOCS_GUIDE')}
                 title="Interactive Architecture Documentation, Security Model & Feature Walkthrough Guide"
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap border ${
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap border ${
                   activeTab === 'DOCS_GUIDE'
                     ? 'bg-blue-600 text-white border-blue-400/40'
                     : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700'
@@ -3794,7 +3794,7 @@ function CloudPulseCockpit() {
                   })
                 }
                 title="Open Cloud Billing Account & Promotional Credits Guardian"
-                className={`inline-flex items-center gap-1 rounded-[8px] px-2 py-1.5 text-[11px] font-mono font-bold transition-colors shadow-sm border cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1 rounded-[8px] px-2 py-1.5 text-[11px] font-bold transition-colors shadow-sm border cursor-pointer whitespace-nowrap shrink-0 ${
                   gdeSummary.hasImportedCredits &&
                   gdeSummary.nearestExpiryDays !== null &&
                   gdeSummary.nearestExpiryDays <= 14 &&
@@ -3839,7 +3839,7 @@ function CloudPulseCockpit() {
                       data-feature-id="CFE_POSTURE"
                       onClick={() => handleNavigateStudioTab('GLOBAL_MAP')}
                       title="Live Grid Carbon-Free Energy (CFE%) & Zero-Trust Posture Grade — Click to open 40-Region Global Map"
-                      className="hidden xl:inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-[11px] font-mono font-bold transition-colors shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
+                      className="hidden xl:inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-[11px] font-bold transition-colors shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>CFE {orb.avgCfe}%</span>
@@ -3857,7 +3857,7 @@ function CloudPulseCockpit() {
                         )
                       }
                       title="1-Tap 3-Tier Cloud Stack Synthesizer (Provisions GCS Bucket + BigQuery Dataset + Cloud Run Gen2 Service)"
-                      className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-[11px] font-mono font-bold border transition-colors shadow-sm whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-[11px] font-bold border transition-colors shadow-sm whitespace-nowrap shrink-0 cursor-pointer ${
                         activeOrbitalDrawer === 'STACK_COMPOSER'
                           ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
@@ -3876,7 +3876,7 @@ function CloudPulseCockpit() {
                         )
                       }
                       title="Open Cloud Flight Recorder & 1-Tap Mutation Time-Machine"
-                      className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-[11px] font-mono font-bold border transition-colors shadow-sm whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-[11px] font-bold border transition-colors shadow-sm whitespace-nowrap shrink-0 cursor-pointer ${
                         activeOrbitalDrawer === 'FLIGHT_RECORDER'
                           ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
@@ -3895,7 +3895,7 @@ function CloudPulseCockpit() {
                         )
                       }
                       title="Open Real Autonomous FinOps & Zero-Trust Control-Plane Enforcer (Scale-to-Zero, 12-Invariant Self-Healer & Night-Mode Sleep)"
-                      className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-[11px] font-mono font-bold border transition-colors shadow-sm whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-[11px] font-bold border transition-colors shadow-sm whitespace-nowrap shrink-0 cursor-pointer ${
                         activeOrbitalDrawer === 'AUTOPILOT_GUARD'
                           ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
@@ -3949,7 +3949,7 @@ function CloudPulseCockpit() {
                   );
                 }}
                 title="Toggle Temporary Cross-UI Feature Spotlight & Return Breadcrumb when clicking features that jump to another Studio"
-                className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[11px] font-mono font-bold border transition-colors shadow-sm cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[11px] font-bold border transition-colors shadow-sm cursor-pointer whitespace-nowrap shrink-0 ${
                   featureSpotlightEnabled
                     ? 'bg-blue-600/15 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/50 hover:bg-blue-600/25'
                     : 'bg-white dark:bg-[#202124] hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700'
@@ -4035,7 +4035,7 @@ function CloudPulseCockpit() {
                   !railSearchQuery.trim() &&
                   pinnedStudios.length > 0 && (
                     <div className="space-y-0.5 pb-2 border-b border-zinc-100 dark:border-[#1e2433]/80">
-                      <div className="px-3 pb-1 flex items-center justify-between text-[10px] font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400/90">
+                      <div className="px-3 pb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400/90">
                         <span className="inline-flex items-center gap-1">
                           <Star className="w-2.5 h-2.5 fill-current" />
                           <span>Pinned Studios</span>
@@ -4083,7 +4083,7 @@ function CloudPulseCockpit() {
                                 </span>
                                 {countBadge !== null && countBadge !== undefined && (
                                   <span
-                                    className={`px-1.5 py-0.2 rounded text-[10px] font-mono tabular-nums ${
+                                    className={`px-1.5 py-0.2 rounded text-[10px] tabular-nums ${
                                       isActive
                                         ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 font-semibold'
                                         : 'text-zinc-400 dark:text-[#647087]'
@@ -4142,7 +4142,7 @@ function CloudPulseCockpit() {
                           <span className="inline-flex items-center gap-1.5">
                             <span>{section.title}</span>
                             {isGroupCollapsed && (
-                              <span className="text-[9.5px] font-mono font-normal px-1.5 py-0.2 rounded-full bg-zinc-100 dark:bg-[#151a25] text-zinc-400 dark:text-[#647087]">
+                              <span className="text-[9.5px] font-normal px-1.5 py-0.2 rounded-full bg-zinc-100 dark:bg-[#151a25] text-zinc-400 dark:text-[#647087]">
                                 {groupTabs.length}
                               </span>
                             )}
@@ -4218,7 +4218,7 @@ function CloudPulseCockpit() {
                                 </span>
                                 {countBadge !== null && countBadge !== undefined && (
                                   <span
-                                    className={`px-1.5 py-0.2 rounded text-[10px] font-mono tabular-nums ${
+                                    className={`px-1.5 py-0.2 rounded text-[10px] tabular-nums ${
                                       isActive
                                         ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 font-semibold'
                                         : 'text-zinc-400 dark:text-[#647087]'
@@ -4268,7 +4268,7 @@ function CloudPulseCockpit() {
                       ? 'Expand Navigation Sidebar (Shortcut: [)'
                       : 'Collapse Navigation Sidebar (Shortcut: [)'
                   }
-                  className="cp-nav-rail-item w-full flex items-center justify-between px-2 h-7 rounded text-[11px] font-mono text-zinc-500 dark:text-[#7c879c] hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.04] bg-transparent border-none shadow-none cursor-pointer"
+                  className="cp-nav-rail-item w-full flex items-center justify-between px-2 h-7 rounded text-[11px] text-zinc-500 dark:text-[#7c879c] hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.04] bg-transparent border-none shadow-none cursor-pointer"
                 >
                   <span className="flex items-center gap-1.5 mx-auto sm:mx-0">
                     <ChevronRight
@@ -4347,7 +4347,7 @@ function CloudPulseCockpit() {
                       data-feature-id="OVERVIEW"
                       onClick={() => setActiveTab('OVERVIEW')}
                       title="Return to Project Overview"
-                      className="font-mono text-[11px] text-zinc-500 hover:text-blue-600 dark:text-[#7c879c] dark:hover:text-blue-400 truncate max-w-[160px] bg-transparent border-none shadow-none p-0 cursor-pointer transition-colors"
+                      className="text-[11px] text-zinc-500 hover:text-blue-600 dark:text-[#7c879c] dark:hover:text-blue-400 truncate max-w-[160px] bg-transparent border-none shadow-none p-0 cursor-pointer transition-colors"
                     >
                       {selectedProjectId || 'gcp-project'}
                     </button>
@@ -4367,7 +4367,7 @@ function CloudPulseCockpit() {
                         <span className="hidden md:inline text-zinc-300 dark:text-zinc-700">
                           /
                         </span>
-                        <span className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded text-[10.5px] font-mono font-semibold bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/30 truncate max-w-[240px]">
+                        <span className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded text-[10.5px] font-semibold bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/30 truncate max-w-[240px]">
                           {activeSubLabel}
                         </span>
                       </>
@@ -4400,7 +4400,7 @@ function CloudPulseCockpit() {
                       {currentTabObj?.tip}
                     </p>
                     <span
-                      className={`hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-semibold border ${
+                      className={`hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold border ${
                         loadingOverview
                           ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30'
                           : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
@@ -4420,7 +4420,7 @@ function CloudPulseCockpit() {
                       data-feature-id="DOCS_GUIDE"
                       onClick={() => handleNavigateStudioTab('DOCS_GUIDE')}
                       title="Open Interactive Architecture & API Reference"
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono font-semibold text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-[#151a25] border border-zinc-200 dark:border-[#262e42] hover:border-blue-500/40 cursor-pointer shrink-0 transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-[#151a25] border border-zinc-200 dark:border-[#262e42] hover:border-blue-500/40 cursor-pointer shrink-0 transition-colors"
                     >
                       <BookOpen className="w-3 h-3 text-blue-500 shrink-0" />
                       <span>Docs</span>
@@ -4813,7 +4813,7 @@ function CloudPulseCockpit() {
                                 key={group.domain}
                                 className={`p-3.5 rounded-xl border ${group.color} space-y-2`}
                               >
-                                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                                   {group.domain}
                                 </div>
                                 <div className="space-y-1.5">
@@ -4829,7 +4829,7 @@ function CloudPulseCockpit() {
                                         <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                                           {item.label}
                                         </div>
-                                        <div className="text-[10px] font-mono text-zinc-500 dark:text-[#7c879c] truncate">
+                                        <div className="text-[10px] text-zinc-500 dark:text-[#7c879c] truncate">
                                           {item.meta}
                                         </div>
                                       </div>
@@ -6760,7 +6760,7 @@ function CloudPulseCockpit() {
               <div className="px-4 py-3 border-b border-zinc-200 dark:border-[#1e2433] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <LayoutGrid className="w-4 h-4 text-amber-500" />
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 font-mono">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
                     All {navTabs.length} Engineering Studios
                   </span>
                 </div>
@@ -6813,7 +6813,7 @@ function CloudPulseCockpit() {
                   if (!groupTabs.length) return null;
                   return (
                     <div key={section.id} className="space-y-1.5">
-                      <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 dark:text-[#647087] px-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#647087] px-1">
                         {section.title}
                       </div>
                       <div
@@ -6851,7 +6851,7 @@ function CloudPulseCockpit() {
                                 <span className="truncate">{tab.label}</span>
                               </span>
                               {countBadge !== null && countBadge !== undefined && (
-                                <span className="text-[10px] font-mono text-zinc-400 shrink-0">
+                                <span className="text-[10px] text-zinc-400 shrink-0">
                                   {countBadge}
                                 </span>
                               )}
@@ -7264,7 +7264,7 @@ function CrossTabNavigationGuardModal({ activeNav, onConfirm, onCancel }) {
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/40 text-red-900 dark:text-red-200 flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <div className="font-extrabold uppercase tracking-wider text-[10px] font-mono text-red-600 dark:text-red-400">
+                <div className="font-extrabold uppercase tracking-wider text-[10px] text-red-600 dark:text-red-400">
                   Unsaved File Edits Detected in Code Editor
                 </div>
                 <p className="text-xs leading-relaxed">
@@ -7279,10 +7279,10 @@ function CrossTabNavigationGuardModal({ activeNav, onConfirm, onCancel }) {
             {/* Current Workspace Card */}
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                   Current Page
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   STAY HERE IF REFUSED
                 </span>
               </div>
@@ -7308,10 +7308,10 @@ function CrossTabNavigationGuardModal({ activeNav, onConfirm, onCancel }) {
             {/* Destination Workspace Card */}
             <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/45 flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                   Destination UI
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">
                   NEW TAB VIEW
                 </span>
               </div>
@@ -7331,7 +7331,7 @@ function CrossTabNavigationGuardModal({ activeNav, onConfirm, onCancel }) {
           {/* Target Context / Payload Preview */}
           {(targetResourceLabel || payloadPreview) && (
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
-              <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+              <div className="flex items-center justify-between gap-2 text-[10px]">
                 <span className="font-bold uppercase tracking-wider text-zinc-500">
                   Context Carried to New Workspace
                 </span>
@@ -7720,24 +7720,24 @@ function MandatoryDeleteConfirmationModal({
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 font-bold">
+                <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">
                   {headerBadge ||
                     (isOneTapAction
                       ? 'CloudPulse 2026 1-Tap Cloud Action & Cost Gatekeeper'
                       : 'CloudPulse 2026 Destructive Action Gatekeeper')}
                 </span>
                 {normalizedTrack === 'ALPHA' && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-extrabold bg-red-500/20 text-red-300 border border-red-500/40">
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-red-500/20 text-red-300 border border-red-500/40">
                     [ALPHA · EARLY ACCESS]
                   </span>
                 )}
                 {normalizedTrack === 'BETA' && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">
                     [BETA · PUBLIC PREVIEW]
                   </span>
                 )}
                 {normalizedTrack === 'GA' && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
                     [GA · LIVE GCP API]
                   </span>
                 )}
@@ -7766,7 +7766,7 @@ function MandatoryDeleteConfirmationModal({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span
-                className={`text-[10px] font-mono font-bold uppercase tracking-wider ${
+                className={`text-[10px] font-bold uppercase tracking-wider ${
                   isOneTapAction
                     ? 'text-amber-600 dark:text-amber-400'
                     : 'text-red-600 dark:text-red-400'
@@ -7778,17 +7778,17 @@ function MandatoryDeleteConfirmationModal({
                     : 'Target Resource to Destroy')}
               </span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold text-white ${
+                className={`px-2 py-0.5 rounded-full text-[10px] font-bold text-white ${
                   isOneTapAction ? 'bg-amber-600' : 'bg-red-600'
                 }`}
               >
                 {method}
               </span>
             </div>
-            <div className="text-sm sm:text-base font-mono font-extrabold text-zinc-950 dark:text-white break-all">
+            <div className="text-sm sm:text-base font-extrabold text-zinc-950 dark:text-white break-all">
               {targetName}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] text-zinc-600 dark:text-zinc-300">
               <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
                 <div className="text-[9px] uppercase text-zinc-400">
                   Resource Kind
@@ -7812,7 +7812,7 @@ function MandatoryDeleteConfirmationModal({
 
           {/* Plain-English Layman Summary Card (What This Actually Does & Why) */}
           <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-xs text-zinc-900 dark:text-zinc-100 leading-relaxed space-y-2.5">
-            <div className="font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
+            <div className="font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider text-[10px] flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 In Plain English · What This Actually Does
@@ -7824,7 +7824,7 @@ function MandatoryDeleteConfirmationModal({
             <p className="text-xs sm:text-[13px] font-semibold leading-relaxed text-zinc-900 dark:text-zinc-100">
               {laymanInfo.paragraph}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-0.5 text-[10px] font-mono">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-0.5 text-[10px]">
               <div className="p-2 rounded-lg bg-white/85 dark:bg-zinc-900/90 border border-emerald-500/25">
                 <div className="text-[9px] uppercase text-zinc-400">
                   What It Touches
@@ -7868,7 +7868,7 @@ function MandatoryDeleteConfirmationModal({
 
           {/* 1. What Happens Next (Step-by-Step Cloud Execution) */}
           <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed space-y-2">
-            <div className="font-extrabold text-blue-600 dark:text-blue-400 uppercase tracking-wider text-[10px] font-mono flex items-center justify-between gap-2">
+            <div className="font-extrabold text-blue-600 dark:text-blue-400 uppercase tracking-wider text-[10px] flex items-center justify-between gap-2">
               <span>1. What Happens Next (Live Cloud Execution Sequence)</span>
               <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30">
                 PRE-EXECUTION PREVIEW
@@ -7881,7 +7881,7 @@ function MandatoryDeleteConfirmationModal({
                     key={idx}
                     className="flex items-start gap-2.5 p-2 rounded-lg bg-white/75 dark:bg-zinc-900/80 border border-blue-500/20"
                   >
-                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-extrabold bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30 shrink-0 mt-0.5">
+                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30 shrink-0 mt-0.5">
                       STEP 0{idx + 1}
                     </span>
                     <span className="font-medium text-[11px] sm:text-xs break-words">
@@ -7895,20 +7895,20 @@ function MandatoryDeleteConfirmationModal({
             )}
             {showSeparateImpactBox && (
               <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/25 text-[11px] font-medium text-blue-950 dark:text-blue-200">
-                <span className="font-mono font-extrabold uppercase text-[9px] tracking-wider text-blue-600 dark:text-blue-400 mr-1.5">
+                <span className="font-extrabold uppercase text-[9px] tracking-wider text-blue-600 dark:text-blue-400 mr-1.5">
                   Operational Impact:
                 </span>
                 {impactWarning}
               </div>
             )}
-            <div className="text-[10px] font-mono text-zinc-500 truncate pt-0.5">
+            <div className="text-[10px] text-zinc-500 truncate pt-0.5">
               Control-Plane Route: {endpoint}
             </div>
           </div>
 
           {/* 2. Cloud Billing & Cost Impact Warning */}
           <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed space-y-1.5">
-            <div className="font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider text-[10px] font-mono flex items-center justify-between gap-2">
+            <div className="font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider text-[10px] flex items-center justify-between gap-2">
               <span>2. Google Cloud Billing & Cost Impact Warning</span>
               <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40">
                 FINOPS GUARDRAIL
@@ -7919,7 +7919,7 @@ function MandatoryDeleteConfirmationModal({
 
           {/* Live Dependency & Blast-Radius Pre-Flight Scan */}
           {blastRadiusItems.length > 0 && (
-            <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 space-y-1">
+            <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[11px] text-zinc-800 dark:text-zinc-200 space-y-1">
               <div className="font-extrabold text-blue-600 dark:text-blue-400">
                 Live Dependency & Blast-Radius Pre-Flight Scan
               </div>
@@ -7936,14 +7936,14 @@ function MandatoryDeleteConfirmationModal({
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2.5 rounded-md text-xs font-mono font-extrabold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-md text-xs font-extrabold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
             >
               Cancel (Do Not Execute) [Esc]
             </button>
             <button
               type="button"
               onClick={onConfirm}
-              className={`px-4 py-2.5 rounded-md text-xs font-mono font-extrabold text-white shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`px-4 py-2.5 rounded-md text-xs font-extrabold text-white shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 isOneTapAction
                   ? 'bg-blue-600 hover:bg-blue-500 shadow-amber-600/30'
                   : 'bg-red-600 hover:bg-red-500 shadow-red-600/30'

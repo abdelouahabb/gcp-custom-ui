@@ -135,7 +135,7 @@ export default function AgenticIncidentCommanderPanel({
       {report && (
         <div className="space-y-3.5">
           {/* 3-Stream KPI Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-bold text-zinc-700 dark:text-zinc-300">
                 <Activity className="w-3.5 h-3.5 text-amber-500" />
@@ -174,7 +174,7 @@ export default function AgenticIncidentCommanderPanel({
 
           {report.sitrep?.text && (
             <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-1 text-xs">
-              <div className="text-[10.5px] font-mono font-bold uppercase text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+              <div className="text-[10.5px] font-bold uppercase text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>Gemini 4 Incident Commander SITREP ({report.sitrep.modelUsed})</span>
               </div>
@@ -186,7 +186,7 @@ export default function AgenticIncidentCommanderPanel({
 
           {Array.isArray(report.detectedRemediations) && report.detectedRemediations.length > 0 ? (
             <div className="space-y-2">
-              <div className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400">
+              <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
                 Automated 1-Click Remediations ({report.detectedRemediations.length})
               </div>
               {report.detectedRemediations.map((rem) => (
@@ -214,7 +214,7 @@ export default function AgenticIncidentCommanderPanel({
                       <button
                         type="button"
                         onClick={() => onRunInShell(rem.gcloudCmd)}
-                        className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Terminal className="w-3.5 h-3.5 text-amber-500" />
                         Run Rollback CLI
@@ -225,7 +225,7 @@ export default function AgenticIncidentCommanderPanel({
               ))}
             </div>
           ) : (
-            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-mono text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>Zero critical Cloud Run revision drift or BigQuery IAM blockers detected in the last {report.lookbackHours}h.</span>
             </div>

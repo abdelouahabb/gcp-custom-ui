@@ -1366,7 +1366,7 @@ export default function CloudStorageStudio({
             <h2 className="text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
               Cloud Storage ({buckets.length})
             </h2>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800">
+            <span className="px-2 py-0.5 rounded-full text-[11px] bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800">
               {projectId}
             </span>
           </div>
@@ -1422,11 +1422,11 @@ export default function CloudStorageStudio({
         {/* Studio Sub-Tabs + Active Bucket Selector (Primary Navigation First) */}
         <div className="space-y-2 pt-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Cloud Storage Workspace Modules
             </span>
             {buckets.length > 0 && (
-              <div className="flex items-center gap-2 font-mono text-xs">
+              <div className="flex items-center gap-2 text-xs">
                 <span className="text-zinc-500 font-bold">Active Bucket:</span>
                 <select
                   data-feature-id="GCS_ACTIVE_BUCKET_SELECT"
@@ -1534,7 +1534,7 @@ export default function CloudStorageStudio({
 
         {/* Active Bucket & Fleet Telemetry Strip (Dynamically updates whenever Active Bucket changes) */}
         {activeSubTab !== 'OBJECTS' && (
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-mono pt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
             <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-zinc-200 dark:border-zinc-800">
               <div className="text-[10px] uppercase text-amber-500 font-bold">
                 Active Bucket ({fleetStats.totalBuckets} in Fleet)
@@ -1614,7 +1614,7 @@ export default function CloudStorageStudio({
                   .reduce((s, c) => s + c.penalty, 0);
                 return (
                   <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 sm:left-auto sm:right-0 top-full mt-2 z-50 w-80 sm:w-96 p-3.5 rounded-xl bg-white dark:bg-[#141720] border border-zinc-200 dark:border-zinc-700 shadow-2xl space-y-2.5 pointer-events-none">
-                    <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2 font-mono">
+                    <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                       <div>
                         <div className="text-[10px] font-bold uppercase tracking-wider text-amber-500">
                           Zero-Trust &amp; FinOps Formula
@@ -1632,7 +1632,7 @@ export default function CloudStorageStudio({
                         </div>
                       </div>
                     </div>
-                    <div className="space-y-1.5 font-mono text-[10.5px]">
+                    <div className="space-y-1.5 text-[10.5px]">
                       {checks.map((c) => (
                         <div
                           key={c.id}
@@ -1698,7 +1698,7 @@ export default function CloudStorageStudio({
             .reduce((s, c) => s + c.penalty, 0);
           return (
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-amber-500/40 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   Live Score Formula{targetB ? ` — gs://${targetB.name}` : ''}:{' '}
                   <span className="text-amber-600 dark:text-amber-400">
@@ -1718,7 +1718,7 @@ export default function CloudStorageStudio({
                 {checks.map((c) => (
                   <div
                     key={c.id}
-                    className={`p-2 rounded-lg border text-[10.5px] font-mono space-y-1 ${
+                    className={`p-2 rounded-lg border text-[10.5px] space-y-1 ${
                       c.passed
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
                         : 'bg-amber-500/10 border-amber-500/35 text-amber-800 dark:text-amber-200'
@@ -1753,7 +1753,7 @@ export default function CloudStorageStudio({
       {activeSubTab === 'BUCKETS' && (
         <div className="space-y-4">
           {buckets.length === 0 ? (
-            <div className="p-8 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-center space-y-3 font-mono">
+            <div className="p-8 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
               <HardDrive className="w-8 h-8 text-zinc-500 dark:text-zinc-400 mx-auto" />
               <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                 No Cloud Storage Buckets Provisioned in {projectId} Yet
@@ -1884,7 +1884,7 @@ export default function CloudStorageStudio({
                     <div
                       key={b.name}
                       onClick={() => !isDeletingBucket && handleSelectActiveBucket(b.name)}
-                      className={`relative p-4 rounded-2xl border transition-all space-y-3 font-mono ${
+                      className={`relative p-4 rounded-2xl border transition-all space-y-3 ${
                         isDeletingBucket
                           ? 'overflow-hidden border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none pointer-events-none'
                           : isSelected
@@ -1981,7 +1981,7 @@ export default function CloudStorageStudio({
                               {b.postureScore}/100
                             </div>
                             {failedChecks.length > 0 && (
-                              <div className="text-[9.5px] font-mono text-amber-600 dark:text-amber-400 text-right">
+                              <div className="text-[9.5px] text-amber-600 dark:text-amber-400 text-right">
                                 {failedChecks
                                   .map((c) => `-${c.penalty} ${c.shortFail}`)
                                   .join(' · ')}
@@ -2220,7 +2220,7 @@ export default function CloudStorageStudio({
             </div>
 
             {/* Cloud Storage FUSE (gcsfuse) POSIX Mount & ML Checkpointing Tuner (per @skill:google-cloud-storage-fuse) */}
-            <div className="mt-4 p-4 rounded-2xl bg-white dark:bg-[#202124] border border-blue-500/30 space-y-3 font-mono text-xs">
+            <div className="mt-4 p-4 rounded-2xl bg-white dark:bg-[#202124] border border-blue-500/30 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2.5">
                 <div>
                   <div className="flex items-center gap-2">
@@ -2417,7 +2417,7 @@ export default function CloudStorageStudio({
       {/* SUB-TAB 2B: S3 / MINIO / CEPH BUCKET IMPORTER & MULTI-CLOUD BRIDGE   */}
       {/* ==================================================================== */}
       {activeSubTab === 'S3_COMPATIBLE_IMPORT' && (
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-5 font-mono text-xs">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-5 text-xs">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
             <div>
               <div className="flex items-center gap-2">
@@ -2989,7 +2989,7 @@ export default function CloudStorageStudio({
       {/* SUB-TAB 3: STORAGE TEMPERATURE & LIFECYCLE FINOPS TIME-CRYSTAL       */}
       {/* ==================================================================== */}
       {activeSubTab === 'FINOPS_LIFECYCLE' && (
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-5 font-mono">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="text-xs font-extrabold uppercase text-blue-500 flex items-center gap-1.5">
@@ -3143,7 +3143,7 @@ export default function CloudStorageStudio({
       {/* SUB-TAB 4: 1-TAP CROSS-REGION BUCKET TELEPORTER & CFE% ARBITRAGE     */}
       {/* ==================================================================== */}
       {activeSubTab === 'TELEPORT' && (
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-4 font-mono">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-4">
           <div>
             <div className="text-xs font-extrabold uppercase text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
               <Globe className="w-4 h-4" />

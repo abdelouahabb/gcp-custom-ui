@@ -126,7 +126,7 @@ function renderInlineMarkdown(text, keyPrefix = 'nlink') {
       return (
         <code
           key={`${keyPrefix}-c-${idx}`}
-          className="px-1.5 py-0.5 mx-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[11px] font-bold"
+          className="px-1.5 py-0.5 mx-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[11px] font-bold"
         >
           {part.slice(1, -1)}
         </code>
@@ -167,7 +167,7 @@ function NeuralinkMarkdownView({ content, onCopy }) {
               key={`code-${sIdx}`}
               className="rounded-xl border border-zinc-800 bg-zinc-950 overflow-hidden"
             >
-              <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-900 border-b border-zinc-800 text-[10px] font-mono text-zinc-400">
+              <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-900 border-b border-zinc-800 text-[10px] text-zinc-400">
                 <span className="uppercase font-bold text-blue-300">
                   {seg.lang || 'CLI'}
                 </span>
@@ -234,7 +234,7 @@ function NeuralinkMarkdownView({ content, onCopy }) {
                         {header.map((h, hIdx) => (
                           <th
                             key={`th-${hIdx}`}
-                            className="py-2 px-2.5 font-mono font-extrabold text-zinc-800 dark:text-zinc-200"
+                            className="py-2 px-2.5 font-extrabold text-zinc-800 dark:text-zinc-200"
                           >
                             {renderInlineMarkdown(h, `th-${keyBase}-${hIdx}`)}
                           </th>
@@ -659,14 +659,14 @@ export default function Wave13StarlinkNeuralinkStudio({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/40">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/40">
                 WAVE 13 · 10-REGION ORBITAL TLS 1.3 MESH, PROMPT-TO-DAG COMPILER, 5-AGENT OPTIMUS SWARM &amp; ED25519 LEDGER
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Ed25519 RFC 8032 SIGNED · 100% LIVE GCP REST &amp; TLS 1.3
               </span>
               {ledgerData?.publicKeyFingerprint && (
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-zinc-600 dark:text-zinc-300 bg-zinc-200/70 dark:bg-zinc-800">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] text-zinc-600 dark:text-zinc-300 bg-zinc-200/70 dark:bg-zinc-800">
                   Ed25519 Key ID: {ledgerData.publicKeyFingerprint.slice(0, 16)}...
                 </span>
               )}
@@ -681,28 +681,28 @@ export default function Wave13StarlinkNeuralinkStudio({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
             <div className="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 text-center">
-              <div className="text-[10px] font-mono uppercase text-zinc-400">
+              <div className="text-[10px] uppercase text-zinc-400">
                 Fastest Region
               </div>
-              <div className="text-xs font-mono font-extrabold text-blue-600 dark:text-blue-400 truncate max-w-[160px]">
+              <div className="text-xs font-extrabold text-blue-600 dark:text-blue-400 truncate max-w-[160px]">
                 {orbitalData?.fastestRegion || 'Probing 10 Regions...'}
               </div>
             </div>
             <div className="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 text-center">
-              <div className="text-[10px] font-mono uppercase text-zinc-400">
+              <div className="text-[10px] uppercase text-zinc-400">
                 Global Avg TLS / HTTPS
               </div>
-              <div className="text-xs font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+              <div className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
                 {orbitalData
                   ? `${orbitalData.avgTlsMs}ms / ${orbitalData.avgHttpsMs}ms`
                   : 'Measuring...'}
               </div>
             </div>
             <div className="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 text-center">
-              <div className="text-[10px] font-mono uppercase text-zinc-400">
+              <div className="text-[10px] uppercase text-zinc-400">
                 Dynamic Schema
               </div>
-              <div className="text-xs font-mono font-extrabold text-blue-600 dark:text-blue-400">
+              <div className="text-xs font-extrabold text-blue-600 dark:text-blue-400">
                 {compiledDag?.schemaFields?.length || 7} Live Columns
               </div>
             </div>
@@ -729,7 +729,7 @@ export default function Wave13StarlinkNeuralinkStudio({
             >
               <div className="flex items-center justify-between gap-2">
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold ${
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                     active
                       ? 'bg-black/15 text-zinc-950'
                       : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
@@ -766,7 +766,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 <span>
                   100% Live 10-Region Google Cloud Control-Plane Socket Matrix &amp; BigQuery Geo-Standby Streamer
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-extrabold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
                   <Zap className="w-3 h-3 shrink-0" />
                   Direct DNS/TLS 1.3 Socket + HTTPS REST · No gcloud Required
                 </span>
@@ -780,7 +780,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 type="button"
                 onClick={() => handleEngageOrbitalFailover(null, true)}
                 disabled={executingFailover}
-                className="px-3.5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold flex items-center gap-1.5 cursor-pointer shadow-sm"
+                className="px-3.5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>
@@ -793,7 +793,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 type="button"
                 onClick={() => runStarlinkProbe()}
                 disabled={probingOrbital}
-                className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${probingOrbital ? 'animate-spin' : ''}`}
@@ -814,7 +814,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>{failoverReceipt.actionDetail}</span>
                 </div>
-                <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
+                <div className="text-[11px] text-zinc-600 dark:text-zinc-300">
                   Ed25519 Signature:{' '}
                   <code>
                     {failoverReceipt.ledgerBlock?.ed25519SignatureHex?.slice(0, 32)}
@@ -832,7 +832,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                         `SELECT heartbeat_id, recorded_at, region_code, bq_location, tls_probe_ms FROM \`${projectId}.starlink_orbital_failover_us.live_failover_heartbeats\` ORDER BY recorded_at DESC LIMIT 25;`
                       )
                     }
-                    className="px-3 py-1.5 rounded-md border border-emerald-500/40 bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-md border border-emerald-500/40 bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold cursor-pointer"
                   >
                     Query Heartbeats in BigQuery Studio →
                   </button>
@@ -841,7 +841,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                   <button
                     type="button"
                     onClick={() => onSelectStudioTab('CLOUD_SOC')}
-                    className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer"
                   >
                     Open Cloud SOC Ed25519 Ledger →
                   </button>
@@ -854,7 +854,7 @@ export default function Wave13StarlinkNeuralinkStudio({
           {orbitalData?.liveRunEndpoints?.length > 0 && (
             <div className="p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono font-extrabold uppercase text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <span className="text-[11px] font-extrabold uppercase text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5 text-emerald-500" />
                   <span>
                     Live Project Cloud Run Regional HTTPS Edge Endpoints ({orbitalData.liveRunEndpoints.length} Active)
@@ -864,7 +864,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                   <button
                     type="button"
                     onClick={() => onSelectStudioTab('CLOUD_RUN')}
-                    className="text-[10.5px] font-mono font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-[10.5px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                   >
                     Open Cloud Run Studio →
                   </button>
@@ -874,7 +874,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 {orbitalData.liveRunEndpoints.map((ep) => (
                   <div
                     key={`${ep.region}-${ep.serviceName}`}
-                    className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[11px] font-mono"
+                    className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[11px]"
                   >
                     <div className="min-w-0">
                       <div className="font-extrabold text-zinc-900 dark:text-white truncate">
@@ -916,7 +916,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold ${
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                           isDeployed
                             ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
                             : 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
@@ -924,7 +924,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                       >
                         {isDeployed ? 'STANDBY DEPLOYED IN GCP' : c.activeTransport}
                       </span>
-                      <span className="text-[11px] font-mono font-extrabold text-blue-600 dark:text-blue-400">
+                      <span className="text-[11px] font-extrabold text-blue-600 dark:text-blue-400">
                         {isFastest ? 'FASTEST CONTROL PLANE' : `HTTP ${c.httpStatus}`}
                       </span>
                     </div>
@@ -938,18 +938,18 @@ export default function Wave13StarlinkNeuralinkStudio({
 
                     <div className="grid grid-cols-2 gap-2 pt-1">
                       <div className="p-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[10px] font-mono text-zinc-400">
+                        <div className="text-[10px] text-zinc-400">
                           Live TLS 1.3 Socket
                         </div>
-                        <div className="text-sm font-mono font-extrabold text-zinc-800 dark:text-zinc-200">
+                        <div className="text-sm font-extrabold text-zinc-800 dark:text-zinc-200">
                           {c.tlsSocketMs} ms
                         </div>
                       </div>
                       <div className="p-2 rounded-xl bg-blue-500/10 border border-blue-500/30">
-                        <div className="text-[10px] font-mono text-blue-700 dark:text-blue-300">
+                        <div className="text-[10px] text-blue-700 dark:text-blue-300">
                           Live HTTPS REST RTT
                         </div>
-                        <div className="text-sm font-mono font-extrabold text-blue-700 dark:text-blue-300">
+                        <div className="text-sm font-extrabold text-blue-700 dark:text-blue-300">
                           {c.httpsRttMs} ms
                         </div>
                       </div>
@@ -975,7 +975,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                       type="button"
                       onClick={() => runStarlinkProbe()}
                       disabled={probingOrbital}
-                      className="px-2.5 py-1.5 rounded-md border bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700 hover:border-blue-500/50 text-[11px] font-mono font-bold cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-md border bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700 hover:border-blue-500/50 text-[11px] font-bold cursor-pointer"
                     >
                       Re-Probe Region
                     </button>
@@ -983,7 +983,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                       type="button"
                       onClick={() => handleEngageOrbitalFailover(c, false)}
                       disabled={executingFailover}
-                      className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-[11px] font-mono font-bold cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
                     >
                       Stream Live Heartbeat
                     </button>
@@ -1014,7 +1014,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 </p>
               </div>
               {compiledDag?.dagSha256 && (
-                <span className="px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[10px] font-bold shrink-0">
+                <span className="px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10px] font-bold shrink-0">
                   DAG SHA-256: {compiledDag.dagSha256.slice(0, 18)}...
                 </span>
               )}
@@ -1045,7 +1045,7 @@ export default function Wave13StarlinkNeuralinkStudio({
 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
               <div className="lg:col-span-2">
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
                   Natural-Language Architecture Intent (Dynamically Parsed into Columns)
                 </label>
                 <input
@@ -1056,7 +1056,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
                   Stack Identifier Slug
                 </label>
                 <input
@@ -1067,7 +1067,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
                   Multi-Region Jurisdiction
                 </label>
                 <div className="flex items-center gap-2">
@@ -1085,7 +1085,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                       runNeuralinkCompile(thoughtPrompt, stackSlug, dagRegion)
                     }
                     disabled={compilingDag}
-                    className="px-3 py-2 rounded-md bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-mono font-bold shrink-0 cursor-pointer"
+                    className="px-3 py-2 rounded-md bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold shrink-0 cursor-pointer"
                   >
                     Compile
                   </button>
@@ -1096,14 +1096,14 @@ export default function Wave13StarlinkNeuralinkStudio({
             {/* Dynamic Prompt-Extracted Schema Columns */}
             {compiledDag?.schemaFields && (
               <div className="p-3 rounded-xl border border-blue-500/30 bg-blue-500/5 space-y-1.5">
-                <div className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                   Prompt-Compiled BigQuery Schema Columns ({compiledDag.schemaFields.length} Fields)
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {compiledDag.schemaFields.map((f) => (
                     <span
                       key={f.name}
-                      className="px-2 py-0.5 rounded-full bg-white dark:bg-zinc-900 border border-blue-500/30 text-[10px] font-mono text-zinc-800 dark:text-zinc-200"
+                      className="px-2 py-0.5 rounded-full bg-white dark:bg-zinc-900 border border-blue-500/30 text-[10px] text-zinc-800 dark:text-zinc-200"
                     >
                       <strong>{f.name}</strong>:{' '}
                       <span className="text-blue-600 dark:text-blue-400">
@@ -1129,7 +1129,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                     key={tab.id}
                     type="button"
                     onClick={() => setIacTab(tab.id)}
-                    className={`px-3 py-1.5 rounded-md text-[11px] font-mono font-bold cursor-pointer transition-all ${
+                    className={`px-3 py-1.5 rounded-md text-[11px] font-bold cursor-pointer transition-all ${
                       iacTab === tab.id
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-blue-500/40'
@@ -1143,7 +1143,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 <button
                   type="button"
                   onClick={() => onOpenBigQuerySql(compiledDag.verifySqlQuery)}
-                  className="px-3 py-1 rounded-md border border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300 text-[11px] font-mono font-bold cursor-pointer"
+                  className="px-3 py-1 rounded-md border border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300 text-[11px] font-bold cursor-pointer"
                 >
                   Open SQL in BigQuery Studio →
                 </button>
@@ -1164,12 +1164,12 @@ export default function Wave13StarlinkNeuralinkStudio({
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[10px] font-extrabold">
+                          <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10px] font-extrabold">
                             NODE {node.step} · {node.kind}
                           </span>
                           {receipt && (
                             <span
-                              className={`px-1.5 py-0.5 rounded-full font-mono text-[9.5px] font-bold ${
+                              className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold ${
                                 receipt.ok
                                   ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                   : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
@@ -1179,14 +1179,14 @@ export default function Wave13StarlinkNeuralinkStudio({
                             </span>
                           )}
                         </div>
-                        <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white break-all">
+                        <div className="text-xs font-extrabold text-zinc-900 dark:text-white break-all">
                           {node.resourceName}
                         </div>
                         <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
                           {node.specSummary}
                         </div>
                       </div>
-                      <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px] font-mono">
+                      <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px]">
                         <span className="text-emerald-600 dark:text-emerald-400 font-bold">
                           {node.monthlyCostEstimate}
                         </span>
@@ -1218,7 +1218,7 @@ export default function Wave13StarlinkNeuralinkStudio({
 
             {iacTab === 'TERRAFORM_HCL' && compiledDag?.terraformHcl && (
               <div className="rounded-xl border border-zinc-800 bg-zinc-950 overflow-hidden">
-                <div className="flex items-center justify-between px-3.5 py-2 bg-zinc-900 border-b border-zinc-800 text-[11px] font-mono text-zinc-300">
+                <div className="flex items-center justify-between px-3.5 py-2 bg-zinc-900 border-b border-zinc-800 text-[11px] text-zinc-300">
                   <span className="flex items-center gap-1.5 font-bold text-blue-300">
                     <FileCode2 className="w-3.5 h-3.5" />
                     <span>main.tf — {compiledDag.stackSlug}</span>
@@ -1240,7 +1240,7 @@ export default function Wave13StarlinkNeuralinkStudio({
 
             {iacTab === 'GCLOUD_SH' && compiledDag?.gcloudBundleScript && (
               <div className="rounded-xl border border-zinc-800 bg-zinc-950 overflow-hidden">
-                <div className="flex items-center justify-between px-3.5 py-2 bg-zinc-900 border-b border-zinc-800 text-[11px] font-mono text-zinc-300">
+                <div className="flex items-center justify-between px-3.5 py-2 bg-zinc-900 border-b border-zinc-800 text-[11px] text-zinc-300">
                   <span className="font-bold text-emerald-300">
                     bootstrap-{compiledDag.stackSlug}.sh
                   </span>
@@ -1272,7 +1272,7 @@ export default function Wave13StarlinkNeuralinkStudio({
 
             {iacTab === 'VERIFY_SQL' && compiledDag?.verifySqlQuery && (
               <div className="rounded-xl border border-zinc-800 bg-zinc-950 overflow-hidden">
-                <div className="flex items-center justify-between px-3.5 py-2 bg-zinc-900 border-b border-zinc-800 text-[11px] font-mono text-zinc-300">
+                <div className="flex items-center justify-between px-3.5 py-2 bg-zinc-900 border-b border-zinc-800 text-[11px] text-zinc-300">
                   <span className="font-bold text-blue-300">
                     BigQuery Standard SQL Read-Back Verification
                   </span>
@@ -1306,18 +1306,18 @@ export default function Wave13StarlinkNeuralinkStudio({
             {materializedResult?.queriedRows?.length > 0 && (
               <div className="p-3.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-extrabold text-emerald-800 dark:text-emerald-300">
+                  <span className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
                     LIVE BIGQUERY SQL READ-BACK (SELECT * FROM {projectId}.{materializedResult.datasetId}.{materializedResult.tableId} LIMIT 5)
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
+                    <span className="text-[10px] text-emerald-700 dark:text-emerald-300">
                       {materializedResult.queriedRows.length} Live Row(s) Returned from BigQuery Engine
                     </span>
                     {onOpenBigQuerySql && materializedResult.verifySqlQuery && (
                       <button
                         type="button"
                         onClick={() => onOpenBigQuerySql(materializedResult.verifySqlQuery)}
-                        className="px-2.5 py-1 rounded bg-emerald-600 text-white text-[10px] font-mono font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold cursor-pointer"
                       >
                         Open Table in BigQuery Studio →
                       </button>
@@ -1325,7 +1325,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                   </div>
                 </div>
                 <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
-                  <table className="w-full text-left border-collapse text-[11px] font-mono">
+                  <table className="w-full text-left border-collapse text-[11px]">
                     <thead>
                       <tr className="bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
                         {Object.keys(materializedResult.queriedRows[0] || {}).map((col) => (
@@ -1362,7 +1362,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                 type="button"
                 onClick={handleMaterializeNeuralinkDag}
                 disabled={materializingDag}
-                className="px-5 py-2.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold flex items-center gap-2 cursor-pointer shadow-sm"
+                className="px-5 py-2.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-extrabold flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>

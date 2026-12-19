@@ -332,7 +332,7 @@ export default function CloudRecycleBinStudio({
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-[10px] font-mono font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
               <Trash2 className="w-3.5 h-3.5" />
               <span>
                 CLOUD RECYCLE BIN · 30-DAY DESTROYED RESOURCES &amp; DISABLED APIS LEDGER
@@ -358,7 +358,7 @@ export default function CloudRecycleBinStudio({
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Time Window Selector */}
-            <div className="inline-flex items-center rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-0.5 text-xs font-mono">
+            <div className="inline-flex items-center rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-0.5 text-xs">
               {[
                 { days: 7, label: '7 Days' },
                 { days: 14, label: '14 Days' },
@@ -383,7 +383,7 @@ export default function CloudRecycleBinStudio({
             <button
               type="button"
               onClick={() => setShowLqlFilter((p) => !p)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <Filter className="w-3.5 h-3.5" />
               <span>{showLqlFilter ? 'Hide LQL Filter' : 'View Audit LQL'}</span>
@@ -393,7 +393,7 @@ export default function CloudRecycleBinStudio({
               type="button"
               disabled={loading}
               onClick={() => fetchRecycleBin(windowDays)}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-extrabold shadow-sm cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -431,7 +431,7 @@ export default function CloudRecycleBinStudio({
 
         {/* Honest Engineering Notice: Data Recovery vs. Empty Resource Re-Creation */}
         <div className="p-3.5 rounded-xl bg-amber-500/[0.08] border border-amber-500/35 text-xs space-y-1.5">
-          <div className="font-mono font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-2">
+          <div className="font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
             <span>
               IMPORTANT: Resource Re-Creation vs. Actual Data Recovery (No Guarantee of Data Inside)
@@ -449,7 +449,7 @@ export default function CloudRecycleBinStudio({
         </div>
 
         {/* 4 Summary Telemetry Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <div className="text-zinc-500">
               Total Destroyed / Disabled ({windowDays}d)
@@ -513,7 +513,7 @@ export default function CloudRecycleBinStudio({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setCategoryTab(tab.id)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer transition-all ${
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
                     active
                       ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                       : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
@@ -533,14 +533,14 @@ export default function CloudRecycleBinStudio({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search deleted resource, disabled API, method, actor..."
-                className="w-full h-8 pl-8 pr-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full h-8 pl-8 pr-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
               />
             </div>
 
             <select
               value={actorFilter}
               onChange={(e) => setActorFilter(e.target.value)}
-              className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200"
+              className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-bold text-zinc-800 dark:text-zinc-200"
             >
               <option value="ALL">All Actors ({uniqueActors.length})</option>
               {uniqueActors.map((act) => (
@@ -555,7 +555,7 @@ export default function CloudRecycleBinStudio({
 
       {/* Main Recycle Bin List */}
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] overflow-hidden shadow-sm">
-        <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-50/70 dark:bg-zinc-900/50 text-xs font-mono">
+        <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-50/70 dark:bg-zinc-900/50 text-xs">
           <div className="font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
             <Trash2 className="w-4 h-4 text-blue-500" />
             <span>
@@ -570,14 +570,14 @@ export default function CloudRecycleBinStudio({
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-xs font-mono text-zinc-500 flex items-center justify-center gap-2">
+          <div className="p-12 text-center text-xs text-zinc-500 flex items-center justify-center gap-2">
             <RefreshCw className="w-4 h-4 animate-spin text-blue-500" />
             <span>
               Querying Cloud Audit Logs (cloudaudit.googleapis.com/activity) &amp; Soft-Delete Vaults for the last {windowDays} days...
             </span>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="p-10 text-center space-y-2 font-mono">
+          <div className="p-10 text-center space-y-2">
             <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
             <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
               Recycle Bin is Clean for This Filter ({windowDays}-Day Window)
@@ -600,7 +600,7 @@ export default function CloudRecycleBinStudio({
               return (
                 <div
                   key={item.id}
-                  className="p-4 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40 transition-colors space-y-2.5 font-mono text-xs"
+                  className="p-4 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40 transition-colors space-y-2.5 text-xs"
                 >
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">

@@ -52,7 +52,7 @@ function renderInlineMarkdown(text, copyFn) {
           key={idx}
           onClick={() => copyFn && copyFn(codeTxt)}
           title="Click to copy"
-          className="px-1.5 py-0.5 mx-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-blue-700 dark:text-blue-300 font-mono text-[11px] cursor-pointer hover:bg-blue-500/20"
+          className="px-1.5 py-0.5 mx-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-blue-700 dark:text-blue-300 text-[11px] cursor-pointer hover:bg-blue-500/20"
         >
           {codeTxt}
         </code>
@@ -81,7 +81,7 @@ function FormattedMarkdown({ text, onCopy }) {
               key={`code-${sIdx}`}
               className="rounded-xl overflow-hidden border border-zinc-300 dark:border-zinc-800 bg-zinc-950 text-zinc-100 my-2"
             >
-              <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-900 border-b border-zinc-800 text-[10px] font-mono text-zinc-400">
+              <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-900 border-b border-zinc-800 text-[10px] text-zinc-400">
                 <span className="uppercase">{lang}</span>
                 <button
                   type="button"
@@ -129,7 +129,7 @@ function FormattedMarkdown({ text, onCopy }) {
                       {header.map((h, hIdx) => (
                         <th
                           key={hIdx}
-                          className="px-3 py-2 font-mono font-bold text-zinc-800 dark:text-zinc-200"
+                          className="px-3 py-2 font-bold text-zinc-800 dark:text-zinc-200"
                         >
                           {renderInlineMarkdown(h, onCopy)}
                         </th>
@@ -375,10 +375,10 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-amber-500 text-zinc-950">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-zinc-950">
                 STATISTICAL ANOMALY SQL &amp; TLS 1.3 X.509 SOCKET LAB
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 100% LIVE BIGQUERY CTE &amp; NODE TLS.CONNECT · ZERO SIMULATION
               </span>
             </div>
@@ -392,10 +392,10 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <div className="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/90 text-center">
-              <div className="text-[10px] font-mono uppercase text-zinc-400">
+              <div className="text-[10px] uppercase text-zinc-400">
                 TLS 1.3 Endpoints
               </div>
-              <div className="text-sm font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+              <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                 {tlsData
                   ? `${tlsData.tls13Count}/${tlsData.totalInspected} TLSv1.3`
                   : 'Probing...'}
@@ -405,7 +405,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
               <button
                 type="button"
                 onClick={() => onSelectStudioTab('WAVE9_STUDIO')}
-                className="px-2.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                className="px-2.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 CI/CD &amp; SLSA Supply Chain →
               </button>
@@ -433,7 +433,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
             >
               <div className="flex items-center justify-between w-full">
                 <span
-                  className={`text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full ${
+                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
                     active
                       ? 'bg-black/15 text-zinc-950'
                       : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
@@ -481,7 +481,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                   <button
                     type="button"
                     onClick={() => onSelectStudioTab('BIGQUERY_STUDIO', 'TABLES_SQL')}
-                    className="px-3 py-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-700 dark:text-zinc-300 text-xs font-mono font-bold cursor-pointer flex items-center gap-1.5"
+                    className="px-3 py-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer flex items-center gap-1.5"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>BigQuery Studio</span>
@@ -491,7 +491,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                   type="button"
                   onClick={handleRunBqAnomalyVector}
                   disabled={runningBq || !selectedDataset || !selectedTable}
-                  className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold cursor-pointer flex items-center gap-1.5 shrink-0 shadow-sm"
+                  className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shrink-0 shadow-sm"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>
@@ -505,7 +505,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
 
             {availableTables.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[10px] font-mono font-bold uppercase text-zinc-400">
+                <div className="text-[10px] font-bold uppercase text-zinc-400">
                   Existing BigQuery Tables in {projectId} (Click to Target)
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -522,7 +522,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                           setSelectedTable(t.tableId);
                           setSelectedMetricColumn('');
                         }}
-                        className={`px-2.5 py-1 rounded-md border text-[11px] font-mono cursor-pointer transition-all ${
+                        className={`px-2.5 py-1 rounded-md border text-[11px] cursor-pointer transition-all ${
                           isSelected
                             ? 'bg-amber-500 text-zinc-950 border-amber-500 font-bold'
                             : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
@@ -541,7 +541,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
             >
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
                   BigQuery Dataset ID
                 </label>
                 <input
@@ -553,7 +553,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
                   BigQuery Table ID
                 </label>
                 <input
@@ -565,7 +565,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
                   Evaluated Numeric Metric Column
                 </label>
                 {(bqResult?.availableNumericColumns || []).length > 0 ? (
@@ -591,7 +591,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                 )}
               </div>
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
                   Semantic Vector Search Tokens
                 </label>
                 <input
@@ -602,7 +602,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
                   Anomaly |Z-Score| Threshold (σ)
                 </label>
                 <input
@@ -621,50 +621,50 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
               <div className="space-y-4 pt-2">
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                   <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       Evaluated Column
                     </div>
-                    <div className="text-xs font-mono font-extrabold text-blue-600 dark:text-blue-400 truncate">
+                    <div className="text-xs font-extrabold text-blue-600 dark:text-blue-400 truncate">
                       {bqResult.metricColumn}
                     </div>
                   </div>
                   <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       Sample Mean (μ)
                     </div>
-                    <div className="text-sm font-mono font-extrabold text-zinc-900 dark:text-white">
+                    <div className="text-sm font-extrabold text-zinc-900 dark:text-white">
                       {bqResult.stats?.mean}
                     </div>
                   </div>
                   <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       StdDev (σ)
                     </div>
-                    <div className="text-sm font-mono font-extrabold text-zinc-900 dark:text-white">
+                    <div className="text-sm font-extrabold text-zinc-900 dark:text-white">
                       {bqResult.stats?.stddev}
                     </div>
                   </div>
                   <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       Median (Q2) / IQR
                     </div>
-                    <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-white">
                       {bqResult.stats?.median ?? 0} (IQR: {bqResult.stats?.iqr ?? 0})
                     </div>
                   </div>
                   <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10">
-                    <div className="text-[10px] font-mono uppercase text-amber-700 dark:text-amber-300">
+                    <div className="text-[10px] uppercase text-amber-700 dark:text-amber-300">
                       Anomalies (|Z| ≥ {bqResult.zScoreThreshold})
                     </div>
-                    <div className="text-sm font-mono font-extrabold text-amber-600 dark:text-amber-400">
+                    <div className="text-sm font-extrabold text-amber-600 dark:text-amber-400">
                       {bqResult.stats?.anomalyCount} / {bqResult.stats?.rowsEvaluated}
                     </div>
                   </div>
                   <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       BQ Job Latency
                     </div>
-                    <div className="text-sm font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+                    <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                       {bqResult.latencyMs} ms
                     </div>
                   </div>
@@ -672,7 +672,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
 
                 {/* Executed SQL CTE + Cross-UI Workbench & Cloud Shell Bar */}
                 <div className="p-3.5 rounded-xl bg-zinc-950 text-zinc-100 border border-zinc-800 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-zinc-400">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-400">
                     <span>
                       EXECUTED BIGQUERY STANDARD SQL CTE (JOB ID: {bqResult.jobId || 'live'} · {bqResult.location || 'US'})
                     </span>
@@ -732,7 +732,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                       type="button"
                       onClick={handleRunBqAiBrief}
                       disabled={runningBqAi}
-                      className="px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold cursor-pointer flex items-center gap-1.5"
+                      className="px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>
@@ -751,7 +751,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
 
                   {bqAiBrief && (
                     <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`px-2 py-0.5 rounded-full font-extrabold border ${
@@ -795,7 +795,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                           onCopy={copyText}
                         />
                       ) : (
-                        <div className="text-xs font-mono text-rose-600 dark:text-rose-300">
+                        <div className="text-xs text-rose-600 dark:text-rose-300">
                           {(bqAiBrief.diagnostics || []).join(' · ')}
                         </div>
                       )}
@@ -815,7 +815,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                         <th className="py-2.5 px-3">Corpus Text / Row Payload</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 font-mono text-[11px]">
+                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 text-[11px]">
                       {(bqResult.rows || []).map((r, idx) => {
                         const isAnomaly = r._anomaly_verdict === 'ANOMALY_DETECTED';
                         return (
@@ -882,7 +882,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                 type="button"
                 onClick={handleInspectTlsEndpoints}
                 disabled={runningTls}
-                className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold cursor-pointer flex items-center gap-1.5 shrink-0"
+                className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shrink-0"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${runningTls ? 'animate-spin' : ''}`}
@@ -900,7 +900,7 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
             </div>
 
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono">
+              <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
                 <span className="text-zinc-400 font-bold">Quick-Add Target Hosts:</span>
                 {[
                   'aiplatform.googleapis.com, compute.googleapis.com',
@@ -938,28 +938,28 @@ export default function Wave15DysonSupplyLoggingTlsStudio({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Globe className="w-4 h-4 text-blue-500 shrink-0" />
-                        <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white">
+                        <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
                           {ep.host}
                         </span>
                       </div>
                       {ep.ok ? (
                         <div className="flex items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                             {ep.pfsGrade || 'A+ TLS 1.3'}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                             {ep.protocol} · {ep.alpnProtocol} · {ep.tlsHandshakeMs}ms
                           </span>
                         </div>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-red-500/15 text-red-700 dark:text-red-300">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-700 dark:text-red-300">
                           {ep.error}
                         </span>
                       )}
                     </div>
 
                     {ep.ok && (
-                      <div className="space-y-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
+                      <div className="space-y-2 text-[11px] text-zinc-600 dark:text-zinc-300">
                         <div className="flex items-center justify-between">
                           <span className="text-zinc-400">AEAD Cipher Suite:</span>
                           <span className="font-bold text-blue-600 dark:text-blue-400">

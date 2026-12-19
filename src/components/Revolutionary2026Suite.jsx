@@ -982,7 +982,7 @@ export default function Revolutionary2026Suite({
             <h3 className="text-base sm:text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
               2026 Beyond-Console Innovation Lab
             </h3>
-            <span className="text-[10px] font-mono font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 px-2.5 py-0.5 rounded-full">
+            <span className="text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 px-2.5 py-0.5 rounded-full">
               ENTERPRISE ARCHITECTURE SUITE
             </span>
           </div>
@@ -998,10 +998,10 @@ export default function Revolutionary2026Suite({
               <DollarSign className="w-4 h-4" />
             </div>
             <div className="whitespace-nowrap">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <div className="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Live Run-Rate Radar
               </div>
-              <div className="text-xs font-mono font-bold text-zinc-950 dark:text-zinc-50">
+              <div className="text-xs font-bold text-zinc-950 dark:text-zinc-50">
                 ${burn.hourly.toFixed(4)}/hr ·{' '}
                 <span className="text-blue-600 dark:text-blue-400">
                   ~${burn.monthly.toFixed(2)}/mo
@@ -1042,7 +1042,7 @@ export default function Revolutionary2026Suite({
       <div className="space-y-3">
         <div className="px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-mono font-bold uppercase text-zinc-500 dark:text-zinc-400">
+            <span className="text-[11px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
               Filter by Lab Domain:
             </span>
             <select
@@ -1101,7 +1101,7 @@ export default function Revolutionary2026Suite({
               </button>
             )}
           </div>
-          <span className="text-[11px] font-mono text-zinc-500">
+          <span className="text-[11px] text-zinc-500">
             15 Specialized Studios — hover any studio for architecture &amp; live GCP API guide:
           </span>
         </div>
@@ -1276,7 +1276,7 @@ export default function Revolutionary2026Suite({
                     </span>
                   </div>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-mono font-bold shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${
                       active
                         ? 'bg-black/15 text-zinc-950'
                         : 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
@@ -1292,7 +1292,7 @@ export default function Revolutionary2026Suite({
         {/* Cross-Studio Canonical Deep-Link Bar */}
         {onSelectStudioTab && (
           <div className="px-3.5 py-2.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10.5px] font-mono font-bold text-zinc-500 dark:text-zinc-400">
+            <span className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
               Related Google Cloud Control Planes:
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -1451,13 +1451,13 @@ export default function Revolutionary2026Suite({
         <div ref={topologySectionRef} className="space-y-4 scroll-mt-24">
           <div className="p-4 rounded-xl bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-semibold flex items-center gap-2">
+              <div className="text-xs uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-semibold flex items-center gap-2">
                 <Share2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span>
                   App Hub &amp; Live Multi-Layer Architecture Exposure Graph — {projectId}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
                 <button
                   type="button"
                   onClick={() => {
@@ -1471,7 +1471,7 @@ export default function Revolutionary2026Suite({
                       );
                     }, 40);
                   }}
-                  className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
                 >
                   ← Grounded Dev Knowledge &amp; Design Center [GA 592.0.0]
                 </button>
@@ -1492,7 +1492,7 @@ export default function Revolutionary2026Suite({
                         `gcloud asset search-all-resources --scope=projects/${projectId} --format="table(assetType,displayName,location,state)"`
                       )
                     }
-                    className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-mono font-bold cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
                   >
                     <Terminal className="w-3 h-3" />
                     <span>$ Run 4-Layer Asset Discovery in Cloud Shell</span>
@@ -1504,7 +1504,7 @@ export default function Revolutionary2026Suite({
                     setSubTab('TERRAFORM');
                     setIacFormat('MERMAID_C4');
                   }}
-                  className="px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
                 >
                   Export C4 Mermaid Diagram →
                 </button>
@@ -1521,7 +1521,7 @@ FROM \`${projectId}.cloud_asset_inventory.assets_all\`
 GROUP BY 1, 2
 ORDER BY total_assets DESC;`)
                     }
-                    className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
                   >
                     Query Asset Inventory in BigQuery →
                   </button>
@@ -1534,11 +1534,11 @@ ORDER BY total_assets DESC;`)
               {/* Layer 1: Public Internet & Edge Ingress */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
-                  <div className="text-[10px] font-mono uppercase text-zinc-600 dark:text-zinc-300 font-bold flex items-center gap-1.5">
+                  <div className="text-[10px] uppercase text-zinc-600 dark:text-zinc-300 font-bold flex items-center gap-1.5">
                     <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     <span>Layer 1 · Public Internet Edge</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono">
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs">
                     <div className="font-bold text-zinc-900 dark:text-zinc-100">
                       0.0.0.0/0 · Global Ingress
                     </div>
@@ -1584,7 +1584,7 @@ ORDER BY total_assets DESC;`)
                   onClick={() =>
                     onSelectStudioTab && onSelectStudioTab('VPC_NETWORKS')
                   }
-                  className="w-full py-1.5 px-2.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-mono font-semibold text-zinc-700 dark:text-zinc-300 text-center cursor-pointer transition-colors"
+                  className="w-full py-1.5 px-2.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 text-center cursor-pointer transition-colors"
                 >
                   Open Firewall &amp; IAP Perimeter Studio →
                 </button>
@@ -1593,7 +1593,7 @@ ORDER BY total_assets DESC;`)
               {/* Layer 2: VPC Networks & Subnets */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
-                  <div className="text-[10px] font-mono uppercase text-zinc-600 dark:text-zinc-300 font-bold flex items-center gap-1.5">
+                  <div className="text-[10px] uppercase text-zinc-600 dark:text-zinc-300 font-bold flex items-center gap-1.5">
                     <Network className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     <span>Layer 2 · VPC Backbone ({vpcs.length})</span>
                   </div>
@@ -1604,7 +1604,7 @@ ORDER BY total_assets DESC;`)
                         onSelectStudioTab && onSelectStudioTab('VPC_NETWORKS')
                       }
                       title={`Click to inspect VPC "${vpc.name}" in VPC & Firewall Studio`}
-                      className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 text-xs font-mono space-y-1 cursor-pointer transition-colors"
+                      className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 text-xs space-y-1 cursor-pointer transition-colors"
                     >
                       <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
                         <span>vpc/{vpc.name}</span>
@@ -1623,7 +1623,7 @@ ORDER BY total_assets DESC;`)
                   type="button"
                   onClick={() => onOpenProvision && onOpenProvision('VPC_NETWORK')}
                   title="Open the Live Resource Provisioner pre-set to create a new custom or auto-mode VPC Network"
-                  className="w-full py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-mono font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                  className="w-full py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
                 >
                   + Provision VPC Network
                 </button>
@@ -1632,7 +1632,7 @@ ORDER BY total_assets DESC;`)
               {/* Layer 3: Compute VMs & Cloud Run Serverless */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
-                  <div className="text-[10px] font-mono uppercase text-zinc-600 dark:text-zinc-300 font-bold flex items-center gap-1.5">
+                  <div className="text-[10px] uppercase text-zinc-600 dark:text-zinc-300 font-bold flex items-center gap-1.5">
                     <Rocket className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     <span>
                       Layer 3 · Compute &amp; Serverless (
@@ -1641,7 +1641,7 @@ ORDER BY total_assets DESC;`)
                   </div>
 
                   {vms.length === 0 && runServices.length === 0 ? (
-                    <div className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-dashed border-zinc-200 dark:border-zinc-800 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                    <div className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-dashed border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400">
                       0 Active VMs or Cloud Run Services ($0.00/hr compute burn)
                     </div>
                   ) : (
@@ -1653,7 +1653,7 @@ ORDER BY total_assets DESC;`)
                             onSelectStudioTab && onSelectStudioTab('VM_SSH')
                           }
                           title={`Click to open VM "${vm.name}" in Compute Engine Web-SSH & SCP/SFTP Studio`}
-                          className="p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 text-[11px] font-mono cursor-pointer transition-colors"
+                          className="p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 text-[11px] cursor-pointer transition-colors"
                         >
                           <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
                             <span>VM: {vm.name}</span>
@@ -1673,7 +1673,7 @@ ORDER BY total_assets DESC;`)
                             onSelectStudioTab && onSelectStudioTab('CLOUD_RUN')
                           }
                           title={`Click to manage Cloud Run service "${srv.name}" in Cloud Run Serverless Studio`}
-                          className="p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 text-[11px] font-mono cursor-pointer transition-colors"
+                          className="p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 text-[11px] cursor-pointer transition-colors"
                         >
                           <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
                             <span>Run: {srv.name}</span>
@@ -1696,7 +1696,7 @@ ORDER BY total_assets DESC;`)
                     type="button"
                     onClick={() => onOpenProvision && onOpenProvision('CLOUD_RUN')}
                     title="Open the Live Resource Provisioner to deploy a new serverless Cloud Run container service"
-                    className="py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-mono font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    className="py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
                   >
                     + Deploy Run
                   </button>
@@ -1706,7 +1706,7 @@ ORDER BY total_assets DESC;`)
                       onOpenProvision && onOpenProvision('COMPUTE_VM')
                     }
                     title="Open the Live Resource Provisioner to launch a new Compute Engine VM instance"
-                    className="py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-mono font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    className="py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
                   >
                     + Launch VM
                   </button>
@@ -1716,7 +1716,7 @@ ORDER BY total_assets DESC;`)
               {/* Layer 4: Data & Object Storage */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#16171a] border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
-                  <div className="text-[10px] font-mono uppercase text-zinc-600 dark:text-zinc-300 font-bold flex items-center gap-1.5">
+                  <div className="text-[10px] uppercase text-zinc-600 dark:text-zinc-300 font-bold flex items-center gap-1.5">
                     <HardDrive className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     <span>Layer 4 · Storage &amp; Lakehouse ({buckets.length})</span>
                   </div>
@@ -1730,7 +1730,7 @@ ORDER BY total_assets DESC;`)
                         })
                       }
                       title={`Click to open gs://${b.name} in the Cloud Storage Multi-Format Object Workbench (M02)`}
-                      className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 text-[11px] font-mono cursor-pointer transition-colors"
+                      className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 text-[11px] cursor-pointer transition-colors"
                     >
                       <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-between gap-2">
                         <span className="truncate">gs://{b.name}</span>
@@ -1752,7 +1752,7 @@ ORDER BY total_assets DESC;`)
                     type="button"
                     onClick={() => onOpenProvision && onOpenProvision('GCS_BUCKET')}
                     title="Open the Live Resource Provisioner to create a compliant Cloud Storage bucket"
-                    className="py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-mono font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    className="py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
                   >
                     + Create Bucket
                   </button>
@@ -1766,7 +1766,7 @@ ORDER BY total_assets DESC;`)
                       )
                     }
                     title="Open S3 / MinIO / Ceph RGW Multi-Cloud Bucket Importer (M03)"
-                    className="py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-mono font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    className="py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
                   >
                     Import S3/MinIO
                   </button>
@@ -1782,14 +1782,14 @@ ORDER BY total_assets DESC;`)
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] font-mono uppercase text-zinc-400">
+              <div className="text-[10px] uppercase text-zinc-400">
                 Active Compute vs Residual Parked Floor
               </div>
-              <div className="text-2xl font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-1">
+              <div className="text-2xl font-extrabold text-zinc-950 dark:text-zinc-50 mt-1">
                 ${(burn.computeHourly || 0).toFixed(4)}
                 <span className="text-xs font-normal text-zinc-500"> / hr active compute</span>
               </div>
-              <div className="text-[11px] font-mono text-zinc-500 mt-1.5 space-y-0.5">
+              <div className="text-[11px] text-zinc-500 mt-1.5 space-y-0.5">
                 <div className="text-emerald-600 dark:text-emerald-400">
                   • Drops to $0.0000/hr when parked via Top Header Switch or Night Cron
                 </div>
@@ -1801,26 +1801,26 @@ ORDER BY total_assets DESC;`)
 
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between">
               <div>
-                <div className="text-[10px] font-mono uppercase text-zinc-400">
+                <div className="text-[10px] uppercase text-zinc-400">
                   Projected 30-Day Run Rate (24/7 vs Night-Scheduled)
                 </div>
-                <div className="text-2xl font-extrabold font-mono text-blue-600 dark:text-blue-400 mt-1">
+                <div className="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">
                   ${((burn.computeMonthly || 0) * 0.24 + (burn.residualMonthly || 0)).toFixed(2)}
                   <span className="text-xs font-normal text-zinc-500"> / mo if scheduled 08:00–20:00 Mon–Fri</span>
                 </div>
-                <div className="text-[11px] font-mono text-zinc-500 mt-1.5">
+                <div className="text-[11px] text-zinc-500 mt-1.5">
                   vs. ${burn.monthly.toFixed(2)}/mo unscheduled 24/7 run rate
                 </div>
               </div>
               {onSelectStudioTab && (
                 <div className="pt-2.5 mt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-zinc-500">
+                  <span className="text-[11px] text-zinc-500">
                     Unattached disks, unused static IPs &amp; idle VMs:
                   </span>
                   <button
                     type="button"
                     onClick={() => onSelectStudioTab('ZOMBIE_HUNTER')}
-                    className="px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[11px] font-mono font-bold cursor-pointer shrink-0"
+                    className="px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[11px] font-bold cursor-pointer shrink-0"
                   >
                     Open FinOps Zombie Reaper →
                   </button>
@@ -1836,18 +1836,18 @@ ORDER BY total_assets DESC;`)
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-                  <h4 className="text-xs font-extrabold font-mono uppercase text-amber-600 dark:text-amber-400">
+                  <h4 className="text-xs font-extrabold uppercase text-amber-600 dark:text-amber-400">
                     Important Billing Notice: What Still Charges While Parked?
                   </h4>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 whitespace-nowrap shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 whitespace-nowrap shrink-0">
                   UNALLOCATED &amp; DISK FLOOR
                 </span>
               </div>
               <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                 Parking your project drops <strong>active vCPU, RAM, GPU, and warm Cloud Run instance charges to $0.00/hr</strong>, but Google Cloud still bills for persistent storage and unallocated network reservations:
               </p>
-              <ul className="space-y-1.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
+              <ul className="space-y-1.5 text-[11px] text-zinc-600 dark:text-zinc-300">
                 <li>
                   • <strong>Attached Persistent Disks / Hyperdisks (`pd-balanced` / `pd-ssd`)</strong>: Billed at <strong>$0.04–$0.10/GB-month</strong> (~$2.00/mo per 20 GB boot disk) even when the VM is in <code className="text-amber-500">TERMINATED</code> (Stopped) state.
                 </li>
@@ -1866,10 +1866,10 @@ ORDER BY total_assets DESC;`)
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Zap className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                    <h4 className="text-xs font-extrabold font-mono uppercase text-zinc-900 dark:text-zinc-100">
+                    <h4 className="text-xs font-extrabold uppercase text-zinc-900 dark:text-zinc-100">
                       Google Cloud Scheduler + Compute Instance Schedules
                     </h4>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                       TZ: {activeTimeZone} ({utcOffsetLabel})
                     </span>
                   </div>
@@ -1882,7 +1882,7 @@ ORDER BY total_assets DESC;`)
                             `gcloud compute resource-policies create instance-schedule night-finops-schedule --project=${projectId} --region=us-central1 --vm-start-schedule="0 8 * * 1-5" --vm-stop-schedule="0 20 * * 1-5" --timezone="${activeTimeZone}"`
                           )
                         }
-                        className="h-7 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 shadow-sm transition-colors cursor-pointer"
+                        className="h-7 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 shadow-sm transition-colors cursor-pointer"
                       >
                         <Terminal className="w-3 h-3 shrink-0" />
                         <span>$ Run Cron in Cloud Shell</span>
@@ -1912,7 +1912,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron \\
                         setCopiedType('CLOUD_SCHEDULER_CLI');
                         setTimeout(() => setCopiedType(null), 1800);
                       }}
-                      className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-mono font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm transition-colors cursor-pointer"
+                      className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm transition-colors cursor-pointer"
                     >
                       {copiedType === 'CLOUD_SCHEDULER_CLI' ? (
                         <>
@@ -1931,7 +1931,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron \\
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                   Night-Mode supports both <strong>on-demand REST hibernation</strong> and <strong>timezone-aware 24/7 Google Cloud Scheduler cron automation ({activeTimeZone})</strong>:
                 </p>
-                <ul className="space-y-1 text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
+                <ul className="space-y-1 text-[11px] text-zinc-600 dark:text-zinc-300">
                   <li>
                     • <strong>1-Click Manual Trigger (Above)</strong>: Immediately calls <code className="text-blue-500">compute.instances.stop</code> and patches Cloud Run <code className="text-blue-500">minInstanceCount=0</code> via <code className="text-blue-500">POST /api/project/{projectId}/hibernate</code>.
                   </li>
@@ -1949,7 +1949,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
           </div>
 
           <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
-            <div className="bg-zinc-100 dark:bg-zinc-900 px-4 py-2.5 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+            <div className="bg-zinc-100 dark:bg-zinc-900 px-4 py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300">
               Line-Item Hourly & Monthly Cost Breakdown ({burn.breakdown.length}{' '}
               Active Resources)
             </div>
@@ -1957,7 +1957,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
               {burn.breakdown.map((item, idx) => (
                 <div
                   key={idx}
-                  className="px-4 py-2.5 flex items-center justify-between text-xs font-mono"
+                  className="px-4 py-2.5 flex items-center justify-between text-xs"
                 >
                   <div>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -1995,7 +1995,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
                 data-feature-id="IAC_TAB_HCL"
                 onClick={() => setIacFormat('TERRAFORM')}
                 title="Switch view to Full-Stack HashiCorp Terraform HCL (main.tf) synthesized from your live GCP resources"
-                className={`w-full h-9 px-3 rounded-md text-xs font-mono font-bold border cursor-pointer transition-colors truncate ${
+                className={`w-full h-9 px-3 rounded-md text-xs font-bold border cursor-pointer transition-colors truncate ${
                   iacFormat === 'TERRAFORM'
                     ? 'bg-amber-500 text-zinc-950 border-amber-500'
                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
@@ -2008,7 +2008,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
                 data-feature-id="IAC_TAB_IMPORTS"
                 onClick={() => setIacFormat('TERRAFORM_IMPORT')}
                 title="Switch view to Terraform 1.5+ Declarative import {} blocks (imports.tf) to adopt existing GCP resources into Terraform state with zero downtime"
-                className={`w-full h-9 px-3 rounded-md text-xs font-mono font-bold border cursor-pointer transition-colors truncate ${
+                className={`w-full h-9 px-3 rounded-md text-xs font-bold border cursor-pointer transition-colors truncate ${
                   iacFormat === 'TERRAFORM_IMPORT'
                     ? 'bg-amber-500 text-zinc-950 border-amber-500'
                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
@@ -2021,7 +2021,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
                 data-feature-id="IAC_TAB_GCLOUD"
                 onClick={() => setIacFormat('GCLOUD_SH')}
                 title="Switch view to a reproducible bash gcloud CLI script (deploy.sh) to clone your project infrastructure"
-                className={`w-full h-9 px-3 rounded-md text-xs font-mono font-bold border cursor-pointer transition-colors truncate ${
+                className={`w-full h-9 px-3 rounded-md text-xs font-bold border cursor-pointer transition-colors truncate ${
                   iacFormat === 'GCLOUD_SH'
                     ? 'bg-amber-500 text-zinc-950 border-amber-500'
                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
@@ -2034,7 +2034,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
                 data-feature-id="IAC_TAB_GITOPS_DELTA"
                 onClick={() => setIacFormat('SESSION_GITOPS_DELTA')}
                 title="Inspect live ClickOps-to-GitOps Terraform HCL patches generated from your SRE War-Room & Cloud SOC actions"
-                className={`w-full h-9 px-3 rounded-md text-xs font-mono font-bold border cursor-pointer transition-colors truncate ${
+                className={`w-full h-9 px-3 rounded-md text-xs font-bold border cursor-pointer transition-colors truncate ${
                   iacFormat === 'SESSION_GITOPS_DELTA'
                     ? 'bg-amber-500 text-zinc-950 border-amber-500'
                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
@@ -2047,7 +2047,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
                 data-feature-id="IAC_TAB_C4_MERMAID"
                 onClick={() => setIacFormat('MERMAID_C4')}
                 title="Render live C4 Mermaid Architecture Diagram (interactive SVG visualization + Mermaid flowchart source code)"
-                className={`w-full h-9 px-3 rounded-md text-xs font-mono font-bold border cursor-pointer transition-colors truncate ${
+                className={`w-full h-9 px-3 rounded-md text-xs font-bold border cursor-pointer transition-colors truncate ${
                   iacFormat === 'MERMAID_C4'
                     ? 'bg-amber-500 text-zinc-950 border-amber-500'
                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
@@ -2082,7 +2082,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
                   setTimeout(() => setCopiedType(null), 1800);
                 }}
                 title="Copy the complete generated Infrastructure-as-Code blueprint to your clipboard"
-                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-bold px-3.5 py-1.5 rounded-md cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-md cursor-pointer shrink-0"
               >
                 {copiedType === iacFormat ? (
                   <>
@@ -2148,7 +2148,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
                   URL.revokeObjectURL(url);
                 }}
                 title="Download the generated file to disk"
-                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold px-3 py-1.5 rounded-md cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-md cursor-pointer shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download</span>
@@ -2165,7 +2165,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
                     )
                   }
                   title="Execute terraform plan or gcloud clone script directly inside Cloud Shell"
-                  className="inline-flex items-center gap-1.5 bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-emerald-500/40 text-xs font-mono font-bold px-3 py-1.5 rounded-md cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-emerald-500/40 text-xs font-bold px-3 py-1.5 rounded-md cursor-pointer shrink-0"
                 >
                   <Terminal className="w-3.5 h-3.5" />
                   <span>
@@ -2230,7 +2230,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
               >
                 <span className="text-xs font-bold truncate">{item.label}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-mono font-bold shrink-0 ${
+                  className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${
                     subTab === item.id
                       ? 'bg-black/15 text-zinc-950'
                       : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'

@@ -2169,10 +2169,10 @@ spec:
               <h3 className="text-base font-bold text-zinc-950 dark:text-zinc-50">
                 Cloud Run Services ({services.length})
               </h3>
-              <span className="text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 rounded-full">
                 run.googleapis.com/v2 · GEN2
               </span>
-              <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 {projectId}
               </span>
             </div>
@@ -2226,7 +2226,7 @@ spec:
         {(showToolsBar || isAnyWorkbenchOpen) && (
           <div className="space-y-2.5 pt-2 border-t border-zinc-200/70 dark:border-zinc-800/70">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <span className="font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wide font-semibold">
+              <span className="text-zinc-500 dark:text-zinc-400 uppercase tracking-wide font-semibold">
                 Serverless Workbenches &amp; Migrations
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -2296,7 +2296,7 @@ spec:
                 <span className="truncate">Worker Pools &amp; GPUs</span>
               </span>
             </div>
-            <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+            <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate">
               Pull Workers · Sidecars · GPU
             </div>
           </button>
@@ -2315,7 +2315,7 @@ spec:
                   <span className="truncate">VM → Cloud Run</span>
                 </span>
               </div>
-              <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+              <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate">
                 Migrate GCE VM + Disk
               </div>
             </button>
@@ -2338,7 +2338,7 @@ spec:
                 <span className="truncate">Scheduler → Jobs</span>
               </span>
             </div>
-            <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+            <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate">
               24h Batch &amp; Task Shards
             </div>
           </button>
@@ -2360,7 +2360,7 @@ spec:
                 <span className="truncate">Docker Compose</span>
               </span>
             </div>
-            <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+            <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate">
               gcloud run compose up
             </div>
           </button>
@@ -2382,7 +2382,7 @@ spec:
                 <span className="truncate">App Engine $0/mo</span>
               </span>
             </div>
-            <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+            <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate">
               Neutralize &amp; Migrate
             </div>
           </button>
@@ -2404,7 +2404,7 @@ spec:
                 <span className="truncate">Dead Artifacts</span>
               </span>
             </div>
-            <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+            <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate">
               Orphan Images &amp; Staging
             </div>
           </button>
@@ -2426,7 +2426,7 @@ spec:
                 <span className="truncate">Cloud Run → GKE</span>
               </span>
             </div>
-            <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+            <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate">
               6-Resource K8s Transpiler
             </div>
           </button>
@@ -2439,7 +2439,7 @@ spec:
 
       {isAnyWorkbenchOpen && (
         <div className="flex items-center justify-between gap-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 px-3 py-2">
-          <span className="text-xs font-mono text-zinc-600 dark:text-zinc-300">
+          <span className="text-xs text-zinc-600 dark:text-zinc-300">
             Workbench View Active
           </span>
           <button
@@ -2646,11 +2646,11 @@ spec:
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-extrabold">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
                     <Cpu className="w-3 h-3" />
                     <span>2027 CLOUD RUN WORKER POOLS · MULTI-CONTAINER SIDECAR DAG · SERVERLESS L4/BLACKWELL GPU</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono text-blue-500 bg-blue-500/10 border border-blue-500/30 px-2 py-0.5 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-blue-500 bg-blue-500/10 border border-blue-500/30 px-2 py-0.5 rounded-full">
                     <span>Est. 30% CUD Floor: ${estMonthlyUsd}/mo ({workerPoolInstances}x {gpuName.split(' (')[0]})</span>
                   </span>
                 </div>
@@ -2672,7 +2672,7 @@ spec:
                           'EVENTARC_BUS_3ENGINE_2027'
                         )
                       }
-                      className="px-2.5 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-xs font-mono font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
                     >
                       Wire Eventarc Bus &amp; DLQ →
                     </button>
@@ -2681,7 +2681,7 @@ spec:
                       onClick={() =>
                         onSelectTab('INNOVATION_LAB', 'GCLOUD_ALPHA_BETA')
                       }
-                      className="px-2.5 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer"
                     >
                       SDK 591.0.0 Alpha/Beta Lab →
                     </button>
@@ -2690,7 +2690,7 @@ spec:
                 <button
                   type="button"
                   onClick={() => setShowWorkerPoolsSidecarStudio(false)}
-                  className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 >
                   Close
                 </button>
@@ -2723,7 +2723,7 @@ spec:
                           : 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
                       }`}
                     >
-                      <div className="text-xs font-mono font-bold">{mode.title}</div>
+                      <div className="text-xs font-bold">{mode.title}</div>
                       <div className="text-[10px] opacity-80">{mode.sub}</div>
                     </button>
                   ))}
@@ -2731,7 +2731,7 @@ spec:
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                    <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                       Resource Name
                     </label>
                     <input
@@ -2742,7 +2742,7 @@ spec:
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                    <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                       Region &amp; Direct VPC
                     </label>
                     <select
@@ -2760,7 +2760,7 @@ spec:
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                    <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                       Serverless GPU Accelerator
                     </label>
                     <select
@@ -2775,7 +2775,7 @@ spec:
                   </div>
                   {workerPoolWorkloadKind === 'WORKER_POOL' ? (
                     <div>
-                      <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                      <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                         Pull Queue Driver
                       </label>
                       <select
@@ -2790,7 +2790,7 @@ spec:
                     </div>
                   ) : (
                     <div>
-                      <div className="flex items-center justify-between text-[10px] font-mono mb-1">
+                      <div className="flex items-center justify-between text-[10px] mb-1">
                         <span className="text-zinc-500 uppercase">Canary Revision Split</span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-bold">
                           {100 - workerPoolCanaryPct}% Stable / {workerPoolCanaryPct}% Canary
@@ -2810,7 +2810,7 @@ spec:
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-[10px] font-mono mb-1">
+                  <div className="flex items-center justify-between text-[10px] mb-1">
                     <span className="text-zinc-500 uppercase">
                       {workerPoolWorkloadKind === 'WORKER_POOL'
                         ? 'Dedicated Pull Worker Instances'
@@ -2832,7 +2832,7 @@ spec:
                 </div>
 
                 <div className="pt-1 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5">
-                  <div className="text-[10px] font-mono font-bold uppercase text-zinc-500">
+                  <div className="text-[10px] font-bold uppercase text-zinc-500">
                     Multi-Container Sidecar DAG (`dependsOn` + Shared `/mnt/shared-ram`)
                   </div>
                   {[
@@ -2851,7 +2851,7 @@ spec:
                   ].map((sc) => (
                     <label
                       key={sc.key}
-                      className="flex items-center gap-2 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                      className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer"
                     >
                       <input
                         type="checkbox"
@@ -2874,7 +2874,7 @@ spec:
               <div className="lg:col-span-7 space-y-3">
                 <div className="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-bold uppercase text-emerald-400">
+                    <span className="text-[10px] font-bold uppercase text-emerald-400">
                       {workerPoolWorkloadKind === 'WORKER_POOL'
                         ? 'gcloud beta run worker-pools deploy + Knative v2 Spec'
                         : 'Multi-Container Knative Service YAML + Traffic Split'}
@@ -2885,7 +2885,7 @@ spec:
                           type="button"
                           disabled={workerPoolDeploying}
                           onClick={handleDeployLiveWorkerPool}
-                          className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[10px] font-mono font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[10px] font-bold cursor-pointer"
                         >
                           {workerPoolDeploying
                             ? `Deploying ${workerPoolName}...`
@@ -2905,7 +2905,7 @@ spec:
                             );
                           }
                         }}
-                        className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-bold cursor-pointer"
                       >
                         Copy CLI &amp; YAML
                       </button>
@@ -2918,7 +2918,7 @@ spec:
                               `2027 Cloud Run (${workerPoolName})`
                             )
                           }
-                          className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
                         >
                           Run in Cloud Shell →
                         </button>
@@ -2926,7 +2926,7 @@ spec:
                     </div>
                   </div>
                   {workerPoolDeployReceipt && (
-                    <div className="p-2 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 flex items-center justify-between gap-2">
+                    <div className="p-2 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] text-emerald-300 flex items-center justify-between gap-2">
                       <span>
                         ✓ {workerPoolDeployReceipt.releaseBadge}:{' '}
                         <strong>{workerPoolDeployReceipt.workerPoolName}</strong> (
@@ -2967,11 +2967,11 @@ spec:
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-700 dark:text-blue-300 text-[10px] font-mono font-extrabold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-700 dark:text-blue-300 text-[10px] font-extrabold">
                   <Zap className="w-3 h-3" />
                   <span>CLOUD SCHEDULER → CLOUD RUN V2 JOBS CONVERTER</span>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-500 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[10px] text-emerald-500 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                   <span>Up to 24h (86,400s) Timeout · 0 Open Ports · CLOUD_RUN_TASK_INDEX Sharding · volumes[].gcs FUSE</span>
                 </span>
               </div>
@@ -2987,7 +2987,7 @@ spec:
                 type="button"
                 onClick={() => handleFetchSchedulerAndJobs(false)}
                 disabled={schedulerJobsState.loading}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-600 dark:text-blue-300 text-xs font-mono font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-600 dark:text-blue-300 text-xs font-bold cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${
@@ -2999,7 +2999,7 @@ spec:
               <button
                 type="button"
                 onClick={() => setShowSchedulerToJobsStudio(false)}
-                className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 Close
               </button>
@@ -3036,13 +3036,13 @@ spec:
                 key={item.dimension}
                 className="p-2.5 rounded-lg border border-blue-500/25 bg-blue-500/5 space-y-1"
               >
-                <div className="font-mono font-bold text-blue-700 dark:text-blue-300 text-[11px]">
+                <div className="font-bold text-blue-700 dark:text-blue-300 text-[11px]">
                   {item.dimension}
                 </div>
-                <div className="text-[10px] font-mono text-red-500 line-through">
+                <div className="text-[10px] text-red-500 line-through">
                   Legacy: {item.legacySchedulerHttp}
                 </div>
-                <div className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                   Cloud Run Job: {item.cloudRunJobV2}
                 </div>
               </div>
@@ -3052,11 +3052,11 @@ spec:
           {/* Discovered Cloud Scheduler Jobs & Quick Service Loader */}
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200">
+              <div className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
                 1. Discovered Cloud Scheduler Cron Jobs ({schedulerJobsState.data?.schedulerJobsCount || 0}) &amp; Cloud Run Services ({services.length})
               </div>
               {services.length > 0 && (
-                <div className="flex items-center gap-1.5 text-[11px] font-mono">
+                <div className="flex items-center gap-1.5 text-[11px]">
                   <span className="text-zinc-500">Or Load from Service:</span>
                   <select
                     defaultValue=""
@@ -3064,7 +3064,7 @@ spec:
                       const found = services.find((s) => s.name === e.target.value);
                       if (found) handleLoadServiceIntoJobForm(found);
                     }}
-                    className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded px-2 py-1 text-[11px] font-mono text-zinc-900 dark:text-zinc-100"
+                    className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded px-2 py-1 text-[11px] text-zinc-900 dark:text-zinc-100"
                   >
                     <option value="">-- Select Cloud Run Service to Convert to Batch Job --</option>
                     {services.map((s) => (
@@ -3078,12 +3078,12 @@ spec:
             </div>
 
             {schedulerJobsState.loading ? (
-              <div className="text-xs font-mono text-blue-500 flex items-center gap-2 py-2">
+              <div className="text-xs text-blue-500 flex items-center gap-2 py-2">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                 <span>Scanning Cloud Scheduler locations &amp; Cloud Run v2 Jobs across {projectId}...</span>
               </div>
             ) : (schedulerJobsState.data?.schedulerJobs || []).length === 0 ? (
-              <div className="text-xs font-mono text-zinc-500 py-1">
+              <div className="text-xs text-zinc-500 py-1">
                 No existing Cloud Scheduler jobs detected in {projectId} (or configure a new Schedule + Cloud Run v2 Job below—both the Cloud Run v2 Job and the Cloud Scheduler <code>:run</code> trigger will be provisioned together!).
               </div>
             ) : (
@@ -3098,7 +3098,7 @@ spec:
                     }`}
                   >
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 font-mono font-bold">
+                      <div className="flex items-center justify-between gap-2 font-bold">
                         <span className="text-zinc-900 dark:text-zinc-100">
                           {sj.name} ({sj.region})
                         </span>
@@ -3114,7 +3114,7 @@ spec:
                             : `${sj.targetType} · 30m Cap`}
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300 break-all">
+                      <div className="text-[11px] text-zinc-600 dark:text-zinc-300 break-all">
                         Schedule:{' '}
                         <strong className="text-blue-600 dark:text-blue-400">
                           {describeCronInPlainEnglish(sj.schedule)}
@@ -3132,7 +3132,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => handleLoadSchedulerIntoJobForm(sj)}
-                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-mono font-bold text-[10px] cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-[10px] cursor-pointer"
                       >
                         Load into Cloud Run v2 Job Converter
                       </button>
@@ -3146,11 +3146,11 @@ spec:
           {/* 2. Interactive Cloud Run v2 Job Creator & Scheduler Rewirer */}
           <div className="p-3.5 rounded-xl bg-blue-500/5 border border-blue-500/30 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-mono font-bold text-blue-700 dark:text-blue-300">
+              <div className="text-xs font-bold text-blue-700 dark:text-blue-300">
                 2. Create New Cloud Run v2 Batch Job or Convert Scheduler Cron (<code>run.googleapis.com/v2/projects/{projectId}/locations/{jobConvertForm.region}/jobs</code>)
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] font-mono text-zinc-500">
+                <span className="text-[10px] text-zinc-500">
                   Quick Job Presets:
                 </span>
                 {[
@@ -3204,7 +3204,7 @@ spec:
                         ...tpl.spec,
                       }))
                     }
-                    className="px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px] font-mono font-bold cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px] font-bold cursor-pointer"
                   >
                     + {tpl.label}
                   </button>
@@ -3214,7 +3214,7 @@ spec:
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div>
-                <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                   Cloud Run v2 Job Name
                 </label>
                 <input
@@ -3228,12 +3228,12 @@ spec:
                         .replace(/[^a-z0-9-]/g, '-'),
                     }))
                   }
-                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                   Target Region
                 </label>
                 <select
@@ -3244,7 +3244,7 @@ spec:
                       region: e.target.value,
                     }))
                   }
-                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   <option value="us-east1">us-east1 (S. Carolina)</option>
                   <option value="us-east4">us-east4 (N. Virginia · L4 GPU)</option>
@@ -3257,7 +3257,7 @@ spec:
               </div>
 
               <div>
-                <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                   Parallel Shards &amp; Max Timeout
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -3270,7 +3270,7 @@ spec:
                       }))
                     }
                     title="Parallel shards (CLOUD_RUN_TASK_INDEX 0..N-1)"
-                    className="w-1/2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-1/2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   >
                     <option value={1}>1 Task Shard</option>
                     <option value={2}>2 Shards</option>
@@ -3288,7 +3288,7 @@ spec:
                       }))
                     }
                     title="Max execution timeout (up to 24 hours / 86,400s)"
-                    className="w-1/2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-1/2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   >
                     <option value={1800}>30m (1,800s)</option>
                     <option value={3600}>1 Hour (3,600s)</option>
@@ -3300,7 +3300,7 @@ spec:
               </div>
 
               <div>
-                <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                   Per-Shard vCPU &amp; Memory
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -3312,7 +3312,7 @@ spec:
                         cpu: e.target.value,
                       }))
                     }
-                    className="w-1/2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-1/2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   >
                     <option value="1">1 vCPU</option>
                     <option value="2">2 vCPU</option>
@@ -3327,7 +3327,7 @@ spec:
                         memory: e.target.value,
                       }))
                     }
-                    className="w-1/2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-1/2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   >
                     <option value="512Mi">512Mi</option>
                     <option value="1Gi">1Gi</option>
@@ -3343,7 +3343,7 @@ spec:
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                   Container Image URI (Extracted from Service or Batch Runner)
                 </label>
                 <input
@@ -3355,12 +3355,12 @@ spec:
                       containerImage: e.target.value,
                     }))
                   }
-                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                   Persistent GCS FUSE Disk Bucket (<code>volumes[].gcs</code> → <code>{jobConvertForm.diskMountPath}</code>)
                 </label>
                 <input
@@ -3374,7 +3374,7 @@ spec:
                         .replace(/[^a-z0-9-]/g, '-'),
                     }))
                   }
-                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -3390,7 +3390,7 @@ spec:
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-blue-500/20">
-              <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-zinc-800 dark:text-zinc-200">
+              <div className="flex flex-wrap items-center gap-4 text-[11px] text-zinc-800 dark:text-zinc-200">
                 <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -3484,7 +3484,7 @@ spec:
             </div>
 
             {jobConversionError && (
-              <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs font-mono text-red-500">
+              <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-500">
                 {jobConversionError}
               </div>
             )}
@@ -3495,7 +3495,7 @@ spec:
                   <Check className="w-4 h-4" />
                   <span>{jobConversionResult.message}</span>
                 </div>
-                <div className="font-mono text-[11px] text-zinc-600 dark:text-zinc-300 break-all">
+                <div className="text-[11px] text-zinc-600 dark:text-zinc-300 break-all">
                   Cloud Scheduler <code>:run</code> Target:{' '}
                   <code>{jobConversionResult.schedulerTargetRunUri}</code>
                   {jobConversionResult.gpuQuotaFallbackNote && (
@@ -3510,11 +3510,11 @@ spec:
 
           {/* 3. Live Cloud Run v2 Jobs Fleet Table */}
           <div className="space-y-2">
-            <div className="text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200">
+            <div className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
               3. Deployed Cloud Run v2 Batch Jobs ({schedulerJobsState.data?.cloudRunJobsCount || 0})
             </div>
             {(schedulerJobsState.data?.cloudRunJobs || []).length === 0 ? (
-              <div className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500">
+              <div className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
                 No Cloud Run v2 Jobs deployed yet—click &ldquo;Convert &amp; Deploy Cloud Run v2 Job&rdquo; above to create your first parallel batch job!
               </div>
             ) : (
@@ -3529,16 +3529,16 @@ spec:
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                          <span className="font-bold text-zinc-900 dark:text-zinc-100">
                             {jb.name}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 font-mono text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[10px] font-bold">
                             {jb.region} · {jb.taskCount} Shard(s) · Timeout {jb.taskTimeout}
                           </span>
                           {(jb.persistentDiskBuckets || []).map((bkt) => (
                             <span
                               key={bkt}
-                              className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-mono text-[10px] font-bold"
+                              className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold"
                             >
                               Disk: gs://{bkt}
                             </span>
@@ -3550,7 +3550,7 @@ spec:
                             type="button"
                             disabled={Boolean(busyState)}
                             onClick={() => handleRunCloudRunJobNow(jb)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold text-[10px] cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] cursor-pointer disabled:opacity-50"
                           >
                             {busyState === 'RUNNING' ? (
                               <RefreshCw className="w-3 h-3 animate-spin" />
@@ -3564,7 +3564,7 @@ spec:
                               type="button"
                               onClick={() => onRunInShell(jb.gcloudExecuteCli)}
                               title={jb.gcloudExecuteCli}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-mono text-[10px] cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-[10px] cursor-pointer"
                             >
                               <Terminal className="w-3 h-3" />
                               <span>CLI</span>
@@ -3582,7 +3582,7 @@ spec:
                         </div>
                       </div>
 
-                      <div className="text-[11px] font-mono text-zinc-500 flex flex-wrap items-center gap-3">
+                      <div className="text-[11px] text-zinc-500 flex flex-wrap items-center gap-3">
                         <span>
                           Resources: <strong>{jb.cpu} vCPU / {jb.memory}</strong>
                         </span>
@@ -3596,13 +3596,13 @@ spec:
 
                       {(jb.recentExecutions || []).length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-zinc-200/70 dark:border-zinc-800">
-                          <span className="text-[10px] font-mono text-zinc-400">
+                          <span className="text-[10px] text-zinc-400">
                             Recent Executions:
                           </span>
                           {jb.recentExecutions.slice(0, 3).map((ex) => (
                             <span
                               key={ex.name}
-                              className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] ${
+                              className={`px-1.5 py-0.5 rounded-full text-[10px] ${
                                 ex.failedCount > 0
                                   ? 'bg-red-500/15 text-red-500'
                                   : ex.runningCount > 0
@@ -3633,11 +3633,11 @@ spec:
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-extrabold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
                   <Layers className="w-3 h-3" />
                   <span>GCLOUD 590.0.0 GA · GCLOUD RUN COMPOSE UP STUDIO</span>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-blue-500 bg-blue-500/10 border border-blue-500/30 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[10px] text-blue-500 bg-blue-500/10 border border-blue-500/30 px-2 py-0.5 rounded-full">
                   <span>x-google-cloudrun: ingress-container: true · Multi-Container Sidecars · Shared RAM Volumes</span>
                 </span>
               </div>
@@ -3651,7 +3651,7 @@ spec:
             <button
               type="button"
               onClick={() => setShowComposeStudio(false)}
-              className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer"
             >
               Close
             </button>
@@ -3660,7 +3660,7 @@ spec:
           {/* Preset Compose Blueprints + Reverse Export from Live Service */}
           <div className="flex flex-wrap items-center justify-between gap-3 bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 rounded-lg p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
                 Blueprints:
               </span>
               <button
@@ -3703,7 +3703,7 @@ services:
 volumes:
   shared-ram:`)
                 }
-                className="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-bold cursor-pointer"
+                className="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold cursor-pointer"
               >
                 1. Web Ingress + Redis 7 Sidecar + Shared RAM
               </button>
@@ -3728,7 +3728,7 @@ services:
     ports:
       - "4318:4318"`)
                 }
-                className="px-2.5 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px] font-mono font-bold cursor-pointer"
+                className="px-2.5 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px] font-bold cursor-pointer"
               >
                 2. API Ingress + OTel Collector Sidecar
               </button>
@@ -3746,7 +3746,7 @@ services:
     x-google-cloudrun:
       ingress-container: true`)
                 }
-                className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-mono font-bold cursor-pointer"
+                className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer"
               >
                 3. Single-Container Scale-to-Zero
               </button>
@@ -3757,7 +3757,7 @@ services:
                 <select
                   value={composeExportServiceId || services[0]?.id || ''}
                   onChange={(e) => setComposeExportServiceId(e.target.value)}
-                  className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded px-2.5 py-1 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded px-2.5 py-1 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -3801,10 +3801,10 @@ services:
             {/* Left Column: compose.yaml Editor + Deployment Controls */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                   compose.yaml Specification (x-google-cloudrun)
                 </label>
-                <span className="text-[10px] font-mono text-zinc-400">
+                <span className="text-[10px] text-zinc-400">
                   managed-by: runcompose
                 </span>
               </div>
@@ -3813,18 +3813,18 @@ services:
                 value={composeYamlText}
                 onChange={(e) => setComposeYamlText(e.target.value)}
                 spellCheck={false}
-                className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/90 p-3 font-mono text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
+                className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/90 p-3 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
               />
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-400 mb-1">
+                  <label className="block text-[10px] text-zinc-400 mb-1">
                     Target Region
                   </label>
                   <select
                     value={composeRegion}
                     onChange={(e) => setComposeRegion(e.target.value)}
-                    className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-xs font-mono"
+                    className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-xs"
                   >
                     <option value="us-central1">us-central1</option>
                     <option value="us-east1">us-east1</option>
@@ -3834,7 +3834,7 @@ services:
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-400 mb-1">
+                  <label className="block text-[10px] text-zinc-400 mb-1">
                     Min Instances
                   </label>
                   <input
@@ -3843,11 +3843,11 @@ services:
                     max={50}
                     value={composeMinInstances}
                     onChange={(e) => setComposeMinInstances(Number(e.target.value || 0))}
-                    className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-xs font-mono"
+                    className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-400 mb-1">
+                  <label className="block text-[10px] text-zinc-400 mb-1">
                     Max Instances
                   </label>
                   <input
@@ -3856,11 +3856,11 @@ services:
                     max={200}
                     value={composeMaxInstances}
                     onChange={(e) => setComposeMaxInstances(Number(e.target.value || 10))}
-                    className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-xs font-mono"
+                    className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-xs"
                   />
                 </div>
                 <div className="flex flex-col justify-end gap-1">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] font-mono cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={composeAllowUnauthenticated}
@@ -3871,7 +3871,7 @@ services:
                     />
                     <span>--allow-unauthenticated</span>
                   </label>
-                  <label className="inline-flex items-center gap-1.5 text-[11px] font-mono text-blue-600 dark:text-blue-300 cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-blue-600 dark:text-blue-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={composeEnableDirectIap}
@@ -3926,7 +3926,7 @@ services:
                         }`
                       )
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-mono text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs text-zinc-800 dark:text-zinc-200 cursor-pointer"
                   >
                     <Terminal className="w-3.5 h-3.5" />
                     <span>Run CLI in Shell</span>
@@ -3937,7 +3937,7 @@ services:
 
             {/* Right Column: Live Multi-Container Sidecar Breakdown & Cloud Run v2 Spec */}
             <div className="space-y-3">
-              <div className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+              <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                 Multi-Container Sidecar Architecture & Translated Cloud Run v2 Spec
               </div>
 
@@ -3960,14 +3960,14 @@ services:
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-200 font-mono">
+                  <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-200">
                     {composeResult.message}
                   </div>
 
                   {Array.isArray(composeResult.parsedServices) &&
                     composeResult.parsedServices.length > 0 && (
                       <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
-                        <table className="w-full text-left border-collapse text-[11px] font-mono">
+                        <table className="w-full text-left border-collapse text-[11px]">
                           <thead>
                             <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-400 text-[10px] uppercase">
                               <th className="py-1.5 px-2.5">Service</th>
@@ -4016,7 +4016,7 @@ services:
                     )}
 
                   {composeResult.gcloudCliCommand && (
-                    <div className="p-2.5 rounded-lg bg-zinc-900 text-emerald-300 font-mono text-[11px] overflow-x-auto">
+                    <div className="p-2.5 rounded-lg bg-zinc-900 text-emerald-300 text-[11px] overflow-x-auto">
                       $ {composeResult.gcloudCliCommand}
                     </div>
                   )}
@@ -4066,7 +4066,7 @@ services:
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
                       !isAppServing
                         ? 'bg-zinc-200 dark:bg-zinc-800/90 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
                         : 'bg-red-500/20 border-red-400/40 text-red-700 dark:text-red-300'
@@ -4079,7 +4079,7 @@ services:
                         : 'APP ENGINE SERVICE & VERSION EXTERMINATOR (MISSING FROM GCP CONSOLE UI)'}
                     </span>
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 px-2 py-0.5 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 px-2 py-0.5 rounded-full">
                     <ShieldCheck className="w-3 h-3" />
                     <span>Direct REST v1 Service Delete + Default Service $0.00/mo Neutralizer</span>
                   </span>
@@ -4141,7 +4141,7 @@ services:
                 <button
                   type="button"
                   onClick={() => setShowAppEngineExterminator(false)}
-                  className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 >
                   Close
                 </button>
@@ -4158,7 +4158,7 @@ services:
             {/* 4 Live KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div className="p-3 rounded-lg bg-zinc-100/80 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   1. App Engine Application Status
                 </div>
                 <div
@@ -4175,7 +4175,7 @@ services:
                     : `${aeSummary.appServingStatus} (${appInfo?.locationId || 'regional'})`}
                 </div>
                 <div
-                  className={`text-[10px] font-mono text-zinc-400 mt-0.5 ${
+                  className={`text-[10px] text-zinc-400 mt-0.5 ${
                     !isAppServing ? 'line-through opacity-60' : ''
                   }`}
                 >
@@ -4184,7 +4184,7 @@ services:
               </div>
 
               <div className="p-3 rounded-lg bg-zinc-100/80 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   2. Active Services vs Tombstoned Default Shell
                 </div>
                 <div
@@ -4197,7 +4197,7 @@ services:
                   {aeSummary.activeServicesCount ?? aeSummary.totalServicesCount} Active ·{' '}
                   {aeSummary.unavailableServicesCount || 0} Disabled
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                <div className="text-[10px] text-zinc-400 mt-0.5">
                   {(aeSummary.activeServicesCount ?? aeSummary.totalServicesCount) === 0
                     ? '0 Active App Engine services (default disabled & offline)'
                     : 'Non-default services delete via REST v1 · Default tombstones to $0/mo'}
@@ -4205,7 +4205,7 @@ services:
               </div>
 
               <div className="p-3 rounded-lg bg-zinc-100/80 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   3. Edge Firewall & Serving Versions
                 </div>
                 <div
@@ -4218,7 +4218,7 @@ services:
                   {isAppServing ? `${aeSummary.totalVersionsCount} Serving` : '0 Active Ver'} ·{' '}
                   Firewall: {aeSummary.edgeFirewallDefaultAction || 'ALLOW'} *
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                <div className="text-[10px] text-zinc-400 mt-0.5">
                   {aeSummary.edgeFirewallDenyAll
                     ? 'Edge Firewall default rule (*) is DENY (100% ingress blocked)'
                     : '0%-traffic versions delete directly · Lock Edge Firewall to DENY *'}
@@ -4226,7 +4226,7 @@ services:
               </div>
 
               <div className="p-3 rounded-lg bg-zinc-100/80 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   4. Estimated App Engine Burn & Staging Buckets
                 </div>
                 <div
@@ -4238,7 +4238,7 @@ services:
                 >
                   ${Number(aeSummary.totalEstimatedMonthlyUsd || 0).toFixed(2)}/mo · {aeBuckets.length} Bucket(s)
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                <div className="text-[10px] text-zinc-400 mt-0.5">
                   Includes Flex/Manual/Basic resident instances & *.appspot.com GCS
                 </div>
               </div>
@@ -4254,7 +4254,7 @@ services:
                     This project does not have a legacy App Engine application or permanent <code>default</code> service. All serverless workloads are running cleanly on Cloud Run v2!
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-mono font-bold text-[11px] shrink-0">
+                <span className="px-2.5 py-1 rounded-full bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-bold text-[11px] shrink-0">
                   $0.00/mo App Engine Burn
                 </span>
               </div>
@@ -4282,13 +4282,13 @@ services:
                         <div className="p-3.5 rounded-xl bg-zinc-200/60 dark:bg-zinc-900/80 border border-zinc-300 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="px-2.5 py-0.5 rounded-full bg-zinc-300/80 dark:bg-zinc-800 border border-zinc-400/50 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-mono font-extrabold text-[11px]">
+                              <span className="px-2.5 py-0.5 rounded-full bg-zinc-300/80 dark:bg-zinc-800 border border-zinc-400/50 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-extrabold text-[11px]">
                                 DISABLED · 0 ACTIVE SERVICES
                               </span>
-                              <span className="font-mono text-xs line-through text-zinc-400 dark:text-zinc-500">
+                              <span className="text-xs line-through text-zinc-400 dark:text-zinc-500">
                                 service/default ({svc.primaryVersionId || 'last-version'})
                               </span>
-                              <span className="px-2 py-0.5 rounded-full bg-zinc-300/60 dark:bg-zinc-800/90 border border-zinc-400/40 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 font-mono font-bold text-[10px]">
+                              <span className="px-2 py-0.5 rounded-full bg-zinc-300/60 dark:bg-zinc-800/90 border border-zinc-400/40 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 font-bold text-[10px]">
                                 UNAVAILABLE · OFFLINE ($0.00/MO)
                               </span>
                             </div>
@@ -4316,7 +4316,7 @@ services:
                               <button
                                 type="button"
                                 onClick={() => setShowRawTombstoneMetadata((v) => !v)}
-                                className="px-2.5 py-1 rounded-md bg-zinc-300/60 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 border border-zinc-400/40 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono font-bold cursor-pointer"
+                                className="px-2.5 py-1 rounded-md bg-zinc-300/60 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 border border-zinc-400/40 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
                               >
                                 {showRawTombstoneMetadata
                                   ? 'Hide Raw GCP API Tombstone Shell'
@@ -4325,7 +4325,7 @@ services:
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px]">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                             <div className="p-2 rounded bg-zinc-100 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-800 flex items-center justify-between">
                               <span className="text-zinc-400">1. App Serving:</span>
                               <span className="font-bold text-zinc-600 dark:text-zinc-400">
@@ -4366,7 +4366,7 @@ services:
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
-                              className={`font-mono text-sm font-extrabold ${
+                              className={`text-sm font-extrabold ${
                                 isAlreadyMinimalFloor
                                   ? 'line-through text-zinc-400 dark:text-zinc-500'
                                   : 'text-zinc-900 dark:text-white'
@@ -4375,23 +4375,23 @@ services:
                               service/{svc.id}
                             </span>
                             {isAlreadyMinimalFloor ? (
-                              <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700 text-[10px] font-mono font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold">
                                 DISABLED · UNAVAILABLE IN GCP ($0.00/MO)
                               </span>
                             ) : isDefault ? (
-                              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
                                 DEFAULT SERVICE (API-LOCKED FROM DIRECT DELETE · USE $0/MO TOMBSTONE)
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-700 dark:text-red-300 text-[10px] font-mono font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-700 dark:text-red-300 text-[10px] font-bold">
                                 NON-DEFAULT SERVICE (DIRECT REST DELETE UNLOCKED)
                               </span>
                             )}
-                            <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono">
+                            <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px]">
                               {svc.versionsCount} Version(s) · {svc.zombieVersionsCount} Zombie(s) · ${Number(svc.estimatedMonthlyUsd || 0).toFixed(2)}/mo
                             </span>
                             {svc.iapEnabled && (
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-600 dark:text-emerald-300 text-[10px] font-mono font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">
                                 App Engine IAP Enabled
                               </span>
                             )}
@@ -4401,7 +4401,7 @@ services:
                           </p>
                           {svc.migrationReadiness && (
                             <div
-                              className={`mt-2 p-2.5 rounded-lg border text-[11px] font-mono ${
+                              className={`mt-2 p-2.5 rounded-lg border text-[11px] ${
                                 svc.migrationReadiness.canMigrateAutomatically
                                   ? 'bg-blue-500/10 border-blue-500/30 text-blue-800 dark:text-blue-200'
                                   : 'bg-zinc-200/70 dark:bg-zinc-800/70 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
@@ -4455,7 +4455,7 @@ services:
                         <div className="flex flex-wrap items-center gap-2">
                           {/* 1-Click Migrate to Cloud Run (Real view=FULL container or Cloud Build Buildpacks from GCS source) */}
                           <div className="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/30 rounded-lg px-2.5 py-1">
-                            <label className="inline-flex items-center gap-1 text-[10px] font-mono text-blue-700 dark:text-blue-300 cursor-pointer">
+                            <label className="inline-flex items-center gap-1 text-[10px] text-blue-700 dark:text-blue-300 cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={migrateIap}
@@ -4566,7 +4566,7 @@ services:
                                     : `gcloud app services delete ${svc.id} --project=${projectId} --quiet`
                                 )
                               }
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[11px] text-zinc-800 dark:text-zinc-200 cursor-pointer"
                             >
                               <Terminal className="w-3 h-3" />
                               <span>CLI</span>
@@ -4580,7 +4580,7 @@ services:
                         <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
                           <table className="w-full text-left border-collapse text-xs">
                             <thead>
-                              <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[10px] font-mono uppercase text-zinc-400">
+                              <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[10px] uppercase text-zinc-400">
                                 <th className="py-2 px-3">Version ID</th>
                                 <th className="py-2 px-3">Runtime / Env</th>
                                 <th className="py-2 px-3">Serving Status</th>
@@ -4594,17 +4594,17 @@ services:
                                 const verBusyKey = `VER:${svc.id}/${ver.id}`;
                                 return (
                                   <tr key={ver.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                                    <td className="py-2 px-3 font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                                    <td className="py-2 px-3 font-bold text-zinc-900 dark:text-zinc-100">
                                       <div className="flex items-center gap-1.5 flex-wrap">
                                         <span>{ver.id}</span>
                                       </div>
                                     </td>
-                                    <td className="py-2 px-3 font-mono text-[11px] text-zinc-600 dark:text-zinc-300">
+                                    <td className="py-2 px-3 text-[11px] text-zinc-600 dark:text-zinc-300">
                                       {ver.runtime} · {ver.env} ({ver.instanceClass})
                                     </td>
                                     <td className="py-2 px-3">
                                       <span
-                                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                           ver.servingStatus === 'SERVING'
                                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30'
                                             : 'bg-zinc-500/20 text-zinc-500 dark:text-zinc-400 border border-zinc-500/30'
@@ -4613,7 +4613,7 @@ services:
                                         {ver.servingStatus}
                                       </span>
                                     </td>
-                                    <td className="py-2 px-3 font-mono text-[11px]">
+                                    <td className="py-2 px-3 text-[11px]">
                                       <span
                                         className={
                                           ver.trafficPercent > 0
@@ -4629,7 +4629,7 @@ services:
                                           : '(Live Traffic)'}
                                       </span>
                                     </td>
-                                    <td className="py-2 px-3 font-mono text-[11px] text-zinc-600 dark:text-zinc-300">
+                                    <td className="py-2 px-3 text-[11px] text-zinc-600 dark:text-zinc-300">
                                       {ver.scalingType} · ${Number(ver.estimatedMonthlyUsd || 0).toFixed(2)}/mo
                                     </td>
                                     <td className="py-2 px-3 text-right">
@@ -4651,14 +4651,14 @@ services:
                                             )
                                           }
                                           disabled={Boolean(appEngineActionBusy)}
-                                          className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[10px] font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer disabled:opacity-50"
+                                          className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[10px] font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer disabled:opacity-50"
                                         >
                                           {ver.servingStatus === 'SERVING' ? 'Stop Version' : 'Start Version'}
                                         </button>
                                         {isDefault && ver.trafficPercent === 100 && svc.versionsCount === 1 ? (
                                           <span
                                             title="Google Cloud API permanently forbids deleting the sole 100%-traffic version inside the default service (default can never have 0 versions). Because the version is STOPPED and the app is USER_DISABLED, it costs $0.00/mo."
-                                            className="px-2 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-bold"
+                                            className="px-2 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] font-bold"
                                           >
                                             GCP API Lock (Last Version in default · $0/mo)
                                           </span>
@@ -4674,7 +4674,7 @@ services:
                                             }
                                             disabled={Boolean(appEngineActionBusy)}
                                             title={`Delete version ${ver.id} from service ${svc.id}`}
-                                            className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-mono font-bold cursor-pointer disabled:opacity-40"
+                                            className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-40"
                                           >
                                             {appEngineActionBusy === verBusyKey
                                               ? 'Deleting...'
@@ -4714,7 +4714,7 @@ services:
                       type="button"
                       onClick={() => handleEmptyAndDeleteStagingBucket(b.name)}
                       disabled={Boolean(artifactActionBusy)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-700 dark:text-red-300 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-700 dark:text-red-300 text-[11px] font-bold cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Empty & Delete gs://{b.name}</span>
@@ -4786,11 +4786,11 @@ services:
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-extrabold">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">
                     <HardDrive className="w-3 h-3" />
                     <span>ARTIFACT REGISTRY & CLOUD STORAGE HYGIENE SCANNER</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                     <Lock className="w-3 h-3" />
                     <span>Active Cloud Run Containers Protected from Deletion</span>
                   </span>
@@ -4813,7 +4813,7 @@ services:
                     onClick={() =>
                       onSelectTab('WAVE9_STUDIO', 'SUPPLY_CHAIN_AR')
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-700 dark:text-blue-300 text-xs font-mono font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-700 dark:text-blue-300 text-xs font-bold cursor-pointer"
                   >
                     <span>SLSA-3 Supply Chain &amp; Repo Manager →</span>
                   </button>
@@ -4836,7 +4836,7 @@ services:
                 <button
                   type="button"
                   onClick={() => setShowArtifactHunter(false)}
-                  className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 >
                   Close
                 </button>
@@ -4853,43 +4853,43 @@ services:
             {/* 4 Live KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   1. Dead Container Images (Artifact Registry)
                 </div>
                 <div className="text-base font-extrabold text-amber-400 mt-0.5">
                   {summary.deadContainerImagesCount} Dead / Unused ({summary.deadContainerSizeMb} MB)
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                <div className="text-[10px] text-zinc-400 mt-0.5">
                   {summary.activeContainerImagesCount} Active in Cloud Run · {summary.repositoriesScannedCount} Repo(s)
                 </div>
               </div>
 
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   2. Cloud Storage Build & Staging Artifacts
                 </div>
                 <div className="text-base font-extrabold text-blue-400 mt-0.5">
                   {summary.buildStagingArtifactsCount} Staging · {summary.totalStorageObjectsCount} Total Objects
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                <div className="text-[10px] text-zinc-400 mt-0.5">
                   {summary.totalStorageSizeMb} MB across {summary.bucketsScannedCount} Bucket(s)
                 </div>
               </div>
 
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   3. Reclaimable Storage Spend
                 </div>
                 <div className="text-base font-extrabold text-emerald-400 mt-0.5">
                   ${summary.reclaimableMonthlyUsd}/mo Reclaimable
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                <div className="text-[10px] text-zinc-400 mt-0.5">
                   $0.10/GB Artifact Registry · $0.02/GB Cloud Storage
                 </div>
               </div>
 
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-1.5">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   4. 1-Click Bulk Cleanup Actions
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -4900,7 +4900,7 @@ services:
                       artifactActionBusy === 'SWEEP_ALL_CONTAINERS'
                     }
                     onClick={() => handleSweepAllDeadContainers(deadContainersList)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold cursor-pointer disabled:opacity-40"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Sweep {deadContainersList.length} Dead Container(s)</span>
@@ -4912,7 +4912,7 @@ services:
                       artifactActionBusy === 'PURGE_ALL_GCS'
                     }
                     onClick={() => handlePurgeGcsArtifacts(buildStagingObjectsList)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-700 dark:text-red-300 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-700 dark:text-red-300 text-[11px] font-bold cursor-pointer disabled:opacity-40"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Purge {buildStagingObjectsList.length} Build Tarball(s)</span>
@@ -4927,7 +4927,7 @@ services:
                 <button
                   type="button"
                   onClick={() => setArtifactHunterTab('CONTAINERS')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     artifactHunterTab === 'CONTAINERS'
                       ? 'bg-amber-500 text-zinc-950'
                       : 'text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -4939,7 +4939,7 @@ services:
                 <button
                   type="button"
                   onClick={() => setArtifactHunterTab('STORAGE')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     artifactHunterTab === 'STORAGE'
                       ? 'bg-blue-500 text-white'
                       : 'text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -4956,9 +4956,9 @@ services:
                   value={artifactHunterSearch}
                   onChange={(e) => setArtifactHunterSearch(e.target.value)}
                   placeholder="Filter by image, repo, bucket, digest, or .tgz..."
-                  className="px-3 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-500 font-mono w-64"
+                  className="px-3 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-500 w-64"
                 />
-                <label className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer select-none bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
+                <label className="inline-flex items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer select-none bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
                   <input
                     type="checkbox"
                     checked={artifactOnlyDead}
@@ -4974,11 +4974,11 @@ services:
             {artifactHunterTab === 'CONTAINERS' && (
               <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
                 {artifactScanState.loading && !scanData ? (
-                  <div className="p-6 text-center text-xs font-mono text-zinc-400">
+                  <div className="p-6 text-center text-xs text-zinc-400">
                     Scanning Artifact Registry repositories across regions and cross-referencing live Cloud Run revisions...
                   </div>
                 ) : filteredContainers.length === 0 ? (
-                  <div className="p-6 rounded-lg bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-center text-xs font-mono text-zinc-400">
+                  <div className="p-6 rounded-lg bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-center text-xs text-zinc-400">
                     No matching container images found in Artifact Registry.
                   </div>
                 ) : (
@@ -5011,7 +5011,7 @@ services:
                         <div className="space-y-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                 isDeletingImg
                                   ? 'bg-red-500/20 text-red-400 border-red-500/40'
                                   : !img.isDead
@@ -5028,7 +5028,7 @@ services:
                                 : `DEAD · ${img.statusLabel}`}
                             </span>
                             <span
-                              className={`text-xs font-mono font-bold truncate ${
+                              className={`text-xs font-bold truncate ${
                                 isDeletingImg
                                   ? 'line-through text-zinc-400'
                                   : 'text-zinc-900 dark:text-white'
@@ -5036,20 +5036,20 @@ services:
                             >
                               {img.shortPackage}
                             </span>
-                            <span className="text-[11px] font-mono text-zinc-400">
+                            <span className="text-[11px] text-zinc-400">
                               ({img.repository} · {img.location})
                             </span>
-                            <span className="text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-300">
+                            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                               {img.sizeMb} MB
                             </span>
                             {img.ageDays !== null && (
-                              <span className="text-[10px] font-mono text-zinc-500">
+                              <span className="text-[10px] text-zinc-500">
                                 · {img.ageDays}d old
                               </span>
                             )}
                           </div>
                           <div
-                            className={`text-[11px] font-mono truncate ${
+                            className={`text-[11px] truncate ${
                               isDeletingImg
                                 ? 'line-through text-zinc-500'
                                 : 'text-zinc-400'
@@ -5079,7 +5079,7 @@ services:
 
                         <div className="flex items-center gap-2 shrink-0">
                           {isDeletingImg ? (
-                            <span className="px-2.5 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-[10px] font-mono font-bold text-red-700 dark:text-red-300">
+                            <span className="px-2.5 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-[10px] font-bold text-red-700 dark:text-red-300">
                               Deleting in GCP...
                             </span>
                           ) : img.isDead ? (
@@ -5087,7 +5087,7 @@ services:
                               type="button"
                               disabled={busyThis}
                               onClick={() => handleDeleteDeadContainerImage(img)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-700 dark:text-red-300 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-700 dark:text-red-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               <span>
@@ -5095,7 +5095,7 @@ services:
                               </span>
                             </button>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-700 dark:text-emerald-300">
                               <Lock className="w-3 h-3" />
                               <span>Protected (Serving Cloud Run)</span>
                             </span>
@@ -5123,7 +5123,7 @@ services:
                       return (
                         <div
                           key={b.name}
-                          className={`relative overflow-hidden px-2.5 py-1.5 rounded-lg border text-[11px] font-mono flex items-center gap-2 transition-all ${
+                          className={`relative overflow-hidden px-2.5 py-1.5 rounded-lg border text-[11px] flex items-center gap-2 transition-all ${
                             isDeletingBucket
                               ? 'border-red-500/40 bg-red-500/5 opacity-55 grayscale select-none pointer-events-none'
                               : b.isBuildStagingBucket
@@ -5166,11 +5166,11 @@ services:
                 )}
 
                 {artifactScanState.loading && !scanData ? (
-                  <div className="p-6 text-center text-xs font-mono text-zinc-400">
+                  <div className="p-6 text-center text-xs text-zinc-400">
                     Scanning Cloud Storage buckets (`_cloudbuild`, `run-sources-*`, `gcf-v2-*`, and project buckets) for build artifacts...
                   </div>
                 ) : filteredStorage.length === 0 ? (
-                  <div className="p-6 rounded-lg bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-center text-xs font-mono text-zinc-400">
+                  <div className="p-6 rounded-lg bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-center text-xs text-zinc-400">
                     No matching artifacts found in Cloud Storage buckets.
                   </div>
                 ) : (
@@ -5201,7 +5201,7 @@ services:
                         <div className="space-y-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                 isDeletingObj
                                   ? 'bg-red-500/20 text-red-400 border-red-500/40'
                                   : obj.isBuildStagingArtifact
@@ -5216,7 +5216,7 @@ services:
                                 : 'GCS ARTIFACT OBJECT'}
                             </span>
                             <span
-                              className={`text-xs font-mono font-bold truncate ${
+                              className={`text-xs font-bold truncate ${
                                 isDeletingObj
                                   ? 'line-through text-zinc-400'
                                   : 'text-zinc-900 dark:text-white'
@@ -5224,14 +5224,14 @@ services:
                             >
                               gs://{obj.bucket}/{obj.name}
                             </span>
-                            <span className="text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-300">
+                            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                               {obj.sizeMb} MB
                             </span>
-                            <span className="text-[10px] font-mono text-zinc-400">
+                            <span className="text-[10px] text-zinc-400">
                               ({obj.location} · {obj.storageClass})
                             </span>
                             {obj.ageDays !== null && (
-                              <span className="text-[10px] font-mono text-zinc-500">
+                              <span className="text-[10px] text-zinc-500">
                                 · {obj.ageDays}d old
                               </span>
                             )}
@@ -5245,7 +5245,7 @@ services:
 
                         <div className="flex items-center gap-2 shrink-0">
                           {isDeletingObj ? (
-                            <span className="px-2.5 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-[10px] font-mono font-bold text-red-700 dark:text-red-300">
+                            <span className="px-2.5 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-[10px] font-bold text-red-700 dark:text-red-300">
                               Deleting in GCP...
                             </span>
                           ) : (
@@ -5253,7 +5253,7 @@ services:
                               type="button"
                               disabled={busyObj}
                               onClick={() => handleDeleteSingleGcsArtifact(obj)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-700 dark:text-red-300 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-700 dark:text-red-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               <span>
@@ -5314,7 +5314,7 @@ services:
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-700 dark:text-blue-300 text-[10px] font-mono font-bold">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-700 dark:text-blue-300 text-[10px] font-bold">
                   <span>BEYOND GCP CONSOLE YAML EXPORT · LIVE KNATIVE → KUBERNETES AST TRANSPILER</span>
                 </div>
                 <h4 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white mt-1">
@@ -5331,7 +5331,7 @@ services:
                     onClick={() =>
                       onSelectTab('GKE_STUDIO', 'COMPUTECLASS_GATEWAY_2027')
                     }
-                    className="px-2.5 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-xs font-mono font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
                   >
                     Open GKE ComputeClass &amp; Gateway Studio →
                   </button>
@@ -5339,7 +5339,7 @@ services:
                 <button
                   type="button"
                   onClick={() => setShowGlobalGkeTranspiler(false)}
-                  className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 >
                   Close Studio
                 </button>
@@ -5349,49 +5349,49 @@ services:
             {/* 4 Architectural & FinOps Benefits Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   1. Compute & GPU FinOps Arbitrage
                 </div>
                 <div className="text-sm font-extrabold text-emerald-400 mt-0.5">
                   ${bundle.gkeSpotMonthly}/mo on GKE Spot (-68%)
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   vs ${bundle.cloudRunMonthly}/mo Cloud Run Warm · Save ${bundle.monthlySavingsSpot}/mo
                 </div>
               </div>
 
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   2. Shared RAM `/dev/shm` & Stateful CSI
                 </div>
                 <div className="text-sm font-extrabold text-blue-400 mt-0.5">
                   8Gi In-Memory `/dev/shm` Mounted
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   Prevents PyTorch, vLLM & Chromium IPC OOM crashes
                 </div>
               </div>
 
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   3. Native HPA v2 + PodDisruptionBudget
                 </div>
                 <div className="text-sm font-extrabold text-blue-700 dark:text-blue-300 mt-0.5">
                   Scale {bundle.minReplicas} → {bundle.maxReplicas} Pods (Zero-Downtime)
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   Multi-zone spread + `minAvailable: 1` PDB protection
                 </div>
               </div>
 
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   4. Zero-Timeout WebSockets & L3/L4 NetPol
                 </div>
                 <div className="text-sm font-extrabold text-amber-400 mt-0.5">
                   Unlimited Stream Duration + Seccomp
                 </div>
-                <div className="text-[10px] font-mono text-zinc-400">
+                <div className="text-[10px] text-zinc-400">
                   No 3600s Cloud Run request timeout ceiling
                 </div>
               </div>
@@ -5443,7 +5443,7 @@ services:
                         : 'bg-zinc-50 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-400'
                     }`}
                   >
-                    <div className="text-[11px] font-bold font-mono">
+                    <div className="text-[11px] font-bold">
                       {active ? '✓ ' : '○ '}
                       {tog.label}
                     </div>
@@ -5458,13 +5458,13 @@ services:
             {/* Target GKE Cluster & 1-Click Live Rollout Controls */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="text-xs font-extrabold text-blue-700 dark:text-blue-300 font-mono">
+                <div className="text-xs font-extrabold text-blue-700 dark:text-blue-300">
                   Target GKE Cluster & Namespace Rollout
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-mono text-zinc-400 mb-1">
+                    <label className="block text-[10px] text-zinc-400 mb-1">
                       Kubernetes Namespace
                     </label>
                     <input
@@ -5481,7 +5481,7 @@ services:
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-mono text-zinc-400 mb-1">
+                    <label className="block text-[10px] text-zinc-400 mb-1">
                       Target GKE Cluster ({gkeClusters.length} Active)
                     </label>
                     {gkeClusters.length > 0 && !cfg.createAutopilotCluster ? (
@@ -5525,7 +5525,7 @@ services:
                   </div>
                 </div>
 
-                <label className="flex items-center gap-2 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(cfg.createAutopilotCluster)}
@@ -5591,7 +5591,7 @@ services:
                           },
                         }))
                       }
-                      className={`px-2 py-1 rounded text-[10px] font-mono font-bold cursor-pointer ${
+                      className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${
                         cfg.manifestViewMode !== 'KNATIVE_CONSOLE'
                           ? 'bg-emerald-600 text-white'
                           : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-400'
@@ -5610,7 +5610,7 @@ services:
                           },
                         }))
                       }
-                      className={`px-2 py-1 rounded text-[10px] font-mono font-bold cursor-pointer ${
+                      className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${
                         cfg.manifestViewMode === 'KNATIVE_CONSOLE'
                           ? 'bg-red-600 text-white'
                           : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-400'
@@ -5639,7 +5639,7 @@ services:
           <RefreshCw className="w-5 h-5 animate-spin text-zinc-500 dark:text-zinc-400" />
           <span>
             Querying live Cloud Run services across all regions in{' '}
-            <span className="font-mono font-semibold">{projectId}</span>...
+            <span className="font-semibold">{projectId}</span>...
           </span>
         </div>
       ) : services.length === 0 ? (
@@ -5726,7 +5726,7 @@ services:
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`text-sm font-bold font-mono ${
+                        className={`text-sm font-bold ${
                           isDeleting
                             ? 'line-through text-zinc-400'
                             : 'text-zinc-950 dark:text-zinc-50'
@@ -5734,11 +5734,11 @@ services:
                       >
                         {srv.name}
                       </span>
-                      <span className="text-[10px] font-mono bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-2 py-0.5 rounded-full">
                         {srv.region}
                       </span>
                       <span
-                        className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           isDeleting
                             ? 'bg-red-500/20 text-red-500'
                             : isUpdating
@@ -5763,7 +5763,7 @@ services:
                             ? `Current State: PUBLIC HTTPS (Unauthenticated / allUsers). Click to switch "${srv.name}" to Private (IAM Authenticated) — confirmation required.`
                             : `Current State: PRIVATE (IAM Authenticated). Click to switch "${srv.name}" to Public HTTPS (allUsers) — confirmation required.`
                         }
-                        className={`inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded border transition-colors cursor-pointer ${
                           srv.allowUnauthenticated
                             ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25 hover:bg-blue-500/20'
                             : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25 hover:bg-amber-500/20'
@@ -5796,7 +5796,7 @@ services:
                       {srv.iapEnabled && (
                         <span
                           title={`Direct Cloud IAP is active on "${srv.name}" ($0.00/mo · Zero Load Balancer)`}
-                          className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35"
                         >
                           <ShieldCheck className="w-3 h-3" />
                           <span>CLOUD IAP ON</span>
@@ -5807,7 +5807,7 @@ services:
                       {srv.enableDirectVpc && (
                         <span
                           title={`Direct VPC Egress Network: ${srv.vpcNetwork} / Subnet: ${srv.vpcSubnetwork} (${srv.vpcEgress})`}
-                          className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30"
                         >
                           <Network className="w-3 h-3" />
                           <span>
@@ -5831,7 +5831,7 @@ services:
                               onSelectTab('CLOUD_STORAGE')
                             }
                             title={`Mounted Volume (${srv.storageVolumeType}) at ${srv.storageMountPath}. Click to inspect persistent disk bucket in Cloud Storage Studio.`}
-                            className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
                           >
                             <HardDrive className="w-3 h-3" />
                             <span>
@@ -5850,7 +5850,7 @@ services:
                           type="button"
                           onClick={() => onSelectTab && onSelectTab('VM_SSH')}
                           title={`Migrated from Compute Engine VM "${srv.migratedFromVm}" (${srv.sourceVmZone || 'GCE'}) via CloudPulse mfit + m2c Modernization Engine`}
-                          className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer"
                         >
                           <Cpu className="w-3 h-3" />
                           <span>
@@ -5863,7 +5863,7 @@ services:
                       {(srv.multiContainerCount || 1) > 1 && (
                         <span
                           title={`Multi-Container Sidecar Pod (${srv.multiContainerCount} containers sharing 127.0.0.1 and volume mounts)`}
-                          className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30"
                         >
                           <Layers className="w-3 h-3" />
                           <span>{srv.multiContainerCount}-Container Sidecar Pod</span>
@@ -5874,7 +5874,7 @@ services:
                       {srv.serviceAccount && (
                         <span
                           title={`Runtime Service Account: ${srv.serviceAccount}`}
-                          className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
                         >
                           <ShieldCheck className="w-3 h-3 text-emerald-500" />
                           <span>
@@ -5889,7 +5889,7 @@ services:
                           title={`Mounted Secret Manager references: ${(srv.secretEnvRefs || [])
                             .map((s) => `${s.name} → ${s.secretName}:${s.version}`)
                             .join(', ')}`}
-                          className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30"
                         >
                           <ShieldCheck className="w-3 h-3" />
                           <span>
@@ -5906,7 +5906,7 @@ services:
                           disabled={Boolean(busyState)}
                           onClick={() => handleSealSecretsInSecretManager(srv)}
                           title="Plaintext secret/key detected in container.env! Click to migrate to Google Cloud Secret Manager (secretmanager.googleapis.com/v1), bind roles/secretmanager.secretAccessor, and replace with secretKeyRef in 1 click."
-                          className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-300 border border-red-500/40 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-300 border border-red-500/40 transition-colors cursor-pointer"
                         >
                           <KeyRound className="w-3 h-3" />
                           <span>
@@ -5927,7 +5927,7 @@ services:
                             }
                           }}
                           title="One or more revisions on this Cloud Run service failed readiness checks! Click to open the Crash-Loop Autopsy & 1-Click Time-Machine Rollback."
-                          className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-600 text-white border border-red-500 shadow-sm animate-pulse cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-red-600 text-white border border-red-500 shadow-sm animate-pulse cursor-pointer"
                         >
                           <AlertTriangle className="w-3 h-3" />
                           <span>
@@ -5938,7 +5938,7 @@ services:
                     </div>
 
                     {/* Live HTTPS URL */}
-                    <div className="flex items-center gap-2 text-xs font-mono text-blue-600 dark:text-blue-400 flex-wrap">
+                    <div className="flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400 flex-wrap">
                       <a
                         href={srv.uri}
                         target="_blank"
@@ -6075,7 +6075,7 @@ services:
                             `gcloud run services describe ${srv.name} --region=${srv.region} --project=${projectId}`
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-mono bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 cursor-pointer"
                         title="Inspect in Cloud Shell"
                       >
                         <Terminal className="w-3.5 h-3.5" />
@@ -6127,7 +6127,7 @@ services:
                             <AlertTriangle className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="font-mono font-extrabold text-red-700 dark:text-red-300 text-xs sm:text-sm">
+                            <div className="font-extrabold text-red-700 dark:text-red-300 text-xs sm:text-sm">
                               Decommission Cloud Run Service &ldquo;{srv.name}&rdquo; ({srv.region})?
                             </div>
                             <div className="text-[11px] text-zinc-600 dark:text-zinc-300">
@@ -6141,7 +6141,7 @@ services:
                           onClick={() =>
                             handleCopy(recreateCli, `recreate-${srv.id}`)
                           }
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border border-zinc-700 font-mono text-[11px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border border-zinc-700 text-[11px] font-bold cursor-pointer"
                           title={recreateCli}
                         >
                           {copiedId === `recreate-${srv.id}` ? (
@@ -6163,7 +6163,7 @@ services:
                       {/* 3-Card Blast Radius Summary */}
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
                         <div className="p-2.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-red-500/25 space-y-0.5">
-                          <div className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                          <div className="font-bold text-zinc-900 dark:text-zinc-100">
                             1. HTTPS Endpoint &amp; Revisions
                           </div>
                           <div className="text-zinc-600 dark:text-zinc-300 break-all">
@@ -6174,7 +6174,7 @@ services:
                         </div>
 
                         <div className="p-2.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-red-500/25 space-y-0.5">
-                          <div className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                          <div className="font-bold text-zinc-900 dark:text-zinc-100">
                             2. Compute &amp; Container Image
                           </div>
                           <div className="text-zinc-600 dark:text-zinc-300 break-all">
@@ -6184,7 +6184,7 @@ services:
                         </div>
 
                         <div className="p-2.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-red-500/25 space-y-0.5">
-                          <div className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                          <div className="font-bold text-zinc-900 dark:text-zinc-100">
                             3. Persistent Storage Safety
                           </div>
                           <div className="text-zinc-600 dark:text-zinc-300">
@@ -6205,7 +6205,7 @@ services:
 
                       {/* Smart Associated Resource Cleanup Checkboxes */}
                       <div className="p-2.5 rounded-lg bg-white/60 dark:bg-zinc-950/60 border border-red-500/20 flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-zinc-800 dark:text-zinc-200">
+                        <div className="flex flex-wrap items-center gap-4 text-[11px] text-zinc-800 dark:text-zinc-200">
                           <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
                             <input
                               type="checkbox"
@@ -6273,14 +6273,14 @@ services:
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-3 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-mono font-semibold text-xs cursor-pointer"
+                            className="px-3 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-semibold text-xs cursor-pointer"
                           >
                             Keep Service Safe
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteService(srv)}
-                            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-red-600 hover:bg-red-700 text-white font-mono font-bold text-xs shadow-sm cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>
@@ -6299,10 +6299,10 @@ services:
                 {/* Spec Summary Pills */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
                   <div className="p-2 rounded-lg bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       CPU, RAM & GPU
                     </div>
-                    <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5 flex items-center gap-1 flex-wrap">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-0.5 flex items-center gap-1 flex-wrap">
                       <span>
                         {srv.cpu} vCPU · {srv.memory}
                       </span>
@@ -6313,7 +6313,7 @@ services:
                       )}
                     </div>
                     <div
-                      className={`text-[10px] font-mono font-semibold ${
+                      className={`text-[10px] font-semibold ${
                         srv.cpuIdle
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : 'text-blue-600 dark:text-blue-400'
@@ -6326,10 +6326,10 @@ services:
                   </div>
 
                   <div className="p-2 rounded-lg bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       Autoscaling
                     </div>
-                    <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                       Min {srv.minInstances} → Max {srv.maxInstances}
                     </div>
                     <div className="text-[10px] text-emerald-500 font-medium">
@@ -6340,10 +6340,10 @@ services:
                   </div>
 
                   <div className="p-2 rounded-lg bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       Concurrency & Port
                     </div>
-                    <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {srv.concurrency} req/inst · :{srv.containerPort}
                     </div>
                     <div className="text-[10px] text-zinc-500">
@@ -6352,10 +6352,10 @@ services:
                   </div>
 
                   <div className="p-2 rounded-lg bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       Ingress & Runtime
                     </div>
-                    <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5 truncate">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-0.5 truncate">
                       {srv.ingress.replace('INGRESS_TRAFFIC_', '')}
                     </div>
                     <div className="text-[10px] text-zinc-500">
@@ -6371,16 +6371,16 @@ services:
                   </div>
 
                   <div className="p-2 rounded-lg bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800 col-span-2">
-                    <div className="text-[10px] font-mono uppercase text-zinc-400">
+                    <div className="text-[10px] uppercase text-zinc-400">
                       Container Image & Active Revision
                     </div>
                     <div
-                      className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5 truncate"
+                      className="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-0.5 truncate"
                       title={srv.containerImage}
                     >
                       {srv.containerImage}
                     </div>
-                    <div className="text-[10px] font-mono text-blue-500 truncate">
+                    <div className="text-[10px] text-blue-500 truncate">
                       Rev: {srv.latestReadyRevision}
                       {srv.envVars?.length > 0 &&
                         ` · ${srv.envVars.length} Env Var(s)`}
@@ -6405,11 +6405,11 @@ services:
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/40">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/40">
                               APP ENGINE-STYLE 1-CLICK CLOUD IAP · ZERO LOAD BALANCER ($0.00/MO)
                             </span>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                 isIapOn
                                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                                   : 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-400 border-zinc-500/30'
@@ -6420,7 +6420,7 @@ services:
                                 : 'DIRECT CLOUD IAP: INACTIVE'}
                             </span>
                           </div>
-                          <h4 className="text-xs sm:text-sm font-extrabold font-mono text-zinc-900 dark:text-white flex items-center gap-1.5">
+                          <h4 className="text-xs sm:text-sm font-extrabold text-zinc-900 dark:text-white flex items-center gap-1.5">
                             <ShieldCheck className="w-4 h-4 text-blue-500" />
                             <span>
                               Direct Identity-Aware Proxy (IAP) Shield — {srv.name} ({srv.region})
@@ -6432,7 +6432,7 @@ services:
                             type="button"
                             onClick={() => handleInspectServiceIap(srv)}
                             disabled={iapEntry.loading}
-                            className="px-2.5 py-1 rounded-md text-[11px] font-mono border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-blue-500/50 cursor-pointer"
+                            className="px-2.5 py-1 rounded-md text-[11px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-blue-500/50 cursor-pointer"
                           >
                             {iapEntry.loading ? 'Inspecting...' : 'Refresh IAP State'}
                           </button>
@@ -6451,7 +6451,7 @@ services:
                       {/* Architectural Comparison Callout: Why CloudPulse 1-Click IAP beats legacy GCP Console */}
                       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
                         <div className="p-3 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                          <div className="text-[10px] font-mono font-bold uppercase text-amber-600 dark:text-amber-400">
+                          <div className="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">
                             Legacy Cloud Run IAP (Old Way)
                           </div>
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -6463,7 +6463,7 @@ services:
                         </div>
 
                         <div className="p-3 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-blue-500/30 space-y-1">
-                          <div className="text-[10px] font-mono font-bold uppercase text-blue-600 dark:text-blue-400">
+                          <div className="text-[10px] font-bold uppercase text-blue-600 dark:text-blue-400">
                             CloudPulse 1-Click Direct IAP (New Way)
                           </div>
                           <div className="font-bold text-emerald-600 dark:text-emerald-400">
@@ -6474,7 +6474,7 @@ services:
                           </p>
                         </div>
 
-                        <div className="p-3 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-1 font-mono">
+                        <div className="p-3 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-1">
                           <div className="text-[10px] font-bold uppercase text-zinc-400">
                             Live IAP Service Agent &amp; Status
                           </div>
@@ -6509,7 +6509,7 @@ services:
                       {/* Accessor Input & 1-Click Enable / Disable Actions */}
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end bg-white dark:bg-zinc-900/90 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800">
                         <div className="lg:col-span-7 space-y-1">
-                          <label className="block text-[11px] font-mono font-bold uppercase text-zinc-600 dark:text-zinc-300">
+                          <label className="block text-[11px] font-bold uppercase text-zinc-600 dark:text-zinc-300">
                             Authorized Google Sign-In Principals (roles/iap.httpsResourceAccessor)
                           </label>
                           <input
@@ -6531,7 +6531,7 @@ services:
                             placeholder="user:you@gmail.com, domain:yourcompany.com, group:sre@yourcompany.com"
                             className="w-full px-3 py-2 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                           />
-                          <div className="text-[10px] font-mono text-zinc-500">
+                          <div className="text-[10px] text-zinc-500">
                             Comma-separated emails or domains (auto-prefixed with <code className="text-blue-500">user:</code> or <code className="text-blue-500">domain:</code>). Defaults to your active Google account so you are never locked out.
                           </div>
                         </div>
@@ -6549,7 +6549,7 @@ services:
                                   : currentAccessors.join(', ')
                               )
                             }
-                            className="px-3.5 py-2 rounded-md text-xs font-mono font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+                            className="px-3.5 py-2 rounded-md text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
                           >
                             {busyState === 'IAP'
                               ? 'Orchestrating 4-Step IAP...'
@@ -6563,7 +6563,7 @@ services:
                               type="button"
                               disabled={Boolean(busyState)}
                               onClick={() => handleToggleServiceIap(srv, false)}
-                              className="px-3 py-2 rounded-md text-xs font-mono font-bold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-300 border border-red-500/30 cursor-pointer disabled:opacity-50"
+                              className="px-3 py-2 rounded-md text-xs font-bold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-300 border border-red-500/30 cursor-pointer disabled:opacity-50"
                             >
                               Disable Cloud IAP
                             </button>
@@ -6575,11 +6575,11 @@ services:
                       {iapData.isOrglessProject !== false && (
                         <div className="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="text-[11px] font-mono font-bold text-amber-700 dark:text-amber-300">
+                            <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
                               Org-Less (@gmail.com) Project OAuth 2.0 Client Binder (projects/{iapData.projectNumber || '<PROJECT_NUMBER>'}/iap_web:iapSettings)
                             </div>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                 iapData.oauthClientConfigured
                                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                   : 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
@@ -6641,7 +6641,7 @@ services:
                           {steps.map((st) => (
                             <div
                               key={st.id}
-                              className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-500/30 space-y-1 font-mono"
+                              className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-500/30 space-y-1"
                             >
                               <div className="flex items-center justify-between text-[10px]">
                                 <span className="font-extrabold text-blue-600 dark:text-blue-400">
@@ -6670,7 +6670,7 @@ services:
 
                       {/* Equivalent gcloud 590.0.0 GA CLI Commands */}
                       {iapData.cliCommands && (
-                        <div className="p-3 rounded-xl bg-zinc-900 text-zinc-100 font-mono text-[11px] space-y-1.5 border border-zinc-800">
+                        <div className="p-3 rounded-xl bg-zinc-900 text-zinc-100 text-[11px] space-y-1.5 border border-zinc-800">
                           <div className="flex items-center justify-between text-[10px] text-zinc-400">
                             <span>
                               EQUIVALENT GCLOUD 590.0.0 GA DIRECT CLOUD RUN IAP COMMANDS (AUTOMATED ABOVE):
@@ -6706,7 +6706,7 @@ services:
                 {activeDrawer === 'TUNE' && (
                   <div className="mt-3 pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-4 bg-white dark:bg-zinc-950 p-4 rounded-xl">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold uppercase tracking-wider font-mono text-blue-500 flex items-center gap-1.5">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-blue-500 flex items-center gap-1.5">
                         <Sliders className="w-3.5 h-3.5" />
                         <span>
                           Live Cloud Run Revision Tuner — {srv.name} ({srv.region})
@@ -6726,7 +6726,7 @@ services:
                     {/* 2026 Billing Mode & Serverless GPU Accelerator Row */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800">
                       <div>
-                        <label className="block text-[11px] font-bold font-mono uppercase text-zinc-600 dark:text-zinc-300 mb-1.5">
+                        <label className="block text-[11px] font-bold uppercase text-zinc-600 dark:text-zinc-300 mb-1.5">
                           2026 Billing Mode (Request-based vs Instance-based)
                         </label>
                         <div className="grid grid-cols-2 gap-2">
@@ -6746,7 +6746,7 @@ services:
                                 },
                               }))
                             }
-                            className={`p-2 rounded-md border text-left text-xs font-mono transition-colors ${
+                            className={`p-2 rounded-md border text-left text-xs transition-colors ${
                               form.billingMode === 'REQUEST_BASED' &&
                               (!form.gpuAccelerator ||
                                 form.gpuAccelerator === 'NONE')
@@ -6772,7 +6772,7 @@ services:
                                 },
                               }))
                             }
-                            className={`p-2 rounded-md border text-left text-xs font-mono transition-colors ${
+                            className={`p-2 rounded-md border text-left text-xs transition-colors ${
                               form.billingMode === 'INSTANCE_BASED' ||
                               (form.gpuAccelerator &&
                                 form.gpuAccelerator !== 'NONE')
@@ -6789,7 +6789,7 @@ services:
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold font-mono uppercase text-blue-600 dark:text-blue-400 mb-1.5">
+                        <label className="block text-[11px] font-bold uppercase text-blue-600 dark:text-blue-400 mb-1.5">
                           2026 Serverless GPU Accelerator
                         </label>
                         <div className="grid grid-cols-3 gap-1.5">
@@ -6833,7 +6833,7 @@ services:
                                     },
                                   }));
                                 }}
-                                className={`p-2 rounded-md border text-xs font-mono transition-colors ${
+                                className={`p-2 rounded-md border text-xs transition-colors ${
                                   active
                                     ? 'bg-blue-500/15 border-blue-500 text-blue-700 dark:text-blue-300 font-bold'
                                     : 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -6863,7 +6863,7 @@ services:
                               [srv.id]: { ...form, cpu: e.target.value },
                             }))
                           }
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                         >
                           <option
                             value="1"
@@ -6903,7 +6903,7 @@ services:
                               [srv.id]: { ...form, memory: e.target.value },
                             }))
                           }
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                         >
                           <option
                             value="256Mi"
@@ -6985,7 +6985,7 @@ services:
                               },
                             }))
                           }
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                         />
                       </div>
 
@@ -7010,7 +7010,7 @@ services:
                               },
                             }))
                           }
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                         />
                       </div>
 
@@ -7035,7 +7035,7 @@ services:
                               },
                             }))
                           }
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                         />
                       </div>
 
@@ -7060,7 +7060,7 @@ services:
                               },
                             }))
                           }
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                         />
                       </div>
 
@@ -7079,7 +7079,7 @@ services:
                               [srv.id]: { ...form, ingress: e.target.value },
                             }))
                           }
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                         >
                           <option value="INGRESS_TRAFFIC_ALL">
                             All Traffic (Public Internet)
@@ -7111,7 +7111,7 @@ services:
                               },
                             }))
                           }
-                          className={`w-full h-[34px] rounded-md px-2.5 text-xs font-mono border text-left flex items-center truncate ${
+                          className={`w-full h-[34px] rounded-md px-2.5 text-xs border text-left flex items-center truncate ${
                             form.startupCpuBoost
                               ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
                               : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-800 text-zinc-500'
@@ -7153,7 +7153,7 @@ services:
                               },
                             }))
                           }
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100 cursor-pointer"
                         >
                           {serviceAccounts.filter((sa) => !sa.disabled).length ===
                             0 && (
@@ -7193,7 +7193,7 @@ services:
                               },
                             }))
                           }
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 text-xs text-zinc-900 dark:text-zinc-100"
                         />
                       </div>
 
@@ -7217,7 +7217,7 @@ services:
                             }))
                           }
                           placeholder="NODE_ENV=production, OPENAI_API_KEY=sk-..."
-                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 text-xs text-zinc-900 dark:text-zinc-100"
                         />
                       </div>
                     </div>
@@ -7260,7 +7260,7 @@ services:
                           }`}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5 text-[11px] font-bold font-mono uppercase tracking-wider text-zinc-800 dark:text-zinc-100">
+                            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-100">
                               <KeyRound
                                 className={`w-3.5 h-3.5 shrink-0 ${
                                   sensitivePairs.length > 0
@@ -7280,7 +7280,7 @@ services:
                                   type="button"
                                   onClick={() => onOpenSecretManagerStudio()}
                                   title="Open Dedicated Secret Manager Lifecycle Studio to rotate versions, disable old versions ($0/mo), manage IAM secretAccessor bindings, and track your 6 Free Active Versions quota"
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
                                 >
                                   <KeyRound className="w-3 h-3 text-amber-400" />
                                   <span>
@@ -7301,7 +7301,7 @@ services:
                                         : livePairs.map((p) => p.name)
                                     )
                                   }
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white shadow-sm transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white shadow-sm transition-colors cursor-pointer"
                                 >
                                   <ShieldCheck className="w-3.5 h-3.5" />
                                   <span>
@@ -7319,14 +7319,14 @@ services:
                           {/* FinOps Free Tier vs Paid Tier Transparency Box */}
                           <div className="p-2.5 rounded-lg bg-white/80 dark:bg-zinc-950/70 border border-emerald-500/25 text-[10.5px] leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-1">
                             <div className="flex flex-wrap items-center justify-between gap-1.5">
-                              <span className="font-mono font-extrabold text-emerald-700 dark:text-emerald-400">
+                              <span className="font-extrabold text-emerald-700 dark:text-emerald-400">
                                 Monthly Free Tier: First 6 Active Secret Versions FREE + 10,000 Access Ops FREE + 3 Rotations FREE / month
                               </span>
-                              <span className="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-mono font-bold text-[9.5px]">
+                              <span className="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-[9.5px]">
                                 Beyond 6 Free: $0.06 / active version / mo · $0.03 / 10k access ops
                               </span>
                             </div>
-                            <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">
+                            <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
                               <strong>FinOps Rotation Tip:</strong> Only{' '}
                               <code className="text-emerald-600 dark:text-emerald-400 font-bold">
                                 ENABLED
@@ -7350,7 +7350,7 @@ services:
                               </button>{' '}
                               to rotate secrets and auto-disable old versions so you stay inside the Free Tier.
                             </div>
-                            <div className="pt-1 border-t border-emerald-500/20 text-[10px] text-amber-800 dark:text-amber-300 font-mono">
+                            <div className="pt-1 border-t border-emerald-500/20 text-[10px] text-amber-800 dark:text-amber-300">
                               <strong>Important — Does Delete/Destroy Revert Back to Plaintext? NO!</strong> Sealing a variable removes the plaintext from Cloud Run and replaces it with a <code className="font-bold">secretKeyRef</code> pointer. If you later <strong>Destroy</strong> a version or <strong>Delete</strong> the secret in Secret Manager, it <strong>disappears forever</strong> (it never reverts to plaintext). Use <strong>Disable ($0/mo)</strong> to pause a version safely without losing its value!
                             </div>
                           </div>
@@ -7359,7 +7359,7 @@ services:
                             {sensitivePairs.length > 0 ? (
                               <>
                                 Detected{' '}
-                                <strong className="text-red-600 dark:text-red-400 font-mono">
+                                <strong className="text-red-600 dark:text-red-400">
                                   {sensitivePairs.map((p) => p.name).join(', ')}
                                 </strong>{' '}
                                 as plaintext environment variable(s). Click to
@@ -7391,7 +7391,7 @@ services:
                               <span
                                 key={`mounted-${ref.name}`}
                                 title={`Mounted from Secret Manager: ${ref.secret} (version: ${ref.version})`}
-                                className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                                className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
                               >
                                 <Lock className="w-2.5 h-2.5" />
                                 <span>
@@ -7412,7 +7412,7 @@ services:
                                   ])
                                 }
                                 title={`Click to seal ${p.name} into Google Cloud Secret Manager (${srv.name}-${p.name.toLowerCase().replace(/[^a-z0-9-_]/g, '-')})`}
-                                className={`inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border transition-colors cursor-pointer ${
                                   p.isSensitive
                                     ? 'bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 border-red-500/40'
                                     : 'bg-white dark:bg-zinc-900 hover:border-emerald-500/50 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
@@ -7434,7 +7434,7 @@ services:
                       {/* Direct VPC Egress */}
                       <div className="p-3 rounded-xl bg-blue-500/[0.05] border border-blue-500/30 space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold font-mono uppercase tracking-wider text-blue-600 dark:text-blue-300 flex items-center gap-1.5 truncate">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-300 flex items-center gap-1.5 truncate">
                             <Network className="w-3.5 h-3.5 shrink-0" />
                             <span className="truncate">2026 Direct VPC Egress (`template.vpcAccess`)</span>
                           </span>
@@ -7449,7 +7449,7 @@ services:
                                 },
                               }))
                             }
-                            className={`px-2.5 py-1 rounded text-[10px] font-mono font-bold border cursor-pointer shrink-0 ${
+                            className={`px-2.5 py-1 rounded text-[10px] font-bold border cursor-pointer shrink-0 ${
                               form.enableDirectVpc
                                 ? 'bg-blue-600 text-white border-blue-500'
                                 : 'bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-800 text-zinc-500'
@@ -7466,7 +7466,7 @@ services:
                             <div className="min-w-0">
                               <label
                                 title="VPC Network (--network)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 VPC Network
                               </label>
@@ -7481,7 +7481,7 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               >
                                 {projectVpcs.map((v) => (
                                   <option key={v} value={v}>
@@ -7494,7 +7494,7 @@ services:
                             <div className="min-w-0">
                               <label
                                 title="Subnetwork (--subnet)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 Subnetwork
                               </label>
@@ -7510,14 +7510,14 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               />
                             </div>
 
                             <div className="min-w-0">
                               <label
                                 title="Egress Routing (--vpc-egress)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 Egress Routing
                               </label>
@@ -7532,7 +7532,7 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               >
                                 <option value="PRIVATE_RANGES_ONLY">
                                   private-ranges-only
@@ -7546,7 +7546,7 @@ services:
                             <div className="min-w-0">
                               <label
                                 title="VPC Firewall Network Tags (--network-tags)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 Network Tags
                               </label>
@@ -7563,7 +7563,7 @@ services:
                                   }))
                                 }
                                 placeholder="cloud-run-egress"
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               />
                             </div>
                           </div>
@@ -7573,13 +7573,13 @@ services:
                       {/* 2026 Storage Volume Mounts (Beta) */}
                       <div className="p-3 rounded-xl bg-amber-500/[0.05] border border-amber-500/30 space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold font-mono uppercase tracking-wider text-amber-600 dark:text-amber-300 flex items-center gap-1.5 truncate">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300 flex items-center gap-1.5 truncate">
                             <HardDrive className="w-3.5 h-3.5 shrink-0" />
                             <span className="truncate">
                               2026 Storage Volume Mounts (Beta · GCS / RAM / NFS)
                             </span>
                           </span>
-                          <span className="text-[9.5px] font-mono text-zinc-500 shrink-0">
+                          <span className="text-[9.5px] text-zinc-500 shrink-0">
                             {form.storageVolumeType &&
                             form.storageVolumeType !== 'NONE'
                               ? form.storageMountPath
@@ -7625,7 +7625,7 @@ services:
                                     },
                                   }))
                                 }
-                                className={`p-1.5 rounded border text-[10px] font-mono font-bold cursor-pointer truncate ${
+                                className={`p-1.5 rounded border text-[10px] font-bold cursor-pointer truncate ${
                                   active
                                     ? 'bg-amber-500/20 border-amber-500 text-amber-600 dark:text-amber-300'
                                     : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -7642,7 +7642,7 @@ services:
                             <div className="min-w-0">
                               <label
                                 title="Cloud Storage Bucket (gcs.bucket)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 GCS Bucket
                               </label>
@@ -7658,7 +7658,7 @@ services:
                                       },
                                     }))
                                   }
-                                  className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                  className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                                 >
                                   {projectBuckets.map((b) => (
                                     <option key={b} value={b}>
@@ -7680,7 +7680,7 @@ services:
                                     }))
                                   }
                                   placeholder={`${projectId}-bucket`}
-                                  className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                  className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                                 />
                               )}
                             </div>
@@ -7688,7 +7688,7 @@ services:
                             <div className="min-w-0">
                               <label
                                 title="Container Mount Path (mountPath)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 Mount Path
                               </label>
@@ -7704,14 +7704,14 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               />
                             </div>
 
                             <div className="min-w-0">
                               <label
                                 title="Access Mode (readOnly)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 Access Mode
                               </label>
@@ -7726,7 +7726,7 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100 cursor-pointer flex items-center justify-center truncate"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100 cursor-pointer flex items-center justify-center truncate"
                               >
                                 {form.storageReadOnly
                                   ? 'Read-Only'
@@ -7741,7 +7741,7 @@ services:
                             <div className="min-w-0">
                               <label
                                 title="RAM Disk Size Limit (emptyDir.sizeLimit)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 RAM Size Limit
                               </label>
@@ -7756,7 +7756,7 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               >
                                 <option value="256Mi">256Mi</option>
                                 <option value="512Mi">512Mi</option>
@@ -7770,7 +7770,7 @@ services:
                             <div className="min-w-0">
                               <label
                                 title="Container Mount Path (mountPath)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 Mount Path
                               </label>
@@ -7786,7 +7786,7 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               />
                             </div>
                           </div>
@@ -7797,7 +7797,7 @@ services:
                             <div className="min-w-0">
                               <label
                                 title="Filestore / NFS Server IP (nfs.server)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 NFS Server IP
                               </label>
@@ -7813,14 +7813,14 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               />
                             </div>
 
                             <div className="min-w-0">
                               <label
                                 title="NFS Export Share Path (nfs.path)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 Export Path
                               </label>
@@ -7836,14 +7836,14 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               />
                             </div>
 
                             <div className="min-w-0">
                               <label
                                 title="Container Mount Path (mountPath)"
-                                className="block text-[10px] font-mono text-zinc-500 mb-0.5 truncate whitespace-nowrap"
+                                className="block text-[10px] text-zinc-500 mb-0.5 truncate whitespace-nowrap"
                               >
                                 Mount Path
                               </label>
@@ -7859,7 +7859,7 @@ services:
                                     },
                                   }))
                                 }
-                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                                className="w-full h-[32px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 text-xs text-zinc-900 dark:text-zinc-100"
                               />
                             </div>
                           </div>
@@ -7895,12 +7895,12 @@ services:
                     <div className="mt-3 pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-4 bg-white dark:bg-zinc-950 p-4 rounded-xl">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-300 text-[10px] font-mono font-bold mb-1">
+                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-300 text-[10px] font-bold mb-1">
                             <span>
                                CLOUD RUN REVISION TIME-MACHINE · CRASH-LOOP AUTOPSY · CONFIG & SECRET DIFF
                             </span>
                           </div>
-                          <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider font-mono text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                          <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                             <GitBranch className="w-3.5 h-3.5 text-blue-500" />
                             <span>
                               Revision Time-Machine, Crash-Loop Autopsy & Canary Splitter — {srv.name} ({srv.region})
@@ -7919,7 +7919,7 @@ services:
                                 })
                               }
                               title={`Shift 100% of live traffic on ${srv.name} to known-healthy revision ${srv.lastHealthyRevision} in <2 seconds`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-mono font-bold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white shadow-sm cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white shadow-sm cursor-pointer"
                             >
                               <Zap className="w-3 h-3" />
                               <span>
@@ -7945,13 +7945,13 @@ services:
                       {/* Current Traffic Allocation Bar */}
                       <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[11px] font-mono font-bold text-zinc-500 uppercase">
+                          <span className="text-[11px] font-bold text-zinc-500 uppercase">
                             Active HTTPS Traffic Routing:
                           </span>
                           {(srv.traffic || []).map((t, idx) => (
                             <span
                               key={idx}
-                              className="text-xs font-mono bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-full font-bold"
+                              className="text-xs bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-full font-bold"
                             >
                               <strong>{t.percent}%</strong> →{' '}
                               {t.revision === 'LATEST'
@@ -7964,7 +7964,7 @@ services:
                           type="button"
                           disabled={isTimeMachineBusy}
                           onClick={() => handleApplyTraffic(srv, 'LATEST')}
-                          className="text-[10.5px] font-mono font-semibold px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                          className="text-[10.5px] font-semibold px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 cursor-pointer"
                         >
                           Route 100% to Latest Ready ({srv.latestReadyRevision})
                         </button>
@@ -7974,7 +7974,7 @@ services:
                       {srv.revisions && srv.revisions.length > 0 && (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-mono font-bold uppercase text-zinc-500">
+                            <span className="text-[11px] font-bold uppercase text-zinc-500">
                               Revision Timeline ({srv.revisions.length} Revisions) — Click Any Revision to Inspect Diff & Container Logs:
                             </span>
                           </div>
@@ -8004,41 +8004,41 @@ services:
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                                     <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                                      <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
+                                      <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
                                         {rev.shortName}
                                       </span>
                                       {isCrashed ? (
-                                        <span className="text-[9.5px] font-mono font-extrabold bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/40 px-1.5 py-0.5 rounded-full">
+                                        <span className="text-[9.5px] font-extrabold bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/40 px-1.5 py-0.5 rounded-full">
                                           CRASHED ({rev.failureReason || 'FAILED'})
                                         </span>
                                       ) : isReconciling ? (
-                                        <span className="text-[9.5px] font-mono font-bold bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded-full">
+                                        <span className="text-[9.5px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded-full">
                                           DEPLOYING
                                         </span>
                                       ) : (
-                                        <span className="text-[9.5px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">
+                                        <span className="text-[9.5px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">
                                           ✓ HEALTHY
                                         </span>
                                       )}
                                       {isLatestReady && (
-                                        <span className="text-[9.5px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded-full">
+                                        <span className="text-[9.5px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded-full">
                                           LATEST READY
                                         </span>
                                       )}
                                       {trafficPct > 0 && (
-                                        <span className="text-[9.5px] font-mono font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full">
+                                        <span className="text-[9.5px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full">
                                           {trafficPct}% LIVE TRAFFIC
                                         </span>
                                       )}
                                     </div>
-                                    <span className="text-[10px] font-mono text-zinc-400">
+                                    <span className="text-[10px] text-zinc-400">
                                       {rev.createTime
                                         ? new Date(rev.createTime).toLocaleString()
                                         : ''}
                                     </span>
                                   </div>
 
-                                  <div className="text-[10.5px] font-mono text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                  <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                     <span>
                                       {rev.cpu} vCPU · {rev.memory}
                                     </span>
@@ -8054,7 +8054,7 @@ services:
                                   </div>
 
                                   {rev.failureMessage && (
-                                    <div className="p-2 rounded bg-red-500/10 border border-red-500/25 text-[10px] font-mono text-red-700 dark:text-red-300 leading-relaxed">
+                                    <div className="p-2 rounded bg-red-500/10 border border-red-500/25 text-[10px] text-red-700 dark:text-red-300 leading-relaxed">
                                       {rev.failureMessage}
                                     </div>
                                   )}
@@ -8068,7 +8068,7 @@ services:
                                           rev.shortName
                                         )
                                       }
-                                      className={`text-[10.5px] font-mono font-bold px-2.5 py-1 rounded border transition-colors cursor-pointer ${
+                                      className={`text-[10.5px] font-bold px-2.5 py-1 rounded border transition-colors cursor-pointer ${
                                         isSelectedForAutopsy
                                           ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-zinc-900 dark:border-zinc-100'
                                           : 'bg-white dark:bg-zinc-950 hover:border-blue-500/50 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
@@ -8088,7 +8088,7 @@ services:
                                           })
                                         }
                                         title="Route 100% of live HTTPS traffic to this revision immediately (<2s) without rebuilding"
-                                        className="text-[10.5px] font-mono font-bold bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white px-2.5 py-1 rounded cursor-pointer"
+                                        className="text-[10.5px] font-bold bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white px-2.5 py-1 rounded cursor-pointer"
                                       >
                                          Route 100% Here (&lt;2s)
                                       </button>
@@ -8104,7 +8104,7 @@ services:
                                         })
                                       }
                                       title="Clone this revision's exact Container Image, CPU/RAM, Port, SA, and Secret Refs into a brand-new LATEST revision"
-                                      className="text-[10.5px] font-mono font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded cursor-pointer"
+                                      className="text-[10.5px] font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded cursor-pointer"
                                     >
                                       Clone Spec → New LATEST
                                     </button>
@@ -8120,14 +8120,14 @@ services:
                       <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/90 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+                            <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                               Revision Autopsy & Config Diff Inspector
                               {autopsyState.selectedRevision
                                 ? ` — ${autopsyState.selectedRevision}`
                                 : ''}
                             </span>
                             {autopsyState.loading && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-blue-500">
+                              <span className="inline-flex items-center gap-1 text-[10px] text-blue-500">
                                 <RefreshCw className="w-3 h-3 animate-spin" />
                                 <span>Scanning Cloud Logging & Revision Spec...</span>
                               </span>
@@ -8142,7 +8142,7 @@ services:
                                   autopsyState.selectedRevision
                                 )
                               }
-                              className="text-[10px] font-mono text-blue-500 hover:underline cursor-pointer"
+                              className="text-[10px] text-blue-500 hover:underline cursor-pointer"
                             >
                               ↻ Refresh Autopsy & Logs
                             </button>
@@ -8150,7 +8150,7 @@ services:
                         </div>
 
                         {autopsyState.error && (
-                          <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs font-mono text-red-600 dark:text-red-300">
+                          <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-300">
                             {autopsyState.error}
                           </div>
                         )}
@@ -8165,11 +8165,11 @@ services:
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div>
-                                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500">
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                                   Automated Root-Cause Classification: {diagnosis.category}
                                 </div>
                                 <div
-                                  className={`text-xs sm:text-sm font-mono font-extrabold mt-0.5 ${
+                                  className={`text-xs sm:text-sm font-extrabold mt-0.5 ${
                                     diagnosis.severity === 'CRITICAL'
                                       ? 'text-red-600 dark:text-red-300'
                                       : 'text-emerald-700 dark:text-emerald-300'
@@ -8193,7 +8193,7 @@ services:
                                         fixPayload: diagnosis.fixPayload || {},
                                       })
                                     }
-                                    className="px-3 py-1.5 rounded-md text-[11px] font-mono font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+                                    className="px-3 py-1.5 rounded-md text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
                                   >
                                     {diagnosis.recommendedActionLabel}
                                   </button>
@@ -8205,7 +8205,7 @@ services:
                                     <button
                                       type="button"
                                       onClick={() => onOpenSecretManagerStudio()}
-                                      className="px-3 py-1.5 rounded-md text-[11px] font-mono font-extrabold bg-amber-600 hover:bg-amber-500 text-white shadow-sm cursor-pointer"
+                                      className="px-3 py-1.5 rounded-md text-[11px] font-extrabold bg-amber-600 hover:bg-amber-500 text-white shadow-sm cursor-pointer"
                                     >
                                       {diagnosis.recommendedActionLabel}
                                     </button>
@@ -8222,7 +8222,7 @@ services:
                                         mode: 'INSTANT_TRAFFIC_PIN',
                                       })
                                     }
-                                    className="px-3 py-1.5 rounded-md text-[11px] font-mono font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+                                    className="px-3 py-1.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
                                   >
                                      Rollback 100% Traffic to {report.baselineRevision.shortName}
                                   </button>
@@ -8230,7 +8230,7 @@ services:
                               </div>
                             </div>
 
-                            <p className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                            <p className="text-[11px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
                               {diagnosis.explanation}
                             </p>
                           </div>
@@ -8240,20 +8240,20 @@ services:
                         {diff && (
                           <div className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-1">
-                              <span className="text-[10.5px] font-mono font-bold uppercase text-blue-600 dark:text-blue-400">
+                              <span className="text-[10.5px] font-bold uppercase text-blue-600 dark:text-blue-400">
                                 Revision Config & Secret Diff: {diff.baselineRevision} (Previous) → {report?.revisionName} (Selected)
                               </span>
-                              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/25 font-bold">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/25 font-bold">
                                 {diff.totalChangesCount} Spec Change(s) Detected
                               </span>
                             </div>
 
                             {diff.totalChangesCount === 0 ? (
-                              <div className="text-[11px] font-mono text-zinc-500">
+                              <div className="text-[11px] text-zinc-500">
                                 No container image, CPU/memory, port, Service Account, or environment/secret key changes between {diff.baselineRevision} and {report?.revisionName}.
                               </div>
                             ) : (
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10.5px] font-mono">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10.5px]">
                                 {diff.imageChanged?.changed && (
                                   <div className="p-2 rounded bg-amber-500/10 border border-amber-500/25">
                                     <div className="font-bold text-amber-600 dark:text-amber-300">
@@ -8351,7 +8351,7 @@ services:
 
                         {/* Live Cloud Logging Container Stderr/Stdout Stream for Selected Revision */}
                         <div className="space-y-1.5">
-                          <div className="text-[10.5px] font-mono font-bold uppercase text-zinc-500">
+                          <div className="text-[10.5px] font-bold uppercase text-zinc-500">
                             Live Cloud Logging Stream (`logging.googleapis.com/v2` · {revLogs.length} Recent Entries for {autopsyState.selectedRevision || srv.latestReadyRevision}):
                           </div>
                           {revLogs.length === 0 && !autopsyState.loading ? (
@@ -8420,7 +8420,7 @@ services:
                                   },
                                 }))
                               }
-                              className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                              className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                             >
                               {srv.revisions.map((r) => (
                                 <option key={r.shortName} value={r.shortName}>
@@ -8449,7 +8449,7 @@ services:
                                   },
                                 }))
                               }
-                              className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                              className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                             />
                           </div>
 
@@ -8490,7 +8490,7 @@ services:
                     <div className="mt-3 pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-4 bg-zinc-50 dark:bg-zinc-900/90 p-4 rounded-xl text-zinc-900 dark:text-zinc-100">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <h4 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider font-mono text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
+                          <h4 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
                             <Layers className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
                             <span>
                               Graduate `{srv.name}` ({srv.region}) → Production GKE Kubernetes Cluster
@@ -8505,7 +8505,7 @@ services:
                           onClick={() =>
                             setOpenDrawer((prev) => ({ ...prev, [srv.id]: null }))
                           }
-                          className="text-xs font-mono text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
+                          className="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
                         >
                           Close
                         </button>
@@ -8514,28 +8514,28 @@ services:
                       {/* FinOps & Architecture Advantage Bar */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                          <div className="text-[10px] font-mono text-zinc-400">
+                          <div className="text-[10px] text-zinc-400">
                             Cloud Run Warm Burn ({bundle.minReplicas}x {srv.cpu}vCPU/{srv.memory})
                           </div>
-                          <div className="text-sm font-extrabold text-red-400 mt-0.5 font-mono">
+                          <div className="text-sm font-extrabold text-red-400 mt-0.5">
                             ${bundle.cloudRunMonthly}/mo
                           </div>
                         </div>
 
                         <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                          <div className="text-[10px] font-mono text-zinc-400">
+                          <div className="text-[10px] text-zinc-400">
                             GKE Autopilot Pod Billing (-42%)
                           </div>
-                          <div className="text-sm font-extrabold text-blue-400 mt-0.5 font-mono">
+                          <div className="text-sm font-extrabold text-blue-400 mt-0.5">
                             ${bundle.gkeAutopilotMonthly}/mo
                           </div>
                         </div>
 
                         <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-emerald-500/30">
-                          <div className="text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
+                          <div className="text-[10px] text-emerald-700 dark:text-emerald-300">
                             GKE Spot VM / Spot GPU Pool (-68%)
                           </div>
-                          <div className="text-sm font-extrabold text-emerald-400 mt-0.5 font-mono">
+                          <div className="text-sm font-extrabold text-emerald-400 mt-0.5">
                             ${bundle.gkeSpotMonthly}/mo (Save ${bundle.monthlySavingsSpot}/mo)
                           </div>
                         </div>
@@ -8587,7 +8587,7 @@ services:
                                   : 'bg-zinc-50 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-400'
                               }`}
                             >
-                              <div className="text-[10.5px] font-bold font-mono">
+                              <div className="text-[10.5px] font-bold">
                                 {active ? '✓ ' : '○ '}
                                 {tog.label}
                               </div>
@@ -8604,7 +8604,7 @@ services:
                         <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
-                              <label className="block text-[10px] font-mono text-zinc-400 mb-1">
+                              <label className="block text-[10px] text-zinc-400 mb-1">
                                 Target Kubernetes Namespace
                               </label>
                               <input
@@ -8624,7 +8624,7 @@ services:
                             </div>
 
                             <div>
-                              <label className="block text-[10px] font-mono text-zinc-400 mb-1">
+                              <label className="block text-[10px] text-zinc-400 mb-1">
                                 Target GKE Cluster ({gkeClusters.length} Active)
                               </label>
                               {gkeClusters.length > 0 &&
@@ -8675,7 +8675,7 @@ services:
                             </div>
                           </div>
 
-                          <label className="flex items-center gap-2 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                          <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
                             <input
                               type="checkbox"
                               checked={Boolean(cfg.createAutopilotCluster)}
@@ -8740,7 +8740,7 @@ services:
                                   },
                                 }))
                               }
-                              className={`px-2 py-1 rounded text-[10px] font-mono font-bold cursor-pointer ${
+                              className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${
                                 cfg.manifestViewMode !== 'KNATIVE_CONSOLE'
                                   ? 'bg-emerald-600 text-white'
                                   : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-400'
@@ -8759,7 +8759,7 @@ services:
                                   },
                                 }))
                               }
-                              className={`px-2 py-1 rounded text-[10px] font-mono font-bold cursor-pointer ${
+                              className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${
                                 cfg.manifestViewMode === 'KNATIVE_CONSOLE'
                                   ? 'bg-red-600 text-white'
                                   : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-400'
@@ -8825,7 +8825,7 @@ services:
       {/* Quick 1-Tap Cloud Run Service Templates & Runtime Service Account Footer Bar */}
       <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
         <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5 shrink-0">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5 shrink-0">
             <Zap className="w-3.5 h-3.5 text-blue-500" />
             <span>1-Tap Service Templates:</span>
           </span>
@@ -8839,7 +8839,7 @@ services:
                   type="button"
                   disabled={Boolean(quickDeploying)}
                   onClick={() => handleQuickDeployTemplate(tpl)}
-                  className="w-full inline-flex items-center justify-center gap-2 text-xs font-mono font-semibold bg-white dark:bg-zinc-900 hover:bg-blue-500/10 text-zinc-800 dark:text-zinc-200 hover:text-blue-500 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40 px-3 py-2 rounded-md transition-colors disabled:opacity-50 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 text-xs font-semibold bg-white dark:bg-zinc-900 hover:bg-blue-500/10 text-zinc-800 dark:text-zinc-200 hover:text-blue-500 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40 px-3 py-2 rounded-md transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {isDeployingThis ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-500 shrink-0" />
@@ -8859,11 +8859,11 @@ services:
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800/70">
           <div className="flex items-center gap-2 flex-wrap">
             <ShieldCheck className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-            <span className="text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300">
+            <span className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
               Runtime Service Account (iam.serviceAccounts.actAs):
             </span>
             {defaultComputeSaMissing && (
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                 Default Compute SA Deleted · Using Custom SA
               </span>
             )}
@@ -8881,7 +8881,7 @@ services:
               }
             }}
             onChange={(e) => setSelectedQuickSa(e.target.value)}
-            className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs font-mono text-zinc-900 dark:text-zinc-100 max-w-full sm:max-w-md cursor-pointer"
+            className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-zinc-900 dark:text-zinc-100 max-w-full sm:max-w-md cursor-pointer"
           >
             {serviceAccounts.filter((sa) => !sa.disabled).length === 0 && (
               <option value="">

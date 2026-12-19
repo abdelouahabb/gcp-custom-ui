@@ -538,7 +538,7 @@ options:
       <div className="rounded-[12px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-4 sm:p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px] font-mono">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px]">
               <Sparkles className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>
                 GITHUB → GOOGLE CLOUD BUILD (`cloudbuild.googleapis.com`) → ARTIFACT REGISTRY → CLOUD RUN / GKE
@@ -610,7 +610,7 @@ options:
                   setActiveSubTab(tab.id);
                   onSubTabChange?.(tab.id);
                 }}
-                className={`w-full h-11 px-3.5 rounded-md text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
+                className={`w-full h-11 px-3.5 rounded-md text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                   active
                     ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                     : 'bg-zinc-50 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -618,7 +618,7 @@ options:
               >
                 <span className="truncate">{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono shrink-0 ${
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] shrink-0 ${
                     active
                       ? 'bg-white/20 text-white'
                       : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -640,49 +640,49 @@ options:
           {/* KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314]">
-              <div className="text-[11px] font-mono text-zinc-500">
+              <div className="text-[11px] text-zinc-500">
                 Recent Cloud Builds
               </div>
               <div className="text-2xl font-black text-blue-500 mt-1">
                 {cbData?.summary?.totalBuilds ?? 0}
               </div>
-              <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+              <div className="text-[10px] text-zinc-400 mt-0.5">
                 Active / Queued: {cbData?.summary?.workingBuilds ?? 0}
               </div>
             </div>
 
             <div className="p-3.5 rounded-[10px] border border-emerald-500/30 bg-emerald-500/5">
-              <div className="text-[11px] font-mono text-emerald-400">
+              <div className="text-[11px] text-emerald-400">
                 Succeeded Builds
               </div>
               <div className="text-2xl font-black text-emerald-400 mt-1">
                 {cbData?.summary?.successBuilds ?? 0}
               </div>
-              <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+              <div className="text-[10px] text-zinc-400 mt-0.5">
                 Failed: {cbData?.summary?.failedBuilds ?? 0}
               </div>
             </div>
 
             <div className="p-3.5 rounded-[10px] border border-blue-500/30 bg-blue-500/5">
-              <div className="text-[11px] font-mono text-blue-400">
+              <div className="text-[11px] text-blue-400">
                 Artifact Registry Images Ready
               </div>
               <div className="text-2xl font-black text-blue-400 mt-1">
                 {arData?.summary?.totalImagesCount ?? 0}
               </div>
-              <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+              <div className="text-[10px] text-zinc-400 mt-0.5">
                 Across {arData?.summary?.repositoriesCount ?? 0} Repo(s)
               </div>
             </div>
 
             <div className="p-3.5 rounded-[10px] border border-blue-500/30 bg-blue-500/5">
-              <div className="text-[11px] font-mono text-blue-400">
+              <div className="text-[11px] text-blue-400">
                 Cloud Build Free Tier
               </div>
               <div className="text-2xl font-black text-blue-400 mt-1">
                 120 min/day
               </div>
-              <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+              <div className="text-[10px] text-zinc-400 mt-0.5">
                 SLSA Level 3 Provenance Ready
               </div>
             </div>
@@ -701,7 +701,7 @@ options:
                     1-Click GitHub Repo → Cloud Build → Artifact Registry Pipeline
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[10px] font-mono">
+                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[10px]">
                   SLSA L3 Provenance Lock
                 </span>
               </div>
@@ -741,7 +741,7 @@ options:
                     }`}
                   >
                     <div className="text-[11px] font-bold">{bp.label}</div>
-                    <div className="text-[9.5px] font-mono text-zinc-400 mt-0.5">
+                    <div className="text-[9.5px] text-zinc-400 mt-0.5">
                       {bp.desc}
                     </div>
                   </button>
@@ -751,7 +751,7 @@ options:
               {/* Step 1: GitHub Repository URL, Branch & Context Dir */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[11px] text-zinc-500 mb-1">
                     GitHub Repository HTTPS URL
                   </label>
                   <input
@@ -760,11 +760,11 @@ options:
                     value={gitUrl}
                     onChange={(e) => setGitUrl(e.target.value)}
                     placeholder="https://github.com/owner/repo.git"
-                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[11px] text-zinc-500 mb-1">
                     Branch / Tag
                   </label>
                   <input
@@ -772,11 +772,11 @@ options:
                     value={gitBranch}
                     onChange={(e) => setGitBranch(e.target.value)}
                     placeholder="main"
-                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[11px] text-zinc-500 mb-1">
                     Context Dir
                   </label>
                   <input
@@ -784,7 +784,7 @@ options:
                     value={contextDir}
                     onChange={(e) => setContextDir(e.target.value)}
                     placeholder="."
-                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
               </div>
@@ -802,7 +802,7 @@ options:
                 >
                   <div className="text-xs font-extrabold flex items-center justify-between">
                     <span>Standard Dockerfile Build</span>
-                    <span className="text-[10px] font-mono text-blue-400">
+                    <span className="text-[10px] text-blue-400">
                       gcr.io/cloud-builders/docker
                     </span>
                   </div>
@@ -822,7 +822,7 @@ options:
                 >
                   <div className="text-xs font-extrabold flex items-center justify-between">
                     <span>Zero-Dockerfile Google Buildpacks</span>
-                    <span className="text-[10px] font-mono text-emerald-400">
+                    <span className="text-[10px] text-emerald-400">
                       Auto-Detect Language
                     </span>
                   </div>
@@ -835,13 +835,13 @@ options:
               {/* Step 3: Target Artifact Registry Destination */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[11px] text-zinc-500 mb-1">
                     Registry Region {!isCbCustom ? '[LOCKED]' : ''}
                   </label>
                   <select
                     value={arLocation}
                     onChange={(e) => setArLocation(e.target.value)}
-                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   >
                     <option value="us-central1" disabled={isCbGdpr}>
                       {isCbGdpr ? '[LOCKED] ' : ''}us-central1 (Iowa)
@@ -862,7 +862,7 @@ options:
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[11px] text-zinc-500 mb-1">
                     AR Repository
                   </label>
                   <input
@@ -870,12 +870,12 @@ options:
                     value={arRepository}
                     onChange={(e) => setArRepository(e.target.value)}
                     placeholder="cloudpulse-containers"
-                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[11px] text-zinc-500 mb-1">
                     Container Image Name
                   </label>
                   <input
@@ -883,12 +883,12 @@ options:
                     value={imageName}
                     onChange={(e) => setImageName(e.target.value)}
                     placeholder="cloudpulse-service"
-                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[11px] text-zinc-500 mb-1">
                     Image Tag
                   </label>
                   <input
@@ -896,14 +896,14 @@ options:
                     value={imageTag}
                     onChange={(e) => setImageTag(e.target.value)}
                     placeholder="v1.0.0"
-                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
               </div>
 
               {/* Step 4: Auto-Deploy After Build (Artifact Registry Only vs Cloud Run vs GKE) */}
               <div className="space-y-2">
-                <label className="block text-[11px] font-mono text-zinc-500">
+                <label className="block text-[11px] text-zinc-500">
                   Step 4 · Post-Build Continuous Deployment Target
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -935,7 +935,7 @@ options:
                       }`}
                     >
                       <div className="text-xs font-bold">{t.label}</div>
-                      <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                      <div className="text-[10px] text-zinc-400 mt-0.5">
                         {t.sub}
                       </div>
                     </button>
@@ -945,25 +945,25 @@ options:
                 {deployTarget === 'CLOUD_RUN' && (
                   <div className="grid grid-cols-2 gap-2.5 pt-1">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         Target Cloud Run Service Name
                       </label>
                       <input
                         type="text"
                         value={cloudRunService}
                         onChange={(e) => setCloudRunService(e.target.value)}
-                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         Container Port
                       </label>
                       <input
                         type="number"
                         value={cloudRunPort}
                         onChange={(e) => setCloudRunPort(e.target.value)}
-                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
                   </div>
@@ -972,36 +972,36 @@ options:
                 {deployTarget === 'GKE' && (
                   <div className="grid grid-cols-3 gap-2.5 pt-1">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         Target GKE Cluster Name
                       </label>
                       <input
                         type="text"
                         value={gkeCluster}
                         onChange={(e) => setGkeCluster(e.target.value)}
-                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         K8s Deployment Name
                       </label>
                       <input
                         type="text"
                         value={gkeDeployment}
                         onChange={(e) => setGkeDeployment(e.target.value)}
-                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         K8s Namespace
                       </label>
                       <input
                         type="text"
                         value={gkeNamespace}
                         onChange={(e) => setGkeNamespace(e.target.value)}
-                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
                   </div>
@@ -1054,7 +1054,7 @@ options:
                         Live Cloud Build GitHub Triggers ({cbData.triggers.length})
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono text-indigo-400">
+                    <span className="text-[10px] text-indigo-400">
                       Push Webhook Triggers
                     </span>
                   </div>
@@ -1064,7 +1064,7 @@ options:
                       return (
                         <div
                           key={tr.id || tr.name}
-                          className={`p-2.5 rounded-[8px] border space-y-1 text-xs font-mono transition-all ${
+                          className={`p-2.5 rounded-[8px] border space-y-1 text-xs transition-all ${
                             isHighlighted
                               ? 'border-indigo-500 bg-indigo-500/10 ring-2 ring-indigo-500/30'
                               : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70'
@@ -1118,7 +1118,7 @@ options:
                   <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                     Live Cloud Build Jobs ({cbData?.builds?.length || 0})
                   </div>
-                  <span className="text-[10px] font-mono text-blue-400">
+                  <span className="text-[10px] text-blue-400">
                     cloudbuild.googleapis.com/v1
                   </span>
                 </div>
@@ -1130,7 +1130,7 @@ options:
                       return (
                         <div
                           key={b.id}
-                          className={`p-2.5 rounded-[8px] border space-y-1.5 text-xs font-mono transition-all ${
+                          className={`p-2.5 rounded-[8px] border space-y-1.5 text-xs transition-all ${
                             isHighlighted
                               ? 'border-blue-500 bg-blue-500/10 ring-2 ring-blue-500/30'
                               : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70'
@@ -1191,7 +1191,7 @@ options:
                     })}
                   </div>
                 ) : (
-                  <div className="text-xs font-mono text-zinc-500 py-6 text-center">
+                  <div className="text-xs text-zinc-500 py-6 text-center">
                     No Cloud Build executions yet in `{projectId}`. Enter a GitHub repository URL on the left and click &quot;Trigger Live Cloud Build from GitHub&quot;!
                   </div>
                 )}
@@ -1209,7 +1209,7 @@ options:
                     onClick={() =>
                       handleCopy(cloudBuildYamlPreview, 'cloudbuild.yaml')
                     }
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-blue-700 dark:text-blue-300 text-[10px] font-mono cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-blue-700 dark:text-blue-300 text-[10px] cursor-pointer"
                   >
                     {copiedText === cloudBuildYamlPreview ? (
                       <Check className="w-3 h-3 text-zinc-500 dark:text-zinc-400" />
@@ -1247,7 +1247,7 @@ options:
                       Provision Artifact Registry (`artifactregistry.googleapis.com`)
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
                     Tag-Mutation Lock
                   </span>
                 </div>
@@ -1286,7 +1286,7 @@ options:
                       }`}
                     >
                       <div className="text-xs font-bold">{bp.label}</div>
-                      <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                      <div className="text-[10px] text-zinc-400 mt-0.5">
                         {bp.desc}
                       </div>
                     </button>
@@ -1295,7 +1295,7 @@ options:
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                    <label className="block text-[11px] text-zinc-500 mb-1">
                       Repository ID
                     </label>
                     <input
@@ -1304,18 +1304,18 @@ options:
                       value={repoId}
                       onChange={(e) => setRepoId(e.target.value)}
                       placeholder="prod-signed-containers"
-                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                    <label className="block text-[11px] text-zinc-500 mb-1">
                       Jurisdiction Location {!isArCustom ? '[LOCKED]' : ''}
                     </label>
                     <select
                       value={repoLocation}
                       onChange={(e) => setRepoLocation(e.target.value)}
-                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                     >
                       <option value="us-central1" disabled={isArGdpr}>
                         {isArGdpr ? '[LOCKED] ' : ''}us-central1 (Iowa — US Sovereign)
@@ -1375,7 +1375,7 @@ options:
                     Live Artifact Registry Repositories (
                     {arData?.repositories?.length || 0})
                   </div>
-                  <span className="text-[10px] font-mono text-zinc-400">
+                  <span className="text-[10px] text-zinc-400">
                     1-Click Repository Control
                   </span>
                 </div>
@@ -1394,7 +1394,7 @@ options:
                       return (
                         <div
                           key={repo.name}
-                          className={`relative overflow-hidden p-2.5 rounded-[8px] border flex items-center justify-between gap-2 text-xs font-mono transition-all ${
+                          className={`relative overflow-hidden p-2.5 rounded-[8px] border flex items-center justify-between gap-2 text-xs transition-all ${
                             isDeletingRepo
                               ? 'border-red-500/40 bg-red-500/5 opacity-55 grayscale select-none pointer-events-none'
                               : isHighlightedRepo
@@ -1474,7 +1474,7 @@ options:
                     })}
                   </div>
                 ) : (
-                  <div className="text-xs font-mono text-zinc-500 py-4 text-center">
+                  <div className="text-xs text-zinc-500 py-4 text-center">
                     No Artifact Registry repositories found in `{projectId}`.
                   </div>
                 )}
@@ -1488,7 +1488,7 @@ options:
                   <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                     Live Container Digests ({arData?.images?.length || 0})
                   </div>
-                  <div className="text-[10px] font-mono text-amber-400">
+                  <div className="text-[10px] text-amber-400">
                     Untagged Orphans: {arData?.summary?.orphanDigestCount || 0} (
                     {arData?.summary?.orphanSizeGb || 0} GB · $
                     {arData?.summary?.reclaimableMonthlyUsd || 0}/mo waste)
@@ -1504,7 +1504,7 @@ options:
                         onSelectTab('CLOUD_RUN', 'DEAD_ARTIFACTS')
                       }
                       title="Open Cloud Run Dead Container & GCS Build Staging Hygiene Scanner"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-600 dark:text-blue-300 text-[11px] font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-600 dark:text-blue-300 text-[11px] font-bold cursor-pointer"
                     >
                       <span>Scan Cloud Run &amp; GCS Build Staging →</span>
                     </button>
@@ -1544,7 +1544,7 @@ options:
                   return (
                     <div
                       key={img.name}
-                      className={`relative overflow-hidden p-2.5 rounded-[8px] border flex items-center justify-between gap-2 text-xs font-mono transition-all ${
+                      className={`relative overflow-hidden p-2.5 rounded-[8px] border flex items-center justify-between gap-2 text-xs transition-all ${
                         isDeletingThis
                           ? 'border-red-500/40 bg-red-500/5 opacity-55 grayscale select-none pointer-events-none'
                           : img.isOrphan

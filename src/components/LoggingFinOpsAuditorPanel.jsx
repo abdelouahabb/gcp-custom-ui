@@ -333,7 +333,7 @@ export default function LoggingFinOpsAuditorPanel({
                       <tr key={`${s.resourceType}-${s.logName}`} className="hover:bg-zinc-50/70 dark:hover:bg-[#111726]">
                         <td className="px-3 py-2">
                           <div className="font-medium text-zinc-900 dark:text-zinc-100">{s.resourceType}</div>
-                          <div className="text-[11px] text-zinc-500 font-mono truncate max-w-[260px]" title={s.suggestedFilter}>
+                          <div className="text-[11px] text-zinc-500 truncate max-w-[260px]" title={s.suggestedFilter}>
                             {s.suggestedFilter}
                           </div>
                         </td>

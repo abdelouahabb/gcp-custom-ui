@@ -152,10 +152,10 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
       <div className="p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-amber-500 text-zinc-950">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-zinc-950">
               HYBRID POST-QUANTUM ENVELOPE VAULT
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
               X25519 + SHAKE256 + AES-256-GCM + Ed25519 · LIVE SECRET MANAGER
             </span>
           </div>
@@ -173,14 +173,14 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
               <button
                 type="button"
                 onClick={() => onSelectStudioTab('BIGQUERY_STUDIO', 'TIME_MACHINE')}
-                className="px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 BQ Time-Machine →
               </button>
               <button
                 type="button"
                 onClick={() => onSelectStudioTab('SOVEREIGN_STUDIO', 'SECRETS_KMS_WAF')}
-                className="px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 Secret &amp; KMS Vault →
               </button>
@@ -194,7 +194,7 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
                   `gcloud secrets versions list ${secretName} --project=${projectId} --limit=5 --quiet`
                 )
               }
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer"
             >
               <Terminal className="w-3.5 h-3.5" />
               <span>$ List Secret Versions</span>
@@ -223,7 +223,7 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
             <button
               type="submit"
               disabled={sealingEnvelope}
-              className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold flex items-center gap-1.5 cursor-pointer shadow-sm"
+              className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>
@@ -236,7 +236,7 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
               type="button"
               onClick={handleDecryptQuantumEnvelope}
               disabled={decryptingEnvelope}
-              className="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-mono font-extrabold flex items-center gap-1.5 cursor-pointer shadow-sm"
+              className="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
               <Unlock className="w-3.5 h-3.5" />
               <span>
@@ -249,7 +249,7 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
               type="button"
               onClick={handleVerifyPqcTamperProof}
               disabled={verifyingPqcTamper}
-              className="px-3.5 py-2 rounded-md border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 text-amber-800 dark:text-amber-300 text-xs font-mono font-extrabold flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-md border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>
@@ -263,7 +263,7 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
 
         {/* PQC Preset Templates */}
         <div className="space-y-1.5">
-          <div className="text-[10px] font-mono font-bold uppercase text-zinc-400">
+          <div className="text-[10px] font-bold uppercase text-zinc-400">
             Post-Quantum Envelope Templates (Click to Populate)
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -282,11 +282,11 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
                     : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
                 }`}
               >
-                <div className="text-[11px] font-mono font-extrabold truncate">
+                <div className="text-[11px] font-extrabold truncate">
                   {tpl.label}
                 </div>
                 <div
-                  className={`text-[10px] font-mono truncate ${
+                  className={`text-[10px] truncate ${
                     secretName === tpl.secretName
                       ? 'text-zinc-900/80'
                       : 'text-zinc-500'
@@ -301,7 +301,7 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+            <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
               Target GCP Secret Manager ID
             </label>
             <input
@@ -312,7 +312,7 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+            <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
               Post-Quantum HKDF Domain Context
             </label>
             <input
@@ -323,7 +323,7 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mb-1">
+            <label className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-1">
               Plaintext Secret Payload to Seal
             </label>
             <input
@@ -338,14 +338,14 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
         {sealedEnvelope?.envelope && (
           <div className="p-4 rounded-2xl border border-blue-500/40 bg-blue-500/5 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-mono font-extrabold text-blue-800 dark:text-blue-300">
+              <span className="text-xs font-extrabold text-blue-800 dark:text-blue-300">
                 SEALED TO GOOGLE CLOUD SECRET MANAGER: {sealedEnvelope.secretVersionName}
               </span>
-              <span className="text-[11px] font-mono text-zinc-500">
+              <span className="text-[11px] text-zinc-500">
                 Latency: {sealedEnvelope.latencyMs}ms
               </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
               <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 break-all">
                 <span className="text-zinc-400 block text-[10px]">
                   Ephemeral X25519 Public Key (SPKI DER B64)
@@ -372,13 +372,13 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
         {decryptedResult && (
           <div className="p-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-mono font-extrabold text-emerald-800 dark:text-emerald-200">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-800 dark:text-emerald-200">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                 <span>
                   LIVE SECRET MANAGER ACCESS &amp; DECRYPTION VERIFIED ({decryptedResult.secretVersionAccessed})
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300">
+              <span className="text-[11px] text-emerald-700 dark:text-emerald-300">
                 Ed25519: VALID · X25519 ECDH: VALID · AES-256-GCM AuthTag: VALID ({decryptedResult.latencyMs}ms)
               </span>
             </div>
@@ -391,17 +391,17 @@ export default function Wave14QuantumTimeTravelDoctorStudio({
         {pqcTamperResult && (
           <div className="p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-mono font-extrabold text-amber-800 dark:text-amber-200">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-amber-800 dark:text-amber-200">
                 <ShieldCheck className="w-4 h-4 text-amber-500" />
                 <span>
                   DUAL-LAYER PQC 1-BIT TAMPER-REJECTION PROOF ({pqcTamperResult.secretVersionTested})
                 </span>
               </div>
-              <span className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+              <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                 Ed25519 Rejected Tamper: {String(!pqcTamperResult.tamperedEd25519Verified).toUpperCase()} · AES-256-GCM AuthTag Rejected: {String(pqcTamperResult.aesGcmRejectedTamper).toUpperCase()}
               </span>
             </div>
-            <div className="text-xs font-mono text-zinc-800 dark:text-zinc-200">
+            <div className="text-xs text-zinc-800 dark:text-zinc-200">
               {pqcTamperResult.proofSummary}
             </div>
           </div>

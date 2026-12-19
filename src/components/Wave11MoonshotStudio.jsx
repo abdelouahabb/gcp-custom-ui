@@ -774,10 +774,10 @@ export default function Wave11MoonshotStudio({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 RELEASE &amp; MULTI-PROJECT GOVERNANCE STUDIO (100% LIVE GCP APIS)
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                 CLOUD DEPLOY + FIRESTORE NOSQL + ACTIVE ASSIST RECOMMENDER + MULTI-PROJECT MATRIX
               </span>
             </div>
@@ -813,7 +813,7 @@ export default function Wave11MoonshotStudio({
               value={region}
               onChange={(e) => setRegion(e.target.value)}
               title="Select target Google Cloud region for Cloud Deploy & Active Assist Recommender"
-              className="px-3 py-2 rounded-xl text-xs font-mono font-bold bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
             >
               <option value="us-central1">us-central1 (Iowa)</option>
               <option value="us-east1">us-east1 (S. Carolina)</option>
@@ -828,7 +828,7 @@ export default function Wave11MoonshotStudio({
               type="button"
               onClick={handleDownloadExecutiveReport}
               title="Download printable Executive HTML/PDF Architecture & Readiness Dossier for clients"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-mono font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export Client Dossier (.html)</span>
@@ -839,7 +839,7 @@ export default function Wave11MoonshotStudio({
               onClick={fetchWave11Overview}
               disabled={loading}
               title="Refresh live Wave 11 telemetry from Google Cloud REST APIs"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -868,12 +868,12 @@ export default function Wave11MoonshotStudio({
                 }`}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-mono font-extrabold truncate flex items-center gap-1.5">
+                  <div className="text-xs font-extrabold truncate flex items-center gap-1.5">
                     <Icon className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{tab.label}</span>
                   </div>
                   <div
-                    className={`text-[10px] font-mono mt-0.5 truncate ${
+                    className={`text-[10px] mt-0.5 truncate ${
                       isActive
                         ? 'text-zinc-900/80'
                         : 'text-zinc-500 dark:text-zinc-400'
@@ -897,46 +897,46 @@ export default function Wave11MoonshotStudio({
                 <PlusCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span>Provision Live Cloud Deploy Canary Pipeline</span>
               </h3>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                 GA · LIVE REST API
               </span>
             </div>
 
             <form onSubmit={handleCreatePipeline} className="space-y-3">
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
                   Delivery Pipeline ID
                 </label>
                 <input
                   type="text"
                   value={pipelineId}
                   onChange={(e) => setPipelineId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
                   Pipeline Architecture Description
                 </label>
                 <input
                   type="text"
                   value={pipelineDesc}
                   onChange={(e) => setPipelineDesc(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
                   Progressive Canary Traffic Split Strategy
                 </label>
                 <select
                   value={canaryProfile}
                   onChange={(e) => setCanaryProfile(e.target.value)}
                   disabled={!enableCanary}
-                  className="w-full px-3 py-2 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 disabled:opacity-50"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 disabled:opacity-50"
                 >
                   <option value="25,50">Standard 3-Phase Canary (25% → 50% → 100%)</option>
                   <option value="10,25,50">Cautious 4-Phase Canary (10% → 25% → 50% → 100%)</option>
@@ -946,7 +946,7 @@ export default function Wave11MoonshotStudio({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono cursor-pointer">
+                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={enableCanary}
@@ -954,7 +954,7 @@ export default function Wave11MoonshotStudio({
                   />
                   <span>Progressive Canary</span>
                 </label>
-                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono cursor-pointer">
+                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={verifyCanary}
@@ -963,7 +963,7 @@ export default function Wave11MoonshotStudio({
                   />
                   <span>Auto-Verify Job</span>
                 </label>
-                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono cursor-pointer">
+                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={requireProdApproval}
@@ -977,7 +977,7 @@ export default function Wave11MoonshotStudio({
                 <button
                   type="submit"
                   disabled={creatingPipeline}
-                  className="flex-1 py-2.5 px-4 rounded-md text-xs font-mono font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 px-4 rounded-md text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {creatingPipeline
                     ? 'Provisioning Targets & Pipeline on clouddeploy.googleapis.com...'
@@ -986,7 +986,7 @@ export default function Wave11MoonshotStudio({
                 <button
                   type="button"
                   onClick={() => setShowDeployYamlPreview((v) => !v)}
-                  className="py-2.5 px-3 rounded-md text-xs font-mono font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                  className="py-2.5 px-3 rounded-md text-xs font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                 >
                   {showDeployYamlPreview ? 'Hide YAML' : 'clouddeploy.yaml'}
                 </button>
@@ -1034,7 +1034,7 @@ serialPipeline:
               </div>
             )}
 
-            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 space-y-1">
+            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-400 space-y-1">
               <div className="font-bold text-zinc-800 dark:text-zinc-200">
                 What this executes on Google Cloud:
               </div>
@@ -1058,7 +1058,7 @@ serialPipeline:
                 <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50">
                   Live Delivery Pipelines in {region} ({pipelines.length})
                 </h3>
-                <span className="text-xs font-mono text-zinc-500">
+                <span className="text-xs text-zinc-500">
                   Targets: {targets.length} · Recent Cloud Builds:{' '}
                   {recentBuilds.length}
                 </span>
@@ -1066,7 +1066,7 @@ serialPipeline:
 
               {pipelines.length === 0 ? (
                 <div className="p-6 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-center space-y-2">
-                  <div className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                  <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                     No Google Cloud Deploy pipelines found in {region} yet.
                   </div>
                   <div className="text-[11px] text-zinc-500">
@@ -1084,11 +1084,11 @@ serialPipeline:
                         className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="font-mono font-extrabold text-sm text-zinc-950 dark:text-white">
+                          <div className="font-extrabold text-sm text-zinc-950 dark:text-white">
                             {p.name}
                           </div>
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                               {p.readyCondition}
                             </span>
                             {onRunInShell && (
@@ -1096,7 +1096,7 @@ serialPipeline:
                                 type="button"
                                 onClick={() => onRunInShell(releaseCli)}
                                 title="Promote a new release across this pipeline in Cloud Shell"
-                                className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                                className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                               >
                                 + Create Release CLI
                               </button>
@@ -1106,7 +1106,7 @@ serialPipeline:
                               disabled={deletingPipelineId === p.name}
                               onClick={() => handleDeletePipeline(p.name)}
                               title={`Delete Cloud Deploy pipeline "${p.name}" and its targets in ${region}`}
-                              className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer disabled:opacity-50"
+                              className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer disabled:opacity-50"
                             >
                               {deletingPipelineId === p.name ? 'Deleting...' : 'Delete'}
                             </button>
@@ -1139,14 +1139,14 @@ serialPipeline:
 
               {targets.length > 0 && (
                 <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                  <div className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                  <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                     Registered Cloud Deploy Targets ({targets.length})
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {targets.map((t) => (
                       <div
                         key={t.fullName || t.name}
-                        className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono flex items-center justify-between"
+                        className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs flex items-center justify-between"
                       >
                         <div>
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -1185,7 +1185,7 @@ serialPipeline:
                   type="button"
                   onClick={handleCreateFirestoreDb}
                   disabled={creatingDb}
-                  className="px-2.5 py-1 rounded-md text-[10px] font-mono font-extrabold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                 >
                   {creatingDb ? 'Creating (default)...' : 'Init (default) DB'}
                 </button>
@@ -1194,7 +1194,7 @@ serialPipeline:
 
             {/* 5 Enterprise NoSQL Document Presets */}
             <div className="space-y-1.5">
-              <div className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+              <div className="text-[10px] uppercase text-zinc-500 font-bold">
                 1-Click Enterprise Document Templates:
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -1203,7 +1203,7 @@ serialPipeline:
                     key={preset.id}
                     type="button"
                     onClick={() => handleApplyFirestorePreset(preset)}
-                    className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold border transition-colors cursor-pointer ${
+                    className={`px-2 py-1 rounded-md text-[10px] font-bold border transition-colors cursor-pointer ${
                       docIdInput === preset.id
                         ? 'bg-emerald-600 text-white border-emerald-600'
                         : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
@@ -1218,47 +1218,47 @@ serialPipeline:
             <form onSubmit={handleUpsertFirestoreDoc} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
                     Collection ID
                   </label>
                   <input
                     type="text"
                     value={collectionId}
                     onChange={(e) => setCollectionId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
                     Document ID
                   </label>
                   <input
                     type="text"
                     value={docIdInput}
                     onChange={(e) => setDocIdInput(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
                   JSON Document Fields (Typed Firestore REST Wire Format)
                 </label>
                 <textarea
                   rows={7}
                   value={docJsonInput}
                   onChange={(e) => setDocJsonInput(e.target.value)}
-                  className="w-full p-3 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="w-full p-3 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={savingDoc}
-                className="w-full py-2.5 px-4 rounded-md text-xs font-mono font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-md text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
               >
                 {savingDoc
                   ? 'Writing to firestore.googleapis.com/v1...'
@@ -1284,13 +1284,13 @@ serialPipeline:
                   value={docSearchQuery}
                   onChange={(e) => setDocSearchQuery(e.target.value)}
                   placeholder="Filter docs by ID or field..."
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                 />
                 {firestoreDocs.length > 0 && (
                   <button
                     type="button"
                     onClick={() => handleExportFirestoreCollection(firestoreDocs)}
-                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 cursor-pointer"
                   >
                     Export JSON ({firestoreDocs.length})
                   </button>
@@ -1308,7 +1308,7 @@ serialPipeline:
                   return (
                     <div
                       key={db.fullName || db.name}
-                      className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono flex items-center justify-between gap-2"
+                      className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs flex items-center justify-between gap-2"
                     >
                       <div>
                         <div className="font-extrabold text-zinc-900 dark:text-white">
@@ -1345,7 +1345,7 @@ serialPipeline:
 
             {firestoreDocs.length === 0 ? (
               <div className="p-6 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-center space-y-1.5">
-                <div className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                   No documents in collection &ldquo;{collectionId}&rdquo; yet.
                 </div>
                 <div className="text-[11px] text-zinc-500">
@@ -1369,11 +1369,11 @@ serialPipeline:
                       className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-extrabold text-xs text-zinc-950 dark:text-white">
+                        <span className="font-extrabold text-xs text-zinc-950 dark:text-white">
                           {doc.collectionId}/{doc.id}
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono text-zinc-500">
+                          <span className="text-[10px] text-zinc-500">
                             {doc.updateTime
                               ? new Date(doc.updateTime).toLocaleString()
                               : ''}
@@ -1387,7 +1387,7 @@ serialPipeline:
                                 onShowToast(`Loaded "${doc.id}" into editor for live modification.`);
                               }
                             }}
-                            className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 cursor-pointer"
+                            className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 cursor-pointer"
                           >
                             Load in Editor
                           </button>
@@ -1426,7 +1426,7 @@ serialPipeline:
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-full text-xs font-mono font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   Save ${wave11Data?.finopsQuotas?.totalMonthlySavingsUsd ?? 0}/mo
                 </span>
                 {onSelectStudioTab && (
@@ -1437,7 +1437,7 @@ serialPipeline:
                         spotlightLabel: 'FinOps Zombie Reaper & Rightsizing',
                       })
                     }
-                    className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                    className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                   >
                     Open FinOps Studio →
                   </button>
@@ -1448,7 +1448,7 @@ serialPipeline:
             {recommendations.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center p-6 rounded-xl bg-emerald-500/5 border border-emerald-500/20 text-center space-y-1.5">
                 <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto" />
-                <div className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                   Zero Active Waste or Over-Provisioned Resources Flagged in {region}
                 </div>
                 <div className="text-[11px] text-zinc-500">
@@ -1464,10 +1464,10 @@ serialPipeline:
                       className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                           {rec.category} · {rec.priority}
                         </span>
-                        <span className="text-xs font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
                           -${rec.estimatedMonthlySavingsUsd}/mo
                         </span>
                       </div>
@@ -1479,7 +1479,7 @@ serialPipeline:
                           type="button"
                           disabled={actingRecId === rec.fullName}
                           onClick={() => handleRecommenderAction(rec, 'MARK_CLAIMED')}
-                          className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-50"
                         >
                           Claim &amp; Track
                         </button>
@@ -1487,7 +1487,7 @@ serialPipeline:
                           type="button"
                           disabled={actingRecId === rec.fullName}
                           onClick={() => handleRecommenderAction(rec, 'MARK_DISMISSED')}
-                          className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 cursor-pointer disabled:opacity-50"
                         >
                           Dismiss
                         </button>
@@ -1519,12 +1519,12 @@ serialPipeline:
                 value={quotaSearch}
                 onChange={(e) => setQuotaSearch(e.target.value)}
                 placeholder="Search metric (e.g. CPUS, GPUS, ADDRESSES)..."
-                className="px-3 py-1.5 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                className="px-3 py-1.5 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
               />
               <select
                 value={quotaCategoryFilter}
                 onChange={(e) => setQuotaCategoryFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                className="px-3 py-1.5 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
               >
                 <option value="ALL">All Quota Metrics ({regionalQuotas.length})</option>
                 <option value="ELEVATED">Elevated / Critical (&gt;0% Used)</option>
@@ -1582,13 +1582,13 @@ serialPipeline:
                     >
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                          <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                             {q.metric}{' '}
                             <span className="text-zinc-500 font-normal">
                               ({q.region})
                             </span>
                           </div>
-                          <div className="text-[11px] font-mono text-zinc-500">
+                          <div className="text-[11px] text-zinc-500">
                             Usage: {usageStr} / Limit: {limitStr}
                           </div>
                         </div>
@@ -1602,7 +1602,7 @@ serialPipeline:
                             {copiedKey === `quota-${idx}` ? 'Copied CLI!' : '+ Request Bump CLI'}
                           </button>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                               q.status === 'CRITICAL'
                                 ? 'bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30'
                                 : q.status === 'ELEVATED'
@@ -1658,7 +1658,7 @@ serialPipeline:
                 type="button"
                 onClick={handleRunMultiProjectScan}
                 disabled={loadingMultiProject}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-mono font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${
@@ -1675,7 +1675,7 @@ serialPipeline:
 
             {multiProjectData?.projects && (
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs font-mono">
+                <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[10px] uppercase text-zinc-500">
                       <th className="py-2.5 px-3">Project ID &amp; Name</th>
@@ -1708,7 +1708,7 @@ serialPipeline:
                                 {p.projectId}
                               </span>
                               {isCurrent && (
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-extrabold bg-blue-600 text-white">
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-blue-600 text-white">
                                   CURRENT PROJECT
                                 </span>
                               )}
@@ -1785,7 +1785,7 @@ serialPipeline:
                 type="button"
                 onClick={handleRunStressAudit}
                 disabled={runningStressAudit}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-mono font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Activity
                   className={`w-3.5 h-3.5 ${
@@ -1803,7 +1803,7 @@ serialPipeline:
             {stressAuditData && (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-mono">
+                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <div className="text-[10px] uppercase text-zinc-500">
                       Studios Verified
                     </div>
@@ -1812,7 +1812,7 @@ serialPipeline:
                       {stressAuditData.totalStudiosProbed}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-mono">
+                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <div className="text-[10px] uppercase text-zinc-500">
                       Average Latency
                     </div>
@@ -1820,7 +1820,7 @@ serialPipeline:
                       {stressAuditData.avgLatencyMs}ms
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-mono">
+                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <div className="text-[10px] uppercase text-zinc-500">
                       P95 Latency
                     </div>
@@ -1828,7 +1828,7 @@ serialPipeline:
                       {stressAuditData.p95LatencyMs}ms
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-mono">
+                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <div className="text-[10px] uppercase text-zinc-500">
                       Synthetic Data
                     </div>
@@ -1839,7 +1839,7 @@ serialPipeline:
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs font-mono">
+                  <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[10px] uppercase text-zinc-500">
                         <th className="py-2 px-3">Studio</th>
@@ -1893,7 +1893,7 @@ serialPipeline:
                                     }
                                   )
                                 }
-                                className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 cursor-pointer"
+                                className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 cursor-pointer"
                               >
                                 Jump →
                               </button>
@@ -1930,7 +1930,7 @@ serialPipeline:
                   <button
                     type="button"
                     onClick={() => onRunInShell(selfHostData.cliOneLiner)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-mono font-extrabold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                   >
                     <Terminal className="w-3.5 h-3.5" />
                     <span>Deploy in Cloud Shell</span>
@@ -1941,7 +1941,7 @@ serialPipeline:
                   onClick={() =>
                     handleCopy('cli', selfHostData?.cliOneLiner || '')
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono font-bold bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 cursor-pointer"
                 >
                   {copiedKey === 'cli' ? (
                     <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -1961,7 +1961,7 @@ serialPipeline:
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                  <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                     Dockerfile (Multi-Stage Node 22 + gcloud SDK + Python3 PTY)
                   </span>
                   <button
@@ -1972,7 +1972,7 @@ serialPipeline:
                         selfHostData?.files?.dockerfile || ''
                       )
                     }
-                    className="text-[11px] font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                   >
                     {copiedKey === 'dockerfile' ? 'Copied!' : 'Copy Dockerfile'}
                   </button>
@@ -1984,7 +1984,7 @@ serialPipeline:
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                  <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                     cloudbuild.yaml (Artifact Registry + Cloud Run Gen2)
                   </span>
                   <button
@@ -1995,7 +1995,7 @@ serialPipeline:
                         selfHostData?.files?.cloudbuildYaml || ''
                       )
                     }
-                    className="text-[11px] font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                   >
                     {copiedKey === 'cloudbuild'
                       ? 'Copied!'

@@ -648,16 +648,16 @@ export default function MermaidArchitectureDiagram({
         >
           <Share2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
           <div className="min-w-0">
-            <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white truncate block group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <span className="text-xs font-extrabold text-zinc-900 dark:text-white truncate block group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
               {title}
             </span>
             {subtitle && (
-              <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate block">
+              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate block">
                 {subtitle}
               </span>
             )}
           </div>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 shrink-0">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 shrink-0">
             {parsed.layers.length} Layers · {parsed.nodes.length} Nodes ·{' '}
             {parsed.edges.length} Flows
           </span>
@@ -672,7 +672,7 @@ export default function MermaidArchitectureDiagram({
               type="button"
               onClick={() => setViewMode('VISUAL')}
               title="Show rendered interactive SVG C4 diagram"
-              className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+              className={`px-2 py-1 rounded-md text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                 viewMode === 'VISUAL'
                   ? 'bg-blue-600 text-white'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -685,7 +685,7 @@ export default function MermaidArchitectureDiagram({
               type="button"
               onClick={() => setViewMode('SPLIT')}
               title="Show both rendered SVG diagram and Mermaid source code"
-              className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+              className={`px-2 py-1 rounded-md text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                 viewMode === 'SPLIT'
                   ? 'bg-blue-600 text-white'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -698,7 +698,7 @@ export default function MermaidArchitectureDiagram({
               type="button"
               onClick={() => setViewMode('CODE')}
               title="Show raw Mermaid flowchart syntax"
-              className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+              className={`px-2 py-1 rounded-md text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                 viewMode === 'CODE'
                   ? 'bg-blue-600 text-white'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -722,7 +722,7 @@ export default function MermaidArchitectureDiagram({
               >
                 <ZoomOut className="w-3 h-3" />
               </button>
-              <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 px-1">
+              <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-400 px-1">
                 {Math.round(zoom * 100)}%
               </span>
               <button
@@ -740,7 +740,7 @@ export default function MermaidArchitectureDiagram({
                   key={preset}
                   type="button"
                   onClick={() => setZoom(preset)}
-                  className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold cursor-pointer ${
+                  className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer ${
                     Math.abs(zoom - preset) < 0.05
                       ? 'bg-blue-600 text-white'
                       : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
@@ -761,7 +761,7 @@ export default function MermaidArchitectureDiagram({
                     setNodeOffsets({});
                   }}
                   title="Reset Zoom, Pan & Node Positions"
-                  className="px-1.5 py-0.5 text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="px-1.5 py-0.5 text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-2.5 h-2.5" />
                   <span>Reset</span>
@@ -779,7 +779,7 @@ export default function MermaidArchitectureDiagram({
                   ? 'Exit Fullscreen (Esc)'
                   : 'Expand Mermaid Diagram to Fullscreen'
               }
-              className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                 isFullscreen
                   ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
                   : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200'
@@ -804,7 +804,7 @@ export default function MermaidArchitectureDiagram({
               type="button"
               onClick={handleDownloadSvg}
               title="Export rendered C4 architecture diagram as a scalable vector graphic (.svg)"
-              className="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+              className="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Download className="w-3 h-3" />
               <span>Export .svg</span>
@@ -815,7 +815,7 @@ export default function MermaidArchitectureDiagram({
             type="button"
             onClick={handleCopyCode}
             title="Copy Mermaid flowchart code to clipboard"
-            className="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
           >
             {copied ? (
               <>
@@ -839,7 +839,7 @@ export default function MermaidArchitectureDiagram({
               setIsExpanded((v) => !v);
             }}
             title={isExpanded ? 'Collapse diagram to free workspace' : 'Expand interactive Mermaid diagram'}
-            className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
               isExpanded
                 ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 hover:bg-amber-500/25'
                 : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -1205,7 +1205,7 @@ export default function MermaidArchitectureDiagram({
               })}
             </svg>
           </div>
-          <div className="px-2 pt-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-zinc-400">
+          <div className="px-2 pt-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-400">
             <span>
               Zoom (60%–350% · Double-click or Ctrl+Scroll) · Drag background to pan · Drag any node to reposition · Click Fullscreen to expand.
             </span>

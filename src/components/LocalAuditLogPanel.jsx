@@ -259,7 +259,7 @@ export default function LocalAuditLogPanel({ onShowToast, onShowError }) {
                   const isErr = Number(e.status) >= 400;
                   return (
                     <tr key={`${e.ts}-${idx}`} className="hover:bg-zinc-50/70 dark:hover:bg-[#111726]">
-                      <td className="px-3 py-2 font-mono text-[11px] text-zinc-500 whitespace-nowrap">
+                      <td className="px-3 py-2 text-[11px] text-zinc-500 whitespace-nowrap">
                         {String(e.ts || '').slice(0, 19).replace('T', ' ')}
                       </td>
                       <td className="px-3 py-2">
@@ -276,7 +276,7 @@ export default function LocalAuditLogPanel({ onShowToast, onShowError }) {
                           {e.level || (isErr ? 'ERROR' : 'API')}
                         </span>
                       </td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-zinc-800 dark:text-zinc-200">
+                      <td className="px-3 py-2 text-[11px] text-zinc-800 dark:text-zinc-200">
                         <span className="font-bold mr-1.5">{e.method}</span>
                         <span>{e.path}</span>
                       </td>
@@ -285,7 +285,7 @@ export default function LocalAuditLogPanel({ onShowToast, onShowError }) {
                         {e.target && <span className="text-zinc-500">{e.target}</span>}
                         {!e.action && !e.target && <span className="text-zinc-400">—</span>}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono text-[11px] whitespace-nowrap">
+                      <td className="px-3 py-2 text-right text-[11px] whitespace-nowrap">
                         <span className={isErr ? 'text-red-500 font-bold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>
                           HTTP {e.status}
                         </span>

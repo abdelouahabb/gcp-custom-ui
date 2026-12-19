@@ -477,7 +477,7 @@ export default function DataFabricMeshBridge({
                 <div className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100 truncate">
                   {eng.label}
                 </div>
-                <div className="text-xs font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+                <div className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
                   {eng.count} live
                 </div>
               </button>
@@ -499,7 +499,7 @@ export default function DataFabricMeshBridge({
             ) : (
               <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
             )}
-            <span className="font-mono text-[11px]">{mesh.egressVerdict}</span>
+            <span className="text-[11px]">{mesh.egressVerdict}</span>
           </div>
         )}
 
@@ -528,7 +528,7 @@ export default function DataFabricMeshBridge({
                     : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/40'
                 }`}
               >
-                <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold self-start bg-amber-500/20 text-amber-800 dark:text-amber-200">
+                <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold self-start bg-amber-500/20 text-amber-800 dark:text-amber-200">
                   {b.badge}
                 </span>
                 <div className="text-xs font-extrabold leading-snug">{b.title}</div>
@@ -541,7 +541,7 @@ export default function DataFabricMeshBridge({
         {/* Live Asset Pickers */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">GCS Bronze Bucket</label>
+            <label className="block text-[10.5px] text-zinc-500 mb-1">GCS Bronze Bucket</label>
             <input
               type="text"
               value={selectedBucket}
@@ -551,7 +551,7 @@ export default function DataFabricMeshBridge({
             />
           </div>
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">AlloyDB Cluster</label>
+            <label className="block text-[10.5px] text-zinc-500 mb-1">AlloyDB Cluster</label>
             <input
               type="text"
               value={selectedAlloy}
@@ -561,7 +561,7 @@ export default function DataFabricMeshBridge({
             />
           </div>
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">BigQuery Dataset</label>
+            <label className="block text-[10.5px] text-zinc-500 mb-1">BigQuery Dataset</label>
             <input
               type="text"
               value={selectedDataset}
@@ -571,7 +571,7 @@ export default function DataFabricMeshBridge({
             />
           </div>
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">Target Region</label>
+            <label className="block text-[10.5px] text-zinc-500 mb-1">Target Region</label>
             <input
               type="text"
               value={selectedRegion}
@@ -580,7 +580,7 @@ export default function DataFabricMeshBridge({
             />
           </div>
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">Gemini 4 Model</label>
+            <label className="block text-[10.5px] text-zinc-500 mb-1">Gemini 4 Model</label>
             <select
               value={geminiModel}
               onChange={(e) => setGeminiModel(e.target.value)}
@@ -631,7 +631,7 @@ export default function DataFabricMeshBridge({
                   <button
                     type="button"
                     onClick={() => onNavigateTab(bridgeResult.primaryTargetTab)}
-                    className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     Open {bridgeResult.primaryTargetTab.replace(/_STUDIO$/, '').replace(/_/g, ' ')}
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -640,7 +640,7 @@ export default function DataFabricMeshBridge({
                 <button
                   type="button"
                   onClick={copyCode}
-                  className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                   Copy
@@ -648,7 +648,7 @@ export default function DataFabricMeshBridge({
                 <button
                   type="button"
                   onClick={downloadCode}
-                  className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {bridgeResult.filename}
@@ -677,7 +677,7 @@ export default function DataFabricMeshBridge({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2 py-1 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-[10.5px] font-mono font-bold">
+            <span className="px-2 py-1 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-[10.5px] font-bold">
               Model: {geminiModel} · 768-d SCaNN
             </span>
           </div>
@@ -686,7 +686,7 @@ export default function DataFabricMeshBridge({
         {/* Source Document Editor */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+            <label className="block text-[10.5px] text-zinc-500 mb-1">
               GCS Object Filename (uploaded to <code>docs/</code>)
             </label>
             <input
@@ -697,7 +697,7 @@ export default function DataFabricMeshBridge({
             />
           </div>
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+            <label className="block text-[10.5px] text-zinc-500 mb-1">
               Document Title
             </label>
             <input
@@ -709,7 +709,7 @@ export default function DataFabricMeshBridge({
           </div>
         </div>
         <div>
-          <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+          <label className="block text-[10.5px] text-zinc-500 mb-1">
             Document Content (Markdown / Architecture Brief)
           </label>
           <textarea
@@ -736,7 +736,7 @@ export default function DataFabricMeshBridge({
                 Stage 1 · Upload to GCS
               </span>
               {ragStage1?.ok && (
-                <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                   {ragStage1.durationMs}ms
                 </span>
               )}
@@ -759,7 +759,7 @@ export default function DataFabricMeshBridge({
               </span>
             </button>
             {ragStage1?.ok && (
-              <div className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-300 break-all space-y-0.5">
+              <div className="text-[10.5px] text-emerald-700 dark:text-emerald-300 break-all space-y-0.5">
                 <div>{ragStage1.gcsUri}</div>
                 <div className="text-zinc-500">{ragStage1.sizeBytes} bytes · gen {ragStage1.generation}</div>
               </div>
@@ -780,7 +780,7 @@ export default function DataFabricMeshBridge({
                 Stage 2 · BQ + Gemini 4 Embed
               </span>
               {ragStage2?.ok && (
-                <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                   {ragStage2.durationMs}ms
                 </span>
               )}
@@ -803,7 +803,7 @@ export default function DataFabricMeshBridge({
               </span>
             </button>
             {ragStage2?.ok && (
-              <div className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-300 space-y-1">
+              <div className="text-[10.5px] text-emerald-700 dark:text-emerald-300 space-y-1">
                 <div className="truncate" title={ragStage2.bigqueryTable}>
                   Table: {ragStage2.bigqueryTable.split('.').slice(-2).join('.')}
                 </div>
@@ -829,7 +829,7 @@ export default function DataFabricMeshBridge({
                 Stage 3 · AlloyDB SCaNN Index
               </span>
               {ragStage3?.ok && (
-                <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                   {ragStage3.durationMs}ms
                 </span>
               )}
@@ -852,7 +852,7 @@ export default function DataFabricMeshBridge({
               </span>
             </button>
             {ragStage3?.ok && (
-              <div className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-300 space-y-0.5">
+              <div className="text-[10.5px] text-emerald-700 dark:text-emerald-300 space-y-0.5">
                 <div>{ragStage3.indexName} ({ragStage3.indexMethod})</div>
                 <div className="text-zinc-500">
                   {ragStage3.totalDocsIndexed} doc(s) indexed · {ragStage3.container}
@@ -870,7 +870,7 @@ export default function DataFabricMeshBridge({
               Stage 4 · Live Sub-5ms AlloyDB Omni SCaNN Semantic Search + Gemini 4 Grounded RAG
             </span>
             {ragSearchResult?.pgExecutionMs !== null && ragSearchResult?.pgExecutionMs !== undefined && (
-              <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-extrabold">
+              <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">
                 PostgreSQL SCaNN Execution: {Number(ragSearchResult.pgExecutionMs).toFixed(2)} ms
               </span>
             )}
@@ -907,7 +907,7 @@ export default function DataFabricMeshBridge({
             <div className="space-y-2.5 pt-1">
               {ragSearchResult.groundedAnswer && (
                 <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/35 space-y-1">
-                  <div className="text-[10.5px] font-mono font-bold uppercase text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                  <div className="text-[10.5px] font-bold uppercase text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 shrink-0" />
                     <span>Gemini 4 Grounded RAG Answer ({ragSearchResult.modelUsed})</span>
                   </div>
@@ -919,7 +919,7 @@ export default function DataFabricMeshBridge({
 
               {Array.isArray(ragSearchResult.matches) && ragSearchResult.matches.length > 0 ? (
                 <div className="space-y-1.5">
-                  <div className="text-[10.5px] font-mono font-bold text-zinc-500">
+                  <div className="text-[10.5px] font-bold text-zinc-500">
                     Top-{ragSearchResult.matches.length} Live AlloyDB SCaNN Matches ({ragSearchResult.dsnMasked})
                   </div>
                   {ragSearchResult.matches.map((m, idx) => (
@@ -929,11 +929,11 @@ export default function DataFabricMeshBridge({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-bold text-zinc-900 dark:text-zinc-100">{m.title}</span>
-                        <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10.5px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-bold">
                           Cosine: {Number(m.cosineSimilarity || 0).toFixed(4)}
                         </span>
                       </div>
-                      <div className="font-mono text-[10.5px] text-amber-700 dark:text-amber-300 break-all">
+                      <div className="text-[10.5px] text-amber-700 dark:text-amber-300 break-all">
                         {m.docUri}
                       </div>
                       <div className="text-[11px] text-zinc-600 dark:text-zinc-300">{m.summary}</div>
@@ -941,7 +941,7 @@ export default function DataFabricMeshBridge({
                   ))}
                 </div>
               ) : (
-                <div className="text-xs font-mono text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   No documents indexed in <code>public.cloudpulse_rag_docs</code> yet — run Stages 1 → 3 above first.
                 </div>
               )}
@@ -991,7 +991,7 @@ export default function DataFabricMeshBridge({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+            <label className="block text-[10.5px] text-zinc-500 mb-1">
               Workflow / DAG ID
             </label>
             <input
@@ -1002,7 +1002,7 @@ export default function DataFabricMeshBridge({
             />
           </div>
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+            <label className="block text-[10.5px] text-zinc-500 mb-1">
               Cron Schedule
             </label>
             <div className="relative">
@@ -1040,7 +1040,7 @@ export default function DataFabricMeshBridge({
                 onShowToast?.(`Copied ${orchCompiled.filename}`);
                 setTimeout(() => setCopiedOrch(false), 1800);
               }}
-              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               {copiedOrch ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
               Copy
@@ -1058,7 +1058,7 @@ export default function DataFabricMeshBridge({
                 URL.revokeObjectURL(url);
                 onShowToast?.(`Downloaded ${orchCompiled.filename}`);
               }}
-              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               {orchCompiled?.filename || 'Download'}
@@ -1067,7 +1067,7 @@ export default function DataFabricMeshBridge({
         </div>
 
         {orchDeployReceipt?.ok && (
-          <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/35 text-xs font-mono flex flex-wrap items-center justify-between gap-2 text-emerald-800 dark:text-emerald-200">
+          <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/35 text-xs flex flex-wrap items-center justify-between gap-2 text-emerald-800 dark:text-emerald-200">
             <span className="flex items-center gap-1.5 font-bold">
               <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
               Workflow {orchDeployReceipt.workflowId} ({orchDeployReceipt.actionTaken} in {orchDeployReceipt.region} · {orchDeployReceipt.durationMs}ms)
@@ -1103,14 +1103,14 @@ export default function DataFabricMeshBridge({
         {/* Live Deployed Cloud Workflows in Region */}
         <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300">
+            <span className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
               Live Deployed Cloud Workflows in {selectedRegion} ({liveWorkflows.length})
             </span>
             <button
               type="button"
               onClick={fetchLiveWorkflows}
               disabled={loadingWorkflows}
-              className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 inline-flex items-center gap-1 cursor-pointer"
+              className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-300 inline-flex items-center gap-1 cursor-pointer"
             >
               <RefreshCw className={`w-3 h-3 ${loadingWorkflows ? 'animate-spin' : ''}`} />
               Refresh
@@ -1124,10 +1124,10 @@ export default function DataFabricMeshBridge({
                   className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
-                    <div className="font-mono font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                    <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                       {wf.id}
                     </div>
-                    <div className="text-[10px] font-mono text-zinc-500">
+                    <div className="text-[10px] text-zinc-500">
                       {wf.state} · rev {wf.revisionId || '—'}
                     </div>
                   </div>
@@ -1148,7 +1148,7 @@ export default function DataFabricMeshBridge({
               ))}
             </div>
           ) : (
-            <div className="text-[11px] font-mono text-zinc-500">
+            <div className="text-[11px] text-zinc-500">
               No Cloud Workflows deployed in {selectedRegion} yet — click <strong>Deploy Live to Cloud Workflows</strong> above to ship your first serverless Data Fabric workflow.
             </div>
           )}

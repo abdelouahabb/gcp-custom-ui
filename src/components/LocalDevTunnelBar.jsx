@@ -196,15 +196,15 @@ export default function LocalDevTunnelBar({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[11px] font-mono font-extrabold">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[11px] font-extrabold">
             <Network className="w-3.5 h-3.5" />
             <span>127.0.0.1 ZERO-PUBLIC-IP DEVELOPER BRIDGE</span>
           </span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold">
             <DollarSign className="w-3 h-3" />
             <span>Saves $7.30/mo per Private VM / DB (No Public IPv4 Needed)</span>
           </span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 text-[10px] font-mono">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 text-[10px]">
             <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
             <span>IAP TCP 35.235.240.0/20 + Automatic OIDC Bearer Injection</span>
           </span>
@@ -215,7 +215,7 @@ export default function LocalDevTunnelBar({
             type="button"
             onClick={fetchTunnels}
             disabled={loading}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-[10.5px] cursor-pointer"
           >
             <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh ({activeTunnels.length})</span>
@@ -224,7 +224,7 @@ export default function LocalDevTunnelBar({
             <button
               type="button"
               onClick={onClose}
-              className="text-xs font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 px-1.5 cursor-pointer"
+              className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 px-1.5 cursor-pointer"
             >
               Close
             </button>
@@ -240,7 +240,7 @@ export default function LocalDevTunnelBar({
       <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
           <div>
-            <label className="block text-[10px] font-mono text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-[10px] text-zinc-600 dark:text-zinc-400 mb-1">
               Tunnel Engine Mode
             </label>
             <select
@@ -274,7 +274,7 @@ export default function LocalDevTunnelBar({
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-[10px] text-zinc-600 dark:text-zinc-400 mb-1">
               Target Resource Name
             </label>
             {availableResources.length > 0 ? (
@@ -310,7 +310,7 @@ export default function LocalDevTunnelBar({
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-[10px] text-zinc-600 dark:text-zinc-400 mb-1">
               {targetType === 'COMPUTE_IAP_TCP' ? 'GCP Zone' : 'GCP Region'}
             </label>
             <input
@@ -327,7 +327,7 @@ export default function LocalDevTunnelBar({
 
           <div className="grid grid-cols-2 gap-1.5">
             <div>
-              <label className="block text-[10px] font-mono text-zinc-600 dark:text-zinc-400 mb-1">
+              <label className="block text-[10px] text-zinc-600 dark:text-zinc-400 mb-1">
                 Local 127.0.0.1
               </label>
               <input
@@ -338,7 +338,7 @@ export default function LocalDevTunnelBar({
               />
             </div>
             <div>
-              <label className="block text-[10px] font-mono text-zinc-600 dark:text-zinc-400 mb-1">
+              <label className="block text-[10px] text-zinc-600 dark:text-zinc-400 mb-1">
                 Remote Port
               </label>
               <input
@@ -355,7 +355,7 @@ export default function LocalDevTunnelBar({
               type="button"
               disabled={starting || !resourceName.trim()}
               onClick={() => handleStartTunnel()}
-              className="w-full py-1.5 px-3 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-sm"
+              className="w-full py-1.5 px-3 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-sm"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>
@@ -369,7 +369,7 @@ export default function LocalDevTunnelBar({
 
         {/* Preset Port Chips (1-Click Bind & Launch) */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-[10px] font-mono font-bold text-zinc-500">
+          <span className="text-[10px] font-bold text-zinc-500">
             1-Click Bind Port Presets:
           </span>
           {presets.map((p) => {
@@ -396,7 +396,7 @@ export default function LocalDevTunnelBar({
                     });
                   }
                 }}
-                className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
                   isPresetActive
                     ? 'bg-blue-600 text-white border border-blue-500 shadow-2xs'
                     : 'bg-white dark:bg-zinc-950 hover:bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/40 hover:border-blue-500'
@@ -412,7 +412,7 @@ export default function LocalDevTunnelBar({
       {/* Active Tunnels List */}
       {activeTunnels.length > 0 && (
         <div className="space-y-2">
-          <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
             Active Local Developer Tunnels ({activeTunnels.length})
           </div>
           {activeTunnels.map((t) => {
@@ -424,14 +424,14 @@ export default function LocalDevTunnelBar({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[10.5px] font-mono font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[10.5px] font-extrabold">
                       127.0.0.1:{t.localPort} -&gt; {t.resourceName}:{t.remotePort}
                     </span>
-                    <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400">
+                    <span className="text-[10px] text-zinc-600 dark:text-zinc-400">
                       {t.engine}
                     </span>
                     {t.pid && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[9.5px] font-mono">
+                      <span className="px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[9.5px]">
                         PID {t.pid}
                       </span>
                     )}
@@ -443,7 +443,7 @@ export default function LocalDevTunnelBar({
                         href={t.localUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-mono font-bold inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold inline-flex items-center gap-1"
                       >
                         <span>Open {t.localUrl}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -454,7 +454,7 @@ export default function LocalDevTunnelBar({
                       type="button"
                       disabled={probingId === t.tunnelId}
                       onClick={() => handleProbeTunnel(t.tunnelId)}
-                      className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Zap className="w-3 h-3" />
                       <span>
@@ -469,7 +469,7 @@ export default function LocalDevTunnelBar({
                       onClick={() =>
                         handleCopy(t.cliCommand, `cli-${t.tunnelId}`)
                       }
-                      className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 text-[10.5px] font-mono inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 text-[10.5px] inline-flex items-center gap-1 cursor-pointer"
                     >
                       {copiedKey === `cli-${t.tunnelId}` ? (
                         <>
@@ -487,7 +487,7 @@ export default function LocalDevTunnelBar({
                     <button
                       type="button"
                       onClick={() => handleStopTunnel(t.tunnelId)}
-                      className="px-2.5 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 border border-red-500/30 text-[10.5px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 border border-red-500/30 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Square className="w-3 h-3 fill-current" />
                       <span>Stop</span>
@@ -529,7 +529,7 @@ export default function LocalDevTunnelBar({
                 {/* Live Probe Output */}
                 {probe && (
                   <div
-                    className={`p-2 rounded border text-[10.5px] font-mono flex flex-wrap items-center justify-between gap-2 ${
+                    className={`p-2 rounded border text-[10.5px] flex flex-wrap items-center justify-between gap-2 ${
                       probe.tcpReachable
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                         : 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'

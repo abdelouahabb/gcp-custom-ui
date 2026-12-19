@@ -334,7 +334,7 @@ function MermaidFlowchartSvg({ dsl, topology = [], onNodeClick }) {
 
   return (
     <div className="w-full overflow-x-auto rounded-xl bg-[#0d1117] border border-zinc-800 p-2.5 shadow-inner space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px] font-mono text-zinc-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px] text-zinc-400">
         <span>
           ✥ Interactive Canvas: Drag any Node or Subgraph container to move it (click a node without dragging to open its Studio)
         </span>
@@ -885,10 +885,10 @@ export default function EnterpriseStackPipelineBar({
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-mono font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                 Enterprise 6-Stage Production Stack & Pipeline Glue
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 {blueprint?.counts?.totalResources ?? 'Live'} Resources Linked
               </span>
             </div>
@@ -951,7 +951,7 @@ export default function EnterpriseStackPipelineBar({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-mono font-extrabold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
                   Reverse-Terraform & IaC Synthesizer
                 </span>
                 <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
@@ -989,7 +989,7 @@ export default function EnterpriseStackPipelineBar({
               <button
                 type="button"
                 onClick={() => setSelectedArtifactTab('mainTf')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   selectedArtifactTab === 'mainTf'
                     ? 'bg-indigo-600 text-white'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
@@ -1000,7 +1000,7 @@ export default function EnterpriseStackPipelineBar({
               <button
                 type="button"
                 onClick={() => setSelectedArtifactTab('importsTf')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   selectedArtifactTab === 'importsTf'
                     ? 'bg-indigo-600 text-white'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
@@ -1011,7 +1011,7 @@ export default function EnterpriseStackPipelineBar({
               <button
                 type="button"
                 onClick={() => setSelectedArtifactTab('cloudBuildYaml')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   selectedArtifactTab === 'cloudBuildYaml'
                     ? 'bg-indigo-600 text-white'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
@@ -1022,7 +1022,7 @@ export default function EnterpriseStackPipelineBar({
               <button
                 type="button"
                 onClick={() => setSelectedArtifactTab('pipelineDeploySh')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   selectedArtifactTab === 'pipelineDeploySh'
                     ? 'bg-indigo-600 text-white'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
@@ -1113,7 +1113,7 @@ export default function EnterpriseStackPipelineBar({
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
-                    className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-mono font-extrabold shrink-0 ${
+                    className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-extrabold shrink-0 ${
                       isHighlighted
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
@@ -1136,7 +1136,7 @@ export default function EnterpriseStackPipelineBar({
 
               <div className="mt-2 flex items-center justify-between gap-1">
                 <span
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold truncate ${
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold truncate ${
                     isActionRecommended
                       ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                       : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
@@ -1158,7 +1158,7 @@ export default function EnterpriseStackPipelineBar({
                       navigateOrScrollToStudio(stage.targetTab);
                     }}
                     title={`Jump directly to ${stage.shortTitle} Studio`}
-                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-blue-500/10 hover:bg-blue-600 hover:text-white text-blue-600 dark:text-blue-400 text-[10px] font-mono font-bold transition-colors shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-blue-500/10 hover:bg-blue-600 hover:text-white text-blue-600 dark:text-blue-400 text-[10px] font-bold transition-colors shrink-0 cursor-pointer"
                   >
                     <span>Go</span>
                     <ArrowRight className="w-2.5 h-2.5" />
@@ -1181,7 +1181,7 @@ export default function EnterpriseStackPipelineBar({
                   <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                     {activeStage.title || activeStage.shortTitle}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                     {activeStage.metricBadge}
                   </span>
                 </div>
@@ -1227,7 +1227,7 @@ export default function EnterpriseStackPipelineBar({
                   <button
                     type="button"
                     onClick={() => onRunInShell(activeStage.cliCmd)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border border-zinc-700 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border border-zinc-700 transition-colors cursor-pointer"
                   >
                     <Terminal className="w-3.5 h-3.5" />
                     <span>Verify Stage in Cloud Shell</span>
@@ -1250,13 +1250,13 @@ export default function EnterpriseStackPipelineBar({
                   onClick={() => setMermaidExpanded((prev) => !prev)}
                   className="flex items-center gap-2 flex-wrap cursor-pointer select-none"
                 >
-                  <span className="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-mono font-extrabold uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
                     Mermaid flowchart LR
                   </span>
                   <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     Stage {activeStage.stepNumber} Interactive Architecture & Dataflow Diagram
                   </span>
-                  <span className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
+                  <span className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
                     (Draggable SVG Nodes & Subgraphs)
                   </span>
                 </div>
@@ -1265,7 +1265,7 @@ export default function EnterpriseStackPipelineBar({
                   <button
                     type="button"
                     onClick={() => setMermaidExpanded((prev) => !prev)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                       mermaidExpanded
                         ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700'
                         : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm'
@@ -1288,7 +1288,7 @@ export default function EnterpriseStackPipelineBar({
                       <button
                         type="button"
                         onClick={() => setMermaidViewMode('VISUAL')}
-                        className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold transition-colors cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold transition-colors cursor-pointer ${
                           mermaidViewMode === 'VISUAL'
                             ? 'bg-indigo-600 text-white shadow-sm'
                             : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
@@ -1299,7 +1299,7 @@ export default function EnterpriseStackPipelineBar({
                       <button
                         type="button"
                         onClick={() => setMermaidViewMode('CODE')}
-                        className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold transition-colors cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold transition-colors cursor-pointer ${
                           mermaidViewMode === 'CODE'
                             ? 'bg-indigo-600 text-white shadow-sm'
                             : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
@@ -1318,7 +1318,7 @@ export default function EnterpriseStackPipelineBar({
                               )
                             }
                             title="Copy Stage Mermaid diagram wrapped in ```mermaid markdown block for GitHub / Notion / Docs"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-mono font-semibold bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-semibold bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 cursor-pointer"
                           >
                             {copiedKey === `mmd-stage-${activeStage.id}` ? (
                               <>
@@ -1340,7 +1340,7 @@ export default function EnterpriseStackPipelineBar({
                                 activeStage.mermaidDsl
                               )
                             }
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] font-mono font-semibold bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] font-semibold bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 cursor-pointer"
                           >
                             <Download className="w-3 h-3" />
                             <span>.mmd</span>
@@ -1401,13 +1401,13 @@ export default function EnterpriseStackPipelineBar({
                       className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 transition-colors cursor-pointer flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="text-[10px] font-mono uppercase text-blue-600 dark:text-blue-400 font-bold">
+                        <div className="text-[10px] uppercase text-blue-600 dark:text-blue-400 font-bold">
                           {item.kind}
                         </div>
                         <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                           {item.name}
                         </div>
-                        <div className="text-[10px] font-mono text-zinc-500 truncate">
+                        <div className="text-[10px] text-zinc-500 truncate">
                           {item.meta}
                         </div>
                       </div>

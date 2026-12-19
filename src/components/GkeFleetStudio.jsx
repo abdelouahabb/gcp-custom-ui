@@ -593,7 +593,7 @@ spec:
       <div className="rounded-[12px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-4 sm:p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px] font-mono">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px]">
               <Sparkles className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>
                 DEDICATED GOOGLE KUBERNETES ENGINE (GKE) AUTOPILOT & SPOT GPU STUDIO
@@ -641,49 +641,49 @@ spec:
         {/* 4 KPI Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
           <div className="p-3 rounded-[10px] bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Live GKE Clusters
             </div>
             <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
               {clustersList.length} Cluster(s) ({autopilotCount} Autopilot)
             </div>
-            <div className="text-[11px] text-blue-600 dark:text-blue-400 font-mono">
+            <div className="text-[11px] text-blue-600 dark:text-blue-400">
               container.googleapis.com/v1
             </div>
           </div>
 
           <div className="p-3 rounded-[10px] bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               GKE Free Tier Management Credit
             </div>
             <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
               $74.40/mo Covered
             </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               $0.00/hr idle fee on 1st Zonal/Autopilot cluster
             </div>
           </div>
 
           <div className="p-3 rounded-[10px] bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Workload Identity OIDC Pool
             </div>
-            <div className="text-sm font-extrabold text-blue-600 dark:text-blue-400 mt-1 truncate font-mono">
+            <div className="text-sm font-extrabold text-blue-600 dark:text-blue-400 mt-1 truncate">
               {projectId}.svc.id.goog
             </div>
-            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
+            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">
               Zero static JSON SA keys required
             </div>
           </div>
 
           <div className="p-3 rounded-[10px] bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Spot GPU Node-Pool FinOps
             </div>
             <div className="text-lg font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">
               -${monthlyGpuSavingsUsd.toLocaleString()}/mo (-68%)
             </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               {gpuCount}x {selectedGpuObj.flag} Spot vs On-Demand
             </div>
           </div>
@@ -771,7 +771,7 @@ spec:
                 <ShieldCheck className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
                 <span>1-Click GKE Compliance & Cluster Deployer</span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[10px] font-mono font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[10px] font-bold">
                 {isCustom
                   ? 'UNLOCKED CUSTOM'
                   : `ENFORCING ${gkeBlueprint.toUpperCase()}`}
@@ -837,7 +837,7 @@ spec:
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   GKE Cluster Name
                 </label>
                 <input
@@ -845,12 +845,12 @@ spec:
                   required
                   value={clusterName}
                   onChange={(e) => setClusterName(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Operation Mode {isZeroTrustEnclave ? '[LOCKED]' : ''}
                 </label>
                 <select
@@ -862,7 +862,7 @@ spec:
                       ? 'Locked to GKE Autopilot by Zero-Trust Enclave Blueprint'
                       : 'Choose GKE Autopilot ($0.00 idle nodes) or GKE Standard (Custom GPU node pools)'
                   }
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100 disabled:opacity-60"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 disabled:opacity-60"
                 >
                   <option value="AUTOPILOT">AUTOPILOT (Serverless K8s)</option>
                   <option value="STANDARD">STANDARD (Custom GPU Nodes)</option>
@@ -870,13 +870,13 @@ spec:
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Sovereign Region {!isCustom ? '[LOCKED]' : ''}
                 </label>
                 <select
                   value={clusterRegion}
                   onChange={(e) => setClusterRegion(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   <option value="us-central1" disabled={isGdpr}>
                     {isGdpr ? '[LOCKED] ' : ''}us-central1 (Iowa — Low Carbon)
@@ -908,7 +908,7 @@ spec:
                     ? 'Locked ON by Zero-Trust Compliance Blueprint'
                     : 'Isolate worker nodes from public internet IPv4 addresses'
                 }
-                className={`flex items-center gap-2 p-2 rounded-[8px] border text-xs font-mono ${
+                className={`flex items-center gap-2 p-2 rounded-[8px] border text-xs ${
                   isZeroTrustEnclave
                     ? 'bg-emerald-500/5 border-emerald-500/30 cursor-not-allowed'
                     : 'bg-zinc-50 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 cursor-pointer'
@@ -931,7 +931,7 @@ spec:
                     ? 'Locked ON: Workload Identity eliminates static JSON keys'
                     : 'Enable OIDC Workload Identity Federation (*.svc.id.goog)'
                 }
-                className={`flex items-center gap-2 p-2 rounded-[8px] border text-xs font-mono ${
+                className={`flex items-center gap-2 p-2 rounded-[8px] border text-xs ${
                   !isCustom
                     ? 'bg-emerald-500/5 border-emerald-500/30 cursor-not-allowed'
                     : 'bg-zinc-50 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 cursor-pointer'
@@ -954,7 +954,7 @@ spec:
                     ? 'Locked ON: Cryptographic Binary Authorization required'
                     : 'Enforce Binary Authorization container image attestation'
                 }
-                className={`flex items-center gap-2 p-2 rounded-[8px] border text-xs font-mono ${
+                className={`flex items-center gap-2 p-2 rounded-[8px] border text-xs ${
                   isZeroTrustEnclave
                     ? 'bg-emerald-500/5 border-emerald-500/30 cursor-not-allowed'
                     : 'bg-zinc-50 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 cursor-pointer'
@@ -1009,7 +1009,7 @@ spec:
                 <button
                   type="button"
                   onClick={onOpenProvisionGke}
-                  className="text-xs font-mono font-bold text-blue-400 hover:text-blue-300 cursor-pointer"
+                  className="text-xs font-bold text-blue-400 hover:text-blue-300 cursor-pointer"
                 >
                   + Full 5-Step Wizard →
                 </button>
@@ -1027,7 +1027,7 @@ spec:
                     >
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div>
-                          <div className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                          <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                             <span>{c.name}</span>
                             <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[10px]">
                               {c.autopilot ? 'AUTOPILOT' : 'STANDARD'}
@@ -1036,7 +1036,7 @@ spec:
                               {c.status}
                             </span>
                           </div>
-                          <div className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                          <div className="text-[11px] text-zinc-500 mt-0.5">
                             Location: {c.location} · K8s v
                             {c.currentMasterVersion || '1.30'} · Nodes:{' '}
                             {c.currentNodeCount ?? 0} · Security Posture:{' '}
@@ -1051,7 +1051,7 @@ spec:
                               handleCopy(kubeCmd, `kubeconfig (${c.name})`)
                             }
                             title={`Copy: ${kubeCmd}`}
-                            className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 text-[10px] font-mono font-bold cursor-pointer"
+                            className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 text-[10px] font-bold cursor-pointer"
                           >
                             kubeconfig
                           </button>
@@ -1060,7 +1060,7 @@ spec:
                               type="button"
                               onClick={() => onRunInShell(kubeCmd)}
                               title="Connect kubectl in Web Cloud Shell"
-                              className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 text-[10px] font-mono font-bold cursor-pointer"
+                              className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 text-[10px] font-bold cursor-pointer"
                             >
                               Shell
                             </button>
@@ -1072,7 +1072,7 @@ spec:
                               handleDeleteGkeCluster(c.location, c.name)
                             }
                             title={`Delete GKE Cluster ${c.name}`}
-                            className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[10px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                            className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[10px] font-bold cursor-pointer disabled:opacity-50"
                           >
                             {deletingGkeName === c.name ? '...' : 'Delete'}
                           </button>
@@ -1084,10 +1084,10 @@ spec:
               </div>
             ) : (
               <div className="p-6 rounded-[10px] border border-dashed border-zinc-300 dark:border-zinc-800 text-center space-y-2.5">
-                <div className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                   No active GKE clusters running in `{projectId}` ($0.00/hr Kubernetes burn)
                 </div>
-                <p className="text-[11px] font-mono text-zinc-500 max-w-md mx-auto">
+                <p className="text-[11px] text-zinc-500 max-w-md mx-auto">
                   Use the <strong>1-Click GKE Compliance Deployer</strong> on the left or open the <strong>5-Step GKE Compliance Wizard</strong> to launch an Autopilot or Spot GPU cluster.
                 </p>
                 {onOpenProvisionGke && (
@@ -1148,31 +1148,31 @@ spec:
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Deployment Name
                 </label>
                 <input
                   type="text"
                   value={appName}
                   onChange={(e) => setAppName(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Namespace
                 </label>
                 <input
                   type="text"
                   value={appNamespace}
                   onChange={(e) => setAppNamespace(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Pod Replicas
                 </label>
                 <input
@@ -1183,7 +1183,7 @@ spec:
                   onChange={(e) =>
                     setAppReplicas(Math.max(1, Number(e.target.value || 1)))
                   }
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -1191,10 +1191,10 @@ spec:
             {/* 3-Way Container Image Source Selector */}
             <div className="p-3 rounded-[10px] border border-blue-500/30 bg-blue-500/5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-[11px] font-extrabold font-mono uppercase tracking-wider text-blue-400">
+                <label className="text-[11px] font-extrabold uppercase tracking-wider text-blue-400">
                   Container Source (Artifact Registry · GitHub Repo · Custom URI)
                 </label>
-                <span className="text-[10px] font-mono text-zinc-500">
+                <span className="text-[10px] text-zinc-500">
                   {arImages.length} Image(s) in Project Artifact Registry
                 </span>
               </div>
@@ -1246,13 +1246,13 @@ spec:
                 <div className="space-y-2">
                   {arImages.length > 0 ? (
                     <div>
-                      <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10.5px] text-zinc-500 mb-1">
                         Select Container from `{projectId}` Artifact Registry:
                       </label>
                       <select
                         value={appImage}
                         onChange={(e) => setAppImage(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       >
                         {arImages.map((img, i) => {
                           const tag = img.tags?.[0] || 'latest';
@@ -1266,7 +1266,7 @@ spec:
                       </select>
                     </div>
                   ) : (
-                    <div className="p-2.5 rounded-[8px] border border-dashed border-zinc-300 dark:border-zinc-700 text-[11px] font-mono text-zinc-500 flex items-center justify-between gap-2">
+                    <div className="p-2.5 rounded-[8px] border border-dashed border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-500 flex items-center justify-between gap-2">
                       <span>
                         No images found in `{projectId}` Artifact Registry yet.
                       </span>
@@ -1286,7 +1286,7 @@ spec:
                 <div className="space-y-2.5 pt-1 border-t border-blue-500/20">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div className="sm:col-span-2">
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         GitHub Repository HTTPS URL
                       </label>
                       <input
@@ -1294,11 +1294,11 @@ spec:
                         value={ghRepoUrl}
                         onChange={(e) => setGhRepoUrl(e.target.value)}
                         placeholder="https://github.com/owner/repo.git"
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         Branch & Context Dir
                       </label>
                       <div className="grid grid-cols-2 gap-1">
@@ -1307,14 +1307,14 @@ spec:
                           value={ghBranch}
                           onChange={(e) => setGhBranch(e.target.value)}
                           placeholder="main"
-                          className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                         />
                         <input
                           type="text"
                           value={ghContextDir}
                           onChange={(e) => setGhContextDir(e.target.value)}
                           placeholder="."
-                          className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                          className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                         />
                       </div>
                     </div>
@@ -1322,13 +1322,13 @@ spec:
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         Cloud Build Method
                       </label>
                       <select
                         value={ghBuildMethod}
                         onChange={(e) => setGhBuildMethod(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       >
                         <option value="BUILDPACKS">
                           Zero-Dockerfile Buildpacks
@@ -1337,24 +1337,24 @@ spec:
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         Target Artifact Registry Repo
                       </label>
                       <input
                         type="text"
                         value={ghArRepo}
                         onChange={(e) => setGhArRepo(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                      <label className="block text-[10px] text-zinc-500 mb-1">
                         Auto-Deploy to GKE Cluster
                       </label>
                       <select
                         value={ghTargetCluster}
                         onChange={(e) => setGhTargetCluster(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                       >
                         <option value="">Build Image Only (No Auto-Rollout)</option>
                         {clustersList.map((c) => (
@@ -1384,43 +1384,43 @@ spec:
               )}
 
               <div>
-                <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10.5px] text-zinc-500 mb-1">
                   Active Container Image URI (Injected into K8s `deployment.yaml`)
                 </label>
                 <input
                   type="text"
                   value={appImage}
                   onChange={(e) => setAppImage(e.target.value)}
-                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   CPU Request
                 </label>
                 <input
                   type="text"
                   value={appCpuReq}
                   onChange={(e) => setAppCpuReq(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Memory Request
                 </label>
                 <input
                   type="text"
                   value={appMemReq}
                   onChange={(e) => setAppMemReq(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   GPU (`nvidia.com/gpu`)
                 </label>
                 <input
@@ -1431,7 +1431,7 @@ spec:
                   onChange={(e) =>
                     setAppGpuCount(Math.max(0, Number(e.target.value || 0)))
                   }
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -1439,7 +1439,7 @@ spec:
 
           <div className="p-4 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-500 font-mono">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-500">
                 Generated Seccomp-Hardened K8s Manifest (`deployment.yaml`)
               </span>
               <button
@@ -1467,20 +1467,20 @@ spec:
               <Zap className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
               <span>GKE Spot GPU vs. On-Demand Node-Pool FinOps Calculator</span>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold">
+            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
               Spot GPU Savings: -${monthlyGpuSavingsUsd.toLocaleString()}/month
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+              <label className="block text-[11px] text-zinc-500 mb-1">
                 Select NVIDIA GPU Accelerator SKU
               </label>
               <select
                 value={gpuSku}
                 onChange={(e) => setGpuSku(e.target.value)}
-                className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {Object.entries(GPU_SKUS).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -1491,7 +1491,7 @@ spec:
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+              <label className="block text-[11px] text-zinc-500 mb-1">
                 GPU Node Count (`1–16 Nodes`)
               </label>
               <input
@@ -1504,12 +1504,12 @@ spec:
                     Math.max(1, Math.min(16, Number(e.target.value || 1)))
                   )
                 }
-                className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70">
             <div>
               <div className="text-xs text-zinc-500">On-Demand 24/7 Burn</div>
               <div className="text-lg font-extrabold text-red-400 mt-0.5">
@@ -1639,7 +1639,7 @@ spec:
                     <h3 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100">
                       GKE 2027 `ComputeClass` Priority Fallback Cascade, Gateway API (`HTTPRoute`) &amp; Dynamic Workload Scheduler
                     </h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                       ZERO PENDING PODS · AUTO SPOT RE-MIGRATION · NATIVE CANARY
                     </span>
                   </div>
@@ -1650,7 +1650,7 @@ spec:
               </div>
 
               {/* 5 Interactive Controls */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-zinc-50 dark:bg-zinc-900/80 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 font-mono text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-zinc-50 dark:bg-zinc-900/80 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 text-xs">
                 <div>
                   <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                     ComputeClass CRD Name
@@ -1750,7 +1750,7 @@ spec:
               {/* 3-Priority Fallback Cards + YAML Preview */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <div className="lg:col-span-5 space-y-2.5">
-                  <div className="text-xs font-mono font-extrabold text-zinc-800 dark:text-zinc-200">
+                  <div className="text-xs font-extrabold text-zinc-800 dark:text-zinc-200">
                     Declarative 3-Tier Autopilot Hardware Fallback Chain
                   </div>
                   {[
@@ -1780,7 +1780,7 @@ spec:
                   ].map((p, idx) => (
                     <div
                       key={idx}
-                      className={`p-3 rounded-xl border font-mono space-y-1 ${p.color}`}
+                      className={`p-3 rounded-xl border space-y-1 ${p.color}`}
                     >
                       <div className="flex items-center justify-between text-xs font-extrabold">
                         <span>
@@ -1805,7 +1805,7 @@ spec:
                           'ComputeClass + Gateway YAML'
                         )
                       }
-                      className="px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       {copiedLabel === 'ComputeClass + Gateway YAML' ? (
                         <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -1819,7 +1819,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => onRunInShell(applyCliCmd)}
-                        className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Terminal className="w-3.5 h-3.5" />
                         <span>Apply via `kubectl` in Cloud Shell →</span>
@@ -1837,7 +1837,7 @@ spec:
                               () => onSelectTab('CLOUD_RUN', 'CLOUDRUN_TO_GKE')
                             )
                           }
-                          className="px-3 py-1.5 rounded-md bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 rounded-md bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Rocket className="w-3.5 h-3.5" />
                           <span>Transpile Cloud Run → K8s Bundle →</span>
@@ -1855,7 +1855,7 @@ spec:
                                 )
                             )
                           }
-                          className="px-3 py-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Zap className="w-3.5 h-3.5" />
                           <span>Compare in 3-Engine TCO Sizer →</span>
@@ -1867,7 +1867,7 @@ spec:
 
                 <div className="lg:col-span-7 space-y-2.5">
                   {/* Live @skill:gke-compute-classes Profile & 4-Manifest Switcher */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px]">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {[
                         {
@@ -1934,7 +1934,7 @@ spec:
                   </pre>
 
                   {(ccArchitectData?.guardrailsVerified || []).length > 0 && (
-                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-700 dark:text-emerald-300 space-y-1">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-700 dark:text-emerald-300 space-y-1">
                       <div className="font-bold">
                         ✓ Verified `@skill:gke-compute-classes` Guardrails ({loadingCcArchitect ? 'Refreshing...' : `${ccArchitectData?.clusters?.length || 0} Live Clusters · ${ccArchitectData?.commitmentsCount || 0} CUDs`}):
                       </div>

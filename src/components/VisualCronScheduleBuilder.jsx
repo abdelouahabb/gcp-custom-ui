@@ -183,18 +183,18 @@ export default function VisualCronScheduleBuilder({
   return (
     <div className="p-2.5 rounded-xl border border-blue-500/30 bg-blue-500/5 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-blue-700 dark:text-blue-300">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">
           <Clock className="w-3.5 h-3.5 text-blue-500 shrink-0" />
           <span>{label}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold">
+          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
             {humanSummary}
           </span>
           <button
             type="button"
             onClick={() => setShowAdvancedRaw((v) => !v)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-mono text-[10px] hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[10px] hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
             title="Toggle raw 5-field cron expression for advanced users"
           >
             <Sliders className="w-2.5 h-2.5" />
@@ -205,7 +205,7 @@ export default function VisualCronScheduleBuilder({
 
       {/* 1-Click Plain-English Preset Pills */}
       <div className="flex flex-wrap items-center gap-1">
-        <span className="text-[10px] font-mono text-zinc-500 mr-1">
+        <span className="text-[10px] text-zinc-500 mr-1">
           Quick Pick:
         </span>
         {(compact ? QUICK_SCHEDULES.slice(0, 6) : QUICK_SCHEDULES).map((p) => {
@@ -216,7 +216,7 @@ export default function VisualCronScheduleBuilder({
               type="button"
               onClick={() => onChange && onChange(p.cron)}
               title={`${p.desc} (${p.cron})`}
-              className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer ${
                 active
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-blue-500/50'
@@ -231,13 +231,13 @@ export default function VisualCronScheduleBuilder({
       {/* Visual Dropdown Controls (Frequency + Interval / Time / Day) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
         <div>
-          <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+          <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
             How Often to Run
           </label>
           <select
             value={parsed.frequency}
             onChange={(e) => emitCronFromVisual({ frequency: e.target.value })}
-            className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+            className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
           >
             <option value="MINUTES">Every X Minutes</option>
             <option value="HOURS">Every X Hours</option>
@@ -249,7 +249,7 @@ export default function VisualCronScheduleBuilder({
 
         {parsed.frequency === 'MINUTES' && (
           <div className="sm:col-span-2">
-            <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+            <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
               Repeat Interval (Minutes)
             </label>
             <select
@@ -257,7 +257,7 @@ export default function VisualCronScheduleBuilder({
               onChange={(e) =>
                 emitCronFromVisual({ intervalMinutes: e.target.value })
               }
-              className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+              className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
             >
               <option value="1">Every 1 Minute</option>
               <option value="5">Every 5 Minutes</option>
@@ -273,7 +273,7 @@ export default function VisualCronScheduleBuilder({
         {parsed.frequency === 'HOURS' && (
           <>
             <div>
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+              <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
                 Every N Hours
               </label>
               <select
@@ -281,7 +281,7 @@ export default function VisualCronScheduleBuilder({
                 onChange={(e) =>
                   emitCronFromVisual({ intervalHours: e.target.value })
                 }
-                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 <option value="1">Every 1 Hour</option>
                 <option value="2">Every 2 Hours</option>
@@ -293,13 +293,13 @@ export default function VisualCronScheduleBuilder({
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+              <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
                 At Minute Past Hour
               </label>
               <select
                 value={parsed.minute}
                 onChange={(e) => emitCronFromVisual({ minute: e.target.value })}
-                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 <option value="0">:00 (On the hour)</option>
                 <option value="15">:15 (Quarter past)</option>
@@ -313,13 +313,13 @@ export default function VisualCronScheduleBuilder({
         {parsed.frequency === 'DAILY' && (
           <>
             <div>
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+              <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
                 Time of Day (Hour UTC)
               </label>
               <select
                 value={parsed.hour}
                 onChange={(e) => emitCronFromVisual({ hour: e.target.value })}
-                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {HOURS_OPTIONS.map((h) => (
                   <option key={h.value} value={h.value}>
@@ -329,13 +329,13 @@ export default function VisualCronScheduleBuilder({
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+              <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
                 Minute
               </label>
               <select
                 value={parsed.minute}
                 onChange={(e) => emitCronFromVisual({ minute: e.target.value })}
-                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 <option value="0">:00</option>
                 <option value="15">:15</option>
@@ -349,7 +349,7 @@ export default function VisualCronScheduleBuilder({
         {parsed.frequency === 'WEEKLY' && (
           <>
             <div>
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+              <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
                 Day(s) of Week
               </label>
               <select
@@ -357,7 +357,7 @@ export default function VisualCronScheduleBuilder({
                 onChange={(e) =>
                   emitCronFromVisual({ dayOfWeek: e.target.value })
                 }
-                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {DAYS_OF_WEEK.map((d) => (
                   <option key={d.value} value={d.value}>
@@ -367,13 +367,13 @@ export default function VisualCronScheduleBuilder({
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+              <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
                 Time of Day (UTC)
               </label>
               <select
                 value={parsed.hour}
                 onChange={(e) => emitCronFromVisual({ hour: e.target.value })}
-                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {HOURS_OPTIONS.map((h) => (
                   <option key={h.value} value={h.value}>
@@ -388,7 +388,7 @@ export default function VisualCronScheduleBuilder({
         {parsed.frequency === 'MONTHLY' && (
           <>
             <div>
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+              <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
                 Day of Month
               </label>
               <select
@@ -396,7 +396,7 @@ export default function VisualCronScheduleBuilder({
                 onChange={(e) =>
                   emitCronFromVisual({ dayOfMonth: e.target.value })
                 }
-                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={String(d)}>
@@ -406,13 +406,13 @@ export default function VisualCronScheduleBuilder({
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-0.5">
+              <label className="block text-[10px] uppercase text-zinc-500 mb-0.5">
                 Time of Day (UTC)
               </label>
               <select
                 value={parsed.hour}
                 onChange={(e) => emitCronFromVisual({ hour: e.target.value })}
-                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {HOURS_OPTIONS.map((h) => (
                   <option key={h.value} value={h.value}>
@@ -428,14 +428,14 @@ export default function VisualCronScheduleBuilder({
       {/* Optional Raw Cron Expression Input for Power Users */}
       {showAdvancedRaw && (
         <div className="pt-1.5 border-t border-blue-500/20 flex items-center justify-between gap-2">
-          <span className="text-[10px] font-mono text-zinc-500">
+          <span className="text-[10px] text-zinc-500">
             Advanced 5-Field UNIX Cron Expression (<code>min hour day month weekday</code>):
           </span>
           <input
             type="text"
             value={value}
             onChange={(e) => onChange && onChange(e.target.value)}
-            className="w-44 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded px-2 py-1 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+            className="w-44 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded px-2 py-1 text-xs text-zinc-900 dark:text-zinc-100"
           />
         </div>
       )}

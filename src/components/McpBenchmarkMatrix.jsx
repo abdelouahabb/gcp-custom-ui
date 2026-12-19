@@ -133,7 +133,7 @@ export default function McpBenchmarkMatrix({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+          <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
             <BarChart3 className="w-3.5 h-3.5" />
             <span>LIVE MCP ESTATE BENCHMARK · ECHARTS TELEMETRY</span>
           </div>
@@ -176,7 +176,7 @@ export default function McpBenchmarkMatrix({
             data-feature-id="MCP_RUN_BENCHMARK_BTN"
             disabled={runningBenchmark}
             onClick={onRunBenchmark}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-55"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-55"
           >
             {runningBenchmark ? (
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -192,7 +192,7 @@ export default function McpBenchmarkMatrix({
 
       {summary && (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs font-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
             {[
               { label: 'Online / Tested', value: `${summary.onlineCount}/${summary.testedCount}`, tone: 'text-emerald-600 dark:text-emerald-400' },
               { label: 'Fastest Server', value: summary.fastestServer ? `${summary.fastestServer} (${summary.fastestMs}ms)` : '—', tone: 'text-amber-600 dark:text-amber-400' },
@@ -220,7 +220,7 @@ export default function McpBenchmarkMatrix({
           >
             {(chartTab === 'LATENCY' || chartTab === 'BOTH') && (
               <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60">
-                <div className="flex items-center gap-1.5 text-[11px] font-mono font-extrabold text-zinc-800 dark:text-zinc-200 mb-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-zinc-800 dark:text-zinc-200 mb-2">
                   <Zap className="w-3.5 h-3.5 text-amber-500" />
                   <span>Live JSON-RPC 2.0 Latency (ping vs tools/list in ms)</span>
                 </div>
@@ -230,7 +230,7 @@ export default function McpBenchmarkMatrix({
 
             {(chartTab === 'SAFETY' || chartTab === 'BOTH') && (
               <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60">
-                <div className="flex items-center gap-1.5 text-[11px] font-mono font-extrabold text-zinc-800 dark:text-zinc-200 mb-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-zinc-800 dark:text-zinc-200 mb-2">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                   <span>Advertised Tool Safety Posture (Read-Only vs Destructive)</span>
                 </div>
@@ -239,7 +239,7 @@ export default function McpBenchmarkMatrix({
             )}
           </div>
 
-          <div className="flex flex-wrap gap-1.5 text-[10.5px] font-mono">
+          <div className="flex flex-wrap gap-1.5 text-[10.5px]">
             {(benchmarkData.rows || [])
               .filter((r) => r.online)
               .map((r) => (

@@ -879,10 +879,10 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
                 CLOUD SPANNER STUDIO · RELATIONAL + ISO GQL GRAPH + SCANN VECTOR
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                 Granular 100 PU = $65.70/mo · Up to 99.999% TrueTime SLA
               </span>
             </div>
@@ -902,7 +902,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
             data-feature-id="SPANNER_SYNC_FLEET_BTN"
             disabled={loading}
             onClick={fetchSpannerFleet}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${
@@ -916,10 +916,10 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
         {/* 4 Spanner KPI Summary Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Selected PU Capacity ({spannerPus} PU)
             </div>
-            <div className="text-lg font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
               ${spannerPricing.monthlyUsd}/mo
             </div>
             <div className="text-[10px] text-zinc-500">
@@ -929,10 +929,10 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               3-in-1 Engine Consolidation
             </div>
-            <div className="text-lg font-extrabold font-mono text-blue-600 dark:text-blue-400 mt-0.5">
+            <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
               -${spannerPricing.consolidationSavingsUsd}/mo
             </div>
             <div className="text-[10px] text-zinc-500">
@@ -941,10 +941,10 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               TrueTime Paxos SLA &amp; Throughput
             </div>
-            <div className="text-lg font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+            <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
               {spannerPricing.cfg.sla} · {spannerPricing.maxQpsReads} r/s
             </div>
             <div className="text-[10px] text-zinc-500">
@@ -953,10 +953,10 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Live Spanner Instances
             </div>
-            <div className="text-lg font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
               {spannerInstances.length} Active
             </div>
             <div className="text-[10px] text-zinc-500">
@@ -968,7 +968,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
         {/* 4 Symmetrical Spanner Sub-Tabs (4-Column Equal-Sized Bento Grid — Stays Inside Spanner Studio) */}
         <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>Spanner Graph &amp; Zero-ETL Cockpit Modules (Select Module Below):</span>
             </div>
@@ -1015,7 +1015,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                 data-feature-id={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 title={tab.label}
-                className={`w-full h-11 px-3 rounded-md text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
+                className={`w-full h-11 px-3 rounded-md text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                   isActive
                     ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                     : 'bg-zinc-50 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -1058,35 +1058,35 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
           <div className="lg:col-span-5 space-y-4">
             <div className="p-4 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-3.5 shadow-sm">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-extrabold uppercase tracking-wider font-mono text-blue-600 dark:text-blue-400">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                   Granular Processing Unit (PU) Sizer &amp; Provisioner
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   100 PU = 1/10th Node
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Instance Name
                   </label>
                   <input
                     type="text"
                     value={spannerName}
                     onChange={(e) => setSpannerName(e.target.value)}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Spanner Edition
                   </label>
                   <select
                     value={spannerEdition}
                     onChange={(e) => setSpannerEdition(e.target.value)}
-                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   >
                     {SPANNER_EDITIONS.map((ed) => (
                       <option key={ed.id} value={ed.id}>
@@ -1097,13 +1097,13 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Regional or Multi-Region Quorum Configuration
                   </label>
                   <select
                     value={spannerConfig}
                     onChange={(e) => setSpannerConfig(e.target.value)}
-                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   >
                     {SPANNER_CONFIGS.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -1115,7 +1115,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
               </div>
 
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono">
+                <div className="flex items-center justify-between text-xs">
                   <span className="text-zinc-500">
                     Base Capacity ({spannerPus} PU = {(spannerPus / 1000).toFixed(1)} Node):
                   </span>
@@ -1132,7 +1132,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   onChange={(e) => setSpannerPus(Number(e.target.value))}
                   className="w-full accent-blue-600"
                 />
-                <div className="flex justify-between text-[10px] font-mono text-zinc-500">
+                <div className="flex justify-between text-[10px] text-zinc-500">
                   <span>100 PU ($65.70/mo Standard)</span>
                   <span>500 PU (0.5 Node)</span>
                   <span>1,000 PU (1 Full Node)</span>
@@ -1143,13 +1143,13 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
               {/* Managed Autoscaler Toggle */}
               <div className="p-3 rounded-xl bg-blue-500/5 border border-blue-500/25 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                  <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     Managed Spanner Autoscaler (Zero-Downtime Elastic PUs)
                   </span>
                   <button
                     type="button"
                     onClick={() => setAutoscaleEnabled((v) => !v)}
-                    className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer ${
+                    className={`px-2.5 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
                       autoscaleEnabled
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -1161,7 +1161,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                 {autoscaleEnabled && (
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <div>
-                      <label className="text-[10px] font-mono text-zinc-500">
+                      <label className="text-[10px] text-zinc-500">
                         Max Burst PUs: {autoscaleMaxPus} PU
                       </label>
                       <input
@@ -1175,7 +1175,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-mono text-zinc-500">
+                      <label className="text-[10px] text-zinc-500">
                         High-Priority CPU Target: {highPriorityCpuTarget}%
                       </label>
                       <input
@@ -1198,7 +1198,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                 type="button"
                 disabled={actionBusy === 'CREATE_SPANNER_INSTANCE'}
                 onClick={handleCreateSpannerInstance}
-                className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 <Rocket className="w-4 h-4" />
                 <span>
@@ -1214,16 +1214,16 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
           <div className="lg:col-span-7 space-y-4">
             <div className="p-4 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-extrabold font-mono uppercase text-zinc-700 dark:text-zinc-200">
+                <div className="text-xs font-extrabold uppercase text-zinc-700 dark:text-zinc-200">
                   Live Cloud Spanner Instances ({spannerInstances.length})
                 </div>
-                <span className="text-[11px] font-mono text-zinc-500">
+                <span className="text-[11px] text-zinc-500">
                   {spannerPricing.cfg.quorumTopology}
                 </span>
               </div>
 
               {spannerInstances.length === 0 ? (
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-800 text-xs text-zinc-500 font-mono text-center">
+                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-800 text-xs text-zinc-500 text-center">
                   No active Spanner instances found in {projectId}. Use the Granular 100-PU Provisioner on the left to launch one starting at $65.70/mo.
                 </div>
               ) : (
@@ -1231,7 +1231,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   {spannerInstances.map((inst, i) => (
                     <div
                       key={i}
-                      className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs font-mono"
+                      className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
                     >
                       <div>
                         <div className="font-bold text-blue-600 dark:text-blue-400">
@@ -1253,7 +1253,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
 
               {/* Edition Comparison Table */}
               <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-300">
+                <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300">
                   Spanner Edition Capabilities Matrix (100 PU Base):
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -1270,7 +1270,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                             : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900'
                         }`}
                       >
-                        <div className="flex items-center justify-between text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                        <div className="flex items-center justify-between text-xs font-bold text-zinc-900 dark:text-zinc-100">
                           <span>{ed.label}</span>
                           <span className="text-emerald-600 dark:text-emerald-400">
                             ${(ed.ratePer100PuHr * 730).toFixed(2)}/mo
@@ -1289,7 +1289,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
             {/* Reproducible gcloud spanner CLI */}
             <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono font-bold text-blue-400">
+                <span className="text-xs font-bold text-blue-400">
                   Reproducible <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">gcloud spanner instances create</code> Command
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -1297,7 +1297,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                     <button
                       type="button"
                       onClick={() => onRunInShell(spannerArtifacts.cliCmd)}
-                      className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+                      className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                     >
                       Run in Cloud Shell
                     </button>
@@ -1305,7 +1305,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   <button
                     type="button"
                     onClick={() => copyText(spannerArtifacts.cliCmd, 'SPANNER_CLI')}
-                    className="px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                   >
                     {copiedKey === 'SPANNER_CLI' ? 'Copied' : 'Copy CLI'}
                   </button>
@@ -1328,7 +1328,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
           <div className="lg:col-span-5 space-y-4">
             {/* ISO GQL Preset Selector + Interactive Traversal Parameters FIRST */}
             <div className="p-4 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm">
-              <div className="text-xs font-extrabold font-mono uppercase text-zinc-700 dark:text-zinc-200">
+              <div className="text-xs font-extrabold uppercase text-zinc-700 dark:text-zinc-200">
                 ISO GQL Graph Query Presets &amp; Live Traversal Controls
               </div>
               <div className="space-y-2">
@@ -1341,7 +1341,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                       setGqlCustomQuery('');
                       handleRunIsoGqlLive(preset.id);
                     }}
-                    className={`w-full p-2.5 rounded-md border text-left text-xs font-mono font-bold transition-all cursor-pointer ${
+                    className={`w-full p-2.5 rounded-md border text-left text-xs font-bold transition-all cursor-pointer ${
                       selectedGqlPreset === preset.id
                         ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300'
                         : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300'
@@ -1353,7 +1353,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
               </div>
 
               {/* 3 Interactive ISO GQL Sliders */}
-              <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5 font-mono text-xs">
+              <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs">
                 <div>
                   <div className="flex items-center justify-between text-[10.5px] text-zinc-500">
                     <span>Cycle / Traversal Hop Depth:</span>
@@ -1427,7 +1427,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   type="button"
                   disabled={gqlRunning}
                   onClick={() => handleRunIsoGqlLive()}
-                  className="w-full py-2 px-3 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-extrabold shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-full py-2 px-3 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   {gqlRunning ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1453,43 +1453,43 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                     Unlike standard foreign keys, Spanner physically co-locates child rows inside the same storage split as their parent row for 0-network-hop joins.
                   </p>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                   0-HOP SPLIT
                 </span>
               </div>
 
               <div className="space-y-2">
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Level 0 Root Table (Split Boundary Key)
                   </label>
                   <input
                     type="text"
                     value={parentTable}
                     onChange={(e) => setParentTable(e.target.value)}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Level 1 Interleaved Child Table (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">INTERLEAVE IN PARENT {parentTable}</code>)
                   </label>
                   <input
                     type="text"
                     value={childTable}
                     onChange={(e) => setChildTable(e.target.value)}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Level 2 Grandchild Table (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">INTERLEAVE IN PARENT {childTable}</code>)
                   </label>
                   <input
                     type="text"
                     value={grandchildTable}
                     onChange={(e) => setGrandchildTable(e.target.value)}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
               </div>
@@ -1516,7 +1516,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
           <div className="lg:col-span-7 space-y-4">
             <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-extrabold font-mono text-blue-400">
+                <span className="text-xs font-extrabold text-blue-400">
                   ISO GQL Multi-Hop Traversal ({spannerArtifacts.activePreset.label})
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -1524,7 +1524,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                     type="button"
                     disabled={gqlRunning}
                     onClick={() => handleRunIsoGqlLive()}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-md text-[10.5px] font-mono font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-60 shadow-sm"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-md text-[10.5px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-60 shadow-sm"
                   >
                     {gqlRunning ? (
                       <RefreshCw className="w-3 h-3 animate-spin" />
@@ -1544,7 +1544,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                         `Spanner Graph Federated Audit (${spannerArtifacts.activePreset.label})`
                       )
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                   >
                     <Play className="w-3 h-3" />
                     <span>Federate in BigQuery X-Ray →</span>
@@ -1555,7 +1555,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                     onClick={() =>
                       copyText(spannerArtifacts.activePreset.query, 'GQL_QUERY')
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                   >
                     {copiedKey === 'GQL_QUERY' ? (
                       <Check className="w-3 h-3 text-emerald-400" />
@@ -1577,7 +1577,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                       : 'border-emerald-500/30'
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`px-2 py-0.5 rounded font-extrabold ${
@@ -1604,7 +1604,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   </div>
 
                   {/* Live GQL Execution Summary KPIs & Visual Cycle Path */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10.5px] font-mono">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10.5px]">
                     <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                       <div className="text-[9.5px] uppercase text-zinc-500">
                         Matched Cycles / Paths
@@ -1644,7 +1644,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-[11px] font-mono text-zinc-700 dark:text-zinc-300">
+                    <table className="w-full text-left text-[11px] text-zinc-700 dark:text-zinc-300">
                       <thead>
                         <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
                           <th className="py-1 pr-2">source_node</th>
@@ -1680,7 +1680,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                                       `gcloud spanner instances list --project=${projectId}`
                                   )
                                 }
-                                className="px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[9.5px] font-mono font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[9.5px] font-bold cursor-pointer"
                               >
                                 Shell
                               </button>
@@ -1693,7 +1693,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                                     `Spanner GQL Row Audit (${r.service_id})`
                                   )
                                 }
-                                className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[9.5px] font-mono font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[9.5px] font-bold cursor-pointer"
                               >
                                 X-Ray →
                               </button>
@@ -1716,14 +1716,14 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
 
             <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-extrabold font-mono text-emerald-400">
+                <span className="text-xs font-extrabold text-emerald-400">
                   Unified Interleaved Relational + <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">CREATE PROPERTY GRAPH</code> DDL
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => onRunInShell?.(spannerArtifacts.gqlCliCmd)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white cursor-pointer"
                   >
                     <Terminal className="w-3 h-3 text-emerald-400" />
                     <span>Inspect Spanner Fleet in Shell</span>
@@ -1731,7 +1731,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   <button
                     type="button"
                     onClick={() => copyText(spannerArtifacts.interleavedDdl, 'GRAPH_DDL')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                   >
                     {copiedKey === 'GRAPH_DDL' ? (
                       <Check className="w-3 h-3 text-emerald-400" />
@@ -1752,7 +1752,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
           <div className="lg:col-span-12 p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-extrabold font-mono text-blue-400">
+                <div className="text-xs font-extrabold text-blue-400">
                   Interactive Mermaid Data Schema &amp; ISO GQL Topology Visualizer (Full-Width · Zoom &amp; Pan)
                 </div>
                 <p className="text-[11px] text-zinc-500">
@@ -1763,7 +1763,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                 <button
                   type="button"
                   onClick={() => setMermaidSchemaMode('GRAPH_TOPOLOGY')}
-                  className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold cursor-pointer transition-all ${
+                  className={`px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer transition-all ${
                     mermaidSchemaMode === 'GRAPH_TOPOLOGY'
                       ? 'bg-blue-600 text-white'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -1774,7 +1774,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                 <button
                   type="button"
                   onClick={() => setMermaidSchemaMode('ER_SCHEMA')}
-                  className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold cursor-pointer transition-all ${
+                  className={`px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer transition-all ${
                     mermaidSchemaMode === 'ER_SCHEMA'
                       ? 'bg-emerald-600 text-white'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -1819,20 +1819,20 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                     Configure Google Research ScaNN (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">VECTOR INDEX</code>) directly on <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">ARRAY&lt;FLOAT32&gt;</code> columns with zero external vector database drift.
                   </p>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   ACID VECTORS
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Vertex AI Embedding Model
                   </label>
                   <select
                     value={embeddingModel}
                     onChange={(e) => setEmbeddingModel(e.target.value)}
-                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   >
                     <option value="text-embedding-005">text-embedding-005 (768d)</option>
                     <option value="text-multilingual-embedding-002">
@@ -1845,13 +1845,13 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Distance Metric
                   </label>
                   <select
                     value={distanceMetric}
                     onChange={(e) => setDistanceMetric(e.target.value)}
-                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   >
                     <option value="COSINE">COSINE (APPROX_COSINE_DISTANCE)</option>
                     <option value="DOT_PRODUCT">
@@ -1864,40 +1864,40 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     ScaNN Partition Leaves (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">num_leaves</code>)
                   </label>
                   <input
                     type="number"
                     value={numLeaves}
                     onChange={(e) => setNumLeaves(Number(e.target.value || 1000))}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Hybrid GraphRAG Top-K (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">LIMIT</code>)
                   </label>
                   <input
                     type="number"
                     value={topK}
                     onChange={(e) => setTopK(Number(e.target.value || 10))}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
               </div>
 
               {/* 3-Database Sprawl vs 1 Spanner Instance FinOps Card */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="text-[10px] font-mono uppercase font-bold text-zinc-500">
+                <div className="text-[10px] uppercase font-bold text-zinc-500">
                   Architecture Consolidation FinOps Proof:
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono text-red-500">
+                <div className="flex items-center justify-between text-xs text-red-500">
                   <span>Legacy 3-DB Sprawl (Cloud SQL + Neo4j + Pinecone):</span>
                   <span className="font-bold">~$980.00/mo</span>
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400">
                   <span>1 Unified Spanner Instance ({spannerPus} PU):</span>
                   <span className="font-extrabold">${spannerPricing.monthlyUsd}/mo</span>
                 </div>
@@ -1916,13 +1916,13 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
           <div className="lg:col-span-7 space-y-4">
             <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold font-mono text-emerald-400">
+                <span className="text-xs font-extrabold text-emerald-400">
                   1. Vertex AI Remote Embedding Model &amp; ScaNN <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">VECTOR INDEX</code> DDL
                 </span>
                 <button
                   type="button"
                   onClick={() => copyText(vectorRagArtifacts.vectorDdl, 'VEC_DDL')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                 >
                   {copiedKey === 'VEC_DDL' ? (
                     <Check className="w-3 h-3 text-emerald-400" />
@@ -1939,7 +1939,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
 
             <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold font-mono text-blue-400">
+                <span className="text-xs font-extrabold text-blue-400">
                   2. Hybrid GraphRAG Query (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">GRAPH_TABLE</code> + <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">APPROX_{distanceMetric}_DISTANCE</code>)
                 </span>
                 <button
@@ -1947,7 +1947,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   onClick={() =>
                     copyText(vectorRagArtifacts.hybridGraphRagSql, 'HYBRID_RAG')
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                 >
                   {copiedKey === 'HYBRID_RAG' ? (
                     <Check className="w-3 h-3 text-emerald-400" />
@@ -2132,7 +2132,7 @@ LIMIT 25;`,
                       Google TrueTime Atomic Clock (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">[earliest, latest]</code> &lt;7ms) &amp; Interactive 5-Way Paxos Quorum Simulator
                     </h3>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                         quorumIntact
                           ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                           : 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30'
@@ -2160,7 +2160,7 @@ LIMIT 25;`,
                         );
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
                   >
                     <Zap className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -2181,7 +2181,7 @@ LIMIT 25;`,
                         );
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-bold bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 border border-red-500/30 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 border border-red-500/30 cursor-pointer"
                   >
                     <Flame className="w-3.5 h-3.5 shrink-0" />
                     <span>Simulate 3-Zone Outage (Test Split-Brain Guard)</span>
@@ -2195,7 +2195,7 @@ LIMIT 25;`,
                           onShowToast('Restored all 5 Paxos zones to 100% healthy.');
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                       <span>Restore All 5 Zones</span>
@@ -2206,7 +2206,7 @@ LIMIT 25;`,
 
               {/* Interactive 5-Replica Paxos Voting Grid (Click any zone to kill/restore) */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 flex-wrap gap-2">
+                <div className="flex items-center justify-between text-[11px] text-zinc-500 flex-wrap gap-2">
                   <span>
                     <strong>Interactive 5-Zone Multi-Region Paxos Topology (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">nam6</code>):</strong> Click any zone card below to toggle outage and see live quorum &amp; failover behavior:
                   </span>
@@ -2246,7 +2246,7 @@ LIMIT 25;`,
                               : [...prev, rep.zone]
                           )
                         }
-                        className={`p-3 rounded-xl border text-left font-mono transition-all cursor-pointer flex flex-col justify-between space-y-2 ${
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-2 ${
                           isOffline
                             ? 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300 opacity-80'
                             : isCurrentLeader
@@ -2298,7 +2298,7 @@ LIMIT 25;`,
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       Actionable TrueTime Read &amp; Commit-Timestamp SQL Generator
                     </div>
                     <p className="text-[11px] text-zinc-500">
@@ -2315,7 +2315,7 @@ LIMIT 25;`,
                         key={m.id}
                         type="button"
                         onClick={() => setTrueTimeReadMode(m.id)}
-                        className={`px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-bold border cursor-pointer transition-all ${
+                        className={`px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold border cursor-pointer transition-all ${
                           trueTimeReadMode === m.id
                             ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
                             : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
@@ -2330,11 +2330,11 @@ LIMIT 25;`,
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
                   <div className="lg:col-span-5 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-extrabold text-blue-600 dark:text-blue-400">
+                      <span className="font-extrabold text-blue-600 dark:text-blue-400">
                         {activeReadConfig.title}
                       </span>
                     </div>
-                    <span className="inline-block px-2 py-0.5 rounded text-[9.5px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                    <span className="inline-block px-2 py-0.5 rounded text-[9.5px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
                       {activeReadConfig.badge}
                     </span>
                     <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
@@ -2394,7 +2394,7 @@ LIMIT 25;`,
                               activeReadConfig.bqSql || activeReadConfig.sqlSnippet
                             )
                           }
-                          className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-mono font-bold cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold cursor-pointer"
                         >
                           Federated Query in BigQuery &rarr;
                         </button>
@@ -2403,7 +2403,7 @@ LIMIT 25;`,
                         <button
                           type="button"
                           onClick={() => onRunInShell(activeReadConfig.cliCmd)}
-                          className="px-2.5 py-1.5 rounded-md bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-emerald-400 text-[10.5px] font-mono font-bold cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-md bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-emerald-400 text-[10.5px] font-bold cursor-pointer"
                         >
                           Run <code className="px-1 py-0.5 rounded bg-zinc-800 font-mono text-[0.92em]">gcloud spanner</code> in Shell &rarr;
                         </button>
@@ -2449,13 +2449,13 @@ LIMIT 25;`,
           {/* Bottom Grid: Change Streams CDC Builder + Dialect Switcher */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-5 p-4 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-3.5 shadow-sm">
-              <div className="text-xs font-extrabold font-mono uppercase text-blue-600 dark:text-blue-400">
+              <div className="text-xs font-extrabold uppercase text-blue-600 dark:text-blue-400">
                 Change Streams CDC &amp; PostgreSQL PGAdapter Config
               </div>
 
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     SQL Dialect Mode
                   </label>
                   <div className="grid grid-cols-2 gap-2 mt-1">
@@ -2467,7 +2467,7 @@ LIMIT 25;`,
                         key={d.id}
                         type="button"
                         onClick={() => setSpannerDialect(d.id)}
-                        className={`py-1.5 px-2.5 rounded-md text-xs font-mono font-bold border cursor-pointer ${
+                        className={`py-1.5 px-2.5 rounded-md text-xs font-bold border cursor-pointer ${
                           spannerDialect === d.id
                             ? 'bg-blue-600 text-white border-blue-600'
                             : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
@@ -2480,26 +2480,26 @@ LIMIT 25;`,
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Change Stream Name
                   </label>
                   <input
                     type="text"
                     value={cdcStreamName}
                     onChange={(e) => setCdcStreamName(e.target.value)}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                    <label className="text-[10px] uppercase text-zinc-500 font-bold">
                       Retention Window
                     </label>
                     <select
                       value={cdcRetention}
                       onChange={(e) => setCdcRetention(e.target.value)}
-                      className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                      className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                     >
                       <option value="24h">24 Hours</option>
                       <option value="7d">7 Days (Recommended)</option>
@@ -2507,13 +2507,13 @@ LIMIT 25;`,
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                    <label className="text-[10px] uppercase text-zinc-500 font-bold">
                       Downstream CDC Sink
                     </label>
                     <select
                       value={cdcSinkType}
                       onChange={(e) => setCdcSinkType(e.target.value)}
-                      className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                      className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                     >
                       <option value="BIGQUERY_STORAGE_WRITE">
                         BigQuery Storage Write API
@@ -2529,7 +2529,7 @@ LIMIT 25;`,
 
             <div className="lg:col-span-7 p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold font-mono text-emerald-400">
+                <span className="text-xs font-extrabold text-emerald-400">
                   <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">CREATE CHANGE STREAM</code> DDL ({spannerDialect})
                 </span>
                 <button
@@ -2537,7 +2537,7 @@ LIMIT 25;`,
                   onClick={() =>
                     copyText(cdcAndMigrationArtifacts.cdcDdl, 'CDC_DDL')
                   }
-                  className="px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                 >
                   {copiedKey === 'CDC_DDL' ? 'Copied' : 'Copy CDC DDL'}
                 </button>
@@ -2547,7 +2547,7 @@ LIMIT 25;`,
               </pre>
 
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
-                <span className="text-xs font-extrabold font-mono text-blue-400">
+                <span className="text-xs font-extrabold text-blue-400">
                   Zero-Downtime Streaming CDC Pipeline Command
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -2557,7 +2557,7 @@ LIMIT 25;`,
                       onClick={() =>
                         onRunInShell(cdcAndMigrationArtifacts.cdcPipelineCmd)
                       }
-                      className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+                      className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                     >
                       Run in Cloud Shell
                     </button>
@@ -2567,7 +2567,7 @@ LIMIT 25;`,
                     onClick={() =>
                       copyText(cdcAndMigrationArtifacts.cdcPipelineCmd, 'CDC_CMD')
                     }
-                    className="px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                   >
                     {copiedKey === 'CDC_CMD' ? 'Copied' : 'Copy CLI'}
                   </button>

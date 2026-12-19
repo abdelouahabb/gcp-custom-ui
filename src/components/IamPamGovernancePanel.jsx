@@ -212,8 +212,8 @@ export default function IamPamGovernancePanel({
                   <tbody className="divide-y divide-zinc-200 dark:divide-[#1e2433]">
                     {data.standingPrivileged.map((sp, i) => (
                       <tr key={`${sp.member}-${sp.role}-${i}`} className="hover:bg-zinc-50/70 dark:hover:bg-[#111726]">
-                        <td className="px-3 py-2 font-mono text-[11px] text-zinc-900 dark:text-zinc-100">{sp.member}</td>
-                        <td className="px-3 py-2 font-mono text-[11px] text-zinc-700 dark:text-zinc-300">{sp.role}</td>
+                        <td className="px-3 py-2 text-[11px] text-zinc-900 dark:text-zinc-100">{sp.member}</td>
+                        <td className="px-3 py-2 text-[11px] text-zinc-700 dark:text-zinc-300">{sp.role}</td>
                         <td className="px-3 py-2">
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/15 text-red-600 dark:text-red-400">
                             <AlertTriangle className="w-3 h-3" /> {sp.severity}
@@ -272,7 +272,7 @@ export default function IamPamGovernancePanel({
                 data.staleKeys.map((k) => (
                   <div key={k.keyId} className="rounded-lg border border-zinc-200 dark:border-[#1e2433] p-3 text-xs flex items-center justify-between gap-3">
                     <div>
-                      <div className="font-mono text-zinc-900 dark:text-zinc-100">{k.serviceAccount}</div>
+                      <div className="text-zinc-900 dark:text-zinc-100">{k.serviceAccount}</div>
                       <div className="text-zinc-500 mt-0.5">
                         Key {k.keyId.slice(0, 12)}… · Age: <strong>{k.ageDays}d</strong> {k.stale ? '(STALE > 90d)' : ''}
                       </div>

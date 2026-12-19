@@ -294,7 +294,7 @@ export default function FinOpsCostKillPipelineBar({
                 Billing & Credits ➔ Free Tier & Zombies ➔ BQ Export SQL ➔ API Quota Cap ➔ Pub/Sub Cost-Kill ➔ GreenOps
               </span>
               {counts.enabledApis !== undefined && (
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-300">
+                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
                   {counts.runningVms || 0} Running VMs · {counts.highBurnApis || 0} Paid APIs · {counts.buckets || 0} GCS · {counts.datasets || 0} BQ
                 </span>
               )}
@@ -499,7 +499,7 @@ export default function FinOpsCostKillPipelineBar({
                     <button
                       type="button"
                       onClick={() => onRunInShell(selectedStageObj.cliCmd)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] font-mono text-cyan-300 hover:border-cyan-500/40"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] text-cyan-300 hover:border-cyan-500/40"
                       title={selectedStageObj.cliCmd}
                     >
                       <Terminal className="w-3 h-3" />
@@ -578,7 +578,7 @@ export default function FinOpsCostKillPipelineBar({
                           <div className="truncate text-xs font-bold text-slate-100">
                             {item.name}
                           </div>
-                          <div className="truncate text-[10px] font-mono text-amber-300/90">
+                          <div className="truncate text-[10px] text-amber-300/90">
                             {item.meta}
                           </div>
                         </div>
@@ -597,7 +597,7 @@ export default function FinOpsCostKillPipelineBar({
                         onClick={() => setMermaidExpanded((prev) => !prev)}
                         className="flex items-center gap-2 flex-wrap cursor-pointer select-none"
                       >
-                        <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-mono font-extrabold uppercase tracking-wider">
+                        <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">
                           Mermaid flowchart LR
                         </span>
                         <span className="text-xs font-bold text-slate-100">
@@ -607,7 +607,7 @@ export default function FinOpsCostKillPipelineBar({
                       <button
                         type="button"
                         onClick={() => setMermaidExpanded((prev) => !prev)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold transition cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                           mermaidExpanded
                             ? 'bg-slate-800 text-slate-200 border border-slate-700'
                             : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm'

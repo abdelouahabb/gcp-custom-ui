@@ -1545,7 +1545,7 @@ export default function LogStreamerAndShell({
   const getSeverityBadge = (sev) => {
     if (sev === 'ERROR' || sev === 'CRITICAL') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border border-red-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border border-red-500/20">
           <AlertCircle className="w-3 h-3" />
           {sev}
         </span>
@@ -1553,14 +1553,14 @@ export default function LogStreamerAndShell({
     }
     if (sev === 'WARNING') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-500/20">
           <AlertTriangle className="w-3 h-3" />
           WARN
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-500/20">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-500/20">
         <Info className="w-3 h-3" />
         INFO
       </span>
@@ -1652,7 +1652,7 @@ export default function LogStreamerAndShell({
             {shellDockMode === 'FLOATING_DRAWER' && (
               <div
                 title="Drag to move Floating Cloud Shell"
-                className="px-1.5 py-1 rounded bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-300 text-[10px] font-mono font-extrabold tracking-widest shrink-0"
+                className="px-1.5 py-1 rounded bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-300 text-[10px] font-extrabold tracking-widest shrink-0"
               >
                 ⋮⋮ DRAG
               </div>
@@ -1665,11 +1665,11 @@ export default function LogStreamerAndShell({
                 <h3 className="text-base font-bold text-zinc-950 dark:text-zinc-50">
                   Touch-Optimized Mobile Cloud Shell
                 </h3>
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">
                   <ShieldAlert className="w-3 h-3" />
                   <span>{shellGuardrailEnabled ? 'Safe Guardrails ON' : 'Guardrails OFF (Unrestricted)'}</span>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[10px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
                   <span>
                     {shellDockMode === 'FLOATING_DRAWER'
                       ? isDraggingShell
@@ -1696,12 +1696,12 @@ export default function LogStreamerAndShell({
                   type="button"
                   onClick={resetFloatingShellPosition}
                   title="Snap floating terminal back to default bottom-right corner"
-                  className="px-2 py-1 rounded-md text-[10.5px] font-mono font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer"
+                  className="px-2 py-1 rounded-md text-[10.5px] font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer"
                 >
                   Reset Pos
                 </button>
               )}
-            <div className="inline-flex rounded-lg p-0.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
+            <div className="inline-flex rounded-lg p-0.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px]">
               <button
                 type="button"
                 onClick={() => {
@@ -1764,7 +1764,7 @@ export default function LogStreamerAndShell({
                   ? 'Guardrail ON (Read-Only Safe Mode): Click to disable and allow unrestricted shell commands (psql, pipes, mutations)'
                   : 'Guardrail OFF (Unrestricted Bash Mode): Click to re-enable read-only safety guardrail'
               }
-              className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-bold border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 shellGuardrailEnabled
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
                   : 'bg-rose-500/15 border-rose-500/45 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25'
@@ -1778,7 +1778,7 @@ export default function LogStreamerAndShell({
                 type="button"
                 onClick={() => setShellHistory([])}
                 title="Clear terminal output history"
-                className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
+                className="px-2.5 py-1 rounded-md text-[11px] bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
               >
                 Clear
               </button>
@@ -1787,7 +1787,7 @@ export default function LogStreamerAndShell({
         </div>
 
         {shellDockMode === 'MINIMIZED' || floatingShellMinimized ? (
-          <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 truncate">
               <span className="text-emerald-500 font-bold">$</span>
               <span className="text-zinc-700 dark:text-zinc-300 truncate">
@@ -1823,7 +1823,7 @@ export default function LogStreamerAndShell({
                   type="button"
                   disabled={shellRunning}
                   onClick={() => executeShellCommand(q.cmd)}
-                  className="shrink-0 text-xs font-mono bg-zinc-100 dark:bg-zinc-800/90 hover:bg-blue-500/15 hover:text-blue-500 dark:hover:text-blue-400 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 px-2.5 py-1.5 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="shrink-0 text-xs bg-zinc-100 dark:bg-zinc-800/90 hover:bg-blue-500/15 hover:text-blue-500 dark:hover:text-blue-400 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 px-2.5 py-1.5 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   $ {q.label}
                 </button>
@@ -1839,7 +1839,7 @@ export default function LogStreamerAndShell({
               className="flex flex-wrap sm:flex-nowrap items-center gap-1.5"
             >
               <div className="relative flex-1 min-w-[200px]">
-                <span className="font-mono text-xs text-emerald-500 absolute left-3 top-1/2 -translate-y-1/2">
+                <span className="text-xs text-emerald-500 absolute left-3 top-1/2 -translate-y-1/2">
                   $
                 </span>
                 <input
@@ -1857,7 +1857,7 @@ export default function LogStreamerAndShell({
                   }}
                   placeholder="Type any read-only gcloud, bq, gsutil, or kubectl command..."
                   aria-label="Cloud Shell command input"
-                  className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-[8px] pl-7 pr-3 py-[8px] text-xs font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-zinc-950 dark:text-zinc-100 transition-all"
+                  className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-[8px] pl-7 pr-3 py-[8px] text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-zinc-950 dark:text-zinc-100 transition-all"
                 />
               </div>
 
@@ -1867,7 +1867,7 @@ export default function LogStreamerAndShell({
                   onClick={() => cycleShellHistory('PREV')}
                   disabled={shellHistory.length === 0}
                   title="Previous command in history (Up Arrow)"
-                  className="px-2 py-[8px] rounded-[8px] border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-mono disabled:opacity-40 cursor-pointer"
+                  className="px-2 py-[8px] rounded-[8px] border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] disabled:opacity-40 cursor-pointer"
                 >
                   Prev
                 </button>
@@ -1876,7 +1876,7 @@ export default function LogStreamerAndShell({
                   onClick={() => cycleShellHistory('NEXT')}
                   disabled={shellHistory.length === 0}
                   title="Next command in history (Down Arrow)"
-                  className="px-2 py-[8px] rounded-[8px] border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-mono disabled:opacity-40 cursor-pointer"
+                  className="px-2 py-[8px] rounded-[8px] border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] disabled:opacity-40 cursor-pointer"
                 >
                   Next
                 </button>
@@ -1893,7 +1893,7 @@ export default function LogStreamerAndShell({
 
             {/* Terminal Output Stream */}
             <div
-              className={`bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg p-3.5 font-mono text-xs text-zinc-800 dark:text-zinc-200 space-y-3 overflow-y-auto ${
+              className={`bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg p-3.5 text-xs text-zinc-800 dark:text-zinc-200 space-y-3 overflow-y-auto ${
                 shellDockMode === 'FLOATING_DRAWER'
                   ? 'max-h-[240px]'
                   : 'max-h-[280px]'
@@ -1983,7 +1983,7 @@ export default function LogStreamerAndShell({
 
       {/* 1-Click 30-Day Cloud Recycle Bin Banner in Logs Explorer */}
       {onOpenRecycleBin && (
-        <div className="p-3.5 rounded-2xl border border-blue-500/30 bg-white dark:bg-[#202124] flex flex-wrap items-center justify-between gap-3 text-xs font-mono shadow-sm">
+        <div className="p-3.5 rounded-2xl border border-blue-500/30 bg-white dark:bg-[#202124] flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-extrabold uppercase">
               30-DAY DESTRUCTION &amp; API LEDGER
@@ -2004,7 +2004,7 @@ export default function LogStreamerAndShell({
 
       {/* Pinned Forensic Event Deep-Dive Card when navigated from Global Network World Map */}
       {activeMapForensicSpec && (
-        <div className="bg-sky-500/[0.08] dark:bg-sky-950/35 border-2 border-sky-500/50 rounded-2xl p-4 shadow-sm space-y-3 text-xs font-mono">
+        <div className="bg-sky-500/[0.08] dark:bg-sky-950/35 border-2 border-sky-500/50 rounded-2xl p-4 shadow-sm space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full bg-sky-500 text-white font-extrabold text-[11px]">
@@ -2118,21 +2118,21 @@ export default function LogStreamerAndShell({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[11px] font-mono font-extrabold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[11px] font-extrabold">
                 <Zap className="w-3.5 h-3.5" />
                 <span>2026 NEURAL CHRONO-LOG & TRACE STUDIO</span>
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
                 <Layers className="w-3 h-3" />
                 <span>Drain3 Clustering: {chronoData?.stats?.deduplicationRatioPct || 68}% Noise Collapsed</span>
               </span>
               {chronoData?.stats?.dlpLeakCount > 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-mono font-bold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold">
                   <ShieldAlert className="w-3 h-3" />
                   <span>{chronoData.stats.dlpLeakCount} DLP Token/Key Leaks Detected</span>
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-[10px] font-mono font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-[10px] font-bold">
                 <Clock className="w-3 h-3" />
                 <span>{activeTimeZone} ({utcOffsetLabel})</span>
               </span>
@@ -2148,26 +2148,26 @@ export default function LogStreamerAndShell({
           {/* 4 Live Studio Metric Pills */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
             <div className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] font-mono text-zinc-500">Signatures</div>
-              <div className="text-sm font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+              <div className="text-[10px] text-zinc-500">Signatures</div>
+              <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                 {chronoData?.stats?.totalEntries || 0} &rarr; {chronoData?.stats?.uniqueSignatures || 0}
               </div>
             </div>
             <div className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] font-mono text-zinc-500">Stitched Traces</div>
-              <div className="text-sm font-mono font-extrabold text-blue-600 dark:text-blue-400">
+              <div className="text-[10px] text-zinc-500">Stitched Traces</div>
+              <div className="text-sm font-extrabold text-blue-600 dark:text-blue-400">
                 {chronoData?.stats?.activeTraces || 0} Waterfalls
               </div>
             </div>
             <div className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] font-mono text-zinc-500">FinOps Savable</div>
-              <div className="text-sm font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+              <div className="text-[10px] text-zinc-500">FinOps Savable</div>
+              <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                 ${(chronoData?.stats?.potentialMonthlySavingsUsd || 0).toFixed(2)}/mo
               </div>
             </div>
             <div className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] font-mono text-zinc-500">DLP Shield</div>
-              <div className="text-sm font-mono font-extrabold text-amber-600 dark:text-amber-400">
+              <div className="text-[10px] text-zinc-500">DLP Shield</div>
+              <div className="text-sm font-extrabold text-amber-600 dark:text-amber-400">
                 {chronoData?.stats?.dlpLeakCount || 0} Alerts
               </div>
             </div>
@@ -2181,7 +2181,7 @@ export default function LogStreamerAndShell({
             3. Live Cloud Logging Sinks & Log Buckets (`30d–3,650d` Retention + BigQuery Analytics)
             4. 1-Click Cloud Monitoring Log-Match Alert Policy Provisioner (`alertPolicies`)
            =================================================================== */}
-        <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3 font-mono">
+        <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase">
@@ -3180,7 +3180,7 @@ export default function LogStreamerAndShell({
 
           {/* PILLAR 5 DRAWER: CLOUD LOGGING FINOPS & _DEFAULT SINK EXCLUSION FILTER STUDIO (per @skill:cloud-logging-finops) */}
           {activeDevopsPillar === 'LOGGING_FINOPS' && (
-            <div className="p-4 rounded-xl bg-white dark:bg-[#1a1b1e] border border-emerald-500/40 space-y-3 text-xs font-mono">
+            <div className="p-4 rounded-xl bg-white dark:bg-[#1a1b1e] border border-emerald-500/40 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2.5">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
@@ -3352,7 +3352,7 @@ export default function LogStreamerAndShell({
         {/* MANDATORY PRE-EXPORT CONFIRMATION & GCS URI COLLISION GUARD MODAL */}
         {gcsExportConfirmModal && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-[#1e1f23] border-2 border-blue-500/50 shadow-2xl p-5 space-y-4 font-mono text-xs">
+            <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-[#1e1f23] border-2 border-blue-500/50 shadow-2xl p-5 space-y-4 text-xs">
               <div className="flex items-start justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
                 <div>
                   <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase">
@@ -3508,7 +3508,7 @@ export default function LogStreamerAndShell({
                 value={nlQueryInput}
                 onChange={(e) => setNlQueryInput(e.target.value)}
                 placeholder='Ask in plain English or LQL: e.g. "bigquery dataset logs", "5xx timeouts on cloud run", or resource.type="bigquery_resource"...'
-                className="w-full bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-lg pl-8 pr-8 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-blue-500"
+                className="w-full bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-lg pl-8 pr-8 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-blue-500"
               />
               {(nlQueryInput || customLqlInput) && (
                 <button
@@ -3536,7 +3536,7 @@ export default function LogStreamerAndShell({
                 type="submit"
                 data-feature-id="LOGS_COMPILE_RUN_BTN"
                 disabled={loadingChrono}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${loadingChrono ? 'animate-spin' : ''}`}
@@ -3548,7 +3548,7 @@ export default function LogStreamerAndShell({
                 type="button"
                 data-feature-id="LOGS_VIEW_SQL_BTN"
                 onClick={() => setShowCompiledSqlModal((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
               >
                 <Database className="w-3.5 h-3.5 text-blue-500" />
                 <span>{showCompiledSqlModal ? 'Hide LQL / BigQuery SQL' : 'View LQL & BigQuery SQL'}</span>
@@ -3558,7 +3558,7 @@ export default function LogStreamerAndShell({
                 type="button"
                 data-feature-id="LOGS_LQL_TUTORIAL_BTN"
                 onClick={() => setShowLqlTutorialModal((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono font-bold cursor-pointer border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold cursor-pointer border transition-colors ${
                   showLqlTutorialModal
                     ? 'bg-blue-600 text-white border-blue-500'
                     : 'bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
@@ -3581,7 +3581,7 @@ export default function LogStreamerAndShell({
                     ? 'BILLABLE TOKEN WARNING: Gemini / Vertex AI neural LLM calls are currently enabled (~130 tokens/query). Click to lock back to $0.00 Local NLP.'
                     : '0 LLM tokens consumed ($0.00). Click only if you want to authorize Gemini RAM Vault / Vertex AI token consumption.'
                 }
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono font-bold cursor-pointer border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold cursor-pointer border transition-colors ${
                   allowNeuralLlmTokens
                     ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/50'
                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
@@ -3603,7 +3603,7 @@ export default function LogStreamerAndShell({
 
           {/* Explicit Vertex AI / Gemini API Key Token Consumption Warning Banner */}
           {allowNeuralLlmTokens && (
-            <div className="p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-amber-800 dark:text-amber-200">
+            <div className="p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-800 dark:text-amber-200">
               <div className="flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div>
@@ -3622,7 +3622,7 @@ export default function LogStreamerAndShell({
                   setAllowNeuralLlmTokens(false);
                   fetchChronoLogs({ allowNeuralLlmTokens: false });
                 }}
-                className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10.5px] font-mono font-bold cursor-pointer shrink-0"
+                className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10.5px] font-bold cursor-pointer shrink-0"
               >
                 Switch Back to $0.00 Local NLP
               </button>
@@ -3635,7 +3635,7 @@ export default function LogStreamerAndShell({
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2.5">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold">
                       INTERACTIVE ENGINEERING GUIDE
                     </span>
                     <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
@@ -3650,7 +3650,7 @@ export default function LogStreamerAndShell({
                   href="https://docs.cloud.google.com/logging/docs/view/logging-query-language"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10.5px] font-mono font-bold"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10.5px] font-bold"
                 >
                   <span>Official Google Cloud LQL Docs</span>
                   <ExternalLink className="w-3 h-3" />
@@ -3660,7 +3660,7 @@ export default function LogStreamerAndShell({
               {/* Part 1: How the 3-Layer NLP-to-LQL Engine Works */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                 <div className="p-3 rounded-lg bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-1">
-                  <div className="text-[10.5px] font-mono font-extrabold text-blue-600 dark:text-blue-400">
+                  <div className="text-[10.5px] font-extrabold text-blue-600 dark:text-blue-400">
                     STAGE 1 · LEXER & PORTER STEMMER ($0.00 · 0 TOKENS)
                   </div>
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
@@ -3669,7 +3669,7 @@ export default function LogStreamerAndShell({
                 </div>
 
                 <div className="p-3 rounded-lg bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-1">
-                  <div className="text-[10.5px] font-mono font-extrabold text-blue-600 dark:text-blue-400">
+                  <div className="text-[10.5px] font-extrabold text-blue-600 dark:text-blue-400">
                     STAGE 2 · NAMED ENTITY RECOGNITION ($0.00 · 0 TOKENS)
                   </div>
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
@@ -3678,7 +3678,7 @@ export default function LogStreamerAndShell({
                 </div>
 
                 <div className="p-3 rounded-lg bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-1">
-                  <div className="text-[10.5px] font-mono font-extrabold text-amber-600 dark:text-amber-400">
+                  <div className="text-[10.5px] font-extrabold text-amber-600 dark:text-amber-400">
                     STAGE 3 · TF-IDF + BM25 ($0) + OPT-IN GEMINI LLM (CONSUMES TOKENS)
                   </div>
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
@@ -3689,7 +3689,7 @@ export default function LogStreamerAndShell({
 
               {/* Part 2: Interactive Google Cloud LQL Cheat-Sheet & Tutorial */}
               <div className="space-y-2">
-                <div className="text-[11px] font-mono font-extrabold text-zinc-800 dark:text-zinc-200 uppercase">
+                <div className="text-[11px] font-extrabold text-zinc-800 dark:text-zinc-200 uppercase">
                   What is LQL (Logging Query Language)? Interactive Syntax Reference (Click any row to test live)
                 </div>
                 <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
@@ -3750,10 +3750,10 @@ export default function LogStreamerAndShell({
                       className="p-2.5 rounded-lg bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/50 cursor-pointer transition-colors space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-bold text-[11px] text-emerald-700 dark:text-emerald-400">
+                        <span className="font-bold text-[11px] text-emerald-700 dark:text-emerald-400">
                           {item.concept}
                         </span>
-                        <span className="text-[10px] font-mono text-blue-500 font-bold">
+                        <span className="text-[10px] text-blue-500 font-bold">
                           Click to Run LQL &rarr;
                         </span>
                       </div>
@@ -3773,7 +3773,7 @@ export default function LogStreamerAndShell({
           {/* Instant Intent Preset Chips + Progressive Disclosure Drawer Toggles */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-mono text-zinc-400">Intent Presets:</span>
+              <span className="text-[10px] text-zinc-400">Intent Presets:</span>
               {NL_INTENT_PRESETS.map((preset) => (
                 <button
                   key={preset.label}
@@ -3788,7 +3788,7 @@ export default function LogStreamerAndShell({
                       notifyUser: true,
                     });
                   }}
-                  className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono transition-colors cursor-pointer border ${
+                  className={`px-2.5 py-1 rounded-md text-[10.5px] transition-colors cursor-pointer border ${
                     nlQueryInput === preset.nl
                       ? 'bg-blue-600 text-white border-blue-500 font-bold'
                       : 'bg-white dark:bg-[#202124] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
@@ -3804,7 +3804,7 @@ export default function LogStreamerAndShell({
               <button
                 type="button"
                 onClick={() => setShowNlpParseDrawer((v) => !v)}
-                className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold border transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold border transition-colors cursor-pointer inline-flex items-center gap-1 ${
                   showNlpParseDrawer
                     ? 'bg-blue-600 text-white border-blue-500'
                     : 'bg-white dark:bg-[#202124] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
@@ -3817,7 +3817,7 @@ export default function LogStreamerAndShell({
               <button
                 type="button"
                 onClick={() => setShowSavedViewsDrawer((v) => !v)}
-                className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold border transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold border transition-colors cursor-pointer inline-flex items-center gap-1 ${
                   showSavedViewsDrawer
                     ? 'bg-emerald-600 text-white border-emerald-500'
                     : 'bg-white dark:bg-[#202124] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40'
@@ -3834,7 +3834,7 @@ export default function LogStreamerAndShell({
               <button
                 type="button"
                 onClick={() => setShowHistogramDrawer((v) => !v)}
-                className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold border transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold border transition-colors cursor-pointer inline-flex items-center gap-1 ${
                   showHistogramDrawer
                     ? 'bg-blue-600 text-white border-blue-500'
                     : 'bg-white dark:bg-[#202124] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
@@ -3872,23 +3872,23 @@ export default function LogStreamerAndShell({
               <div className="p-2.5 rounded-lg bg-white dark:bg-[#1a1b1e] border border-blue-500/25 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-mono font-extrabold">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-extrabold">
                       <Cpu className="w-3 h-3" />
                       <span>NLP Engine: {nlp.engine}</span>
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold">
                       <Sparkles className="w-3 h-3" />
                       <span>
                         TF-IDF Intent: {nlp.intent?.topIntentLabel || 'General Telemetry Exploration'}{' '}
                         ({cosinePct}% Cosine)
                       </span>
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
                       Ranker: Okapi BM25 + NER Slot Scorer
                     </span>
                     {tokGuard && (
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                           tokGuard.totalTokenCount > 0
                             ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40'
                             : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-300 dark:border-zinc-700'
@@ -3908,7 +3908,7 @@ export default function LogStreamerAndShell({
                   </div>
 
                   {nlp.stems?.length > 0 && (
-                    <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                    <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
                       Porter Stems:{' '}
                       <code className="text-zinc-700 dark:text-zinc-200 font-bold">
                         [{nlp.stems.join(', ')}]
@@ -3920,13 +3920,13 @@ export default function LogStreamerAndShell({
                 {/* Extracted Named Entities (NER Slots) */}
                 {nerBadges.length > 0 ? (
                   <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-zinc-200/70 dark:border-zinc-800/80">
-                    <span className="text-[10px] font-mono text-zinc-400">
+                    <span className="text-[10px] text-zinc-400">
                       Extracted NER Slots:
                     </span>
                     {nerBadges.map((badge, idx) => (
                       <span
                         key={`${badge.type}-${idx}`}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10px] font-mono"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10px]"
                       >
                         <strong className="text-blue-600 dark:text-blue-400">
                           {badge.type}:
@@ -3938,7 +3938,7 @@ export default function LogStreamerAndShell({
                     ))}
                   </div>
                 ) : (
-                  <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                  <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
                     {chronoData.compiledQuery.explanation}
                   </div>
                 )}
@@ -3951,7 +3951,7 @@ export default function LogStreamerAndShell({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
               <div className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono uppercase text-blue-700 dark:text-blue-300 font-bold">
+                  <span className="text-[10px] uppercase text-blue-700 dark:text-blue-300 font-bold">
                     Native Cloud Logging LQL Filter (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">entries:list</code>)
                   </span>
                   <button
@@ -3962,7 +3962,7 @@ export default function LogStreamerAndShell({
                         'copy-lql'
                       )
                     }
-                    className="text-[10px] font-mono text-zinc-700 dark:text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] text-zinc-700 dark:text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
                   >
                     {copiedId === 'copy-lql' ? (
                       <>
@@ -3992,7 +3992,7 @@ export default function LogStreamerAndShell({
                       }
                     }}
                     placeholder='resource.type="cloud_run_revision" AND severity>=ERROR'
-                    className="flex-1 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2.5 py-1.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-300"
+                    className="flex-1 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2.5 py-1.5 text-[11px] text-emerald-700 dark:text-emerald-300"
                   />
                   <button
                     type="button"
@@ -4005,7 +4005,7 @@ export default function LogStreamerAndShell({
                         notifyUser: true,
                       })
                     }
-                    className="px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-mono font-bold cursor-pointer shrink-0"
+                    className="px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-bold cursor-pointer shrink-0"
                   >
                     Run LQL
                   </button>
@@ -4014,7 +4014,7 @@ export default function LogStreamerAndShell({
 
               <div className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono uppercase text-blue-700 dark:text-blue-300 font-bold">
+                  <span className="text-[10px] uppercase text-blue-700 dark:text-blue-300 font-bold">
                     Log Analytics BigQuery SQL (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">_Default._AllLogs</code>)
                   </span>
                   <button
@@ -4022,7 +4022,7 @@ export default function LogStreamerAndShell({
                     onClick={() =>
                       handleCopy(chronoData.compiledQuery.bigQuerySql, 'copy-bq-sql')
                     }
-                    className="text-[10px] font-mono text-zinc-700 dark:text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] text-zinc-700 dark:text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
                   >
                     {copiedId === 'copy-bq-sql' ? (
                       <>
@@ -4053,7 +4053,7 @@ export default function LogStreamerAndShell({
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-extrabold">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
                   SAVED SRE VIEWS
                 </span>
                 {(chronoData?.savedSreViews || []).map((sv) => {
@@ -4073,7 +4073,7 @@ export default function LogStreamerAndShell({
                           notifyUser: true,
                         });
                       }}
-                      className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold border transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold border transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-emerald-600 text-white border-emerald-500'
                           : 'bg-white dark:bg-[#202124] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40'
@@ -4089,7 +4089,7 @@ export default function LogStreamerAndShell({
                 <button
                   type="button"
                   onClick={() => handleCopy(buildShareablePermalink(), 'copy-permalink')}
-                  className="px-2.5 py-1 rounded-md bg-white dark:bg-[#202124] hover:border-blue-500/50 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-white dark:bg-[#202124] hover:border-blue-500/50 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   {copiedId === 'copy-permalink' ? (
                     <>
@@ -4107,7 +4107,7 @@ export default function LogStreamerAndShell({
                 <button
                   type="button"
                   onClick={() => setShowPostmortemModal((v) => !v)}
-                  className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold border cursor-pointer inline-flex items-center gap-1 ${
+                  className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold border cursor-pointer inline-flex items-center gap-1 ${
                     showPostmortemModal
                       ? 'bg-blue-600 text-white border-blue-500'
                       : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 hover:bg-blue-500/25'
@@ -4208,14 +4208,14 @@ export default function LogStreamerAndShell({
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-mono font-extrabold">
+                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-extrabold">
                   CLICKHOUSE / HYPERDX / LOKI HISTOGRAM + INFRA OVERLAY
                 </span>
-                <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                   Stacked Severity Volume, P95 Latency &amp; Deployment/Quota Markers (Click any bar or event pill to inspect what happened)
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-[10px] font-mono flex-wrap">
+              <div className="flex items-center gap-2 text-[10px] flex-wrap">
                 <button
                   type="button"
                   onClick={() => jumpToAdjacentActiveBucket('PREV')}
@@ -4270,7 +4270,7 @@ export default function LogStreamerAndShell({
             {/* Correlated K8s / Cloud Run Revision & Quota Event Marker Pills */}
             {showInfraOverlay && (
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                <span className="text-[10px] font-mono text-zinc-500">
+                <span className="text-[10px] text-zinc-500">
                   Correlated Infrastructure Events (Click to jump to logs):
                 </span>
                 {chronoData.histogramBuckets
@@ -4283,7 +4283,7 @@ export default function LogStreamerAndShell({
                         type="button"
                         onClick={() => handleSelectHistogramBucket(b)}
                         title={`${b.infraMarker.detail} — Click to filter and inspect ${b.totalCount} logs in Bucket #${b.bucketIndex + 1}/24 (${b.label})`}
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border cursor-pointer inline-flex items-center gap-1.5 transition-all ${
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer inline-flex items-center gap-1.5 transition-all ${
                           isPillSelected
                             ? 'ring-2 ring-amber-500 bg-amber-500/20 text-amber-800 dark:text-amber-200 border-amber-500'
                             : b.infraMarker.type === 'QUOTA_EXHAUSTION'
@@ -4362,7 +4362,7 @@ export default function LogStreamerAndShell({
                           {/* Top Infra Event Marker Badge */}
                           {showInfraOverlay && b.infraMarker && (
                             <span
-                              className={`text-[7.5px] font-mono font-extrabold px-1 rounded-full mb-0.5 truncate max-w-full ${
+                              className={`text-[7.5px] font-extrabold px-1 rounded-full mb-0.5 truncate max-w-full ${
                                 b.infraMarker.type === 'QUOTA_EXHAUSTION'
                                   ? 'bg-red-600 text-white'
                                   : 'bg-blue-600 text-white'
@@ -4375,7 +4375,7 @@ export default function LogStreamerAndShell({
                           {/* Numeric Count Pill on Active Bars */}
                           {hasLogs && (
                             <span
-                              className={`text-[8.5px] font-mono font-extrabold leading-none mb-0.5 ${
+                              className={`text-[8.5px] font-extrabold leading-none mb-0.5 ${
                                 isSelected
                                   ? 'text-amber-700 dark:text-amber-300'
                                   : b.errorCount > 0
@@ -4439,7 +4439,7 @@ export default function LogStreamerAndShell({
                           )}
 
                           <span
-                            className={`text-[8.5px] font-mono mt-0.5 truncate ${
+                            className={`text-[8.5px] mt-0.5 truncate ${
                               isSelected
                                 ? 'font-extrabold text-amber-700 dark:text-amber-300'
                                 : hasLogs
@@ -4456,7 +4456,7 @@ export default function LogStreamerAndShell({
 
                   {/* Fixed-Height Single-Line Bucket Readout Bar (Zero Layout Shift on Hover) */}
                   {activeReadoutBucket && (
-                    <div className="min-h-7 py-1 px-3 rounded-lg bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                    <div className="min-h-7 py-1 px-3 rounded-lg bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <div className="flex items-center gap-2 flex-wrap min-w-0">
                         <span className="font-bold text-zinc-900 dark:text-zinc-100 shrink-0">
                           Bucket #{activeReadoutBucket.bucketIndex + 1}/24 ({activeReadoutBucket.label})
@@ -4518,7 +4518,7 @@ export default function LogStreamerAndShell({
         {/* Active ±30s Time-Travel Lock Banner */}
         {timeTravelAnchor && (
           <div className="p-3 rounded-lg bg-amber-500/15 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-mono text-amber-800 dark:text-amber-200">
+            <div className="flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
               <Clock className="w-4 h-4 text-amber-500 shrink-0" />
               <span>
                 <strong>Time-Travel Window Active (±30s):</strong> Inspecting causal project events around{' '}
@@ -4528,7 +4528,7 @@ export default function LogStreamerAndShell({
             <button
               type="button"
               onClick={clearTimeTravelPeek}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-mono font-bold cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-bold cursor-pointer"
             >
               <X className="w-3 h-3" />
               <span>Exit Time-Travel</span>
@@ -4559,7 +4559,7 @@ export default function LogStreamerAndShell({
             </div>
           )}
 
-          <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold border ${
@@ -4684,7 +4684,7 @@ export default function LogStreamerAndShell({
 
           {/* Interactive Bar Graph Drilldown Banner: What Happened in This Bucket */}
           {activeSelectedBucket && (
-            <div className="px-3.5 py-2.5 border-t border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+            <div className="px-3.5 py-2.5 border-t border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <span className="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-extrabold uppercase shrink-0">
                   WHAT HAPPENED IN BAR #{activeSelectedBucket.bucketIndex + 1}/24
@@ -4843,7 +4843,7 @@ export default function LogStreamerAndShell({
                         aria-selected={active}
                         data-feature-id={`LOGS_TAB_${tab.id}`}
                         onClick={() => setActiveChronoTab(tab.id)}
-                        className={`h-9 px-3 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer border inline-flex items-center gap-1.5 ${
+                        className={`h-9 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer border inline-flex items-center gap-1.5 ${
                           active
                             ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                             : 'bg-zinc-100 dark:bg-[#131314] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
@@ -4859,7 +4859,7 @@ export default function LogStreamerAndShell({
                   <button
                     type="button"
                     onClick={() => setShowAdvancedLabsTabs((v) => !v)}
-                    className={`h-9 px-3 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer border inline-flex items-center gap-1.5 ml-auto ${
+                    className={`h-9 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer border inline-flex items-center gap-1.5 ml-auto ${
                       showAdvancedLabsTabs || isAdvancedActive
                         ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-zinc-900 dark:border-zinc-100'
                         : 'bg-zinc-100 dark:bg-[#131314] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -4890,7 +4890,7 @@ export default function LogStreamerAndShell({
                           aria-selected={active}
                           data-feature-id={`LOGS_TAB_${tab.id}`}
                           onClick={() => setActiveChronoTab(tab.id)}
-                          className={`w-full h-8.5 px-2.5 rounded-md text-[11px] font-mono font-bold transition-colors cursor-pointer border inline-flex items-center gap-1.5 ${
+                          className={`w-full h-8.5 px-2.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer border inline-flex items-center gap-1.5 ${
                             active
                               ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                               : 'bg-white dark:bg-[#202124] text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
@@ -4911,7 +4911,7 @@ export default function LogStreamerAndShell({
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div className="flex flex-wrap items-center gap-1.5">
               {/* View Mode Switcher: Compact Cards vs Detailed Cards vs Columnar Table */}
-              <div className="inline-flex items-center rounded-lg bg-zinc-100 dark:bg-[#131314] p-0.5 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
+              <div className="inline-flex items-center rounded-lg bg-zinc-100 dark:bg-[#131314] p-0.5 border border-zinc-200 dark:border-zinc-800 text-[11px]">
                 <button
                   type="button"
                   onClick={() => {
@@ -4945,7 +4945,7 @@ export default function LogStreamerAndShell({
               <button
                 type="button"
                 onClick={() => setShowFacetSidebar((v) => !v)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold border cursor-pointer inline-flex items-center gap-1.5 ${
                   showFacetSidebar
                     ? 'bg-blue-600/15 text-blue-700 dark:text-blue-300 border-blue-500/40'
                     : 'bg-zinc-100 dark:bg-[#131314] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800'
@@ -4958,7 +4958,7 @@ export default function LogStreamerAndShell({
               <button
                 type="button"
                 onClick={() => setLiveTailActive((v) => !v)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold border cursor-pointer inline-flex items-center gap-1.5 ${
                   liveTailActive
                     ? 'bg-emerald-600 text-white border-emerald-500'
                     : 'bg-zinc-100 dark:bg-[#131314] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800'
@@ -4971,7 +4971,7 @@ export default function LogStreamerAndShell({
               <button
                 type="button"
                 onClick={() => setShowPinnedOnly((v) => !v)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold border cursor-pointer ${
                   showPinnedOnly
                     ? 'bg-amber-600 text-white border-amber-500'
                     : 'bg-zinc-100 dark:bg-[#131314] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800'
@@ -4983,7 +4983,7 @@ export default function LogStreamerAndShell({
               <button
                 type="button"
                 onClick={() => setShowPayloadDiffModal((v) => !v)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold border cursor-pointer ${
                   showPayloadDiffModal
                     ? 'bg-blue-600 text-white border-blue-500'
                     : 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30'
@@ -4996,7 +4996,7 @@ export default function LogStreamerAndShell({
             <div className="flex flex-wrap items-center gap-2">
               {/* Regex Token Highlighter Input (lnav / Dozzle style) */}
               <div className="flex items-center gap-1.5 bg-zinc-100 dark:bg-[#131314] px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800">
-                <span className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400">
+                <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
                   Regex Highlight:
                 </span>
                 <input
@@ -5004,11 +5004,11 @@ export default function LogStreamerAndShell({
                   value={regexHighlightInput}
                   onChange={(e) => setRegexHighlightInput(e.target.value)}
                   placeholder="e.g. 504|429|deadline|Quota"
-                  className="bg-transparent text-[11px] font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none w-44"
+                  className="bg-transparent text-[11px] text-zinc-900 dark:text-zinc-100 focus:outline-none w-44"
                 />
               </div>
 
-              <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#131314] p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
+              <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#131314] p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[11px]">
                 {['ALL', 'ERROR', 'WARNING', 'INFO'].map((sev) => (
                   <button
                     key={sev}
@@ -5048,7 +5048,7 @@ export default function LogStreamerAndShell({
             { label: 'Drain3 Signature', a: leftEntry.signaturePattern, b: rightEntry.signaturePattern },
           ];
           return (
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-blue-500/40 space-y-3 font-mono text-xs">
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-blue-500/40 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                 <div>
                   <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[10px] font-extrabold mr-2">
@@ -5110,7 +5110,7 @@ export default function LogStreamerAndShell({
               <div className="lg:col-span-4 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3 max-h-[600px] overflow-y-auto">
                 <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
                   <div>
-                    <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+                    <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400">
                       VictoriaLogs / OpenObserve Facets
                     </div>
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
@@ -5124,7 +5124,7 @@ export default function LogStreamerAndShell({
                         setCustomLqlInput('');
                         fetchChronoLogs({ lqlFilter: '', notifyUser: true });
                       }}
-                      className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] text-zinc-700 dark:text-zinc-300 cursor-pointer"
                     >
                       Clear LQL
                     </button>
@@ -5146,7 +5146,7 @@ export default function LogStreamerAndShell({
                             [facet.fieldKey]: !prev[facet.fieldKey],
                           }))
                         }
-                        className="w-full px-2.5 py-2 flex items-center justify-between text-left text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 cursor-pointer"
+                        className="w-full px-2.5 py-2 flex items-center justify-between text-left text-xs font-bold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 cursor-pointer"
                       >
                         <span className="truncate">{facet.label}</span>
                         <span className="px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] text-zinc-500">
@@ -5158,7 +5158,7 @@ export default function LogStreamerAndShell({
                         <div className="px-2.5 pb-2.5 pt-1 space-y-1.5 border-t border-zinc-100 dark:border-zinc-800/80">
                           {facet.topValues.map((tv) => (
                             <div key={tv.value} className="space-y-1">
-                              <div className="flex items-center justify-between gap-1 text-[10.5px] font-mono">
+                              <div className="flex items-center justify-between gap-1 text-[10.5px]">
                                 <span
                                   className="truncate text-zinc-800 dark:text-zinc-200 font-semibold max-w-[150px]"
                                   title={tv.value}
@@ -5206,7 +5206,7 @@ export default function LogStreamerAndShell({
             {/* Right 8 (or 12) Columns: Either Flattened SRE Cards OR High-Density Columnar Table View */}
             <div className={`${showFacetSidebar ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-2 max-h-[600px] overflow-y-auto pr-1`}>
               {chronoEntries.filter((e) => (!showPinnedOnly ? true : pinnedLogIds.includes(e.id))).length === 0 ? (
-                <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314] text-center space-y-3 font-mono">
+                <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314] text-center space-y-3">
                   <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     {activeSelectedBucket ? (
                       <>
@@ -5295,7 +5295,7 @@ export default function LogStreamerAndShell({
                 </div>
               ) : streamViewMode === 'COLUMN_TABLE' ? (
                 <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314] overflow-x-auto">
-                  <table className="w-full text-left border-collapse font-mono text-[11px]">
+                  <table className="w-full text-left border-collapse text-[11px]">
                     <thead>
                       <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
                         <th className="py-2 px-2.5">Timestamp</th>
@@ -5455,7 +5455,7 @@ export default function LogStreamerAndShell({
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {getSeverityBadge(entry.severity)}
                                 <span
-                                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                                     entry.httpStatus >= 500
                                       ? 'bg-red-500/20 text-red-700 dark:text-red-400 border border-red-500/30'
                                       : entry.httpStatus >= 400
@@ -5466,7 +5466,7 @@ export default function LogStreamerAndShell({
                                   {entry.httpMethod} {entry.httpStatus} · {entry.latencyMs}ms
                                 </span>
                                 <span
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10.5px] font-mono font-bold"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10.5px] font-bold"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <span>{entry.serviceName}</span>
@@ -5491,26 +5491,26 @@ export default function LogStreamerAndShell({
                                     -=
                                   </button>
                                 </span>
-                                <span className="text-[10.5px] font-mono text-zinc-500 truncate max-w-[200px]">
+                                <span className="text-[10.5px] text-zinc-500 truncate max-w-[200px]">
                                   ({entry.resourceTarget})
                                 </span>
-                                <span className="text-[10px] font-mono text-zinc-400 inline-flex items-center gap-1">
+                                <span className="text-[10px] text-zinc-400 inline-flex items-center gap-1">
                                   <Clock className="w-2.5 h-2.5" />
                                   <span>{formatLogDate(entry.timestamp)}</span>
                                 </span>
-                                <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1 truncate max-w-[180px]">
+                                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1 truncate max-w-[180px]">
                                   <UserCheck className="w-2.5 h-2.5 shrink-0" />
                                   <span className="truncate">{entry.actor}</span>
                                 </span>
                                 {chronoData?.compiledQuery?.naturalLanguage &&
                                   typeof entry.nlpRelevancePct === 'number' && (
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold">
                                       <Cpu className="w-2.5 h-2.5" />
                                       <span>BM25: {entry.nlpRelevancePct}%</span>
                                     </span>
                                   )}
                                 {entry.dlpFindings?.length > 0 && (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-mono font-extrabold">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold">
                                     <ShieldAlert className="w-3 h-3" />
                                     <span>DLP LEAK: {entry.dlpFindings[0].type}</span>
                                   </span>
@@ -5518,20 +5518,20 @@ export default function LogStreamerAndShell({
                               </div>
 
                               {/* Clean Flattened Message with Live Regex Token Highlighting */}
-                              <div className="text-xs font-mono text-zinc-900 dark:text-zinc-100 break-words">
+                              <div className="text-xs text-zinc-900 dark:text-zinc-100 break-words">
                                 {renderRegexHighlightedMessage(entry.cleanMessage)}
                               </div>
 
                               {/* Wave 2: Live Extracted Grok Virtual Fields (if pattern matches) */}
                               {grokGroups && (
                                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                  <span className="text-[9.5px] font-mono font-bold text-blue-600 dark:text-blue-400">
+                                  <span className="text-[9.5px] font-bold text-blue-600 dark:text-blue-400">
                                     Grok Virtual Fields:
                                   </span>
                                   {Object.entries(grokGroups).map(([k, v]) => (
                                     <span
                                       key={k}
-                                      className="px-1.5 py-0.2 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-mono"
+                                      className="px-1.5 py-0.2 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px]"
                                     >
                                       <strong>{k}=</strong>
                                       {String(v).slice(0, 48)}
@@ -5550,7 +5550,7 @@ export default function LogStreamerAndShell({
                             <button
                               type="button"
                               onClick={() => togglePinLog(entry.id)}
-                              className={`px-2 py-1 rounded text-[10px] font-mono font-bold border cursor-pointer ${
+                              className={`px-2 py-1 rounded text-[10px] font-bold border cursor-pointer ${
                                 isPinned
                                   ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500'
                                   : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
@@ -5564,7 +5564,7 @@ export default function LogStreamerAndShell({
                                 toggleDiffSelectLog(entry.id);
                                 setShowPayloadDiffModal(true);
                               }}
-                              className={`px-2 py-1 rounded text-[10px] font-mono font-bold border cursor-pointer ${
+                              className={`px-2 py-1 rounded text-[10px] font-bold border cursor-pointer ${
                                 isDiffSelected
                                   ? 'bg-blue-600 text-white border-blue-500'
                                   : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
@@ -5576,7 +5576,7 @@ export default function LogStreamerAndShell({
                               type="button"
                               onClick={() => triggerTimeTravelPeek(entry.timestamp)}
                               title="Fetch all project logs ±30 seconds around this event"
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold cursor-pointer"
                             >
                               <Clock className="w-3 h-3" />
                               <span>±30s</span>
@@ -5587,7 +5587,7 @@ export default function LogStreamerAndShell({
                                 setSelectedTraceId(entry.traceId);
                                 setActiveChronoTab('TRACE_WATERFALL');
                               }}
-                              className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                              className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
                             >
                               Trace
                             </button>
@@ -5600,7 +5600,7 @@ export default function LogStreamerAndShell({
                                 )
                               }
                               title="Create a live Cloud Monitoring Log-Match Alert Policy for this service & severity"
-                              className="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                              className="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold cursor-pointer"
                             >
                               + Alert
                             </button>
@@ -5615,7 +5615,7 @@ export default function LogStreamerAndShell({
                                 })
                               }
                               title="Export this log entry to Same-Region Cloud Storage (gs://) with 2-Step Collision Guard"
-                              className="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                              className="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold cursor-pointer"
                             >
                               → GCS
                             </button>
@@ -5623,7 +5623,7 @@ export default function LogStreamerAndShell({
                               <button
                                 type="button"
                                 onClick={() => setActiveChronoTab('SOURCE_BLAME')}
-                                className="px-2 py-1 rounded bg-red-600/15 hover:bg-red-600/25 text-red-700 dark:text-red-300 border border-red-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                                className="px-2 py-1 rounded bg-red-600/15 hover:bg-red-600/25 text-red-700 dark:text-red-300 border border-red-500/30 text-[10px] font-bold cursor-pointer"
                               >
                                 Git Blame &amp; Patch
                               </button>
@@ -5639,7 +5639,7 @@ export default function LogStreamerAndShell({
                               {getFlattenedKvPills(entry).map((pill) => (
                                 <span
                                   key={pill.key}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 text-[10px] font-mono"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 text-[10px]"
                                 >
                                   <span className="text-zinc-400">{pill.key}:</span>
                                   <span className="text-zinc-800 dark:text-zinc-200 font-semibold">
@@ -5700,7 +5700,7 @@ export default function LogStreamerAndShell({
 
         {/* TAB 2 (WAVE 2): LOG-TO-METRICS & P99 LATENCY HEATMAP AGGREGATOR (ClickHouse / SigNoz / VictoriaLogs stats by) */}
         {activeChronoTab === 'LOG_TO_METRICS' && (
-          <div className="space-y-3.5 font-mono">
+          <div className="space-y-3.5">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -5814,7 +5814,7 @@ export default function LogStreamerAndShell({
 
         {/* TAB 3 (WAVE 2): LIVE GROK / NAMED-REGEX VIRTUAL FIELD EXTRACTOR (Vector / Logstash / OpenObserve style) */}
         {activeChronoTab === 'GROK_EXTRACTOR' && (
-          <div className="space-y-3.5 font-mono">
+          <div className="space-y-3.5">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -5911,13 +5911,13 @@ export default function LogStreamerAndShell({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {getSeverityBadge(cluster.severity)}
-                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-xs font-mono font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-xs font-extrabold">
                       {cluster.count}× occurrences ({cluster.sharePct}% of stream)
                     </span>
-                    <span className="text-xs font-mono text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       Avg Latency: <strong>{cluster.avgLatencyMs}ms</strong>
                     </span>
-                    <span className="text-xs font-mono text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       Services: <strong>{cluster.services.join(', ')}</strong>
                     </span>
                   </div>
@@ -5929,7 +5929,7 @@ export default function LogStreamerAndShell({
                         setSelectedTraceId(cluster.sampleTraceId);
                         setActiveChronoTab('TRACE_WATERFALL');
                       }}
-                      className="px-2.5 py-1 rounded bg-blue-600/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10.5px] font-mono font-bold cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-blue-600/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10.5px] font-bold cursor-pointer"
                     >
                       Inspect Trace
                     </button>
@@ -5938,7 +5938,7 @@ export default function LogStreamerAndShell({
                       onClick={() =>
                         handleCopy(cluster.suggestedExclusionFilter, `ex-${cluster.id}`)
                       }
-                      className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[10.5px] font-mono cursor-pointer inline-flex items-center gap-1"
+                      className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[10.5px] cursor-pointer inline-flex items-center gap-1"
                     >
                       {copiedId === `ex-${cluster.id}` ? (
                         <>
@@ -5955,11 +5955,11 @@ export default function LogStreamerAndShell({
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded bg-zinc-50 dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300 font-mono text-xs break-words border border-zinc-200 dark:border-zinc-800">
+                <div className="p-2.5 rounded bg-zinc-50 dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300 text-xs break-words border border-zinc-200 dark:border-zinc-800">
                   {cluster.signaturePattern}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between text-[10.5px] font-mono text-zinc-500">
+                <div className="flex flex-wrap items-center justify-between text-[10.5px] text-zinc-500">
                   <span>
                     Blast Radius Targets: {cluster.resources.join(' · ')}
                   </span>
@@ -5976,7 +5976,7 @@ export default function LogStreamerAndShell({
         {/* TAB 3: OPEN-SOURCE 2026 FEATURE #3 — ANOMALY BASELINE DIFF & "WHY DID 5XX SPIKE?" ENGINE */}
         {activeChronoTab === 'ANOMALY_DIFF' && chronoData?.anomalyBaselineDiff && (
           <div className="space-y-3.5">
-            <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 space-y-2 font-mono">
+            <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold">
@@ -6012,7 +6012,7 @@ export default function LogStreamerAndShell({
               {(chronoData.anomalyBaselineDiff.signatureDeltas || []).map((item) => (
                 <div
                   key={item.id}
-                  className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-[#131314] space-y-2 font-mono"
+                  className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-[#131314] space-y-2"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -6067,13 +6067,13 @@ export default function LogStreamerAndShell({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-mono text-zinc-500">Select Stitched Trace:</span>
+                <span className="text-xs text-zinc-500">Select Stitched Trace:</span>
                 {(chronoData?.traceWaterfalls || []).slice(0, 6).map((tw) => (
                   <button
                     key={tw.traceId}
                     type="button"
                     onClick={() => setSelectedTraceId(tw.traceId)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold border cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold border cursor-pointer ${
                       activeWaterfall?.traceId === tw.traceId
                         ? 'bg-blue-600 text-white border-blue-500'
                         : 'bg-zinc-100 dark:bg-[#131314] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
@@ -6172,7 +6172,7 @@ export default function LogStreamerAndShell({
 
         {/* TAB 5: OPEN-SOURCE 2026 FEATURE #5 — MULTI-FORMAT QUERY TRANSPILER & ALERT EXPORTER */}
         {activeChronoTab === 'QUERY_TRANSPILER' && chronoData?.queryTranspilations && (
-          <div className="space-y-3.5 font-mono">
+          <div className="space-y-3.5">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -6265,7 +6265,7 @@ export default function LogStreamerAndShell({
               </div>
 
               {exclusionBanner && (
-                <div className="p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs font-mono text-emerald-700 dark:text-emerald-300 space-y-1">
+                <div className="p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs text-emerald-700 dark:text-emerald-300 space-y-1">
                   <div className="font-bold">
                     Exclusion Rule &ldquo;{exclusionBanner.name}&rdquo; Active (Saves $
                     {exclusionBanner.savingsUsd.toFixed(2)}/mo)
@@ -6281,14 +6281,14 @@ export default function LogStreamerAndShell({
                     className="p-3 rounded-lg bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-1.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                      <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                         {rec.sourceName}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-extrabold">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold">
                         Save ${rec.monthlyCostUsd.toFixed(2)}/mo ({rec.estimatedGibPerMonth} GiB)
                       </span>
                     </div>
-                    <div className="text-[11px] font-mono text-zinc-500">
+                    <div className="text-[11px] text-zinc-500">
                       {rec.recommendation}
                     </div>
                     <pre className="p-2 rounded bg-white dark:bg-zinc-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono overflow-x-auto">
@@ -6299,7 +6299,7 @@ export default function LogStreamerAndShell({
                         type="button"
                         disabled={rec.isExcluded || applyingExclusionId === rec.id}
                         onClick={() => handleApplyExclusionRule(rec)}
-                        className={`px-3 py-1 rounded text-xs font-mono font-bold cursor-pointer ${
+                        className={`px-3 py-1 rounded text-xs font-bold cursor-pointer ${
                           rec.isExcluded
                             ? 'bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 cursor-default'
                             : 'bg-emerald-600 hover:bg-emerald-500 text-white'
@@ -6336,18 +6336,18 @@ export default function LogStreamerAndShell({
                     className="p-3 rounded-lg bg-white dark:bg-[#202124] border border-red-500/30 space-y-1.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/20 text-red-600 dark:text-red-400 text-[10.5px] font-mono font-extrabold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/20 text-red-600 dark:text-red-400 text-[10.5px] font-extrabold">
                         <ShieldAlert className="w-3 h-3" />
                         <span>{alert.type}: {alert.label}</span>
                       </span>
-                      <span className="text-[10.5px] font-mono text-zinc-500">
+                      <span className="text-[10.5px] text-zinc-500">
                         {alert.serviceName} · {formatLogDate(alert.timestamp)}
                       </span>
                     </div>
                     <div className="p-2 rounded bg-white dark:bg-zinc-950 text-amber-800 dark:text-amber-200 text-[10.5px] font-mono break-all">
                       Redacted Safe Preview: {alert.redactedPreview}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
                       <span>Remediation: {alert.remediation}</span>
                       <button
                         type="button"
@@ -6356,7 +6356,7 @@ export default function LogStreamerAndShell({
                             `gcloud logging read 'resource.labels.service_name="${alert.serviceName}"' --project=${projectId} --limit=5`
                           )
                         }
-                        className="px-2.5 py-1 rounded bg-red-600/15 text-red-600 dark:text-red-300 border border-red-500/30 text-[10.5px] font-mono font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-red-600/15 text-red-600 dark:text-red-300 border border-red-500/30 text-[10.5px] font-bold cursor-pointer"
                       >
                         $ Audit in Shell
                       </button>
@@ -6370,7 +6370,7 @@ export default function LogStreamerAndShell({
 
         {/* TAB 09 (WAVE 3): LIVE GIT BLAME, REPOSITORY COMMIT CORRELATOR & UNIFIED DIFF INSPECTOR (`execFile('git')`) */}
         {activeChronoTab === 'SOURCE_BLAME' && (
-          <div className="space-y-3.5 font-mono">
+          <div className="space-y-3.5">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -6542,7 +6542,7 @@ export default function LogStreamerAndShell({
 
         {/* TAB 10 (WAVE 3): LIVE SLO ERROR-BUDGET BURN-RATE MATRIX & LIVE GCP LOG-BASED METRIC CREATOR */}
         {activeChronoTab === 'SLO_BURN_MATRIX' && (
-          <div className="space-y-3.5 font-mono">
+          <div className="space-y-3.5">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -6701,7 +6701,7 @@ export default function LogStreamerAndShell({
 
         {/* TAB 11 (WAVE 3): LIVE LINUX KERNEL `/proc/net/snmp` SOCKET TELEMETRY & LIVE DNS / TCP / TLS 1.3 HANDSHAKE PROBE */}
         {activeChronoTab === 'EBPF_KERNEL_XRAY' && (
-          <div className="space-y-3.5 font-mono">
+          <div className="space-y-3.5">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -6906,7 +6906,7 @@ export default function LogStreamerAndShell({
 
         {/* TAB 12 (WAVE 3): REAL GOOGLE CLOUD LOGGING `entries:write` CANARY LOG INJECTOR & PIPELINE VERIFIER */}
         {activeChronoTab === 'CANARY_REPLAY' && (
-          <div className="space-y-3.5 font-mono">
+          <div className="space-y-3.5">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -7047,14 +7047,14 @@ export default function LogStreamerAndShell({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[11px] font-mono font-extrabold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[11px] font-extrabold">
                 <History className="w-3.5 h-3.5" />
                 <span>LIVE CLOUD AUDIT "WHO-CHANGED-WHAT" TIMELINE</span>
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
                 400-Day Admin Activity Retention · $0.00/mo Always Free
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-[10px] font-mono font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-[10px] font-bold">
                 <Clock className="w-3 h-3" />
                 <span>TZ: {activeTimeZone} ({utcOffsetLabel})</span>
               </span>
@@ -7071,7 +7071,7 @@ export default function LogStreamerAndShell({
             <select
               value={auditServiceFilter}
               onChange={(e) => setAuditServiceFilter(e.target.value)}
-              className="bg-zinc-100 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-800 dark:text-zinc-200"
+              className="bg-zinc-100 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-800 dark:text-zinc-200"
             >
               {AUDIT_SERVICE_FILTERS.map((f) => (
                 <option key={f.value} value={f.value}>
@@ -7084,7 +7084,7 @@ export default function LogStreamerAndShell({
               type="button"
               disabled={loadingAudit}
               onClick={fetchAuditTimeline}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loadingAudit ? 'animate-spin' : ''}`}
@@ -7099,7 +7099,7 @@ export default function LogStreamerAndShell({
             <button
               type="button"
               onClick={() => setShowAuditTimelineSection((v) => !v)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-xs font-mono font-bold cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-xs font-bold cursor-pointer"
             >
               {showAuditTimelineSection ? (
                 <>
@@ -7121,7 +7121,7 @@ export default function LogStreamerAndShell({
             {/* Category & Actor Quick Filter Pills */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-mono text-zinc-400 inline-flex items-center gap-1">
+            <span className="text-[10px] text-zinc-400 inline-flex items-center gap-1">
               <Filter className="w-3 h-3" />
               <span>Action Type:</span>
             </span>
@@ -7148,7 +7148,7 @@ export default function LogStreamerAndShell({
                 key={c.id}
                 type="button"
                 onClick={() => setAuditCategoryFilter(c.id)}
-                className={`px-2 py-0.5 rounded text-[10.5px] font-mono font-bold border transition-colors cursor-pointer ${
+                className={`px-2 py-0.5 rounded text-[10.5px] font-bold border transition-colors cursor-pointer ${
                   auditCategoryFilter === c.id
                     ? 'bg-blue-600 text-white border-blue-500'
                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800'
@@ -7161,14 +7161,14 @@ export default function LogStreamerAndShell({
 
           {auditData?.topActors?.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-mono text-zinc-400 inline-flex items-center gap-1">
+              <span className="text-[10px] text-zinc-400 inline-flex items-center gap-1">
                 <UserCheck className="w-3 h-3" />
                 <span>Actor:</span>
               </span>
               <button
                 type="button"
                 onClick={() => setAuditActorFilter('ALL')}
-                className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer ${
+                className={`px-2 py-0.5 rounded text-[10px] cursor-pointer ${
                   auditActorFilter === 'ALL'
                     ? 'bg-emerald-600 text-white font-bold'
                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -7185,7 +7185,7 @@ export default function LogStreamerAndShell({
                       auditActorFilter === act.email ? 'ALL' : act.email
                     )
                   }
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer truncate max-w-[220px] ${
+                  className={`px-2 py-0.5 rounded text-[10px] cursor-pointer truncate max-w-[220px] ${
                     auditActorFilter === act.email
                       ? 'bg-emerald-600 text-white font-bold'
                       : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
@@ -7202,7 +7202,7 @@ export default function LogStreamerAndShell({
         {/* Audit Events Feed */}
         <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
           {filteredAuditEvents.length === 0 ? (
-            <div className="p-6 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 text-center text-xs font-mono text-zinc-500">
+            <div className="p-6 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 text-center text-xs text-zinc-500">
               {loadingAudit
                 ? 'Scanning cloudaudit.googleapis.com/activity logs...'
                 : 'No matching Cloud Audit Admin Activity events found for the current filter.'}
@@ -7228,26 +7228,26 @@ export default function LogStreamerAndShell({
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${getCategoryBadge(
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getCategoryBadge(
                               ev.actionCategory
                             )}`}
                           >
                             {ev.actionCategory}
                           </span>
-                          <span className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100">
+                          <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                             {ev.humanSummary}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono">
+                          <span className="px-1.5 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px]">
                             {ev.serviceName}
                           </span>
                           {ev.region && ev.region !== 'global' && (
-                            <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-mono">
+                            <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-[10px]">
                               {ev.region}
                             </span>
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
                           <span className="inline-flex items-center gap-1">
                             <Clock className="w-3 h-3" />
                             <span>{formatLogDate(ev.timestamp)}</span>
@@ -7274,7 +7274,7 @@ export default function LogStreamerAndShell({
                       <button
                         type="button"
                         onClick={() => triggerTimeTravelPeek(ev.timestamp)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold cursor-pointer"
                       >
                         <Clock className="w-3 h-3" />
                         <span>±30s Logs</span>
@@ -7283,14 +7283,14 @@ export default function LogStreamerAndShell({
                         type="button"
                         onClick={() => executeShellCommand(ev.reverseCli)}
                         title="Run inspection command in Mobile Cloud Shell"
-                        className="px-2.5 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10.5px] font-mono font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10.5px] font-bold cursor-pointer"
                       >
                         $ Inspect in Shell
                       </button>
                       <button
                         type="button"
                         onClick={() => handleCopy(ev.reverseCli, `cli-${ev.id}`)}
-                        className="px-2 py-1 rounded bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-mono inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2 py-1 rounded bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] inline-flex items-center gap-1 cursor-pointer"
                       >
                         {copiedId === `cli-${ev.id}` ? (
                           <>
@@ -7461,14 +7461,14 @@ export default function LogStreamerAndShell({
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           {getSeverityBadge(log.severity)}
-                          <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                          <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                             {formatLogDate(log.timestamp)}
                           </span>
-                          <span className="font-mono text-[10px] bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-1.5 py-0.5 rounded-full">
+                          <span className="text-[10px] bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-1.5 py-0.5 rounded-full">
                             {log.service}
                           </span>
                           <span
-                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                            className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                               log.source === 'LIVE_GCP'
                                 ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
                                 : 'text-blue-600 dark:text-blue-400 bg-blue-500/10'
@@ -7477,7 +7477,7 @@ export default function LogStreamerAndShell({
                             {log.source === 'LIVE_GCP' ? 'LIVE AUDIT' : 'SRE ALERT'}
                           </span>
                         </div>
-                        <div className="text-xs font-mono text-zinc-900 dark:text-zinc-200 break-words">
+                        <div className="text-xs text-zinc-900 dark:text-zinc-200 break-words">
                           {log.message}
                         </div>
                       </div>
@@ -7487,7 +7487,7 @@ export default function LogStreamerAndShell({
                   {isExpanded && (
                     <div className="px-4 pb-3 pt-1 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900/70">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-mono uppercase text-zinc-500">
+                        <span className="text-[10px] uppercase text-zinc-500">
                           Structured ProtoPayload / Metadata
                         </span>
                         <button

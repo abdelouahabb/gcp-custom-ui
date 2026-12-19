@@ -94,7 +94,7 @@ export default function SovereignComplianceBlueprintCompiler({
             <button
               type="button"
               onClick={() => downloadFile(report.dossierMarkdown, `sovereign-dossier-${projectId}.md`)}
-              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5 text-amber-500" />
               Dossier .md
@@ -104,7 +104,7 @@ export default function SovereignComplianceBlueprintCompiler({
             <button
               type="button"
               onClick={() => downloadFile(report.terraformBundle, `sovereign-remediation-${projectId}.tf`)}
-              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-amber-500" />
               Terraform .tf
@@ -115,7 +115,7 @@ export default function SovereignComplianceBlueprintCompiler({
 
       {report && (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-xs font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-xs">
             <span className="flex items-center gap-2 font-extrabold text-zinc-900 dark:text-zinc-100">
               <ShieldCheck className="w-4 h-4 text-amber-500" />
               Sovereign Readiness Score: {report.score}/100 ({report.passedCount}/{report.totalControls} controls passing in {report.region})
@@ -148,9 +148,9 @@ export default function SovereignComplianceBlueprintCompiler({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-bold text-zinc-500">{c.regulation}</span>
+                    <span className="text-[10px] font-bold text-zinc-500">{c.regulation}</span>
                     <span
-                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold ${
+                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
                         pass
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : 'bg-amber-500/20 text-amber-800 dark:text-amber-200'
@@ -161,7 +161,7 @@ export default function SovereignComplianceBlueprintCompiler({
                     </span>
                   </div>
                   <div className="font-extrabold text-zinc-900 dark:text-zinc-100">{c.title}</div>
-                  <div className="font-mono text-[10.5px] text-zinc-700 dark:text-zinc-300">{c.evidence}</div>
+                  <div className="text-[10.5px] text-zinc-700 dark:text-zinc-300">{c.evidence}</div>
                   {!pass && (
                     <div className="text-[10.5px] text-amber-800 dark:text-amber-300">{c.remediation}</div>
                   )}

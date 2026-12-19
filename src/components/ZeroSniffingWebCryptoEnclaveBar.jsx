@@ -628,7 +628,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
             id={`active-gemini-model-${projectId || 'global'}`}
             value={activeModel}
             onChange={(e) => handleSelectModel(e.target.value)}
-            className="flex-1 min-w-[220px] max-w-md px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            className="flex-1 min-w-[220px] max-w-md px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500/40"
           >
             {allModels.map((m) => (
               <option key={m.id} value={m.id}>
@@ -665,13 +665,13 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
               }
             }}
             placeholder="Add custom model ID (e.g. gemini-4-pro)..."
-            className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono text-zinc-900 dark:text-white"
+            className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-900 dark:text-white"
           />
           <button
             type="button"
             onClick={handleAddCustomModelSubmit}
             disabled={!customModelInput.trim()}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-mono font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
             title="Add and switch to this custom Gemini model ID across all studios"
           >
             <Plus className="w-3 h-3" />
@@ -702,7 +702,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                 <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
                   Path A · Keyless Vertex AI (GCP OAuth2 Token)
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-mono font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0" />
                   <span>
                     {activeProvider === 'VERTEX_AI_OAUTH'
@@ -713,7 +713,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                   </span>
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-mono font-extrabold border ${
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border ${
                     vertexStatus === 'ENABLED'
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
                       : vertexStatus === 'DISABLED'
@@ -744,7 +744,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                   <>
                     <span
                       data-feature-id="SOC_AI_ENABLE_VERTEX_BTN"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[10px] font-mono font-extrabold select-none"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold select-none"
                       title="Vertex AI API (aiplatform.googleapis.com) is enabled and active on this project"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -754,7 +754,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                       type="button"
                       onClick={() => checkVertexAiStatus(true)}
                       disabled={enablingVertex}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 text-[10px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 text-[10px] font-bold cursor-pointer disabled:opacity-50"
                       title="Re-check live Service Usage status (read-only)"
                     >
                       <RefreshCw className="w-3 h-3 shrink-0" />
@@ -767,7 +767,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                     data-feature-id="SOC_AI_ENABLE_VERTEX_BTN"
                     onClick={handleEnableVertexAi}
                     disabled={enablingVertex || vertexStatus === 'CHECKING'}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-extrabold cursor-pointer disabled:opacity-50 shadow-sm"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50 shadow-sm"
                     title="Enable aiplatform.googleapis.com on this project for keyless OAuth2 Gemini inference"
                   >
                     {enablingVertex ? (
@@ -785,7 +785,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
               </div>
             </div>
             <div
-              className={`px-2.5 py-1.5 rounded-md text-[10.5px] font-mono flex flex-wrap items-center justify-between gap-2 border ${
+              className={`px-2.5 py-1.5 rounded-md text-[10.5px] flex flex-wrap items-center justify-between gap-2 border ${
                 vertexStatus === 'ENABLED'
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
                   : vertexStatus === 'DISABLED'
@@ -844,7 +844,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
               . <strong>Zero API keys or secrets required.</strong>
             </p>
             {activeProvider === 'VERTEX_AI_OAUTH' && (
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-100 dark:border-zinc-900 text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400">
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-100 dark:border-zinc-900 text-[10.5px] text-emerald-600 dark:text-emerald-400">
                 <span className="flex items-center gap-1 font-bold">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span>
@@ -881,7 +881,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                   <code className="font-mono">AIzaSy...</code>)
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-mono font-extrabold ${
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${
                     isKeySealed
                       ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
                       : activeProvider === 'AI_STUDIO_KEY'
@@ -909,7 +909,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                   href="https://aistudio.google.com/apikey"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-extrabold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold cursor-pointer"
                 >
                   <ExternalLink className="w-3 h-3" />
                   <span>Get Free Key</span>
@@ -920,7 +920,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                     data-feature-id="SOC_AI_CLEAR_KEY_BTN"
                     onClick={handleClearKey}
                     disabled={savingKey}
-                    className="px-2 py-0.5 rounded bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-300 border border-red-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-300 border border-red-500/30 text-[10px] font-bold cursor-pointer"
                   >
                     Clear Key
                   </button>
@@ -946,14 +946,14 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                   }
                 }}
                 placeholder="Paste AIzaSy... key (protected by WebCrypto / RSA-OAEP-256)..."
-                className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
               />
               <button
                 type="button"
                 data-feature-id="SOC_AI_SEAL_KEY_BTN"
                 onClick={handleSealKey}
                 disabled={savingKey || !apiKeyInput.trim()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {savingKey ? (
                   'Sealing...'
@@ -971,7 +971,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
 
       {/* Anti-Sniffing Transport & Wire-Encryption Mode Selector — ONLY shown when AI Studio API Key option is selected */}
       {activeProvider === 'AI_STUDIO_KEY' && (
-        <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono border-t border-zinc-200/70 dark:border-zinc-800/70">
+        <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] border-t border-zinc-200/70 dark:border-zinc-800/70">
           <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
             <Lock className="w-3.5 h-3.5 shrink-0" />
             <span className="font-bold">

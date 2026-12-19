@@ -187,11 +187,11 @@ export default function McpSchemaFormBuilder({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400">
+          <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
             JSON-RPC <code className="font-mono">arguments</code>
           </span>
           {properties.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-300">
+            <span className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-[10px] font-bold text-zinc-600 dark:text-zinc-300">
               {properties.length} schema field{properties.length === 1 ? '' : 's'}
             </span>
           )}
@@ -233,7 +233,7 @@ export default function McpSchemaFormBuilder({
               type="button"
               onClick={() => onChangeJson(JSON.stringify(defaultArguments, null, 2))}
               title="Reset arguments to auto-discovered live defaults"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset</span>
@@ -243,7 +243,7 @@ export default function McpSchemaFormBuilder({
       </div>
 
       {parseError && (
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-mono">
+        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400 text-[11px]">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           <span>Invalid JSON syntax: {parseError}</span>
         </div>
@@ -266,7 +266,7 @@ export default function McpSchemaFormBuilder({
                 className={`space-y-1 ${isFullWidth ? 'sm:col-span-2' : ''}`}
               >
                 <div className="flex items-center justify-between gap-1.5">
-                  <label className="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+                  <label className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
                     <span>{prop.name}</span>
                     {prop.required && (
                       <span className="px-1 py-0.2 rounded bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[9px] font-extrabold">
@@ -274,7 +274,7 @@ export default function McpSchemaFormBuilder({
                       </span>
                     )}
                   </label>
-                  <span className="text-[9.5px] font-mono text-zinc-500">
+                  <span className="text-[9.5px] text-zinc-500">
                     {prop.type}
                   </span>
                 </div>
@@ -283,7 +283,7 @@ export default function McpSchemaFormBuilder({
                   <select
                     value={val ?? ''}
                     onChange={(e) => updateField(prop.name, e.target.value, prop.type)}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 cursor-pointer"
                   >
                     <option value="">-- omit ({prop.name}) --</option>
                     {prop.enumValues.map((opt) => (
@@ -301,7 +301,7 @@ export default function McpSchemaFormBuilder({
                       <select
                         value={currentStr}
                         onChange={(e) => updateField(prop.name, e.target.value, 'string')}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-emerald-500/45 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-emerald-500/45 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 cursor-pointer"
                       >
                         <option value="">-- select {prop.name} ({resMeta.items.length} live) --</option>
                         {hasCustomCurrent && (
@@ -336,7 +336,7 @@ export default function McpSchemaFormBuilder({
                     <select
                       value={currentStr}
                       onChange={(e) => updateField(prop.name, e.target.value, 'string')}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 cursor-pointer"
                     >
                       <option value="">-- select {geoKind.toLowerCase()} --</option>
                       {hasCustomCurrent && (
@@ -387,7 +387,7 @@ export default function McpSchemaFormBuilder({
                     </select>
                   );
                 })() || (prop.type === 'boolean' ? (
-                  <label className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs cursor-pointer">
                     <input
                       type="checkbox"
                       checked={Boolean(val)}
@@ -404,7 +404,7 @@ export default function McpSchemaFormBuilder({
                     value={Array.isArray(val) ? val.join('\n') : val ?? ''}
                     onChange={(e) => updateField(prop.name, e.target.value, 'array')}
                     placeholder="One item per line or comma-separated..."
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 ) : prop.type === 'object' ? (
                   <textarea
@@ -416,7 +416,7 @@ export default function McpSchemaFormBuilder({
                     }
                     onChange={(e) => updateField(prop.name, e.target.value, 'object')}
                     placeholder="{ }"
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 ) : isFullWidth ? (
                   <textarea
@@ -424,7 +424,7 @@ export default function McpSchemaFormBuilder({
                     value={val ?? ''}
                     onChange={(e) => updateField(prop.name, e.target.value, prop.type)}
                     placeholder={prop.description ? prop.description.slice(0, 90) : `Enter ${prop.name}...`}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 ) : (
                   <input
@@ -432,7 +432,7 @@ export default function McpSchemaFormBuilder({
                     value={val ?? ''}
                     onChange={(e) => updateField(prop.name, e.target.value, prop.type)}
                     placeholder={prop.defaultVal !== undefined ? String(prop.defaultVal) : `Enter ${prop.name}...`}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 ))}
 

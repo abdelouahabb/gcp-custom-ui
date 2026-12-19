@@ -187,7 +187,7 @@ function renderInlineNodes(text, keyPrefix = 'inl') {
       return (
         <code
           key={`${keyPrefix}-c-${idx}`}
-          className="px-1.5 py-0.5 mx-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[11px] font-bold"
+          className="px-1.5 py-0.5 mx-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[11px] font-bold"
         >
           {part.slice(1, -1)}
         </code>
@@ -228,7 +228,7 @@ function RoadsterMarkdownView({ content, onCopy }) {
               key={`code-${sIdx}`}
               className="rounded-xl border border-zinc-800 bg-zinc-950 overflow-hidden"
             >
-              <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-900 border-b border-zinc-800 text-[10px] font-mono text-zinc-400">
+              <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-900 border-b border-zinc-800 text-[10px] text-zinc-400">
                 <span className="uppercase font-bold text-blue-300">
                   {seg.lang || 'CLI'}
                 </span>
@@ -295,7 +295,7 @@ function RoadsterMarkdownView({ content, onCopy }) {
                         {header.map((h, hIdx) => (
                           <th
                             key={`th-${hIdx}`}
-                            className="py-2 px-2.5 font-mono font-extrabold text-zinc-800 dark:text-zinc-200"
+                            className="py-2 px-2.5 font-extrabold text-zinc-800 dark:text-zinc-200"
                           >
                             {renderInlineNodes(h, `th-${keyBase}-${hIdx}`)}
                           </th>
@@ -724,10 +724,10 @@ export default function Wave12RoadsterFlightDeckStudio({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-amber-500 text-zinc-950">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-zinc-950">
                 AUTONOMOUS DRIFT &amp; MIGRATION DECK (8-MANEUVER RECONCILER · 5-MODE TELEPORTER)
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700">
                 100% LIVE GCP REST · SHA-256 STATE RECEIPTS
               </span>
             </div>
@@ -753,7 +753,7 @@ export default function Wave12RoadsterFlightDeckStudio({
               type="button"
               onClick={handleExportAutopilotLedger}
               disabled={!autopilotData}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-2 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-2 text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export SHA-256 Ledger (.json)</span>
@@ -762,7 +762,7 @@ export default function Wave12RoadsterFlightDeckStudio({
               type="button"
               disabled={loadingAutopilot}
               onClick={fetchAutopilotRadar}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-mono font-extrabold shadow-sm cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loadingAutopilot ? 'animate-spin' : ''}`}
@@ -777,7 +777,7 @@ export default function Wave12RoadsterFlightDeckStudio({
         </div>
 
         {/* 4 Speedometer & Flight Telemetry Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800">
             <div className="text-zinc-500">Autopilot Flight Readiness</div>
             <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
@@ -845,7 +845,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                 }`}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-mono font-extrabold truncate flex items-center gap-1.5">
+                  <div className="text-xs font-extrabold truncate flex items-center gap-1.5">
                     <Icon className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{t.title}</span>
                   </div>
@@ -870,14 +870,14 @@ export default function Wave12RoadsterFlightDeckStudio({
           <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+                <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400">
                   6-VECTOR REAL-TIME FLIGHT TELEMETRY (CLICK VECTOR TO FILTER)
                 </div>
                 <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                   Live Aerodynamic &amp; Zero-Trust Hull Vectors
                 </h3>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-mono font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
                 Score: {autopilotData?.flightReadinessScore ?? 92}/100
               </span>
             </div>
@@ -899,7 +899,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                         : 'bg-zinc-50 dark:bg-zinc-900/70 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                    <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                         {vec.label}
                       </span>
@@ -925,7 +925,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                         style={{ width: `${Math.min(100, Math.max(10, vec.score))}%` }}
                       />
                     </div>
-                    <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                       {vec.metric}
                     </div>
                   </div>
@@ -938,7 +938,7 @@ export default function Wave12RoadsterFlightDeckStudio({
           <div className="lg:col-span-7 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <div>
-                <div className="text-[10px] font-mono font-extrabold uppercase text-emerald-600 dark:text-emerald-400">
+                <div className="text-[10px] font-extrabold uppercase text-emerald-600 dark:text-emerald-400">
                   CLOSED-LOOP SELF-HEALING FLIGHT MANEUVERS (8 MANEUVER TYPES)
                 </div>
                 <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -951,7 +951,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                   type="button"
                   disabled={executingManeuverId === 'BATCH_RECONCILE_SAFE_DRIFT'}
                   onClick={handleBatchReconcileSafeDrift}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 text-xs font-mono font-extrabold shadow-sm cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>
@@ -979,7 +979,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                     key={pill.id}
                     type="button"
                     onClick={() => setSelectedVectorFilter(pill.id)}
-                    className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold cursor-pointer border ${
+                    className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold cursor-pointer border ${
                       active
                         ? 'bg-blue-600 text-white border-blue-600'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-800 hover:border-blue-500/40'
@@ -1003,7 +1003,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                             man.severity === 'CRITICAL'
                               ? 'bg-red-500/15 text-red-600 dark:text-red-400'
                               : man.severity === 'HIGH'
@@ -1013,11 +1013,11 @@ export default function Wave12RoadsterFlightDeckStudio({
                         >
                           {man.severity}
                         </span>
-                        <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+                        <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                           {man.title}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] font-mono">
+                      <div className="flex items-center gap-2 text-[10px]">
                         {man.estimatedMonthlySavingsUsd > 0 && (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">
                             Saves ${man.estimatedMonthlySavingsUsd}/mo
@@ -1029,7 +1029,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                       </div>
                     </div>
 
-                    <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
                       API: {man.apiEndpoint}
                     </div>
 
@@ -1038,7 +1038,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleExecuteManeuver(man)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         <Play className="w-3.5 h-3.5" />
                         <span>
@@ -1055,7 +1055,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                             onClick={() =>
                               handleCrossStudioJump(studioJump, man)
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-blue-500/30 bg-blue-500/10 text-[11px] font-mono font-bold text-blue-600 dark:text-blue-300 hover:bg-blue-500/20 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-blue-500/30 bg-blue-500/10 text-[11px] font-bold text-blue-600 dark:text-blue-300 hover:bg-blue-500/20 cursor-pointer"
                           >
                             <ExternalLink className="w-3 h-3" />
                             <span>{studioJump.label}</span>
@@ -1065,7 +1065,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                           <button
                             type="button"
                             onClick={() => onRunInShell(man.cliEquivalent)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
                           >
                             <Terminal className="w-3 h-3" />
                             <span>Run in Cloud Shell</span>
@@ -1076,7 +1076,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                           onClick={() =>
                             copyText(man.cliEquivalent, 'Copied gcloud CLI command')
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                         >
                           <Copy className="w-3 h-3" />
                           <span>Copy gcloud CLI</span>
@@ -1091,14 +1091,14 @@ export default function Wave12RoadsterFlightDeckStudio({
             {/* Cryptographic SHA-256 Flight Receipts */}
             {(autopilotData?.flightReceipts || []).length > 0 && (
               <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="text-[11px] font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+                <div className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">
                   Verified Closed-Loop SHA-256 Flight Receipts:
                 </div>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto">
                   {autopilotData.flightReceipts.map((rc) => (
                     <div
                       key={rc.receiptId}
-                      className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono space-y-1"
+                      className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] space-y-1"
                     >
                       <div className="flex items-center justify-between font-bold text-emerald-800 dark:text-emerald-300">
                         <span>
@@ -1128,7 +1128,7 @@ export default function Wave12RoadsterFlightDeckStudio({
         <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div>
-              <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+              <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400">
                 GOOGLE JUPITER BACKBONE · 5-MODE SERVER-SIDE TELEPORTER · ZERO LOCAL BANDWIDTH
               </div>
               <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -1146,7 +1146,7 @@ export default function Wave12RoadsterFlightDeckStudio({
               type="button"
               disabled={loadingInventory}
               onClick={fetchTeleportInventory}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-bold cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loadingInventory ? 'animate-spin' : ''}`}
@@ -1172,11 +1172,11 @@ export default function Wave12RoadsterFlightDeckStudio({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[9.5px] font-mono font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[9.5px] font-bold">
                         {mode.badge}
                       </span>
                     </div>
-                    <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100 mt-1.5">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 mt-1.5">
                       {mode.label}
                     </div>
                     <p className="text-[10.5px] text-zinc-500 mt-1 leading-snug">
@@ -1187,7 +1187,7 @@ export default function Wave12RoadsterFlightDeckStudio({
               })}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs font-mono">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
               <div>
                 <label className="block text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
                   Source GCP Project
@@ -1289,7 +1289,7 @@ export default function Wave12RoadsterFlightDeckStudio({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="text-[11px] font-mono text-zinc-500 flex flex-wrap items-center gap-1.5">
+              <div className="text-[11px] text-zinc-500 flex flex-wrap items-center gap-1.5">
                 <span>Quick-Pick Live Source:</span>
                 {teleportKind === 'BIGQUERY_DATASET_CLONE' &&
                   (teleportInventory?.datasets || []).map((d) => (
@@ -1369,7 +1369,7 @@ export default function Wave12RoadsterFlightDeckStudio({
               <button
                 type="submit"
                 disabled={teleporting}
-                className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <Rocket className="w-3.5 h-3.5" />
                 <span>
@@ -1382,7 +1382,7 @@ export default function Wave12RoadsterFlightDeckStudio({
           </form>
 
           {teleportReceipt && (
-            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-mono text-xs space-y-2">
+            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 font-extrabold text-emerald-700 dark:text-emerald-300">
                 <span>
                   ZERO-GRAVITY TELEPORT RECEIPT · {teleportReceipt.teleportKind}
@@ -1405,14 +1405,14 @@ export default function Wave12RoadsterFlightDeckStudio({
 
           {teleportHistory.length > 1 && (
             <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-              <div className="text-[11px] font-mono font-extrabold text-zinc-600 dark:text-zinc-400">
+              <div className="text-[11px] font-extrabold text-zinc-600 dark:text-zinc-400">
                 Session Cross-Project Teleport Ledger ({teleportHistory.length} runs):
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {teleportHistory.map((item, idx) => (
                   <div
                     key={`${item.teleportSha256 || idx}`}
-                    className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono flex items-center justify-between gap-2"
+                    className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] flex items-center justify-between gap-2"
                   >
                     <div className="truncate">
                       <span className="font-bold text-blue-600 dark:text-blue-400">

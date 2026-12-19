@@ -2733,12 +2733,12 @@ export default function GlobalInnovationHoverExplainer() {
       <div className="p-3 space-y-2">
         {/* Top Row: Category Badge & Crisp Safety Pill */}
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 text-[9.5px] font-mono font-bold uppercase tracking-wider min-w-0">
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 text-[9.5px] font-bold uppercase tracking-wider min-w-0">
             <Sparkles className="w-2.5 h-2.5 text-amber-500 shrink-0" />
             <span className="truncate">{info.badge}</span>
           </span>
           <span
-            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold shrink-0 border ${
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-bold shrink-0 border ${
               isMutation
                 ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40'
                 : isSimulation
@@ -2778,7 +2778,7 @@ export default function GlobalInnovationHoverExplainer() {
         {/* Compact Impact Callout */}
         {info.enterpriseValue && (
           <div className="px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-[#0d121c] border border-zinc-200/80 dark:border-zinc-800 text-[10.5px] text-zinc-600 dark:text-zinc-300 leading-snug">
-            <span className="font-mono font-bold uppercase text-[9.5px] text-emerald-700 dark:text-emerald-400 mr-1.5">
+            <span className="font-bold uppercase text-[9.5px] text-emerald-700 dark:text-emerald-400 mr-1.5">
               Impact:
             </span>
             <span>{info.enterpriseValue}</span>
@@ -2787,7 +2787,7 @@ export default function GlobalInnovationHoverExplainer() {
 
         {/* Compact GCP APIs Footer */}
         {info.gcpApis && (
-          <div className="pt-1.5 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center gap-1.5 text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+          <div className="pt-1.5 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center gap-1.5 text-[10px] text-zinc-500 dark:text-zinc-400">
             <Terminal className="w-3 h-3 text-blue-500 dark:text-blue-400 shrink-0" />
             <span className="truncate">{info.gcpApis}</span>
           </div>

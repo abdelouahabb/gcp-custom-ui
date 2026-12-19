@@ -153,10 +153,10 @@ const RUNTIME_MODES = [
 ];
 
 const INPUT_CLS =
-  'w-full px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-amber-500';
+  'w-full px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-amber-500';
 
 const LABEL_CLS =
-  'block text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1';
+  'block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1';
 
 const TAB_ACTIVE =
   'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300';
@@ -220,7 +220,7 @@ function StatusPill({ tone, children }) {
   };
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold ${
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${
         tones[tone] || tones.zinc
       }`}
     >
@@ -561,7 +561,7 @@ function PubSubPanel({ run, busy, running, toast }) {
           </div>
           <label
             data-feature-id="EMU_OPT_PUBSUB_AUTO_ACK"
-            className="flex items-center gap-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 pb-1.5 cursor-pointer"
+            className="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 pb-1.5 cursor-pointer"
           >
             <input
               type="checkbox"
@@ -594,7 +594,7 @@ function PubSubPanel({ run, busy, running, toast }) {
                 key={m.messageId || idx}
                 className="rounded-md border border-zinc-200 dark:border-zinc-800 p-2 space-y-1"
               >
-                <div className="flex flex-wrap gap-2 text-[10px] font-mono text-zinc-500">
+                <div className="flex flex-wrap gap-2 text-[10px] text-zinc-500">
                   <span>id {m.messageId}</span>
                   <span>{m.publishTime}</span>
                 </div>
@@ -986,7 +986,7 @@ function FirestorePanel({ run, busy, running, toast, onRefreshOverview }) {
         }
       >
         <div data-action-toolbar="true" className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-mono uppercase text-zinc-500 mr-1">
+          <span className="text-[10px] uppercase text-zinc-500 mr-1">
             Templates:
           </span>
           {FIRESTORE_RULES_TEMPLATES.map((tpl) => (
@@ -1097,7 +1097,7 @@ function FirestorePanel({ run, busy, running, toast, onRefreshOverview }) {
             >
               Run 4-Actor Zero-Trust Rules Matrix
             </Btn>
-            <span className="text-[10px] font-mono text-zinc-500">
+            <span className="text-[10px] text-zinc-500">
               Evaluates forged local Firebase Auth JWTs against live 127.0.0.1 Firestore rules engine
             </span>
           </div>
@@ -1109,7 +1109,7 @@ function FirestorePanel({ run, busy, running, toast, onRefreshOverview }) {
                 return (
                   <div
                     key={m.label}
-                    className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 text-[11px] font-mono space-y-1"
+                    className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 text-[11px] space-y-1"
                   >
                     <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                       {m.label}
@@ -1302,7 +1302,7 @@ function SpannerPanel({ run, busy, running, toast }) {
           {instances.map((i) => (
             <div
               key={i.name}
-              className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-1.5"
+              className="text-[11px] text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-1.5"
             >
               <Chip>{i.instanceId}</Chip>
               <span className="text-zinc-500">databases:</span>
@@ -1317,7 +1317,7 @@ function SpannerPanel({ run, busy, running, toast }) {
                       setDatabaseId(d.databaseId);
                       setDatabaseDialect(d.databaseDialect || 'GOOGLE_STANDARD_SQL');
                     }}
-                    className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-[10.5px] font-mono cursor-pointer hover:border-amber-500"
+                    className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-[10.5px] cursor-pointer hover:border-amber-500"
                   >
                     {d.databaseId} ({d.databaseDialect === 'POSTGRESQL' ? 'PG' : 'GoogleSQL'})
                   </button>
@@ -1373,7 +1373,7 @@ function SpannerPanel({ run, busy, running, toast }) {
             </div>
             {(result.columns || []).length > 0 && (
               <div className="overflow-auto max-h-64 rounded-md border border-zinc-200 dark:border-zinc-800">
-                <table className="w-full text-[11px] font-mono">
+                <table className="w-full text-[11px]">
                   <thead className="bg-zinc-100 dark:bg-zinc-900">
                     <tr>
                       {result.columns.map((c) => (
@@ -1632,7 +1632,7 @@ function BigtablePanel({
           </div>
 
           {probe && (
-            <div className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-2">
+            <div className="text-[11px] text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-2">
               <StatusPill tone={probe.portOpen ? 'emerald' : 'zinc'}>
                 {probe.portOpen ? 'gRPC SOCKET OPEN' : 'CLOSED'}
               </StatusPill>
@@ -1653,7 +1653,7 @@ function BigtablePanel({
                 key={t.tableName}
                 className="rounded-md border border-zinc-200 dark:border-zinc-800 p-2 flex flex-wrap items-center justify-between gap-2"
               >
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <Chip>{t.tableName}</Chip>
                   <span className="text-zinc-500">
                     families: {(t.columnFamilies || []).join(', ') || 'none'}
@@ -1776,7 +1776,7 @@ function BigtablePanel({
                 {(scanData.rows || []).map((r) => (
                   <div
                     key={r.rowKey}
-                    className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 text-[11px] font-mono space-y-1"
+                    className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 text-[11px] space-y-1"
                   >
                     <div className="font-bold text-amber-700 dark:text-amber-300">
                       Row: {r.rowKey}
@@ -2075,7 +2075,7 @@ function AlloyDbOmniPanel({
           </div>
 
           {introspection ? (
-            <div className="space-y-2 text-[11px] font-mono">
+            <div className="space-y-2 text-[11px]">
               <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 space-y-1">
                 <div className="font-bold text-zinc-900 dark:text-zinc-100">
                   DB: {introspection.serverInfo?.database || dbName} | Server:{' '}
@@ -2119,7 +2119,7 @@ function AlloyDbOmniPanel({
                             `CREATE EXTENSION IF NOT EXISTS "${ae.name}";\nSELECT extname, extversion FROM pg_extension ORDER BY extname;`
                           )
                         }
-                        className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 bg-white dark:bg-zinc-900 text-[10px] font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                        className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 bg-white dark:bg-zinc-900 text-[10px] text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         + {ae.name} ({ae.installed_version || ae.default_version})
                       </button>
@@ -2162,7 +2162,7 @@ function AlloyDbOmniPanel({
                 type="button"
                 onClick={() => setSql(tpl.sql)}
                 data-feature-id={`EMU_BTN_OMNI_TPL_${tpl.id}`}
-                className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 bg-zinc-50 dark:bg-zinc-900 text-[10px] font-mono font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer transition"
+                className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 bg-zinc-50 dark:bg-zinc-900 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer transition"
               >
                 {tpl.label}
               </button>
@@ -2216,7 +2216,7 @@ function AlloyDbOmniPanel({
             <div className="space-y-1.5">
               {Array.isArray(sqlResult.columns) && sqlResult.columns.length > 0 ? (
                 <div className="max-h-56 overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800">
-                  <table className="w-full text-[11px] font-mono">
+                  <table className="w-full text-[11px]">
                     <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
                       <tr>
                         {sqlResult.columns.map((c) => (
@@ -2296,12 +2296,12 @@ function AlloyDbOmniPanel({
             >
               Run 2s Live pgbench Stress Test
             </Btn>
-            <span className="text-[10px] font-mono text-zinc-500">
+            <span className="text-[10px] text-zinc-500">
               Auto-initializes scale=1 (100,000 pgbench_accounts rows) on first run
             </span>
           </div>
           {benchResult && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-xs font-mono">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-xs">
               <div>
                 <div className="text-[10px] uppercase text-zinc-500">Throughput</div>
                 <div className="font-bold text-emerald-700 dark:text-emerald-300">
@@ -3076,7 +3076,7 @@ export default function LocalCloudEmulatorsStudio({
                 setActiveSubTab(tab.id);
                 onSubTabChange?.(tab.id);
               }}
-              className={`px-3 h-9 rounded-md border text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition ${
+              className={`px-3 h-9 rounded-md border text-xs font-bold flex items-center gap-2 cursor-pointer transition ${
                 isActive ? TAB_ACTIVE : TAB_INACTIVE
               }`}
             >
@@ -3139,7 +3139,7 @@ export default function LocalCloudEmulatorsStudio({
             <div className="text-[10px] uppercase tracking-wider font-semibold text-zinc-500">
               {c.label}
             </div>
-            <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100">
+            <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
               {c.value}
               <span className="ml-1.5 text-[10px] font-normal text-zinc-500">
                 {c.sub}
@@ -3234,7 +3234,7 @@ export default function LocalCloudEmulatorsStudio({
           </Btn>
         )}
         {overview?.timestamp && (
-          <span className="text-[10px] font-mono text-zinc-500">
+          <span className="text-[10px] text-zinc-500">
             Last scan {overview.timestamp}
           </span>
         )}
@@ -3252,14 +3252,14 @@ export default function LocalCloudEmulatorsStudio({
                 Why Every Emulator Offers Both Native Host Process &amp; Official Google Docker Containers
               </span>
             </div>
-            <span className="text-[10.5px] font-mono text-zinc-500">
+            <span className="text-[10.5px] text-zinc-500">
               Same 127.0.0.1 ports &amp; *_EMULATOR_HOST variables across both runtimes
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
             <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2.5 space-y-1">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="font-bold text-zinc-900 dark:text-zinc-100">
                   1. Native Host Process
                 </span>
                 <StatusPill tone="emerald">Fastest (&lt;1s)</StatusPill>
@@ -3270,7 +3270,7 @@ export default function LocalCloudEmulatorsStudio({
             </div>
             <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2.5 space-y-1">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="font-bold text-zinc-900 dark:text-zinc-100">
                   2. Standalone DB Containers
                 </span>
                 <StatusPill
@@ -3289,7 +3289,7 @@ export default function LocalCloudEmulatorsStudio({
             </div>
             <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2.5 space-y-1">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="font-bold text-zinc-900 dark:text-zinc-100">
                   3. Shared 4-in-1 SDK Container
                 </span>
                 <StatusPill tone={byType.PUBSUB?.dockerImageCached ? 'emerald' : 'amber'}>
@@ -3316,7 +3316,7 @@ export default function LocalCloudEmulatorsStudio({
                 {smokeReport.testedCount} Passed
               </span>
             </div>
-            <span className="text-[10px] font-mono text-zinc-500">
+            <span className="text-[10px] text-zinc-500">
               {smokeReport.testedAt}
             </span>
           </div>
@@ -3421,7 +3421,7 @@ export default function LocalCloudEmulatorsStudio({
                     <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
                       {em.displayName}
                     </div>
-                    <div className="text-[10px] font-mono text-zinc-500">
+                    <div className="text-[10px] text-zinc-500">
                       {em.protocol}
                     </div>
                   </div>
@@ -3446,25 +3446,25 @@ export default function LocalCloudEmulatorsStudio({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2">
                 <div>
                   <div className="text-[10px] uppercase tracking-wider text-zinc-500">PID</div>
-                  <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     {running ? fmtNum(em.pid) : 'n/a'}
                   </div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase tracking-wider text-zinc-500">RSS MB</div>
-                  <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     {running ? fmtNum(em.rssMb) : 'n/a'}
                   </div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase tracking-wider text-zinc-500">TCP RTT ms</div>
-                  <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     {running ? fmtNum(em.tcpRttMs) : 'n/a'}
                   </div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase tracking-wider text-zinc-500">Uptime</div>
-                  <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     {fmtUptime(em.uptimeSec)}
                   </div>
                 </div>
@@ -3600,7 +3600,7 @@ export default function LocalCloudEmulatorsStudio({
               </div>
 
               {/* Persistence & SDK 595.0.0 Native Runtime Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/60 px-2.5 py-1.5 text-[11px] font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/60 px-2.5 py-1.5 text-[11px]">
                 {['PUBSUB', 'FIRESTORE', 'DATASTORE', 'ALLOYDB_OMNI'].includes(type) ? (
                   <label
                     data-feature-id="EMU_OPT_PERSIST_DISK"
@@ -3661,7 +3661,7 @@ export default function LocalCloudEmulatorsStudio({
                       disabled={running}
                       value={firestoreEditionDraft}
                       onChange={(e) => setFirestoreEditionDraft(e.target.value)}
-                      className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-800 dark:text-zinc-200"
+                      className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] text-zinc-800 dark:text-zinc-200"
                     >
                       <option value="standard">Standard</option>
                       <option value="enterprise">Enterprise (SDK 595)</option>
@@ -3884,7 +3884,7 @@ export default function LocalCloudEmulatorsStudio({
               </div>
 
               {probe && (
-                <div className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-2">
+                <div className="text-[11px] text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-2">
                   <StatusPill tone={probe.portOpen ? 'emerald' : 'zinc'}>
                     {probe.portOpen ? 'SOCKET OPEN' : 'SOCKET CLOSED'}
                   </StatusPill>
@@ -3950,7 +3950,7 @@ export default function LocalCloudEmulatorsStudio({
               aria-selected={isActive}
               data-feature-id={`EMU_PILL_${type}`}
               onClick={() => setWorkbenchType(type)}
-              className={`px-3 h-9 rounded-md border text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition ${
+              className={`px-3 h-9 rounded-md border text-xs font-bold flex items-center gap-2 cursor-pointer transition ${
                 isActive ? TAB_ACTIVE : TAB_INACTIVE
               }`}
             >
@@ -3989,7 +3989,7 @@ export default function LocalCloudEmulatorsStudio({
                 {wbEm.envVarName}={wbEm.envVarValue}
               </Chip>
               {wbRunning && (
-                <span className="font-mono text-zinc-500">
+                <span className="text-zinc-500">
                   PID {fmtNum(wbEm.pid)} | RTT {fmtNum(wbEm.tcpRttMs, ' ms')}
                 </span>
               )}
@@ -4304,7 +4304,7 @@ export default function LocalCloudEmulatorsStudio({
           </Btn>
           <label
             data-feature-id="EMU_OPT_PIPELINE_AUTO_START"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer"
           >
             <input
               type="checkbox"
@@ -4318,7 +4318,7 @@ export default function LocalCloudEmulatorsStudio({
 
         {pipelineReport && (
           <div className="space-y-2.5 pt-1">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-xs font-mono">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-xs">
               <div>
                 <div className="text-[10px] uppercase text-zinc-500">Correlation TX ID</div>
                 <div className="font-bold text-amber-700 dark:text-amber-300 truncate">
@@ -4425,7 +4425,7 @@ export default function LocalCloudEmulatorsStudio({
                 aria-selected={isActive}
                 data-feature-id={`EMU_HARNESS_${f.id}`}
                 onClick={() => setHarnessFormat(f.id)}
-                className={`px-3 h-8 rounded-md border text-xs font-mono font-bold cursor-pointer transition ${
+                className={`px-3 h-8 rounded-md border text-xs font-bold cursor-pointer transition ${
                   isActive ? TAB_ACTIVE : TAB_INACTIVE
                 }`}
               >
@@ -4558,13 +4558,13 @@ export default function LocalCloudEmulatorsStudio({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-zinc-500">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-zinc-500">
                       <Cloud className="w-3 h-3" />
                       Live Cloud
                     </span>
                     <StatusPill tone={apiTone(cs.api)}>{cs.api || 'UNKNOWN'}</StatusPill>
                   </div>
-                  <div className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     {cs.count}
                   </div>
                   <div className="flex flex-wrap gap-1">
@@ -4585,7 +4585,7 @@ export default function LocalCloudEmulatorsStudio({
                 </div>
                 <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-zinc-500">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-zinc-500">
                       <Server className="w-3 h-3" />
                       Local Emulator
                     </span>
@@ -4593,10 +4593,10 @@ export default function LocalCloudEmulatorsStudio({
                       {running ? 'RUNNING' : 'STOPPED'}
                     </StatusPill>
                   </div>
-                  <div className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     {em.hostPort}
                   </div>
-                  <div className="text-[10px] text-zinc-500 font-mono">
+                  <div className="text-[10px] text-zinc-500">
                     {fmtUsd(em.localBurnUsdPerHr)}/hr local compute
                   </div>
                 </div>
@@ -4661,7 +4661,7 @@ export default function LocalCloudEmulatorsStudio({
                     {clone.ok === false ? clone.error : clone.summary}
                   </div>
                   {(clone.clonedItems || []).slice(0, 12).map((it, idx) => (
-                    <div key={`${it.kind}-${it.name}-${idx}`} className="font-mono">
+                    <div key={`${it.kind}-${it.name}-${idx}`} className="">
                       <Chip>{it.kind}</Chip> {it.name}{' '}
                       <span className="text-zinc-500">{it.status}</span>
                     </div>
@@ -4675,7 +4675,7 @@ export default function LocalCloudEmulatorsStudio({
 
       <Panel title="FinOps: Local Inner-Loop vs Cloud Dev Instance Burn" icon={DollarSign}>
         <div className="overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800">
-          <table className="w-full text-[11px] font-mono">
+          <table className="w-full text-[11px]">
             <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
               <tr>
                 <th className="text-left px-2.5 py-1.5">Service</th>
@@ -4762,7 +4762,7 @@ export default function LocalCloudEmulatorsStudio({
                 aria-selected={isActive}
                 data-feature-id={`EMU_FMT_${f.id}`}
                 onClick={() => setEnvFormat(f.id)}
-                className={`px-3 h-8 rounded-md border text-xs font-mono font-bold cursor-pointer transition ${
+                className={`px-3 h-8 rounded-md border text-xs font-bold cursor-pointer transition ${
                   isActive ? TAB_ACTIVE : TAB_INACTIVE
                 }`}
               >
@@ -4780,7 +4780,7 @@ export default function LocalCloudEmulatorsStudio({
               ['Go', bundle.sdkSnippets?.go],
             ].map(([lang, code]) => (
               <div key={lang} className="space-y-1">
-                <div className="text-[10px] font-mono font-bold uppercase text-zinc-500">
+                <div className="text-[10px] font-bold uppercase text-zinc-500">
                   {lang}
                 </div>
                 <pre className="max-h-56 overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap">
@@ -4836,7 +4836,7 @@ export default function LocalCloudEmulatorsStudio({
         right={
           <label
             data-feature-id="EMU_OPT_LOGS_AUTO_REFRESH"
-            className="flex items-center gap-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 cursor-pointer"
+            className="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 cursor-pointer"
           >
             <input
               type="checkbox"
@@ -4864,7 +4864,7 @@ export default function LocalCloudEmulatorsStudio({
                 aria-selected={isActive}
                 data-feature-id={`EMU_LOGPILL_${type}`}
                 onClick={() => setLogType(type)}
-                className={`px-3 h-8 rounded-md border text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition ${
+                className={`px-3 h-8 rounded-md border text-xs font-bold flex items-center gap-2 cursor-pointer transition ${
                   isActive ? TAB_ACTIVE : TAB_INACTIVE
                 }`}
               >
@@ -4930,7 +4930,7 @@ export default function LocalCloudEmulatorsStudio({
                   </Btn>
                 )}
                 {logData && (
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
                     <StatusPill tone={logData.portOpen ? 'emerald' : 'zinc'}>
                       {logData.status}
                     </StatusPill>
@@ -4951,7 +4951,7 @@ export default function LocalCloudEmulatorsStudio({
         })()}
 
         {probeResults[logType] && (
-          <div className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300">
+          <div className="text-[11px] text-zinc-700 dark:text-zinc-300">
             Probe: {probeResults[logType].hostPort}{' '}
             {probeResults[logType].portOpen ? 'open' : 'closed'}, RTT{' '}
             {fmtNum(probeResults[logType].tcpRttMs, ' ms')}

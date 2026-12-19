@@ -91,7 +91,7 @@ export default function TelemetryCharts({
               <BarChart3 className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
               <h3 className="text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
                 Live GCP Resource & API Footprint —{' '}
-                <span className="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 text-zinc-500 px-1.5 py-0.5 rounded-full">
+                <span className="text-xs bg-zinc-100 dark:bg-zinc-800 text-zinc-500 px-1.5 py-0.5 rounded-full">
                   {projectId}
                 </span>
               </h3>
@@ -122,7 +122,7 @@ export default function TelemetryCharts({
                   key={item.date}
                   type="button"
                   onClick={() => targetStudio && onSelectTab && onSelectTab(targetStudio)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-[11px] transition-colors cursor-pointer"
                 >
                   <span className="text-zinc-600 dark:text-zinc-400">
                     {item.date}:

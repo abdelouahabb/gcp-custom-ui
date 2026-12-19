@@ -681,15 +681,15 @@ export default function EmergencyApiKillSwitch({
                 DEFCON-1 Project Emergency Kill-Switch (Billing Circuit Breaker)
               </span>
               {loadingBilling && !billingStatus ? (
-                <span className="text-[10px] font-mono bg-zinc-500/10 text-zinc-400 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] bg-zinc-500/10 text-zinc-400 px-2 py-0.5 rounded-full">
                   CHECKING BILLING...
                 </span>
               ) : isBillingEnabled ? (
-                <span className="text-[10px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full">
                   BILLING ENABLED · SPENDING ACTIVE
                 </span>
               ) : (
-                <span className="text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                   BILLING UNLINKED · $0.00 LOCKDOWN ACTIVE
                 </span>
               )}
@@ -700,7 +700,7 @@ export default function EmergencyApiKillSwitch({
                 <>
                   Got hacked or leaked an API key? Detach the Cloud Billing
                   Account from{' '}
-                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-200">
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-200">
                     {projectId}
                   </span>{' '}
                   via <code className="font-mono">cloudbilling.googleapis.com</code> to{' '}
@@ -712,7 +712,7 @@ export default function EmergencyApiKillSwitch({
               ) : (
                 <>
                   Project{' '}
-                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-200">
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-200">
                     {projectId}
                   </span>{' '}
                   is currently detached from Cloud Billing. No billable charges
@@ -724,7 +724,7 @@ export default function EmergencyApiKillSwitch({
             {/* Current Active Billing Account & Live Blast-Radius Inventory Badges */}
             {billingStatus && (
               <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
-                <div className="inline-flex items-center gap-1.5 font-mono bg-white/80 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 rounded-md">
+                <div className="inline-flex items-center gap-1.5 bg-white/80 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 rounded-md">
                   <CreditCard className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                   <span className="text-zinc-500">Active Billing Account:</span>
                   {billingStatus.billingEnabled ? (
@@ -744,7 +744,7 @@ export default function EmergencyApiKillSwitch({
                 {billingStatus.blastRadiusInventory && (
                   <>
                     <span
-                      className={`inline-flex items-center gap-1 font-mono text-[11px] px-2 py-1 rounded-md border ${
+                      className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md border ${
                         billingStatus.blastRadiusInventory.runningVmsCount > 0
                           ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 font-bold'
                           : 'bg-white/70 dark:bg-zinc-900/80 text-zinc-500 border-zinc-200 dark:border-zinc-800'
@@ -758,7 +758,7 @@ export default function EmergencyApiKillSwitch({
                       </span>
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 font-mono text-[11px] px-2 py-1 rounded-md border ${
+                      className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md border ${
                         billingStatus.blastRadiusInventory
                           .minInstanceCloudRunCount > 0
                           ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 font-bold'
@@ -775,7 +775,7 @@ export default function EmergencyApiKillSwitch({
                       </span>
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 font-mono text-[11px] px-2 py-1 rounded-md border ${
+                      className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md border ${
                         billingStatus.blastRadiusInventory
                           .runningCloudSqlCount > 0
                           ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 font-bold'
@@ -798,7 +798,7 @@ export default function EmergencyApiKillSwitch({
           {/* Right Action Area: Soft-Freeze ($0 Idle) + Kill Billing or Restore Billing */}
           <div className="shrink-0">
             {togglingBilling ? (
-              <div className="inline-flex items-center gap-2 bg-red-500/15 text-red-500 border border-red-500/30 px-4 py-2.5 rounded-xl text-xs font-mono font-bold">
+              <div className="inline-flex items-center gap-2 bg-red-500/15 text-red-500 border border-red-500/30 px-4 py-2.5 rounded-xl text-xs font-bold">
                 <RefreshCw className="w-4 h-4 animate-spin" />
                 <span>
                   {isBillingEnabled
@@ -840,7 +840,7 @@ export default function EmergencyApiKillSwitch({
                       setSelectedRestoreBillingAccount(e.target.value)
                     }
                     aria-label="Select Billing Account to re-link"
-                    className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100"
                   >
                     {billingStatus.openBillingAccounts.map((acct) => (
                       <option key={acct.name} value={acct.name}>
@@ -953,7 +953,7 @@ export default function EmergencyApiKillSwitch({
 
         {/* Cryptographic SHA-256 DEFCON-1 / Soft-Freeze Incident Receipt */}
         {lastIncidentReceipt && (
-          <div className="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+          <div className="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-extrabold">
                 SHA-256 RECEIPT: {lastIncidentReceipt.receiptId}
@@ -1003,14 +1003,14 @@ export default function EmergencyApiKillSwitch({
       <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-[10.5px] font-mono font-extrabold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-[10.5px] font-extrabold">
               <Sparkles className="w-3 h-3" />
               <span>
                 LIVE GEMINI DEFCON-1 COST-BLEED & QUOTA TRIAGE CO-ARCHITECT + REMOTE MCP
               </span>
             </span>
             {mcpVerification && (
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
                 MCP Verified: cloudbilling ({mcpVerification.billingLatencyMs}ms) · cloudquotas ({mcpVerification.quotasLatencyMs}ms)
               </span>
             )}
@@ -1022,7 +1022,7 @@ export default function EmergencyApiKillSwitch({
               data-feature-id="KILL_SWITCH_REMOTE_MCP_VERIFY"
               disabled={verifyingMcp}
               onClick={handleVerifyOfficialRemoteMcp}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold cursor-pointer disabled:opacity-50"
               title="Verify live project billing & quota state directly via official Google Cloud Remote MCP endpoints (cloudbilling.googleapis.com/mcp & cloudquotas.googleapis.com/mcp)"
             >
               <RefreshCw
@@ -1040,7 +1040,7 @@ export default function EmergencyApiKillSwitch({
               data-feature-id="KILL_SWITCH_GEMINI_ADVISOR"
               disabled={loadingGeminiAdvice}
               onClick={handleRunGeminiAdvisor}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-extrabold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
             >
               <Sparkles
                 className={`w-3.5 h-3.5 ${
@@ -1058,7 +1058,7 @@ export default function EmergencyApiKillSwitch({
               <button
                 type="button"
                 onClick={onOpenFinOps}
-                className="px-2 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-mono font-bold cursor-pointer"
+                className="px-2 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-bold cursor-pointer"
               >
                 FinOps Guardian ↗
               </button>
@@ -1069,14 +1069,14 @@ export default function EmergencyApiKillSwitch({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('MCP_HUB')}
-                  className="px-2 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-mono font-bold cursor-pointer"
+                  className="px-2 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-bold cursor-pointer"
                 >
                   MCP Servers ↗
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigateTab('CLOUD_SOC')}
-                  className="px-2 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-mono font-bold cursor-pointer"
+                  className="px-2 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-bold cursor-pointer"
                 >
                   Cloud SOC ↗
                 </button>
@@ -1100,7 +1100,7 @@ export default function EmergencyApiKillSwitch({
         {geminiAdvice?.advice && (
           <div className="p-3.5 rounded-lg bg-white dark:bg-zinc-900/90 border border-indigo-500/30 space-y-2.5 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 flex-wrap font-mono">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-[10px] font-extrabold">
                   RECOMMENDED TIER: {geminiAdvice.advice.recommendedTierLabel || geminiAdvice.advice.recommendedTier}
                 </span>
@@ -1111,7 +1111,7 @@ export default function EmergencyApiKillSwitch({
               <button
                 type="button"
                 onClick={() => setGeminiAdvice(null)}
-                className="text-[10px] font-mono text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                className="text-[10px] text-zinc-400 hover:text-zinc-200 cursor-pointer"
               >
                 Dismiss
               </button>
@@ -1162,7 +1162,7 @@ export default function EmergencyApiKillSwitch({
       {/* ===================================================================== */}
       {/* LEVEL 1.5: SURGICAL PER-SERVICE NATIVE SPEND CAP GUARD (`spendCap`)   */}
       {/* ===================================================================== */}
-      <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2.5 font-mono text-xs">
+      <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -1321,7 +1321,7 @@ export default function EmergencyApiKillSwitch({
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
             Want to keep the project online but kill a specific service? Inspect
             all enabled APIs on{' '}
-            <span className="font-mono font-semibold text-zinc-700 dark:text-zinc-300">
+            <span className="font-semibold text-zinc-700 dark:text-zinc-300">
               {projectId}
             </span>{' '}
             below and disable any individual API in 2 taps.
@@ -1383,7 +1383,7 @@ export default function EmergencyApiKillSwitch({
       ) : filteredApis.length === 0 ? (
         <div className="py-8 text-center text-xs text-zinc-500">
           No enabled Google Cloud APIs match &ldquo;{searchQuery}&rdquo; in{' '}
-          <span className="font-mono">{projectId}</span>.
+          <span className="">{projectId}</span>.
         </div>
       ) : (
         <>
@@ -1438,12 +1438,12 @@ export default function EmergencyApiKillSwitch({
                           {api.title}
                         </div>
                       </div>
-                      <div className="text-[11px] font-mono text-zinc-500 truncate mt-0.5">
+                      <div className="text-[11px] text-zinc-500 truncate mt-0.5">
                         {api.name}
                       </div>
                     </div>
                     <span
-                      className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
                         isDisabling
                           ? 'bg-red-500/20 text-red-500'
                           : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
@@ -1456,7 +1456,7 @@ export default function EmergencyApiKillSwitch({
                   {/* Action Footer */}
                   <div className="pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between gap-2">
                     {isDisabling ? (
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-red-500">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] text-red-500">
                         <RefreshCw className="w-3 h-3 animate-spin" />
                         <span>Disabling API on GCP...</span>
                       </span>
@@ -1485,7 +1485,7 @@ export default function EmergencyApiKillSwitch({
                       </div>
                     ) : (
                       <>
-                        <span className="text-[10px] font-mono text-zinc-400 truncate">
+                        <span className="text-[10px] text-zinc-400 truncate">
                           {matchedSpendCapBudget
                             ? `Spend Cap: $${matchedSpendCapBudget.amountUsd}/mo (${
                                 matchedSpendCapBudget.spendCap?.outputState ||
@@ -1538,7 +1538,7 @@ export default function EmergencyApiKillSwitch({
               <button
                 type="button"
                 onClick={() => setShowAllApis((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 text-xs font-mono text-blue-600 dark:text-blue-400 hover:underline px-3 py-1.5 rounded-md bg-blue-500/5 border border-blue-500/20"
+                className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:underline px-3 py-1.5 rounded-md bg-blue-500/5 border border-blue-500/20"
               >
                 {showAllApis ? (
                   <>
@@ -1564,7 +1564,7 @@ export default function EmergencyApiKillSwitch({
         <div className="flex flex-wrap items-center gap-1.5">
           {disabledCorePresets.length > 0 ? (
             <>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 mr-1">
+              <span className="text-[11px] uppercase tracking-wider text-amber-600 dark:text-amber-400 mr-1">
                 Disabled Core APIs (1-Tap Re-Enable):
               </span>
               {disabledCorePresets.map((preset) => (
@@ -1573,14 +1573,14 @@ export default function EmergencyApiKillSwitch({
                   type="button"
                   disabled={enabling || Boolean(busyApis[preset.service])}
                   onClick={() => handleEnableSubmit(null, preset.service)}
-                  className="text-[11px] font-mono bg-white dark:bg-zinc-900 hover:bg-emerald-500/15 text-zinc-700 dark:text-zinc-300 hover:text-emerald-500 border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 rounded-md transition-colors disabled:opacity-50"
+                  className="text-[11px] bg-white dark:bg-zinc-900 hover:bg-emerald-500/15 text-zinc-700 dark:text-zinc-300 hover:text-emerald-500 border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 rounded-md transition-colors disabled:opacity-50"
                 >
                   + Re-Enable {preset.label}
                 </button>
               ))}
             </>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               <span>
                 All core APIs (Compute Engine, Vertex AI, Cloud Run, BigQuery,
@@ -1599,7 +1599,7 @@ export default function EmergencyApiKillSwitch({
             value={enableServiceInput}
             onChange={(e) => setEnableServiceInput(e.target.value)}
             placeholder="Enable other API (e.g. secretmanager.googleapis.com)"
-            className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-[8px] px-3 py-1.5 text-xs font-mono text-zinc-950 dark:text-zinc-100 w-full md:w-72"
+            className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-[8px] px-3 py-1.5 text-xs text-zinc-950 dark:text-zinc-100 w-full md:w-72"
           />
           <button
             type="submit"
@@ -1619,15 +1619,15 @@ export default function EmergencyApiKillSwitch({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10.5px] font-mono font-extrabold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10.5px] font-extrabold">
                 LIVE API QUOTA SATURATION & HTTP 429 EARLY-WARNING RADAR
               </span>
               {quotaRadar?.criticalCount > 0 ? (
-                <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-mono font-extrabold animate-pulse">
+                <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold animate-pulse">
                   {quotaRadar.criticalCount} Quota(s) Near HTTP 429 Exhaustion (&ge;85%)
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
                   0 HTTP 429 Quota Bottlenecks ({quotaRadar?.totalQuotasTracked || 0} Limits Monitored)
                 </span>
               )}
@@ -1643,7 +1643,7 @@ export default function EmergencyApiKillSwitch({
                 type="button"
                 data-feature-id="STARTUP_10X"
                 onClick={() => onNavigateTab('STARTUP_10X')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-mono font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold cursor-pointer"
                 title="Open Startup 10X Studio to auto-draft an executive Google Cloud Quota Increase & $350k Credit Justification Packet"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -1654,7 +1654,7 @@ export default function EmergencyApiKillSwitch({
               type="button"
               disabled={loadingQuotas}
               onClick={fetchQuotaRadar}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-xs font-mono font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-xs font-bold cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loadingQuotas ? 'animate-spin' : ''}`}
@@ -1978,7 +1978,7 @@ export default function EmergencyApiKillSwitch({
                 <button
                   type="button"
                   onClick={() => setShowAllQuotas((p) => !p)}
-                  className="text-xs font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
                   {showAllQuotas
                     ? 'Show Top 9 Quotas'

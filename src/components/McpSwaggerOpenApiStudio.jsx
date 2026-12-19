@@ -612,7 +612,7 @@ export default function McpSwaggerOpenApiStudio({
       {/* Header */}
       <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+          <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
             <FileCode2 className="w-3.5 h-3.5" />
             <span>LIVE OPENAPI 3.1.0 COMPILER · INTERACTIVE SWAGGER EXPLORER &amp; POSTMAN EXPORTER</span>
           </div>
@@ -653,7 +653,7 @@ export default function McpSwaggerOpenApiStudio({
             data-feature-id="MCP_SWAGGER_CI_SUITE_BTN"
             disabled={runningCiSuite}
             onClick={handleRunCiContractSuite}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-55"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-55"
           >
             {runningCiSuite ? (
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -681,7 +681,7 @@ export default function McpSwaggerOpenApiStudio({
             type="button"
             data-feature-id="MCP_SWAGGER_POSTMAN_DOWNLOAD"
             onClick={handleDownloadPostman}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-mono font-extrabold cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-extrabold cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Postman v2.1</span>
@@ -734,14 +734,14 @@ export default function McpSwaggerOpenApiStudio({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter paths or operations..."
-                className="w-full pl-8 pr-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full pl-8 pr-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
               />
             </div>
           )}
         </div>
 
         {loadingSpec ? (
-          <div className="py-10 text-center text-xs font-mono text-zinc-500 flex items-center justify-center gap-2">
+          <div className="py-10 text-center text-xs text-zinc-500 flex items-center justify-center gap-2">
             <RefreshCw className="w-4 h-4 animate-spin text-blue-500" />
             <span>Compiling live OpenAPI 3.1.0 specification for {targetServerId}...</span>
           </div>
@@ -769,7 +769,7 @@ export default function McpSwaggerOpenApiStudio({
                   </button>
                 ))}
               </div>
-              <div className="flex items-center gap-1.5 font-mono text-[11px]">
+              <div className="flex items-center gap-1.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => onCopy?.(generatedSdkCode, `${sdkLang} MCP Client SDK (${targetServerId})`)}
@@ -803,7 +803,7 @@ export default function McpSwaggerOpenApiStudio({
             </pre>
           </div>
         ) : viewTab === 'CI_CONTRACT' ? (
-          <div className="space-y-3 font-mono text-xs">
+          <div className="space-y-3 text-xs">
             {!ciSuiteReport ? (
               <div className="p-6 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 text-center space-y-2.5">
                 <p className="text-zinc-600 dark:text-zinc-400">
@@ -882,7 +882,7 @@ export default function McpSwaggerOpenApiStudio({
           </div>
         ) : viewTab === 'RAW_SPEC' ? (
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500">
+            <div className="flex items-center justify-between text-[11px] text-zinc-500">
               <span>OpenAPI 3.1.0 JSON Document ({Object.keys(specData?.paths || {}).length} paths)</span>
               <button
                 type="button"
@@ -917,7 +917,7 @@ export default function McpSwaggerOpenApiStudio({
                 >
                   <div
                     onClick={() => handleToggleOp(op)}
-                    className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors font-mono text-xs"
+                    className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors text-xs"
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-wrap">
                       {isOpen ? (
@@ -1000,7 +1000,7 @@ export default function McpSwaggerOpenApiStudio({
                             onChange={(e) =>
                               setBodyDrafts((prev) => ({ ...prev, [op.opKey]: e.target.value }))
                             }
-                            className="w-full p-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] font-mono text-zinc-900 dark:text-emerald-300"
+                            className="w-full p-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] text-zinc-900 dark:text-emerald-300"
                           />
                         </div>
                       )}

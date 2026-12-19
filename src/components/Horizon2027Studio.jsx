@@ -1685,7 +1685,7 @@ export default function Horizon2027Studio({
                               type="button"
                               data-feature-id="H2027_BTN_RUN_SHELL"
                               onClick={() => onRunInShell(getEffectiveCommand(st))}
-                              className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-mono font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-bold cursor-pointer"
                             >
                               $ Shell
                             </button>
@@ -1704,7 +1704,7 @@ export default function Horizon2027Studio({
                             type="button"
                             data-feature-id="H2027_BTN_COPY_CLI"
                             onClick={() => copyCli(getEffectiveCommand(st), st.id)}
-                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
                           >
                             Copy
                           </button>
@@ -1744,7 +1744,7 @@ export default function Horizon2027Studio({
                         </pre>
                       )}
                       {st.rollbackCommand && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-rose-500/25 bg-rose-500/[0.04] font-mono text-[10px]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-rose-500/25 bg-rose-500/[0.04] text-[10px]">
                           <div className="min-w-0 text-rose-700 dark:text-rose-300 break-all">
                             <span className="font-extrabold">Rollback:</span> {st.rollbackCommand}
                           </div>

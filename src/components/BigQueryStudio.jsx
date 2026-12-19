@@ -1122,7 +1122,7 @@ LIMIT 25;`;
             <h2 className="text-base font-bold text-zinc-950 dark:text-zinc-50">
               BigQuery Studio
             </h2>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
+            <span className="px-2 py-0.5 rounded-full text-[11px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
               {projectId}
             </span>
           </div>
@@ -1205,10 +1205,10 @@ LIMIT 25;`;
         {/* 4 KPI Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800">
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Live Datasets ({projectId})
             </div>
-            <div className="text-lg font-black font-mono text-zinc-950 dark:text-white mt-0.5">
+            <div className="text-lg font-black text-zinc-950 dark:text-white mt-0.5">
               {fleetStats.total}{' '}
               <span className="text-xs font-normal text-zinc-500">
                 ({fleetStats.totalTables} tables)
@@ -1217,10 +1217,10 @@ LIMIT 25;`;
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Physical Compressed Billing
             </div>
-            <div className="text-lg font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
               {fleetStats.physicalCount}/{fleetStats.total || 0}{' '}
               <span className="text-xs font-normal text-zinc-500">
                 datasets (-54% storage)
@@ -1229,10 +1229,10 @@ LIMIT 25;`;
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Zero-Trust & FinOps Posture
             </div>
-            <div className="text-lg font-black font-mono text-blue-600 dark:text-blue-400 mt-0.5">
+            <div className="text-lg font-black text-blue-600 dark:text-blue-400 mt-0.5">
               {fleetStats.avgScore}/100{' '}
               <span className="text-xs font-normal text-zinc-500">
                 compliance score
@@ -1241,10 +1241,10 @@ LIMIT 25;`;
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Point-in-Time Recovery
             </div>
-            <div className="text-lg font-black font-mono text-blue-600 dark:text-blue-400 mt-0.5">
+            <div className="text-lg font-black text-blue-600 dark:text-blue-400 mt-0.5">
               48h–168h{' '}
               <span className="text-xs font-normal text-zinc-500">
                 + 7d Fail-Safe Air-Gap
@@ -1256,7 +1256,7 @@ LIMIT 25;`;
         {/* In-Studio BigQuery Navigation Tabs (Equal-Width Enterprise Grid — Stays Inside BigQuery Studio) */}
         <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>BigQuery Studio Modules (Select Module Below):</span>
             </div>
@@ -1286,7 +1286,7 @@ LIMIT 25;`;
                     }
                   }}
                   title={t.tip}
-                  className={`w-full h-11 px-2.5 rounded-md text-xs font-mono font-bold border transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                  className={`w-full h-11 px-2.5 rounded-md text-xs font-bold border transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                     active
                       ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                       : 'bg-zinc-50 dark:bg-[#131314] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
@@ -1381,7 +1381,7 @@ LIMIT 25;`;
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className={`font-mono text-sm font-black ${
+                            className={`text-sm font-black ${
                               isDeletingDataset
                                 ? 'line-through text-zinc-400'
                                 : 'text-zinc-950 dark:text-white'
@@ -1390,16 +1390,16 @@ LIMIT 25;`;
                             {projectId}.{ds.datasetId}
                           </span>
                           {isDeletingDataset && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-red-500/20 text-red-500 border border-red-500/35 inline-flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/20 text-red-500 border border-red-500/35 inline-flex items-center gap-1">
                               <RefreshCw className="w-2.5 h-2.5 animate-spin" />
                               <span>DELETING DATASET…</span>
                             </span>
                           )}
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                             {ds.location}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                               isPhysical
                                 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                                 : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
@@ -1409,14 +1409,14 @@ LIMIT 25;`;
                               ? 'PHYSICAL COMPRESSED BILLING'
                               : 'LOGICAL UNCOMPRESSED BILLING'}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                             {ds.maxTimeTravelHours}h Time-Travel
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                             {ds.tableCount} Table(s)
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               ds.postureScore >= 80
                                 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                                 : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
@@ -1458,7 +1458,7 @@ LIMIT 25;`;
                               )
                             }
                             title="Apply Physical Compressed Billing, 90-Day Partition TTL, IEEE 754 Banker Rounding, and FinOps Attribution Labels in 1 click"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer"
                           >
                             <Zap className="w-3.5 h-3.5 shrink-0" />
                             <span>1-Tap Full Harden (100/100)</span>
@@ -1476,7 +1476,7 @@ LIMIT 25;`;
                               )
                             }
                             title="Switch dataset storageBillingModel from LOGICAL to PHYSICAL compressed bytes to save 50%-75% on high-compression tables"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer"
                           >
                             <Zap className="w-3.5 h-3.5" />
                             <span>1-Tap Physical Billing (-54%)</span>
@@ -1501,7 +1501,7 @@ LIMIT 25;`;
                               ? 'Expand Time-Travel window to maximum 168 hours (7 days)'
                               : 'Trim Time-Travel window to 48 hours (2 days) to minimize physical time-travel storage overhead'
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-mono font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30 transition-colors cursor-pointer"
                         >
                           <Clock className="w-3.5 h-3.5" />
                           <span>
@@ -1523,7 +1523,7 @@ LIMIT 25;`;
                               )
                             }
                             title="Enforce a 90-day defaultPartitionExpirationMs on this dataset so old partitions automatically expire"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-mono font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30 transition-colors cursor-pointer"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>Enforce 90d Partition TTL</span>
@@ -1542,7 +1542,7 @@ LIMIT 25;`;
                               )
                             }
                             title="Set defaultRoundingMode=ROUND_HALF_EVEN (Banker's Rounding) for GAAP/FINRA financial NUMERIC precision"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-mono font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-colors cursor-pointer"
                           >
                             <Sliders className="w-3.5 h-3.5" />
                             <span>Set ROUND_HALF_EVEN</span>
@@ -1563,7 +1563,7 @@ LIMIT 25;`;
                             }
                           }}
                           title={`Explore tables & run Dry-Run SQL Cost Estimator in ${ds.datasetId}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-mono font-semibold bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
                         >
                           <Layers className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                           <span>Tables & SQL X-Ray</span>
@@ -1576,7 +1576,7 @@ LIMIT 25;`;
                             handleDeleteDataset(ds.datasetId, ds.location)
                           }
                           title={`Delete BigQuery dataset ${projectId}.${ds.datasetId} (including tables)`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-mono font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 transition-colors cursor-pointer disabled:opacity-55"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 transition-colors cursor-pointer disabled:opacity-55"
                         >
                           {isDeletingDataset ? (
                             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1589,7 +1589,7 @@ LIMIT 25;`;
                     </div>
 
                     {/* Metadata Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-xs font-mono">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-xs">
                       <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
                         <div className="text-[10px] text-zinc-500">
                           Partition TTL
@@ -1658,13 +1658,13 @@ LIMIT 25;`;
           <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl px-4 py-2.5 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wide text-zinc-500">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-zinc-500">
                   Dataset:
                 </span>
                 <select
                   value={selectedDatasetId || 'analytics_lakehouse'}
                   onChange={(e) => setSelectedDatasetId(e.target.value)}
-                  className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-700 rounded-md px-2.5 py-1 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-700 rounded-md px-2.5 py-1 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   {datasets.length === 0 && (
                     <option value="analytics_lakehouse">
@@ -1690,13 +1690,13 @@ LIMIT 25;`;
                           );
                         }}
                         title={`Load SELECT * from ${selectedDatasetId}.${t.tableId}`}
-                        className="px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                        className="px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         {t.tableId}
                       </button>
                     ))}
                     {tables.length > 6 && (
-                      <span className="text-[10.5px] font-mono text-zinc-500">
+                      <span className="text-[10.5px] text-zinc-500">
                         +{tables.length - 6} more
                       </span>
                     )}
@@ -1726,7 +1726,7 @@ LIMIT 25;`;
             {showTableDesignerDrawer && (
             <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-bold font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
                   <Layers className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
                   <span>Partitioned &amp; Clustered Table Designer</span>
                 </div>
@@ -1735,24 +1735,24 @@ LIMIT 25;`;
               <form onSubmit={handleCreateTable} className="space-y-2.5">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                    <label className="block text-[10px] text-zinc-500 mb-1">
                       Table Name
                     </label>
                     <input
                       type="text"
                       value={newTableName}
                       onChange={(e) => setNewTableName(e.target.value)}
-                      className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono"
+                      className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                    <label className="block text-[10px] text-zinc-500 mb-1">
                       Time Partitioning Granularity
                     </label>
                     <select
                       value={newTablePartitionType}
                       onChange={(e) => setNewTablePartitionType(e.target.value)}
-                      className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono"
+                      className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs"
                     >
                       <option value="DAY">DAY (event_timestamp)</option>
                       <option value="HOUR">HOUR (event_timestamp)</option>
@@ -1764,7 +1764,7 @@ LIMIT 25;`;
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                    <label className="block text-[10px] text-zinc-500 mb-1">
                       Clustering Columns (Up to 4 sorted keys)
                     </label>
                     <input
@@ -1772,11 +1772,11 @@ LIMIT 25;`;
                       value={newTableClusterCols}
                       onChange={(e) => setNewTableClusterCols(e.target.value)}
                       placeholder="region,user_id"
-                      className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono"
+                      className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <div className="flex items-end">
-                    <label className="flex items-center gap-2 text-xs font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 w-full">
+                    <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 w-full">
                       <input
                         type="checkbox"
                         checked={newTableRequireFilter}
@@ -1798,7 +1798,7 @@ LIMIT 25;`;
                   type="submit"
                   disabled={creatingTable}
                   title="Create a real Partitioned + Clustered analytical table in the selected dataset with TIMESTAMP, NUMERIC, and JSON columns"
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-md py-2 text-xs font-mono font-bold transition-colors cursor-pointer"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-md py-2 text-xs font-bold transition-colors cursor-pointer"
                 >
                   {creatingTable
                     ? 'Creating Partitioned Table...'
@@ -1810,7 +1810,7 @@ LIMIT 25;`;
 
               {/* Live Tables List */}
               <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="text-[11px] font-mono font-bold text-zinc-500">
+                <div className="text-[11px] font-bold text-zinc-500">
                   Live Tables in{' '}
                   <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                     {selectedDatasetId || 'none'}
@@ -1818,7 +1818,7 @@ LIMIT 25;`;
                   ({tables.length})
                 </div>
                 {loadingTables ? (
-                  <div className="text-xs font-mono text-zinc-400 animate-pulse py-3">
+                  <div className="text-xs text-zinc-400 animate-pulse py-3">
                     Loading table schemas & partition metadata...
                   </div>
                 ) : tables.length === 0 ? (
@@ -1833,7 +1833,7 @@ LIMIT 25;`;
                       return (
                         <div
                           key={t.tableId}
-                          className="p-2.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 text-xs font-mono space-y-2"
+                          className="p-2.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 text-xs space-y-2"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <button
@@ -2052,7 +2052,7 @@ LIMIT 25;`;
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4" />
                     <span>
                       SQL Pre-Execution Cost Estimator (Dry-Run) &amp; Automatic Optimizer
@@ -2068,7 +2068,7 @@ LIMIT 25;`;
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <label className="text-[10px] font-mono text-zinc-500">
+                  <label className="text-[10px] text-zinc-500">
                     Safety Guard (
                     <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                       maximumBytesBilled
@@ -2078,7 +2078,7 @@ LIMIT 25;`;
                   <select
                     value={maxBytesGuardGb}
                     onChange={(e) => setMaxBytesGuardGb(Number(e.target.value))}
-                    className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-mono"
+                    className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs"
                   >
                     <option value={0.1}>100 MB Max Cap</option>
                     <option value={1}>1 GB Max Cap ($0.006)</option>
@@ -2096,7 +2096,7 @@ LIMIT 25;`;
                     type="button"
                     onClick={() => setSqlInput(q.sql)}
                     title={`Load sample SQL query: ${q.label}`}
-                    className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-blue-500/15 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
+                    className="text-[10px] px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-blue-500/15 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
                   >
                     {q.label}
                   </button>
@@ -2117,7 +2117,7 @@ LIMIT 25;`;
                     disabled={runningQuery}
                     onClick={() => handleExecuteQuery(true)}
                     title="Run a $0.00 BigQuery Dry-Run X-Ray + Automatic SQL Optimization Pass"
-                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-md px-3.5 py-2 text-xs font-mono font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-md px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer"
                   >
                     {runningQueryMode === 'DRY_RUN' ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -2136,7 +2136,7 @@ LIMIT 25;`;
                     disabled={runningQuery}
                     onClick={() => handleExecuteQuery(false)}
                     title={`Execute live BigQuery SQL query protected by maximumBytesBilled=${maxBytesGuardGb < 1 ? `${Math.round(maxBytesGuardGb * 1024)} MB` : `${maxBytesGuardGb} GB`} circuit-breaker`}
-                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white rounded-md px-3.5 py-2 text-xs font-mono font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white rounded-md px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer"
                   >
                     {runningQueryMode === 'LIVE' ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -2154,7 +2154,7 @@ LIMIT 25;`;
                     <button
                       type="button"
                       onClick={() => setShowQueryHistoryDrawer((v) => !v)}
-                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-xs font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-xs font-bold cursor-pointer"
                     >
                       <History className="w-3.5 h-3.5 text-blue-500" />
                       <span>History ({queryHistory.length})</span>
@@ -2177,7 +2177,7 @@ LIMIT 25;`;
                         handleExecuteQuery(true, nextSql);
                       }}
                       title="Replace editor SQL with the automatically optimized SQL query and verify via Dry-Run"
-                      className="inline-flex items-center gap-1.5 bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 rounded-md px-3 py-2 text-xs font-mono font-bold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 rounded-md px-3 py-2 text-xs font-bold transition-colors cursor-pointer"
                     >
                       <ArrowRight className="w-3.5 h-3.5" />
                       <span>Apply Optimized SQL</span>
@@ -2189,7 +2189,7 @@ LIMIT 25;`;
               {runningQuery && (
                 <div
                   id="bigquery-live-execution-progress"
-                  className="p-3.5 rounded-xl bg-emerald-500/[0.06] dark:bg-emerald-500/[0.09] border border-emerald-500/35 space-y-2.5 text-xs font-mono scroll-mt-20"
+                  className="p-3.5 rounded-xl bg-emerald-500/[0.06] dark:bg-emerald-500/[0.09] border border-emerald-500/35 space-y-2.5 text-xs scroll-mt-20"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-300">
@@ -2293,7 +2293,7 @@ LIMIT 25;`;
 
               {/* Session Query Audit Trail & Cost History Drawer */}
               {showQueryHistoryDrawer && queryHistory.length > 0 && (
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs font-mono">
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-zinc-800 dark:text-zinc-200">
                       Session SQL Execution &amp; Dry-Run History ({queryHistory.length})
@@ -2380,7 +2380,7 @@ LIMIT 25;`;
                   {/* Live Safety Guard Cap Evaluation Banner on Dry-Run */}
                   {queryResult.dryRun && queryResult.ok !== false && (
                     <div
-                      className={`px-3 py-2 rounded-lg border text-xs font-mono flex flex-wrap items-center justify-between gap-2 ${
+                      className={`px-3 py-2 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2 ${
                         dryRunExceedsCap
                           ? 'bg-amber-500/10 border-amber-500/45 text-amber-900 dark:text-amber-200'
                           : 'bg-emerald-500/[0.07] border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
@@ -2418,7 +2418,7 @@ LIMIT 25;`;
                   {/* Safety Guard Circuit-Breaker or SQL Error Banner */}
                   {queryResult.ok === false && (
                     <div
-                      className={`p-3.5 rounded-xl border text-xs font-mono space-y-2 ${
+                      className={`p-3.5 rounded-xl border text-xs space-y-2 ${
                         queryResult.blockedBySafetyGuard
                           ? 'bg-amber-500/10 border-amber-500/40 text-amber-900 dark:text-amber-200'
                           : 'bg-red-500/10 border-red-500/40 text-red-900 dark:text-red-200'
@@ -2543,17 +2543,17 @@ LIMIT 25;`;
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div className="p-3 rounded-xl bg-red-500/[0.06] border border-red-500/25">
-                      <div className="text-[10px] font-mono uppercase text-red-500">
+                      <div className="text-[10px] uppercase text-red-500">
                         Unoptimized Scan &amp; Cost
                       </div>
-                      <div className="text-sm font-black font-mono text-zinc-900 dark:text-white mt-0.5">
+                      <div className="text-sm font-black text-zinc-900 dark:text-white mt-0.5">
                         {formatBytes(queryResult.totalBytesProcessed)} · $
                         {Number(queryResult.onDemandCostUsd || 0).toFixed(4)}
                       </div>
                     </div>
 
                     <div className="p-3 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/30">
-                      <div className="text-[10px] font-mono uppercase text-emerald-600 dark:text-emerald-400 flex items-center justify-between gap-1">
+                      <div className="text-[10px] uppercase text-emerald-600 dark:text-emerald-400 flex items-center justify-between gap-1">
                         <span>
                           After Auto-Optimizer (
                           -{queryResult.optimizationReport?.estimatedReductionPercent || 0}
@@ -2566,14 +2566,14 @@ LIMIT 25;`;
                           </span>
                         )}
                       </div>
-                      <div className="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                      <div className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
                         {formatBytes(queryResult.optimizedBytesEstimate)} · $
                         {Number(queryResult.optimizedCostUsd || 0).toFixed(4)}
                       </div>
                     </div>
 
                     <div className="p-3 rounded-xl bg-blue-500/[0.06] border border-blue-500/25">
-                      <div className="text-[10px] font-mono uppercase text-blue-500 flex items-center justify-between">
+                      <div className="text-[10px] uppercase text-blue-500 flex items-center justify-between">
                         <span>Execution Mode</span>
                         {queryResult.durationMs && (
                           <span className="text-[10px] font-bold">
@@ -2581,7 +2581,7 @@ LIMIT 25;`;
                           </span>
                         )}
                       </div>
-                      <div className="text-xs font-bold font-mono text-zinc-900 dark:text-white mt-0.5">
+                      <div className="text-xs font-bold text-zinc-900 dark:text-white mt-0.5">
                         {queryResult.blockedBySafetyGuard
                           ? 'BLOCKED BY SAFETY GUARD ($0 Billed)'
                           : queryResult.ok === false
@@ -2597,7 +2597,7 @@ LIMIT 25;`;
 
                   {/* Visual Capacitor Byte Reduction Bar + Annualized FinOps Savings Calculator */}
                   {queryResult.totalBytesProcessed > 0 && (
-                    <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs font-mono">
+                    <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-bold text-zinc-800 dark:text-zinc-200">
                           Capacitor Scan Footprint &amp; Annualized Pipeline FinOps ROI
@@ -2669,7 +2669,7 @@ LIMIT 25;`;
                     <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                             Summary of Optimizations (10-Rule{' '}
                             <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                               bigquery-sql
@@ -2681,7 +2681,7 @@ LIMIT 25;`;
                             Compiler Pass)
                           </span>
                           {queryResult.optimizationReport.verifiedByBigQueryDryRun && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-mono font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                               <Check className="w-3 h-3 shrink-0" />
                               <span>
                                 Dual-Pass BigQuery API Verified (Pass #1:{' '}
@@ -2714,7 +2714,7 @@ LIMIT 25;`;
                                   );
                                   handleExecuteQuery(false, nextSql);
                                 }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-mono font-bold cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-bold cursor-pointer"
                               >
                                 <Play className="w-3 h-3 shrink-0" />
                                 <span>Apply &amp; Execute Optimized SQL Live</span>
@@ -2723,7 +2723,7 @@ LIMIT 25;`;
                           <button
                             type="button"
                             onClick={() => setShowSqlDiffSideBySide((v) => !v)}
-                            className="px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                           >
                             {showSqlDiffSideBySide
                               ? 'Unified SQL View'
@@ -2738,7 +2738,7 @@ LIMIT 25;`;
                               )
                             }
                             title="Copy optimized BigQuery SQL to clipboard"
-                            className="inline-flex items-center gap-1 text-[11px] font-mono text-blue-500 hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] text-blue-500 hover:underline cursor-pointer"
                           >
                             {copiedId === 'opt-sql' ? (
                               <>
@@ -2763,7 +2763,7 @@ LIMIT 25;`;
                             key={i}
                             className="p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs"
                           >
-                            <div className="flex items-center justify-between font-mono font-bold">
+                            <div className="flex items-center justify-between font-bold">
                               <span className="text-zinc-900 dark:text-zinc-100">
                                 {i + 1}. {opt.rule}
                               </span>
@@ -2783,7 +2783,7 @@ LIMIT 25;`;
                         queryResult.optimizationReport.optimizedSql?.trim() ? (
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                           <div className="space-y-1">
-                            <div className="text-[10px] font-mono font-bold uppercase text-red-500">
+                            <div className="text-[10px] font-bold uppercase text-red-500">
                               Before (Unoptimized SQL · {formatBytes(queryResult.totalBytesProcessed)})
                             </div>
                             <pre className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-red-500/25 text-zinc-600 dark:text-zinc-400 text-[11px] font-mono overflow-x-auto max-h-56">
@@ -2791,7 +2791,7 @@ LIMIT 25;`;
                             </pre>
                           </div>
                           <div className="space-y-1">
-                            <div className="text-[10px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                            <div className="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
                               After (Auto-Optimized SQL · {formatBytes(queryResult.optimizedBytesEstimate)})
                             </div>
                             <pre className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-56">
@@ -2848,7 +2848,7 @@ LIMIT 25;`;
                       return (
                         <div
                           id="bigquery-live-rows-anchor"
-                          className="p-4 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/35 space-y-3 text-xs font-mono scroll-mt-20"
+                          className="p-4 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/35 space-y-3 text-xs scroll-mt-20"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2 font-extrabold text-emerald-700 dark:text-emerald-300">
@@ -2959,12 +2959,12 @@ LIMIT 25;`;
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                               Live Query Result Rows ({queryResult.rows.length} of{' '}
                               {queryResult.totalRows})
                             </span>
                             {queryResult.jobId && (
-                              <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] font-mono text-zinc-500">
+                              <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] text-zinc-500">
                                 Job: {queryResult.jobId.slice(0, 18)}
                               </span>
                             )}
@@ -2980,13 +2980,13 @@ LIMIT 25;`;
                                   setRowSearchFilter(e.target.value)
                                 }
                                 placeholder="Filter rows..."
-                                className="pl-6 pr-2 py-1 rounded-md bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono w-36 focus:outline-none focus:border-blue-500"
+                                className="pl-6 pr-2 py-1 rounded-md bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 text-[11px] w-36 focus:outline-none focus:border-blue-500"
                               />
                             </div>
                             <button
                               type="button"
                               onClick={() => handleExportRows('CSV')}
-                              className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Download className="w-3 h-3" />
                               <span>Export CSV</span>
@@ -2994,7 +2994,7 @@ LIMIT 25;`;
                             <button
                               type="button"
                               onClick={() => handleExportRows('JSON')}
-                              className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Download className="w-3 h-3" />
                               <span>Export JSON</span>
@@ -3003,7 +3003,7 @@ LIMIT 25;`;
                         </div>
 
                         <div className="overflow-x-auto border border-zinc-200 dark:border-zinc-800 rounded-xl max-h-80">
-                          <table className="w-full text-left text-xs font-mono">
+                          <table className="w-full text-left text-xs">
                             <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 sticky top-0">
                               <tr>
                                 {Object.keys(queryResult.rows[0]).map((col) => {
@@ -3115,7 +3115,7 @@ LIMIT 25;`;
               type="button"
               onClick={fetchJobs}
               disabled={loadingJobs}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loadingJobs ? 'animate-spin' : ''}`}
@@ -3142,7 +3142,7 @@ LIMIT 25;`;
                 <select
                   value={obsLocation}
                   onChange={(e) => setObsLocation(e.target.value)}
-                  className="px-2 py-1.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-mono text-xs text-zinc-900 dark:text-zinc-100"
+                  className="px-2 py-1.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   <option value="US">Region: US</option>
                   <option value="EU">Region: EU</option>
@@ -3152,7 +3152,7 @@ LIMIT 25;`;
                 <select
                   value={obsLookbackDays}
                   onChange={(e) => setObsLookbackDays(Number(e.target.value))}
-                  className="px-2 py-1.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-mono text-xs text-zinc-900 dark:text-zinc-100"
+                  className="px-2 py-1.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   <option value={1}>Last 24h</option>
                   <option value={7}>Last 7 days</option>
@@ -3181,7 +3181,7 @@ LIMIT 25;`;
 
             {obsReport?.summary && (
               <div className="space-y-3 pt-1">
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
                   <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <div className="text-[10px] text-zinc-500">Est. Spend ({obsReport.summary.lookbackDays}d)</div>
                     <div className="text-sm font-extrabold text-amber-600 dark:text-amber-400">
@@ -3216,7 +3216,7 @@ LIMIT 25;`;
 
                 {obsReport.geminiDiagnosis?.text && (
                   <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/35 space-y-1 text-xs">
-                    <div className="text-[10.5px] font-mono font-bold uppercase text-amber-800 dark:text-amber-300">
+                    <div className="text-[10.5px] font-bold uppercase text-amber-800 dark:text-amber-300">
                       Gemini 4 FinOps &amp; Slot Contention Triage ({obsReport.geminiDiagnosis.modelUsed})
                     </div>
                     <div className="text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap leading-relaxed">
@@ -3227,7 +3227,7 @@ LIMIT 25;`;
 
                 {Array.isArray(obsReport.topJobs) && obsReport.topJobs.length > 0 && (
                   <div className="overflow-x-auto border border-zinc-200 dark:border-zinc-800 rounded-lg max-h-60">
-                    <table className="w-full text-left text-[11px] font-mono">
+                    <table className="w-full text-left text-[11px]">
                       <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 sticky top-0">
                         <tr>
                           <th className="px-2.5 py-1.5">Type</th>
@@ -3279,7 +3279,7 @@ LIMIT 25;`;
           </div>
 
           {loadingJobs && jobsList.length === 0 ? (
-            <div className="py-8 text-center text-xs font-mono text-zinc-400 animate-pulse">
+            <div className="py-8 text-center text-xs text-zinc-400 animate-pulse">
               Querying live BigQuery jobs API (
               <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                 bigquery.jobs.list
@@ -3287,7 +3287,7 @@ LIMIT 25;`;
               )...
             </div>
           ) : jobsList.length === 0 ? (
-            <div className="py-8 text-center text-xs font-mono text-zinc-500">
+            <div className="py-8 text-center text-xs text-zinc-500">
               No recent BigQuery jobs found in{' '}
               <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                 {projectId}
@@ -3299,10 +3299,10 @@ LIMIT 25;`;
               {/* 4 KPI Summary Strip for Live BigQuery Jobs */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-mono uppercase text-zinc-500">
+                  <div className="text-[10px] uppercase text-zinc-500">
                     Live Jobs Inspected
                   </div>
-                  <div className="text-base font-black font-mono text-zinc-900 dark:text-white mt-0.5">
+                  <div className="text-base font-black text-zinc-900 dark:text-white mt-0.5">
                     {jobsList.length}{' '}
                     <span className="text-[10px] font-normal text-zinc-500">
                       recent jobs
@@ -3311,10 +3311,10 @@ LIMIT 25;`;
                 </div>
 
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-mono uppercase text-zinc-500">
+                  <div className="text-[10px] uppercase text-zinc-500">
                     Total Bytes Scanned
                   </div>
-                  <div className="text-base font-black font-mono text-blue-600 dark:text-blue-400 mt-0.5">
+                  <div className="text-base font-black text-blue-600 dark:text-blue-400 mt-0.5">
                     {formatBytes(
                       jobsList.reduce(
                         (acc, j) => acc + Number(j.totalBytesProcessed || 0),
@@ -3325,10 +3325,10 @@ LIMIT 25;`;
                 </div>
 
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-mono uppercase text-zinc-500">
+                  <div className="text-[10px] uppercase text-zinc-500">
                     Total Slot Time Consumed
                   </div>
-                  <div className="text-base font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                  <div className="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
                     {jobsList
                       .reduce((acc, j) => acc + Number(j.totalSlotMs || 0), 0)
                       .toLocaleString()}{' '}
@@ -3339,10 +3339,10 @@ LIMIT 25;`;
                 </div>
 
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-mono uppercase text-zinc-500">
+                  <div className="text-[10px] uppercase text-zinc-500">
                     $0.00 Dry-Runs &amp; Cache Hits
                   </div>
-                  <div className="text-base font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                  <div className="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
                     {
                       jobsList.filter(
                         (j) => j.dryRun || j.cacheHit || j.errorMessage
@@ -3360,7 +3360,7 @@ LIMIT 25;`;
                 {jobsList.map((job) => (
                   <div
                     key={job.jobId}
-                    className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2 font-mono text-xs"
+                    className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -3486,7 +3486,7 @@ LIMIT 25;`;
                 .
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
               Projected Storage Savings: $
               {finopsComparison.monthlyStorageSavings.toFixed(2)}/mo (
               {finopsComparison.savingsPct}%)
@@ -3495,7 +3495,7 @@ LIMIT 25;`;
 
           <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <label className="block text-[10px] font-mono text-zinc-500">
+              <label className="block text-[10px] text-zinc-500">
                 Logical Warehouse Size: {simLogicalTb} TB
               </label>
               <input
@@ -3509,7 +3509,7 @@ LIMIT 25;`;
             </div>
 
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <label className="block text-[10px] font-mono text-zinc-500">
+              <label className="block text-[10px] text-zinc-500">
                 Capacitor Compression: {simCompressionRatio}:1
               </label>
               <input
@@ -3524,7 +3524,7 @@ LIMIT 25;`;
             </div>
 
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <label className="block text-[10px] font-mono text-zinc-500">
+              <label className="block text-[10px] text-zinc-500">
                 90d Long-Term Ratio: {simLongTermPct}%
               </label>
               <input
@@ -3538,7 +3538,7 @@ LIMIT 25;`;
             </div>
 
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <label className="block text-[10px] font-mono text-zinc-500">
+              <label className="block text-[10px] text-zinc-500">
                 Daily Mutation Churn: {simDailyChurnPct}%
               </label>
               <input
@@ -3553,13 +3553,13 @@ LIMIT 25;`;
             </div>
 
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <label className="block text-[10px] font-mono text-zinc-500">
+              <label className="block text-[10px] text-zinc-500">
                 Time-Travel Window: {simTimeTravelHours}h
               </label>
               <select
                 value={simTimeTravelHours}
                 onChange={(e) => setSimTimeTravelHours(Number(e.target.value))}
-                className="w-full mt-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 py-1 text-xs font-mono"
+                className="w-full mt-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded px-2 py-1 text-xs"
               >
                 <option value={48}>48 Hours (Min Overhead)</option>
                 <option value={72}>72 Hours (Balanced)</option>
@@ -3568,7 +3568,7 @@ LIMIT 25;`;
             </div>
 
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800">
-              <label className="block text-[10px] font-mono text-zinc-500">
+              <label className="block text-[10px] text-zinc-500">
                 Daily SQL Scanned: {simDailyScannedTb} TB/d
               </label>
               <input
@@ -3584,43 +3584,43 @@ LIMIT 25;`;
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-2">
-              <div className="text-xs font-bold font-mono text-zinc-500 uppercase">
+              <div className="text-xs font-bold text-zinc-500 uppercase">
                 Logical Uncompressed Billing
               </div>
-              <div className="text-2xl font-black font-mono text-zinc-900 dark:text-white">
+              <div className="text-2xl font-black text-zinc-900 dark:text-white">
                 ${finopsComparison.logicalMonthlyTotal.toFixed(2)}
                 <span className="text-xs font-normal text-zinc-500">/mo</span>
               </div>
-              <p className="text-[11px] text-zinc-500 font-mono">
+              <p className="text-[11px] text-zinc-500">
                 {finopsComparison.logicalGb.toLocaleString()} GB logical · $0.02/GB active · $0.01/GB long-term (Time-Travel free)
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-emerald-500/[0.07] border border-emerald-500/30 space-y-2">
-              <div className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 uppercase">
+              <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">
                 Physical Compressed Billing ({simCompressionRatio}:1)
               </div>
-              <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+              <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
                 ${finopsComparison.physicalMonthlyTotal.toFixed(2)}
                 <span className="text-xs font-normal text-zinc-500">/mo</span>
               </div>
-              <p className="text-[11px] text-zinc-500 font-mono">
+              <p className="text-[11px] text-zinc-500">
                 {finopsComparison.compressedTotalGb.toLocaleString()} GB compressed on disk (includes {finopsComparison.churnPhysicalGb} GB Time-Travel + Fail-Safe)
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-blue-500/[0.06] border border-blue-500/25 space-y-2">
-              <div className="text-xs font-bold font-mono text-blue-600 dark:text-blue-400 uppercase">
+              <div className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">
                 Compute: On-Demand vs Enterprise Slots
               </div>
-              <div className="text-sm font-black font-mono text-zinc-900 dark:text-white">
+              <div className="text-sm font-black text-zinc-900 dark:text-white">
                 On-Demand: ${finopsComparison.onDemandComputeMonthly.toFixed(0)}/mo
               </div>
-              <div className="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400">
+              <div className="text-sm font-black text-emerald-600 dark:text-emerald-400">
                 Autoscaling Edition: $
                 {finopsComparison.estAutoscalingSlotsMonthly.toFixed(0)}/mo
               </div>
-              <p className="text-[11px] text-zinc-500 font-mono">
+              <p className="text-[11px] text-zinc-500">
                 Saves ~$
                 {finopsComparison.computeSavingsMonthly.toFixed(0)}/mo at{' '}
                 {simDailyScannedTb} TB/day scan volume
@@ -3663,14 +3663,14 @@ LIMIT 25;`;
                 without restoring backups or paying extra storage bytes.
               </p>
             </div>
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
               Rewind Offset: -{rewindHoursAgo} Hours ({Math.round((rewindHoursAgo / 24) * 10) / 10} Days Ago)
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+              <label className="block text-[11px] text-zinc-500 mb-1">
                 Dataset &amp; Source Table (
                 <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                   {selectedDatasetId || 'analytics_lakehouse'}
@@ -3685,7 +3685,7 @@ LIMIT 25;`;
                       setRewindTableTarget(e.target.value);
                       setRewindCloneName(`${e.target.value}_restored`);
                     }}
-                    className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono"
+                    className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-xs"
                   >
                     {tables.map((t) => (
                       <option key={t.tableId} value={t.tableId}>
@@ -3698,27 +3698,27 @@ LIMIT 25;`;
                     type="text"
                     value={rewindTableTarget}
                     onChange={(e) => setRewindTableTarget(e.target.value)}
-                    className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono"
+                    className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-xs"
                   />
                 )}
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+              <label className="block text-[11px] text-zinc-500 mb-1">
                 Zero-Copy Restored Clone Name
               </label>
               <input
                 type="text"
                 value={rewindCloneName}
                 onChange={(e) => setRewindCloneName(e.target.value)}
-                className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono"
+                className="w-full bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-xs"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-mono text-zinc-500">
+                <label className="text-[11px] text-zinc-500">
                   Point-in-Time Rewind ({rewindMinutesMode ? '1 Minute Ago' : `${rewindHoursAgo}h Ago`})
                 </label>
                 <div className="flex items-center gap-1">
@@ -3726,7 +3726,7 @@ LIMIT 25;`;
                     type="button"
                     onClick={() => setRewindMinutesMode(true)}
                     title="Use 1 Minute Ago for tables created during a live demo so FOR SYSTEM_TIME AS OF is after table creationTime"
-                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer ${
                       rewindMinutesMode
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
@@ -3740,7 +3740,7 @@ LIMIT 25;`;
                       setRewindMinutesMode(false);
                       setRewindHoursAgo(6);
                     }}
-                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer ${
                       !rewindMinutesMode && rewindHoursAgo === 6
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
@@ -3754,7 +3754,7 @@ LIMIT 25;`;
                       setRewindMinutesMode(false);
                       setRewindHoursAgo(24);
                     }}
-                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer ${
                       !rewindMinutesMode && rewindHoursAgo === 24
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
@@ -3768,7 +3768,7 @@ LIMIT 25;`;
                       setRewindMinutesMode(false);
                       setRewindHoursAgo(168);
                     }}
-                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer ${
                       !rewindMinutesMode && rewindHoursAgo === 168
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
@@ -3816,14 +3816,14 @@ LIMIT 25;`;
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold font-mono text-blue-700 dark:text-blue-300">
+                    <span className="text-xs font-bold text-blue-700 dark:text-blue-300">
                       {card.title}
                     </span>
                     <button
                       type="button"
                       onClick={() => copyText(card.sql, card.id)}
                       title={`Copy ${card.title} SQL`}
-                      className="text-[11px] font-mono text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 cursor-pointer"
                     >
                       {copiedId === card.id ? (
                         <>
@@ -3851,7 +3851,7 @@ LIMIT 25;`;
                     handleExecuteQuery(true, card.sql);
                   }}
                   title={`Load "${card.title}" into the SQL Dry-Run Cost Estimator & run Dry-Run X-Ray`}
-                  className="w-full mt-2 py-1.5 rounded-md bg-blue-500/20 hover:bg-blue-500/30 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[11px] font-mono font-bold transition-colors cursor-pointer"
+                  className="w-full mt-2 py-1.5 rounded-md bg-blue-500/20 hover:bg-blue-500/30 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[11px] font-bold transition-colors cursor-pointer"
                 >
                   Load into SQL X-Ray &amp; Dry-Run →
                 </button>
@@ -3889,7 +3889,7 @@ LIMIT 25;`;
                   </code>
                   ) &amp; Continuous SQL
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   ZERO DATA MOVEMENT · IN-WAREHOUSE GENAI + VECTOR RAG + STREAMING
                 </span>
               </div>
@@ -3953,7 +3953,7 @@ LIMIT 25;`;
                     setProvisioningAiTable(false);
                   }
                 }}
-                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>
@@ -3970,7 +3970,7 @@ LIMIT 25;`;
                     `bq mk --connection --location=US --project_id=${projectId} --connection_type=CLOUD_RESOURCE vertex_ai_conn && bq show --connection ${projectId}.us.vertex_ai_conn`
                   )
                 }
-                className="px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Terminal className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Create Vertex AI Connection in Shell</span>
@@ -3979,7 +3979,7 @@ LIMIT 25;`;
           </div>
 
           {/* 5 Interactive Controls for BigQuery AI, Vector ScaNN, TimesFM & Continuous SQL */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-zinc-50 dark:bg-[#131314] p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 font-mono text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-zinc-50 dark:bg-[#131314] p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs">
             <div>
               <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                 Vertex AI Foundation Model
@@ -4293,10 +4293,10 @@ LIMIT 25;`,
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                    <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       {item.title}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
                       {item.badge}
                     </span>
                   </div>
@@ -4310,7 +4310,7 @@ LIMIT 25;`,
                   <button
                     type="button"
                     onClick={() => copyText(item.ddlSql, item.id)}
-                    className="py-1.5 px-2.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-200 inline-flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-200 inline-flex items-center justify-center gap-1 cursor-pointer"
                   >
                     {copiedId === item.id ? (
                       <>
@@ -4332,7 +4332,7 @@ LIMIT 25;`,
                       setActiveSubTab('TABLES_SQL');
                       handleExecuteQuery(true, item.executableSql);
                     }}
-                    className="py-1.5 px-2.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10.5px] font-mono font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10.5px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Sparkles className="w-3 h-3" />
                     <span>Dry-Run in X-Ray →</span>
@@ -4345,7 +4345,7 @@ LIMIT 25;`,
                       setActiveSubTab('TABLES_SQL');
                       handleExecuteQuery(false, item.executableSql);
                     }}
-                    className="py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-mono font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Play className="w-3 h-3" />
                     <span>Execute Live →</span>
@@ -4407,7 +4407,7 @@ LIMIT 25;`,
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-zinc-200 dark:border-zinc-800">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                   <Layers className="w-4 h-4 text-amber-500" />
                   <span>
                     BigQuery Data Lineage Blast-Radius &amp; Partition/Cluster Surgeon (
@@ -4417,7 +4417,7 @@ LIMIT 25;`,
                     )
                   </span>
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
                   DOWNSTREAM IMPACT GRAPH · VIEW AST · PARTITION SURGEON
                 </span>
               </div>
@@ -4448,7 +4448,7 @@ LIMIT 25;`,
                   fetchTables(nextDs);
                   runLineageImpactAnalysis(nextDs, '');
                 }}
-                className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono"
+                className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs"
               >
                 {(datasets.length > 0
                   ? datasets
@@ -4472,7 +4472,7 @@ LIMIT 25;`,
                   setLineageTargetTable(nextTbl);
                   runLineageImpactAnalysis(selectedDatasetId, nextTbl);
                 }}
-                className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-mono"
+                className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs"
               >
                 {(tables.length > 0
                   ? tables
@@ -4497,7 +4497,7 @@ LIMIT 25;`,
                     d
                   );
                 }}
-                className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs font-mono"
+                className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1.5 text-xs"
               >
                 <option value={3}>Max Depth: 3 Hops</option>
                 <option value={5}>Max Depth: 5 Hops</option>
@@ -4515,7 +4515,7 @@ LIMIT 25;`,
                     lineageMaxDepth
                   )
                 }
-                className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${
@@ -4536,14 +4536,14 @@ LIMIT 25;`,
               {/* 1. Executive Summary Banner + 4 KPI Cards */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     1. Executive Summary:{' '}
                     <span className="text-blue-600 dark:text-blue-400">
                       {lineageData.fqn}
                     </span>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                       lineageData.analysisMetadata?.dataLineageApiEnabled
                         ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
                         : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30'
@@ -4554,16 +4554,16 @@ LIMIT 25;`,
                       : 'View/Job Provenance Active (Data Lineage API Optional)'}
                   </span>
                 </div>
-                <p className="text-xs text-zinc-600 dark:text-zinc-300 font-mono">
+                <p className="text-xs text-zinc-600 dark:text-zinc-300">
                   {lineageData.executiveSummary?.statusMessage}
                 </p>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] font-mono uppercase text-zinc-500">
+                    <div className="text-[10px] uppercase text-zinc-500">
                       Downstream Assets Affected
                     </div>
-                    <div className="text-base font-black font-mono text-zinc-900 dark:text-zinc-100">
+                    <div className="text-base font-black text-zinc-900 dark:text-zinc-100">
                       {lineageData.executiveSummary?.totalDownstreamAssets || 0}{' '}
                       <span className="text-[10px] font-normal text-zinc-500">
                         (Max Depth:{' '}
@@ -4572,10 +4572,10 @@ LIMIT 25;`,
                     </div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] font-mono uppercase text-zinc-500">
+                    <div className="text-[10px] uppercase text-zinc-500">
                       Direct vs Indirect Impact
                     </div>
-                    <div className="text-base font-black font-mono text-amber-600 dark:text-amber-400">
+                    <div className="text-base font-black text-amber-600 dark:text-amber-400">
                       {lineageData.executiveSummary?.directImpactCount || 0}{' '}
                       Direct ·{' '}
                       {lineageData.executiveSummary?.indirectImpactCount || 0}{' '}
@@ -4583,10 +4583,10 @@ LIMIT 25;`,
                     </div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] font-mono uppercase text-zinc-500">
+                    <div className="text-[10px] uppercase text-zinc-500">
                       Critical Path (Prod/Dashboard)
                     </div>
-                    <div className="text-base font-black font-mono text-red-600 dark:text-red-400">
+                    <div className="text-base font-black text-red-600 dark:text-red-400">
                       {lineageData.executiveSummary?.criticalPathCount || 0}{' '}
                       <span className="text-[10px] font-normal text-zinc-500">
                         high-priority assets
@@ -4594,10 +4594,10 @@ LIMIT 25;`,
                     </div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] font-mono uppercase text-zinc-500">
+                    <div className="text-[10px] uppercase text-zinc-500">
                       Analysis Scope &amp; Parent
                     </div>
-                    <div className="text-[11px] font-bold font-mono text-zinc-800 dark:text-zinc-200 truncate">
+                    <div className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200 truncate">
                       {(
                         lineageData.analysisMetadata?.locationsSearched || [
                           'us',
@@ -4613,20 +4613,20 @@ LIMIT 25;`,
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
                 <div className="xl:col-span-7 p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       2. Downstream Blast Radius Table (
                       <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                         Downstream Asset | Transform Process | Depth | Impact Type
                       </code>
                       )
                     </div>
-                    <span className="text-[10px] font-mono text-zinc-500">
+                    <span className="text-[10px] text-zinc-500">
                       Parent: {lineageData.analysisMetadata?.parentPath}
                     </span>
                   </div>
 
                   {(lineageData.blastRadiusTable || []).length === 0 ? (
-                    <div className="p-4 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500">
+                    <div className="p-4 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
                       No downstream dependencies found in queried locations [
                       {(
                         lineageData.analysisMetadata?.locationsSearched || [
@@ -4643,7 +4643,7 @@ LIMIT 25;`,
                     </div>
                   ) : (
                     <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
-                      <table className="w-full text-left border-collapse text-[11px] font-mono">
+                      <table className="w-full text-left border-collapse text-[11px]">
                         <thead>
                           <tr className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
                             <th className="py-2 px-2.5">Downstream Asset</th>
@@ -4706,7 +4706,7 @@ LIMIT 25;`,
                   )}
 
                   {/* Analysis Metadata Transparency Box */}
-                  <div className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono text-zinc-500 space-y-1">
+                  <div className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] text-zinc-500 space-y-1">
                     <div className="font-bold text-zinc-700 dark:text-zinc-300">
                       Analysis Metadata (
                       <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
@@ -4734,19 +4734,19 @@ LIMIT 25;`,
                 {/* 3. Partition & Cluster FinOps Surgeon */}
                 <div className="xl:col-span-5 p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       3. Partition &amp; Cluster FinOps Surgeon (
                       <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                         @skill:bigquery-sql
                       </code>
                       )
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
                       -{lineageData.partitionClusterAudit?.estimatedScanReductionPct || 80}% Scan Bytes
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
                     <div className="p-2 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                       <div className="text-[10px] text-zinc-500">
                         Current Partitioning
@@ -4792,7 +4792,7 @@ LIMIT 25;`,
                       onClick={() =>
                         handleRunPartitionClusterSurgeon('PATCH_METADATA')
                       }
-                      className="py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[11px] font-mono font-bold cursor-pointer"
+                      className="py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
                     >
                       {surgeonBusy
                         ? 'Applying...'
@@ -4807,7 +4807,7 @@ LIMIT 25;`,
                           'CREATE_PARTITIONED_COPY'
                         )
                       }
-                      className="py-2 px-3 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-bold cursor-pointer"
+                      className="py-2 px-3 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold cursor-pointer"
                     >
                       Build{' '}
                       <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">

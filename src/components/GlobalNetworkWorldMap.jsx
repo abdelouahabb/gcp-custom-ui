@@ -1308,12 +1308,12 @@ export function LivePricingCatalogControlBar({ projectId = '', selectedRegionId 
               background: `${sourceBadgeColor}20`,
               color: sourceBadgeColor,
               border: `1px solid ${sourceBadgeColor}55`,
-              fontFamily: 'var(--font-mono)',
+              fontFamily: 'var(--)',
             }}
           >
             PRICING ENGINE: {meta.source}
           </span>
-          <span style={{ fontSize: 11, color: '#cbd5e1', fontFamily: 'var(--font-mono)' }}>
+          <span style={{ fontSize: 11, color: '#cbd5e1', fontFamily: 'var(--)' }}>
             vCPU: <strong style={{ color: '#669df6' }}>${unitPricing.vcpuPerHourUsd}/hr</strong> · L4 GPU:{' '}
             <strong style={{ color: '#4285f4' }}>${unitPricing.cloudRunL4GpuPerHourUsd}/hr</strong> · Egress:{' '}
             <strong style={{ color: '#f59e0b' }}>${unitPricing.crossContinentEgressPerGbUsd}/GB</strong>
@@ -1558,7 +1558,7 @@ export function LivePricingCatalogControlBar({ projectId = '', selectedRegionId 
                     fontSize: 12,
                     fontWeight: 800,
                     padding: '4px 6px',
-                    fontFamily: 'var(--font-mono)',
+                    fontFamily: 'var(--)',
                   }}
                 />
               </div>
@@ -1594,7 +1594,7 @@ export function LivePricingCatalogControlBar({ projectId = '', selectedRegionId 
                   padding: '4px 8px',
                   fontSize: 11,
                   fontWeight: 800,
-                  fontFamily: 'var(--font-mono)',
+                  fontFamily: 'var(--)',
                 }}
               >
                 {GCP_GLOBAL_REGIONS.map((r) => (
@@ -1622,7 +1622,7 @@ export function LivePricingCatalogControlBar({ projectId = '', selectedRegionId 
                     padding: '3px 6px',
                     fontSize: 11,
                     fontWeight: 800,
-                    fontFamily: 'var(--font-mono)',
+                    fontFamily: 'var(--)',
                   }}
                 />
                 x
@@ -1697,7 +1697,7 @@ export function LivePricingCatalogControlBar({ projectId = '', selectedRegionId 
                 Active Price Drift vs Hardcoded Baseline ({meta.driftAlerts.length}):
               </strong>{' '}
               {meta.driftAlerts.slice(0, 6).map((d, idx) => (
-                <span key={idx} style={{ marginRight: 10, fontFamily: 'var(--font-mono)' }}>
+                <span key={idx} style={{ marginRight: 10, fontFamily: 'var(--)' }}>
                   [{d.metric || d.region}: {d.baseline} → {d.live} ({d.deltaPercent > 0 ? '+' : ''}
                   {d.deltaPercent}%)]
                 </span>
@@ -4821,13 +4821,13 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3.5">
           <div className="space-y-1 max-w-4xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-mono font-extrabold uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
                 100% LIVE PROJECT GEO-CONTROL PLANE
               </span>
               <button
                 type="button"
                 onClick={() => focusOnClientOrigin(3.2, { scrollToMap: true })}
-                className="px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 text-[10px] font-mono font-extrabold cursor-pointer transition-colors"
+                className="px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 text-[10px] font-extrabold cursor-pointer transition-colors"
                 title="Click to scroll and zoom the World Map directly to your live client location (IP Hidden for Privacy)"
               >
                 PROBING LIVE FROM: {liveClientOriginNode.city},{' '}
@@ -4843,7 +4843,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       scrollToMap: true,
                     })
                   }
-                  className="px-2.5 py-0.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-mono font-bold cursor-pointer transition-colors"
+                  className="px-2.5 py-0.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer transition-colors"
                   title="Click to select and scroll to your fastest live GCP region on the World Map"
                 >
                   FASTEST LIVE REGION: {liveGeoTelemetry.fastestRegion.regionId} ({liveGeoTelemetry.fastestRegion.regionalRttMs || liveGeoTelemetry.fastestRegion.totalRttMs}ms Region RTT · {liveGeoTelemetry.fastestRegion.tcpMs}ms Edge TCP)
@@ -4862,7 +4862,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               <button
                 type="button"
                 onClick={() => onSelectTab('VPC_NETWORKS')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-extrabold cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-extrabold cursor-pointer shadow-sm"
               >
                 <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Open Global VPC &amp; $0 Reachability Prover</span>
@@ -4872,7 +4872,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               type="button"
               onClick={() => fetchLiveGeoTelemetry(true)}
               disabled={geoLoading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-sm"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${geoLoading ? 'animate-spin' : ''}`}
@@ -4887,7 +4887,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         </div>
 
         {/* Under The Hood Technical Architecture Banner */}
-        <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 space-y-1">
+        <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[11px] text-zinc-700 dark:text-zinc-300 space-y-1">
           <div className="font-extrabold text-blue-600 dark:text-blue-400">
             UNDER THE HOOD · HOW THIS GEO-CONTROL PLANE WORKS (100% REAL SOCKETS &amp; REST APIs)
           </div>
@@ -4948,7 +4948,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 type="button"
                 data-feature-id={tab.featureId}
                 onClick={() => setActiveGeoTab(tab.id)}
-                className={`w-full h-full px-3 py-2.5 rounded-md text-[11px] font-mono font-extrabold border transition-all cursor-pointer flex items-center justify-start gap-2 text-left leading-snug ${
+                className={`w-full h-full px-3 py-2.5 rounded-md text-[11px] font-extrabold border transition-all cursor-pointer flex items-center justify-start gap-2 text-left leading-snug ${
                   active
                     ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-zinc-900 dark:border-zinc-100 shadow-sm'
                     : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
@@ -4972,7 +4972,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         {/* TAB 01: LIVE REGIONAL TCP/TLS SOCKET LATENCY MATRIX */}
         {activeGeoTab === 'LATENCY_PROBES' && (
           <div className="space-y-3">
-            <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <strong className="text-zinc-900 dark:text-zinc-100">
                   Why <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">172.217.x.x</code> / <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">172.253.x.x</code> appears across regions:
@@ -5003,7 +5003,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         selectRegionInPlace(probe.regionId, 2.8);
                       }
                     }}
-                    className={`p-3.5 rounded-xl border text-xs font-mono space-y-2 cursor-pointer transition-all hover:shadow-md ${
+                    className={`p-3.5 rounded-xl border text-xs space-y-2 cursor-pointer transition-all hover:shadow-md ${
                       isSelected
                         ? 'bg-blue-500/10 border-blue-500 ring-2 ring-blue-500/30 shadow-sm'
                         : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50'
@@ -5103,7 +5103,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         {activeGeoTab === 'ASSET_SOVEREIGNTY' && (
           <div className="space-y-2.5 max-h-72 overflow-y-auto">
             {(liveGeoTelemetry?.geoAssets || []).length === 0 ? (
-              <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500">
+              <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
                 No regional or multi-region storage/compute assets found in <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">{projectId}</code>. Use the Provision button on any region below to deploy resources.
               </div>
             ) : (
@@ -5112,7 +5112,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 return (
                   <div
                     key={`${asset.name}-${i}`}
-                    className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+                    className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs"
                   >
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -5181,7 +5181,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               }
 
               return (
-                <div className="p-3 rounded-xl bg-amber-500/[0.08] dark:bg-amber-500/[0.10] border border-amber-500/35 space-y-2.5 text-xs font-mono">
+                <div className="p-3 rounded-xl bg-amber-500/[0.08] dark:bg-amber-500/[0.10] border border-amber-500/35 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9.5px] font-extrabold uppercase tracking-wider">
@@ -5321,7 +5321,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   <div
                     key={rq.regionName}
                     onClick={() => selectRegionInPlace(rq.regionName, 2.8)}
-                    className={`p-3 rounded-xl border text-xs font-mono space-y-1.5 cursor-pointer transition-all ${
+                    className={`p-3 rounded-xl border text-xs space-y-1.5 cursor-pointer transition-all ${
                       isSelected
                         ? 'bg-emerald-500/15 border-emerald-500 ring-2 ring-emerald-500/30 shadow-sm'
                         : hasPinnedN2d
@@ -5544,7 +5544,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         {activeGeoTab === 'VPC_SUBNETS' && (
           <div className="space-y-3">
             {/* Live VPC Firewall Rules Matrix */}
-            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-2.5 font-mono text-xs">
+            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-extrabold text-zinc-900 dark:text-zinc-100">
                   <Shield className="w-4 h-4 text-emerald-500" />
@@ -5652,7 +5652,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             </div>
 
             {/* Regional VPC Subnets Grid */}
-            <div className="text-[11px] font-mono font-extrabold uppercase tracking-wider text-zinc-500 px-1">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 px-1">
               Regional VPC Subnets &amp; RFC1918 CIDR Allocations (
               {liveGeoTelemetry?.liveSubnets?.length || 0} Subnets)
             </div>
@@ -5663,7 +5663,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   <div
                     key={`${sn.region}-${sn.name}-${idx}`}
                     onClick={() => selectRegionInPlace(sn.region, 2.8)}
-                    className={`p-3 rounded-xl border text-xs font-mono space-y-1 cursor-pointer transition-all ${
+                    className={`p-3 rounded-xl border text-xs space-y-1 cursor-pointer transition-all ${
                       isSelected
                         ? 'bg-blue-500/10 border-blue-500 ring-2 ring-blue-500/30 shadow-sm'
                         : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
@@ -5717,14 +5717,14 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
           <div className="space-y-4 p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+                <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                   1-Tap Describe-to-Deploy 3-Tier Stack Synthesizer into Selected Map Region: <span className="text-blue-600 dark:text-blue-400">{selectedRegion.id} ({selectedRegion.city} · {selectedRegion.cfePercent}% CFE)</span>
                 </div>
                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                   Synthesizes a live Cloud Storage Bucket, BigQuery Dataset, and Scale-to-Zero Cloud Run Gen2 Service (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">$0.00/hr</code> idle) in <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">{selectedRegion.id}</code> pre-wired with <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">GCS_BUCKET_URI</code> and <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">BIGQUERY_DATASET</code> environment variables.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-bold">
                   Fleet Avg CFE: {orbitalMapMetrics.avgCfe}% Clean
                 </span>
@@ -5756,10 +5756,10 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100">
+                      <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                         {bp.title}
                       </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
                         {bp.estIdleCost}
                       </span>
                     </div>
@@ -5776,7 +5776,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               className="grid grid-cols-1 sm:grid-cols-12 gap-3"
             >
               <div className="sm:col-span-4">
-                <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                   Stack Naming Prefix
                 </label>
                 <input
@@ -5789,7 +5789,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               </div>
 
               <div className="sm:col-span-5">
-                <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                   Target Map Region (Click any region on map or choose below)
                 </label>
                 <select
@@ -5809,7 +5809,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 <button
                   type="submit"
                   disabled={mapDeployingStack}
-                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   <span>
                     {mapDeployingStack
@@ -5821,7 +5821,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             </form>
 
             {mapStackResult && (
-              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/40 text-xs font-mono space-y-2">
+              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/40 text-xs space-y-2">
                 <div className="inline-flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span>{mapStackResult.message}</span>
@@ -5867,20 +5867,20 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 <h2 className="text-sm sm:text-base font-extrabold text-zinc-950 dark:text-zinc-50">
                   Interactive 40-Region Topology Canvas &amp; Live Firewall / Socket Streamer
                 </h2>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                   40 GCP REGIONS · 121 ZONES · {firewalls.length} LIVE VPC FIREWALL RULES
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono">
+          <div className="flex items-center gap-2 flex-wrap text-[11px]">
             {onSelectTab && (
               <button
                 type="button"
                 data-feature-id="DREAM_BRAIN"
                 onClick={() => onSelectTab('INNOVATION_LAB')}
-                className="px-2.5 py-1 rounded-md text-[11px] font-mono font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-xs cursor-pointer flex items-center gap-1.5"
+                className="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-xs cursor-pointer flex items-center gap-1.5"
               >
                 <Sparkles className="w-3 h-3" />
                 <span>Pre-Crime Bill &amp; Dream Stack</span>
@@ -5950,12 +5950,12 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     >
                       <ModeIcon className="w-3.5 h-3.5" />
                     </span>
-                    <span className="text-xs font-extrabold font-mono truncate">
+                    <span className="text-xs font-extrabold truncate">
                       {mode.title}
                     </span>
                   </div>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9px] font-mono font-extrabold shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${
                       active
                         ? 'bg-white/20 text-white'
                         : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500'
@@ -6113,7 +6113,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 type="button"
                 data-feature-id="GLOBAL_MAP_PLAY_PAUSE"
                 onClick={() => setIsRunning(!isRunning)}
-                className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md text-[10.5px] font-mono font-extrabold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md text-[10.5px] font-extrabold transition-colors cursor-pointer ${
                   isRunning
                     ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
                     : 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
@@ -6136,7 +6136,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 type="button"
                 data-feature-id="GLOBAL_MAP_CLEAR"
                 onClick={handleResetSimulation}
-                className="h-6 px-2 rounded-md text-[10px] font-mono font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="h-6 px-2 rounded-md text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 Clear
               </button>
@@ -6644,7 +6644,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
           >
             {/* Live On-Canvas Probe & Action Status HUD (Immediately Visible While Viewing the Map) */}
             {mapProbeBanner && (
-              <div className="absolute top-2.5 left-3 z-20 pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/90 border border-emerald-500/60 text-emerald-200 text-[10.5px] font-mono font-bold shadow-lg backdrop-blur-md">
+              <div className="absolute top-2.5 left-3 z-20 pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/90 border border-emerald-500/60 text-emerald-200 text-[10.5px] font-bold shadow-lg backdrop-blur-md">
                 {geoLoading ? (
                   <RefreshCw className="w-3.5 h-3.5 text-emerald-400 animate-spin shrink-0" />
                 ) : (
@@ -6674,7 +6674,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       e.stopPropagation();
                       handleReleaseMapSelection();
                     }}
-                    className="px-2.5 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-bold cursor-pointer backdrop-blur-md"
+                    className="px-2.5 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold cursor-pointer backdrop-blur-md"
                   >
                     Unselect {selectedRegion.name}
                   </button>
@@ -6686,7 +6686,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       e.stopPropagation();
                       handleResetMapCamera();
                     }}
-                    className="px-2.5 py-1 rounded-md bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-blue-700 dark:text-blue-300 text-[10px] font-mono font-bold cursor-pointer backdrop-blur-md"
+                    className="px-2.5 py-1 rounded-md bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-blue-700 dark:text-blue-300 text-[10px] font-bold cursor-pointer backdrop-blur-md"
                   >
                     Reset View (1.0x)
                   </button>
@@ -6696,7 +6696,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* Chaos Outage Active Alert Pill */}
             {(severedRegions.length > 0 || severedZones.length > 0) && (
-              <div className="absolute top-11 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-lg bg-red-500/10 dark:bg-red-950/90 border border-red-500 text-red-800 dark:text-red-200 text-[10px] font-mono font-bold shadow-lg">
+              <div className="absolute top-11 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-lg bg-red-500/10 dark:bg-red-950/90 border border-red-500 text-red-800 dark:text-red-200 text-[10px] font-bold shadow-lg">
                 <AlertTriangle className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 animate-bounce" />
                 <span>
                   CHAOS MODE: {severedRegions.length} Region(s), {severedZones.length}{' '}
@@ -8574,7 +8574,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             </div>
 
             {showJargonGuide && (
-              <div className="p-3 rounded-xl bg-amber-500/[0.07] dark:bg-amber-950/25 border border-amber-500/35 space-y-2.5 text-[10px] font-mono">
+              <div className="p-3 rounded-xl bg-amber-500/[0.07] dark:bg-amber-950/25 border border-amber-500/35 space-y-2.5 text-[10px]">
                 <div className="flex items-center justify-between gap-2 border-b border-amber-500/20 pb-1.5">
                   <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
                     <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -8938,7 +8938,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             }`}
                           >
                             <div className="min-w-0 flex items-center gap-2 flex-wrap">
-                              <span className="shrink-0 w-5 text-right font-mono text-[9px] opacity-60">
+                              <span className="shrink-0 w-5 text-right text-[9px] opacity-60">
                                 #{idx + 1}
                               </span>
                               <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-black/15 dark:bg-white/10 font-mono font-extrabold text-[9.5px]">
@@ -8947,7 +8947,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                                 {step.name}
                               </span>
-                              <span className="opacity-80 font-mono text-[9.5px]">
+                              <span className="opacity-80 text-[9.5px]">
                                 [{step.action} · {step.portsSummary} · CIDR:{' '}
                                 {(step.sourceRanges || []).join(', ')}]
                               </span>
@@ -9286,7 +9286,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
                 {/* Forensic Event Inspector Drawer (Opens immediately when clicking any "Inspect ->" row) */}
                 {timeMachineActiveEvent && (
-                  <div className="p-2.5 rounded-xl bg-sky-500/[0.08] dark:bg-sky-950/35 border border-sky-500/40 space-y-2 text-[10px] font-mono">
+                  <div className="p-2.5 rounded-xl bg-sky-500/[0.08] dark:bg-sky-950/35 border border-sky-500/40 space-y-2 text-[10px]">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-600 dark:text-sky-300 border border-sky-500/40 font-extrabold">
@@ -9609,7 +9609,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           }`}
                         >
                           <div className="min-w-0 flex items-center gap-2 overflow-hidden">
-                            <span className="shrink-0 w-6 text-right font-mono text-[9px] text-zinc-400">
+                            <span className="shrink-0 w-6 text-right text-[9px] text-zinc-400">
                               #{idx + 1}
                             </span>
                             <span
@@ -9631,10 +9631,10 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                                 </>
                               )}
                             </span>
-                            <span className="shrink-0 font-mono text-[9.5px] text-zinc-400">
+                            <span className="shrink-0 text-[9.5px] text-zinc-400">
                               [{ev.timestamp}]
                             </span>
-                            <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-mono text-[9px]">
+                            <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[9px]">
                               {ev.category}
                             </span>
                             <span className="shrink-0 font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -9647,7 +9647,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           </div>
                           <div className="shrink-0 flex items-center gap-1">
                             <span
-                              className={`inline-flex items-center gap-1 text-[9px] font-mono uppercase px-2 py-0.5 rounded-full font-extrabold ${
+                              className={`inline-flex items-center gap-1 text-[9px] uppercase px-2 py-0.5 rounded-full font-extrabold ${
                                 active
                                   ? 'bg-sky-500 text-white'
                                   : isLiveHead
@@ -9717,13 +9717,13 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         : 'bg-emerald-500 animate-pulse'
                     }`}
                   />
-                  <h3 className="text-sm font-extrabold font-mono text-zinc-950 dark:text-zinc-50">
+                  <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50">
                     {selectedRegion.name}
                   </h3>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                     {selectedRegion.cfePercent}% CFE Green Grid
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
                     GPS {selectedRegion.gpsLabel}
                   </span>
                 </div>
@@ -9733,14 +9733,14 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1">
-                <span className="text-xs font-mono font-extrabold px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
+                <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
                   {selectedWorkloads.totalCount} Resource
                   {selectedWorkloads.totalCount === 1 ? '' : 's'}
                 </span>
                 <button
                   type="button"
                   onClick={() => focusOnRegion(selectedRegion.id, 3.6)}
-                  className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
                   <ZoomIn className="w-3 h-3" />
                   <span>Zoom to Region (3.6x)</span>
@@ -9760,7 +9760,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 (sn) => sn.region === selectedRegion.id
               );
               return (
-                <div className="p-2.5 rounded-xl bg-amber-500/[0.07] dark:bg-amber-500/[0.08] border border-amber-500/30 space-y-2 text-[10px] font-mono">
+                <div className="p-2.5 rounded-xl bg-amber-500/[0.07] dark:bg-amber-500/[0.08] border border-amber-500/30 space-y-2 text-[10px]">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="font-extrabold text-amber-700 dark:text-amber-300">
                       {liveClientOriginNode.city} [{liveClientOriginNode.countryCode}] ⇄{' '}
@@ -9915,7 +9915,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* Availability Zones Matrix inside Selected Region + Per-Zone Chaos Outage Toggle */}
             <div className="space-y-1.5">
-              <div className="text-[10px] font-mono font-bold uppercase text-zinc-400 flex items-center justify-between">
+              <div className="text-[10px] font-bold uppercase text-zinc-400 flex items-center justify-between">
                 <span>
                   Availability Zones in {selectedRegion.name} (
                   {selectedRegion.zones.length})
@@ -9938,7 +9938,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         setSelectedZoneName(zoneName);
                         focusOnRegion(selectedRegion.id, Math.max(zoom, 3.4));
                       }}
-                      className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs font-mono transition-colors cursor-pointer ${
+                      className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                         isZoneDown
                           ? 'bg-red-500/10 border-red-500/50 text-red-600 dark:text-red-300'
                           : isZoneActive
@@ -10005,7 +10005,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             </div>
 
             {/* Selected Region Pricing Tier & Hardware / Service SKU Availability Badges */}
-            <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2 text-[10px] font-mono">
+            <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2 text-[10px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold uppercase text-zinc-500">
                   {selectedRegion.name} SKU & Pricing Profile
@@ -10061,7 +10061,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             </div>
 
             {/* Wave 4+: Live Migration FinOps Cost, Carbon & GPU SKU Feasibility Advisor */}
-            <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-500/[0.06] border border-emerald-500/30 space-y-2.5 text-[11px] font-mono">
+            <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-500/[0.06] border border-emerald-500/30 space-y-2.5 text-[11px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                   <Leaf className="w-3.5 h-3.5" />
@@ -10399,7 +10399,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* Regional Workloads Breakdown */}
             <div className="space-y-1.5 pt-1">
-              <div className="text-[10px] font-mono font-bold uppercase text-zinc-400">
+              <div className="text-[10px] font-bold uppercase text-zinc-400">
                 Active Workloads Deployed in {selectedRegion.name}
               </div>
               {selectedWorkloads.totalCount === 0 ? (
@@ -10408,7 +10408,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   <code className="font-mono">{selectedRegion.name}</code>.
                 </div>
               ) : (
-                <div className="space-y-1 max-h-36 overflow-y-auto text-[11px] font-mono">
+                <div className="space-y-1 max-h-36 overflow-y-auto text-[11px]">
                   {[
                     ...selectedWorkloads.vms,
                     ...selectedWorkloads.cloudRun,
@@ -10443,7 +10443,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     zone: selectedZoneName,
                   })
                 }
-                className="py-2 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-mono font-bold cursor-pointer"
+                className="py-2 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
               >
                 Drop-Pod VM in {selectedZoneName}
               </button>
@@ -10456,7 +10456,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     zone: selectedZoneName,
                   })
                 }
-                className="py-2 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-mono font-bold cursor-pointer"
+                className="py-2 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
               >
                 Deploy Cloud Run in {selectedRegion.id}
               </button>
@@ -10470,7 +10470,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-mono font-bold uppercase text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5">
+              <div className="text-xs font-bold uppercase text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5">
                 <Radio
                   className={`w-3.5 h-3.5 ${
                     isLogFeedLocked
@@ -10486,7 +10486,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-[10px] font-mono">
+              <div className="flex items-center gap-1.5 text-[10px]">
                 <button
                   type="button"
                   onClick={() => setLogsPaused((p) => !p)}
@@ -10526,7 +10526,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               </div>
             </div>
 
-            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80 max-h-64 overflow-y-auto text-[11px] font-mono pr-1">
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80 max-h-64 overflow-y-auto text-[11px] pr-1">
               {liveTimeMachineEvents.length === 0 ? (
                 <div className="py-6 text-center text-zinc-400">
                   Loading live Cloud Audit logs and regional TLS 1.3 socket
@@ -10633,7 +10633,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl max-h-[88vh] overflow-y-auto bg-white dark:bg-zinc-900 border-2 border-sky-500/50 rounded-2xl shadow-2xl p-5 space-y-4 font-mono text-xs"
+            className="w-full max-w-4xl max-h-[88vh] overflow-y-auto bg-white dark:bg-zinc-900 border-2 border-sky-500/50 rounded-2xl shadow-2xl p-5 space-y-4 text-xs"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <div>
@@ -10944,7 +10944,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
       <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <div>
-            <h3 className="text-sm font-extrabold font-mono text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+            <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
               <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
               <span>
                 Complete Google Cloud Global Region & Zone Directory (40 Regions ·
@@ -10956,7 +10956,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               its coordinates and inspect its zones.
             </p>
           </div>
-          <span className="text-[11px] font-mono text-blue-600 dark:text-blue-400 font-bold">
+          <span className="text-[11px] text-blue-600 dark:text-blue-400 font-bold">
             Currently Selected: {selectedRegion.name} ({selectedRegion.city})
           </span>
         </div>
@@ -10976,7 +10976,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             );
             return (
               <div key={continent} className="space-y-2">
-                <div className="text-[11px] font-mono font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center justify-between">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center justify-between">
                   <span>
                     {continent} ({regs.length} Region{regs.length === 1 ? '' : 's'})
                   </span>
@@ -10995,7 +10995,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         onClick={() =>
                           focusOnRegion(reg.id, 3.5, { scrollToMap: true })
                         }
-                        className={`p-2.5 rounded-md border text-left font-mono transition-all cursor-pointer ${
+                        className={`p-2.5 rounded-md border text-left transition-all cursor-pointer ${
                           isSel
                             ? 'bg-emerald-500/10 border-emerald-500 text-emerald-700 dark:text-emerald-300 shadow-sm'
                             : cnt > 0

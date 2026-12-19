@@ -321,7 +321,7 @@ LIMIT 15`,
         {/* Dataset & Graph Pickers */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">BigQuery Dataset</label>
+            <label className="block text-[10.5px] text-zinc-500 mb-1">BigQuery Dataset</label>
             <select
               value={selectedDataset}
               onChange={(e) => {
@@ -339,7 +339,7 @@ LIMIT 15`,
             </select>
           </div>
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">Property Graph Name</label>
+            <label className="block text-[10.5px] text-zinc-500 mb-1">Property Graph Name</label>
             <input
               type="text"
               value={graphName}
@@ -348,7 +348,7 @@ LIMIT 15`,
             />
           </div>
           <div>
-            <label className="block text-[10.5px] font-mono text-zinc-500 mb-1">
+            <label className="block text-[10.5px] text-zinc-500 mb-1">
               Discovered Graphs in {selectedDataset || 'Dataset'} ({propertyGraphs.length})
             </label>
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -363,7 +363,7 @@ LIMIT 15`,
                       const tpls = buildTemplates(selectedDataset, g.property_graph_name);
                       setGqlQuery(tpls[0].gql);
                     }}
-                    className={`px-2 py-1 rounded-md border font-mono text-[10.5px] font-bold cursor-pointer ${
+                    className={`px-2 py-1 rounded-md border text-[10.5px] font-bold cursor-pointer ${
                       graphName === g.property_graph_name
                         ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
                         : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300'
@@ -373,7 +373,7 @@ LIMIT 15`,
                   </button>
                 ))
               ) : (
-                <span className="text-[11px] font-mono text-zinc-500">
+                <span className="text-[11px] text-zinc-500">
                   None yet — click <strong>Bootstrap Live Property Graph</strong>.
                 </span>
               )}
@@ -382,7 +382,7 @@ LIMIT 15`,
         </div>
 
         {bootstrapReceipt?.ok && (
-          <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/35 space-y-2 text-xs font-mono">
+          <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/35 space-y-2 text-xs">
             <div className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>
@@ -505,7 +505,7 @@ LIMIT 15`,
               <button
                 type="button"
                 onClick={() => onOpenBigQuerySql(gqlQuery)}
-                className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
               >
                 <Database className="w-3.5 h-3.5 text-amber-500" />
                 Open in BigQuery Studio
@@ -519,7 +519,7 @@ LIMIT 15`,
                 onShowToast?.('Copied BigQuery GQL');
                 setTimeout(() => setCopied(false), 1800);
               }}
-              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
               Copy
@@ -530,7 +530,7 @@ LIMIT 15`,
         {/* Live Dual Output: Auto-Rendered Mermaid Topology + Tabular Result Rows */}
         {gqlResult && (
           <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 {gqlResult.dryRun
@@ -553,7 +553,7 @@ LIMIT 15`,
 
             {Array.isArray(gqlResult.rows) && gqlResult.rows.length > 0 && (
               <div className="overflow-x-auto border border-zinc-200 dark:border-zinc-800 rounded-xl max-h-72">
-                <table className="w-full text-left text-xs font-mono">
+                <table className="w-full text-left text-xs">
                   <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 sticky top-0">
                     <tr>
                       {Object.keys(gqlResult.rows[0]).map((col) => (
@@ -617,7 +617,7 @@ LIMIT 15`,
 
         {hybridResult && (
           <div className="space-y-3 pt-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
               <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
                 Vertex Vector: {hybridResult.queryEmbeddingDims}-d
               </span>
@@ -631,11 +631,11 @@ LIMIT 15`,
 
             {Array.isArray(hybridResult.alloyScannHits) && hybridResult.alloyScannHits.length > 0 && (
               <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs space-y-1">
-                <div className="text-[10.5px] font-mono font-bold text-amber-800 dark:text-amber-200">
+                <div className="text-[10.5px] font-bold text-amber-800 dark:text-amber-200">
                   Live AlloyDB Omni SCaNN Semantic Hits:
                 </div>
                 {hybridResult.alloyScannHits.map((h, i) => (
-                  <div key={i} className="font-mono text-[11px] text-zinc-800 dark:text-zinc-200">
+                  <div key={i} className="text-[11px] text-zinc-800 dark:text-zinc-200">
                     • {h.title} ({h.docUri}) — cosine {h.similarity}
                   </div>
                 ))}

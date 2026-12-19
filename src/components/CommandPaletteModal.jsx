@@ -1330,7 +1330,7 @@ export default function CommandPaletteModal({
           className="px-4 py-2 bg-zinc-100/60 dark:bg-[#090b10] border-b border-zinc-200 dark:border-[#1e2433] flex items-center justify-between gap-2 overflow-x-auto no-scrollbar"
         >
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-[#647087] shrink-0 mr-0.5">
+            <span className="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#647087] shrink-0 mr-0.5">
               Quick Prompts:
             </span>
             {[
@@ -1354,7 +1354,7 @@ export default function CommandPaletteModal({
               </button>
             ))}
           </div>
-          <span className="hidden sm:inline text-[10px] font-mono text-zinc-400 dark:text-[#647087] shrink-0 tabular-nums">
+          <span className="hidden sm:inline text-[10px] text-zinc-400 dark:text-[#647087] shrink-0 tabular-nums">
             {liveSearchLoading ? 'Indexing live GCP…' : `${liveResources.length} live · `}{actions.length} actions
           </span>
         </div>
@@ -1388,7 +1388,7 @@ export default function CommandPaletteModal({
           className="max-h-[58vh] overflow-y-auto p-2 space-y-1"
         >
           {actions.length === 0 ? (
-            <div className="py-10 text-center text-zinc-500 dark:text-[#8b95a5] text-xs font-mono">
+            <div className="py-10 text-center text-zinc-500 dark:text-[#8b95a5] text-xs">
               No matching cloud action found for &ldquo;{query}&rdquo;. Try &ldquo;sleep&rdquo;, &ldquo;terraform&rdquo;, &ldquo;topology&rdquo;, or &ldquo;gpu&rdquo;.
             </div>
           ) : (
@@ -1418,11 +1418,11 @@ export default function CommandPaletteModal({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-bold text-zinc-900 dark:text-white truncate">{action.title}</span>
-                        <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono border ${action.badgeColor}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-[9px] border ${action.badgeColor}`}>
                           {action.badge}
                         </span>
                         {action.nlpMatchPct && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                             NLP {action.nlpMatchPct}%
                           </span>
                         )}
@@ -1462,7 +1462,7 @@ export default function CommandPaletteModal({
               <span>Close</span>
             </span>
           </div>
-          <span className="font-mono text-[10.5px] text-blue-600 dark:text-blue-400 font-semibold">
+          <span className="text-[10.5px] text-blue-600 dark:text-blue-400 font-semibold">
             Project: {projectId || 'None'}
           </span>
         </div>

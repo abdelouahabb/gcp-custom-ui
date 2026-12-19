@@ -297,7 +297,7 @@ export default function Wave16EnterpriseMoonshotStudio({
       <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-mono font-extrabold uppercase">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-extrabold uppercase">
               <Globe className="w-3 h-3" />
               <span>
                 MULTI-REGION DR GAMEDAY &amp; RTO/RPO BLACKOUT PROVER
@@ -317,7 +317,7 @@ export default function Wave16EnterpriseMoonshotStudio({
               disabled={loading}
               onClick={fetchWave16}
               title="Refresh live asset locations across Storage, BigQuery, Cloud Run, and Compute Engine"
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -329,7 +329,7 @@ export default function Wave16EnterpriseMoonshotStudio({
               aria-label="Select simulated blackout region"
               value={blackoutRegion}
               onChange={(e) => setBlackoutRegion(e.target.value)}
-              className="h-9 px-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer"
+              className="h-9 px-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer"
             >
               {selectableRegions.map((reg) => {
                 const cnt = regionCounts[reg] || 0;
@@ -347,7 +347,7 @@ export default function Wave16EnterpriseMoonshotStudio({
               disabled={busyId === 'DR_GAMEDAY_DRILL'}
               onClick={() => handleRunDrGameDayDrill(blackoutRegion)}
               title={`Execute a live DR GameDay Blackout Drill for ${blackoutRegion} -> ${standbyRegion} and seal an Ed25519 + SHA-256 Audit Certificate`}
-              className="h-9 px-3.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+              className="h-9 px-3.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>
@@ -362,7 +362,7 @@ export default function Wave16EnterpriseMoonshotStudio({
               disabled={busyId === 'PROVISION_DR_VAULT'}
               onClick={handleProvisionDrVault}
               title={`Provision a dedicated US Multi-Region DR Vault bucket (gs://${projectId.toLowerCase()}-dr-vault-us) with Object Versioning & Public Access Prevention`}
-              className="h-9 px-3.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+              className="h-9 px-3.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>
@@ -376,7 +376,7 @@ export default function Wave16EnterpriseMoonshotStudio({
               type="button"
               onClick={handleDownloadDrReport}
               title={`Download JSON Disaster Recovery Audit Report for ${projectId} (${blackoutRegion} outage simulation)`}
-              className="h-9 px-3.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold cursor-pointer inline-flex items-center gap-1.5"
+              className="h-9 px-3.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
             >
               <Download className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>Export DR Report (.json)</span>
@@ -387,7 +387,7 @@ export default function Wave16EnterpriseMoonshotStudio({
         {/* Interactive Region Buttons for Regions Where Your Project Has Live Resources */}
         {Object.keys(regionCounts).length > 0 && (
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-[10.5px] font-mono font-bold text-zinc-500 uppercase">
+            <span className="text-[10.5px] font-bold text-zinc-500 uppercase">
               Your Active Regional Footprints (Click to Target Blackout):
             </span>
             {Object.entries(regionCounts).map(([reg, cnt]) => {
@@ -398,7 +398,7 @@ export default function Wave16EnterpriseMoonshotStudio({
                   type="button"
                   onClick={() => setBlackoutRegion(reg)}
                   title={`Target a regional blackout in ${reg} (${cnt} project asset(s) hosted in ${reg})`}
-                  className={`px-2.5 py-1 rounded-md text-xs font-mono font-bold border transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer ${
                     active
                       ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                       : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
@@ -428,7 +428,7 @@ export default function Wave16EnterpriseMoonshotStudio({
         )}
 
         {drDrillReceipt && (
-          <div className="p-4 rounded-xl bg-emerald-500/10 border-2 border-emerald-500/40 space-y-2 text-xs font-mono shadow-sm">
+          <div className="p-4 rounded-xl bg-emerald-500/10 border-2 border-emerald-500/40 space-y-2 text-xs shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -472,7 +472,7 @@ export default function Wave16EnterpriseMoonshotStudio({
         )}
 
         {drVaultReceipt && (
-          <div className="p-4 rounded-xl bg-emerald-500/10 border-2 border-emerald-500/40 space-y-1.5 text-xs font-mono shadow-sm">
+          <div className="p-4 rounded-xl bg-emerald-500/10 border-2 border-emerald-500/40 space-y-1.5 text-xs shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -504,13 +504,13 @@ export default function Wave16EnterpriseMoonshotStudio({
         {/* 4 Live DR GameDay Summary KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               DR Resilience Score ({blackoutRegion})
             </div>
-            <div className="text-lg font-extrabold font-mono text-blue-600 dark:text-blue-400 mt-0.5">
+            <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
               {resilienceScore}/100
             </div>
-            <div className="text-[11px] font-mono text-zinc-500">
+            <div className="text-[11px] text-zinc-500">
               {spofCount === 0
                 ? `Zero regional SPOFs in ${blackoutRegion}`
                 : `${spofCount} single-region SPOF(s) in ${blackoutRegion}`}
@@ -518,38 +518,38 @@ export default function Wave16EnterpriseMoonshotStudio({
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Active Outage Route ({blackoutRegion} → {standbyRegion})
             </div>
-            <div className="text-lg font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
               {evaluatedAssets.length - spofCount} / {evaluatedAssets.length}{' '}
               Survive
             </div>
-            <div className="text-[11px] font-mono text-zinc-500">
+            <div className="text-[11px] text-zinc-500">
               Standby Target: {standbyRegion}
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Composite Recovery Time (RTO)
             </div>
-            <div className="text-lg font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+            <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
               {maxRtoSeconds}s
             </div>
-            <div className="text-[11px] font-mono text-zinc-500">
+            <div className="text-[11px] text-zinc-500">
               Worst-case traffic cutover latency
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Composite Recovery Point (RPO)
             </div>
-            <div className="text-lg font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+            <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
               {maxRpoSeconds}s
             </div>
-            <div className="text-[11px] font-mono text-zinc-500">
+            <div className="text-[11px] text-zinc-500">
               {maxRpoSeconds === 0
                 ? 'Synchronous zero-data-loss replication'
                 : 'Async snapshot replication window'}
@@ -558,7 +558,7 @@ export default function Wave16EnterpriseMoonshotStudio({
         </div>
 
         {/* Failover Runbook */}
-        <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-2.5 text-xs font-mono">
+        <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-2.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-extrabold text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -619,7 +619,7 @@ export default function Wave16EnterpriseMoonshotStudio({
             return (
               <div
                 key={`${a.name}-${idx}`}
-                className={`p-4 rounded-xl border space-y-2.5 text-xs font-mono ${
+                className={`p-4 rounded-xl border space-y-2.5 text-xs ${
                   a.isProvisionedDrVault
                     ? 'bg-emerald-500/10 border-emerald-500/40'
                     : isSpof
@@ -672,7 +672,7 @@ export default function Wave16EnterpriseMoonshotStudio({
 
                 <div className="p-2.5 rounded-lg bg-white/80 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800 space-y-1 font-sans text-[11.5px] leading-relaxed">
                   <div className="text-zinc-600 dark:text-zinc-400">
-                    <strong className="font-mono text-[10px] uppercase text-zinc-700 dark:text-zinc-300 mr-1.5">
+                    <strong className="text-[10px] uppercase text-zinc-700 dark:text-zinc-300 mr-1.5">
                       Why Shown:
                     </strong>
                     {plainEnglishWhyShown}
@@ -686,7 +686,7 @@ export default function Wave16EnterpriseMoonshotStudio({
                           : 'text-zinc-700 dark:text-zinc-300'
                     }
                   >
-                    <strong className="font-mono text-[10px] uppercase mr-1.5">
+                    <strong className="text-[10px] uppercase mr-1.5">
                       Outage Verdict ({blackoutRegion}):
                     </strong>
                     {plainEnglishOutageImpact}

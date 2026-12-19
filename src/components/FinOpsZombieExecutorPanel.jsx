@@ -224,7 +224,7 @@ export default function FinOpsZombieExecutorPanel({
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-medium text-zinc-900 dark:text-zinc-100">{z.name}</span>
                               {data.scope === 'ALL_PROJECTS' && z.projectId && (
-                                <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] font-mono text-zinc-600 dark:text-zinc-300">
+                                <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] text-zinc-600 dark:text-zinc-300">
                                   {z.projectId}
                                 </span>
                               )}
@@ -233,7 +233,7 @@ export default function FinOpsZombieExecutorPanel({
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
+                      <td className="px-3 py-2 text-[11px] text-zinc-600 dark:text-zinc-400">
                         {z.location}
                       </td>
                       <td className="px-3 py-2 text-zinc-700 dark:text-zinc-300 max-w-xs">

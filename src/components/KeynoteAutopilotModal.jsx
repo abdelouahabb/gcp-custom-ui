@@ -175,14 +175,14 @@ export default function KeynoteAutopilotModal({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-mono font-bold inline-flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold inline-flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
               {mins}:{secs}
             </span>
             <button
               type="button"
               onClick={exportScript}
-              className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               Export .md
@@ -218,7 +218,7 @@ export default function KeynoteAutopilotModal({
         {/* Active Beat Card */}
         <div className="p-5 space-y-3.5">
           <div className="space-y-1">
-            <div className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
+            <div className="text-xs font-bold text-amber-600 dark:text-amber-400">
               STOP {stepIdx + 1} OF {KEYNOTE_STOPS.length} · ~{stop.durationMin} MIN · SHORTCUTS: Alt+← / Alt+→
             </div>
             <h4 className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">{stop.title}</h4>
@@ -226,7 +226,7 @@ export default function KeynoteAutopilotModal({
           </div>
 
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
-            <div className="font-mono font-bold text-zinc-500 uppercase text-[10.5px]">
+            <div className="font-bold text-zinc-500 uppercase text-[10.5px]">
               Presenter Teleprompter &amp; Live Click Path
             </div>
             {stop.talkingPoints.map((pt, i) => (

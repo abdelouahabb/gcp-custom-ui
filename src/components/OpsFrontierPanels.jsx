@@ -44,10 +44,10 @@ import {
  * ============================================================================ */
 
 const INPUT_CLS =
-  'w-full px-2.5 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-amber-500';
+  'w-full px-2.5 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-amber-500';
 
 const LABEL_CLS =
-  'block text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1';
+  'block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1';
 
 /* ----------------------------------------------------------------------------
  * Pure Helpers
@@ -251,7 +251,7 @@ function StatusPill({ tone = 'zinc', children }) {
   };
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold ${
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${
         tones[tone] || tones.zinc
       }`}
     >
@@ -336,7 +336,7 @@ function KpiStrip({ cells }) {
           <div className="text-[10px] uppercase tracking-wider font-semibold text-zinc-500">
             {c.label}
           </div>
-          <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100">
+          <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
             {c.value}
             {c.sub && (
               <span className="ml-1.5 text-[10px] font-normal text-zinc-500">
@@ -1043,7 +1043,7 @@ export default function OpsFrontierPanel({
           </div>
 
           <div className="overflow-auto max-h-96 rounded-md border border-zinc-200 dark:border-zinc-800">
-            <table className="w-full text-[11px] font-mono">
+            <table className="w-full text-[11px]">
               <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
                 <tr>
                   <th className="text-left px-2.5 py-1.5">Metric</th>
@@ -1175,7 +1175,7 @@ export default function OpsFrontierPanel({
             </Btn>
           </div>
           {lastCreatedAlert && (
-            <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-2.5 text-[11px] font-mono space-y-1">
+            <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-2.5 text-[11px] space-y-1">
               <div className="text-emerald-700 dark:text-emerald-300 font-bold">
                 Alert Policy Provisioned
               </div>
@@ -1315,14 +1315,14 @@ export default function OpsFrontierPanel({
                   className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 space-y-1"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                    <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {pool.displayName || shortId(pName)}
                     </span>
                     <StatusPill tone={pool.disabled ? 'amber' : 'emerald'}>
                       {pool.state || (pool.disabled ? 'DISABLED' : 'ACTIVE')}
                     </StatusPill>
                   </div>
-                  <div className="text-[11px] font-mono text-zinc-500 break-all">
+                  <div className="text-[11px] text-zinc-500 break-all">
                     {pName}
                   </div>
                   {providers.length > 0 && (
@@ -1351,7 +1351,7 @@ export default function OpsFrontierPanel({
           right={
             <select
               aria-label="OIDC CI platform"
-              className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+              className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
               value={oidcPlatform}
               onChange={(e) => setOidcPlatform(e.target.value)}
             >
@@ -1523,14 +1523,14 @@ export default function OpsFrontierPanel({
                 className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-3 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                  <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     {title}
                   </span>
                   <StatusPill tone="blue">
                     RTT {model.rttMs !== null ? `${model.rttMs} ms` : 'n/a'}
                   </StatusPill>
                 </div>
-                <div className="space-y-1.5 text-[11px] font-mono">
+                <div className="space-y-1.5 text-[11px]">
                   {['A', 'AAAA', 'MX', 'NS', 'CAA', 'TXT'].map((rType) => {
                     const vals = model.byType[rType] || [];
                     return (
@@ -1558,7 +1558,7 @@ export default function OpsFrontierPanel({
 
             <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                   :443 Live TLS Handshake
                 </span>
                 {tlsDays !== null ? (
@@ -1572,7 +1572,7 @@ export default function OpsFrontierPanel({
                 )}
               </div>
               {tlsCert && !tlsCert.error ? (
-                <div className="space-y-1.5 text-[11px] font-mono text-zinc-700 dark:text-zinc-300">
+                <div className="space-y-1.5 text-[11px] text-zinc-700 dark:text-zinc-300">
                   <div>
                     <span className="text-zinc-500">Subject: </span>
                     <Chip className="break-all">
@@ -1620,7 +1620,7 @@ export default function OpsFrontierPanel({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                      <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                         {z.name}
                       </span>
                       <Chip>{z.dnsName}</Chip>
@@ -1664,7 +1664,7 @@ export default function OpsFrontierPanel({
                   className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5 space-y-1"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                    <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {shortId(c.name)}
                     </span>
                     <StatusPill tone={state === 'ACTIVE' ? 'emerald' : 'amber'}>
@@ -1679,7 +1679,7 @@ export default function OpsFrontierPanel({
                     </div>
                   )}
                   {c.expireTime && (
-                    <div className="text-[11px] font-mono text-zinc-500">
+                    <div className="text-[11px] text-zinc-500">
                       Expires: {c.expireTime}
                     </div>
                   )}
@@ -1864,7 +1864,7 @@ export default function OpsFrontierPanel({
                   return (
                     <div
                       key={msg.messageId || idx}
-                      className="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 text-[11px] font-mono space-y-1"
+                      className="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 text-[11px] space-y-1"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Chip>id: {msg.messageId || idx + 1}</Chip>
@@ -1979,7 +1979,7 @@ export default function OpsFrontierPanel({
               return (
                 <div
                   key={`${snName}-${idx}`}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-2 text-[11px] font-mono"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-2 text-[11px]"
                 >
                   <div className="space-y-0.5 min-w-0">
                     <div className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -2015,7 +2015,7 @@ export default function OpsFrontierPanel({
 
       <Panel title="Subscriptions & Dead-Letter Queue (DLQ) Posture" icon={Radio}>
         <div className="overflow-auto max-h-64 rounded-md border border-zinc-200 dark:border-zinc-800">
-          <table className="w-full text-[11px] font-mono">
+          <table className="w-full text-[11px]">
             <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
               <tr>
                 <th className="text-left px-2.5 py-1.5">Subscription</th>

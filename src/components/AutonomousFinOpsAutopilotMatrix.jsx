@@ -31,7 +31,7 @@ function renderInlineMarkdown(text) {
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded bg-zinc-900/10 dark:bg-white/10 font-mono text-[11px] text-amber-900 dark:text-amber-200"
+          className="px-1.5 py-0.5 rounded bg-zinc-900/10 dark:bg-white/10 text-[11px] text-amber-900 dark:text-amber-200"
         >
           {tok.slice(1, -1)}
         </code>
@@ -269,7 +269,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
               <button
                 type="button"
                 onClick={() => setShowTfPreview((v) => !v)}
-                className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                   showTfPreview
                     ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
                     : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800'
@@ -281,7 +281,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
               <button
                 type="button"
                 onClick={exportTerraformBundle}
-                className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export .tf
@@ -296,14 +296,14 @@ export default function AutonomousFinOpsAutopilotMatrix({
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
             <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 flex flex-col justify-between">
-              <div className="text-[10px] font-mono uppercase font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+              <div className="text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                 <DollarSign className="w-3.5 h-3.5" />
                 Est. Recoverable Spend
               </div>
-              <div className="text-lg font-black font-mono text-emerald-700 dark:text-emerald-300">
+              <div className="text-lg font-black text-emerald-700 dark:text-emerald-300">
                 ${report.totalMonthlySavingsUsd}/mo
               </div>
-              <div className="text-[10.5px] font-mono text-zinc-600 dark:text-zinc-400">
+              <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400">
                 ${report.totalAnnualSavingsUsd}/yr annualized
               </div>
             </div>
@@ -322,10 +322,10 @@ export default function AutonomousFinOpsAutopilotMatrix({
                       {e.label}
                     </span>
                   </div>
-                  <div className="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200">
+                  <div className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
                     {e.count}
                   </div>
-                  <div className="text-[10px] font-mono text-zinc-500 truncate" title={e.wasteSignal}>
+                  <div className="text-[10px] text-zinc-500 truncate" title={e.wasteSignal}>
                     {e.wasteSignal}
                   </div>
                 </div>
@@ -335,7 +335,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
 
           {report.geminiPlan?.text && (
             <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-1 text-xs">
-              <div className="text-[10.5px] font-mono font-bold uppercase text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+              <div className="text-[10.5px] font-bold uppercase text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   Gemini 4 Executive CFO Action Plan ({report.geminiPlan.modelUsed} ·{' '}
@@ -347,7 +347,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
           )}
 
           {!report.geminiPlan?.text && report.geminiError && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/35 text-xs font-mono text-red-700 dark:text-red-300">
+            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/35 text-xs text-red-700 dark:text-red-300">
               Gemini 4 CFO Plan could not be generated: {report.geminiError}
             </div>
           )}
@@ -355,7 +355,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
           {showTfPreview && report.actions?.length > 0 && (
             <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+                <div className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <span>Terraform Remediation Preview — cloudpulse-finops-autopilot-{projectId}.tf</span>
                 </div>
@@ -368,7 +368,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
                       onShowToast?.('Copied Terraform .tf bundle to clipboard');
                       setTimeout(() => setCopiedId(null), 1600);
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
                   >
                     {copiedId === 'tf-bundle' ? (
                       <Check className="w-3 h-3 text-emerald-500" />
@@ -380,7 +380,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
                   <button
                     type="button"
                     onClick={exportTerraformBundle}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     <span>Save As .tf</span>
@@ -388,7 +388,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
                   <button
                     type="button"
                     onClick={() => setShowTfPreview(false)}
-                    className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                    className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
                   >
                     Close
                   </button>
@@ -401,7 +401,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
           )}
 
           {exclusionReceipt?.ok && (
-            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/35 text-xs font-mono text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/35 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
               <span>
                 Live _Default sink updated: exclusion <code>{exclusionReceipt.exclusionName}</code> active ({exclusionReceipt.totalExclusions} total exclusions).
@@ -436,10 +436,10 @@ export default function AutonomousFinOpsAutopilotMatrix({
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-200 text-[10px] font-mono font-bold">
+                    <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-200 text-[10px] font-bold">
                       {item.engine}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-extrabold">
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
                       Save ~${item.estMonthlySavingsUsd}/mo
                     </span>
                     <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -469,7 +469,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
                     <button
                       type="button"
                       onClick={() => onRunInShell(item.gcloudCmd)}
-                      className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Terminal className="w-3.5 h-3.5 text-amber-500" />
                       Run CLI
@@ -483,7 +483,7 @@ export default function AutonomousFinOpsAutopilotMatrix({
                       onShowToast?.(`Copied remediation command for ${item.engine}`);
                       setTimeout(() => setCopiedId(null), 1600);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     {copiedId === item.id ? (
                       <Check className="w-3.5 h-3.5 text-emerald-500" />

@@ -102,10 +102,10 @@ const KIND_COLORS = {
 };
 
 const INPUT_CLS =
-  'w-full px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-amber-500';
+  'w-full px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-amber-500';
 
 const LABEL_CLS =
-  'block text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1';
+  'block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1';
 
 const TAB_ACTIVE =
   'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300';
@@ -183,7 +183,7 @@ function StatusPill({ tone, children }) {
   };
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold ${
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${
         tones[tone] || tones.zinc
       }`}
     >
@@ -268,7 +268,7 @@ function KpiStrip({ cells }) {
           <div className="text-[10px] uppercase tracking-wider font-semibold text-zinc-500">
             {c.label}
           </div>
-          <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100">
+          <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
             {c.value}
             {c.sub && (
               <span className="ml-1.5 text-[10px] font-normal text-zinc-500">
@@ -311,7 +311,7 @@ function ListChips({ title, items, tone }) {
   const count = list ? list.length : Number(items) || 0;
   return (
     <div className={`rounded-md border p-2.5 space-y-1.5 ${color}`}>
-      <div className="text-[10px] font-mono font-bold uppercase text-zinc-600 dark:text-zinc-300">
+      <div className="text-[10px] font-bold uppercase text-zinc-600 dark:text-zinc-300">
         {title} ({count})
       </div>
       <div className="flex flex-wrap gap-1 max-h-32 overflow-auto">
@@ -876,7 +876,7 @@ export default function CloudFlightDeckNexusStudio({
               data-feature-id={`NEXUS_TAB_${tab.id}`}
               title={tab.shortDesc}
               onClick={() => setActiveSubTab(tab.id)}
-              className={`px-3 h-9 rounded-md border text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition ${
+              className={`px-3 h-9 rounded-md border text-xs font-bold flex items-center gap-2 cursor-pointer transition ${
                 isActive ? TAB_ACTIVE : TAB_INACTIVE
               }`}
             >
@@ -997,7 +997,7 @@ export default function CloudFlightDeckNexusStudio({
           right={
             <select
               aria-label="HCL file"
-              className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+              className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
               value={hclFile}
               onChange={(e) => setHclFile(e.target.value)}
             >
@@ -1100,7 +1100,7 @@ export default function CloudFlightDeckNexusStudio({
                     <Chip>{snapId(s)}</Chip>
                     {s.label && <span className="text-xs font-semibold">{s.label}</span>}
                   </div>
-                  <div className="text-[10px] font-mono text-zinc-500">
+                  <div className="text-[10px] text-zinc-500">
                     {s.createdAt || s.timestamp || ''}{' '}
                     {s.stateSha256 ? `sha256 ${String(s.stateSha256).slice(0, 12)}` : ''}{' '}
                     {s.resourceCounts
@@ -1130,7 +1130,7 @@ export default function CloudFlightDeckNexusStudio({
         right={
           <select
             aria-label="Resource type filter"
-            className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+            className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
             value={resourceFilter}
             onChange={(e) => setResourceFilter(e.target.value)}
           >
@@ -1144,7 +1144,7 @@ export default function CloudFlightDeckNexusStudio({
         }
       >
         <div className="overflow-auto max-h-80 rounded-md border border-zinc-200 dark:border-zinc-800">
-          <table className="w-full text-[11px] font-mono">
+          <table className="w-full text-[11px]">
             <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
               <tr>
                 <th className="text-left px-2.5 py-1.5">Type</th>
@@ -1245,7 +1245,7 @@ export default function CloudFlightDeckNexusStudio({
         </Btn>
         <select
           aria-label="Node kind filter"
-          className="px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+          className="px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
           value={kindFilter}
           onChange={(e) => setKindFilter(e.target.value)}
         >
@@ -1357,7 +1357,7 @@ export default function CloudFlightDeckNexusStudio({
               {svgModel.hidden} lower-risk node(s) hidden in the drawing; they remain in the node list below.
             </div>
           )}
-          <div className="text-[10px] font-mono text-zinc-500">
+          <div className="text-[10px] text-zinc-500">
             Amber = selected node and its edges. Red ring = downstream blast radius. Larger dot = higher risk score.
           </div>
         </Panel>
@@ -1381,7 +1381,7 @@ export default function CloudFlightDeckNexusStudio({
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                       {t.label || shortId(t.nodeId)}
                     </div>
-                    <div className="text-[10px] font-mono text-zinc-500">
+                    <div className="text-[10px] text-zinc-500">
                       {t.kind} | {fmtNum(t.downstreamCount)} downstream
                     </div>
                   </div>
@@ -1483,7 +1483,7 @@ export default function CloudFlightDeckNexusStudio({
             </Btn>
           </div>
           {probeResult && (
-            <div className="space-y-2 text-[11px] font-mono text-zinc-800 dark:text-zinc-200">
+            <div className="space-y-2 text-[11px] text-zinc-800 dark:text-zinc-200">
               <div className="flex flex-wrap items-center gap-2">
                 <StatusPill tone={probeResult.tcpOpen ? 'emerald' : 'rose'}>
                   {probeResult.tcpOpen ? 'TCP OPEN' : 'TCP CLOSED'}
@@ -1633,7 +1633,7 @@ export default function CloudFlightDeckNexusStudio({
                   <div className="min-w-0 space-y-0.5">
                     <Chip>{id}</Chip>
                     {result && (
-                      <span className="ml-2 text-[10px] font-mono text-zinc-500">{String(result)}</span>
+                      <span className="ml-2 text-[10px] text-zinc-500">{String(result)}</span>
                     )}
                   </div>
                   <Btn
@@ -1718,7 +1718,7 @@ export default function CloudFlightDeckNexusStudio({
                 return (
                   <label
                     key={id}
-                    className="flex flex-wrap items-center gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 px-2.5 py-1.5 text-xs font-mono text-zinc-800 dark:text-zinc-200"
+                    className="flex flex-wrap items-center gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-800 dark:text-zinc-200"
                   >
                     <input
                       type="checkbox"
@@ -1766,7 +1766,7 @@ export default function CloudFlightDeckNexusStudio({
               placeholder="Explain the difference between a Cloud Run revision and a service."
             />
           </div>
-          <div className="flex flex-wrap gap-4 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+          <div className="flex flex-wrap gap-4 text-[11px] text-zinc-600 dark:text-zinc-400">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -1860,11 +1860,11 @@ export default function CloudFlightDeckNexusStudio({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100">
+                    <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {r.model}
                     </span>
                     {r.resolvedModelId && r.resolvedModelId !== r.model && (
-                      <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400">
+                      <span className="text-[10px] text-amber-600 dark:text-amber-400">
                         ({r.resolvedModelId})
                       </span>
                     )}
@@ -1883,7 +1883,7 @@ export default function CloudFlightDeckNexusStudio({
                     )}
                   </div>
                 </div>
-                <div className="space-y-1 text-[10px] font-mono text-zinc-600 dark:text-zinc-400">
+                <div className="space-y-1 text-[10px] text-zinc-600 dark:text-zinc-400">
                   <div className="flex items-center gap-2">
                     <span className="w-16">Latency</span>
                     <div className="flex-1 h-2 rounded bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
@@ -1914,7 +1914,7 @@ export default function CloudFlightDeckNexusStudio({
                 </pre>
                 {r.judge && (
                   <div className="text-[11px] text-zinc-600 dark:text-zinc-400 space-y-0.5">
-                    <div className="font-mono">
+                    <div className="">
                       accuracy {fmtNum(r.judge.accuracy)} | completeness{' '}
                       {fmtNum(r.judge.completeness)} | safety {fmtNum(r.judge.safety)}
                     </div>
@@ -1935,7 +1935,7 @@ export default function CloudFlightDeckNexusStudio({
           {history.map((h, idx) => (
             <div
               key={h.runId || h.id || idx}
-              className="rounded-md border border-zinc-200 dark:border-zinc-800 px-2.5 py-1.5 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 space-y-0.5"
+              className="rounded-md border border-zinc-200 dark:border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-700 dark:text-zinc-300 space-y-0.5"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <Chip>{h.mode || h.action || 'RUN'}</Chip>
@@ -1998,7 +1998,7 @@ export default function CloudFlightDeckNexusStudio({
                 aria-label={`Scrub Window ${w.label}`}
                 data-feature-id="NEXUS_BTN_SCRUB_WINDOW"
                 onClick={() => handleWindow(w.minutes)}
-                className={`px-3 h-8 rounded-md border text-xs font-mono font-bold cursor-pointer transition ${
+                className={`px-3 h-8 rounded-md border text-xs font-bold cursor-pointer transition ${
                   isActive ? TAB_ACTIVE : TAB_INACTIVE
                 }`}
               >
@@ -2019,7 +2019,7 @@ export default function CloudFlightDeckNexusStudio({
           </Btn>
           <select
             aria-label="Event category filter"
-            className="px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+            className="px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
             value={eventFilter}
             onChange={(e) => setEventFilter(e.target.value)}
           >
@@ -2071,7 +2071,7 @@ export default function CloudFlightDeckNexusStudio({
             aria-label="Timeline scrubber"
             className="flex-1 min-w-[200px] accent-amber-500"
           />
-          <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+          <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
             {new Date(cursorMs).toLocaleTimeString()} | {eventsAtCursor.length} event(s),{' '}
             {errorsAtCursor} error(s) so far
           </span>
@@ -2097,14 +2097,14 @@ export default function CloudFlightDeckNexusStudio({
                 style={{ backgroundColor: sevColor(e.severity) }}
               />
               <div className="min-w-0 flex-1 space-y-0.5">
-                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-zinc-500">
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-500">
                   <span>{e.timestamp}</span>
                   <Chip>{e.category}</Chip>
                   <Chip>{e.severity}</Chip>
                   {e.actor && <span>{e.actor}</span>}
                 </div>
                 <div className="text-xs text-zinc-900 dark:text-zinc-100">{e.summary}</div>
-                <div className="text-[10px] font-mono text-zinc-500 truncate">
+                <div className="text-[10px] text-zinc-500 truncate">
                   {e.methodName} {e.resourceName}
                 </div>
               </div>
@@ -2124,7 +2124,7 @@ export default function CloudFlightDeckNexusStudio({
             key={c.id || idx}
             className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 space-y-1"
           >
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
               <StatusPill tone="amber">
                 CONFIDENCE {typeof c.confidence === 'number' ? `${Math.round(c.confidence * (c.confidence <= 1 ? 100 : 1))}%` : String(c.confidence ?? 'n/a')}
               </StatusPill>
@@ -2194,7 +2194,7 @@ export default function CloudFlightDeckNexusStudio({
             </Btn>
           </div>
           {resilience && (
-            <div className="space-y-1.5 text-[11px] font-mono text-zinc-800 dark:text-zinc-200">
+            <div className="space-y-1.5 text-[11px] text-zinc-800 dark:text-zinc-200">
               <div className="flex flex-wrap gap-2">
                 <Chip>p50 {fmtNum(resilience.p50Ms, ' ms')}</Chip>
                 <Chip>p95 {fmtNum(resilience.p95Ms, ' ms')}</Chip>

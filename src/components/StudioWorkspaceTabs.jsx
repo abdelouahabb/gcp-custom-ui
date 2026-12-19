@@ -97,7 +97,7 @@ export default function StudioWorkspaceTabs({
                   <span>{tab.label}</span>
                   {tab.badge && (
                     <span
-                      className={`text-[11px] font-mono px-1.5 py-0.2 rounded-full ${
+                      className={`text-[11px] px-1.5 py-0.2 rounded-full ${
                         isActive
                           ? 'bg-zinc-950/15 text-zinc-950'
                           : 'bg-zinc-200/80 dark:bg-white/[0.08] text-zinc-600 dark:text-zinc-300'

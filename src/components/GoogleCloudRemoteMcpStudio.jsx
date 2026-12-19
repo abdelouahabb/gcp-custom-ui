@@ -170,7 +170,7 @@ function renderInlineMarkdownNodes(text, keyPrefix = 'inl') {
       return (
         <code
           key={key}
-          className="px-1.5 py-0.5 mx-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/25 font-mono text-[11px]"
+          className="px-1.5 py-0.5 mx-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/25 text-[11px]"
         >
           {part.slice(1, -1)}
         </code>
@@ -183,7 +183,7 @@ function renderInlineMarkdownNodes(text, keyPrefix = 'inl') {
           href={part}
           target="_blank"
           rel="noreferrer"
-          className="underline text-blue-600 dark:text-blue-400 hover:text-blue-500 font-mono text-[11px]"
+          className="underline text-blue-600 dark:text-blue-400 hover:text-blue-500 text-[11px]"
         >
           {part}
         </a>
@@ -257,7 +257,7 @@ function McpFormattedMarkdown({ content, onCopy }) {
               key={`code-${sIdx}`}
               className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 overflow-hidden"
             >
-              <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800/80 border-b border-zinc-200 dark:border-zinc-800 text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800/80 border-b border-zinc-200 dark:border-zinc-800 text-[10px] text-zinc-500 dark:text-zinc-400">
                 <span className="uppercase font-bold text-zinc-700 dark:text-zinc-300">
                   {seg.lang || 'CLI / Code'}
                 </span>
@@ -313,7 +313,7 @@ function McpFormattedMarkdown({ content, onCopy }) {
                       className="flex items-start gap-2.5 p-2 rounded-lg bg-zinc-100/70 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-800/70 text-xs text-zinc-700 dark:text-zinc-200"
                     >
                       {isNumbered ? (
-                        <span className="mt-0.5 px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 font-mono text-[10px] font-extrabold shrink-0">
+                        <span className="mt-0.5 px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[10px] font-extrabold shrink-0">
                           #{cleanNumber}
                         </span>
                       ) : (
@@ -353,7 +353,7 @@ function McpFormattedMarkdown({ content, onCopy }) {
                         {header.map((h, hIdx) => (
                           <th
                             key={`th-${hIdx}`}
-                            className="py-2 px-2.5 font-mono font-extrabold text-zinc-800 dark:text-zinc-200"
+                            className="py-2 px-2.5 font-extrabold text-zinc-800 dark:text-zinc-200"
                           >
                             {renderInlineMarkdownNodes(h, `th-${keyBase}-${hIdx}`)}
                           </th>
@@ -577,7 +577,7 @@ function McpStructuredPayloadView({
             type="button"
             data-feature-id="MCP_PAYLOAD_VIEW_FORMATTED"
             onClick={() => setViewMode('FORMATTED')}
-            className={`px-3 py-1.5 min-h-[32px] rounded-md text-xs font-mono font-bold cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 min-h-[32px] rounded-md text-xs font-bold cursor-pointer whitespace-nowrap ${
               viewMode === 'FORMATTED'
                 ? 'bg-amber-500 text-zinc-950'
                 : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
@@ -589,7 +589,7 @@ function McpStructuredPayloadView({
             type="button"
             data-feature-id="MCP_PAYLOAD_VIEW_RAW"
             onClick={() => setViewMode('RAW')}
-            className={`px-3 py-1.5 min-h-[32px] rounded-md text-xs font-mono font-bold cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 min-h-[32px] rounded-md text-xs font-bold cursor-pointer whitespace-nowrap ${
               viewMode === 'RAW'
                 ? 'bg-amber-500 text-zinc-950'
                 : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
@@ -603,7 +603,7 @@ function McpStructuredPayloadView({
             <button
               type="button"
               onClick={() => setExpandFullRaw((v) => !v)}
-              className="px-2.5 py-1.5 min-h-[32px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
+              className="px-2.5 py-1.5 min-h-[32px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
             >
               {expandFullRaw ? 'Compact Height' : 'Expand Full'}
             </button>
@@ -618,7 +618,7 @@ function McpStructuredPayloadView({
                   viewMode === 'RAW' ? 'Full MCP Raw JSON-RPC wire exchange' : 'MCP response payload'
                 )
               }
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
             >
               <Copy className="w-3.5 h-3.5 shrink-0" />
               <span>{viewMode === 'RAW' ? 'Copy Full Wire' : 'Copy'}</span>
@@ -631,7 +631,7 @@ function McpStructuredPayloadView({
         <div className="space-y-2.5">
           {wireRequest && (
             <div className="rounded-xl border border-amber-500/35 bg-zinc-950 overflow-hidden">
-              <div className="px-3 py-1.5 border-b border-zinc-800 bg-zinc-900/90 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono">
+              <div className="px-3 py-1.5 border-b border-zinc-800 bg-zinc-900/90 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
                 <span className="font-extrabold text-amber-400">
                   1. MCP CLIENT &rarr; SERVER (OUTBOUND HTTP + JSON-RPC 2.0 REQUEST)
                 </span>
@@ -649,7 +649,7 @@ function McpStructuredPayloadView({
             </div>
           )}
           <div className="rounded-xl border border-emerald-500/35 bg-zinc-950 overflow-hidden">
-            <div className="px-3 py-1.5 border-b border-zinc-800 bg-zinc-900/90 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono">
+            <div className="px-3 py-1.5 border-b border-zinc-800 bg-zinc-900/90 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
               <span className="font-extrabold text-emerald-400">
                 {wireRequest ? '2. ' : ''}MCP SERVER &rarr; CLIENT (FULL RAW JSON-RPC 2.0 RESPONSE)
               </span>
@@ -730,7 +730,7 @@ function McpStructuredPayloadView({
           {/* Array Items Cards (buckets, datasets, services, docs, log entries) */}
           {structuredSummary.items.length > 0 && (
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase font-extrabold text-zinc-600 dark:text-zinc-400">
+              <div className="flex items-center justify-between text-[10px] uppercase font-extrabold text-zinc-600 dark:text-zinc-400">
                 <span>
                   {structuredSummary.label || 'Records'} (
                   {structuredSummary.items.length})
@@ -794,14 +794,14 @@ function McpStructuredPayloadView({
                       className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100 break-all">
+                        <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 break-all">
                           {String(titleField)}
                         </span>
                         <div className="flex flex-wrap gap-1">
                           {metaEntries.map(([mk, mv]) => (
                             <span
                               key={mk}
-                              className="px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 text-[10px] font-mono"
+                              className="px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 text-[10px]"
                             >
                               {mk}: {String(mv).slice(0, 28)}
                             </span>
@@ -2066,7 +2066,7 @@ export default function GoogleCloudRemoteMcpStudio({
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-[10px] font-mono font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
               <Sparkles className="w-3.5 h-3.5" />
               <span>
                 2026 GOOGLE CLOUD OFFICIAL REMOTE MCP CONTROL PLANE · JSON-RPC 2.0 OVER HTTPS
@@ -2100,14 +2100,14 @@ export default function GoogleCloudRemoteMcpStudio({
           </div>
 
           <div className="flex flex-wrap items-center gap-2" data-action-toolbar="true">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-extrabold whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-extrabold whitespace-nowrap">
               <Zap className="w-3.5 h-3.5 shrink-0" />
               <span>Direct HTTPS JSON-RPC 2.0 · No gcloud Required</span>
             </span>
             <button
               type="button"
               onClick={() => setDemoModeOpen((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2 min-h-[38px] text-xs font-mono font-bold cursor-pointer whitespace-nowrap transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2 min-h-[38px] text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
                 demoModeOpen
                   ? 'border-amber-500 bg-amber-500 text-zinc-950 shadow-sm'
                   : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -2121,7 +2121,7 @@ export default function GoogleCloudRemoteMcpStudio({
               data-feature-id="MCP_REFRESH_CORE_PROBE"
               disabled={loadingCatalog}
               onClick={() => fetchMcpCatalog(false)}
-              className="inline-flex items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 min-h-[38px] text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 min-h-[38px] text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 shrink-0 ${loadingCatalog ? 'animate-spin' : ''}`}
@@ -2133,7 +2133,7 @@ export default function GoogleCloudRemoteMcpStudio({
               data-feature-id="MCP_PROBE_ALL_48_SERVERS"
               disabled={loadingCatalog}
               onClick={() => fetchMcpCatalog(true)}
-              className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 min-h-[38px] text-xs font-mono font-extrabold shadow-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 min-h-[38px] text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <Activity className="w-3.5 h-3.5 shrink-0" />
               <span>
@@ -2227,7 +2227,7 @@ export default function GoogleCloudRemoteMcpStudio({
             <div className="p-4 rounded-2xl border-2 border-amber-500/45 bg-amber-50/50 dark:bg-[#141a26] space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-0.5">
-                  <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                  <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                     LIVE STAGE DEMO DIRECTOR · TEACHING MCP ON GOOGLE CLOUD
                   </div>
                   <div className="text-sm font-extrabold text-zinc-950 dark:text-white">
@@ -2239,7 +2239,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     type="button"
                     disabled={demoBeatIdx === 0}
                     onClick={() => setDemoBeatIdx((i) => Math.max(0, i - 1))}
-                    className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-200 disabled:opacity-40 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold text-zinc-700 dark:text-zinc-200 disabled:opacity-40 cursor-pointer"
                   >
                     &larr; Prev
                   </button>
@@ -2249,7 +2249,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     onClick={() =>
                       setDemoBeatIdx((i) => Math.min(DEMO_BEATS.length - 1, i + 1))
                     }
-                    className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-200 disabled:opacity-40 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold text-zinc-700 dark:text-zinc-200 disabled:opacity-40 cursor-pointer"
                   >
                     Next &rarr;
                   </button>
@@ -2280,7 +2280,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     key={s.step}
                     className="p-2.5 rounded-xl bg-white dark:bg-[#0f1522] border border-zinc-200 dark:border-zinc-800"
                   >
-                    <div className="font-mono font-extrabold text-amber-700 dark:text-amber-400 text-[11px]">
+                    <div className="font-extrabold text-amber-700 dark:text-amber-400 text-[11px]">
                       {s.step}
                     </div>
                     <div className="text-[11.5px] text-zinc-700 dark:text-zinc-300 mt-0.5">
@@ -2297,7 +2297,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     key={b.num}
                     type="button"
                     onClick={() => setDemoBeatIdx(idx)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer transition-colors ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                       demoBeatIdx === idx
                         ? 'bg-amber-500 text-zinc-950 shadow-sm'
                         : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50'
@@ -2318,7 +2318,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     {beat.takeaway}
                   </p>
                   <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs italic text-zinc-600 dark:text-zinc-300">
-                    <span className="font-mono not-italic font-bold text-[10.5px] uppercase text-amber-600 dark:text-amber-400 mr-1.5">
+                    <span className="not-italic font-bold text-[10.5px] uppercase text-amber-600 dark:text-amber-400 mr-1.5">
                       Talk Track:
                     </span>
                     {beat.whatToSay}
@@ -2328,7 +2328,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   <button
                     type="button"
                     onClick={beat.run}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold shadow-sm cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-sm cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5 shrink-0" />
                     <span>{beat.ctaLabel}</span>
@@ -2339,7 +2339,7 @@ export default function GoogleCloudRemoteMcpStudio({
           );
         })()}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <div className="text-zinc-500">Official Remote MCP Catalog</div>
             <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
@@ -2379,7 +2379,7 @@ export default function GoogleCloudRemoteMcpStudio({
         </div>
 
         {/* SDK 591.0.0 GA Agent Registry (Collapsed by default so Live MCP Action Playbooks & 48-Server Workbench own the top) */}
-        <div className="px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3 font-mono text-xs">
+        <div className="px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
@@ -2472,7 +2472,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   disabled={liveCliProbeLoading}
                   onClick={() => handleRunLiveAgentCliProbe(item.cli, item.label)}
                   title={`Run Live Read-Only Probe: ${item.cli}`}
-                  className="flex-1 inline-flex items-center gap-2 px-3 py-2 hover:bg-blue-500/15 text-xs font-mono font-bold text-blue-600 dark:text-blue-400 cursor-pointer border-r border-zinc-200 dark:border-zinc-800 text-left min-w-0"
+                  className="flex-1 inline-flex items-center gap-2 px-3 py-2 hover:bg-blue-500/15 text-xs font-bold text-blue-600 dark:text-blue-400 cursor-pointer border-r border-zinc-200 dark:border-zinc-800 text-left min-w-0"
                 >
                   <Activity className="w-3.5 h-3.5 shrink-0 text-blue-500" />
                   <span className="truncate">Probe: {item.label}</span>
@@ -2483,7 +2483,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   data-mcp-probe-label={item.label}
                   onClick={() => copyToClipboard(item.cli, item.label)}
                   title={`Copy gcloud CLI command: ${item.cli}`}
-                  className="inline-flex items-center gap-1 px-2.5 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-300 cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 cursor-pointer shrink-0"
                 >
                   <Copy className="w-3.5 h-3.5 shrink-0" />
                   <span>CLI</span>
@@ -2600,7 +2600,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 <button
                   type="button"
                   onClick={() => setLiveCliProbeResult(null)}
-                  className="px-3 py-1 min-h-[28px] rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-mono font-bold cursor-pointer"
+                  className="px-3 py-1 min-h-[28px] rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold cursor-pointer"
                 >
                   <span>Dismiss</span>
                 </button>
@@ -2766,7 +2766,7 @@ export default function GoogleCloudRemoteMcpStudio({
       <div className="rounded-2xl border border-amber-500/35 bg-white dark:bg-[#202124] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-mono font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
               <span>
                 CLOUD ARCHITECT ACTIONABLE MCP CONTROL PLANE · ZERO-TRUST GOVERNANCE &amp; LIVE DEPLOYMENT
@@ -2785,7 +2785,7 @@ export default function GoogleCloudRemoteMcpStudio({
               data-feature-id="MCP_ARCH_REAUDIT_STACK"
               disabled={loadingDoctor}
               onClick={() => handleRunArchitectDoctor(selectedExportServers)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[36px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 shrink-0 ${loadingDoctor ? 'animate-spin' : ''}`}
@@ -2836,7 +2836,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 data-feature-id={tab.featureId}
                 aria-selected={active}
                 onClick={() => setArchitectTab(tab.id)}
-                className={`px-3 py-2 text-xs font-mono font-bold cursor-pointer ${
+                className={`px-3 py-2 text-xs font-bold cursor-pointer ${
                   active ? 'bg-amber-500/15 text-zinc-950 dark:text-white border border-amber-500' : ''
                 }`}
               >
@@ -2850,7 +2850,7 @@ export default function GoogleCloudRemoteMcpStudio({
         {/* PILLAR 1: MCP STACK DOCTOR & 1-CLICK BATCH API PROVISIONER */}
         {architectTab === 'STACK_DOCTOR' && (
           <div className="space-y-3 pt-1">
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-mono text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs">
               <div className="flex flex-wrap items-center gap-3">
                 <span
                   className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
@@ -2880,7 +2880,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   data-feature-id="MCP_ARCH_BATCH_ENABLE_APIS"
                   disabled={batchEnablingApis}
                   onClick={() => handleBatchEnableMissingApis(doctorData.missingApis)}
-                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   <Zap className="w-3.5 h-3.5 shrink-0" />
                   <span>
@@ -2897,7 +2897,7 @@ export default function GoogleCloudRemoteMcpStudio({
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
               {(doctorData?.serverAudits || []).map((srv) => (
                 <div
                   key={srv.serverId}
@@ -2930,7 +2930,7 @@ export default function GoogleCloudRemoteMcpStudio({
                       type="button"
                       disabled={batchEnablingApis}
                       onClick={() => handleBatchEnableMissingApis([srv.serviceApi])}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[32px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-bold cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[32px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer"
                     >
                       <Zap className="w-3 h-3 shrink-0" />
                       <span>Enable {srv.serviceApi}</span>
@@ -2944,7 +2944,7 @@ export default function GoogleCloudRemoteMcpStudio({
 
         {/* PILLAR 2: LEAST-PRIVILEGE AI AGENT SERVICE ACCOUNT & SCOPED IAM MINTER */}
         {architectTab === 'LEAST_PRIVILEGE_SA' && (
-          <div className="space-y-3 pt-1 font-mono text-xs">
+          <div className="space-y-3 pt-1 text-xs">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
               <div className="lg:col-span-7 p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2982,7 +2982,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     data-feature-id="MCP_ARCH_MINT_READONLY_SA"
                     disabled={mintingSa}
                     onClick={handleMintLeastPrivilegeSa}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                   >
                     <Lock className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -3073,7 +3073,7 @@ export default function GoogleCloudRemoteMcpStudio({
                         'Impersonated Token Command'
                       )
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[34px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[34px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-bold cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5 shrink-0" />
                     <span>Copy Impersonation CLI</span>
@@ -3083,7 +3083,7 @@ export default function GoogleCloudRemoteMcpStudio({
                       type="button"
                       data-feature-id="MCP_ARCH_OPEN_PAM_JIT"
                       onClick={() => onNavigateToStudio('IAM_SECURITY', 'PAM_JIT_STUDIO')}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[34px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[34px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                     >
                       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                       <span>Open PAM JIT Entitlements &rarr;</span>
@@ -3097,7 +3097,7 @@ export default function GoogleCloudRemoteMcpStudio({
 
         {/* PILLAR 3: WORKSTATION IDE CONFIG LIVE DIFF & 1-CLICK INJECTOR */}
         {architectTab === 'WORKSTATION_IDE_SYNC' && (
-          <div id="mcp-demo-ide-merger" className="scroll-mt-24 space-y-3 pt-1 font-mono text-xs">
+          <div id="mcp-demo-ide-merger" className="scroll-mt-24 space-y-3 pt-1 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
               <div className="space-y-0.5">
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -3142,7 +3142,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 <button
                   type="button"
                   onClick={handleAppendAndValidateConfig}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md text-xs font-mono cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md text-xs cursor-pointer whitespace-nowrap ${
                     appendedValidation?.valid
                       ? 'border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-bold'
                       : 'bg-blue-600 hover:bg-blue-700 text-white font-extrabold'
@@ -3172,7 +3172,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     notify(`Downloaded "${fileName}" via browser Save As.`);
                   }}
                   disabled={appendedValidation && !appendedValidation.valid}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md disabled:opacity-45 text-xs font-mono cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-md disabled:opacity-45 text-xs cursor-pointer whitespace-nowrap ${
                     appendedValidation?.valid
                       ? 'bg-blue-600 hover:bg-blue-700 text-white font-extrabold'
                       : 'border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold'
@@ -3186,7 +3186,7 @@ export default function GoogleCloudRemoteMcpStudio({
 
             {appendedValidation && (
               <div
-                className={`p-3 rounded-xl border text-xs font-mono flex flex-wrap items-center justify-between gap-2 ${
+                className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
                   appendedValidation.valid
                     ? 'bg-blue-500/10 border-blue-500/35 text-blue-900 dark:text-blue-200'
                     : 'bg-red-500/10 border-red-500/35 text-red-700 dark:text-red-300'
@@ -3302,7 +3302,7 @@ export default function GoogleCloudRemoteMcpStudio({
                           loadedConfigMeta.fileName || 'existing-config.json'
                         )
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>Copy Existing JSON</span>
@@ -3313,7 +3313,7 @@ export default function GoogleCloudRemoteMcpStudio({
                         setLoadedConfigMeta(null);
                         setAppendedValidation(null);
                       }}
-                      className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                      className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
                     >
                       Close
                     </button>
@@ -3348,7 +3348,7 @@ export default function GoogleCloudRemoteMcpStudio({
                             localIdeSyncResult.targetPath || '.mcp.json'
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
                       >
                         <Copy className="w-3 h-3" />
                         <span>Copy Merged JSON</span>
@@ -3357,7 +3357,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     <button
                       type="button"
                       onClick={() => setLocalIdeSyncResult(null)}
-                      className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                      className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
                     >
                       Close
                     </button>
@@ -3375,7 +3375,7 @@ export default function GoogleCloudRemoteMcpStudio({
 
         {/* PILLAR 4: CUSTOM CLOUD RUN REMOTE MCP SERVER SCAFFOLDER & GCS STAGER */}
         {architectTab === 'CUSTOM_CLOUDRUN_MCP' && (
-          <div className="space-y-3 pt-1 font-mono text-xs">
+          <div className="space-y-3 pt-1 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
               <div className="space-y-0.5">
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -3398,7 +3398,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   data-feature-id="MCP_ARCH_STAGE_CUSTOM_CLOUDRUN_MCP"
                   disabled={stagingCustomMcp}
                   onClick={handleStageCustomCloudRunMcp}
-                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[36px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   <Layers className="w-3.5 h-3.5 shrink-0" />
                   <span>
@@ -3429,7 +3429,7 @@ export default function GoogleCloudRemoteMcpStudio({
                         type="button"
                         data-feature-id="MCP_ARCH_BROWSE_GCS_BUNDLE"
                         onClick={() => onOpenStorageBucket(stagedCustomMcpResult.bucketName)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                       >
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                         <span>Browse Staged Bundle in GCS Workbench &rarr;</span>
@@ -3444,7 +3444,7 @@ export default function GoogleCloudRemoteMcpStudio({
                           'Cloud Run Deploy & Agent Registry CLI'
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-bold cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5 shrink-0" />
                       <span>Copy Deploy + Agent Registry CLI</span>
@@ -3493,7 +3493,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 type="button"
                 data-feature-id="MCP_CUSTOM_URL_TOGGLE"
                 onClick={() => setShowCustomMcpBar((v) => !v)}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-mono font-bold cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-bold cursor-pointer transition-colors ${
                   showCustomMcpBar
                     ? 'border-amber-500 bg-amber-500 text-zinc-950'
                     : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
@@ -3502,7 +3502,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 <Globe className="w-3 h-3" />
                 <span>Custom URL</span>
               </button>
-              <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold">
                 {filteredServers.length} shown
               </span>
             </div>
@@ -3511,7 +3511,7 @@ export default function GoogleCloudRemoteMcpStudio({
           {showCustomMcpBar && (
             <form
               onSubmit={handleProbeCustomMcp}
-              className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/5 space-y-2 shrink-0 text-xs font-mono"
+              className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/5 space-y-2 shrink-0 text-xs"
             >
               <div className="flex items-center justify-between gap-2 text-[10.5px] font-extrabold text-amber-800 dark:text-amber-300">
                 <span>CUSTOM STREAMABLE HTTP MCP INSPECTOR (initialize + ping + tools/list)</span>
@@ -3569,7 +3569,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by product, endpoint (e.g. bigquery, spanner, iam)..."
-                className="w-full h-8 pl-8 pr-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full h-8 pl-8 pr-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
               />
             </div>
             <select
@@ -3577,7 +3577,7 @@ export default function GoogleCloudRemoteMcpStudio({
               data-feature-id="MCP_CATEGORY_FILTER_SELECT"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer shrink-0"
+              className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer shrink-0"
             >
               {Object.entries(CATEGORY_LABELS).map(([catKey, catLabel]) => (
                 <option key={catKey} value={catKey}>
@@ -3589,7 +3589,7 @@ export default function GoogleCloudRemoteMcpStudio({
               type="button"
               onClick={() => setOnlineOnlyFilter((prev) => !prev)}
               title="Toggle to show only MCP endpoints currently verified online"
-              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-bold whitespace-nowrap cursor-pointer transition-colors ${
+              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors ${
                 onlineOnlyFilter
                   ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
                   : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
@@ -3622,7 +3622,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="font-mono font-extrabold text-xs text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 min-w-0">
+                      <div className="font-extrabold text-xs text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 min-w-0">
                         <span
                           className={`w-2 h-2 rounded-full shrink-0 ${
                             srv.online
@@ -3633,22 +3633,22 @@ export default function GoogleCloudRemoteMcpStudio({
                         <span className="truncate">{srv.name}</span>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                           {srv.stage}
                         </span>
                         {srv.toolCount > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[9px] font-mono font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[9px] font-extrabold">
                             {srv.toolCount} tools
                           </span>
                         )}
                         {srv.latencyMs && (
-                          <span className="text-[10px] font-mono text-zinc-500">
+                          <span className="text-[10px] text-zinc-500">
                             {srv.latencyMs}ms
                           </span>
                         )}
                       </div>
                     </div>
-                    <div className="text-[10.5px] font-mono text-blue-600 dark:text-blue-400 mt-1 truncate">
+                    <div className="text-[10.5px] text-blue-600 dark:text-blue-400 mt-1 truncate">
                       {srv.endpointUrl}
                     </div>
                     <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">
@@ -3665,20 +3665,20 @@ export default function GoogleCloudRemoteMcpStudio({
         <div className="lg:col-span-7 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-4 flex flex-col space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div>
-              <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+              <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400">
                 LIVE JSON-RPC 2.0 WORKBENCH · {serverToolsData?.endpointUrl || 'https://bigquery.googleapis.com/mcp'}
               </div>
               <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                 Interactive MCP Tool Schema Inspector &amp; Live <code className="font-mono">tools/call</code> Executor
               </h3>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               {onNavigateToStudio && MCP_SERVER_TO_NATIVE_STUDIO[selectedServerId] && (
                 <button
                   type="button"
                   onClick={() => onNavigateToStudio(MCP_SERVER_TO_NATIVE_STUDIO[selectedServerId].tab)}
                   title={`Jump directly to ${MCP_SERVER_TO_NATIVE_STUDIO[selectedServerId].label} in CloudPulse`}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[11px] font-mono font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[11px] font-bold cursor-pointer"
                 >
                   <ExternalLink className="w-3 h-3 shrink-0" />
                   <span>Open {MCP_SERVER_TO_NATIVE_STUDIO[selectedServerId].label}</span>
@@ -3726,7 +3726,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     copyToClipboard(snippet, `mcp.json (${selectedServerId})`);
                   }}
                   title="Copy ready-to-paste .mcp.json configuration for Antigravity, Cursor, or Claude Code"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[11px] font-mono font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer"
                 >
                   <Copy className="w-3 h-3 text-amber-500" />
                   <span>Copy mcp.json</span>
@@ -3739,7 +3739,7 @@ export default function GoogleCloudRemoteMcpStudio({
             <div className="rounded-xl border border-amber-500/40 bg-zinc-50 dark:bg-zinc-950/90 p-3.5 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <div className="text-[10px] font-mono font-extrabold uppercase text-amber-700 dark:text-amber-400">
+                  <div className="text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-400">
                     HOW MCP SERVER ADVERTISEMENT WORKS (LIVE 3-STEP PROTOCOL LIFECYCLE)
                   </div>
                   <p className="text-xs text-zinc-700 dark:text-zinc-300 mt-0.5">
@@ -3769,7 +3769,7 @@ export default function GoogleCloudRemoteMcpStudio({
                       'Full MCP Advertisement Trace (initialize + tools/list)'
                     )
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer shrink-0"
                 >
                   <Copy className="w-3 h-3" />
                   <span>Copy Full Advertisement JSON</span>
@@ -3777,7 +3777,7 @@ export default function GoogleCloudRemoteMcpStudio({
               </div>
 
               {/* 3-Step Visual Summary Strip */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] font-mono">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
                 <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 space-y-1">
                   <div className="font-extrabold text-amber-700 dark:text-amber-400">
                     1. initialize (Handshake)
@@ -3823,7 +3823,7 @@ export default function GoogleCloudRemoteMcpStudio({
               {/* Live Raw initialize + tools/list Payloads */}
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-2.5">
                 <div className="rounded-lg border border-zinc-800 bg-zinc-950 overflow-hidden">
-                  <div className="px-2.5 py-1.5 border-b border-zinc-800 bg-zinc-900 text-[10px] font-mono font-extrabold text-amber-400 flex items-center justify-between gap-2">
+                  <div className="px-2.5 py-1.5 border-b border-zinc-800 bg-zinc-900 text-[10px] font-extrabold text-amber-400 flex items-center justify-between gap-2">
                     <span>STEP 1 · LIVE initialize (REQUEST &rarr; RESPONSE)</span>
                     <span className="text-zinc-400">
                       HTTP {serverToolsData.initializeWire?.httpStatus || 200} · {serverToolsData.initializeWire?.latencyMs || 0}ms
@@ -3846,7 +3846,7 @@ export default function GoogleCloudRemoteMcpStudio({
                 </div>
 
                 <div className="rounded-lg border border-zinc-800 bg-zinc-950 overflow-hidden">
-                  <div className="px-2.5 py-1.5 border-b border-zinc-800 bg-zinc-900 text-[10px] font-mono font-extrabold text-sky-400 flex items-center justify-between gap-2">
+                  <div className="px-2.5 py-1.5 border-b border-zinc-800 bg-zinc-900 text-[10px] font-extrabold text-sky-400 flex items-center justify-between gap-2">
                     <span>STEP 2 · LIVE tools/list (REQUEST &rarr; FULL ADVERTISED CATALOG)</span>
                     <span className="text-zinc-400">
                       HTTP {serverToolsData.httpStatus || 200} · {serverToolsData.latencyMs || 0}ms
@@ -3872,7 +3872,7 @@ export default function GoogleCloudRemoteMcpStudio({
           )}
 
           {loadingTools ? (
-            <div className="py-12 text-center text-xs font-mono text-zinc-500 flex items-center justify-center gap-2">
+            <div className="py-12 text-center text-xs text-zinc-500 flex items-center justify-center gap-2">
               <RefreshCw className="w-4 h-4 animate-spin text-blue-500" />
               <span>Querying JSON-RPC 2.0 tools/list from Google Cloud MCP endpoint...</span>
             </div>
@@ -3892,7 +3892,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                     <label
                       htmlFor="mcp-workbench-tool-select"
-                      className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 shrink-0"
+                      className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 shrink-0"
                     >
                       MCP Tool ({allTools.length}):
                     </label>
@@ -3942,10 +3942,10 @@ export default function GoogleCloudRemoteMcpStudio({
               {activeToolObj && (
                 <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="font-mono font-extrabold text-xs text-zinc-900 dark:text-zinc-100">
+                    <div className="font-extrabold text-xs text-zinc-900 dark:text-zinc-100">
                       Tool: <span className="text-blue-600 dark:text-blue-400">{activeToolObj.name}</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                       <span
                         className={`px-2 py-0.5 rounded-full font-bold border ${
                           activeToolObj.annotations?.readOnlyHint
@@ -3979,7 +3979,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   {/* Input Schema Properties Summary & Formatted Parameter Docs */}
                   {activeToolObj.inputSchema?.properties && (
                     <div className="space-y-2">
-                      <div className="text-[10.5px] font-mono font-bold text-zinc-600 dark:text-zinc-400">
+                      <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
                         Schema Parameters ({Object.keys(activeToolObj.inputSchema.properties).length}):
                       </div>
                       <div className="grid grid-cols-1 gap-1.5 max-h-52 overflow-y-auto pr-1">
@@ -3993,7 +3993,7 @@ export default function GoogleCloudRemoteMcpStudio({
                                 key={propKey}
                                 className="p-2.5 rounded-lg bg-white/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800/80 space-y-1"
                               >
-                                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                                   <div className="flex items-center gap-1.5">
                                     <span className="font-extrabold text-blue-600 dark:text-blue-300">
                                       {propKey}
@@ -4042,7 +4042,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   {/* Destructive Safety Gate Warning if triggered */}
                   {destructivePending && (
                     <div className="p-3 rounded-xl border border-red-500/50 bg-red-500/10 space-y-2">
-                      <div className="flex items-center gap-2 text-xs font-mono font-extrabold text-red-600 dark:text-red-400">
+                      <div className="flex items-center gap-2 text-xs font-extrabold text-red-600 dark:text-red-400">
                         <ShieldAlert className="w-4 h-4 shrink-0" />
                         <span>HUMAN-IN-THE-LOOP MCP SAFETY GATE INTERCEPTION</span>
                       </div>
@@ -4053,14 +4053,14 @@ export default function GoogleCloudRemoteMcpStudio({
                         <button
                           type="button"
                           onClick={() => handleInvokeMcpTool(true)}
-                          className="px-3 py-1.5 rounded-md border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 text-xs font-mono font-extrabold cursor-pointer"
+                          className="px-3 py-1.5 rounded-md border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 text-xs font-extrabold cursor-pointer"
                         >
                           Confirm &amp; Execute Destructive MCP Tool
                         </button>
                         <button
                           type="button"
                           onClick={() => setDestructivePending(null)}
-                          className="px-3 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-800 text-xs font-mono font-bold cursor-pointer"
+                          className="px-3 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -4073,11 +4073,11 @@ export default function GoogleCloudRemoteMcpStudio({
                     <div className="px-3 py-2 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-100/80 dark:bg-zinc-900/90">
                       <div className="flex items-center gap-2 min-w-0 flex-wrap">
                         <Code2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                        <span className="text-[10.5px] font-mono font-extrabold text-zinc-800 dark:text-zinc-200">
+                        <span className="text-[10.5px] font-extrabold text-zinc-800 dark:text-zinc-200">
                           MCP Wire Protocol
                         </span>
                         {activeToolObj.annotations?.destructiveHint && (
-                          <span className="px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/35 text-red-600 dark:text-red-400 text-[9.5px] font-mono font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/35 text-red-600 dark:text-red-400 text-[9.5px] font-extrabold">
                             DESTRUCTIVE · HUMAN GATE
                           </span>
                         )}
@@ -4141,7 +4141,7 @@ export default function GoogleCloudRemoteMcpStudio({
                                 },
                               };
                       return (
-                        <div className="p-3 space-y-2 text-[11px] font-mono">
+                        <div className="p-3 space-y-2 text-[11px]">
                           <div className="flex flex-wrap items-center gap-2 text-[10.5px]">
                             <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 font-extrabold">
                               POST
@@ -4169,7 +4169,7 @@ export default function GoogleCloudRemoteMcpStudio({
                           </pre>
                           {effectiveWireView === 'INITIALIZE' && serverToolsData?.initializeWire?.rawJsonRpc && (
                             <div className="space-y-1.5 pt-1">
-                              <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
                                 <span className="font-extrabold text-amber-700 dark:text-amber-400">
                                   Server Capability Advertisement Response (HTTP {serverToolsData.initializeWire.httpStatus} · {serverToolsData.initializeWire.latencyMs}ms):
                                 </span>
@@ -4188,7 +4188,7 @@ export default function GoogleCloudRemoteMcpStudio({
                                       'Full initialize MCP wire exchange'
                                     )
                                   }
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                                 >
                                   <Copy className="w-3 h-3" />
                                   <span>Copy Full initialize Wire</span>
@@ -4205,7 +4205,7 @@ export default function GoogleCloudRemoteMcpStudio({
                                 <button
                                   type="button"
                                   onClick={() => setShowToolsListRawResponse((v) => !v)}
-                                  className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                                  className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                                 >
                                   {showToolsListRawResponse
                                     ? 'Hide Full Raw tools/list Server Response'
@@ -4231,7 +4231,7 @@ export default function GoogleCloudRemoteMcpStudio({
                                         'Full tools/list MCP wire exchange'
                                       )
                                     }
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                                   >
                                     <Copy className="w-3 h-3" />
                                     <span>Copy Full tools/list Wire</span>
@@ -4256,7 +4256,7 @@ export default function GoogleCloudRemoteMcpStudio({
                       data-feature-id="MCP_INVOKE_TOOL_CALL"
                       disabled={callingTool}
                       onClick={() => handleInvokeMcpTool(false)}
-                      className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50 ${
+                      className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-50 ${
                         activeToolObj.annotations?.destructiveHint
                           ? 'border border-red-500/45 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400'
                           : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -4293,7 +4293,7 @@ export default function GoogleCloudRemoteMcpStudio({
                           'JSON-RPC cURL command'
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       <span>Copy JSON-RPC cURL</span>
@@ -4305,7 +4305,7 @@ export default function GoogleCloudRemoteMcpStudio({
               {/* Live Tool Call Output */}
               {toolCallResult && (
                 <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/80 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
@@ -4358,7 +4358,7 @@ export default function GoogleCloudRemoteMcpStudio({
       <div id="mcp-demo-triage" className="scroll-mt-24 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+            <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400">
               CROSS-SERVICE REMOTE MCP ORCHESTRATION
             </div>
             <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
@@ -4375,7 +4375,7 @@ export default function GoogleCloudRemoteMcpStudio({
             data-feature-id="MCP_RUN_TRIAGE_CHAIN"
             disabled={runningChain}
             onClick={() => handleRunTriageChain(activeChainId)}
-            className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5" />
             <span>
@@ -4402,10 +4402,10 @@ export default function GoogleCloudRemoteMcpStudio({
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+                    <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       {ch.label}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[9px] font-mono font-bold shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[9px] font-bold shrink-0">
                       {ch.badge}
                     </span>
                   </div>
@@ -4413,7 +4413,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     {ch.description}
                   </p>
                 </div>
-                <div className="text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400">
+                <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400">
                   Click to Execute Live &rarr;
                 </div>
               </div>
@@ -4423,7 +4423,7 @@ export default function GoogleCloudRemoteMcpStudio({
 
         {chainResult && (
           <div className="space-y-3 pt-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                 Chain Telemetry: {chainResult.title}
               </span>
@@ -4435,7 +4435,7 @@ export default function GoogleCloudRemoteMcpStudio({
 
             {/* Actionable Architectural Findings & 1-Click Live Remediations Synthesized from the 4 MCP Servers */}
             {(chainResult.actionableFindings || []).length > 0 && (
-              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-2.5 font-mono text-xs">
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-2 font-extrabold text-amber-700 dark:text-amber-300">
                     <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -4490,7 +4490,7 @@ export default function GoogleCloudRemoteMcpStudio({
                               data-mcp-finding-cli={finding.cliCommand || ''}
                               disabled={busy}
                               onClick={() => handleRemediateTriageFinding(finding)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                             >
                               <Zap className="w-3.5 h-3.5 shrink-0" />
                               <span>{busy ? 'Executing Fix...' : finding.buttonLabel}</span>
@@ -4503,7 +4503,7 @@ export default function GoogleCloudRemoteMcpStudio({
                                 onClick={() =>
                                   copyToClipboard(finding.cliCommand, finding.title)
                                 }
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-md border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-md border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold cursor-pointer"
                               >
                                 <Copy className="w-3.5 h-3.5 shrink-0" />
                                 <span>CLI</span>
@@ -4558,7 +4558,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   key={st.stepId}
                   className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-2"
                 >
-                  <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-extrabold text-blue-600 dark:text-blue-400">
                       {st.serverId}.googleapis.com/mcp &rarr; {st.toolName}
                     </span>
@@ -4675,7 +4675,7 @@ export default function GoogleCloudRemoteMcpStudio({
         <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+              <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400">
                 1-CLICK DEVELOPER IDE EXPORT
               </div>
               <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
@@ -4689,7 +4689,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   type="button"
                   data-feature-id="MCP_IDE_TARGET_BTN"
                   onClick={() => setIdeTarget(t)}
-                  className={`px-3 py-1.5 min-h-[34px] rounded-md text-xs font-mono font-bold cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1.5 min-h-[34px] rounded-md text-xs font-bold cursor-pointer whitespace-nowrap ${
                     ideTarget === t
                       ? 'bg-amber-500 text-zinc-950'
                       : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700'
@@ -4701,7 +4701,7 @@ export default function GoogleCloudRemoteMcpStudio({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <span className="text-zinc-600 dark:text-zinc-400">
               <strong className="text-zinc-900 dark:text-zinc-100">
                 {selectedExportServers.length}
@@ -4761,7 +4761,7 @@ export default function GoogleCloudRemoteMcpStudio({
                   data-mcp-export-endpoint={s.endpointUrl}
                   data-mcp-export-checked={String(checked)}
                   onClick={() => toggleExportServer(s.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-md text-xs font-mono font-bold border cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-md text-xs font-bold border cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                     checked
                       ? 'bg-amber-500 text-zinc-950 border-amber-500'
                       : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
@@ -4789,7 +4789,7 @@ export default function GoogleCloudRemoteMcpStudio({
             onClick={() =>
               copyToClipboard(ideConfigJson, `${ideTarget} Remote MCP Config`)
             }
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:bg-zinc-300 dark:disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-white px-3.5 py-2 text-xs font-mono font-extrabold cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:bg-zinc-300 dark:disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-white px-3.5 py-2 text-xs font-extrabold cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" />
             <span>

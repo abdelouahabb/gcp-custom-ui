@@ -393,7 +393,7 @@ export default function AlloyDbDbaasWorkbench({
 
       {/* Feedback banners */}
       {errorMsg && (
-        <div className="px-3 py-2 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[11px] font-mono flex items-start gap-2">
+        <div className="px-3 py-2 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[11px] flex items-start gap-2">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span className="break-all">{errorMsg}</span>
         </div>
@@ -420,7 +420,7 @@ export default function AlloyDbDbaasWorkbench({
                 <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                   Schema-Aware Gemini 4 NL2SQL Copilot
                 </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
                   DB: {connection.database || "postgres"}
                 </span>
               </div>
@@ -428,7 +428,7 @@ export default function AlloyDbDbaasWorkbench({
                 <select
                   value={nlModel}
                   onChange={(e) => setNlModel(e.target.value)}
-                  className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-800 dark:text-zinc-200"
+                  className="px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] text-zinc-800 dark:text-zinc-200"
                 >
                   <option value="gemini-4-neon">gemini-4-neon (Fast)</option>
                   <option value="gemini-4-carbon">gemini-4-carbon (Deep)</option>
@@ -520,13 +520,13 @@ export default function AlloyDbDbaasWorkbench({
 
             {explainResult && (
               <div className="p-3 rounded-lg border border-blue-500/35 bg-blue-500/[0.04] space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <span className="font-bold text-blue-700 dark:text-blue-300">
                     EXPLAIN (ANALYZE, BUFFERS) — Safe Rolled-Back Execution
                   </span>
                   <span className="text-zinc-500">Top Node: {explainResult.topNodeType || "Plan"}</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-mono">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
                   <div className="p-2 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <div className="text-[10px] text-zinc-500">Planning</div>
                     <div className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -559,7 +559,7 @@ export default function AlloyDbDbaasWorkbench({
                   </div>
                 </div>
                 <details className="text-[11px]">
-                  <summary className="cursor-pointer font-mono text-blue-600 dark:text-blue-400">
+                  <summary className="cursor-pointer text-blue-600 dark:text-blue-400">
                     Inspect Full Execution Plan JSON
                   </summary>
                   <pre className="mt-1.5 p-2.5 rounded-lg bg-zinc-950 text-zinc-200 font-mono text-[10.5px] max-h-60 overflow-auto">
@@ -593,7 +593,7 @@ export default function AlloyDbDbaasWorkbench({
                       value={newDbName}
                       onChange={(e) => setNewDbName(e.target.value)}
                       placeholder="new_app_db"
-                      className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] font-mono text-zinc-900 dark:text-zinc-100 w-36"
+                      className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] text-zinc-900 dark:text-zinc-100 w-36"
                     />
                     <button
                       type="button"
@@ -619,10 +619,10 @@ export default function AlloyDbDbaasWorkbench({
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                          <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                             {db.name}
                           </div>
-                          <div className="text-[10.5px] font-mono text-zinc-500">
+                          <div className="text-[10.5px] text-zinc-500">
                             {db.size} · {db.activeConnections} conn · {db.owner}
                           </div>
                         </div>
@@ -656,7 +656,7 @@ export default function AlloyDbDbaasWorkbench({
                   <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     User Tables & Columns ({schemaData?.tables?.length || 0})
                   </span>
-                  <span className="text-[10.5px] font-mono text-zinc-500">
+                  <span className="text-[10.5px] text-zinc-500">
                     {schemaData?.foreignKeys?.length || 0} foreign key(s) detected
                   </span>
                 </div>
@@ -674,10 +674,10 @@ export default function AlloyDbDbaasWorkbench({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                               {t.schema === "public" ? t.name : `${t.schema}.${t.name}`}
                             </span>
-                            <span className="ml-2 text-[10px] font-mono text-zinc-500">
+                            <span className="ml-2 text-[10px] text-zinc-500">
                               ~{t.estRows} rows · {t.totalSize}
                             </span>
                           </div>
@@ -704,7 +704,7 @@ export default function AlloyDbDbaasWorkbench({
                           ))}
                         </div>
                         {t.indexes.length > 0 && (
-                          <div className="text-[10px] font-mono text-zinc-500 truncate">
+                          <div className="text-[10px] text-zinc-500 truncate">
                             Indexes: {t.indexes.map((ix) => ix.name).join(", ")}
                           </div>
                         )}
@@ -767,10 +767,10 @@ export default function AlloyDbDbaasWorkbench({
                     >
                       <div>
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                          <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                             {ext.name}
                           </span>
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                             {ext.category}
                           </span>
                         </div>
@@ -780,16 +780,16 @@ export default function AlloyDbDbaasWorkbench({
                       </div>
                       <div className="flex items-center justify-between gap-2 pt-1">
                         {ext.installed ? (
-                          <span className="text-[10.5px] font-mono font-bold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+                          <span className="text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" />
                             <span>Installed v{ext.installedVersion}</span>
                           </span>
                         ) : ext.available ? (
-                          <span className="text-[10.5px] font-mono text-zinc-500">
+                          <span className="text-[10.5px] text-zinc-500">
                             Available v{ext.defaultVersion}
                           </span>
                         ) : (
-                          <span className="text-[10.5px] font-mono text-zinc-400">Not in catalog</span>
+                          <span className="text-[10.5px] text-zinc-400">Not in catalog</span>
                         )}
                         {!ext.installed && ext.available && (
                           <button
@@ -822,7 +822,7 @@ export default function AlloyDbDbaasWorkbench({
           ) : (
             <>
               {activityData?.metrics && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
                     <div className="text-[10px] text-zinc-500">Cache Hit Ratio</div>
                     <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -859,7 +859,7 @@ export default function AlloyDbDbaasWorkbench({
                   <div className="text-xs text-zinc-500">No other active client sessions right now.</div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-[11px] font-mono">
+                    <table className="w-full text-left text-[11px]">
                       <thead>
                         <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
                           <th className="py-1 pr-2">PID</th>
@@ -935,7 +935,7 @@ export default function AlloyDbDbaasWorkbench({
                 </div>
                 {activityData?.slowQueries?.length > 0 ? (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-[11px] font-mono">
+                    <table className="w-full text-left text-[11px]">
                       <thead>
                         <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
                           <th className="py-1 pr-2">Calls</th>
@@ -980,7 +980,7 @@ export default function AlloyDbDbaasWorkbench({
               <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                 Cluster Users & Roles ({clusterUsers.length})
               </span>
-              <span className="text-[10px] font-mono text-zinc-500">{cluster.clusterId}</span>
+              <span className="text-[10px] text-zinc-500">{cluster.clusterId}</span>
             </div>
 
             <div className="space-y-1.5">
@@ -990,10 +990,10 @@ export default function AlloyDbDbaasWorkbench({
                   className="px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 flex flex-wrap items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                       {u.userId}
                     </div>
-                    <div className="text-[10px] font-mono text-zinc-500">
+                    <div className="text-[10px] text-zinc-500">
                       {u.userType === "ALLOYDB_IAM_USER" ? "Zero-Password IAM" : "Built-in Password"} ·{" "}
                       {(u.databaseRoles || []).join(", ") || "alloydbsuperuser"}
                     </div>
@@ -1069,7 +1069,7 @@ export default function AlloyDbDbaasWorkbench({
                   <select
                     value={newUserId}
                     onChange={(e) => setNewUserId(e.target.value)}
-                    className="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-900 dark:text-zinc-100"
+                    className="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] text-zinc-900 dark:text-zinc-100"
                   >
                     <option value="">Select Google Account or Service Account…</option>
                     {overview?.activeAccount && (
@@ -1088,14 +1088,14 @@ export default function AlloyDbDbaasWorkbench({
                       value={newUserId}
                       onChange={(e) => setNewUserId(e.target.value)}
                       placeholder="app_writer"
-                      className="flex-1 min-w-[120px] px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-900 dark:text-zinc-100"
+                      className="flex-1 min-w-[120px] px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] text-zinc-900 dark:text-zinc-100"
                     />
                     <input
                       type="password"
                       value={newUserPass}
                       onChange={(e) => setNewUserPass(e.target.value)}
                       placeholder="Initial password"
-                      className="flex-1 min-w-[120px] px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono text-zinc-900 dark:text-zinc-100"
+                      className="flex-1 min-w-[120px] px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] text-zinc-900 dark:text-zinc-100"
                     />
                   </>
                 )}
@@ -1132,7 +1132,7 @@ export default function AlloyDbDbaasWorkbench({
                   <GitBranch className="w-3.5 h-3.5 text-amber-500" />
                   <span>Instant PITR Database Branching / Clone</span>
                 </span>
-                <span className="text-[10px] font-mono text-zinc-500">
+                <span className="text-[10px] text-zinc-500">
                   {cluster.continuousBackupEnabled ? `PITR ${cluster.recoveryWindowDays || 14}d window` : "PITR"}
                 </span>
               </div>
@@ -1142,14 +1142,14 @@ export default function AlloyDbDbaasWorkbench({
                   value={branchClusterId}
                   onChange={(e) => setBranchClusterId(e.target.value)}
                   placeholder={`${cluster.clusterId}-staging`}
-                  className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] font-mono text-zinc-900 dark:text-zinc-100"
+                  className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] text-zinc-900 dark:text-zinc-100"
                 />
                 <input
                   type="text"
                   value={branchTimestamp}
                   onChange={(e) => setBranchTimestamp(e.target.value)}
                   placeholder="ISO timestamp (blank = 2m ago)"
-                  className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] font-mono text-zinc-900 dark:text-zinc-100"
+                  className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] text-zinc-900 dark:text-zinc-100"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1206,7 +1206,7 @@ export default function AlloyDbDbaasWorkbench({
                 clusterBackups.slice(0, 6).map((b) => (
                   <div
                     key={b.backupId}
-                    className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono"
+                    className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 flex flex-wrap items-center justify-between gap-2 text-[11px]"
                   >
                     <div className="min-w-0">
                       <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">{b.backupId}</div>

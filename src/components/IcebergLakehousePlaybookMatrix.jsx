@@ -31,7 +31,7 @@ export function LakehouseTrackBadge({ track = 'GA' }) {
     return (
       <span
         title="Google Cloud ALPHA Track (gcloud alpha / v1alpha): Early Access Preview with no SLA."
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/40 shrink-0"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/40 shrink-0"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
         <span>[ALPHA · EARLY ACCESS]</span>
@@ -42,7 +42,7 @@ export function LakehouseTrackBadge({ track = 'GA' }) {
     return (
       <span
         title="Google Cloud BETA Track (gcloud beta / v1beta): Public Preview undergoing final stabilization."
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 shrink-0"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 shrink-0"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
         <span>[BETA · PUBLIC PREVIEW]</span>
@@ -52,7 +52,7 @@ export function LakehouseTrackBadge({ track = 'GA' }) {
   return (
     <span
       title="Google Cloud GA Track: Generally Available production capability."
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shrink-0"
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shrink-0"
     >
       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
       <span>[GA · PRODUCTION]</span>
@@ -1241,7 +1241,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 max-w-4xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35 text-xs font-mono font-extrabold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35 text-xs font-extrabold">
                 <Layers className="w-3.5 h-3.5" />
                 <span>50-PLAYBOOK APACHE ICEBERG &amp; BORDERLESS LAKEHOUSE MATRIX</span>
               </span>
@@ -1258,19 +1258,19 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               <code className="font-mono">Serverless PySpark 3.5 (Iceberg REST Catalog 1.10)</code>, and{' '}
               <code className="font-mono">gcloud 591.0.0 CLI</code> commands with explicit{' '}
               <strong className="font-mono text-amber-600 dark:text-amber-400">[BETA]</strong> and{' '}
-              <strong className="font-mono text-red-600 dark:text-red-400">[ALPHA]</strong> flags and 1-Tap Cost Gatekeeper protection.
+              <strong className="text-red-600 dark:text-red-400">[ALPHA]</strong> flags and 1-Tap Cost Gatekeeper protection.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-extrabold">
+            <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
               Hybrid: BQ/GCS Direct REST + gcloud 591.0.0 CLI (Online Token Bridged)
             </span>
             <button
               type="button"
               onClick={() => handleProbeEstate(false)}
               disabled={probing}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 text-xs font-mono font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${probing ? 'animate-spin' : ''}`}
@@ -1286,7 +1286,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
 
         {/* Live Probe Summary Bar */}
         {probeResult?.liveEstate && (
-          <div className="mt-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono">
+          <div className="mt-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
             <div className="p-2 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800">
               <div className="text-[10px] text-zinc-500 inline-flex items-center gap-1">
                 <span>BQ Datasets</span>
@@ -1349,7 +1349,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search 50 playbooks (REST Catalog, Trino, Kafka, Omni)..."
-              className="w-full h-9 pl-9 pr-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-blue-500"
+              className="w-full h-9 pl-9 pr-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-blue-500"
             />
           </div>
 
@@ -1360,7 +1360,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               aria-label="Filter by Lakehouse Domain"
               value={selectedDomain}
               onChange={(e) => setSelectedDomain(e.target.value)}
-              className="w-full h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer focus:outline-none focus:border-blue-500"
+              className="w-full h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer focus:outline-none focus:border-blue-500"
             >
               {LAKEHOUSE_DOMAINS.map((dom) => (
                 <option key={dom.id} value={dom.id}>
@@ -1376,7 +1376,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               aria-label="Filter by Release Track"
               value={trackFilter}
               onChange={(e) => setTrackFilter(e.target.value)}
-              className="w-full h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer focus:outline-none focus:border-blue-500"
+              className="w-full h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer focus:outline-none focus:border-blue-500"
             >
               <option value="ALL">Track: All (50)</option>
               <option value="GA">Track: [GA · Prod]</option>
@@ -1396,7 +1396,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                 key={vm.id}
                 type="button"
                 onClick={() => setViewMode(vm.id)}
-                className={`w-full h-7 px-2 rounded-md text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center justify-center truncate ${
+                className={`w-full h-7 px-2 rounded-md text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center truncate ${
                   viewMode === vm.id
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -1410,7 +1410,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
 
         {/* Active Filter Status Pill Row (only shown when a filter/search is active) */}
         {(selectedDomain !== 'ALL' || trackFilter !== 'ALL' || searchQuery.trim() !== '') && (
-          <div className="mt-2.5 pt-2.5 border-t border-zinc-200/80 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+          <div className="mt-2.5 pt-2.5 border-t border-zinc-200/80 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
               <span>
                 Showing <strong className="text-zinc-900 dark:text-zinc-100">{filteredPlaybooks.length}</strong> of 50 playbooks
@@ -1447,11 +1447,11 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
       {viewMode === 'BENTO_MATRIX_GRID' && (
         <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-3 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-200 dark:border-zinc-800">
-            <span className="text-xs font-mono font-extrabold uppercase text-zinc-700 dark:text-zinc-300">
+            <span className="text-xs font-extrabold uppercase text-zinc-700 dark:text-zinc-300">
               50-Playbook Architecture Matrix ({filteredPlaybooks.length} of{' '}
               {ICEBERG_PLAYBOOKS.length} Playbooks Visible)
             </span>
-            <span className="text-[11px] font-mono text-blue-600 dark:text-blue-400">
+            <span className="text-[11px] text-blue-600 dark:text-blue-400">
               Click any playbook card to open its Multi-Engine Code
               Synthesizer
             </span>
@@ -1471,7 +1471,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                 >
                   <div className="space-y-1.5 min-h-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35">
+                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35">
                         PLAYBOOK #{String(pb.num).padStart(2, '0')}
                       </span>
                       <LakehouseTrackBadge track={pb.track} />
@@ -1479,7 +1479,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                     <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-snug">
                       {pb.title}
                     </div>
-                    <div className="text-[10.5px] font-mono text-blue-600 dark:text-blue-400 truncate">
+                    <div className="text-[10.5px] text-blue-600 dark:text-blue-400 truncate">
                       {pb.persona} · {pb.stack}
                     </div>
                     <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
@@ -1494,7 +1494,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                         setSelectedPlaybookId(pb.id);
                         setViewMode('SPLIT_WORKBENCH');
                       }}
-                      className="w-full h-8 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-extrabold flex items-center justify-center gap-1 cursor-pointer"
+                      className="w-full h-8 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <span>Open Workbench</span>
                       <ArrowRight className="w-3 h-3" />
@@ -1505,7 +1505,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                         setSelectedPlaybookId(pb.id);
                         setViewMode('METADATA_XRAY');
                       }}
-                      className="w-full h-8 px-2.5 rounded-md bg-zinc-200/80 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer"
+                      className="w-full h-8 px-2.5 rounded-md bg-zinc-200/80 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <span>Inspect v2 Meta</span>
                     </button>
@@ -1526,7 +1526,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
           <div className="lg:col-span-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-5 space-y-3 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+                <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400">
                   Apache Iceberg Spec v2 · Immutable Metadata &amp; Column-ID
                   Schema Evolution
                 </div>
@@ -1636,14 +1636,14 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               <button
                 type="button"
                 onClick={() => setViewMode('SPLIT_WORKBENCH')}
-                className="w-full h-10 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full h-10 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>Back to Split Playbook Workbench</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('BENTO_MATRIX_GRID')}
-                className="w-full h-10 px-3 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full h-10 px-3 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>View All 50 Playbooks</span>
               </button>
@@ -1653,7 +1653,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
           {/* Right 6 Columns: 64-Prefix GCS Entropy Distribution & Multi-Engine OCC Concurrency Matrix */}
           <div className="lg:col-span-6 space-y-4">
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-5 space-y-3 shadow-sm">
-              <div className="text-[10px] font-mono font-extrabold uppercase text-emerald-600 dark:text-emerald-400">
+              <div className="text-[10px] font-extrabold uppercase text-emerald-600 dark:text-emerald-400">
                 Playbook #22 &amp; #24 · GCS Object Prefix Hash Distribution
                 (write.object-storage.enabled=true)
               </div>
@@ -1661,7 +1661,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                 Zero HTTP 429 Throttling at 500,000+ Parquet Reads/Sec Across 16
                 Hex Prefixes
               </h4>
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 font-mono text-[10px]">
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 text-[10px]">
                 {[
                   '0x0f',
                   '0x1a',
@@ -1696,11 +1696,11 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
             </div>
 
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-5 space-y-3 shadow-sm">
-              <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+              <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400">
                 Playbook #8, #15 &amp; #16 · Multi-Engine Optimistic Concurrency
                 Control (OCC) Matrix
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 {[
                   {
                     engine: 'BigQuery Lakehouse Engine',
@@ -1753,7 +1753,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* Left 5 Columns: Full-Height Dynamic 50-Playbook Directory */}
           <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-3 flex flex-col gap-2.5 h-full shadow-sm">
-            <div className="px-2 py-1.5 flex items-center justify-between text-[11px] font-mono text-zinc-500 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+            <div className="px-2 py-1.5 flex items-center justify-between text-[11px] text-zinc-500 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
               <span>
                 SHOWING {filteredPlaybooks.length} OF {ICEBERG_PLAYBOOKS.length}{' '}
                 LAKEHOUSE PLAYBOOKS
@@ -1779,7 +1779,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35">
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35">
                           PLAYBOOK #{String(pb.num).padStart(2, '0')}
                         </span>
                         <LakehouseTrackBadge track={pb.track} />
@@ -1787,7 +1787,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-2">
                         {pb.title}
                       </div>
-                      <div className="text-[10.5px] font-mono text-blue-600 dark:text-blue-400 truncate">
+                      <div className="text-[10.5px] text-blue-600 dark:text-blue-400 truncate">
                         {pb.persona} · {pb.stack}
                       </div>
                       <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-2">
@@ -1806,12 +1806,12 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-mono font-extrabold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">
                       PLAYBOOK #{String(activePlaybook.num).padStart(2, '0')} OF
                       50
                     </span>
                     <LakehouseTrackBadge track={activePlaybook.track} />
-                    <span className="text-xs font-mono font-bold text-zinc-500">
+                    <span className="text-xs font-bold text-zinc-500">
                       {activePlaybook.persona}
                     </span>
                   </div>
@@ -1851,13 +1851,13 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                     key={st.step}
                     className="h-16 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900/80 flex flex-col justify-between"
                   >
-                    <div className="text-[9.5px] font-mono font-extrabold text-blue-600 dark:text-blue-400 truncate">
+                    <div className="text-[9.5px] font-extrabold text-blue-600 dark:text-blue-400 truncate">
                       {st.step}
                     </div>
-                    <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
                       {st.title}
                     </div>
-                    <div className="text-[10px] font-mono text-zinc-500 truncate">
+                    <div className="text-[10px] text-zinc-500 truncate">
                       {st.meta}
                     </div>
                   </div>
@@ -1865,7 +1865,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               </div>
 
               <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-1">
-                <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+                <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400">
                   Google Cloud Differentiation &amp; Core Architectural Angle (
                   {activePlaybook.stack})
                 </div>
@@ -1877,46 +1877,46 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               {/* Target Lakehouse Parameters (Equal 4-Column Inputs) */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[10px] text-zinc-500 mb-1">
                     BigQuery Dataset:
                   </label>
                   <input
                     type="text"
                     value={datasetId}
                     onChange={(e) => setDatasetId(e.target.value)}
-                    className="w-full h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 text-xs font-mono"
+                    className="w-full h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[10px] text-zinc-500 mb-1">
                     GCS Lakehouse Bucket:
                   </label>
                   <input
                     type="text"
                     value={bucketName}
                     onChange={(e) => setBucketName(e.target.value)}
-                    className="w-full h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 text-xs font-mono"
+                    className="w-full h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[10px] text-zinc-500 mb-1">
                     Iceberg REST Catalog ID:
                   </label>
                   <input
                     type="text"
                     value={catalogId}
                     onChange={(e) => setCatalogId(e.target.value)}
-                    className="w-full h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 text-xs font-mono"
+                    className="w-full h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                  <label className="block text-[10px] text-zinc-500 mb-1">
                     Region:
                   </label>
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    className="w-full h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 text-xs font-mono"
+                    className="w-full h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 text-xs"
                   >
                     <option value="us-central1">us-central1</option>
                     <option value="us-east1">us-east1</option>
@@ -1955,7 +1955,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                         key={ct.id}
                         type="button"
                         onClick={() => setCodeEngineTab(ct.id)}
-                        className={`w-full h-10 px-3 rounded-md text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
+                        className={`w-full h-10 px-3 rounded-md text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                           active
                             ? 'bg-amber-500/15 text-zinc-950 dark:text-white border-amber-500 shadow-sm'
                             : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
@@ -1998,7 +1998,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                         : synthesizedCode.cliCode;
                     copyText(txt, `${activePlaybook.id}_${codeEngineTab}`);
                   }}
-                  className="w-full h-11 px-3 rounded-md text-xs font-mono font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer border border-zinc-200 dark:border-zinc-700"
+                  className="w-full h-11 px-3 rounded-md text-xs font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer border border-zinc-200 dark:border-zinc-700"
                 >
                   {copiedKey === `${activePlaybook.id}_${codeEngineTab}` ? (
                     <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -2020,7 +2020,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       );
                     }
                   }}
-                  className="w-full h-11 px-3 rounded-md text-xs font-mono font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer border border-zinc-200 dark:border-zinc-700"
+                  className="w-full h-11 px-3 rounded-md text-xs font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer border border-zinc-200 dark:border-zinc-700"
                 >
                   <Database className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                   <span className="truncate">Open DDL in BigQuery</span>
@@ -2030,7 +2030,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                   type="button"
                   disabled={playbookCliProbeLoading}
                   onClick={handleRunPlaybookGcloudProbe}
-                  className="w-full h-11 px-3 rounded-md text-xs font-mono font-extrabold bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="w-full h-11 px-3 rounded-md text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 shrink-0 ${
@@ -2056,7 +2056,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       );
                     }
                   }}
-                  className="w-full h-11 px-3 rounded-md text-xs font-mono font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer border border-zinc-200 dark:border-zinc-700"
+                  className="w-full h-11 px-3 rounded-md text-xs font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer border border-zinc-200 dark:border-zinc-700"
                 >
                   <Terminal className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   <span className="truncate">Send CLI to Cloud Shell</span>
@@ -2066,7 +2066,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                   type="button"
                   disabled={executing}
                   onClick={handleExecutePlaybook}
-                  className="w-full h-11 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold shadow-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+                  className="w-full h-11 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
                 >
                   <Play className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">
@@ -2241,11 +2241,11 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
             {/* Equal-Sized 4-Column Interactive Architecture Decision Simulators */}
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-3 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-mono font-extrabold uppercase text-zinc-700 dark:text-zinc-300">
+                <span className="text-xs font-extrabold uppercase text-zinc-700 dark:text-zinc-300">
                   Interactive Lakehouse TCO &amp; Architecture Decision
                   Simulators
                 </span>
-                <span className="text-[11px] font-mono text-zinc-500">
+                <span className="text-[11px] text-zinc-500">
                   4 Live FinOps &amp; Performance Models
                 </span>
               </div>
@@ -2280,7 +2280,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       key={sim.id}
                       type="button"
                       onClick={() => setSimulatorTab(sim.id)}
-                      className={`w-full h-10 px-3 rounded-md text-[11px] font-mono font-bold cursor-pointer border flex items-center justify-center gap-2 transition-all ${
+                      className={`w-full h-10 px-3 rounded-md text-[11px] font-bold cursor-pointer border flex items-center justify-center gap-2 transition-all ${
                         active
                           ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
                           : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
@@ -2296,7 +2296,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               {simulatorTab === 'MIGRATE_VS_FEDERATE' && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                   <div className="space-y-2">
-                    <label className="block text-[11px] font-mono text-zinc-500">
+                    <label className="block text-[11px] text-zinc-500">
                       AWS S3 / Azure ADLS Estate Size (TB):{' '}
                       <strong>{remoteDataTb} TB</strong>
                     </label>
@@ -2309,7 +2309,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       onChange={(e) => setRemoteDataTb(Number(e.target.value))}
                       className="w-full"
                     />
-                    <label className="block text-[11px] font-mono text-zinc-500">
+                    <label className="block text-[11px] text-zinc-500">
                       Monthly Query Volume Scanned (TB/mo):{' '}
                       <strong>{monthlyQueryScansTb} TB/mo</strong>
                     </label>
@@ -2325,7 +2325,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       className="w-full"
                     />
                   </div>
-                  <div className="sm:col-span-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs font-mono">
+                  <div className="sm:col-span-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-500">
                         One-Time S3/ADLS Egress to Migrate:
@@ -2367,7 +2367,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               {simulatorTab === 'BQ_VS_TRINO' && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                   <div className="space-y-2">
-                    <label className="block text-[11px] font-mono text-zinc-500">
+                    <label className="block text-[11px] text-zinc-500">
                       24/7 Self-Managed Trino Worker Nodes (n2-highmem-16):{' '}
                       <strong>{trinoNodesCount} nodes</strong>
                     </label>
@@ -2383,7 +2383,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       className="w-full"
                     />
                   </div>
-                  <div className="sm:col-span-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs font-mono">
+                  <div className="sm:col-span-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-500">
                         24/7 Trino on GKE Cluster Cost:
@@ -2418,7 +2418,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               {simulatorTab === 'HMS_100_MIGRATOR' && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                   <div className="space-y-2">
-                    <label className="block text-[11px] font-mono text-zinc-500">
+                    <label className="block text-[11px] text-zinc-500">
                       Legacy HMS / Delta / Raw Parquet Tables:{' '}
                       <strong>{hmsTablesCount} tables</strong>
                     </label>
@@ -2434,7 +2434,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       className="w-full"
                     />
                   </div>
-                  <div className="sm:col-span-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs font-mono">
+                  <div className="sm:col-span-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-500">
                         Parquet Data Bytes Rewritten (system.add_files):
@@ -2465,7 +2465,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
               {simulatorTab === 'COMPACTION_AUTOCLASS' && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                   <div className="space-y-2">
-                    <label className="block text-[11px] font-mono text-zinc-500">
+                    <label className="block text-[11px] text-zinc-500">
                       Uncompacted Streaming Small Files (&lt;16MB):{' '}
                       <strong>{smallFilesCount.toLocaleString()} files</strong>
                     </label>
@@ -2480,7 +2480,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       }
                       className="w-full"
                     />
-                    <label className="block text-[11px] font-mono text-zinc-500">
+                    <label className="block text-[11px] text-zinc-500">
                       Partitions Older Than 90 Days (Autoclass Coldline/Archive):{' '}
                       <strong>{autoclassColdPct}%</strong>
                     </label>
@@ -2496,7 +2496,7 @@ gcloud dataproc batches submit pyspark gs://${cleanBkt}/jobs/${p.id.toLowerCase(
                       className="w-full"
                     />
                   </div>
-                  <div className="sm:col-span-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs font-mono">
+                  <div className="sm:col-span-2 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-500">
                         After 512MB Bin-Packing (system.rewrite_data_files):

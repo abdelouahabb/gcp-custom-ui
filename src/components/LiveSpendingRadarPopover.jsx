@@ -174,7 +174,7 @@ export default function LiveSpendingRadarPopover({
         onClick={handleToggle}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 h-8 text-[11px] font-mono font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 h-8 text-[11px] font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
           open
             ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
             : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-[#151a25] dark:hover:bg-[#1e2636] text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-[#262e42]'

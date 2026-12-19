@@ -1107,10 +1107,10 @@ main:
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30">
                 CLOUD FUNCTIONS (v1 & v2) + DEMYSTIFIED EVENTARC STUDIO
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                 2M Invocations/Mo Free Tier
               </span>
             </div>
@@ -1132,7 +1132,7 @@ main:
               disabled={iamDoctorBusy}
               onClick={handleRunIamDoctor}
               title="Automatically grant roles/pubsub.publisher to the GCS Service Agent, roles/eventarc.eventReceiver, and roles/run.invoker so v2 Eventarc triggers never fail with Permission Denied"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
             >
               <ShieldCheck className="w-4 h-4" />
               <span>
@@ -1148,7 +1148,7 @@ main:
               disabled={loading}
               onClick={fetchFunctionsOverview}
               title="Refresh live Cloud Functions (v1 & v2), Eventarc triggers, buckets, and Pub/Sub topics"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-zinc-500 dark:text-zinc-400' : ''}`}
@@ -1161,10 +1161,10 @@ main:
         {/* 4 KPI Summary Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-3 rounded-xl bg-white/80 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               2nd Gen (`v2` Eventarc + Cloud Run)
             </div>
-            <div className="text-lg font-extrabold font-mono text-emerald-500 mt-0.5">
+            <div className="text-lg font-extrabold text-emerald-500 mt-0.5">
               {gen2Count} Active
             </div>
             <div className="text-[10px] text-zinc-500">
@@ -1173,10 +1173,10 @@ main:
           </div>
 
           <div className="p-3 rounded-xl bg-white/80 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               1st Gen (`v1` Legacy Functions)
             </div>
-            <div className="text-lg font-extrabold font-mono text-amber-500 mt-0.5">
+            <div className="text-lg font-extrabold text-amber-500 mt-0.5">
               {gen1Count} Legacy
             </div>
             <div className="text-[10px] text-zinc-500">
@@ -1185,10 +1185,10 @@ main:
           </div>
 
           <div className="p-3 rounded-xl bg-white/80 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">
+            <div className="text-[10px] uppercase text-zinc-500">
               Selected Trigger Transport
             </div>
-            <div className="text-xs font-extrabold font-mono text-blue-500 mt-1 truncate">
+            <div className="text-xs font-extrabold text-blue-500 mt-1 truncate">
               {activeRecipe.transportBadge}
             </div>
             <div className="text-[10px] text-zinc-500 truncate">
@@ -1197,10 +1197,10 @@ main:
           </div>
 
           <div className="p-3 rounded-xl bg-white/80 dark:bg-zinc-950/70 border border-emerald-500/30">
-            <div className="text-[10px] font-mono uppercase text-emerald-500">
+            <div className="text-[10px] uppercase text-emerald-500">
               Gen2 Concurrency Savings vs v1
             </div>
-            <div className="text-lg font-extrabold font-mono text-emerald-400 mt-0.5">
+            <div className="text-lg font-extrabold text-emerald-400 mt-0.5">
               -{finopsComparison.savingsPct}% (${finopsComparison.monthlySavings}/mo)
             </div>
             <div className="text-[10px] text-zinc-500">
@@ -1214,14 +1214,14 @@ main:
         {iamDoctorReport && (
           <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-bold font-mono text-emerald-400 flex items-center gap-1.5">
+              <div className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>{iamDoctorReport.message}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIamDoctorReport(null)}
-                className="text-[10px] font-mono text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
+                className="text-[10px] text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
               >
                 Dismiss
               </button>
@@ -1317,7 +1317,7 @@ main:
                     });
                   }
                 }}
-                className={`w-full h-11 px-3 rounded-md text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-between gap-2 text-left ${
+                className={`w-full h-11 px-3 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center justify-between gap-2 text-left ${
                   active
                     ? 'bg-amber-500 text-zinc-950 shadow-sm'
                     : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
@@ -1367,7 +1367,7 @@ main:
           <div className="p-4 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-3.5">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div>
-                <div className="text-xs font-extrabold uppercase tracking-wider font-mono text-amber-500">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-amber-500">
                   Step 1 — Pick Your Trigger: Everyday Recipes or Any Google Cloud Event (130+ Services)
                 </div>
                 <p className="text-[11px] text-zinc-500 mt-0.5">
@@ -1386,7 +1386,7 @@ main:
                       setTriggerCategory('GCS_OBJECT');
                     }
                   }}
-                  className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
                     wizardMode === 'BEGINNER'
                       ? 'bg-amber-500 text-zinc-950 shadow-sm'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1401,7 +1401,7 @@ main:
                     setTriggerCategory('UNIVERSAL_AUDIT');
                     setFnGen('GEN_2');
                   }}
-                  className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
                     wizardMode === 'ADVANCED'
                       ? 'bg-blue-600 text-white shadow-sm'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1433,14 +1433,14 @@ main:
                       }`}
                     >
                       <div>
-                        <div className="text-xs font-extrabold font-mono">
+                        <div className="text-xs font-extrabold">
                           {rec.title}
                         </div>
                         <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400 mt-1 leading-snug">
                           {rec.plainEnglish}
                         </p>
                       </div>
-                      <div className="mt-2 pt-1.5 border-t border-zinc-200/60 dark:border-zinc-800 text-[9.5px] font-mono text-emerald-600 dark:text-emerald-400 truncate">
+                      <div className="mt-2 pt-1.5 border-t border-zinc-200/60 dark:border-zinc-800 text-[9.5px] text-emerald-600 dark:text-emerald-400 truncate">
                         {rec.transportBadge}
                       </div>
                     </button>
@@ -1453,7 +1453,7 @@ main:
                 {/* Architectural FinOps Insight Banner for Advanced Mode */}
                 <div className="p-3 rounded-xl bg-blue-500/[0.08] border border-blue-500/30 flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs text-zinc-700 dark:text-zinc-200">
-                    <span className="font-bold font-mono text-blue-400">
+                    <span className="font-bold text-blue-400">
                       Why Eventarc Universal Triggers Are Game-Changing:
                     </span>{' '}
                     In 1st Gen (`v1`), you could never trigger a function when a{' '}
@@ -1481,7 +1481,7 @@ main:
                         key={grp.id}
                         type="button"
                         onClick={() => setAdvGroupFilter(grp.id)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold cursor-pointer transition-all ${
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition-all ${
                           advGroupFilter === grp.id
                             ? 'bg-blue-600 text-white'
                             : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
@@ -1497,7 +1497,7 @@ main:
                     value={advSearchQuery}
                     onChange={(e) => setAdvSearchQuery(e.target.value)}
                     placeholder="Search e.g. 'vm creation', 'instances.insert', 'firewall', 'iam'..."
-                    className="w-full sm:w-80 h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full sm:w-80 h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
 
@@ -1528,14 +1528,14 @@ main:
                       >
                         <div className="space-y-1">
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-[10px] font-mono font-bold text-blue-400">
+                            <span className="text-[10px] font-bold text-blue-400">
                               {preset.badge}
                             </span>
-                            <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+                            <span className="text-[9.5px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
                               $0 Free
                             </span>
                           </div>
-                          <div className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                          <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                             {preset.title}
                           </div>
                           <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400 leading-snug">
@@ -1544,11 +1544,11 @@ main:
                         </div>
 
                         <div className="mt-2 pt-1.5 border-t border-zinc-200/60 dark:border-zinc-800 space-y-0.5">
-                          <div className="text-[9.5px] font-mono text-blue-500 truncate">
+                          <div className="text-[9.5px] text-blue-500 truncate">
                             svc: {preset.serviceName}
                           </div>
                           <div
-                            className="text-[9.5px] font-mono text-amber-500 truncate"
+                            className="text-[9.5px] text-amber-500 truncate"
                             title={preset.methodName}
                           >
                             method: {preset.methodName}
@@ -1568,7 +1568,7 @@ main:
               <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                  <span className="text-xs font-extrabold font-mono uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                     Step 2 — Visual Eventarc X-Ray: How Your Trigger Actually Works Under the Hood
                   </span>
                 </div>
@@ -1595,7 +1595,7 @@ main:
                     type="button"
                     disabled={Boolean(testingFn)}
                     onClick={() => handleTestCloudEvent(deployedMatch || null)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-50 shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-50 shrink-0"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>
@@ -1615,12 +1615,12 @@ main:
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               {/* Stage 1: Producer */}
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-mono text-amber-400 font-bold">
+                <div className="flex items-center justify-between text-[10px] text-amber-400 font-bold">
                   <span>1. EVENT PRODUCER</span>
                   <span>CloudEvents v1.0</span>
                 </div>
                 <div
-                  className="text-xs font-bold font-mono text-zinc-900 dark:text-white truncate"
+                  className="text-xs font-bold text-zinc-900 dark:text-white truncate"
                   title={
                     triggerCategory === 'UNIVERSAL_AUDIT'
                       ? `${auditServiceName} (${auditMethodName})`
@@ -1654,7 +1654,7 @@ main:
                     : 'bg-emerald-500/10 dark:bg-emerald-950/25 border-emerald-500/30'
                 }`}
               >
-                <div className="flex items-center justify-between text-[10px] font-mono font-bold">
+                <div className="flex items-center justify-between text-[10px] font-bold">
                   <span
                     className={
                       activeRecipe.transportMode === 'CLOUD_AUDIT_LOGS'
@@ -1670,7 +1670,7 @@ main:
                       : '$0 FREE BUS'}
                   </span>
                 </div>
-                <div className="text-xs font-bold font-mono text-zinc-900 dark:text-white">
+                <div className="text-xs font-bold text-zinc-900 dark:text-white">
                   {activeRecipe.transportBadge}
                 </div>
                 <p className="text-[10.5px] text-zinc-700 dark:text-zinc-300 leading-snug">
@@ -1680,11 +1680,11 @@ main:
 
               {/* Stage 3: Eventarc Router & Hidden IAM Roles */}
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-blue-500/30 space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-mono text-blue-400 font-bold">
+                <div className="flex items-center justify-between text-[10px] text-blue-400 font-bold">
                   <span>3. EVENTARC & IAM ROLES</span>
                   <span>{enableRetry ? 'Retry ON' : 'No Retry'}</span>
                 </div>
-                <div className="text-xs font-bold font-mono text-zinc-900 dark:text-white truncate">
+                <div className="text-xs font-bold text-zinc-900 dark:text-white truncate">
                   {triggerCategory === 'GCS_OBJECT'
                     ? gcsEventType
                     : triggerCategory === 'UNIVERSAL_AUDIT'
@@ -1698,7 +1698,7 @@ main:
 
               {/* Stage 4: Function Consumer */}
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-blue-500/30 space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-mono text-blue-400 font-bold">
+                <div className="flex items-center justify-between text-[10px] text-blue-400 font-bold">
                   <span>4. FUNCTION RUNTIME</span>
                   <span>
                     {fnGen === 'GEN_2'
@@ -1706,7 +1706,7 @@ main:
                       : '1x Legacy v1'}
                   </span>
                 </div>
-                <div className="text-xs font-bold font-mono text-zinc-900 dark:text-white truncate">
+                <div className="text-xs font-bold text-zinc-900 dark:text-white truncate">
                   {fnName} ({fnRuntime} · {fnMemory})
                 </div>
                 <p className="text-[10.5px] text-zinc-400 leading-snug">
@@ -1740,7 +1740,7 @@ main:
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
                           isSuccess
                             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
                             : 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/35'
@@ -1748,10 +1748,10 @@ main:
                       >
                         HTTP {httpStatus} · {testEventResult.liveDelivery?.totalLatencyMs}ms
                       </span>
-                      <span className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                      <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                         CloudEvent Trace ({testEventResult.eventId})
                       </span>
-                      <span className="text-[10.5px] font-mono text-zinc-600 dark:text-zinc-400">
+                      <span className="text-[10.5px] text-zinc-600 dark:text-zinc-400">
                         {deliveryLabel}
                       </span>
                     </div>
@@ -1763,7 +1763,7 @@ main:
                           )}%22?project=${encodeURIComponent(projectId)}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                          className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
                         >
                           View in Cloud Logging ↗
                         </a>
@@ -1791,7 +1791,7 @@ main:
                           ].join('\n');
                           copyText(curlCmd, 'CLOUDEVENT_CURL');
                         }}
-                        className="px-2 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-mono font-bold cursor-pointer"
+                        className="px-2 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold cursor-pointer"
                       >
                         Copy Replay curl
                       </button>
@@ -1803,14 +1803,14 @@ main:
                             'CLOUDEVENT_TRACE'
                           )
                         }
-                        className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                        className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
                       >
                         Copy JSON
                       </button>
                       <button
                         type="button"
                         onClick={() => setTestEventResult(null)}
-                        className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                        className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
                       >
                         Close
                       </button>
@@ -1838,7 +1838,7 @@ main:
                   {/* CloudEvent v1.0 Envelope + Live GCP Response Evidence */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                     <div className="space-y-1">
-                      <div className="text-[10px] font-mono font-bold uppercase text-zinc-500">
+                      <div className="text-[10px] font-bold uppercase text-zinc-500">
                         CloudEvents v1.0 Envelope Dispatched
                       </div>
                       <pre className="p-2.5 rounded-lg bg-zinc-950 text-zinc-100 border border-zinc-800 text-[10.5px] font-mono overflow-x-auto max-h-44 leading-relaxed">
@@ -1846,7 +1846,7 @@ main:
                       </pre>
                     </div>
                     <div className="space-y-1">
-                      <div className="text-[10px] font-mono font-bold uppercase text-zinc-500">
+                      <div className="text-[10px] font-bold uppercase text-zinc-500">
                         Live GCP API / Target Response
                       </div>
                       <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-[10.5px] font-mono overflow-x-auto max-h-44 leading-relaxed">
@@ -1863,7 +1863,7 @@ main:
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-7 p-4 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider font-mono text-zinc-800 dark:text-zinc-200">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
                   Step 3 — Configure Function &amp; Trigger
                 </span>
                 <div
@@ -1878,7 +1878,7 @@ main:
                       setFnConcurrency(80);
                       setGcsEventType((prev) => mapGcsEventForGen(prev, 'GEN_2'));
                     }}
-                    className={`h-7 px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap border transition-colors cursor-pointer ${
+                    className={`h-7 px-2.5 rounded-md text-[11px] font-bold whitespace-nowrap border transition-colors cursor-pointer ${
                       fnGen === 'GEN_2'
                         ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500/60'
                         : 'bg-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 border-transparent'
@@ -1903,7 +1903,7 @@ main:
                       setFnConcurrency(1);
                       setGcsEventType((prev) => mapGcsEventForGen(prev, 'GEN_1'));
                     }}
-                    className={`h-7 px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap border transition-colors cursor-pointer disabled:opacity-40 ${
+                    className={`h-7 px-2.5 rounded-md text-[11px] font-bold whitespace-nowrap border transition-colors cursor-pointer disabled:opacity-40 ${
                       fnGen === 'GEN_1'
                         ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500/60'
                         : 'bg-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 border-transparent'
@@ -1916,25 +1916,25 @@ main:
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap">
+                  <label className="block text-[11px] text-zinc-500 mb-1 truncate whitespace-nowrap">
                     Function Name
                   </label>
                   <input
                     type="text"
                     value={fnName}
                     onChange={(e) => setFnName(e.target.value)}
-                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
 
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap">
+                  <label className="block text-[11px] text-zinc-500 mb-1 truncate whitespace-nowrap">
                     Region
                   </label>
                   <select
                     value={fnRegion}
                     onChange={(e) => setFnRegion(e.target.value)}
-                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                   >
                     <option value="us-central1">us-central1 (Iowa · Tier-1)</option>
                     <option value="us-east1">us-east1 (S. Carolina · Tier-1)</option>
@@ -1946,13 +1946,13 @@ main:
                 </div>
 
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap">
+                  <label className="block text-[11px] text-zinc-500 mb-1 truncate whitespace-nowrap">
                     Runtime Engine
                   </label>
                   <select
                     value={fnRuntime}
                     onChange={(e) => setFnRuntime(e.target.value)}
-                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                   >
                     <option value="nodejs22">Node.js 22 LTS (nodejs22)</option>
                     <option value="nodejs20">Node.js 20 LTS (nodejs20)</option>
@@ -1965,10 +1965,10 @@ main:
               {/* Inline Trigger Source Picker (Storage is 1 of 6 selectable triggers, never forced) */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                     Trigger Source (Choose How This Function Runs)
                   </span>
-                  <span className="text-[10px] font-mono text-zinc-400">
+                  <span className="text-[10px] text-zinc-400">
                     Active: {triggerCategory.replace(/_/g, ' ')}
                   </span>
                 </div>
@@ -2003,7 +2003,7 @@ main:
                             setFnConcurrency(80);
                           }
                         }}
-                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold cursor-pointer transition-colors ${
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
                           active
                             ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
                             : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
@@ -2031,11 +2031,11 @@ main:
                   <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-mono font-extrabold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
                           Google Cloud Eventarc v2 Event Catalog
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold border ${
+                          className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold border ${
                             eventarcCatalog.eventarcApiEnabled
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
                               : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35'
@@ -2052,7 +2052,7 @@ main:
                             type="button"
                             disabled={enablingEventarcApi}
                             onClick={handleEnableEventarcApi}
-                            className="px-2 py-0.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[10px] font-mono font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[10px] font-bold cursor-pointer"
                           >
                             {enablingEventarcApi
                               ? 'Enabling...'
@@ -2072,7 +2072,7 @@ main:
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
                       <div className="min-w-0">
-                        <label className="block text-[10.5px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap">
+                        <label className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap">
                           Event Provider ({providers.length} in {fnRegion})
                         </label>
                         <select
@@ -2107,7 +2107,7 @@ main:
                       <div className="min-w-0">
                         <label
                           title='--trigger-event-filters="type=..."'
-                          className="block text-[10.5px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap"
+                          className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
                         >
                           Official v2 Event Type
                         </label>
@@ -2137,7 +2137,7 @@ main:
                     </div>
 
                     {selectedType && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-zinc-500 dark:text-zinc-400">
                         <span className="leading-snug">{selectedType.description}</span>
                         {selectedType.filteringAttributes?.length > 0 && (
                           <span className="shrink-0 text-amber-600 dark:text-amber-300">
@@ -2154,7 +2154,7 @@ main:
               {triggerCategory === 'UNIVERSAL_AUDIT' && (
                 <div className="p-3 rounded-xl bg-blue-500/[0.06] border border-blue-500/30 space-y-2.5">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="text-[11px] font-mono font-bold text-blue-400">
+                    <span className="text-[11px] font-bold text-blue-400">
                       Universal Eventarc Filter Composer (Edit Any GCP Service, Method, or Resource Wildcard)
                     </span>
                     <button
@@ -2165,7 +2165,7 @@ main:
                             '/projects/*/zones/*/instances/prod-*'
                         )
                       }
-                      className="text-[10.5px] font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                      className="text-[10.5px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                       title="Populates an example Eventarc resourceName wildcard filter (--trigger-event-filters-path-pattern) so the function only fires on matching resources instead of the entire project"
                     >
                       Insert Example Filter (e.g. prod-*)
@@ -2176,7 +2176,7 @@ main:
                     <div className="min-w-0">
                       <label
                         title="Google Cloud API serviceName (e.g. compute.googleapis.com, iam.googleapis.com, container.googleapis.com)"
-                        className="block text-[11px] font-mono text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap"
+                        className="block text-[11px] text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap"
                       >
                         GCP Service (`serviceName`)
                       </label>
@@ -2185,14 +2185,14 @@ main:
                         value={auditServiceName}
                         onChange={(e) => setAuditServiceName(e.target.value)}
                         placeholder="compute.googleapis.com"
-                        className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
 
                     <div className="min-w-0">
                       <label
                         title="Audit Log methodName (e.g. v1.compute.instances.insert for VM creation)"
-                        className="block text-[11px] font-mono text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap"
+                        className="block text-[11px] text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap"
                       >
                         API Method (`methodName`)
                       </label>
@@ -2201,14 +2201,14 @@ main:
                         value={auditMethodName}
                         onChange={(e) => setAuditMethodName(e.target.value)}
                         placeholder="v1.compute.instances.insert"
-                        className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
 
                     <div className="min-w-0">
                       <label
                         title="Optional Eventarc path pattern filter (--trigger-event-filters-path-pattern) using * wildcards"
-                        className="block text-[11px] font-mono text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap"
+                        className="block text-[11px] text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap"
                       >
                         Resource Path Wildcard (Optional)
                       </label>
@@ -2217,7 +2217,7 @@ main:
                         value={resourceNamePattern}
                         onChange={(e) => setResourceNamePattern(e.target.value)}
                         placeholder="e.g. /projects/*/zones/*/instances/prod-*"
-                        className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                        className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                       />
                     </div>
                   </div>
@@ -2227,13 +2227,13 @@ main:
               {triggerCategory === 'GCS_OBJECT' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-amber-500/[0.06] border border-amber-500/30 items-end">
                   <div className="min-w-0">
-                    <label className="block text-[11px] font-mono text-amber-600 dark:text-amber-300 mb-1 truncate whitespace-nowrap">
+                    <label className="block text-[11px] text-amber-600 dark:text-amber-300 mb-1 truncate whitespace-nowrap">
                       Target Cloud Storage Bucket
                     </label>
                     <select
                       value={triggerBucket}
                       onChange={(e) => setTriggerBucket(e.target.value)}
-                      className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                      className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                     >
                       {buckets.map((b) => (
                         <option key={b} value={b}>
@@ -2244,7 +2244,7 @@ main:
                   </div>
 
                   <div className="min-w-0">
-                    <label className="block text-[11px] font-mono text-amber-600 dark:text-amber-300 mb-1 truncate whitespace-nowrap">
+                    <label className="block text-[11px] text-amber-600 dark:text-amber-300 mb-1 truncate whitespace-nowrap">
                       Storage Lifecycle Event (
                       {fnGen === 'GEN_1'
                         ? 'v1 Legacy google.storage.object.*'
@@ -2254,7 +2254,7 @@ main:
                     <select
                       value={mapGcsEventForGen(gcsEventType, fnGen)}
                       onChange={(e) => setGcsEventType(e.target.value)}
-                      className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                      className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                     >
                       {(fnGen === 'GEN_1' ? GCS_EVENTS_GEN1 : GCS_EVENTS_GEN2).map(
                         (st) => (
@@ -2271,7 +2271,7 @@ main:
               {triggerCategory === 'PUBSUB_TOPIC' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-blue-500/[0.06] border border-blue-500/30 items-end">
                   <div className="min-w-0">
-                    <label className="block text-[11px] font-mono text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap">
+                    <label className="block text-[11px] text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap">
                       Pub/Sub Topic (Auto-Created if Missing)
                     </label>
                     <input
@@ -2279,17 +2279,17 @@ main:
                       value={triggerTopic}
                       onChange={(e) => setTriggerTopic(e.target.value)}
                       placeholder="orders-events-topic"
-                      className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                      className="w-full h-[34px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                     />
                   </div>
                   <div className="min-w-0">
-                    <label className="block text-[11px] font-mono text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap">
+                    <label className="block text-[11px] text-blue-600 dark:text-blue-300 mb-1 truncate whitespace-nowrap">
                       Retry on Crash / Timeout
                     </label>
                     <button
                       type="button"
                       onClick={() => setEnableRetry((v) => !v)}
-                      className="w-full h-[34px] rounded-md border border-blue-500/40 bg-blue-500/10 px-3 text-xs font-mono text-blue-600 dark:text-blue-300 text-left truncate"
+                      className="w-full h-[34px] rounded-md border border-blue-500/40 bg-blue-500/10 px-3 text-xs text-blue-600 dark:text-blue-300 text-left truncate"
                     >
                       {enableRetry
                         ? 'Exponential Backoff Retry ON (--retry)'
@@ -2302,13 +2302,13 @@ main:
               {/* Scaling & Concurrency Row */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap">
+                  <label className="block text-[11px] text-zinc-500 mb-1 truncate whitespace-nowrap">
                     Memory Limit
                   </label>
                   <select
                     value={fnMemory}
                     onChange={(e) => setFnMemory(e.target.value)}
-                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                   >
                     <option value="256Mi">256Mi</option>
                     <option value="512Mi">512Mi</option>
@@ -2321,7 +2321,7 @@ main:
                 <div className="min-w-0">
                   <label
                     title="2nd Gen allows up to 1,000 concurrent requests per instance; 1st Gen is locked to 1"
-                    className="block text-[11px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap"
+                    className="block text-[11px] text-zinc-500 mb-1 truncate whitespace-nowrap"
                   >
                     Concurrency
                   </label>
@@ -2332,12 +2332,12 @@ main:
                     disabled={fnGen === 'GEN_1'}
                     value={fnGen === 'GEN_1' ? 1 : fnConcurrency}
                     onChange={(e) => setFnConcurrency(Number(e.target.value))}
-                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100 disabled:opacity-50"
+                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100 disabled:opacity-50"
                   />
                 </div>
 
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap">
+                  <label className="block text-[11px] text-zinc-500 mb-1 truncate whitespace-nowrap">
                     Min Inst (0=$0)
                   </label>
                   <input
@@ -2346,12 +2346,12 @@ main:
                     max={50}
                     value={fnMinInstances}
                     onChange={(e) => setFnMinInstances(Number(e.target.value))}
-                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
 
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-mono text-zinc-500 mb-1 truncate whitespace-nowrap">
+                  <label className="block text-[11px] text-zinc-500 mb-1 truncate whitespace-nowrap">
                     Max Inst (Cap)
                   </label>
                   <input
@@ -2360,7 +2360,7 @@ main:
                     max={200}
                     value={fnMaxInstances}
                     onChange={(e) => setFnMaxInstances(Number(e.target.value))}
-                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                    className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
               </div>
@@ -2374,7 +2374,7 @@ main:
                       setCopiedCmd(true);
                       setTimeout(() => setCopiedCmd(false), 1800);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     {copiedCmd ? (
                       <Check className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
@@ -2388,7 +2388,7 @@ main:
                     <button
                       type="button"
                       onClick={() => onRunInShell(gcloudDeployCommand)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono border border-blue-500/40 bg-blue-500/10 text-blue-500 dark:text-blue-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs border border-blue-500/40 bg-blue-500/10 text-blue-500 dark:text-blue-300 cursor-pointer"
                     >
                       <Terminal className="w-3.5 h-3.5" />
                       <span>Send to Cloud Shell</span>
@@ -2400,7 +2400,7 @@ main:
                   type="button"
                   disabled={deploying}
                   onClick={() => handleDeployFunction(null)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-mono font-extrabold bg-amber-500 hover:bg-amber-400 text-zinc-950 shadow-sm cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-zinc-950 shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   <Rocket className="w-4 h-4" />
                   <span>
@@ -2416,7 +2416,7 @@ main:
             <div className="lg:col-span-5 p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3 text-zinc-900 dark:text-zinc-100 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold font-mono text-amber-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
                     <FileCode className="w-4 h-4" />
                     <span>CloudEvents v1.0 Handler Code</span>
                   </span>
@@ -2426,7 +2426,7 @@ main:
                         key={lang}
                         type="button"
                         onClick={() => setCodeLangPreview(lang)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer ${
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
                           codeLangPreview === lang
                             ? 'bg-amber-500 text-zinc-950'
                             : 'text-zinc-400'
@@ -2444,7 +2444,7 @@ main:
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-[10.5px] font-mono text-zinc-400">
+                <div className="text-[10.5px] text-zinc-400">
                   Synthesized Eventarc / Cloud Functions CLI Command:
                 </div>
                 <pre className="p-2.5 rounded-xl bg-zinc-100 dark:bg-black/70 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono text-blue-700 dark:text-blue-300 overflow-x-auto">
@@ -2469,10 +2469,10 @@ main:
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
                 {triggersList.length} Eventarc Triggers
               </span>
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
                 {functionsList.length} Cloud Functions
               </span>
             </div>
@@ -2484,7 +2484,7 @@ main:
               className="scroll-mt-24 p-3.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-950/25 border border-emerald-500/40 space-y-2.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
                     HTTP {testEventResult.liveDelivery?.httpStatus} · {testEventResult.liveDelivery?.totalLatencyMs}ms
                   </span>
@@ -2495,7 +2495,7 @@ main:
                 <button
                   type="button"
                   onClick={() => setTestEventResult(null)}
-                  className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+                  className="px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
                 >
                   Close
                 </button>
@@ -2518,7 +2518,7 @@ main:
 
           {triggersList.length > 0 && (
             <div className="space-y-2">
-              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-500">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-500">
                 Live Eventarc Triggers ({triggersList.length})
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -2535,14 +2535,14 @@ main:
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <span className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                          <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                             {tr.name}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
                             Eventarc · {tr.location}
                           </span>
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-500 space-y-0.5">
+                        <div className="text-[11px] text-zinc-500 space-y-0.5">
                           <div>
                             Destination Cloud Run / Function:{' '}
                             <span className="font-bold text-emerald-400">
@@ -2560,7 +2560,7 @@ main:
                         </div>
                       </div>
                       <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-200/60 dark:border-zinc-800/80">
-                        <span className="text-[10px] font-mono text-zinc-400 truncate">
+                        <span className="text-[10px] text-zinc-400 truncate">
                           gcloud eventarc triggers describe {tr.name} --location={tr.location}
                         </span>
                         <button
@@ -2570,7 +2570,7 @@ main:
                               `gcloud eventarc triggers describe ${tr.name} --location=${tr.location} --project=${projectId}`
                             )
                           }
-                          className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer shrink-0"
+                          className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer shrink-0"
                         >
                           Inspect Trigger
                         </button>
@@ -2596,7 +2596,7 @@ main:
               <button
                 type="button"
                 onClick={() => setActiveSubTab('TRIGGER_WIZARD')}
-                className="px-3.5 py-1.5 rounded-md text-xs font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+                className="px-3.5 py-1.5 rounded-md text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
               >
                 Open Trigger Wizard
               </button>
@@ -2623,7 +2623,7 @@ main:
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`text-xs font-extrabold font-mono ${
+                        className={`text-xs font-extrabold ${
                           isDeletingFn
                             ? 'line-through text-zinc-400'
                             : 'text-zinc-900 dark:text-zinc-100'
@@ -2632,13 +2632,13 @@ main:
                         {fn.name}
                       </span>
                       {isDeletingFn && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-red-500/20 text-red-500 border border-red-500/35 inline-flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/20 text-red-500 border border-red-500/35 inline-flex items-center gap-1">
                           <RefreshCw className="w-2.5 h-2.5 animate-spin" />
                           <span>DELETING…</span>
                         </span>
                       )}
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           fn.generation === 'GEN_2'
                             ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
                             : 'bg-amber-500/15 text-amber-500 border border-amber-500/30'
@@ -2648,12 +2648,12 @@ main:
                           ? '2nd Gen (v2 · Eventarc)'
                           : '1st Gen (v1 Legacy · 1 req/inst)'}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                         {fn.location} · {fn.runtime} · {fn.memory} ·{' '}
                         {fn.concurrency}x concurrency
                       </span>
                     </div>
-                    <div className="text-[11px] font-mono text-zinc-500 truncate">
+                    <div className="text-[11px] text-zinc-500 truncate">
                       Trigger: <span className="text-blue-500">{fn.eventType}</span>
                       {fn.triggerBucket ? ` (gs://${fn.triggerBucket})` : ''}
                       {fn.triggerTopic ? ` (topic: ${fn.triggerTopic})` : ''}
@@ -2665,7 +2665,7 @@ main:
                       type="button"
                       disabled={isDeletingFn}
                       onClick={() => handleTestCloudEvent(fn)}
-                      className="px-2.5 py-1.5 rounded-md text-[11px] font-mono font-bold bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 cursor-pointer disabled:opacity-45"
+                      className="px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 cursor-pointer disabled:opacity-45"
                     >
                       Test CloudEvent
                     </button>
@@ -2692,7 +2692,7 @@ main:
                             enableRetry: true,
                           })
                         }
-                        className="px-3 py-1.5 rounded-md text-[11px] font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-45"
+                        className="px-3 py-1.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-45"
                       >
                         1-Click Upgrade v1 → v2 (-78% Cost)
                       </button>
@@ -2702,7 +2702,7 @@ main:
                       type="button"
                       disabled={isDeletingFn}
                       onClick={() => handleDeleteFunction(fn)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-45"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[11px] font-bold cursor-pointer disabled:opacity-45"
                       title={`Delete ${fn.name}`}
                     >
                       {isDeletingFn ? (
@@ -2737,7 +2737,7 @@ main:
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
-              <div className="flex justify-between text-xs font-mono">
+              <div className="flex justify-between text-xs">
                 <span className="text-zinc-500">Incoming Event Rate:</span>
                 <span className="font-bold text-amber-500">{simRps} events/sec</span>
               </div>
@@ -2752,7 +2752,7 @@ main:
             </div>
 
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
-              <div className="flex justify-between text-xs font-mono">
+              <div className="flex justify-between text-xs">
                 <span className="text-zinc-500">Avg I/O Execution Time:</span>
                 <span className="font-bold text-blue-500">{simDurationMs} ms</span>
               </div>
@@ -2768,7 +2768,7 @@ main:
             </div>
 
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
-              <div className="flex justify-between text-xs font-mono">
+              <div className="flex justify-between text-xs">
                 <span className="text-zinc-500">2nd Gen Concurrency:</span>
                 <span className="font-bold text-emerald-500">
                   {simConcurrency} req/instance
@@ -2789,14 +2789,14 @@ main:
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl border border-red-500/30 bg-red-500/[0.04] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold font-mono text-red-400">
+                <span className="text-xs font-bold text-red-400">
                   1st Gen (`v1` Classic · Concurrency Locked to 1)
                 </span>
-                <span className="text-sm font-extrabold font-mono text-red-400">
+                <span className="text-sm font-extrabold text-red-400">
                   ${finopsComparison.v1Monthly}/mo
                 </span>
               </div>
-              <div className="text-xs font-mono text-zinc-500">
+              <div className="text-xs text-zinc-500">
                 Requires <strong>{finopsComparison.v1ActiveInstances} parallel instances</strong>{' '}
                 running simultaneously · Max timeout 9 mins · No Eventarc CloudEvents standard.
               </div>
@@ -2804,14 +2804,14 @@ main:
 
             <div className="p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/[0.06] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold font-mono text-emerald-400">
+                <span className="text-xs font-bold text-emerald-400">
                   2nd Gen (`v2` Cloud Run Functions + Eventarc)
                 </span>
-                <span className="text-sm font-extrabold font-mono text-emerald-400">
+                <span className="text-sm font-extrabold text-emerald-400">
                   ${finopsComparison.v2Monthly}/mo (Save ${finopsComparison.monthlySavings}/mo)
                 </span>
               </div>
-              <div className="text-xs font-mono text-zinc-500">
+              <div className="text-xs text-zinc-500">
                 Requires only <strong>{finopsComparison.v2ActiveInstances} shared instance(s)</strong>{' '}
                 at {simConcurrency}x concurrency · Max timeout 60 mins · Direct VPC Egress & GCS FUSE support.
               </div>
@@ -2834,7 +2834,7 @@ main:
                   Stop guessing between Eventarc, Pub/Sub, Cloud Tasks, Cloud Workflows, and Cloud Scheduler. Pick the exact right primitive for every pattern:
                 </p>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                 CHOREOGRAPHY VS ORCHESTRATION
               </span>
             </div>
@@ -2882,17 +2882,17 @@ main:
                   className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between space-y-2"
                 >
                   <div className="space-y-1.5">
-                    <div className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       {item.title}
                     </div>
-                    <div className={`px-2 py-0.5 rounded border text-[9.5px] font-mono font-bold inline-block ${item.badgeColor}`}>
+                    <div className={`px-2 py-0.5 rounded border text-[9.5px] font-bold inline-block ${item.badgeColor}`}>
                       {item.pattern}
                     </div>
                     <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
                       {item.useWhen}
                     </p>
                   </div>
-                  <div className="pt-1.5 border-t border-zinc-200 dark:border-zinc-800 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  <div className="pt-1.5 border-t border-zinc-200 dark:border-zinc-800 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                     {item.freeTier}
                   </div>
                 </div>
@@ -2903,29 +2903,29 @@ main:
           {/* Live Cloud Workflows Durable YAML Saga Composer */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-5 p-4 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-3.5">
-              <div className="text-xs font-extrabold font-mono uppercase text-blue-600 dark:text-blue-400">
+              <div className="text-xs font-extrabold uppercase text-blue-600 dark:text-blue-400">
                 Durable Cloud Workflows Saga Composer
               </div>
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Workflow Name
                   </label>
                   <input
                     type="text"
                     value={workflowName}
                     onChange={(e) => setWorkflowName(e.target.value)}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Region
                   </label>
                   <select
                     value={workflowRegion}
                     onChange={(e) => setWorkflowRegion(e.target.value)}
-                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   >
                     <option value="us-central1">us-central1</option>
                     <option value="us-east1">us-east1</option>
@@ -2936,7 +2936,7 @@ main:
                   <button
                     type="button"
                     onClick={() => setWorkflowIncludeCallback((v) => !v)}
-                    className={`p-2 rounded-md border text-[10.5px] font-mono font-bold cursor-pointer ${
+                    className={`p-2 rounded-md border text-[10.5px] font-bold cursor-pointer ${
                       workflowIncludeCallback
                         ? 'border-blue-500 bg-blue-500/15 text-blue-600 dark:text-blue-300'
                         : 'border-zinc-300 dark:border-zinc-700 text-zinc-500'
@@ -2947,7 +2947,7 @@ main:
                   <button
                     type="button"
                     onClick={() => setWorkflowIncludeRetry((v) => !v)}
-                    className={`p-2 rounded-md border text-[10.5px] font-mono font-bold cursor-pointer ${
+                    className={`p-2 rounded-md border text-[10.5px] font-bold cursor-pointer ${
                       workflowIncludeRetry
                         ? 'border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
                         : 'border-zinc-300 dark:border-zinc-700 text-zinc-500'
@@ -2962,7 +2962,7 @@ main:
                 type="button"
                 disabled={workflowBusy}
                 onClick={handleDeployWorkflow}
-                className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 <Rocket className="w-4 h-4" />
                 <span>
@@ -2974,13 +2974,13 @@ main:
 
               {workflowsList.length > 0 && (
                 <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <div className="text-[10px] uppercase text-zinc-500 font-bold">
                     Live Cloud Workflows ({workflowsList.length})
                   </div>
                   {workflowsList.map((w, i) => (
                     <div
                       key={i}
-                      className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs font-mono"
+                      className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs"
                     >
                       <span className="font-bold text-blue-600 dark:text-blue-400">
                         {w.name?.split('/').pop() || w.workflowName}
@@ -2996,7 +2996,7 @@ main:
 
             <div className="lg:col-span-7 p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold font-mono text-blue-400">
+                <span className="text-xs font-extrabold text-blue-400">
                   Generated Cloud Workflows YAML ({workflowName}.yaml)
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -3004,7 +3004,7 @@ main:
                     <button
                       type="button"
                       onClick={() => onRunInShell(workflowArtifacts.cliCmd)}
-                      className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+                      className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                     >
                       Deploy in Cloud Shell
                     </button>
@@ -3012,7 +3012,7 @@ main:
                   <button
                     type="button"
                     onClick={() => copyText(workflowArtifacts.yaml, 'WF_YAML')}
-                    className="px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                   >
                     {copiedKey === 'WF_YAML' ? 'Copied' : 'Copy YAML'}
                   </button>
@@ -3097,7 +3097,7 @@ gcloud pubsub subscriptions pull ${dlqTopicName}-sub --limit=20 --auto-ack --for
                     <h3 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100">
                       Eventarc Advanced Message Bus (`CEL` Filter + Payload Mediation), DLQ Replay Surgeon &amp; 3-Engine Container Sizer
                     </h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                       ZERO WASTED INVOCATIONS · CEL MEDIATION · DLQ AUTO-REPLAY
                     </span>
                   </div>
@@ -3108,7 +3108,7 @@ gcloud pubsub subscriptions pull ${dlqTopicName}-sub --limit=20 --auto-ack --for
               </div>
 
               {/* 4 Controls for Eventarc Advanced Bus & CEL Filter */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-zinc-50 dark:bg-zinc-900/80 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 font-mono text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-zinc-50 dark:bg-zinc-900/80 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs">
                 <div>
                   <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                     Eventarc Message Bus ID
@@ -3177,7 +3177,7 @@ gcloud pubsub subscriptions pull ${dlqTopicName}-sub --limit=20 --auto-ack --for
 
               {/* CEL Filter + Transformation & CLI Workbench */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                <div className="lg:col-span-5 space-y-2.5 font-mono text-xs">
+                <div className="lg:col-span-5 space-y-2.5 text-xs">
                   <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
                     <div className="text-[10px] uppercase font-bold text-blue-600 dark:text-blue-400">
                       1. CEL Enrollment Filter (`--cel-match`)
@@ -3241,14 +3241,14 @@ gcloud pubsub subscriptions pull ${dlqTopicName}-sub --limit=20 --auto-ack --for
               <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       Interactive 3-Engine Container &amp; Serverless Decision Matrix (Function 2nd Gen vs. Cloud Run Service vs. GKE Autopilot)
                     </div>
                     <p className="text-[11px] text-zinc-500">
                       Slide traffic RPS and latency below to see which Google Cloud container runtime wins for your workload:
                     </p>
                   </div>
-                  <div className="flex items-center gap-4 font-mono text-xs">
+                  <div className="flex items-center gap-4 text-xs">
                     <label className="flex items-center gap-1.5">
                       <span className="text-zinc-500">Traffic:</span>
                       <strong>{simRps} RPS</strong>
@@ -3277,7 +3277,7 @@ gcloud pubsub subscriptions pull ${dlqTopicName}-sub --limit=20 --auto-ack --for
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {[
                     {
                       name: '1. Cloud Run Function (2nd Gen)',
@@ -3333,7 +3333,7 @@ gcloud pubsub subscriptions pull ${dlqTopicName}-sub --limit=20 --auto-ack --for
                       <button
                         type="button"
                         onClick={eng.onAction}
-                        className="w-full py-1.5 px-2.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold text-blue-600 dark:text-blue-400 text-left cursor-pointer"
+                        className="w-full py-1.5 px-2.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-bold text-blue-600 dark:text-blue-400 text-left cursor-pointer"
                       >
                         {eng.actionLabel}
                       </button>

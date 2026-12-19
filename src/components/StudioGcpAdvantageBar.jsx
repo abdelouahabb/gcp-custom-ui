@@ -517,10 +517,10 @@ export default function StudioGcpAdvantageBar({
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-mono font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                 {meta.badge}
               </span>
-              <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Direct REST API + gcloud {liveSdkVer} Live Probe (Online Token Bridged)
               </span>
               <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
@@ -570,7 +570,7 @@ export default function StudioGcpAdvantageBar({
                   window.dispatchEvent(new CustomEvent('cloudpulse:navigate-mcp-server', { detail }));
                 }}
                 title={`Jump directly to Official Remote MCP Studio with ${targetMcpId}.googleapis.com/mcp pre-selected`}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer"
               >
                 <Zap className="w-3 h-3 shrink-0" />
                 <span>Inspect via {targetMcpId} MCP</span>
@@ -581,7 +581,7 @@ export default function StudioGcpAdvantageBar({
             type="button"
             disabled={loading}
             onClick={fetchAudit}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
           >
             <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
             <span>Sync Live API</span>
@@ -589,7 +589,7 @@ export default function StudioGcpAdvantageBar({
           <button
             type="button"
             onClick={() => setExpanded((p) => !p)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
           >
             <span>{expanded ? 'Hide Tools' : 'Open Tools'}</span>
             {expanded ? (
@@ -644,7 +644,7 @@ export default function StudioGcpAdvantageBar({
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveVpcTool(tab.id)}
-                      className={`w-full text-left px-3 py-2 rounded-md text-xs font-mono font-bold border transition-all cursor-pointer flex items-center gap-2 ${
+                      className={`w-full text-left px-3 py-2 rounded-md text-xs font-bold border transition-all cursor-pointer flex items-center gap-2 ${
                         active
                           ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                           : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -669,7 +669,7 @@ export default function StudioGcpAdvantageBar({
                 <div className="space-y-2.5">
                   <form
                     onSubmit={handleProveReachability}
-                    className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end font-mono text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
+                    className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
                   >
                     <div>
                       <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
@@ -731,7 +731,7 @@ export default function StudioGcpAdvantageBar({
 
                   {reachabilityResult && (
                     <div
-                      className={`p-3 rounded-xl border font-mono text-xs space-y-1.5 ${
+                      className={`p-3 rounded-xl border text-xs space-y-1.5 ${
                         reachabilityResult.verdict === 'DELIVERED'
                           ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
                           : 'bg-red-500/10 border-red-500/40 text-red-600 dark:text-red-300'
@@ -764,7 +764,7 @@ export default function StudioGcpAdvantageBar({
               {activeVpcTool === 'GLOBAL_SUBNET' && (
                 <form
                   onSubmit={handleCreateGlobalSubnet}
-                  className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end font-mono text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
+                  className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
                 >
                   <div>
                     <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
@@ -835,7 +835,7 @@ export default function StudioGcpAdvantageBar({
               {activeVpcTool === 'ANYCAST_IP' && (
                 <form
                   onSubmit={handleReserveAnycastIp}
-                  className="flex flex-wrap items-end gap-3 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
+                  className="flex flex-wrap items-end gap-3 text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
                 >
                   <div className="flex-1 min-w-[240px]">
                     <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
@@ -862,7 +862,7 @@ export default function StudioGcpAdvantageBar({
               )}
 
               {activeVpcTool === 'LB_CIRCUIT_BREAKERS_591' && (
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5 font-mono text-xs">
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
@@ -1011,7 +1011,7 @@ export default function StudioGcpAdvantageBar({
           {/* DOMAIN 2: CLOUD RUN STUDIO (GPU Scale-to-Zero)                  */}
           {/* =============================================================== */}
           {studioDomain === 'CLOUD_RUN' && (
-            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="space-y-0.5">
                 <div className="font-bold text-zinc-900 dark:text-zinc-100 flex flex-wrap items-center gap-2">
                   <span>
@@ -1073,7 +1073,7 @@ export default function StudioGcpAdvantageBar({
             <div className="space-y-2.5">
               <form
                 onSubmit={handleRunBqTimeTravel}
-                className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end font-mono text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
+                className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
               >
                 <div>
                   <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
@@ -1125,7 +1125,7 @@ export default function StudioGcpAdvantageBar({
               </form>
 
               {timeTravelResult && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 font-mono text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
                   <div className="p-3 rounded-xl bg-zinc-950 text-emerald-400 border border-zinc-800 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold uppercase text-zinc-400">
@@ -1206,7 +1206,7 @@ export default function StudioGcpAdvantageBar({
           {/* =============================================================== */}
           {studioDomain === 'VM' && (
             <div className="space-y-2.5">
-              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <span className="font-bold text-zinc-900 dark:text-zinc-100">
                     Zero-Reboot Live Host Migration (
@@ -1241,7 +1241,7 @@ export default function StudioGcpAdvantageBar({
               </div>
 
               {/* SDK 591.0.0 GA: VM Agent Identity & MIG In-Place Restart */}
-              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 font-mono text-xs">
+              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
@@ -1394,7 +1394,7 @@ export default function StudioGcpAdvantageBar({
                 <button
                   type="button"
                   onClick={() => setActiveIamTool('IAM_SURGEON')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold border cursor-pointer inline-flex items-center gap-2 ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold border cursor-pointer inline-flex items-center gap-2 ${
                     activeIamTool === 'IAM_SURGEON'
                       ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300'
                       : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -1409,7 +1409,7 @@ export default function StudioGcpAdvantageBar({
                 <button
                   type="button"
                   onClick={() => setActiveIamTool('OIDC_FEDERATION')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold border cursor-pointer inline-flex items-center gap-2 ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold border cursor-pointer inline-flex items-center gap-2 ${
                     activeIamTool === 'OIDC_FEDERATION'
                       ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300'
                       : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -1427,7 +1427,7 @@ export default function StudioGcpAdvantageBar({
                 <button
                   type="button"
                   onClick={() => setActiveIamTool('WORKSPACE_KEY_ACCESS_591')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold border cursor-pointer inline-flex items-center gap-2 ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold border cursor-pointer inline-flex items-center gap-2 ${
                     activeIamTool === 'WORKSPACE_KEY_ACCESS_591'
                       ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300'
                       : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -1445,7 +1445,7 @@ export default function StudioGcpAdvantageBar({
               </div>
 
               {activeIamTool === 'IAM_SURGEON' ? (
-                <div className="space-y-2 max-h-60 overflow-y-auto font-mono text-xs">
+                <div className="space-y-2 max-h-60 overflow-y-auto text-xs">
                   {(iamData?.bindings || []).slice(0, 6).map((b, idx) => (
                     <div
                       key={`${b.member}-${idx}`}
@@ -1480,7 +1480,7 @@ export default function StudioGcpAdvantageBar({
                   ))}
                 </div>
               ) : activeIamTool === 'OIDC_FEDERATION' ? (
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 font-mono text-xs">
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                     <div>
                       <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
@@ -1603,7 +1603,7 @@ export default function StudioGcpAdvantageBar({
                   </div>
                 </div>
               ) : (
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
                     <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-extrabold mr-1.5">
                       BETA 591.0.0
@@ -1678,7 +1678,7 @@ export default function StudioGcpAdvantageBar({
           {/* =============================================================== */}
           {studioDomain === 'STORAGE' && (
             <div className="space-y-2">
-              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <span className="font-bold text-zinc-900 dark:text-zinc-100">
                     Live Bucket Audit ({gcsData?.totalBuckets || 0} Buckets):
@@ -1693,7 +1693,7 @@ export default function StudioGcpAdvantageBar({
                   </span>
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
                   <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold shrink-0">
                     GA 591.0.0
@@ -1761,7 +1761,7 @@ export default function StudioGcpAdvantageBar({
           {/* =============================================================== */}
           {studioDomain === 'GKE_FINOPS' && (
             <div className="space-y-2.5">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 font-mono text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                   <div className="text-[10px] font-bold uppercase text-zinc-500">
                     Automatic Sustained-Use Discount (0 Lock-In)
@@ -1805,7 +1805,7 @@ export default function StudioGcpAdvantageBar({
               </div>
 
               {/* SDK 591.0.0 + 592.0.0 GA: Zero-Drain Live Node Updates, Ambient Service Mesh & Dataplane V2 */}
-              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 font-mono text-xs">
+              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">

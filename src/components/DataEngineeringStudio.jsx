@@ -921,13 +921,13 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
                 2026 DATA ENGINEERING STUDIO
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                 GCloud SDK {data.gcloudSdkVersion}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
                 Bronze → Silver → Gold Medallion ELT
               </span>
             </div>
@@ -945,7 +945,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               data-feature-id="DATA_ENG_SYNC_MESH_BTN"
               onClick={fetchOverview}
               disabled={loading}
-              className="px-3.5 py-2 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3.5 py-2 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Sync Data Mesh</span>
@@ -956,44 +956,44 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
         {/* KPI Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800">
           <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono text-blue-600 dark:text-blue-400 uppercase">
+            <div className="text-[10px] text-blue-600 dark:text-blue-400 uppercase">
               Medallion Pipelines
             </div>
-            <div className="text-base font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+            <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
               {data.medallionPipelines?.length || 0} Active
             </div>
           </div>
           <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase">
+            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase">
               BigQuery Datasets
             </div>
-            <div className="text-base font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+            <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
               {data.datasets?.length || 0} Live
             </div>
           </div>
           <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 uppercase">
+            <div className="text-[10px] text-zinc-600 dark:text-zinc-400 uppercase">
               Dataform &amp; dbt Repos
             </div>
-            <div className="text-base font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+            <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
               {data.dataformRepos?.length || 0} Workspaces
             </div>
           </div>
           <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400 uppercase">
+            <div className="text-[10px] text-amber-600 dark:text-amber-400 uppercase">
               Dataplex Scans &amp; Products
             </div>
-            <div className="text-base font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+            <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
               {(data.dataplexScans?.length || 0) +
                 (data.dataProducts?.length || 0)}{' '}
               Governed
             </div>
           </div>
           <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase">
+            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase">
               Composer-Lite Savings
             </div>
-            <div className="text-base font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+            <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
               -$348/mo vs Airflow
             </div>
           </div>
@@ -1002,7 +1002,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
         {/* 9 Symmetrical In-Studio Navigation Tabs (3x3 Equal-Sized Bento Grid — Stays Inside Data Engineering Studio) */}
         <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>Data Engineering Cockpit Modules (Select Module Below):</span>
             </div>
@@ -1097,7 +1097,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   data-feature-id={t.id}
                   onClick={() => setActiveSubTab(t.id)}
                   title={`${t.label} (${t.badge})`}
-                  className={`w-full h-11 px-3 rounded-md text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
+                  className={`w-full h-11 px-3 rounded-md text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                     isActive
                       ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                       : 'bg-zinc-50 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -1196,33 +1196,33 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   Provisions Bronze (Raw), Silver (Deduplicated &amp; PII-Hashed), and Gold (Executive Mart) datasets &amp; tables in 1 click.
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-500 border border-blue-500/30">
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-500 border border-blue-500/30">
                 PHYSICAL BILLING (-54%)
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 mb-1">
                   Pipeline Domain Prefix
                 </label>
                 <input
                   type="text"
                   value={pipelineName}
                   onChange={(e) => setPipelineName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                   placeholder="customer_360_events"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 mb-1">
                   Ingestion Source Type
                 </label>
                 <select
                   value={sourceType}
                   onChange={(e) => setSourceType(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 >
                   <option value="GCS_PARQUET">
                     Cloud Storage Parquet / CSV / JSON (BigLake)
@@ -1240,7 +1240,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 mb-1">
                   Source URI / Bucket Path
                 </label>
                 <div className="flex gap-2">
@@ -1248,7 +1248,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                     type="text"
                     value={sourceUri}
                     onChange={(e) => setSourceUri(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                    className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                   />
                   {data.buckets?.length > 0 && (
                     <select
@@ -1257,7 +1257,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                           setSourceUri(`gs://${e.target.value}/events/*.parquet`);
                         }
                       }}
-                      className="px-2.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-800 dark:text-zinc-200"
+                      className="px-2.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-800 dark:text-zinc-200"
                     >
                       <option value="">Pick Live Bucket...</option>
                       {data.buckets.map((b) => (
@@ -1271,31 +1271,31 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 mb-1">
                   Primary Deduplication Key (`uniqueKey`)
                 </label>
                 <input
                   type="text"
                   value={dedupKey}
                   onChange={(e) => setDedupKey(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 mb-1">
                   Ordering / Partition Timestamp Column
                 </label>
                 <input
                   type="text"
                   value={orderByCol}
                   onChange={(e) => setOrderByCol(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 mb-1">
                   Daily Ingestion Volume: {dataVolumeGbDay} GB/day
                 </label>
                 <input
@@ -1309,13 +1309,13 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono font-bold text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold text-zinc-500 mb-1">
                   Freshness SLA Target
                 </label>
                 <select
                   value={latencySla}
                   onChange={(e) => setLatencySla(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 >
                   <option value="BATCH_15M">Near-Real-Time Micro-Batch (15 min)</option>
                   <option value="HOURLY">Hourly Medallion ELT</option>
@@ -1327,10 +1327,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
             {/* Smart Engine Advisor Card */}
             <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-mono font-extrabold text-blue-600 dark:text-blue-300">
+                <span className="text-xs font-extrabold text-blue-600 dark:text-blue-300">
                   Smart Engine Advisor: {engineRecommendation.engine}
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-500 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500 border border-emerald-500/30">
                   Est. ${engineRecommendation.estMonthlyUsd}/mo
                 </span>
               </div>
@@ -1342,10 +1342,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
             {/* Visual 3-Stage Medallion Preview */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                <div className="text-[10px] font-mono font-bold text-amber-500">
+                <div className="text-[10px] font-bold text-amber-500">
                   STAGE 1 · BRONZE RAW
                 </div>
-                <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white truncate mt-0.5">
+                <div className="text-xs font-extrabold text-zinc-900 dark:text-white truncate mt-0.5">
                   {pipelineName}_bronze_raw
                 </div>
                 <div className="text-[10px] text-zinc-500 mt-1">
@@ -1353,10 +1353,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-500/10 border border-slate-400/30">
-                <div className="text-[10px] font-mono font-bold text-slate-400">
+                <div className="text-[10px] font-bold text-slate-400">
                   STAGE 2 · SILVER CLEANED
                 </div>
-                <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white truncate mt-0.5">
+                <div className="text-xs font-extrabold text-zinc-900 dark:text-white truncate mt-0.5">
                   {pipelineName}_silver_cleaned
                 </div>
                 <div className="text-[10px] text-zinc-500 mt-1">
@@ -1364,10 +1364,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                <div className="text-[10px] font-mono font-bold text-amber-500">
+                <div className="text-[10px] font-bold text-amber-500">
                   STAGE 3 · GOLD MARTS
                 </div>
-                <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white truncate mt-0.5">
+                <div className="text-xs font-extrabold text-zinc-900 dark:text-white truncate mt-0.5">
                   {pipelineName}_gold_marts
                 </div>
                 <div className="text-[10px] text-zinc-500 mt-1">
@@ -1380,7 +1380,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               type="button"
               onClick={handleDeployMedallion}
               disabled={busyAction === 'DEPLOY_MEDALLION'}
-              className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold shadow-lg shadow-blue-600/20 cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-lg shadow-blue-600/20 cursor-pointer disabled:opacity-50"
             >
               {busyAction === 'DEPLOY_MEDALLION'
                 ? 'Provisioning Bronze → Silver → Gold Datasets & Running Initial Dedup MERGE...'
@@ -1394,7 +1394,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               <h3 className="text-sm font-extrabold text-zinc-900 dark:text-white">
                 Active Medallion Lakehouse Pipelines ({data.medallionPipelines?.length || 0})
               </h3>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-500 font-bold">
+              <span className="inline-flex items-center gap-1.5 text-[10px] text-emerald-500 font-bold">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 <span>LIVE BIGQUERY ELT</span>
               </span>
@@ -1408,11 +1408,11 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="font-mono font-extrabold text-xs text-zinc-900 dark:text-white">
+                    <div className="font-extrabold text-xs text-zinc-900 dark:text-white">
                       {p.name}
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
                         {p.status}
                       </span>
                       <button
@@ -1433,11 +1433,11 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                     </div>
                   </div>
 
-                  <div className="text-[11px] font-mono text-zinc-500 truncate">
+                  <div className="text-[11px] text-zinc-500 truncate">
                     Source: {p.sourceUri}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                     <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/25">
                       {p.bronzeDataset}
                     </span>
@@ -1451,7 +1451,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-zinc-500 pt-1 border-t border-zinc-200 dark:border-zinc-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-500 pt-1 border-t border-zinc-200 dark:border-zinc-800">
                     <span>
                       Clean Rows: <strong className="text-emerald-500">{p.rowsProcessed}</strong> · Quarantined Dups: <strong className="text-amber-500">{p.quarantinedRows}</strong>
                     </span>
@@ -1547,7 +1547,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 <button
                   type="button"
                   onClick={() => setDialect('DATAFORM_SQLX')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
                     dialect === 'DATAFORM_SQLX'
                       ? 'bg-blue-600 text-white'
                       : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -1558,7 +1558,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 <button
                   type="button"
                   onClick={() => setDialect('DBT_SQL')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
                     dialect === 'DBT_SQL'
                       ? 'bg-blue-600 text-white'
                       : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -1571,47 +1571,47 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Bronze Source Dataset
                 </label>
                 <input
                   type="text"
                   value={cleanSourceDs}
                   onChange={(e) => setCleanSourceDs(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Bronze Source Table
                 </label>
                 <input
                   type="text"
                   value={cleanSourceTable}
                   onChange={(e) => setCleanSourceTable(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Silver Target Dataset
                 </label>
                 <input
                   type="text"
                   value={cleanTargetDs}
                   onChange={(e) => setCleanTargetDs(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Silver Target Table
                 </label>
                 <input
                   type="text"
                   value={cleanTargetTable}
                   onChange={(e) => setCleanTargetTable(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
             </div>
@@ -1623,7 +1623,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               <button
                 type="button"
                 onClick={() => copyText(generatedTransformationCode, 'sqlx')}
-                className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
+                className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
               >
                 {copiedKey === 'sqlx' ? (
                   <>
@@ -1644,7 +1644,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 type="button"
                 onClick={handleRunAutoCleanSql}
                 disabled={busyAction === 'RUN_SQL'}
-                className="flex-1 py-2.5 px-4 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                className="flex-1 py-2.5 px-4 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 {busyAction === 'RUN_SQL'
                   ? 'Running Auto-Clean & QUALIFY Deduplication on BigQuery...'
@@ -1658,7 +1658,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                       `-- Dataform / dbt Auto-Clean & QUALIFY Deduplication Model (${cleanSourceDs}.${cleanSourceTable} -> ${cleanTargetDs}.${cleanTargetTable})\nSELECT\n  TRIM(CAST(${dedupKey} AS STRING)) AS ${dedupKey},\n  SAFE_CAST(${orderByCol} AS TIMESTAMP) AS ${orderByCol},\n  TO_HEX(SHA256(LOWER(TRIM(CAST(user_email AS STRING))))) AS user_email_sha256,\n  SAFE_CAST(revenue_usd AS NUMERIC) AS revenue_usd\nFROM \`${projectId}.${cleanSourceDs}.${cleanSourceTable}\`\nWHERE ${dedupKey} IS NOT NULL\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY ${dedupKey}\n  ORDER BY ${orderByCol} DESC\n) = 1;`
                     )
                   }
-                  className="py-2.5 px-3.5 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-xs font-mono font-extrabold cursor-pointer transition-colors"
+                  className="py-2.5 px-3.5 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-xs font-extrabold cursor-pointer transition-colors"
                 >
                   Open in BigQuery SQL X-Ray →
                 </button>
@@ -1667,7 +1667,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
 
             {cleanQueryResult && (
               <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono font-bold text-emerald-500">
+                <div className="flex items-center justify-between text-xs font-bold text-emerald-500">
                   <span>
                     ✓ BigQuery Job {cleanQueryResult.jobId} · {cleanQueryResult.totalRows} Deduplicated Rows
                   </span>
@@ -1675,7 +1675,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 </div>
                 {cleanQueryResult.rows?.length > 0 && (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-[11px] font-mono text-left">
+                    <table className="w-full text-[11px] text-left">
                       <thead>
                         <tr className="border-b border-emerald-500/20 text-zinc-400">
                           {(cleanQueryResult.fields || []).map((f) => (
@@ -1731,12 +1731,12 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 value={repoIdInput}
                 onChange={(e) => setRepoIdInput(e.target.value)}
                 placeholder="cloudpulse-medallion-elt"
-                className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
               />
               <select
                 value={repoRegion}
                 onChange={(e) => setRepoRegion(e.target.value)}
-                className="px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                className="px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
               >
                 <option value="us-central1">us-central1</option>
                 <option value="us-east1">us-east1</option>
@@ -1746,7 +1746,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 type="button"
                 onClick={handleCreateDataformRepo}
                 disabled={busyAction === 'CREATE_DATAFORM'}
-                className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 {busyAction === 'CREATE_DATAFORM' ? 'Creating...' : '+ Create Repo'}
               </button>
@@ -1755,7 +1755,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
             <div className="relative flex-1 min-h-[300px]">
               <div className="space-y-2.5 max-h-[340px] lg:max-h-none lg:absolute lg:inset-0 overflow-y-auto pr-1">
                 {(data.dataformRepos || []).length === 0 ? (
-                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500 text-center">
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 text-center">
                     No Dataform repositories yet. Click &ldquo;+ Create Repo&rdquo; above to initialize a live repository &amp;{' '}
                     <code className="px-1 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800">
                       main-workspace
@@ -1769,10 +1769,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                       className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2"
                     >
                       <div>
-                        <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white">
+                        <div className="text-xs font-extrabold text-zinc-900 dark:text-white">
                           {r.id} ({r.region})
                         </div>
-                        <div className="text-[10px] font-mono text-zinc-500">
+                        <div className="text-[10px] text-zinc-500">
                           {r.gitRemote} · Branch: {r.defaultBranch}
                         </div>
                       </div>
@@ -1815,38 +1815,38 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Scan Type
                 </label>
                 <select
                   value={scanType}
                   onChange={(e) => setScanType(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 >
                   <option value="DATA_PROFILE">DATA_PROFILE (Nulls &amp; Dist)</option>
                   <option value="DATA_QUALITY">DATA_QUALITY (Rules Gate)</option>
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Target Dataset
                 </label>
                 <input
                   type="text"
                   value={scanDataset}
                   onChange={(e) => setScanDataset(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Target Table
                 </label>
                 <input
                   type="text"
                   value={scanTable}
                   onChange={(e) => setScanTable(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
             </div>
@@ -1855,7 +1855,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               type="button"
               onClick={handleCreateDataplexScan}
               disabled={busyAction === 'CREATE_SCAN'}
-              className="w-full py-2.5 px-4 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 px-4 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
             >
               {busyAction === 'CREATE_SCAN'
                 ? 'Creating Dataplex Scan via dataplex.googleapis.com/v1...'
@@ -1869,13 +1869,13 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2"
                 >
                   <div>
-                    <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-white">
                       {s.id}{' '}
                       <span className="px-1.5 py-0.5 rounded-full text-[9px] bg-emerald-500/15 text-emerald-500">
                         {s.type}
                       </span>
                     </div>
-                    <div className="text-[10px] font-mono text-zinc-500 truncate max-w-md">
+                    <div className="text-[10px] text-zinc-500 truncate max-w-md">
                       {s.targetResource}
                     </div>
                   </div>
@@ -1907,36 +1907,36 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Data Product Name
                 </label>
                 <input
                   type="text"
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Business Domain
                 </label>
                 <input
                   type="text"
                   value={productDomain}
                   onChange={(e) => setProductDomain(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[10px] text-zinc-500 mb-1">
                   Freshness SLA (Minutes)
                 </label>
                 <input
                   type="number"
                   value={productSla}
                   onChange={(e) => setProductSla(Number(e.target.value))}
-                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
             </div>
@@ -1945,7 +1945,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               type="button"
               onClick={handleCreateDataProduct}
               disabled={busyAction === 'CREATE_PRODUCT'}
-              className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
             >
               {busyAction === 'CREATE_PRODUCT'
                 ? 'Publishing Data Product & Syncing dbt Manifest...'
@@ -1959,13 +1959,13 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2"
                 >
                   <div className="space-y-1">
-                    <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
                       <span>{dp.displayName}</span>
                       <span className="px-2 py-0.5 rounded-full text-[9px] bg-blue-500/15 text-blue-400">
                         Quality {dp.qualityScore}%
                       </span>
                     </div>
-                    <div className="text-[10px] font-mono text-zinc-500">
+                    <div className="text-[10px] text-zinc-500">
                       Domain: {dp.domain} · SLA: {dp.slaFreshnessMinutes}m · dbt Synced:
                     </div>
                   </div>
@@ -1998,7 +1998,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
                 0 BREAKING DOWNSTREAM CHANGES
               </span>
               {onOpenBigQuerySql && (
@@ -2015,7 +2015,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                     const ddl = `-- Zero-Breakage Schema Contract View (${cleanSourceDs}.${cleanSourceTable} -> ${cleanTargetDs}.v_${cleanTargetTable}_contract)\nCREATE OR REPLACE VIEW \`${projectId}.${cleanTargetDs}.v_${cleanTargetTable}_contract\` AS\nSELECT\n${selectLines}\nFROM \`${projectId}.${cleanSourceDs}.${cleanSourceTable}\`\nWHERE ${dedupKey} IS NOT NULL\nQUALIFY ROW_NUMBER() OVER (PARTITION BY ${dedupKey} ORDER BY ${orderByCol} DESC) = 1;`;
                     onOpenBigQuerySql(ddl);
                   }}
-                  className="px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-extrabold cursor-pointer transition-colors"
+                  className="px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer transition-colors"
                 >
                   Synthesize Contract View DDL in BigQuery Studio →
                 </button>
@@ -2024,7 +2024,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 <button
                   type="button"
                   onClick={() => onNavigateTab('CLOUD_SOC')}
-                  className="px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/30 text-[10px] font-bold cursor-pointer"
                 >
                   Audit PII Columns in Cloud SOC →
                 </button>
@@ -2033,7 +2033,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-xs font-mono text-left">
+            <table className="w-full text-xs text-left">
               <thead>
                 <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 text-[10px] uppercase">
                   <th className="py-2 pr-3">Bronze Source Column</th>
@@ -2121,7 +2121,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
 
             <div className="space-y-2.5 max-h-[380px] overflow-y-auto">
               {(data.jobDiagnostics || []).length === 0 ? (
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500">
+                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
                   No recent BigQuery jobs found in this project yet. Run a Medallion provision or Auto-Clean SQL query to populate live job diagnostics!
                 </div>
               ) : (
@@ -2130,7 +2130,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                     key={j.jobId}
                     className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
                   >
-                    <div className="flex items-center justify-between text-xs font-mono">
+                    <div className="flex items-center justify-between text-xs">
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         Job {j.jobId.slice(0, 18)} ({j.statementType})
                       </span>
@@ -2138,10 +2138,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                         {j.bytesProcessed} B · {j.slotMs} slot-ms
                       </span>
                     </div>
-                    <div className="text-[11px] font-mono text-zinc-500 truncate">
+                    <div className="text-[11px] text-zinc-500 truncate">
                       {j.sqlPreview}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono pt-1 border-t border-zinc-200 dark:border-zinc-800">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] pt-1 border-t border-zinc-200 dark:border-zinc-800">
                       <span className="text-amber-500 font-bold">
                         {j.recommendation}
                       </span>
@@ -2174,7 +2174,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   <Workflow className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
                   <span>&ldquo;Composer-Lite&rdquo; Serverless DAG Transpiler (`workflows.googleapis.com/v1`)</span>
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
                   SAVES ~$348/MO
                 </span>
               </div>
@@ -2192,13 +2192,13 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 type="text"
                 value={dagIdInput}
                 onChange={(e) => setDagIdInput(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
               />
               <button
                 type="button"
                 onClick={handleDeployServerlessDag}
                 disabled={busyAction === 'DEPLOY_DAG'}
-                className="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 {busyAction === 'DEPLOY_DAG'
                   ? 'Deploying...'
@@ -2213,10 +2213,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2"
                 >
                   <div>
-                    <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-white">
                       {d.id} ({d.region})
                     </div>
-                    <div className="text-[10px] font-mono text-emerald-500">
+                    <div className="text-[10px] text-emerald-500">
                       State: {d.state} · Saving ~$348/mo vs. Cloud Composer
                     </div>
                   </div>
@@ -2261,7 +2261,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                       key={env}
                       type="button"
                       onClick={() => setDakEnvName(env)}
-                      className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer ${
                         dakEnvName === env
                           ? 'bg-blue-600 text-white'
                           : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -2278,7 +2278,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   <button
                     type="button"
                     onClick={() => setDakFileTab('DEPLOYMENT_YAML')}
-                    className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer ${
                       dakFileTab === 'DEPLOYMENT_YAML'
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -2289,7 +2289,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   <button
                     type="button"
                     onClick={() => setDakFileTab('ORCHESTRATION_YAML')}
-                    className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer ${
                       dakFileTab === 'ORCHESTRATION_YAML'
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -2310,7 +2310,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                         'DAK_YAML'
                       )
                     }
-                    className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-xs font-mono font-bold flex items-center gap-1 cursor-pointer text-zinc-700 dark:text-zinc-300"
+                    className="px-2.5 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-xs font-bold flex items-center gap-1 cursor-pointer text-zinc-700 dark:text-zinc-300"
                   >
                     {copiedKey === 'DAK_YAML' ? (
                       <Check className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
@@ -2323,7 +2323,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                     type="button"
                     onClick={handleDeployDakBundle}
                     disabled={busyAction === 'DAK_DEPLOY'}
-                    className="px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     {busyAction === 'DAK_DEPLOY'
                       ? 'Applying Bundle...'
@@ -2338,7 +2338,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   : dakOrchestrationPipelineYaml}
               </pre>
 
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 flex flex-wrap items-center justify-between gap-2">
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-400 flex flex-wrap items-center justify-between gap-2">
                 <span>
                   Enforced Resource Attribution (`enforcing-resource-attribution` v6): `datacloud: &quot;antigravity&quot;` + `--label datacloud:antigravity`
                 </span>
@@ -2367,21 +2367,21 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
                           {u.kind}
                         </span>
-                        <span className="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 truncate">
+                        <span className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200 truncate">
                           {u.label}
                         </span>
                       </div>
-                      <div className="text-[10px] font-mono text-blue-400 truncate mt-0.5">
+                      <div className="text-[10px] text-blue-400 truncate mt-0.5">
                         {u.uri}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => copyText(u.uri, u.uri)}
-                      className="px-2 py-1 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-blue-500/20 text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer shrink-0"
+                      className="px-2 py-1 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-blue-500/20 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer shrink-0"
                     >
                       {copiedKey === u.uri ? '✓ Copied' : 'Copy URI'}
                     </button>
@@ -2390,7 +2390,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               </div>
 
               <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white">
+                <div className="text-xs font-extrabold text-zinc-900 dark:text-white">
                   Supported `gcloud beta orchestration-pipelines` Resource Types
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[165px] overflow-y-auto">
@@ -2399,7 +2399,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                       key={rt.type}
                       className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
                     >
-                      <div className="text-[10px] font-mono font-bold text-blue-500 truncate">
+                      <div className="text-[10px] font-bold text-blue-500 truncate">
                         {rt.type}
                       </div>
                       <div className="text-[9px] text-zinc-500 line-clamp-2">
@@ -2434,12 +2434,12 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   value={dakSearchQuery}
                   onChange={(e) => setDakSearchQuery(e.target.value)}
                   placeholder="e.g. customer revenue events silver OR system=bigquery type=bigquery-table"
-                  className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
                 <select
                   value={dakSearchMode}
                   onChange={(e) => setDakSearchMode(e.target.value)}
-                  className="px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 >
                   <option value="SEMANTIC">Semantic (--semantic-search)</option>
                   <option value="KEYWORD">Keyword DSL (system=bigquery)</option>
@@ -2448,7 +2448,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   type="button"
                   onClick={handleRunDakSearch}
                   disabled={busyAction === 'DAK_SEARCH'}
-                  className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   {busyAction === 'DAK_SEARCH' ? 'Searching...' : 'Search Catalog'}
                 </button>
@@ -2468,14 +2468,14 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
                           {r.system}
                         </span>
-                        <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-white truncate">
+                        <span className="text-xs font-extrabold text-zinc-900 dark:text-white truncate">
                           {r.displayName}
                         </span>
                       </div>
-                      <div className="text-[10px] font-mono text-blue-500 truncate mt-0.5">
+                      <div className="text-[10px] text-blue-500 truncate mt-0.5">
                         {r.dakUri}
                       </div>
                       <div className="text-[10px] text-zinc-500 truncate">
@@ -2486,7 +2486,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                       <button
                         type="button"
                         onClick={() => copyText(r.dakUri, r.entryName)}
-                        className="px-2.5 py-1 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer shrink-0"
+                        className="px-2.5 py-1 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer shrink-0"
                       >
                         {copiedKey === r.entryName ? '✓ Copied' : 'Copy URI'}
                       </button>
@@ -2500,7 +2500,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                                 `-- Dataplex Semantic Catalog Asset: ${r.displayName} (${r.dakUri})\nSELECT *\nFROM \`${projectId}.${r.displayName.includes('.') ? r.displayName : `analytics_lakehouse.${r.displayName}`}\`\nLIMIT 100;`
                               )
                             }
-                            className="px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-[10px] font-mono font-bold text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer shrink-0"
+                            className="px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-[10px] font-bold text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer shrink-0"
                           >
                             Query in BQ →
                           </button>
@@ -2530,13 +2530,13 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   type="text"
                   value={sparkLogUri}
                   onChange={(e) => setSparkLogUri(e.target.value)}
-                  className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white"
+                  className="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white"
                 />
                 <button
                   type="button"
                   onClick={handleRunSparkRcaDoctor}
                   disabled={busyAction === 'SPARK_RCA'}
-                  className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-zinc-950 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-zinc-950 text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   {busyAction === 'SPARK_RCA'
                     ? 'Streaming...'
@@ -2629,11 +2629,11 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                         }
                       )
                     }
-                    className="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-orange-500/15 hover:bg-orange-500/25 text-orange-700 dark:text-orange-300 border border-orange-500/30 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-orange-500/15 hover:bg-orange-500/25 text-orange-700 dark:text-orange-300 border border-orange-500/30 cursor-pointer"
                   >
                     Open Full Managed Spark Studio →
                   </button>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                     $0.00/HR IDLE
                   </span>
                 </div>
@@ -2641,24 +2641,24 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Batch Job ID
                   </label>
                   <input
                     type="text"
                     value={sparkBatchId}
                     onChange={(e) => setSparkBatchId(e.target.value)}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Region
                   </label>
                   <select
                     value={sparkRegion}
                     onChange={(e) => setSparkRegion(e.target.value)}
-                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   >
                     <option value="us-central1">us-central1 (Iowa)</option>
                     <option value="us-east1">us-east1 (S. Carolina)</option>
@@ -2666,24 +2666,24 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Iceberg Warehouse Bucket
                   </label>
                   <input
                     type="text"
                     value={sparkBucket}
                     onChange={(e) => setSparkBucket(e.target.value)}
-                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono uppercase text-zinc-500 font-bold">
+                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
                     Lakehouse Pattern
                   </label>
                   <select
                     value={sparkTemplate}
                     onChange={(e) => setSparkTemplate(e.target.value)}
-                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
+                    className="mt-1 w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"
                   >
                     <option value="ICEBERG_MEDALLION">
                       Bronze → Silver → Gold BigLake Iceberg
@@ -2701,10 +2701,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
               {/* Cost Comparison Card */}
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30">
-                  <div className="text-[10px] font-mono text-red-500 font-bold uppercase">
+                  <div className="text-[10px] text-red-500 font-bold uppercase">
                     24/7 Dataproc VM Cluster
                   </div>
-                  <div className="text-base font-extrabold font-mono text-red-500 mt-0.5">
+                  <div className="text-base font-extrabold text-red-500 mt-0.5">
                     ~$418.00 / mo
                   </div>
                   <div className="text-[10px] text-zinc-500 mt-0.5">
@@ -2712,10 +2712,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                  <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase">
+                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold uppercase">
                     Dataproc Serverless Batch
                   </div>
-                  <div className="text-base font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                  <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
                     ~$4.80 / mo
                   </div>
                   <div className="text-[10px] text-zinc-500 mt-0.5">
@@ -2728,7 +2728,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 type="button"
                 disabled={busyAction === 'SUBMIT_SPARK'}
                 onClick={handleSubmitServerlessSpark}
-                className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 <Play className="w-4 h-4" />
                 <span>
@@ -2742,14 +2742,14 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 <button
                   type="button"
                   onClick={() => onNavigateTab?.('MANAGED_SPARK_STUDIO', 'SERVERLESS_BATCHES')}
-                  className="px-2.5 py-1.5 rounded-md bg-orange-500/15 hover:bg-orange-500/25 text-[10px] font-mono font-bold text-orange-600 dark:text-orange-300 border border-orange-500/30 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-md bg-orange-500/15 hover:bg-orange-500/25 text-[10px] font-bold text-orange-600 dark:text-orange-300 border border-orange-500/30 cursor-pointer"
                 >
                   Managed Spark Studio →
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveSubTab('ICEBERG_50_MATRIX')}
-                  className="px-2.5 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 >
                   50 Iceberg Playbooks →
                 </button>
@@ -2760,14 +2760,14 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                       ? onOpenBigLakeStudio('COMPACTION_DOCTOR')
                       : onNavigateTab?.('BIGLAKE_STUDIO', 'COMPACTION_DOCTOR')
                   }
-                  className="px-2.5 py-1.5 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-[10px] font-mono font-bold text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-[10px] font-bold text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer"
                 >
                   BigLake Z-Order Compaction →
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigateTab?.('WAVE10_FRONTIER')}
-                  className="px-2.5 py-1.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-[10px] font-bold text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 cursor-pointer"
                 >
                   Spanner Graph Export →
                 </button>
@@ -2776,11 +2776,11 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
 
             {/* Active Serverless Spark Batches */}
             <div className="p-4 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-2.5 shadow-sm">
-              <div className="text-xs font-extrabold font-mono uppercase text-zinc-600 dark:text-zinc-300">
+              <div className="text-xs font-extrabold uppercase text-zinc-600 dark:text-zinc-300">
                 Serverless Spark Batches ({sparkBatches.length})
               </div>
               {sparkBatches.length === 0 ? (
-                <div className="text-xs text-zinc-500 font-mono py-3 text-center">
+                <div className="text-xs text-zinc-500 py-3 text-center">
                   No Serverless Spark batches submitted yet. Click above to submit or preview the PySpark + Iceberg blueprint.
                 </div>
               ) : (
@@ -2788,7 +2788,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   {sparkBatches.map((b, i) => (
                     <div
                       key={i}
-                      className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs font-mono"
+                      className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
                     >
                       <div>
                         <div className="font-bold text-blue-600 dark:text-blue-400">
@@ -2812,7 +2812,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
           <div className="lg:col-span-7 space-y-4">
             <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-extrabold font-mono text-blue-400 flex items-center gap-1.5">
+                <div className="text-xs font-extrabold text-blue-400 flex items-center gap-1.5">
                   <FileCode className="w-4 h-4 text-zinc-400" />
                   <span>
                     PySpark 3.5 + BigLake Apache Iceberg Medallion Script ({sparkBatchId}.py)
@@ -2821,7 +2821,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 <button
                   type="button"
                   onClick={() => copyText(sparkArtifacts.pysparkCode, 'PYSPARK_CODE')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                 >
                   {copiedKey === 'PYSPARK_CODE' ? (
                     <Check className="w-3 h-3 text-emerald-400" />
@@ -2837,7 +2837,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
 
               <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono font-bold text-zinc-400">
+                  <span className="text-[11px] font-bold text-zinc-400">
                     Reproducible `gcloud dataproc batches submit pyspark` Command:
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -2845,7 +2845,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                       <button
                         type="button"
                         onClick={() => onRunInShell(sparkArtifacts.cliCmd)}
-                        className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+                        className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                       >
                         Run in Cloud Shell
                       </button>
@@ -2853,7 +2853,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                     <button
                       type="button"
                       onClick={() => copyText(sparkArtifacts.cliCmd, 'SPARK_CLI')}
-                      className="px-2.5 py-1 rounded-md text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                      className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                     >
                       {copiedKey === 'SPARK_CLI' ? 'Copied' : 'Copy CLI'}
                     </button>
@@ -2879,10 +2879,10 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
           <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-mono font-extrabold uppercase tracking-wider">
+                <span className="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
                   100% Native Google Cloud Lakehouse Workspace
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 text-[10px] font-mono font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold">
                   BigFrames (`bigframes.pandas`) · BigQuery `AI.FORECAST` (TimesFM) &amp; `AI.GENERATE_TABLE` (Gemini 2.5 Flash) · Dataform SQLX Assertions · Vertex AI Model Registry
                 </span>
               </div>
@@ -2893,7 +2893,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                     ? onOpenBigLakeStudio('DATABRICKS_UNITY_BRIDGE')
                     : onNavigateTab?.('BIGLAKE_STUDIO', 'DATABRICKS_UNITY_BRIDGE')
                 }
-                className="px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-blue-500/50 text-zinc-800 dark:text-zinc-200 text-[11px] font-mono font-semibold cursor-pointer"
+                className="px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-blue-500/50 text-zinc-800 dark:text-zinc-200 text-[11px] font-semibold cursor-pointer"
               >
                 Need Cross-Cloud Federation? Open Unity &amp; Glue Bridge →
               </button>
@@ -2909,7 +2909,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
             </p>
 
             {/* 4-Pillar Side-by-Side Architecture Mapping Table */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 font-mono text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 text-xs">
               {[
                 {
                   code: 'P01',
@@ -2964,14 +2964,14 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
           <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+                <div className="text-xs font-extrabold uppercase text-blue-600 dark:text-blue-400">
                   Multi-Engine Interactive Lakehouse Notebook (`%%bqsql` + `bigframes.pandas` + `AI.FORECAST` + `AI.GENERATE_TABLE`)
                 </div>
                 <p className="text-[11px] text-zinc-500 mt-0.5">
                   Select any cell in the Lakehouse workflow below to inspect, copy, or execute live against project <code className="font-mono font-bold">{projectId}</code>.
                 </p>
               </div>
-              <div className="text-[10px] font-mono text-zinc-500">
+              <div className="text-[10px] text-zinc-500">
                 Target Dataset: <strong className="text-zinc-800 dark:text-zinc-200">{projectId}.{cleanTargetDs}</strong> · Bucket: <strong className="text-zinc-800 dark:text-zinc-200">gs://{sparkBucket}</strong>
               </div>
             </div>
@@ -3010,7 +3010,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                     key={cell.id}
                     type="button"
                     onClick={() => setLakehouseActiveCell(cell.id)}
-                    className={`w-full h-11 px-3 rounded-md border text-left font-mono transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                    className={`w-full h-11 px-3 rounded-md border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                       isSelected
                         ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
                         : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-blue-500/50'
@@ -3168,7 +3168,7 @@ FROM ML.EVALUATE(MODEL \`${projectId}.${cleanTargetDs}.customer_ltv_boosted_tree
                 <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+                      <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                         {activeCellObj.badge}
                       </div>
                       <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
@@ -3180,7 +3180,7 @@ FROM ML.EVALUATE(MODEL \`${projectId}.${cleanTargetDs}.customer_ltv_boosted_tree
                         <button
                           type="button"
                           onClick={() => onOpenBigQuerySql(runnableSql)}
-                          className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-mono font-bold cursor-pointer"
+                          className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
                         >
                           Run Cell Live in BigQuery Studio →
                         </button>
@@ -3197,7 +3197,7 @@ FROM ML.EVALUATE(MODEL \`${projectId}.${cleanTargetDs}.customer_ltv_boosted_tree
                                 : `python3 -c ${JSON.stringify(activeCellObj.code)}`
                             )
                           }
-                          className="px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[11px] font-mono font-bold cursor-pointer"
+                          className="px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[11px] font-bold cursor-pointer"
                         >
                           Execute in Cloud Shell
                         </button>
@@ -3205,7 +3205,7 @@ FROM ML.EVALUATE(MODEL \`${projectId}.${cleanTargetDs}.customer_ltv_boosted_tree
                       <button
                         type="button"
                         onClick={() => copyText(activeCellObj.code, 'LAKEHOUSE_CELL')}
-                        className="px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-[11px] font-mono font-semibold cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-[11px] font-semibold cursor-pointer"
                       >
                         {copiedKey === 'LAKEHOUSE_CELL' ? 'Copied!' : 'Copy Cell'}
                       </button>
@@ -3223,20 +3223,20 @@ FROM ML.EVALUATE(MODEL \`${projectId}.${cleanTargetDs}.customer_ltv_boosted_tree
           <div className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 space-y-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400">
+                <div className="text-xs font-extrabold uppercase text-blue-600 dark:text-blue-400">
                   Module 2 · Declarative Pipeline Engine — Replace `@dlt.expect` with $0.00 Google Cloud Dataform SQLX + BigLake Iceberg
                 </div>
                 <p className="text-[11px] text-zinc-500 mt-0.5">
                   Toggle declarative data quality expectations below to synthesize both the legacy `@dlt.table` specification and its 100% free Google Cloud Dataform SQLX + BigQuery live assertion verification query.
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-extrabold">
+              <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
                 Dataform Orchestration Fee: $0.00/mo
               </span>
             </div>
 
             {/* 4 Equal-Width Expectation Toggles */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
               {[
                 {
                   id: 'NON_NULL',
@@ -3284,7 +3284,7 @@ FROM ML.EVALUATE(MODEL \`${projectId}.${cleanTargetDs}.customer_ltv_boosted_tree
               {/* Left: Legacy DLT Code */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold text-zinc-500">
+                  <span className="text-[11px] font-bold text-zinc-500">
                     Legacy Proprietary `@dlt.table` (Requires Paid DLT Compute DBUs)
                   </span>
                 </div>
@@ -3308,7 +3308,7 @@ ${dltExpectNonNull ? `@dlt.expect_or_drop("valid_${dedupKey}", "${dedupKey} IS N
               {/* Right: 100% Native Google Cloud Dataform SQLX + BigLake Iceberg */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono font-extrabold text-emerald-700 dark:text-emerald-400">
+                  <span className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400">
                     100% Native GCP Dataform SQLX + BigLake Iceberg ($0.00 Orchestration)
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -3320,7 +3320,7 @@ ${dltExpectNonNull ? `@dlt.expect_or_drop("valid_${dedupKey}", "${dedupKey} IS N
                             `-- Live BigQuery Data Quality Assertion Verification for ${projectId}.${cleanTargetDs}.${cleanTargetTable}\nSELECT\n  COUNT(*) AS total_rows,\n  COUNTIF(${dedupKey} IS NULL OR ${orderByCol} IS NULL) AS null_key_violations,\n  COUNT(*) - COUNT(DISTINCT ${dedupKey}) AS duplicate_key_violations,\n  COUNTIF(revenue_usd < 0) AS negative_revenue_violations\nFROM \`${projectId}.${cleanTargetDs}.${cleanTargetTable}\`;`
                           )
                         }
-                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-mono font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold cursor-pointer"
                       >
                         Verify Assertions in BigQuery →
                       </button>
@@ -3374,7 +3374,7 @@ WHERE 1=1${dltExpectNonNull ? `\n  AND ${dedupKey} IS NOT NULL AND ${orderByCol}
                 <h3 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white">
                   Real-Time Streaming Lakehouse: Pub/Sub → Dataflow Prime vs. Direct BigQuery Sub → BigLake Apache Iceberg
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   EXACTLY-ONCE STREAMING · VERTICAL AUTOSCALING · AUTO-COMPACTION
                 </span>
               </div>
@@ -3426,7 +3426,7 @@ WHERE 1=1${dltExpectNonNull ? `\n  AND ${dedupKey} IS NOT NULL AND ${orderByCol}
                     setProvisioningStreamTable(false);
                   }
                 }}
-                className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>
@@ -3439,7 +3439,7 @@ WHERE 1=1${dltExpectNonNull ? `\n  AND ${dedupKey} IS NOT NULL AND ${orderByCol}
           </div>
 
           {/* Interactive Streaming Throughput & Commit Interval Sliders */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-zinc-50 dark:bg-[#131314] p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 font-mono text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-zinc-50 dark:bg-[#131314] p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs">
             <div>
               <label className="block text-[10px] uppercase text-zinc-500 mb-1">
                 Pub/Sub Throughput:{' '}
@@ -3567,19 +3567,19 @@ WHERE 1=1${dltExpectNonNull ? `\n  AND ${dedupKey} IS NOT NULL AND ${orderByCol}
                       <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                         {card.title}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
                         {card.badge}
                       </span>
                     </div>
 
-                    <div className="text-lg font-black font-mono text-emerald-600 dark:text-emerald-400">
+                    <div className="text-lg font-black text-emerald-600 dark:text-emerald-400">
                       ~${card.monthlyUsd}/mo{' '}
                       <span className="text-[10px] font-normal text-zinc-500">
                         at {streamThroughputMbSec} MB/s
                       </span>
                     </div>
 
-                    <ul className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300 space-y-1">
+                    <ul className="text-[11px] text-zinc-600 dark:text-zinc-300 space-y-1">
                       {card.bullets.map((b, i) => (
                         <li key={i}>{b}</li>
                       ))}
@@ -3593,7 +3593,7 @@ WHERE 1=1${dltExpectNonNull ? `\n  AND ${dedupKey} IS NOT NULL AND ${orderByCol}
                     <button
                       type="button"
                       onClick={() => onRunInShell?.(card.cli)}
-                      className="py-1.5 px-2 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-mono font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      className="py-1.5 px-2 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Terminal className="w-3 h-3 text-emerald-400" />
                       <span>Run in Shell</span>
@@ -3602,7 +3602,7 @@ WHERE 1=1${dltExpectNonNull ? `\n  AND ${dedupKey} IS NOT NULL AND ${orderByCol}
                     <button
                       type="button"
                       onClick={() => onOpenBigQuerySql?.(card.sql)}
-                      className="py-1.5 px-2 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-mono font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      className="py-1.5 px-2 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3" />
                       <span>Query in X-Ray →</span>

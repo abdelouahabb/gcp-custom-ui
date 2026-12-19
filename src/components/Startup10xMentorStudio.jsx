@@ -449,11 +449,11 @@ export default function Startup10xMentorStudio({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 max-w-3xl">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10.5px] font-mono font-extrabold uppercase tracking-wider shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10.5px] font-extrabold uppercase tracking-wider shadow-xs">
                 <Rocket className="w-3.5 h-3.5" />
                 <span>GOOGLE FOR STARTUPS 10X ARCHITECT &amp; RUNWAY GUARD</span>
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-bold">
                 100% Live Control-Plane Telemetry · Zero Synthetic Burn
               </span>
             </div>
@@ -475,7 +475,7 @@ export default function Startup10xMentorStudio({
               data-feature-id="STARTUP_10X_CREDIT_TIER_SELECT"
               value={creditTierUsd}
               onChange={(e) => setCreditTierUsd(Number(e.target.value))}
-              className="h-9 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer"
+              className="h-9 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer"
             >
               {STARTUP_CREDIT_TIERS.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -489,7 +489,7 @@ export default function Startup10xMentorStudio({
               data-feature-id="STARTUP_10X_EXPORT_PACKET"
               onClick={handleExportFounderPacket}
               title="Download Investor Due-Diligence, Unit Economics & SOC2 Evidence Report (.md)"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-mono font-extrabold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-extrabold cursor-pointer"
             >
               <span>Export VC &amp; SOC2 Packet (.md)</span>
             </button>
@@ -500,7 +500,7 @@ export default function Startup10xMentorStudio({
               disabled={loading}
               onClick={fetchStartupAudit}
               title="Re-scan live Compute Engine, Cloud Run, Cloud SQL, GCS, BigQuery, Quotas, 24h 429s, VPC Firewalls, and IAM bindings"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold shadow-xs cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -515,7 +515,7 @@ export default function Startup10xMentorStudio({
         {/* ==================================================================== */}
         <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-mono font-extrabold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
               Select Scaling Pillar ({activeModule === 'ALL' ? 'Showing All 5 Pillars' : activeModule})
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -524,7 +524,7 @@ export default function Startup10xMentorStudio({
                 data-feature-id="STARTUP_10X_GEMINI_CTO_MENTOR"
                 disabled={loadingMentor}
                 onClick={handleRunGeminiMentor}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-extrabold shadow-xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold shadow-xs cursor-pointer disabled:opacity-50"
               >
                 <Sparkles
                   className={`w-3 h-3 ${loadingMentor ? 'animate-spin' : ''}`}
@@ -542,7 +542,7 @@ export default function Startup10xMentorStudio({
                     prev === 'ALL' ? 'COLD_START_VPC_LAG' : 'ALL'
                   )
                 }
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono font-extrabold border cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-extrabold border cursor-pointer transition-colors ${
                   activeModule === 'ALL'
                     ? 'bg-amber-500/15 border-amber-500 text-zinc-950 dark:text-zinc-100 shadow-xs'
                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/40'
@@ -579,7 +579,7 @@ export default function Startup10xMentorStudio({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold shrink-0 ${
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${
                         isSelected
                           ? 'bg-amber-500 text-zinc-950'
                           : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
@@ -592,7 +592,7 @@ export default function Startup10xMentorStudio({
                         {m.title}
                       </div>
                       <div
-                        className={`text-[10.5px] font-mono truncate ${
+                        className={`text-[10.5px] truncate ${
                           isSelected
                             ? 'text-amber-700 dark:text-amber-300'
                             : 'text-zinc-500 dark:text-zinc-400'
@@ -781,7 +781,7 @@ export default function Startup10xMentorStudio({
         {/* Score Deduction Breakdown Pills (Clickable to jump to relevant pillar) */}
         {scoreDeductions.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400">
+            <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400">
               Live Deductions:
             </span>
             {scoreDeductions.map((ded, idx) => {
@@ -813,7 +813,7 @@ export default function Startup10xMentorStudio({
                   type="button"
                   onClick={() => jumpToPillar(targetPillar)}
                   title={`Click to inspect & remediate: ${ded}`}
-                  className="px-2 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-500/60 text-amber-700 dark:text-amber-300 text-[10px] font-mono transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-500/60 text-amber-700 dark:text-amber-300 text-[10px] transition-colors cursor-pointer"
                 >
                   {ded} &rarr;
                 </button>
@@ -824,7 +824,7 @@ export default function Startup10xMentorStudio({
 
         {/* Compact Collapsible Zero-Sniffing WebCrypto Enclave & Live Gemini CTO Verdict */}
         <details className="group rounded-lg bg-zinc-50/70 dark:bg-[#0d111a] border border-zinc-200/80 dark:border-slate-800/80 px-3 py-2 text-xs">
-          <summary className="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-zinc-600 dark:text-zinc-300">
+          <summary className="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-300">
             <span className="inline-flex items-center gap-1.5 font-bold text-indigo-600 dark:text-indigo-400">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Configure Gemini CTO Mentor &amp; WebCrypto API Key Enclave</span>
@@ -848,7 +848,7 @@ export default function Startup10xMentorStudio({
 
         {mentorAdvice?.advice && (
           <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-indigo-500/30 space-y-2.5 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-[10px] font-extrabold">
                   LIVE GEMINI CTO VERDICT
@@ -860,7 +860,7 @@ export default function Startup10xMentorStudio({
               <button
                 type="button"
                 onClick={() => setMentorAdvice(null)}
-                className="text-[10px] font-mono text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                className="text-[10px] text-zinc-400 hover:text-zinc-200 cursor-pointer"
               >
                 Dismiss
               </button>
@@ -924,7 +924,7 @@ export default function Startup10xMentorStudio({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-mono text-[10px] font-extrabold">
+                <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold">
                   PILLAR 01
                 </span>
                 <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -940,14 +940,14 @@ export default function Startup10xMentorStudio({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('VM_SSH')}
-                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
                 >
                   Open VM Studio ↗
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigateTab('CLOUD_RUN')}
-                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
                 >
                   Open Cloud Run Studio ↗
                 </button>
@@ -958,7 +958,7 @@ export default function Startup10xMentorStudio({
           {/* Live Compute Engine VMs in Project */}
           {vmFindings.length > 0 && (
             <div className="space-y-2">
-              <div className="text-xs font-mono font-extrabold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+              <div className="text-xs font-extrabold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
                 <Server className="w-3.5 h-3.5 text-blue-500" />
                 <span>Live Compute Engine VMs ({vmFindings.length})</span>
               </div>
@@ -970,24 +970,24 @@ export default function Startup10xMentorStudio({
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50">
+                        <span className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50">
                           {vm.name}
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-mono font-bold text-zinc-800 dark:text-zinc-200">
+                        <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
                           {vm.machineType} · {vm.zone}
                         </span>
                         {vm.isAlwaysFreeEligible ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-extrabold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold">
                             <Check className="w-3 h-3 shrink-0" />
                             <span>$0.00/mo Always-Free Eligible</span>
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[10px] font-mono font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[10px] font-bold">
                             Est. ${vm.monthlyCostUsd}/mo ({vm.provisioningModel})
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+                      <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
                         Status: <strong>{vm.status}</strong> · Public IP:{' '}
                         {vm.hasPublicIp ? 'Yes (Check IAP Firewall)' : 'Internal Only'}
                       </div>
@@ -1000,7 +1000,7 @@ export default function Startup10xMentorStudio({
 
           {/* Live Cloud Run Services */}
           <div className="space-y-2">
-            <div className="text-xs font-mono font-extrabold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+            <div className="text-xs font-extrabold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
               <Cpu className="w-3.5 h-3.5 text-blue-500" />
               <span>Live Cloud Run v2 Services ({cloudRunFindings.length})</span>
             </div>
@@ -1019,25 +1019,25 @@ export default function Startup10xMentorStudio({
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50">
+                      <span className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50">
                         {svc.name}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-mono text-zinc-700 dark:text-zinc-300">
+                      <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] text-zinc-700 dark:text-zinc-300">
                         {svc.region}
                       </span>
                       {svc.startupCpuBoost ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
                           <Check className="w-3 h-3 shrink-0" />
                           <span>CPU Boost ON (~420ms boot)</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold">
                           <AlertTriangle className="w-3 h-3 shrink-0" />
                           <span>CPU Boost OFF (~1,850ms cold start)</span>
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+                    <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
                       Scaling: min={svc.minInstances} / max={svc.maxInstances} · Concurrency={svc.concurrency} · VPC:{' '}
                       {svc.hasDirectVpcEgress
                         ? 'Direct VPC Egress (Zero-Hop)'
@@ -1061,7 +1061,7 @@ export default function Startup10xMentorStudio({
                           svc.region
                         )
                       }
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                     >
                       {busyTarget === `PATCH_CLOUD_RUN_10X_BOOST:${svc.name}`
                         ? 'Patching Cloud Run...'
@@ -1076,7 +1076,7 @@ export default function Startup10xMentorStudio({
           {/* Direct VPC Egress CLI Blueprint */}
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200">
+              <span className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
                 Mentor Command: Replace Legacy VPC Connector with Zero-Hop Direct VPC Egress + CPU Boost
               </span>
               <div className="flex items-center gap-1.5">
@@ -1088,7 +1088,7 @@ export default function Startup10xMentorStudio({
                       'direct-vpc'
                     )
                   }
-                  className="px-2.5 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold cursor-pointer inline-flex items-center gap-1"
+                  className="px-2.5 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                 >
                   {copiedId === 'direct-vpc' ? (
                     <Check className="w-3 h-3 text-emerald-500" />
@@ -1105,7 +1105,7 @@ export default function Startup10xMentorStudio({
                         `gcloud run services update api-gateway --project=${projectId} --region=us-central1 --cpu-boost --network=default --subnet=default --vpc-egress=private-ranges-only --clear-vpc-connector`
                       )
                     }
-                    className="px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-mono font-bold cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                   >
                     <Terminal className="w-3 h-3" />
                     <span>Run in Shell</span>
@@ -1123,7 +1123,7 @@ export default function Startup10xMentorStudio({
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50">
+                  <div className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50">
                     8 Core Startup GCP APIs Live Readiness ({startupApis.filter((a) => a.enabled).length}/{startupApis.length} Enabled)
                   </div>
                   <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -1138,7 +1138,7 @@ export default function Startup10xMentorStudio({
                     onClick={() =>
                       handleLiveRemediate('ENABLE_CORE_STARTUP_APIS', 'ALL')
                     }
-                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     {busyTarget === 'ENABLE_CORE_STARTUP_APIS:ALL'
                       ? 'Enabling Core APIs...'
@@ -1147,7 +1147,7 @@ export default function Startup10xMentorStudio({
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
                 {startupApis.map((api) => (
                   <div
                     key={api.service}
@@ -1216,7 +1216,7 @@ export default function Startup10xMentorStudio({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-mono text-[10px] font-extrabold">
+                <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold">
                   PILLAR 02
                 </span>
                 <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -1230,7 +1230,7 @@ export default function Startup10xMentorStudio({
           </div>
 
           {/* Live 24h Cloud Monitoring API Request & HTTP 429 Telemetry Bar */}
-          <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
               <Activity className="w-4 h-4 text-blue-500" />
               <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -1275,7 +1275,7 @@ export default function Startup10xMentorStudio({
                 {quotaWall.liveQuotas.slice(0, 9).map((q) => (
                   <div
                     key={q.id}
-                    className={`p-3 rounded-xl border space-y-2 text-xs font-mono ${
+                    className={`p-3 rounded-xl border space-y-2 text-xs ${
                       q.isZeroTrap
                         ? 'bg-amber-500/10 border-amber-500/40'
                         : 'bg-zinc-50 dark:bg-[#121316] border-zinc-200 dark:border-zinc-800'
@@ -1338,7 +1338,7 @@ export default function Startup10xMentorStudio({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-mono text-[10px] font-extrabold">
+                <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold">
                   PILLAR 03
                 </span>
                 <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -1354,14 +1354,14 @@ export default function Startup10xMentorStudio({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('ZOMBIE_HUNTER')}
-                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
                 >
                   Zombie Exterminator ↗
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigateTab('FINOPS')}
-                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
                 >
                   FinOps Studio ↗
                 </button>
@@ -1370,7 +1370,7 @@ export default function Startup10xMentorStudio({
           </div>
 
           {/* 1. Credit Runway & Live Monthly Burn Summary Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800">
               <div className="text-[10px] uppercase text-zinc-500 font-extrabold">
                 Selected Startup Credit Tier
@@ -1431,7 +1431,7 @@ export default function Startup10xMentorStudio({
           <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+                <div className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
                   <span>Founder Unit Economics, SaaS/AI Gross Margin &amp; 10X Launch Modeler</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
@@ -1449,7 +1449,7 @@ export default function Startup10xMentorStudio({
                   Model your cloud cost per Monthly Active User (<code className="font-mono">$/MAU</code>), SaaS/AI gross margin, and Google for Startups credit runway from Pre-Seed to a 10X Product Hunt / Series A surge.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono">
+              <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
                 {[
                   { label: 'Pre-Seed (1k MAU)', mau: 1000, arpu: 19, req: 25, ai: 5 },
                   { label: 'Seed Launch (15k MAU)', mau: 15000, arpu: 29, req: 40, ai: 8 },
@@ -1477,7 +1477,7 @@ export default function Startup10xMentorStudio({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <div className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
                 <div className="flex justify-between font-bold text-zinc-900 dark:text-zinc-100">
                   <span>Active Users (MAU):</span>
@@ -1555,7 +1555,7 @@ export default function Startup10xMentorStudio({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div className="p-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -1605,7 +1605,7 @@ export default function Startup10xMentorStudio({
           {/* 2. Actionable Cost Optimization Findings (if any detected on live resources) */}
           {(runway.vampireItems || []).length > 0 && (
             <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
-              <div className="text-xs font-mono font-extrabold text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
+              <div className="text-xs font-extrabold text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
                 <span>
                   Live Cost Optimization Findings ({runway.vampireItems.length})
@@ -1615,7 +1615,7 @@ export default function Startup10xMentorStudio({
                 {runway.vampireItems.map((item) => (
                   <div
                     key={item.id}
-                    className="p-3 rounded-lg bg-white dark:bg-[#121316] border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+                    className="p-3 rounded-lg bg-white dark:bg-[#121316] border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-xs"
                   >
                     <div className="space-y-0.5">
                       <div className="font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -1673,14 +1673,14 @@ export default function Startup10xMentorStudio({
           {Array.isArray(runway.costAuditChecks) &&
             runway.costAuditChecks.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+                <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                   6-Vector Live GCP Cost &amp; Always-Free Eligibility Breakdown
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {runway.costAuditChecks.map((chk) => (
                     <div
                       key={chk.id}
-                      className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs font-mono"
+                      className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -1714,21 +1714,21 @@ export default function Startup10xMentorStudio({
             {/* Live Buckets Lifecycle Hardening */}
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50">
+                <div className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50">
                   Live Cloud Storage Buckets ({bucketFindings.length})
                 </div>
                 {onNavigateTab && (
                   <button
                     type="button"
                     onClick={() => onNavigateTab('CLOUD_STORAGE')}
-                    className="text-[10.5px] font-mono font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-[10.5px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                   >
                     Cloud Storage Studio ↗
                   </button>
                 )}
               </div>
               {bucketFindings.length === 0 ? (
-                <div className="p-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs font-mono">
+                <div className="p-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs">
                   <div className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5 flex-wrap">
                     <Check className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -1753,7 +1753,7 @@ export default function Startup10xMentorStudio({
                           'US'
                         )
                       }
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       {busyTarget ===
                       `BOOTSTRAP_STARTUP_BUCKET:${projectId}-startup-vault`
@@ -1769,10 +1769,10 @@ export default function Startup10xMentorStudio({
                     className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50 truncate">
+                      <div className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50 truncate">
                         gs://{b.name}
                       </div>
-                      <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
+                      <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
                         {b.location} ·{' '}
                         {b.hasLifecycle ? (
                           <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
@@ -1800,7 +1800,7 @@ export default function Startup10xMentorStudio({
                           b.location
                         )
                       }
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-extrabold shrink-0 cursor-pointer disabled:opacity-50 ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10.5px] font-extrabold shrink-0 cursor-pointer disabled:opacity-50 ${
                         b.hasLifecycle && b.papEnforced
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                           : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -1825,21 +1825,21 @@ export default function Startup10xMentorStudio({
             {/* Live BigQuery Datasets Optimizer */}
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50">
+                <div className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50">
                   Live BigQuery Datasets ({datasetFindings.length})
                 </div>
                 {onNavigateTab && (
                   <button
                     type="button"
                     onClick={() => onNavigateTab('BIGQUERY_STUDIO')}
-                    className="text-[10.5px] font-mono font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-[10.5px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                   >
                     BigQuery Studio ↗
                   </button>
                 )}
               </div>
               {datasetFindings.length === 0 ? (
-                <div className="p-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs font-mono">
+                <div className="p-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs">
                   <div className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5 flex-wrap">
                     <Check className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -1864,7 +1864,7 @@ export default function Startup10xMentorStudio({
                           'US'
                         )
                       }
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       {busyTarget ===
                       'BOOTSTRAP_STARTUP_BQ_DATASET:startup_analytics'
@@ -1880,10 +1880,10 @@ export default function Startup10xMentorStudio({
                     className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50 truncate">
+                      <div className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50 truncate">
                         {projectId}:{d.datasetId}
                       </div>
-                      <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400">
+                      <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
                         Location: {d.location} ·{' '}
                         {d.isStartupOptimized ? (
                           <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
@@ -1908,7 +1908,7 @@ export default function Startup10xMentorStudio({
                           d.location
                         )
                       }
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-extrabold shrink-0 cursor-pointer disabled:opacity-50 ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10.5px] font-extrabold shrink-0 cursor-pointer disabled:opacity-50 ${
                         d.isStartupOptimized
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                           : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -1944,7 +1944,7 @@ export default function Startup10xMentorStudio({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-mono text-[10px] font-extrabold">
+                <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold">
                   PILLAR 04
                 </span>
                 <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -1960,14 +1960,14 @@ export default function Startup10xMentorStudio({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('VPC_NETWORKS')}
-                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
                 >
                   VPC Firewall Studio ↗
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigateTab('CLOUD_SOC')}
-                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
                 >
                   Cloud SOC ↗
                 </button>
@@ -1979,7 +1979,7 @@ export default function Startup10xMentorStudio({
             {/* Live Open 0.0.0.0/0 Firewall Rules */}
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50">
+                <span className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50">
                   World-Open 0.0.0.0/0 Ingress Firewalls ({soc2Blockers.openFirewalls.length})
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -1995,7 +1995,7 @@ export default function Startup10xMentorStudio({
                       onClick={() =>
                         handleLiveRemediate('LOCK_ALL_OPEN_FIREWALLS_IAP', 'ALL')
                       }
-                      className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                      className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       {busyTarget === 'LOCK_ALL_OPEN_FIREWALLS_IAP:ALL'
                         ? 'Locking Admin Ports...'
@@ -2007,7 +2007,7 @@ export default function Startup10xMentorStudio({
                     </button>
                   )}
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold ${
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                       soc2Blockers.openFirewalls.filter(
                         (fw) => !fw.isWebHttpHttpsOnly
                       ).length === 0
@@ -2029,7 +2029,7 @@ export default function Startup10xMentorStudio({
                 </div>
               </div>
               {soc2Blockers.openFirewalls.length === 0 ? (
-                <div className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <div className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 shrink-0" />
                   <span>0 world-open 0.0.0.0/0 ingress firewall rules detected!</span>
                 </div>
@@ -2039,7 +2039,7 @@ export default function Startup10xMentorStudio({
                     key={fw.name}
                     className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2"
                   >
-                    <div className="min-w-0 font-mono">
+                    <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50 truncate">
                           {fw.name}
@@ -2068,7 +2068,7 @@ export default function Startup10xMentorStudio({
                     {fw.isWebHttpHttpsOnly ? (
                       <span
                         title="Standard HTTP/HTTPS web ingress rule — preserved by 1-Click Admin IAP Lock"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold shrink-0"
                       >
                         <Check className="w-3 h-3 shrink-0" />
                         <span>Web Port Preserved</span>
@@ -2084,7 +2084,7 @@ export default function Startup10xMentorStudio({
                           handleLiveRemediate('LOCK_OPEN_FIREWALL_IAP', fw.name)
                         }
                         title={`Restrict ${fw.name} from 0.0.0.0/0 to Google Cloud IAP (35.235.240.0/20)`}
-                        className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-[10.5px] font-mono font-extrabold shrink-0 cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-[10.5px] font-extrabold shrink-0 cursor-pointer disabled:opacity-50"
                       >
                         {busyTarget === `LOCK_OPEN_FIREWALL_IAP:${fw.name}`
                           ? 'Locking to IAP...'
@@ -2099,10 +2099,10 @@ export default function Startup10xMentorStudio({
             {/* Live Primitive IAM Owner/Editor Principals */}
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50">
+                <span className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50">
                   Primitive Owner / Editor Principals ({soc2Blockers.totalPrimitivePrincipals})
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-mono font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-bold">
                   Least-Privilege Audit
                 </span>
               </div>
@@ -2112,7 +2112,7 @@ export default function Startup10xMentorStudio({
                   .map((p, idx) => (
                     <div
                       key={`${p.role}-${p.member}-${idx}`}
-                      className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs font-mono"
+                      className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
                     >
                       <span className="truncate text-zinc-900 dark:text-zinc-100 font-bold">
                         {p.member}
@@ -2132,7 +2132,7 @@ export default function Startup10xMentorStudio({
               <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="text-xs font-mono font-extrabold text-zinc-950 dark:text-zinc-50">
+                    <div className="text-xs font-extrabold text-zinc-950 dark:text-zinc-50">
                       B2B Enterprise Security Questionnaire &amp; SOC2 Live Evidence Matrix (6 Controls)
                     </div>
                     <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -2142,13 +2142,13 @@ export default function Startup10xMentorStudio({
                   <button
                     type="button"
                     onClick={handleExportFounderPacket}
-                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer"
                   >
                     Export Full SOC2 Evidence (.md)
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs font-mono">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
                   {soc2Blockers.soc2EvidenceControls.map((ctrl) => (
                     <div
                       key={ctrl.controlId}
@@ -2213,7 +2213,7 @@ export default function Startup10xMentorStudio({
         >
           <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-mono text-[10px] font-extrabold">
+              <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold">
                 PILLAR 05
               </span>
               <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -2226,7 +2226,7 @@ export default function Startup10xMentorStudio({
           </div>
 
           {/* Live Data-Gravity Region Alignment Bar */}
-          <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+          <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
               <Globe className="w-4 h-4 text-blue-500" />
               <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -2265,7 +2265,7 @@ export default function Startup10xMentorStudio({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-1.5">
-              <div className="flex justify-between text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+              <div className="flex justify-between text-xs font-bold text-zinc-900 dark:text-zinc-100">
                 <span>Repeated System Prompt / RAG Context:</span>
                 <span className="text-blue-600 dark:text-blue-400">
                   {systemPromptTokens.toLocaleString()} tokens
@@ -2283,7 +2283,7 @@ export default function Startup10xMentorStudio({
             </div>
 
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800 space-y-1.5">
-              <div className="flex justify-between text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+              <div className="flex justify-between text-xs font-bold text-zinc-900 dark:text-zinc-100">
                 <span>Daily User Prompt Turns:</span>
                 <span className="text-blue-600 dark:text-blue-400">
                   {dailyConversations.toLocaleString()} turns/day
@@ -2301,7 +2301,7 @@ export default function Startup10xMentorStudio({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121316] border border-zinc-200 dark:border-zinc-800">
               <div className="text-zinc-500 font-bold">
                 Uncached Monthly Token Bill

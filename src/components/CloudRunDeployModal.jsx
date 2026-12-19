@@ -76,7 +76,7 @@ export default function CloudRunDeployModal({ isOpen, onClose, projectId }) {
             <select
               value={selectedRegion}
               onChange={(e) => setSelectedRegion(e.target.value)}
-              className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-md px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-md px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
               {DEPLOY_REGIONS.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -96,7 +96,7 @@ export default function CloudRunDeployModal({ isOpen, onClose, projectId }) {
               <button
                 type="button"
                 onClick={() => copyText(scriptCmd, 0)}
-                className="inline-flex items-center gap-1 text-blue-500 hover:text-blue-400 font-mono cursor-pointer"
+                className="inline-flex items-center gap-1 text-blue-500 hover:text-blue-400 cursor-pointer"
               >
                 {copiedIdx === 0 ? (
                   <>
@@ -123,7 +123,7 @@ export default function CloudRunDeployModal({ isOpen, onClose, projectId }) {
               <button
                 type="button"
                 onClick={() => copyText(deployCmd, 1)}
-                className="inline-flex items-center gap-1 text-blue-500 hover:text-blue-400 font-mono cursor-pointer"
+                className="inline-flex items-center gap-1 text-blue-500 hover:text-blue-400 cursor-pointer"
               >
                 {copiedIdx === 1 ? (
                   <>

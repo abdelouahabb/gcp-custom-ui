@@ -608,7 +608,7 @@ export default function EngineerWishlistWave2({
         <div className="p-4 rounded-xl bg-blue-50/60 dark:bg-blue-500/[0.08] border border-blue-500/30 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-mono font-bold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+              <div className="text-xs font-bold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                 <Zap className="w-4 h-4" />
                 <span>
                   Live Cloud Run & VM Cold-Start / P95 Stress Arena + HTTP Header
@@ -625,7 +625,7 @@ export default function EngineerWishlistWave2({
             {/* Quick Target Selector from Live Cloud Run Services & VMs */}
             {runServices.length > 0 && (
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-mono text-zinc-400">
+                <span className="text-[10px] text-zinc-400">
                   Live Endpoints:
                 </span>
                 {runServices.slice(0, 4).map((srv) => (
@@ -633,7 +633,7 @@ export default function EngineerWishlistWave2({
                     key={`${srv.region}-${srv.name}`}
                     type="button"
                     onClick={() => setTargetUrl(srv.uri)}
-                    className={`px-2 py-1 rounded text-[11px] font-mono border transition-colors cursor-pointer ${
+                    className={`px-2 py-1 rounded text-[11px] border transition-colors cursor-pointer ${
                       targetUrl === srv.uri
                         ? 'bg-blue-500/20 border-blue-500 text-blue-600 dark:text-blue-300 font-bold'
                         : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -651,7 +651,7 @@ export default function EngineerWishlistWave2({
             className="grid grid-cols-1 md:grid-cols-12 gap-2.5"
           >
             <div className="md:col-span-6">
-              <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+              <label className="block text-[10px] uppercase text-zinc-400 mb-1">
                 Target Cloud Run / VM / Endpoint URL
               </label>
               <input
@@ -660,18 +660,18 @@ export default function EngineerWishlistWave2({
                 value={targetUrl}
                 onChange={(e) => setTargetUrl(e.target.value)}
                 placeholder="https://your-service-xyz.a.run.app"
-                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+              <label className="block text-[10px] uppercase text-zinc-400 mb-1">
                 Total Requests
               </label>
               <select
                 value={requestsCount}
                 onChange={(e) => setRequestsCount(Number(e.target.value))}
-                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 <option value={1}>1 (Single X-Ray Probe)</option>
                 <option value={8}>8 Requests</option>
@@ -682,13 +682,13 @@ export default function EngineerWishlistWave2({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+              <label className="block text-[10px] uppercase text-zinc-400 mb-1">
                 Concurrency
               </label>
               <select
                 value={concurrency}
                 onChange={(e) => setConcurrency(Number(e.target.value))}
-                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 <option value={1}>1 Worker (Serial)</option>
                 <option value={4}>4 Concurrent</option>
@@ -715,67 +715,67 @@ export default function EngineerWishlistWave2({
             {/* Latency Percentile Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                <div className="text-[10px] font-mono uppercase text-amber-600 dark:text-amber-400">
+                <div className="text-[10px] uppercase text-amber-600 dark:text-amber-400">
                   #1 First-Hit (Cold)
                 </div>
-                <div className="text-lg font-extrabold font-mono text-amber-600 dark:text-amber-400">
+                <div className="text-lg font-extrabold text-amber-600 dark:text-amber-400">
                   {benchResult.firstHitMs} ms
                 </div>
-                <div className="text-[10px] font-mono text-zinc-500">
+                <div className="text-[10px] text-zinc-500">
                   +{benchResult.coldStartDeltaMs}ms vs warm
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                <div className="text-[10px] font-mono uppercase text-emerald-600 dark:text-emerald-400">
+                <div className="text-[10px] uppercase text-emerald-600 dark:text-emerald-400">
                   Warm P50 (Median)
                 </div>
-                <div className="text-lg font-extrabold font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
                   {benchResult.p50Ms} ms
                 </div>
-                <div className="text-[10px] font-mono text-zinc-500">
+                <div className="text-[10px] text-zinc-500">
                   Min: {benchResult.minMs}ms
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30">
-                <div className="text-[10px] font-mono uppercase text-blue-600 dark:text-blue-400">
+                <div className="text-[10px] uppercase text-blue-600 dark:text-blue-400">
                   P95 Tail Latency
                 </div>
-                <div className="text-lg font-extrabold font-mono text-blue-600 dark:text-blue-400">
+                <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400">
                   {benchResult.p95Ms} ms
                 </div>
-                <div className="text-[10px] font-mono text-zinc-500">
+                <div className="text-[10px] text-zinc-500">
                   Avg: {benchResult.avgMs}ms
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30">
-                <div className="text-[10px] font-mono uppercase text-blue-600 dark:text-blue-400">
+                <div className="text-[10px] uppercase text-blue-600 dark:text-blue-400">
                   P99 Extreme Tail
                 </div>
-                <div className="text-lg font-extrabold font-mono text-blue-600 dark:text-blue-400">
+                <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400">
                   {benchResult.p99Ms} ms
                 </div>
-                <div className="text-[10px] font-mono text-zinc-500">
+                <div className="text-[10px] text-zinc-500">
                   Max: {benchResult.maxMs}ms
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono uppercase text-zinc-500">
+                <div className="text-[10px] uppercase text-zinc-500">
                   Throughput
                 </div>
-                <div className="text-lg font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100">
                   {benchResult.throughputRps} rps
                 </div>
-                <div className="text-[10px] font-mono text-zinc-500">
+                <div className="text-[10px] text-zinc-500">
                   {benchResult.totalRequests} reqs @ {benchResult.concurrency}x
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] font-mono uppercase text-zinc-500">
+                <div className="text-[10px] uppercase text-zinc-500">
                   HTTP Status Codes
                 </div>
                 <div className="flex flex-wrap gap-1 mt-1">
@@ -783,7 +783,7 @@ export default function EngineerWishlistWave2({
                     ([code, count]) => (
                       <span
                         key={code}
-                        className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                           code.startsWith('2')
                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                             : 'bg-red-500/20 text-red-500'
@@ -799,7 +799,7 @@ export default function EngineerWishlistWave2({
 
             {/* Visual Request Waterfall / Cold-Start Histogram */}
             <div className="p-4 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
+              <div className="flex items-center justify-between text-xs text-zinc-400">
                 <span>
                   Per-Request Latency Waterfall (#1 Cold-Start vs Subsequent Warm
                   Requests)
@@ -816,7 +816,7 @@ export default function EngineerWishlistWave2({
                   return (
                     <div
                       key={s.index}
-                      className="flex items-center gap-2 text-[11px] font-mono"
+                      className="flex items-center gap-2 text-[11px]"
                     >
                       <span className="w-8 text-zinc-500">#{s.index}</span>
                       <div className="flex-1 h-4 bg-zinc-50 dark:bg-zinc-900 rounded overflow-hidden">
@@ -845,7 +845,7 @@ export default function EngineerWishlistWave2({
             </div>
 
             {/* 10X Upgrade: Apdex Score, TLS/HTTP3 Security Header Posture Grade & Ed25519 Receipt */}
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3 font-mono">
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
@@ -946,10 +946,10 @@ export default function EngineerWishlistWave2({
             {/* Live HTTP Response Header X-Ray & Payload Preview */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="text-xs font-mono font-bold text-emerald-400 uppercase">
+                <div className="text-xs font-bold text-emerald-400 uppercase">
                   HTTP Response Headers X-Ray (Google Front End / Trace / TLS)
                 </div>
-                <div className="max-h-56 overflow-y-auto divide-y divide-zinc-200 dark:divide-zinc-800/70 text-[11px] font-mono">
+                <div className="max-h-56 overflow-y-auto divide-y divide-zinc-200 dark:divide-zinc-800/70 text-[11px]">
                   {Object.entries(benchResult.headers || {}).map(([k, v]) => (
                     <div
                       key={k}
@@ -965,7 +965,7 @@ export default function EngineerWishlistWave2({
               </div>
 
               <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="text-xs font-mono font-bold text-blue-400 uppercase">
+                <div className="text-xs font-bold text-blue-400 uppercase">
                   Live Response Payload Preview (First 800 Bytes)
                 </div>
                 <pre className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 max-h-56 overflow-y-auto whitespace-pre-wrap break-all">
@@ -996,7 +996,7 @@ export default function EngineerWishlistWave2({
       <div className="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-500/[0.06] border border-emerald-500/30 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+            <div className="text-xs font-bold uppercase text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
               <Leaf className="w-4 h-4" />
               <span>
                 1-Tap Cross-Region Teleporter · FinOps Spend & GPU SKU
@@ -1014,7 +1014,7 @@ export default function EngineerWishlistWave2({
             <button
               type="button"
               onClick={() => setSimulateGpuWorkload((p) => !p)}
-              className={`text-[10px] font-mono font-bold px-2.5 py-1 rounded-md border cursor-pointer transition-colors ${
+              className={`text-[10px] font-bold px-2.5 py-1 rounded-md border cursor-pointer transition-colors ${
                 teleportFeasibility.requiresCloudRunGpu
                   ? 'bg-blue-500/20 text-blue-600 dark:text-blue-300 border-blue-500/50'
                   : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500 border-zinc-300 dark:border-zinc-800'
@@ -1025,7 +1025,7 @@ export default function EngineerWishlistWave2({
                 : 'CPU-Only Workload Mode (Click to Test L4 GPU)'}
             </button>
 
-            <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
               Target: {evalResult.dst.name} · {evalResult.dst.cfePercent}% CFE ·{' '}
               {evalResult.dst.priceMultiplier.toFixed(2)}x Rate
             </span>
@@ -1033,7 +1033,7 @@ export default function EngineerWishlistWave2({
         </div>
 
         {/* Smart 3-Option Migration Advisor Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs font-mono">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
           {recs.greenestCompatible && (
             <button
               type="button"
@@ -1125,7 +1125,7 @@ export default function EngineerWishlistWave2({
 
         {/* Hardware SKU Compatibility Gatekeeper Alert */}
         {!evalResult.isCompatible ? (
-          <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/50 space-y-2 text-xs font-mono">
+          <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/50 space-y-2 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-extrabold text-red-600 dark:text-red-300 flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -1173,7 +1173,7 @@ export default function EngineerWishlistWave2({
             </div>
           </div>
         ) : (
-          <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-emerald-800 dark:text-emerald-200">
+          <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-200">
             <span className="font-bold">
               Pre-Flight SKU Check Passed: {evalResult.dst.name} supports{' '}
               {teleportFeasibility.requiresCloudRunGpu
@@ -1189,7 +1189,7 @@ export default function EngineerWishlistWave2({
         )}
 
         {/* 4-Column Pre-Flight Financial & Carbon Receipt */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs font-mono">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
           <div className="p-2.5 rounded-xl bg-white/85 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
             <div className="text-[10px] text-zinc-400 uppercase">
               Monthly Compute Spend
@@ -1267,7 +1267,7 @@ export default function EngineerWishlistWave2({
         </div>
 
         {runServices.length === 0 ? (
-          <div className="text-xs font-mono text-zinc-500 py-2">
+          <div className="text-xs text-zinc-500 py-2">
             Deploy at least one Cloud Run service to execute live cross-region
             teleportation (you can still test all 40 regions, GPU SKU rules, and
             pricing above!).
@@ -1278,7 +1278,7 @@ export default function EngineerWishlistWave2({
             className="grid grid-cols-1 md:grid-cols-12 gap-3"
           >
             <div className="md:col-span-4">
-              <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+              <label className="block text-[10px] uppercase text-zinc-400 mb-1">
                 Source Cloud Run Service
               </label>
               <select
@@ -1288,7 +1288,7 @@ export default function EngineerWishlistWave2({
                   const [, nm] = e.target.value.split(':::');
                   setNewCloneName(`${nm}-${targetRegion.split('-')[0]}`);
                 }}
-                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {runServices.map((s) => {
                   const prof = getRegionProfile(s.region);
@@ -1306,7 +1306,7 @@ export default function EngineerWishlistWave2({
             </div>
 
             <div className="md:col-span-4">
-              <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+              <label className="block text-[10px] uppercase text-zinc-400 mb-1">
                 Target Destination Region (All 40 Regions Sorted by CFE%)
               </label>
               <select
@@ -1318,7 +1318,7 @@ export default function EngineerWishlistWave2({
                   );
                   setNewCloneName(`${nm}-${e.target.value.split('-')[0]}`);
                 }}
-                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {teleportFeasibility.sortedRegions.map((r) => {
                   const prof = getRegionProfile(r.id);
@@ -1336,14 +1336,14 @@ export default function EngineerWishlistWave2({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+              <label className="block text-[10px] uppercase text-zinc-400 mb-1">
                 New Cloned Service ID
               </label>
               <input
                 type="text"
                 value={newCloneName}
                 onChange={(e) => setNewCloneName(e.target.value)}
-                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               />
             </div>
 
@@ -1378,7 +1378,7 @@ export default function EngineerWishlistWave2({
         {/* 10X Upgrade: Ed25519 Multi-Region Teleport Runbook, Serverless NEG & Terraform HCL Synthesizer */}
         <div className="pt-3 border-t border-emerald-500/25 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
+            <div className="text-[11px] text-zinc-600 dark:text-zinc-300">
               Synthesize a dry-run Multi-Region Cloud Run + Global Anycast Serverless NEG + Scope-2 Carbon SQL bundle:
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -1386,7 +1386,7 @@ export default function EngineerWishlistWave2({
                 type="button"
                 disabled={synthesizingPlan}
                 onClick={handleSynthesizeTeleportPlan}
-                className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>
@@ -1400,14 +1400,14 @@ export default function EngineerWishlistWave2({
                   <button
                     type="button"
                     onClick={() => onSelectStudioTab('CLOUD_RUN')}
-                    className="px-2.5 py-1.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-mono font-bold cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-bold cursor-pointer"
                   >
                     Cloud Run Studio →
                   </button>
                   <button
                     type="button"
                     onClick={() => onSelectStudioTab('GLOBAL_MAP')}
-                    className="px-2.5 py-1.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-mono font-bold cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-bold cursor-pointer"
                   >
                     40-Region Global Map →
                   </button>
@@ -1536,7 +1536,7 @@ export default function EngineerWishlistWave2({
       {/* Part B: Side-by-Side Visual Service & Revision Diff Time-Machine */}
       <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-mono font-bold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+          <div className="text-xs font-bold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
             <GitCompare className="w-4 h-4" />
             <span>
               Visual Cloud Run Configuration & Carbon Diff Time-Machine
@@ -1548,7 +1548,7 @@ export default function EngineerWishlistWave2({
               <select
                 value={diffLeftService}
                 onChange={(e) => setDiffLeftService(e.target.value)}
-                className="bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs font-mono"
+                className="bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs"
               >
                 {runServices.map((s) => (
                   <option
@@ -1559,11 +1559,11 @@ export default function EngineerWishlistWave2({
                   </option>
                 ))}
               </select>
-              <span className="text-xs font-mono text-zinc-400">vs</span>
+              <span className="text-xs text-zinc-400">vs</span>
               <select
                 value={diffRightService}
                 onChange={(e) => setDiffRightService(e.target.value)}
-                className="bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs font-mono"
+                className="bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs"
               >
                 {runServices.map((s) => (
                   <option
@@ -1580,7 +1580,7 @@ export default function EngineerWishlistWave2({
 
         {diffObjects.left && diffObjects.right ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono border-collapse">
+            <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-400 text-[10px] uppercase">
                   <th className="py-2 pr-3">Parameter</th>
@@ -1693,7 +1693,7 @@ export default function EngineerWishlistWave2({
             </table>
           </div>
         ) : (
-          <div className="text-xs font-mono text-zinc-500">
+          <div className="text-xs text-zinc-500">
             No Cloud Run services available to diff yet.
           </div>
         )}

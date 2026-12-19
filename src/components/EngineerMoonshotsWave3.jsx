@@ -1531,7 +1531,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/40">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/40">
                   MOONSHOT X1 · DUAL-ENGINE DLP &amp; SECRET LEAK X-RAY
                 </span>
                 <button
@@ -1539,7 +1539,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                   data-feature-id="DLP_XRAY_TOGGLE_ARCH_DOCS_BTN"
                   onClick={() => setShowDlpArchitectureDocs((v) => !v)}
                   title="Toggle the technical breakdown explaining how Engine 1 scans UTF-8 byte streams without OCR vs. how Engine 2 uses Google Cloud Sensitive Data Protection (dlp.googleapis.com/v2) built-in Vision OCR for images"
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
                 >
                   <Eye className="w-3 h-3" />
                   <span>
@@ -1549,7 +1549,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                   </span>
                 </button>
               </div>
-              <h3 className="text-base font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
+              <h3 className="text-base font-extrabold text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
                 <FileWarning className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
                 <span>
                   Cloud Storage Secret, Credential &amp; Regulated PII X-Ray Scanner
@@ -1575,7 +1575,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                   }
                 }}
                 title="Select a live Cloud Storage bucket in your project to stream objects into the ephemeral DLP X-Ray scanner"
-                className="w-full h-9 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded px-3 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full h-9 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded px-3 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {buckets.length === 0 && (
                   <option value="">No buckets found in project</option>
@@ -1593,7 +1593,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                 disabled={!selectedDlpBucket || scanningDlp}
                 onClick={() => handleRunDlpScan(selectedDlpBucket, dlpScanEngine)}
                 title="Stream live objects from the selected GCS bucket and scan using your selected DLP engine (Engine 1 In-Memory UTF-8 Regex/Luhn/Entropy or Engine 2 Cloud DLP v2 + Vision OCR)"
-                className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-bold shadow-sm cursor-pointer disabled:opacity-50 truncate"
+                className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 truncate"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 shrink-0 ${scanningDlp ? 'animate-spin' : ''}`}
@@ -1613,7 +1613,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                 disabled={busyKey === 'inject-canary' || scanningDlp}
                 onClick={handleInjectCanaryLeakObject}
                 title="Upload a safe, synthetic canary test file (canary-audit/leaked-staging-secrets.env) into your bucket and trigger an immediate DLP X-Ray scan so you can test live detection & 1-Tap Redaction"
-                className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-bold cursor-pointer disabled:opacity-50 truncate"
+                className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold cursor-pointer disabled:opacity-50 truncate"
               >
                 <Sparkles
                   className={`w-3.5 h-3.5 shrink-0 ${
@@ -1633,7 +1633,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                   data-feature-id="DLP_XRAY_OPEN_WORKBENCH_BTN"
                   onClick={() => onOpenObjectInWorkbench(selectedDlpBucket, '')}
                   title={`Open gs://${selectedDlpBucket} in the Cloud Storage Multi-Format Object Workbench (M02)`}
-                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded bg-zinc-100 dark:bg-[#1a2130] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#323d56] text-xs font-mono font-bold cursor-pointer truncate"
+                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded bg-zinc-100 dark:bg-[#1a2130] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#323d56] text-xs font-bold cursor-pointer truncate"
                 >
                   <Eye className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">Object Workbench (M02) →</span>
@@ -1645,7 +1645,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                 data-feature-id="DLP_XRAY_OPEN_SM_STUDIO_BTN"
                 onClick={() => setShowDlpSecretManagerExplorer((v) => !v)}
                 title="Open the interactive Google Cloud Secret Manager Explorer & Lifecycle Studio to inspect, reveal (:access), rotate (:addVersion), disable, or delete vaulted secrets"
-                className={`w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded text-xs font-mono font-bold cursor-pointer truncate ${
+                className={`w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded text-xs font-bold cursor-pointer truncate ${
                   showDlpSecretManagerExplorer
                     ? 'bg-blue-600 text-white'
                     : 'bg-emerald-600 hover:bg-emerald-700 text-white'
@@ -1664,11 +1664,11 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
           {/* 2-Mode Engine Choice Bar */}
           <div className="p-3 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[11px] font-mono font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+              <div className="text-[11px] font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Select Inspection &amp; Redaction Engine Mode:</span>
               </div>
-              <span className="text-[10px] font-mono text-zinc-500">
+              <span className="text-[10px] text-zinc-500">
                 Zero local OCR binaries required on your machine in either mode
               </span>
             </div>
@@ -1685,11 +1685,11 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-extrabold">
+                  <span className="text-xs font-extrabold">
                     Engine 1 (Default): $0.00 In-Memory UTF-8 + Luhn &amp; Entropy
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold ${
+                    className={`px-2 py-0.5 rounded text-[9px] font-bold ${
                       dlpScanEngine === 'LOCAL_RAM_REGEX_LUHN'
                         ? 'bg-white/20 text-white'
                         : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
@@ -1723,11 +1723,11 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-extrabold">
+                  <span className="text-xs font-extrabold">
                     Engine 2 (Optional): Google Cloud DLP v2 + Vision OCR (`image:redact`)
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold ${
+                    className={`px-2 py-0.5 rounded text-[9px] font-bold ${
                       dlpScanEngine === 'CLOUD_DLP_VISION_OCR'
                         ? 'bg-white/20 text-white'
                         : 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
@@ -1754,7 +1754,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
 
           {/* Collapsible Architecture Explainer: How It Works Without Local OCR */}
           {showDlpArchitectureDocs && (
-            <div className="p-3.5 rounded-xl bg-zinc-900 text-zinc-200 border border-zinc-800 space-y-2 text-[11px] font-mono">
+            <div className="p-3.5 rounded-xl bg-zinc-900 text-zinc-200 border border-zinc-800 space-y-2 text-[11px]">
               <div className="flex items-center justify-between gap-2 text-blue-400 font-bold">
                 <span>
                   Architecture Deep-Dive: How Secret &amp; PII Detection Works Without Installing OCR Tools
@@ -1796,7 +1796,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
           )}
 
           {dlpInlineError && (
-            <div className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-xs font-mono text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
+            <div className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-xs text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-red-500" />
                 <span>{dlpInlineError}</span>
@@ -1813,7 +1813,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
           )}
 
           {canaryInjectReceipt && (
-            <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-mono text-amber-900 dark:text-amber-200 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-extrabold">
@@ -1840,13 +1840,13 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
           )}
 
           {dlpScanResult?.cloudDlpApiNote && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-mono text-amber-700 dark:text-amber-300">
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300">
               {dlpScanResult.cloudDlpApiNote}
             </div>
           )}
 
           {dlpScanResult && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
                 <div className="text-[10px] uppercase text-zinc-400">
                   Scanned Objects ({dlpScanResult.scanEngine === 'CLOUD_DLP_VISION_OCR' ? 'Cloud DLP + OCR' : 'RAM Engine'})
@@ -1910,15 +1910,15 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-red-500/20 text-red-500 border border-red-500/30">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-500 border border-red-500/30">
                         {obj.highestSeverity} LEAK
                       </span>
                       {obj.isImageObject && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/20 text-blue-500 border border-blue-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-500 border border-blue-500/30">
                           VISION OCR IMAGE
                         </span>
                       )}
-                      <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100">
+                      <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                         gs://{dlpScanResult.bucket}/{obj.objectName}
                       </span>
                     </div>
@@ -1935,7 +1935,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                             )
                           }
                           title={`Open gs://${dlpScanResult.bucket}/${obj.objectName} in the Line-Numbered Object Workbench (M02) to inspect lines, diff versions, or selectively redact`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Open &amp; Edit in Object Workbench (M02) →</span>
@@ -1963,7 +1963,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                               ? `Burn solid black pixel bounding boxes over OCR-detected secrets/PII inside image gs://${dlpScanResult.bucket}/${obj.objectName} via dlp.googleapis.com/v2/projects/${projectId}/image:redact`
                               : `RECOMMENDED ZERO-LOSS REMEDIATION: Automatically vaults every leaked credential into Google Cloud Secret Manager (secretmanager.googleapis.com/v1), rewrites the file value to sm://projects/<projectId>/secrets/<secretId>/versions/<ver>, and masks regulated PII in-place so zero keys are ever lost!`
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
                           <Key className="w-3.5 h-3.5" />
                           <span>
@@ -1982,7 +1982,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                             setShowDlpSecretManagerExplorer((prev) => !prev)
                           }
                           title="Secrets from this object have already been vaulted into Google Cloud Secret Manager! Open the interactive Secret Manager UI to reveal, rotate, disable, or delete them."
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer ${
                             showDlpSecretManagerExplorer
                               ? 'bg-blue-600 text-white'
                               : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
@@ -2010,7 +2010,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                               )
                             }
                             title={`DESTRUCTIVE MASK-ONLY MODE: Overwrites all matched credentials & PII with [REDACTED_<TYPE>_BY_CLOUDPULSE_DLP] WITHOUT vaulting credentials into Google Cloud Secret Manager (triggers confirmation warning)`}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-bold cursor-pointer disabled:opacity-50"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>Mask Only ([REDACTED])</span>
@@ -2035,7 +2035,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                                   )
                                 }
                                 title={`Vault credentials into Google Cloud Secret Manager (sm://), write the sanitized file into a new GCS generation, AND delete the previous noncurrent generation (?generation=...) so plaintext keys are removed from bucket history while safely preserved in Secret Manager`}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer disabled:opacity-50"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 <span>Vault to SM + Purge Old GCS Gen</span>
@@ -2048,7 +2048,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
 
                   {/* Credential Preservation Policy Banner */}
                   {!obj.isImageObject && (
-                    <div className="p-2.5 rounded-lg bg-emerald-500/5 border border-emerald-500/25 text-[10.5px] font-mono text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center justify-between gap-2">
+                    <div className="p-2.5 rounded-lg bg-emerald-500/5 border border-emerald-500/25 text-[10.5px] text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="font-extrabold text-emerald-700 dark:text-emerald-400">
                           Zero-Loss Secret Manager Migration Policy:
@@ -2106,7 +2106,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
             </div>
           ) : (
             dlpScanResult && (
-              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-mono text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
                 <span>
                   Zero plaintext credentials, API keys, or regulated PII
                   detected across {dlpScanResult.scannedObjectsCount} inspected
@@ -2122,7 +2122,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
 
           {/* Glass-Box DevSecOps Redaction Execution Receipt & Secret Manager Vault Ledger */}
           {dlpRedactionReceipt && (
-            <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-500/40 space-y-3 font-mono text-xs">
+            <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-500/40 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2.5">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">
@@ -2409,10 +2409,10 @@ CMD ["server/index.js"]`;
         <div className="p-5 rounded-2xl bg-blue-50/60 dark:bg-blue-500/[0.08] border border-blue-500/30 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-blue-500/20 text-blue-600 dark:text-blue-300 border border-blue-500/40">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/20 text-blue-600 dark:text-blue-300 border border-blue-500/40">
                 MOONSHOT X2 · SUB-100MS SERVERLESS COLD-START SURGEON
               </span>
-              <h3 className="text-base font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
+              <h3 className="text-base font-extrabold text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
                 <Zap className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
                 <span>
                   Cloud Run Cold-Start Phase Dissector &amp; 1-Tap Startup CPU
@@ -2431,7 +2431,7 @@ CMD ["server/index.js"]`;
                 value={activeRunObj.name}
                 onChange={(e) => setSelectedRunService(e.target.value)}
                 title="Select a Cloud Run service to profile its P99 cold-start phases and apply Startup CPU Boost"
-                className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {cloudRunServices.length === 0 ? (
                   <option value={activeRunObj.name}>
@@ -2450,7 +2450,7 @@ CMD ["server/index.js"]`;
                 value={simBaseImage}
                 onChange={(e) => setSimBaseImage(e.target.value)}
                 title="Compare container base image sizes (1.1 GB full OS vs 48 MB Google Distroless) to preview Image Pull & Layer Decompression latency savings"
-                className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 <option value="python-full-1.1gb">
                   Base Image: python:3.12-full (1.1 GB)
@@ -2469,7 +2469,7 @@ CMD ["server/index.js"]`;
                 disabled={busyKey === `coldstart-${activeRunObj.name}`}
                 onClick={handleApplyColdStartSurgery}
                 title={`Patch Cloud Run service "${activeRunObj.name}" via GCP Cloud Run v2 API to enable startupCpuBoost=true and EXECUTION_ENVIRONMENT_GEN2`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>
@@ -2481,7 +2481,7 @@ CMD ["server/index.js"]`;
           </div>
 
           {/* Cold-Start Phase Breakdown Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {[
               {
                 label: '1. Image Pull',
@@ -2532,7 +2532,7 @@ CMD ["server/index.js"]`;
           </div>
 
           <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
               <span className="text-emerald-400 font-bold">
                 Synthesized Multi-Stage Distroless Container Diet Patch &amp; Gen2 CPU Boost CLI
               </span>
@@ -2546,7 +2546,7 @@ CMD ["server/index.js"]`;
                         `gcloud run services update ${activeService.name} --region=${activeService.region || 'us-central1'} --cpu-boost --execution-environment=gen2 --project=${projectId}`
                       )
                     }
-                    className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-mono font-bold cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
                   >
                     <Terminal className="w-3 h-3" />
                     <span>$ Run CPU Boost + Gen2 in Cloud Shell</span>
@@ -2561,7 +2561,7 @@ CMD ["server/index.js"]`;
                       dockerfilePatch
                     )
                   }
-                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer inline-flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
                 >
                   <Download className="w-3 h-3" />
                   <span>Download Dockerfile.distroless</span>
@@ -2571,7 +2571,7 @@ CMD ["server/index.js"]`;
                     type="button"
                     data-feature-id="MOONSHOT_X2_OPEN_CLOUDRUN_STUDIO_BTN"
                     onClick={() => onSelectStudioTab('CLOUD_RUN')}
-                    className="px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
                   >
                     Open Cloud Run Studio →
                   </button>
@@ -2657,10 +2657,10 @@ LIMIT 50;`;
         <div className="p-5 rounded-2xl bg-amber-50/50 dark:bg-amber-500/[0.06] border border-amber-500/30 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40">
                 MOONSHOT X3 · HIDDEN BANDWIDTH TAX &amp; DATA-GRAVITY RADAR
               </span>
-              <h3 className="text-base font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
+              <h3 className="text-base font-extrabold text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
                 <DollarSign className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
                 <span>
                   Cross-Region Egress Tollbooth &amp; Zero-Egress Co-Location
@@ -2674,7 +2674,7 @@ LIMIT 50;`;
               </p>
             </div>
 
-            <div className="flex items-center gap-3 font-mono text-xs flex-wrap">
+            <div className="flex items-center gap-3 text-xs flex-wrap">
               <span>Monthly Data Transfer per Link:</span>
               <input
                 type="number"
@@ -2687,13 +2687,13 @@ LIMIT 50;`;
                   )
                 }
                 title="Adjust estimated monthly GB transferred per Compute-to-Storage link to simulate cross-region and inter-continental egress fees"
-                className="w-24 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-24 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-zinc-900 dark:text-zinc-100"
               />
               <span>GB/mo</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-3 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
               <div className="text-[10px] uppercase text-zinc-400">
                 Cross-Region Taxed Links
@@ -2797,7 +2797,7 @@ LIMIT 50;`;
               return (
                 <div
                   key={link.id}
-                  className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs font-mono"
+                  className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs"
                 >
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold">
@@ -2868,14 +2868,14 @@ LIMIT 50;`;
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-emerald-500/20 pb-3.5">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40">
                   MOONSHOT X4 · 4-PILLAR RANSOMWARE SURVIVAL &amp; CLEAN-ROOM AUDITOR
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-900 text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] bg-zinc-900 text-emerald-400 border border-emerald-500/30">
                   NIST SP 800-209 · SEC Rule 17a-4 (WORM) · GCS Generation Time-Machine
                 </span>
               </div>
-              <h3 className="text-base font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
+              <h3 className="text-base font-extrabold text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
                 <Lock className="w-5 h-5 text-emerald-500" />
                 <span>
                   Cryptographic Ransomware Air-Gap Resilience, 6-Gate X-Ray &amp;
@@ -2887,7 +2887,7 @@ LIMIT 50;`;
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 font-mono flex-wrap">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <div className="px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-500/40 text-right">
                 <div className="text-[10px] uppercase text-zinc-400">
                   Fleet Survival Score
@@ -2904,7 +2904,7 @@ LIMIT 50;`;
 
           {/* PILLAR 1: BUCKET FLEET & 1-TAP IMMUTABILITY / WORM / SOFT-DELETE CONTROLS */}
           <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 1. Select Bucket to Inspect &amp; Harden ({ransomwareAudit.auditedBuckets.length} Buckets)
               </span>
@@ -2951,7 +2951,7 @@ LIMIT 50;`;
             </div>
 
             {ransomwareAudit.auditedBuckets.length === 0 ? (
-              <div className="p-4 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500">
+              <div className="p-4 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
                 No Cloud Storage buckets found yet — provision a compliant bucket
                 to audit its live ransomware survival score.
               </div>
@@ -2975,7 +2975,7 @@ LIMIT 50;`;
                         onSelectBucket(b.name);
                       }
                     }}
-                    className={`p-3.5 rounded-xl border transition-all flex flex-col gap-2.5 text-xs font-mono cursor-pointer ${
+                    className={`p-3.5 rounded-xl border transition-all flex flex-col gap-2.5 text-xs cursor-pointer ${
                       isSelected
                         ? 'bg-white dark:bg-zinc-900 border-amber-500 ring-1 ring-amber-500/40 shadow-sm'
                         : 'bg-white/90 dark:bg-zinc-900/80 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
@@ -3050,7 +3050,7 @@ LIMIT 50;`;
                         className="flex flex-wrap items-center gap-2 font-sans"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <span className="text-sm font-mono font-extrabold text-emerald-500 mr-1">
+                        <span className="text-sm font-extrabold text-emerald-500 mr-1">
                           {b.survivalScore}%
                         </span>
                         {onOpenObjectInWorkbench && (
@@ -3132,7 +3132,7 @@ LIMIT 50;`;
 
           {/* PILLAR 2: LIVE 3-STEP RANSOMWARE OVERWRITE & CLEAN-ROOM ROLLBACK DRILL RECEIPT */}
           {ransomwareDrillReceipt && (
-            <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-blue-500/40 space-y-3 font-mono text-xs">
+            <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-blue-500/40 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2.5">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">
@@ -3187,7 +3187,7 @@ LIMIT 50;`;
           {/* PILLAR 3: 6-GATE CRYPTOGRAPHIC SURVIVAL MATRIX FOR ACTIVE BUCKET */}
           {deepRansomwareAudit && (
             <div className="space-y-3 pt-1">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   2. 6-Gate Cryptographic Survival Matrix — gs://
                   {deepRansomwareAudit.bucketName} ({deepRansomwareAudit.survivalScore}
@@ -3217,7 +3217,7 @@ LIMIT 50;`;
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 font-mono">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {(deepRansomwareAudit.gates || []).map((gate) => (
                   <div
                     key={gate.id}
@@ -3252,7 +3252,7 @@ LIMIT 50;`;
               </div>
 
               {/* PILLAR 4: NONCURRENT GENERATION TIME-MACHINE & IAM BLAST-RADIUS LEDGER */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 font-mono text-xs">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
                 {/* Left: Noncurrent Object Generations Ready for 1-Tap Rollback */}
                 <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
@@ -3422,21 +3422,21 @@ LIMIT 50;`;
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40">
                 MOONSHOT X6 · OPTION 3 AES-256-GCM AI STUDIO BYOK VAULT
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 text-emerald-400 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-zinc-50 dark:bg-zinc-900 text-emerald-400 border border-emerald-500/30">
                 {vaultStatus.configured
                   ? `SEALED IN RAM (${vaultStatus.maskedKey} · ${vaultStatus.keyFingerprint})`
                   : 'KEYLESS VERTEX AI READY (OR SEAL AI STUDIO KEY FOR GEMINI 4 NEON / GEMINI 4 CARBON)'}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/15 text-blue-500 border border-blue-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-blue-500/15 text-blue-500 border border-blue-500/30">
                 ACTIVE ENGINE:{' '}
                 {selectedGeminiModel === 'CUSTOM' && customModelId.trim()
                   ? customModelId.trim()
                   : selectedGeminiModel}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/15 text-blue-500 border border-blue-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-blue-500/15 text-blue-500 border border-blue-500/30">
                 {transportMode === 'BROWSER_DIRECT_TLS13'
                   ? 'ZERO LOCAL HTTP HOP: Direct Browser -> Google HTTPS TLS 1.3'
                   : `RSA-OAEP-256 WIRE ENVELOPE (${
@@ -3444,7 +3444,7 @@ LIMIT 50;`;
                     })`}
               </span>
             </div>
-            <h3 className="text-base font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
+            <h3 className="text-base font-extrabold text-zinc-950 dark:text-zinc-50 mt-1 flex items-center gap-2">
               <Key className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               <span>
                 Zero-Sniffing WebCrypto Enclave &amp; Live Gemini 4 Neon /
@@ -3470,7 +3470,7 @@ LIMIT 50;`;
             <select
               value={aiPreferredProvider}
               onChange={(e) => setAiPreferredProvider(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100"
+              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-900 dark:text-zinc-100"
               title="Choose which engine executes live Gemini inference"
             >
               <option value="AUTO">Engine: Auto (Vertex AI OAuth2 + AI Studio Key)</option>
@@ -3482,7 +3482,7 @@ LIMIT 50;`;
               data-feature-id="MOONSHOT_X6_SYNC_AI_MODELS_BTN"
               onClick={handleDiscoverLiveModels}
               disabled={discoveringModels}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-600 dark:text-blue-300 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-600 dark:text-blue-300 text-xs font-bold cursor-pointer disabled:opacity-50"
               title="Query Google AI Studio /v1beta/models over HTTPS TLS 1.3 to auto-discover newly released Gemini models"
             >
               <RefreshCw
@@ -3499,7 +3499,7 @@ LIMIT 50;`;
 
         {/* When Keyless Vertex AI Only is selected, show Path A Card and hide Path B API Key Vault */}
         {aiPreferredProvider === 'VERTEX_AI_OAUTH' && (
-          <div className="p-3.5 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/40 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <div className="p-3.5 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="space-y-1">
               <div className="font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-500" />
@@ -3523,7 +3523,7 @@ LIMIT 50;`;
 
         {/* Anti-Sniffing Transport & Wire-Encryption Mode Selector — ONLY shown when AI Studio API Key option is selected */}
         {aiPreferredProvider === 'AI_STUDIO_KEY' && (
-        <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/95 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/95 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 text-emerald-400">
             <Lock className="w-4 h-4 shrink-0" />
             <span className="font-bold">
@@ -3574,7 +3574,7 @@ LIMIT 50;`;
             } space-y-2`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-mono font-extrabold text-amber-600 dark:text-amber-300">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-amber-600 dark:text-amber-300">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
                 <span>
                   {`Keyless Vertex AI OAuth2 (${
@@ -3589,13 +3589,13 @@ LIMIT 50;`;
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open Google AI Studio in a new tab to create or copy a free Gemini API key (AIzaSy...)"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-zinc-950 text-[11px] font-mono font-extrabold shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-zinc-950 text-[11px] font-extrabold shadow-sm cursor-pointer"
               >
                 <span>↗ 1. Get Free Key at aistudio.google.com/apikey</span>
               </a>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-mono">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
               <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-900/90 border border-amber-500/30 flex items-start gap-2">
                 <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 font-extrabold">
                   STEP 1
@@ -3719,7 +3719,7 @@ LIMIT 50;`;
                       ? 'Encrypt and seal your API key inside a non-extractable Browser WebCrypto AES-256-GCM enclave (0 bytes sent over local HTTP)'
                       : 'Encrypt your API key in the browser with RSA-OAEP-256 and seal it inside the Node.js server AES-256-GCM RAM Vault'
                   }
-                  className={`flex-1 px-3 py-2 rounded-md text-xs font-mono font-bold cursor-pointer transition-all ${
+                  className={`flex-1 px-3 py-2 rounded-md text-xs font-bold cursor-pointer transition-all ${
                     apiKeyInput.trim()
                       ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20'
                       : 'bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600 text-zinc-800 dark:text-zinc-100'
@@ -3734,7 +3734,7 @@ LIMIT 50;`;
                     type="button"
                     data-feature-id="MOONSHOT_X6_CLEAR_VAULT_BTN"
                     onClick={handleClearVault}
-                    className="px-2.5 py-2 rounded-md bg-red-500/15 hover:bg-red-500/25 text-red-500 text-xs font-mono font-bold cursor-pointer"
+                    className="px-2.5 py-2 rounded-md bg-red-500/15 hover:bg-red-500/25 text-red-500 text-xs font-bold cursor-pointer"
                     title="Zero-fill and wipe the encrypted API key from Browser WebCrypto memory and Server RAM Vault"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -3747,7 +3747,7 @@ LIMIT 50;`;
           {/* Quick-Switch Pill Bar for 3.8-flash & 3.1-pro + Custom Model Input */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-mono text-zinc-400">
+              <span className="text-[10px] text-zinc-400">
                 1-Tap Model Switch:
               </span>
               {[
@@ -3768,7 +3768,7 @@ LIMIT 50;`;
                   data-feature-id="MOONSHOT_X6_MODEL_PRESET_BTN"
                   onClick={() => setSelectedGeminiModel(preset.id)}
                   title={preset.tip}
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border transition-all cursor-pointer ${
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-all cursor-pointer ${
                     selectedGeminiModel === preset.id
                       ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500/50'
                       : 'bg-zinc-100 dark:bg-zinc-800/70 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700 hover:border-emerald-500/40'
@@ -3809,7 +3809,7 @@ LIMIT 50;`;
                   handleAskGeminiArchitect(q);
                 }}
                 title={`Run this SRE prompt against your live ${projectId} telemetry: "${q}"`}
-                className="text-[10.5px] font-mono px-2.5 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-emerald-500 cursor-pointer"
+                className="text-[10.5px] px-2.5 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-emerald-500 cursor-pointer"
               >
                 {q}
               </button>
@@ -3822,7 +3822,7 @@ LIMIT 50;`;
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
               title="Enter any architecture, security, FinOps, or gcloud CLI question for the Gemini SRE Co-Architect"
-              className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3.5 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+              className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-zinc-900 dark:text-zinc-100"
             />
             <button
               type="button"
@@ -3834,7 +3834,7 @@ LIMIT 50;`;
                   ? customModelId.trim()
                   : selectedGeminiModel
               } via Keyless Vertex AI OAuth2 or Sealed AI Studio Key (8,192 output token budget)`}
-              className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
             >
               {askingAi
                 ? `Synthesizing (${selectedGeminiModel === 'CUSTOM' && customModelId.trim() ? customModelId.trim() : selectedGeminiModel})...`
@@ -3847,7 +3847,7 @@ LIMIT 50;`;
           {aiResponse && (
             <div className="p-4 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
               {!aiResponse.isLiveLlm && (
-                <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/40 space-y-1.5 text-xs font-mono text-rose-600 dark:text-rose-300">
+                <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/40 space-y-1.5 text-xs text-rose-600 dark:text-rose-300">
                   <div className="font-extrabold">
                     Live Gemini Inference Did Not Complete (Zero Synthetic Fallback Policy)
                   </div>
@@ -3859,7 +3859,7 @@ LIMIT 50;`;
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-emerald-400 pb-1 border-b border-zinc-200 dark:border-zinc-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-emerald-400 pb-1 border-b border-zinc-200 dark:border-zinc-800">
                 <div className="flex flex-wrap items-center gap-2">
                   <span>
                     Engine: {aiResponse.source} · Cipher:{' '}
@@ -3918,7 +3918,7 @@ LIMIT 50;`;
                           key={blockKey}
                           className="rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700/80 overflow-hidden"
                         >
-                          <div className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/90 border-b border-zinc-300 dark:border-zinc-700/80 flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                          <div className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/90 border-b border-zinc-300 dark:border-zinc-700/80 flex items-center justify-between text-[10px] text-zinc-400">
                             <span className="uppercase font-bold text-blue-400">
                               {lang}
                             </span>
@@ -3943,7 +3943,7 @@ LIMIT 50;`;
                     return (
                       <pre
                         key={`txt-${idx}`}
-                        className="text-xs font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed"
+                        className="text-xs text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed"
                       >
                         {segment.trim()}
                       </pre>

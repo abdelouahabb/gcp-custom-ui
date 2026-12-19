@@ -300,7 +300,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                 <h1 className="text-2xl font-extrabold tracking-tight">
                   CloudPulse <span className="text-blue-500">2026</span>
                 </h1>
-                <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                   Mobile Gmail OAuth
                 </span>
               </div>
@@ -322,14 +322,14 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                   <div className="min-w-0">
                     <div className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 flex-wrap">
                       <span>Detected Local GCP Session Ready:</span>
-                      <span className="font-mono truncate">
+                      <span className="truncate">
                         {discoverData.activeAccount ||
                           discoverData.detectedAccounts[0]?.email}
                       </span>
                     </div>
                     <div className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">
                       Default Project:{' '}
-                      <span className="font-mono font-semibold">
+                      <span className="font-semibold">
                         {discoverData.defaultProject || 'auto-detect'}
                       </span>{' '}
                       · Fast IPv4 OAuth2 Refresh
@@ -388,7 +388,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                 <Terminal className="w-3.5 h-3.5" />
                 <span>Detected Session</span>
                 {discoverData.detectedAccounts?.length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                     {discoverData.detectedAccounts.length}
                   </span>
                 )}
@@ -492,7 +492,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                         value={authCodeInput}
                         onChange={(e) => setAuthCodeInput(e.target.value)}
                         placeholder="Paste Google Auth Code (e.g. 4/0AeanS0...)"
-                        className="flex-1 bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-[8px] px-3 py-2.5 text-xs font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-zinc-950 dark:text-zinc-100"
+                        className="flex-1 bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-[8px] px-3 py-2.5 text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-zinc-950 dark:text-zinc-100"
                       />
                       <button
                         type="submit"
@@ -509,7 +509,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                     <button
                       type="button"
                       onClick={() => setShowCustomClientId((s) => !s)}
-                      className="text-[11px] font-mono text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 flex items-center gap-1"
+                      className="text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 flex items-center gap-1"
                     >
                       {showCustomClientId ? (
                         <ChevronUp className="w-3.5 h-3.5" />
@@ -532,7 +532,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                             value={customOAuthClientId}
                             onChange={(e) => setCustomOAuthClientId(e.target.value)}
                             placeholder="123456789-abcdef.apps.googleusercontent.com"
-                            className="flex-1 bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-[8px] px-3 py-2 text-xs font-mono text-zinc-950 dark:text-zinc-100"
+                            className="flex-1 bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-[8px] px-3 py-2 text-xs text-zinc-950 dark:text-zinc-100"
                           />
                           <button
                             type="button"
@@ -568,12 +568,12 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                           className="p-3.5 rounded-xl bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3"
                         >
                           <div>
-                            <div className="text-sm font-bold font-mono text-zinc-950 dark:text-zinc-50">
+                            <div className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                               {acc.email}
                             </div>
                             <div className="text-[11px] text-zinc-500">
                               Fast IPv4 OAuth2 Refresh · Default Project:{' '}
-                              <span className="font-mono">
+                              <span className="">
                                 {discoverData.defaultProject || 'auto'}
                               </span>
                             </div>
@@ -620,7 +620,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                         setCopiedCmd(true);
                         setTimeout(() => setCopiedCmd(false), 1500);
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-mono text-blue-500 hover:text-blue-400"
+                      className="inline-flex items-center gap-1 text-xs text-blue-500 hover:text-blue-400"
                     >
                       {copiedCmd ? (
                         <>
@@ -647,7 +647,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                       <button
                         type="button"
                         onClick={() => setShowToken((v) => !v)}
-                        className="text-[11px] font-mono text-blue-500 hover:text-blue-400 cursor-pointer"
+                        className="text-[11px] text-blue-500 hover:text-blue-400 cursor-pointer"
                       >
                         {showToken ? 'Hide Token' : 'Show Token'}
                       </button>
@@ -658,7 +658,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                       value={accessTokenInput}
                       onChange={(e) => setAccessTokenInput(e.target.value)}
                       placeholder="ya29.a0AeDClZ..."
-                      className="w-full bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-[8px] px-3 py-2.5 text-xs font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-zinc-950 dark:text-zinc-100"
+                      className="w-full bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-[8px] px-3 py-2.5 text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-zinc-950 dark:text-zinc-100"
                     />
                   </div>
 
@@ -692,7 +692,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                     value={adcJsonInput}
                     onChange={(e) => setAdcJsonInput(e.target.value)}
                     placeholder='{"client_id": "...", "client_secret": "...", "refresh_token": "...", "type": "authorized_user"}'
-                    className="w-full bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-[8px] p-3 text-xs font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-zinc-950 dark:text-zinc-100"
+                    className="w-full bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-[8px] p-3 text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-zinc-950 dark:text-zinc-100"
                   />
                   <button
                     type="submit"
@@ -716,7 +716,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                 <div>
                   <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
                     Authenticated as{' '}
-                    <span className="font-mono">{connectedSession.account}</span>
+                    <span className="">{connectedSession.account}</span>
                   </div>
                   <div className="text-[11px] text-emerald-600/80 dark:text-emerald-400/80">
                     Discovered {connectedSession.projects?.length || 0} active Google Cloud projects on this Gmail account.
@@ -743,7 +743,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                     value={projectSearchQuery}
                     onChange={(e) => setProjectSearchQuery(e.target.value)}
                     placeholder="Filter projects by ID or name..."
-                    className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-md px-2.5 py-1 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-md px-2.5 py-1 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 )}
               </div>
@@ -772,7 +772,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="text-xs font-bold font-mono truncate text-zinc-950 dark:text-zinc-50">
+                          <div className="text-xs font-bold truncate text-zinc-950 dark:text-zinc-50">
                             {p.projectId}
                           </div>
                           <div className="text-[11px] text-zinc-500 truncate">
@@ -798,7 +798,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                     value={customProjectIdInput}
                     onChange={(e) => setCustomProjectIdInput(e.target.value)}
                     placeholder="e.g. my-production-gcp-project"
-                    className="flex-1 bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-md px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="flex-1 bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-md px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                   {customProjectIdInput.trim() && (
                     <button
@@ -807,7 +807,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
                         const cleanId = customProjectIdInput.trim();
                         setSelectedProject(cleanId);
                       }}
-                      className="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-mono font-bold cursor-pointer shrink-0"
+                      className="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold cursor-pointer shrink-0"
                     >
                       Use {customProjectIdInput.trim()}
                     </button>
@@ -841,7 +841,7 @@ export default function AuthOnboardingGate({ onSessionEstablished }) {
             <Lock className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
             Zero-Trust Mobile OAuth · Direct Google Cloud REST APIs
           </span>
-          <span className="font-mono">CloudPulse 2026 v3.0 · SDK 591.0.0</span>
+          <span className="">CloudPulse 2026 v3.0 · SDK 591.0.0</span>
         </div>
       </div>
     </div>

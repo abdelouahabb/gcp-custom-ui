@@ -62,7 +62,7 @@ export default function McpAgentIamBlastRadius({ projectId, notify }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+          <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>ZERO-TRUST AI AGENT IAM SIMULATION · LIVE testIamPermissions</span>
           </div>
@@ -91,7 +91,7 @@ export default function McpAgentIamBlastRadius({ projectId, notify }) {
             data-feature-id="MCP_RUN_IAM_BLAST_RADIUS_BTN"
             disabled={running}
             onClick={handleRunAudit}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-55"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-55"
           >
             {running ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
             <span>{running ? 'Auditing Live IAM…' : 'Audit Agent Blast Radius'}</span>
@@ -111,7 +111,7 @@ export default function McpAgentIamBlastRadius({ projectId, notify }) {
 
       {matrixData && summary && (
         <div className="space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
             {[
               {
                 label: 'Least-Privilege Score',
@@ -140,7 +140,7 @@ export default function McpAgentIamBlastRadius({ projectId, notify }) {
             ))}
           </div>
 
-          <div className="text-[11px] font-mono text-zinc-500 flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[11px] text-zinc-500 flex flex-wrap items-center justify-between gap-2">
             <span>
               Principal: <strong className="text-zinc-900 dark:text-zinc-100">{matrixData.principal}</strong> ({matrixData.evaluationMethod})
             </span>
@@ -151,7 +151,7 @@ export default function McpAgentIamBlastRadius({ projectId, notify }) {
             {(matrixData.servers || []).map((srv) => (
               <div
                 key={srv.serverId}
-                className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-2 font-mono"
+                className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-extrabold text-zinc-900 dark:text-zinc-100">

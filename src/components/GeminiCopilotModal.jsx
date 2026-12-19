@@ -503,7 +503,7 @@ export default function GeminiCopilotModal({
         <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-[#1b1c1f] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <div
-              className={`w-11 h-11 rounded-xl flex items-center justify-center border font-mono font-extrabold text-base shrink-0 ${
+              className={`w-11 h-11 rounded-xl flex items-center justify-center border font-extrabold text-base shrink-0 ${
                 healthScore >= 85
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
                   : healthScore >= 65
@@ -518,16 +518,16 @@ export default function GeminiCopilotModal({
                 <h2 className="text-base sm:text-lg font-extrabold text-zinc-950 dark:text-zinc-50 tracking-tight">
                   Project Health, Lineage & State Drift Center
                 </h2>
-                <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700">
                   {projectId}
                 </span>
                 {synthesisData?.merkleSnapshot?.merkleRootShort && (
-                  <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800">
                     Merkle: {synthesisData.merkleSnapshot.merkleRootShort}
                   </span>
                 )}
                 <span
-                  className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+                  className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                     totalFindings === 0
                       ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
                       : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30'
@@ -586,10 +586,10 @@ export default function GeminiCopilotModal({
               <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                 Active Burn Rate
               </div>
-              <div className="text-lg font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-0.5">
+              <div className="text-lg font-extrabold text-zinc-950 dark:text-zinc-50 mt-0.5">
                 ${Number(liveBurn?.monthly || 0).toFixed(2)}/mo
               </div>
-              <div className="text-[11px] font-mono text-zinc-500">
+              <div className="text-[11px] text-zinc-500">
                 ${Number(liveBurn?.hourly || 0).toFixed(4)}/hr compute
               </div>
             </div>
@@ -599,7 +599,7 @@ export default function GeminiCopilotModal({
                 0.0.0.0/0 Port Exposure
               </div>
               <div
-                className={`text-lg font-extrabold font-mono mt-0.5 ${
+                className={`text-lg font-extrabold mt-0.5 ${
                   exposedFirewalls.length > 0
                     ? 'text-amber-600 dark:text-amber-400'
                     : 'text-emerald-600 dark:text-emerald-400'
@@ -618,7 +618,7 @@ export default function GeminiCopilotModal({
                 Stale & Leftover Items
               </div>
               <div
-                className={`text-lg font-extrabold font-mono mt-0.5 ${
+                className={`text-lg font-extrabold mt-0.5 ${
                   staleResources.length > 0
                     ? 'text-amber-600 dark:text-amber-400'
                     : 'text-emerald-600 dark:text-emerald-400'
@@ -638,7 +638,7 @@ export default function GeminiCopilotModal({
                 Zombie Waste
               </div>
               <div
-                className={`text-lg font-extrabold font-mono mt-0.5 ${
+                className={`text-lg font-extrabold mt-0.5 ${
                   totalAnnualWasteUsd > 0
                     ? 'text-red-600 dark:text-red-400'
                     : 'text-emerald-600 dark:text-emerald-400'
@@ -655,7 +655,7 @@ export default function GeminiCopilotModal({
               <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                 GitOps & SKU Drift
               </div>
-              <div className="text-lg font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-0.5">
+              <div className="text-lg font-extrabold text-zinc-950 dark:text-zinc-50 mt-0.5">
                 {gitOpsBridge?.eventsCount || 0} HCL · {priceDriftCount} SKU
               </div>
               <div className="text-[11px] text-zinc-500 truncate">
@@ -753,12 +753,12 @@ export default function GeminiCopilotModal({
                         >
                           <div className="space-y-0.5">
                             <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                              <span className="font-mono">{fw.name}</span>
-                              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                              <span className="">{fw.name}</span>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                                 Priority {fw.priority ?? 1000} · {fw.network || 'default'}
                               </span>
                             </div>
-                            <div className="text-xs text-zinc-500 font-mono">
+                            <div className="text-xs text-zinc-500">
                               Exposes{' '}
                               {(fw.allowed || [])
                                 .map(
@@ -821,8 +821,8 @@ export default function GeminiCopilotModal({
                         >
                           <div className="space-y-0.5">
                             <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                              <span className="font-mono">{z.name}</span>
-                              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
+                              <span className="">{z.name}</span>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
                                 {z.kind} · {z.location}
                               </span>
                             </div>
@@ -830,7 +830,7 @@ export default function GeminiCopilotModal({
                           </div>
 
                           <div className="flex items-center gap-2.5">
-                            <span className="text-xs font-mono font-bold text-red-600 dark:text-red-400">
+                            <span className="text-xs font-bold text-red-600 dark:text-red-400">
                               -${Number(z.annualCostUsd || 0).toFixed(2)}/yr
                             </span>
                             <button
@@ -904,10 +904,10 @@ export default function GeminiCopilotModal({
                         >
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                                 {item.staleBadge}
                               </span>
-                              <span className="text-[11px] font-mono text-zinc-500">
+                              <span className="text-[11px] text-zinc-500">
                                 {item.type} · {item.region}
                               </span>
                             </div>
@@ -965,7 +965,7 @@ export default function GeminiCopilotModal({
                       <button
                         type="button"
                         onClick={() => setGitOpsViewMode('DIFF')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer ${
                           gitOpsViewMode === 'DIFF'
                             ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
                             : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -976,7 +976,7 @@ export default function GeminiCopilotModal({
                       <button
                         type="button"
                         onClick={() => setGitOpsViewMode('IMPORTS')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer ${
                           gitOpsViewMode === 'IMPORTS'
                             ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
                             : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -1052,7 +1052,7 @@ export default function GeminiCopilotModal({
                       </p>
                     </div>
                     {dossier?.cryptographicSignature && (
-                      <span className="text-xs font-mono text-zinc-500">
+                      <span className="text-xs text-zinc-500">
                         Signature: {dossier.cryptographicSignature.slice(0, 24)}...
                       </span>
                     )}
@@ -1066,10 +1066,10 @@ export default function GeminiCopilotModal({
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                               {rb.badge}
                             </span>
-                            <span className="text-xs font-mono text-zinc-400">
+                            <span className="text-xs text-zinc-400">
                               ~{rb.estimatedDurationSec}s
                             </span>
                           </div>
@@ -1103,7 +1103,7 @@ export default function GeminiCopilotModal({
                   </div>
 
                   {lastRunbookLog && (
-                    <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5 text-xs font-mono">
+                    <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5 text-xs">
                       <div className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
                         <span>
                           Executed Runbook: {lastRunbookLog.runbookId} (Merkle:{' '}
@@ -1171,7 +1171,7 @@ export default function GeminiCopilotModal({
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                         <div className="text-zinc-500">Honey-Canary Trap</div>
                         <div
-                          className={`font-mono font-bold mt-1 ${
+                          className={`font-bold mt-1 ${
                             cloudSocBridge.canarySecretArmed
                               ? 'text-emerald-600 dark:text-emerald-400'
                               : 'text-amber-600 dark:text-amber-400'
@@ -1184,21 +1184,21 @@ export default function GeminiCopilotModal({
                       </div>
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                         <div className="text-zinc-500">OS Login & SSH</div>
-                        <div className="font-mono font-bold text-zinc-900 dark:text-zinc-100 mt-1">
+                        <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-1">
                           {cloudSocBridge.projectWideSshKeysCount} Keys · OSLogin{' '}
                           {cloudSocBridge.osLoginEnabled ? 'ON' : 'OFF'}
                         </div>
                       </div>
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                         <div className="text-zinc-500">IAM etag Sync</div>
-                        <div className="font-mono font-bold text-zinc-900 dark:text-zinc-100 mt-1">
+                        <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-1">
                           {cloudSocBridge.iamEtagDrifted ? 'DRIFTED' : 'IN-SYNC'} (
                           {cloudSocBridge.iamCheckpointsCount} snaps)
                         </div>
                       </div>
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                         <div className="text-zinc-500">SLO Error Budget</div>
-                        <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+                        <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-1">
                           {sreWarRoomData?.sloBurn?.errorBudgetRemainingPct ?? 100}%
                           Remaining
                         </div>
@@ -1278,7 +1278,7 @@ export default function GeminiCopilotModal({
                       <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50">
                         Promotional Credit & Budget Runway
                       </h3>
-                      <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                         ${runway.balanceUsd.toFixed(2)} · {runway.expiryDays}d
                         left
                       </span>
@@ -1295,7 +1295,7 @@ export default function GeminiCopilotModal({
                           <div className="text-[11px] text-zinc-500">
                             {cap.label}
                           </div>
-                          <div className="text-sm font-extrabold font-mono text-zinc-950 dark:text-zinc-50 mt-1">
+                          <div className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50 mt-1">
                             {cap.freeUnitsAvailable} {cap.unit}
                           </div>
                         </div>
@@ -1333,7 +1333,7 @@ export default function GeminiCopilotModal({
 
                   {fleetMatrix?.fleet && (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs border-collapse font-mono">
+                      <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 text-[10px] uppercase">
                             <th className="py-2 pr-3">Project</th>
@@ -1406,7 +1406,7 @@ export default function GeminiCopilotModal({
         {/* Sticky Modal Footer with Close Button */}
         <div className="px-6 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-[#1b1c1f] flex items-center justify-between gap-3">
           <span className="text-xs text-zinc-500 dark:text-zinc-400">
-            Press <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-mono text-[11px]">Esc</kbd> or click outside to close
+            Press <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[11px]">Esc</kbd> or click outside to close
           </span>
           <button
             type="button"

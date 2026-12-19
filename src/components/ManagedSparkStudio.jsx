@@ -1661,11 +1661,11 @@ export default function ManagedSparkStudio({
                 <Flame className="w-3.5 h-3.5" />
                 GOOGLE CLOUD MANAGED SERVICE FOR APACHE SPARK
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 <Zap className="w-3 h-3" />
                 Serverless Runtime 2.2 · Spark 3.5 · $0.00/hr Idle
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-mono bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                 ManagedSparkSession (Spark Connect)
               </span>
             </div>
@@ -1693,7 +1693,7 @@ export default function ManagedSparkStudio({
               <select
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="bg-transparent text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-bold text-zinc-900 dark:text-zinc-100 focus:outline-none cursor-pointer"
               >
                 {SPARK_REGIONS.map((r) => (
                   <option key={r} value={r} className="bg-white dark:bg-zinc-900">
@@ -1797,10 +1797,10 @@ export default function ManagedSparkStudio({
               Serverless Batches
             </div>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-lg font-bold font-mono text-zinc-900 dark:text-zinc-100">
+              <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
                 {batches.length}
               </span>
-              <span className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400">
+              <span className="text-[10.5px] text-emerald-600 dark:text-emerald-400">
                 $0.00/hr idle
               </span>
             </div>
@@ -1811,10 +1811,10 @@ export default function ManagedSparkStudio({
               Spark Connect Sessions
             </div>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-lg font-bold font-mono text-zinc-900 dark:text-zinc-100">
+              <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
                 {sessions.length}
               </span>
-              <span className="text-[10.5px] font-mono text-blue-600 dark:text-blue-400">
+              <span className="text-[10.5px] text-blue-600 dark:text-blue-400">
                 {sessionTemplates.length} templates
               </span>
             </div>
@@ -1825,10 +1825,10 @@ export default function ManagedSparkStudio({
               Dataproc Clusters
             </div>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-lg font-bold font-mono text-zinc-900 dark:text-zinc-100">
+              <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
                 {clusters.length}
               </span>
-              <span className="text-[10.5px] font-mono text-zinc-500">
+              <span className="text-[10.5px] text-zinc-500">
                 GCE / GKE
               </span>
             </div>
@@ -1839,10 +1839,10 @@ export default function ManagedSparkStudio({
               Staging GCS Buckets
             </div>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-lg font-bold font-mono text-zinc-900 dark:text-zinc-100">
+              <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
                 {buckets.length}
               </span>
-              <span className="text-[10.5px] font-mono text-zinc-500 truncate max-w-[95px]">
+              <span className="text-[10.5px] text-zinc-500 truncate max-w-[95px]">
                 {stagingBucket ? `gs://${stagingBucket}` : 'None'}
               </span>
             </div>
@@ -1853,12 +1853,12 @@ export default function ManagedSparkStudio({
               Spark IAM Readiness
             </div>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-lg font-bold font-mono text-zinc-900 dark:text-zinc-100">
+              <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
                 {iamRoleMatrix.filter((r) => r.granted).length}/
                 {iamRoleMatrix.length || 7}
               </span>
               <span
-                className={`text-[10.5px] font-mono font-semibold ${
+                className={`text-[10.5px] font-semibold ${
                   missingIamRoles.length === 0
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-amber-600 dark:text-amber-400'
@@ -1874,10 +1874,10 @@ export default function ManagedSparkStudio({
               Code Static Linter
             </div>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-lg font-bold font-mono text-zinc-900 dark:text-zinc-100">
+              <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
                 {staticFindings.length === 0 ? 'PASS' : `${staticFindings.length} WARN`}
               </span>
-              <span className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400">
+              <span className="text-[10.5px] text-emerald-600 dark:text-emerald-400">
                 AQE + Broadcast
               </span>
             </div>
@@ -1933,7 +1933,7 @@ export default function ManagedSparkStudio({
                 data-feature-id={`SPARK_TAB_${tab.id}`}
                 title={tab.shortDesc || tab.label}
                 onClick={() => setActiveSubTab(tab.id)}
-                className={`w-full h-9 px-2.5 rounded-[7px] text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                className={`w-full h-9 px-2.5 rounded-[7px] text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
                   isActive
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1972,7 +1972,7 @@ export default function ManagedSparkStudio({
                   workload with Adaptive Query Execution (AQE) and zero idle cluster cost.
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl">
+              <div className="flex items-center gap-2 text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl">
                 <DollarSign className="w-3.5 h-3.5" />
                 Serverless Idle: $0.00/hr vs 24/7 Cluster: $350.40/mo
               </div>
@@ -1997,7 +1997,7 @@ export default function ManagedSparkStudio({
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold">{tpl.title}</span>
                       <span
-                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
                           active
                             ? 'bg-white/20 text-white'
                             : 'bg-orange-500/10 text-orange-600 dark:text-orange-400'
@@ -2022,13 +2022,13 @@ export default function ManagedSparkStudio({
             <div className="rounded-xl border border-blue-500/30 bg-blue-500/5 dark:bg-blue-950/20 p-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-blue-600 text-white">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-600 text-white">
                     ACTIVE BLUEPRINT
                   </span>
                   <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     {activeTemplateMeta.title}
                   </span>
-                  <span className="text-[11px] font-mono text-blue-600 dark:text-blue-400">
+                  <span className="text-[11px] text-blue-600 dark:text-blue-400">
                     gs://{stagingBucket || `${projectId}-spark-warehouse`}/spark-jobs/{batchIdInput}.py
                   </span>
                 </div>
@@ -2036,7 +2036,7 @@ export default function ManagedSparkStudio({
                   {(activeTemplateMeta.engineBadges || []).map((badge) => (
                     <span
                       key={badge}
-                      className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300"
+                      className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300"
                     >
                       {badge}
                     </span>
@@ -2044,7 +2044,7 @@ export default function ManagedSparkStudio({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs font-mono">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
                 <div className="p-2.5 rounded-lg bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800">
                   <div className="text-[10px] uppercase font-bold text-zinc-500">
                     1. Source Connector
@@ -2080,7 +2080,7 @@ export default function ManagedSparkStudio({
                       Executor Autoscaling, Heap &amp; Vectorized Engine Profile
                     </span>
                   </span>
-                  <span className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                  <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                     Active Profile: {activeHardwareProfile.title} · Est. Run Cost: $
                     {activeHardwareProfile.estimatedCostUsd.toFixed(4)} ($0.00/hr idle)
                   </span>
@@ -2108,7 +2108,7 @@ export default function ManagedSparkStudio({
                             {prof.title}
                           </div>
                           <span
-                            className={`inline-block text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                            className={`inline-block text-[9.5px] font-bold px-1.5 py-0.5 rounded ${
                               isProfActive
                                 ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35'
                                 : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
@@ -2118,7 +2118,7 @@ export default function ManagedSparkStudio({
                           </span>
                         </div>
                         <div
-                          className={`text-[10.5px] font-mono leading-snug ${
+                          className={`text-[10.5px] leading-snug ${
                             isProfActive
                               ? 'text-zinc-700 dark:text-zinc-300'
                               : 'text-zinc-500 dark:text-zinc-400'
@@ -2143,7 +2143,7 @@ export default function ManagedSparkStudio({
                   type="text"
                   value={batchIdInput}
                   onChange={(e) => setBatchIdInput(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="w-full px-3 py-1.5 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
@@ -2155,7 +2155,7 @@ export default function ManagedSparkStudio({
                   <select
                     value={stagingBucket}
                     onChange={(e) => setStagingBucket(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                    className="w-full px-3 py-1.5 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                   >
                     {buckets.map((b) => (
                       <option key={b.name} value={b.name}>
@@ -2169,7 +2169,7 @@ export default function ManagedSparkStudio({
                     placeholder={`${projectId}-spark-staging`}
                     value={stagingBucket}
                     onChange={(e) => setStagingBucket(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                    className="w-full px-3 py-1.5 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                   />
                 )}
               </div>
@@ -2182,7 +2182,7 @@ export default function ManagedSparkStudio({
                   type="text"
                   value={targetDataset}
                   onChange={(e) => setTargetDataset(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="w-full px-3 py-1.5 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
@@ -2195,7 +2195,7 @@ export default function ManagedSparkStudio({
                   type="text"
                   value={targetCatalog}
                   onChange={(e) => setTargetCatalog(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="w-full px-3 py-1.5 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -2208,7 +2208,7 @@ export default function ManagedSparkStudio({
                     type="button"
                     data-feature-id="SPARK_PREVIEW_TAB_SCRIPT"
                     onClick={() => setLauncherPreviewTab('SCRIPT')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
                       launcherPreviewTab === 'SCRIPT'
                         ? 'bg-blue-600 text-white'
                         : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -2227,7 +2227,7 @@ export default function ManagedSparkStudio({
                       setLauncherPreviewTab('XRAY_DAG');
                       handleRunPreflightXray();
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
                       launcherPreviewTab === 'XRAY_DAG'
                         ? 'bg-blue-600 text-white'
                         : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -2245,7 +2245,7 @@ export default function ManagedSparkStudio({
                     type="button"
                     data-feature-id="SPARK_PREVIEW_TAB_GCLOUD_CLI"
                     onClick={() => setLauncherPreviewTab('GCLOUD_CLI')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
                       launcherPreviewTab === 'GCLOUD_CLI'
                         ? 'bg-blue-600 text-white'
                         : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -2258,7 +2258,7 @@ export default function ManagedSparkStudio({
                     type="button"
                     data-feature-id="SPARK_PREVIEW_TAB_PROPERTIES"
                     onClick={() => setLauncherPreviewTab('PROPERTIES')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
                       launcherPreviewTab === 'PROPERTIES'
                         ? 'bg-blue-600 text-white'
                         : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -2294,7 +2294,7 @@ export default function ManagedSparkStudio({
                       }
                       setCustomSparkProperties(next);
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border transition cursor-pointer inline-flex items-center gap-1 ${
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer inline-flex items-center gap-1 ${
                       customSparkProperties?.['spark.dataproc.engine'] ===
                       'lightningEngine'
                         ? 'bg-blue-600 text-white border-blue-500'
@@ -2316,7 +2316,7 @@ export default function ManagedSparkStudio({
                     data-feature-id="SPARK_BTN_VERIFY_PY_COMPILE"
                     onClick={handleValidatePySparkSyntax}
                     disabled={syntaxValidating}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 cursor-pointer inline-flex items-center gap-1"
                   >
                     <CheckCircle2 className="w-3 h-3" />
                     <span>
@@ -2339,7 +2339,7 @@ export default function ManagedSparkStudio({
                         `launcher-copy-${launcherPreviewTab}`
                       )
                     }
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer inline-flex items-center gap-1"
                   >
                     {copiedId === `launcher-copy-${launcherPreviewTab}` ? (
                       <Check className="w-3 h-3 text-emerald-500" />
@@ -2357,7 +2357,7 @@ export default function ManagedSparkStudio({
 
               {syntaxValidation && (
                 <div
-                  className={`rounded-lg px-3 py-2 text-xs font-mono flex items-center justify-between gap-2 ${
+                  className={`rounded-lg px-3 py-2 text-xs flex items-center justify-between gap-2 ${
                     syntaxValidation.syntaxValid
                       ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
                       : 'bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-200'
@@ -2398,7 +2398,7 @@ export default function ManagedSparkStudio({
               {launcherPreviewTab === 'XRAY_DAG' && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                       <span>
                         Live Python 3 AST Physical Execution Plan &amp; 6-Gate Pre-Flight X-Ray
                       </span>
@@ -2413,7 +2413,7 @@ export default function ManagedSparkStudio({
                       data-feature-id="SPARK_BTN_RERUN_XRAY"
                       onClick={() => handleRunPreflightXray()}
                       disabled={preflightXrayLoading}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer inline-flex items-center gap-1"
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer inline-flex items-center gap-1"
                     >
                       <RefreshCw
                         className={`w-3 h-3 ${
@@ -2429,7 +2429,7 @@ export default function ManagedSparkStudio({
                   </div>
 
                   {preflightXrayLoading && !preflightXrayResult ? (
-                    <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500">
+                    <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
                       Parsing Python 3 AST, inspecting Spark operators, and probing live GCS Bucket + BigQuery Dataset + IAM bindings...
                     </div>
                   ) : preflightXrayResult ? (
@@ -2440,7 +2440,7 @@ export default function ManagedSparkStudio({
                           (stg, idx) => (
                             <div
                               key={stg.stageId || idx}
-                              className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 font-mono text-xs"
+                              className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs"
                             >
                               <div className="flex items-center justify-between">
                                 <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold">
@@ -2472,7 +2472,7 @@ export default function ManagedSparkStudio({
                           return (
                             <div
                               key={g.id}
-                              className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2 text-xs font-mono"
+                              className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2 text-xs"
                             >
                               <div className="space-y-1">
                                 <div className="flex items-center justify-between gap-2">
@@ -2550,7 +2550,7 @@ export default function ManagedSparkStudio({
               )}
 
               {launcherPreviewTab === 'PROPERTIES' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {Object.entries(customSparkProperties || {}).map(([k, v]) => (
                     <div
                       key={k}
@@ -2570,7 +2570,7 @@ export default function ManagedSparkStudio({
 
             {/* Live Cryptographic GCS Staged Script Receipt (When Staged to GCS) */}
             {stagedScriptReceipt && (
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+              <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -2705,7 +2705,7 @@ export default function ManagedSparkStudio({
                   Live Dataproc Serverless Batches ({batches.length})
                 </h3>
               </div>
-              <span className="text-[11px] font-mono text-zinc-500">
+              <span className="text-[11px] text-zinc-500">
                 Scanned regions: {(overviewData?.scannedRegions || [region]).join(', ')}
               </span>
             </div>
@@ -2732,7 +2732,7 @@ export default function ManagedSparkStudio({
                       <th className="py-2 pl-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-200/60 dark:divide-zinc-800/70 font-mono">
+                  <tbody className="divide-y divide-zinc-200/60 dark:divide-zinc-800/70">
                     {batches.map((b) => {
                       const isFailed = b.state === 'FAILED';
                       const isSucceeded = b.state === 'SUCCEEDED';
@@ -2887,7 +2887,7 @@ export default function ManagedSparkStudio({
                   {sessions.map((s) => (
                     <div
                       key={`${s.region}:${s.id}`}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono"
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs"
                     >
                       <div>
                         <div className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -2924,7 +2924,7 @@ export default function ManagedSparkStudio({
                     Managed Dataproc Clusters on GCE ({clusters.length})
                   </h3>
                 </div>
-                <span className="text-[10.5px] font-mono text-zinc-500">
+                <span className="text-[10.5px] text-zinc-500">
                   dataproc.v1/clusters
                 </span>
               </div>
@@ -2940,7 +2940,7 @@ export default function ManagedSparkStudio({
                     return (
                       <div
                         key={`${c.region}:${c.clusterName}`}
-                        className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono"
+                        className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs"
                       >
                         <div>
                           <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
@@ -3198,7 +3198,7 @@ export default function ManagedSparkStudio({
 
               {introspectResult?.selectedTable && (
                 <div className="rounded-lg bg-white/90 dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-800 p-3 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="font-bold text-zinc-900 dark:text-zinc-100">
                       {projectId}.{introspectResult.datasetId}.{introspectResult.selectedTable.tableId}{' '}
                       <span className="text-zinc-500 font-normal">
@@ -3222,7 +3222,7 @@ export default function ManagedSparkStudio({
                     {(introspectResult.selectedTable.columns || []).map((col) => (
                       <span
                         key={col.name}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px]"
                       >
                         <strong className="text-zinc-900 dark:text-zinc-100">
                           {col.name}
@@ -3241,12 +3241,12 @@ export default function ManagedSparkStudio({
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 font-mono">
+                  <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                     PySpark 3.5 Script ({selectedTemplateId}.py)
                   </span>
                   {syntaxValidation && (
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-mono font-bold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
                         syntaxValidation.syntaxValid
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                           : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
@@ -3345,7 +3345,7 @@ export default function ManagedSparkStudio({
                 <select
                   value={selectedBatchForRca}
                   onChange={(e) => setSelectedBatchForRca(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="px-3 py-1.5 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
                 >
                   <option value="">Select Batch ID...</option>
                   {batches.map((b) => (
@@ -3383,7 +3383,7 @@ export default function ManagedSparkStudio({
                           {f.category}
                         </span>
                         <span
-                          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             f.severity === 'CRITICAL' || f.severity === 'HIGH'
                               ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
                               : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
@@ -3392,7 +3392,7 @@ export default function ManagedSparkStudio({
                           {f.severity}
                         </span>
                       </div>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 font-mono">
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
                         {f.evidence}
                       </p>
                       <p className="text-[11px] text-blue-600 dark:text-blue-400">
@@ -3408,7 +3408,7 @@ export default function ManagedSparkStudio({
                     <div className="text-[10.5px] text-zinc-500 uppercase font-semibold">
                       Spark Applications
                     </div>
-                    <div className="text-base font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {(diagnosticsResult.sparkApplications || []).length}
                     </div>
                   </div>
@@ -3416,7 +3416,7 @@ export default function ManagedSparkStudio({
                     <div className="text-[10.5px] text-zinc-500 uppercase font-semibold">
                       Stages Inspected
                     </div>
-                    <div className="text-base font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {(diagnosticsResult.stages || []).length}
                     </div>
                   </div>
@@ -3424,7 +3424,7 @@ export default function ManagedSparkStudio({
                     <div className="text-[10.5px] text-zinc-500 uppercase font-semibold">
                       Executors Summary
                     </div>
-                    <div className="text-base font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {(diagnosticsResult.executors || []).length}
                     </div>
                   </div>
@@ -3432,7 +3432,7 @@ export default function ManagedSparkStudio({
                     <div className="text-[10.5px] text-zinc-500 uppercase font-semibold">
                       Spark SQL Queries
                     </div>
-                    <div className="text-base font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {(diagnosticsResult.sqlQueries || []).length}
                     </div>
                   </div>
@@ -3474,7 +3474,7 @@ export default function ManagedSparkStudio({
                       ).map(([k, v]) => (
                         <span
                           key={k}
-                          className="px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono text-zinc-800 dark:text-zinc-200"
+                          className="px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] text-zinc-800 dark:text-zinc-200"
                         >
                           <span className="text-blue-600 dark:text-blue-400">
                             {k}
@@ -3489,7 +3489,7 @@ export default function ManagedSparkStudio({
                 {/* Bounded 128 KB GCS Driver Log Regex Search */}
                 <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 p-4 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 font-mono">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       Bounded 128 KB GCS Driver Log Regex Inspector (&lt;outputUri&gt;.000000000)
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -3520,7 +3520,7 @@ export default function ManagedSparkStudio({
                               preset.pattern
                             );
                           }}
-                          className="px-2 py-0.5 rounded text-[10.5px] font-mono bg-zinc-200/80 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                          className="px-2 py-0.5 rounded text-[10.5px] bg-zinc-200/80 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 cursor-pointer"
                         >
                           {preset.label}
                         </button>
@@ -3553,7 +3553,7 @@ export default function ManagedSparkStudio({
                   </div>
                   {driverLogSearchResult && (
                     <div className="space-y-1.5">
-                      <div className="text-[11px] font-mono text-zinc-500">
+                      <div className="text-[11px] text-zinc-500">
                         Scanned {driverLogSearchResult.totalLinesScanned} lines in{' '}
                         <code>{driverLogSearchResult.driverUri}</code> —{' '}
                         <strong className="text-zinc-900 dark:text-zinc-100">
@@ -3579,7 +3579,7 @@ export default function ManagedSparkStudio({
                 {/* Bounded 32KB GCS driveroutput tail */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-zinc-800 dark:text-zinc-200 font-mono">
+                    <span className="font-bold text-zinc-800 dark:text-zinc-200">
                       GCS Driver Output Stream Tail (Bounded 32 KB Range Read):{' '}
                       {diagnosticsResult.batch?.outputUri || 'Cloud Logging Stream'}
                     </span>
@@ -3639,7 +3639,7 @@ export default function ManagedSparkStudio({
                 </h3>
               </div>
               <span
-                className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full ${
+                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                   staticFindings.length === 0
                     ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                     : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
@@ -3683,14 +3683,14 @@ export default function ManagedSparkStudio({
                       <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                         {f.title}
                       </span>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">
                         {f.severity}
                       </span>
                     </div>
                     <p className="text-xs text-zinc-600 dark:text-zinc-400">
                       {f.detail}
                     </p>
-                    <p className="text-[11px] font-mono text-blue-600 dark:text-blue-400">
+                    <p className="text-[11px] text-blue-600 dark:text-blue-400">
                       Fix: {f.fix}
                     </p>
                   </div>
@@ -3707,7 +3707,7 @@ export default function ManagedSparkStudio({
                   <ShieldCheck className="w-4 h-4 text-emerald-500" />
                   7-Role Managed Spark &amp; BigLake IAM Doctor
                 </h3>
-                <p className="text-[11px] text-zinc-500 font-mono mt-0.5">
+                <p className="text-[11px] text-zinc-500 mt-0.5">
                   Runtime SA: {overviewData?.runtimeServiceAccount || 'Detecting...'}
                 </p>
               </div>
@@ -3734,7 +3734,7 @@ export default function ManagedSparkStudio({
                   className="flex items-start justify-between gap-3 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
                 >
                   <div className="space-y-0.5">
-                    <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {item.role}
                     </div>
                     <div className="text-[11px] text-zinc-500">
@@ -3742,7 +3742,7 @@ export default function ManagedSparkStudio({
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-mono font-bold ${
+                    className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
                       item.granted
                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                         : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
@@ -3768,7 +3768,7 @@ export default function ManagedSparkStudio({
             <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-extrabold">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
                     [NEW GA · SDK 592.0.0]
                   </span>
                   <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
@@ -3785,7 +3785,7 @@ export default function ManagedSparkStudio({
                           `gcloud dataproc clusters create cp-dws-spark-cluster --project=${projectId} --region=${region} --scheduling-timeout=3600s --requested-run-duration=14400s`
                         )
                       }
-                      className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-mono font-bold cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
                     >
                       $ Run in Cloud Shell
                     </button>
@@ -3799,7 +3799,7 @@ export default function ManagedSparkStudio({
                         'DWS Scheduled Cluster CLI'
                       )
                     }
-                    className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
                   >
                     Copy CLI
                   </button>
@@ -3829,7 +3829,7 @@ export default function ManagedSparkStudio({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30 text-[10px] font-mono font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30 text-[10px] font-bold">
                     GOOGLE CLOUD SKILLS PACK
                   </span>
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
@@ -3913,7 +3913,7 @@ export default function ManagedSparkStudio({
                         `gcloud dataproc batches submit pyspark gs://${stagingBucket || `${projectId}-spark-warehouse`}/spark-jobs/${batchIdInput}.py --project=${projectId} --region=${region} --version=2.2 --properties="spark.dataproc.engine=lightningEngine,spark.sql.adaptive.enabled=true,spark.dataproc.scaling.version=2"`
                     )
                   }
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border border-zinc-700 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border border-zinc-700 cursor-pointer"
                 >
                   <Terminal className="w-3.5 h-3.5" />
                   $ Run Lightning Engine CLI in Cloud Shell
@@ -3929,7 +3929,7 @@ export default function ManagedSparkStudio({
                     <div className="text-[10.5px] text-zinc-500 uppercase font-semibold">
                       Resolved Asset FQN
                     </div>
-                    <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-1 break-all">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-1 break-all">
                       {lineageCatalogResult.fqn}
                     </div>
                   </div>
@@ -3937,7 +3937,7 @@ export default function ManagedSparkStudio({
                     <div className="text-[10.5px] text-zinc-500 uppercase font-semibold">
                       Downstream Blast Radius
                     </div>
-                    <div className="text-base font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {lineageCatalogResult.downstreamBlastRadius?.totalAffected || 0}{' '}
                       <span className="text-xs font-normal text-zinc-500">
                         dependent asset(s)
@@ -3948,7 +3948,7 @@ export default function ManagedSparkStudio({
                     <div className="text-[10.5px] text-zinc-500 uppercase font-semibold">
                       Upstream Provenance
                     </div>
-                    <div className="text-base font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {lineageCatalogResult.upstreamProvenance?.totalSources || 0}{' '}
                       <span className="text-xs font-normal text-zinc-500">
                         source link(s)
@@ -3959,7 +3959,7 @@ export default function ManagedSparkStudio({
                     <div className="text-[10.5px] text-zinc-500 uppercase font-semibold">
                       Knowledge Catalog Aspects
                     </div>
-                    <div className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                    <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                       {(lineageCatalogResult.knowledgeCatalogAspects || []).length}{' '}
                       <span className="text-xs font-normal text-zinc-500">
                         aspect type(s)
@@ -3974,18 +3974,18 @@ export default function ManagedSparkStudio({
                     <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       Downstream Data Lineage Blast-Radius Table (datalineage.googleapis.com/v1 · Location: {lineageCatalogResult.lineageLocationSearched})
                     </span>
-                    <span className="text-[11px] font-mono text-zinc-500">
+                    <span className="text-[11px] text-zinc-500">
                       Critical Path Assets: {lineageCatalogResult.downstreamBlastRadius?.criticalCount || 0}
                     </span>
                   </div>
                   {(lineageCatalogResult.downstreamBlastRadius?.links || []).length === 0 ? (
-                    <p className="text-xs text-zinc-500 font-mono">
+                    <p className="text-xs text-zinc-500">
                       {lineageCatalogResult.downstreamBlastRadius?.advisory ||
                         `0 downstream dependencies found for ${lineageCatalogResult.fqn} in location "${lineageCatalogResult.lineageLocationSearched}". Safe to modify or overwrite without breaking downstream views.`}
                     </p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-xs font-mono">
+                      <table className="w-full text-left border-collapse text-xs">
                         <thead>
                           <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[10.5px] uppercase text-zinc-500">
                             <th className="py-1.5 pr-3">Downstream Asset</th>
@@ -4026,7 +4026,7 @@ export default function ManagedSparkStudio({
                 {/* Synthesized BigQuery DataFrames (BigFrames v2.0) Code Studio */}
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200 font-mono">
+                    <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
                       Synthesized BigQuery DataFrames (bigframes.pandas v2.0 + bigframes.bigquery.ml) Pipeline
                     </span>
                     <div className="flex flex-wrap items-center gap-2">

@@ -172,7 +172,7 @@ export default function SpatialOverviewHero({
             <div className="mt-1 text-xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums">
               {apiCount}
             </div>
-            <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
+            <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
               {projectId}
             </div>
           </div>
@@ -244,7 +244,7 @@ export default function SpatialOverviewHero({
               </div>
 
               <div className="space-y-2">
-                <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   {portal.metrics}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">

@@ -445,11 +445,11 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
             Cloud Run ↔ AlloyDB Express
           </span>
           {activeCluster && (
-            <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-mono text-[10.5px] text-zinc-700 dark:text-zinc-300">
+            <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] text-zinc-700 dark:text-zinc-300">
               {activeCluster.clusterId} · {activeCluster.location}
             </span>
           )}
-          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold">
+          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
             Zero-Password IAM
           </span>
         </div>
@@ -509,7 +509,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                 ))}
               </select>
             ) : (
-              <span className="text-xs font-mono text-amber-700 dark:text-amber-300">
+              <span className="text-xs text-amber-700 dark:text-amber-300">
                 No AlloyDB clusters found in {projectId} — create one in AlloyDB Studio first.
               </span>
             )}
@@ -543,11 +543,11 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
           >
             <Server className="w-3.5 h-3.5" />
             <span>Live Services</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
               {services.length}
             </span>
             {wiredCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                 {wiredCount} wired
               </span>
             )}
@@ -577,12 +577,12 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
 
       {/* Alerts & Receipts */}
       {apiError && (
-        <div className="text-[11px] font-mono text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+        <div className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
           {apiError}
         </div>
       )}
       {errorMsg && (
-        <div className="px-3 py-2 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[11px] font-mono flex items-start gap-2">
+        <div className="px-3 py-2 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[11px] flex items-start gap-2">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span className="break-all">{errorMsg}</span>
         </div>
@@ -644,7 +644,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                   Deploy Pipeline — <code className="font-mono">{deployJob.serviceId}</code> ({deployJob.region})
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                     deployJob.status === "RUNNING"
                       ? "bg-blue-500/15 text-blue-700 dark:text-blue-300"
                       : deployJob.status === "SUCCEEDED"
@@ -661,7 +661,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                     href={deployJob.buildLogUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-mono text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                    className="text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
                   >
                     <span>Cloud Build Logs</span>
                     <ExternalLink className="w-3 h-3" />
@@ -670,7 +670,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                 <button
                   type="button"
                   onClick={() => setShowDeployLogs((v) => !v)}
-                  className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 font-mono text-[10.5px] cursor-pointer"
+                  className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] cursor-pointer"
                 >
                   {showDeployLogs ? "Hide Console" : "Show Console"}
                 </button>
@@ -678,7 +678,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                   <button
                     type="button"
                     onClick={() => setDeployJob(null)}
-                    className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 font-mono text-[10.5px] cursor-pointer"
+                    className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 text-[10.5px] cursor-pointer"
                   >
                     Dismiss
                   </button>
@@ -724,7 +724,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                     {st.status === "warn" && <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0" />}
                     {st.status === "failed" && <AlertTriangle className="w-3 h-3 text-rose-500 shrink-0" />}
                   </div>
-                  <div className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 break-words line-clamp-2">
+                  <div className="text-[10px] text-zinc-600 dark:text-zinc-400 break-words line-clamp-2">
                     {st.detail}
                   </div>
                 </div>
@@ -810,7 +810,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                         <div className="flex items-center justify-between gap-1">
                           <span className="text-xs font-extrabold">{rt.title}</span>
                           <span
-                            className={`px-1.5 py-0.2 rounded text-[9.5px] font-mono font-bold ${
+                            className={`px-1.5 py-0.2 rounded text-[9.5px] font-bold ${
                               selected
                                 ? "bg-amber-500/25 text-amber-900 dark:text-amber-200"
                                 : "bg-zinc-100 dark:bg-zinc-900 text-zinc-500"
@@ -819,7 +819,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                             {rt.badge}
                           </span>
                         </div>
-                        <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
+                        <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                           {rt.stack}
                         </div>
                       </button>
@@ -875,7 +875,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                     />
                     <span>Public HTTPS</span>
                   </label>
-                  <span className="font-mono text-zinc-500">
+                  <span className="text-zinc-500">
                     {(deployRegion || activeCluster.location) === activeCluster.location
                       ? "Co-located · lowest latency"
                       : `Cross-region → AlloyDB in ${activeCluster.location}`}
@@ -901,7 +901,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
               </div>
               <ol className="space-y-2 text-[11.5px] text-zinc-700 dark:text-zinc-300">
                 <li className="flex items-start gap-2">
-                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 font-mono text-[10px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 text-[10px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
                     1
                   </span>
                   <span>
@@ -911,7 +911,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 font-mono text-[10px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 text-[10px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
                     2
                   </span>
                   <span>
@@ -922,7 +922,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 font-mono text-[10px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 text-[10px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
                     3
                   </span>
                   <span>
@@ -956,7 +956,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
               <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
                 Wiring Receipt: {wireReceipt.serviceName?.split("/").pop()}
               </div>
-              <div className="space-y-1 text-[11px] font-mono">
+              <div className="space-y-1 text-[11px]">
                 {(wireReceipt.steps || []).map((st, idx) => (
                   <div key={idx} className="flex items-center gap-2">
                     <span
@@ -1011,7 +1011,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                   className="flex flex-wrap items-center gap-2"
                   title="On-demand HTTP GET path used when you click the GET button on any service card below"
                 >
-                  <span className="font-mono text-zinc-500">Test Endpoint (GET):</span>
+                  <span className="text-zinc-500">Test Endpoint (GET):</span>
                   <input
                     type="text"
                     value={probePath}
@@ -1025,7 +1025,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                       key={p}
                       type="button"
                       onClick={() => setProbePath(p)}
-                      className={`px-1.5 py-0.5 rounded font-mono text-[10px] cursor-pointer ${
+                      className={`px-1.5 py-0.5 rounded text-[10px] cursor-pointer ${
                         probePath === p
                           ? "bg-amber-500/20 text-amber-800 dark:text-amber-200 font-bold"
                           : "bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400"
@@ -1068,14 +1068,14 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                               {svc.serviceId}
                             </span>
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                               {svc.region}
                             </span>
                           </div>
-                          <div className="text-[10.5px] font-mono text-zinc-500 truncate mt-0.5">
+                          <div className="text-[10.5px] text-zinc-500 truncate mt-0.5">
                             SA: {svc.serviceAccount || "default"} · {svc.vpcMode}
                           </div>
                         </div>
@@ -1105,7 +1105,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                         <span
                           className={`px-1.5 py-0.5 rounded ${
                             saRegistered
@@ -1165,7 +1165,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                             className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-emerald-500 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer max-w-[170px]"
                           >
                             <Activity className={`w-3 h-3 shrink-0 text-emerald-500 ${probeBusy === svc.serviceId ? "animate-spin" : ""}`} />
-                            <span className="font-mono truncate">GET {displayPath}</span>
+                            <span className="truncate">GET {displayPath}</span>
                           </button>
                         )}
                         <button
@@ -1207,7 +1207,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                           /ALLOYDB_INSTANCE_URI|ALLOYDB_IAM_USER/i.test(rawErrText);
                         return (
                           <div
-                            className={`p-2 rounded-lg border text-[10.5px] font-mono space-y-1.5 ${
+                            className={`p-2 rounded-lg border text-[10.5px] space-y-1.5 ${
                               probeRes.ok
                                 ? "border-emerald-500/35 bg-emerald-500/[0.06] text-emerald-800 dark:text-emerald-300"
                                 : "border-rose-500/35 bg-rose-500/[0.06] text-rose-700 dark:text-rose-300"
@@ -1267,24 +1267,24 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
               {logsSvcId && (
                 <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-950 text-zinc-200 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-bold text-amber-300 inline-flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-amber-300 inline-flex items-center gap-1.5">
                       <Terminal className="w-3.5 h-3.5" />
                       <span>Cloud Run Logs — {logsSvcId} ({logsEntries.length})</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => setLogsSvcId("")}
-                      className="text-[11px] font-mono text-zinc-400 hover:text-white cursor-pointer"
+                      className="text-[11px] text-zinc-400 hover:text-white cursor-pointer"
                     >
                       Close
                     </button>
                   </div>
                   {logsBusy ? (
-                    <div className="text-xs font-mono text-zinc-400">Streaming recent entries from Cloud Logging…</div>
+                    <div className="text-xs text-zinc-400">Streaming recent entries from Cloud Logging…</div>
                   ) : logsEntries.length === 0 ? (
-                    <div className="text-xs font-mono text-zinc-500">No recent log entries found for {logsSvcId}.</div>
+                    <div className="text-xs text-zinc-500">No recent log entries found for {logsSvcId}.</div>
                   ) : (
-                    <div className="max-h-56 overflow-y-auto space-y-1 font-mono text-[10.5px]">
+                    <div className="max-h-56 overflow-y-auto space-y-1 text-[10.5px]">
                       {logsEntries.map((e, i) => (
                         <div key={i} className="flex items-start gap-2 border-b border-zinc-800/80 pb-1">
                           <span className="text-zinc-500 shrink-0">
@@ -1340,7 +1340,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
             <button
               type="button"
               onClick={() => copyText("starter-kit", activeSnippet)}
-              className="px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] font-mono inline-flex items-center gap-1 cursor-pointer hover:border-amber-500"
+              className="px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] inline-flex items-center gap-1 cursor-pointer hover:border-amber-500"
             >
               {copiedId === "starter-kit" ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
               <span>{copiedId === "starter-kit" ? "Copied" : "Copy Snippet"}</span>

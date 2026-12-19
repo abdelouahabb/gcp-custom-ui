@@ -2449,7 +2449,7 @@ export default function InteractiveDocsGuide({
       <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 text-zinc-900 dark:text-zinc-100 shadow-sm space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-xs font-mono font-bold text-blue-700 dark:text-blue-300">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-xs font-bold text-blue-700 dark:text-blue-300">
               <BookOpen className="w-3.5 h-3.5" />
               <span>INTERACTIVE ENGINEERING MANUAL & ARCHITECTURE GUIDE</span>
             </div>
@@ -2470,7 +2470,7 @@ export default function InteractiveDocsGuide({
             type="button"
             data-feature-id="DOCS_OPEN_CMD_PALETTE_BTN"
             onClick={onOpenCommandPalette}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-mono font-bold text-xs px-4 py-3 rounded-md shadow-sm transition-colors shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-3 rounded-md shadow-sm transition-colors shrink-0 cursor-pointer"
           >
             <Command className="w-4 h-4" />
             <span>Press ⌘K for Voice & Natural Language Ops</span>
@@ -2486,12 +2486,12 @@ export default function InteractiveDocsGuide({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search documentation (e.g. 'spark', 'sweep', 'journalctl', 'sftp', 'hibernate', 'terraform', 'gpu')..."
-              className="w-full h-9 bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-700 rounded-lg pl-10 pr-4 text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-blue-500"
+              className="w-full h-9 bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-700 rounded-lg pl-10 pr-4 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-blue-500"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="text-[11px] font-mono font-bold uppercase text-zinc-500 dark:text-zinc-400">
+            <span className="text-[11px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
               Wave Filter:
             </span>
             <select
@@ -2499,7 +2499,7 @@ export default function InteractiveDocsGuide({
               data-feature-id="DOCS_WAVE_FILTER_SELECT"
               value={selectedWave}
               onChange={(e) => setSelectedWave(e.target.value)}
-              className="h-9 px-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+              className="h-9 px-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
             >
               {[
                 { id: 'ALL', label: `All Innovations (${DOC_SECTIONS.length})` },
@@ -2531,7 +2531,7 @@ export default function InteractiveDocsGuide({
                   setSelectedWave('ALL');
                   setSearchQuery('');
                 }}
-                className="h-9 px-3 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-mono font-bold cursor-pointer"
+                className="h-9 px-3 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
               >
                 Reset
               </button>
@@ -2552,11 +2552,11 @@ export default function InteractiveDocsGuide({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3.5">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-mono font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-500">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-500">
                       {doc.wave}
                     </span>
                     <span
-                      className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${doc.badgeColor}`}
+                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${doc.badgeColor}`}
                     >
                       Location: {doc.badge}
                     </span>
@@ -2573,7 +2573,7 @@ export default function InteractiveDocsGuide({
                   onClick={() =>
                     onNavigateToFeature(doc.targetTab, doc.targetSubTab)
                   }
-                  className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-mono font-bold px-3.5 py-2 rounded-md transition-colors shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-md transition-colors shrink-0 cursor-pointer"
                 >
                   <span>Launch Feature</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -2584,7 +2584,7 @@ export default function InteractiveDocsGuide({
                 {/* Left Column: Why & How It Works */}
                 <div className="lg:col-span-7 space-y-3">
                   <div className="p-3 rounded-xl bg-amber-500/[0.06] border border-amber-500/20">
-                    <div className="text-[10px] font-mono font-bold uppercase text-amber-600 dark:text-amber-400 mb-1">
+                    <div className="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400 mb-1">
                       Why We Built This (The GCP Console Pain Point)
                     </div>
                     <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
@@ -2593,7 +2593,7 @@ export default function InteractiveDocsGuide({
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="text-[11px] font-mono font-bold uppercase text-zinc-500">
+                    <div className="text-[11px] font-bold uppercase text-zinc-500">
                       Step-by-Step How It Works
                     </div>
                     <ul className="space-y-1.5">
@@ -2613,7 +2613,7 @@ export default function InteractiveDocsGuide({
                 {/* Right Column: Under-the-Hood REST APIs & Billing/Safety Impact */}
                 <div className="lg:col-span-5 space-y-3">
                   <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                    <div className="text-[10px] font-mono font-bold uppercase text-blue-400 flex items-center gap-1.5">
+                    <div className="text-[10px] font-bold uppercase text-blue-400 flex items-center gap-1.5">
                       <Terminal className="w-3.5 h-3.5" />
                       <span>Under-the-Hood GCP REST APIs Called</span>
                     </div>
@@ -2621,7 +2621,7 @@ export default function InteractiveDocsGuide({
                       {doc.apisUsed.map((api, i) => (
                         <div
                           key={i}
-                          className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 break-all"
+                          className="text-[11px] text-zinc-700 dark:text-zinc-300 break-all"
                         >
                           • {api}
                         </div>
@@ -2630,7 +2630,7 @@ export default function InteractiveDocsGuide({
                   </div>
 
                   <div className="p-3 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/25">
-                    <div className="text-[10px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-1">
+                    <div className="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-1">
                       Safety & Billing Impact
                     </div>
                     <p className="text-xs text-zinc-700 dark:text-zinc-300">

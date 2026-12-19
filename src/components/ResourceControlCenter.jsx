@@ -565,12 +565,12 @@ export default function ResourceControlCenter({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                 <Sparkles className="w-3 h-3" />
                 <span>Resource Lineage & Orphan Forensics</span>
               </span>
               {staleResources.length > 0 ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                   <AlertTriangle className="w-3 h-3" />
                   <span>
                     {staleResources.length} Stale / Leftover Resource
@@ -578,7 +578,7 @@ export default function ResourceControlCenter({
                   </span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   <CheckCircle2 className="w-3 h-3" />
                   <span>0 Stale / Leftover Resources</span>
                 </span>
@@ -589,7 +589,7 @@ export default function ResourceControlCenter({
             </h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               See exactly how every bucket, dataset, VM, and network rule in{' '}
-              <span className="font-mono font-semibold text-zinc-700 dark:text-zinc-200">
+              <span className="font-semibold text-zinc-700 dark:text-zinc-200">
                 {projectId}
               </span>{' '}
               got created, what it is attached to, and which ones stayed behind after a migration or demo was removed.
@@ -671,7 +671,7 @@ export default function ResourceControlCenter({
                   setOnlyStaleFilter((prev) => !prev);
                   setCurrentPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-md text-xs font-bold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                   onlyStaleFilter
                     ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500'
                     : 'bg-zinc-100 dark:bg-[#10141d] text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-[#263044] hover:border-amber-500/50'
@@ -732,7 +732,7 @@ export default function ResourceControlCenter({
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                   lin.isStale
                                     ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                                     : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
@@ -740,14 +740,14 @@ export default function ResourceControlCenter({
                               >
                                 {lin.badgeLabel}
                               </span>
-                              <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                 {item.type} · {item.region}
                               </span>
                             </div>
                             <div className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50 mt-1 break-all">
                               {item.name}
                             </div>
-                            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+                            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                               {isServiceApi
                                 ? `API Endpoint: ${item.details?.serviceName || item.storageClass}`
                                 : `Provisioned: ${formatReadableDate(item.createdAt)}`}
@@ -833,7 +833,7 @@ export default function ResourceControlCenter({
                             <span className="font-bold text-zinc-800 dark:text-zinc-200">
                               Attached To:{' '}
                             </span>
-                            <span className="font-mono text-zinc-700 dark:text-zinc-200">
+                            <span className="text-zinc-700 dark:text-zinc-200">
                               {lin.attachedTo}
                             </span>
                           </div>
@@ -1011,7 +1011,7 @@ export default function ResourceControlCenter({
                   <X className="w-3 h-3" />
                 </button>
               )}
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-zinc-100 dark:bg-[#151a25] text-zinc-500 dark:text-[#7c879c] tabular-nums">
+              <span className="px-1.5 py-0.5 rounded text-[10px] bg-zinc-100 dark:bg-[#151a25] text-zinc-500 dark:text-[#7c879c] tabular-nums">
                 {filteredResources.length}
               </span>
             </div>
@@ -1067,7 +1067,7 @@ export default function ResourceControlCenter({
                 }`}
               >
                 <span>{pill.short}</span>
-                <span className="font-mono text-[10px] opacity-80 tabular-nums">
+                <span className="text-[10px] opacity-80 tabular-nums">
                   {pill.count}
                 </span>
               </button>
@@ -1158,7 +1158,7 @@ export default function ResourceControlCenter({
                                   </span>
                                   {lineageById[row.id]?.badgeLabel && !isRowDeleting && (
                                     <span
-                                      className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold ${
+                                      className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold ${
                                         lineageById[row.id]?.isStale
                                           ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                                           : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700'
@@ -1168,7 +1168,7 @@ export default function ResourceControlCenter({
                                     </span>
                                   )}
                                   {isRowDeleting && (
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30">
                                       DELETING...
                                     </span>
                                   )}
@@ -1178,7 +1178,7 @@ export default function ResourceControlCenter({
                                 </div>
                                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                   {row.type} ·{' '}
-                                  <span className="font-mono">
+                                  <span className="">
                                     {row.storageClass}
                                   </span>
                                 </div>
@@ -1188,7 +1188,7 @@ export default function ResourceControlCenter({
 
                           <td className="py-3.5 px-3">
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold ${
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                 row.source === 'LIVE_GCP'
                                   ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border border-emerald-500/20'
                                   : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-500/20'
@@ -1201,7 +1201,7 @@ export default function ResourceControlCenter({
                           </td>
 
                           <td className="py-3.5 px-3">
-                            <span className="font-mono text-zinc-500 bg-zinc-100 dark:bg-zinc-800 rounded-full px-1.5 py-0.5 text-[11px]">
+                            <span className="text-zinc-500 bg-zinc-100 dark:bg-zinc-800 rounded-full px-1.5 py-0.5 text-[11px]">
                               {row.region}
                             </span>
                           </td>
@@ -1215,13 +1215,13 @@ export default function ResourceControlCenter({
                                   style={{ width: `${score}%` }}
                                 />
                               </div>
-                              <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                 {score}%
                               </span>
                             </div>
                           </td>
 
-                          <td className="py-3.5 px-3 font-mono font-medium">
+                          <td className="py-3.5 px-3 font-medium">
                             ${(row.monthlyCostUsd || 0).toFixed(2)}
                           </td>
 
@@ -1240,17 +1240,17 @@ export default function ResourceControlCenter({
             <div className="flex items-center justify-between px-4 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-[#202124]">
               <span className="text-xs text-zinc-500 dark:text-zinc-400">
                 Showing{' '}
-                <span className="font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                <span className="font-medium text-zinc-900 dark:text-zinc-100">
                   {filteredResources.length === 0
                     ? 0
                     : (safePage - 1) * pageSize + 1}
                 </span>{' '}
                 to{' '}
-                <span className="font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                <span className="font-medium text-zinc-900 dark:text-zinc-100">
                   {Math.min(safePage * pageSize, filteredResources.length)}
                 </span>{' '}
                 of{' '}
-                <span className="font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                <span className="font-medium text-zinc-900 dark:text-zinc-100">
                   {filteredResources.length}
                 </span>{' '}
                 resources (Click any row to inspect)
@@ -1305,7 +1305,7 @@ export default function ResourceControlCenter({
           <div className="w-full lg:w-1/3 lg:sticky lg:top-16 bg-white dark:bg-[#10141d] border border-zinc-200 dark:border-[#262e42] rounded-xl p-5 shadow-lg transition-all duration-300 space-y-4 cp-studio-enter">
             <div className="flex items-start justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
                   {selectedResource.type}
                 </span>
                 <h4 className="text-base font-bold text-zinc-950 dark:text-zinc-50 mt-1 break-all">
@@ -1328,7 +1328,7 @@ export default function ResourceControlCenter({
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   P95 Latency
                 </div>
-                <div className="text-sm font-bold font-mono text-zinc-950 dark:text-zinc-50 mt-0.5">
+                <div className="text-sm font-bold text-zinc-950 dark:text-zinc-50 mt-0.5">
                   {selectedResource.p95LatencyMs} ms
                 </div>
               </div>
@@ -1336,7 +1336,7 @@ export default function ResourceControlCenter({
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Traffic RPM
                 </div>
-                <div className="text-sm font-bold font-mono text-zinc-950 dark:text-zinc-50 mt-0.5">
+                <div className="text-sm font-bold text-zinc-950 dark:text-zinc-50 mt-0.5">
                   {selectedResource.requestsPerMin} req/m
                 </div>
               </div>
@@ -1344,7 +1344,7 @@ export default function ResourceControlCenter({
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Monthly Burn
                 </div>
-                <div className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   ${(selectedResource.monthlyCostUsd || 0).toFixed(2)}/mo
                 </div>
               </div>
@@ -1352,7 +1352,7 @@ export default function ResourceControlCenter({
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Health Status
                 </div>
-                <div className="text-sm font-bold font-mono text-zinc-950 dark:text-zinc-50 mt-0.5 flex items-center gap-1">
+                <div className="text-sm font-bold text-zinc-950 dark:text-zinc-50 mt-0.5 flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                   <span>{selectedResource.status}</span>
                 </div>
@@ -1369,11 +1369,11 @@ export default function ResourceControlCenter({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
                     Why Is This Resource Here?
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       lineageById[selectedResource.id].isStale
                         ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
                         : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
@@ -1398,7 +1398,7 @@ export default function ResourceControlCenter({
                   <span className="font-bold text-zinc-900 dark:text-zinc-100">
                     Attached To:{' '}
                   </span>
-                  <span className="font-mono">
+                  <span className="">
                     {lineageById[selectedResource.id].attachedTo}
                   </span>
                 </div>
@@ -1427,7 +1427,7 @@ export default function ResourceControlCenter({
                   )}
                 </button>
               </div>
-              <div className="font-mono text-xs text-zinc-800 dark:text-zinc-200 break-all">
+              <div className="text-xs text-zinc-800 dark:text-zinc-200 break-all">
                 {selectedResource.uri}
               </div>
             </div>
@@ -1444,7 +1444,7 @@ export default function ResourceControlCenter({
                     className="flex items-start justify-between gap-2 text-xs"
                   >
                     <span className="text-zinc-500 dark:text-zinc-400">{k}:</span>
-                    <span className="font-mono text-zinc-900 dark:text-zinc-100 text-right">
+                    <span className="text-zinc-900 dark:text-zinc-100 text-right">
                       {String(v)}
                     </span>
                   </div>
@@ -1455,7 +1455,7 @@ export default function ResourceControlCenter({
             {/* Enterprise Stack & Pipeline Handoff (Live Terraform HCL + Cross-Studio Links) */}
             <div className="bg-blue-500/5 border border-blue-500/25 rounded-lg p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                   Enterprise Stack & Terraform Handoff
                 </span>
                 <button
@@ -1467,7 +1467,7 @@ export default function ResourceControlCenter({
                     setCopiedTf(true);
                     setTimeout(() => setCopiedTf(false), 1800);
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
                   {copiedTf ? (
                     <>

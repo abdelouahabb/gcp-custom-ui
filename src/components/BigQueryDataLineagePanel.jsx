@@ -234,7 +234,7 @@ export default function BigQueryDataLineagePanel({
               ) : (
                 <ul className="space-y-1">
                   {trace.upstream.map((u) => (
-                    <li key={u.fqn} className="text-xs font-mono text-zinc-700 dark:text-zinc-300 flex items-center justify-between gap-2">
+                    <li key={u.fqn} className="text-xs text-zinc-700 dark:text-zinc-300 flex items-center justify-between gap-2">
                       <span className="truncate">{u.short}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 shrink-0">
                         {u.sourceEngine}
@@ -257,7 +257,7 @@ export default function BigQueryDataLineagePanel({
               ) : (
                 <ul className="space-y-1">
                   {trace.downstream.map((d) => (
-                    <li key={d.fqn} className="text-xs font-mono text-zinc-700 dark:text-zinc-300 flex items-center justify-between gap-2">
+                    <li key={d.fqn} className="text-xs text-zinc-700 dark:text-zinc-300 flex items-center justify-between gap-2">
                       <span className="truncate flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0" />
                         {d.short}

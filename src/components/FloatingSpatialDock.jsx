@@ -67,7 +67,7 @@ export default function FloatingSpatialDock({
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-white/[0.08] transition cursor-pointer"
         >
           <Search className="w-4 h-4" />
-          <span className="hidden sm:inline font-mono">⌘K</span>
+          <span className="hidden sm:inline">⌘K</span>
         </button>
 
         <button

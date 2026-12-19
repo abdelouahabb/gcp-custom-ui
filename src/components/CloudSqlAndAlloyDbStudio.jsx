@@ -972,7 +972,7 @@ LIMIT 25;`,
       <div className="rounded-[12px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-4 sm:p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px] font-mono">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px]">
               <Sparkles className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>
                 DEDICATED CLOUD SQL (MYSQL & POSTGRESQL) + ALLOYDB AI + SPANNER GRAPH + ZERO-ETL CDC STUDIO
@@ -1020,30 +1020,30 @@ LIMIT 25;`,
         {/* 4 KPI Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
           <div className="p-3 rounded-[10px] bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Live Database Fleet
             </div>
             <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
               {instancesList.length} Cloud SQL · {alloyClustersList.length}{' '}
               AlloyDB
             </div>
-            <div className="text-[11px] text-blue-600 dark:text-blue-400 font-mono">
+            <div className="text-[11px] text-blue-600 dark:text-blue-400">
               sqladmin + alloydb + spanner.googleapis.com
             </div>
           </div>
 
           <div className="p-3 rounded-[10px] bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Active Engine & Architecture
             </div>
-            <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 font-mono">
+            <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
               {sqlEngineFamily === 'MYSQL'
                 ? `MySQL (${databaseVersion}) · Cloud SQL`
                 : sqlArchitecture === 'ALLOYDB'
                 ? `PostgreSQL (${databaseVersion}) · AlloyDB`
                 : `PostgreSQL (${databaseVersion}) · Cloud SQL`}
             </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono mt-0.5">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
               {sqlArchitecture === 'ALLOYDB'
                 ? '4x OLTP · 100x Columnar · 10x ScaNN'
                 : `${edition} · ${sqlAvailability} HA`}
@@ -1051,13 +1051,13 @@ LIMIT 25;`,
           </div>
 
           <div className="p-3 rounded-[10px] bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Zero-Trust Network & TLS Posture
             </div>
-            <div className="text-sm font-extrabold text-blue-600 dark:text-blue-400 mt-1 font-mono">
+            <div className="text-sm font-extrabold text-blue-600 dark:text-blue-400 mt-1">
               Private VPC (`--no-assign-ip`)
             </div>
-            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
+            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">
               {sqlSslMode === 'TRUSTED_CLIENT_CERTIFICATE_REQUIRED'
                 ? 'mTLS Client Cert Enforced'
                 : 'TLS 1.3 Encrypted Only'}
@@ -1065,13 +1065,13 @@ LIMIT 25;`,
           </div>
 
           <div className="p-3 rounded-[10px] bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Continuous PITR &amp; Zero-ETL CDC
             </div>
             <div className="text-lg font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">
               {sqlPitrDays}d WAL · {cdcMaxStalenessMins}m BigQuery CDC
             </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Sub-second PITR clone + Datastream CDC ready
             </div>
           </div>
@@ -1080,7 +1080,7 @@ LIMIT 25;`,
         {/* In-Studio Cloud SQL, AlloyDB, Spanner Graph & Zero-ETL CDC Sub-Tabs (6-Module Grid) */}
         <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>Cloud SQL, AlloyDB, Spanner Graph &amp; Zero-ETL CDC Modules (Select Module Below):</span>
             </div>
@@ -1088,7 +1088,7 @@ LIMIT 25;`,
               <button
                 type="button"
                 onClick={() => onNavigateTab('ALLOYDB_STUDIO')}
-                className="px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-[10.5px] font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-[10.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" />
                 Open Dedicated AlloyDB Express, SCaNN &amp; Zero-Lock-in Studio →
@@ -1149,7 +1149,7 @@ LIMIT 25;`,
                   data-feature-id={`CLOUDSQL_TAB_${t.id}`}
                   onClick={() => setActiveSubTab(t.id)}
                   title={`${t.label} (${t.badge})`}
-                  className={`w-full h-11 px-3 rounded-md text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
+                  className={`w-full h-11 px-3 rounded-md text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                     active
                       ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
                       : 'bg-zinc-50 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
@@ -1198,7 +1198,7 @@ LIMIT 25;`,
                 <ShieldCheck className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
                 <span>Relational & AI Database Compliance Studio</span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[10px] font-mono font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[10px] font-bold">
                 {isCustom
                   ? 'UNLOCKED CUSTOM MODE'
                   : `ENFORCING ${sqlBlueprint.toUpperCase()}`}
@@ -1263,7 +1263,7 @@ LIMIT 25;`,
 
             {/* Step 1: Engine Family (PostgreSQL vs MySQL) */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-mono font-bold uppercase text-zinc-500">
+              <label className="block text-[11px] font-bold uppercase text-zinc-500">
                 Step 1 · Select Relational Engine Family (PostgreSQL vs. MySQL)
               </label>
               <div className="grid grid-cols-2 gap-2.5">
@@ -1316,7 +1316,7 @@ LIMIT 25;`,
 
             {/* Step 2: Architecture Fork (Old-School Cloud SQL vs AlloyDB for PostgreSQL) */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-mono font-bold uppercase text-zinc-500">
+              <label className="block text-[11px] font-bold uppercase text-zinc-500">
                 Step 2 · PostgreSQL Architecture Fork: Classic Cloud SQL vs. Google Cloud AlloyDB
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1382,7 +1382,7 @@ LIMIT 25;`,
             {/* Instance Name, Version & Sovereign Region */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   {sqlArchitecture === 'ALLOYDB'
                     ? 'AlloyDB Cluster ID'
                     : 'Cloud SQL Instance ID'}
@@ -1392,18 +1392,18 @@ LIMIT 25;`,
                   required
                   value={sqlName}
                   onChange={(e) => setSqlName(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Engine Version
                 </label>
                 <select
                   value={databaseVersion}
                   onChange={(e) => setDatabaseVersion(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   {sqlEngineFamily === 'POSTGRES' ? (
                     <>
@@ -1429,13 +1429,13 @@ LIMIT 25;`,
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Sovereign Region {!isCustom ? '[LOCKED]' : ''}
                 </label>
                 <select
                   value={sqlRegion}
                   onChange={(e) => setSqlRegion(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   <option value="us-central1" disabled={isGdpr}>
                     {isGdpr ? '[LOCKED] ' : ''}us-central1 (Iowa — US SEC/HIPAA)
@@ -1456,13 +1456,13 @@ LIMIT 25;`,
             {/* Machine Tier, HA Topology & Network Exposure */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Compute Tier / Sizing
                 </label>
                 <select
                   value={tier}
                   onChange={(e) => setTier(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   {(sqlArchitecture === 'ALLOYDB'
                     ? SQL_TIERS.ALLOYDB
@@ -1476,14 +1476,14 @@ LIMIT 25;`,
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   HA Topology {isZeroTrust ? '[LOCKED]' : ''}
                 </label>
                 <select
                   value={sqlAvailability}
                   disabled={isZeroTrust}
                   onChange={(e) => setSqlAvailability(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100 disabled:opacity-60"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 disabled:opacity-60"
                 >
                   <option value="REGIONAL">
                     REGIONAL (Multi-Zone Auto-Failover)
@@ -1495,14 +1495,14 @@ LIMIT 25;`,
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Network Exposure {isZeroTrust ? '[LOCKED]' : ''}
                 </label>
                 <select
                   value={sqlNetworkMode}
                   disabled={isZeroTrust || sqlArchitecture === 'ALLOYDB'}
                   onChange={(e) => setSqlNetworkMode(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100 disabled:opacity-60"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 disabled:opacity-60"
                 >
                   <option value="PRIVATE_VPC_ONLY">
                     Private VPC Only (--no-assign-ip)
@@ -1557,7 +1557,7 @@ LIMIT 25;`,
                 <button
                   type="button"
                   onClick={onOpenProvisionSql || onOpenProvisionCloudSql}
-                  className="text-xs font-mono font-bold text-blue-400 hover:text-blue-300 cursor-pointer"
+                  className="text-xs font-bold text-blue-400 hover:text-blue-300 cursor-pointer"
                 >
                   + Full 5-Step Wizard →
                 </button>
@@ -1573,7 +1573,7 @@ LIMIT 25;`,
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                        <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                           <span>{c.name}</span>
                           <span className="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[10px]">
                             ALLOYDB ({c.databaseVersion})
@@ -1582,7 +1582,7 @@ LIMIT 25;`,
                             {c.state}
                           </span>
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                        <div className="text-[11px] text-zinc-500 mt-0.5">
                           Region: {c.location} · Continuous Backup:{' '}
                           {c.recoveryWindowDays}d · Posture: {c.postureScore}/100
                         </div>
@@ -1592,7 +1592,7 @@ LIMIT 25;`,
                         type="button"
                         disabled={deletingDbName === c.name}
                         onClick={() => handleDeleteAlloyDb(c.location, c.name)}
-                        className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[10px] font-mono font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[10px] font-bold cursor-pointer"
                       >
                         {deletingDbName === c.name ? '...' : 'Delete'}
                       </button>
@@ -1607,7 +1607,7 @@ LIMIT 25;`,
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                        <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                           <span>
                             {String(inst.databaseVersion).startsWith('MYSQL')
                               ? 'MySQL'
@@ -1621,7 +1621,7 @@ LIMIT 25;`,
                             Score: {inst.postureScore}/100
                           </span>
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                        <div className="text-[11px] text-zinc-500 mt-0.5">
                           Region: {inst.region} · {inst.availabilityType} ·{' '}
                           {inst.tier} · {inst.storageGb}GB SSD
                         </div>
@@ -1631,7 +1631,7 @@ LIMIT 25;`,
                         type="button"
                         disabled={deletingDbName === inst.name}
                         onClick={() => handleDeleteCloudSql(inst.name)}
-                        className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[10px] font-mono font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[10px] font-bold cursor-pointer"
                       >
                         {deletingDbName === inst.name ? '...' : 'Delete'}
                       </button>
@@ -1641,17 +1641,17 @@ LIMIT 25;`,
               </div>
             ) : (
               <div className="p-6 rounded-[10px] border border-dashed border-zinc-300 dark:border-zinc-800 text-center space-y-2.5">
-                <div className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                   No Cloud SQL or AlloyDB instances running in `{projectId}` ($0.00/hr idle DB burn)
                 </div>
-                <p className="text-[11px] font-mono text-zinc-500 max-w-md mx-auto">
+                <p className="text-[11px] text-zinc-500 max-w-md mx-auto">
                   Select <strong>PostgreSQL</strong> (Classic Cloud SQL or Disaggregated AlloyDB) or <strong>MySQL 8.4 LTS</strong> on the left to deploy a Private-VPC, Regional-HA database.
                 </p>
               </div>
             )}
 
             {/* SDK 592.0.0 GA: AlloyDB Autoscaler & Cloud SQL PSC DNS Reconcile Strip */}
-            <div className="p-3.5 rounded-[10px] border border-emerald-500/30 bg-emerald-500/[0.04] dark:bg-emerald-950/15 space-y-2.5 font-mono text-xs">
+            <div className="p-3.5 rounded-[10px] border border-emerald-500/30 bg-emerald-500/[0.04] dark:bg-emerald-950/15 space-y-2.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">
@@ -1712,7 +1712,7 @@ LIMIT 25;`,
                 <h3 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100">
                   Interactive Architecture &amp; TCO Comparator: Cloud SQL Enterprise vs. Enterprise Plus vs. AlloyDB
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   LIVE 1-CLICK PROVISIONING · IN-PLACE UPGRADE · DMS CDC · BQ X-RAY
                 </span>
               </div>
@@ -1722,7 +1722,7 @@ LIMIT 25;`,
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/30 text-[11px] font-mono font-bold text-blue-600 dark:text-blue-300">
+              <span className="px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/30 text-[11px] font-bold text-blue-600 dark:text-blue-300">
                 Colossus Storage Savings ({archComparatorMetrics.replicas} Replicas):{' '}
                 <strong className="text-emerald-500">
                   -${archComparatorMetrics.replicaStorageSavedUsd}/mo
@@ -1732,7 +1732,7 @@ LIMIT 25;`,
           </div>
 
           {/* 5 Interactive Workload & Topology Sliders */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-zinc-50 dark:bg-zinc-900/70 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-zinc-50 dark:bg-zinc-900/70 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800">
             <div>
               <label className="block text-[10.5px] text-zinc-500 mb-1">
                 Primary vCPUs:{' '}
@@ -1842,23 +1842,23 @@ LIMIT 25;`,
                   <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                     1. Cloud SQL Enterprise (MySQL / PG)
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                     {archComparatorMetrics.entTierId}
                   </span>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2">
-                  <div className="text-xl font-black font-mono text-blue-500">
+                  <div className="text-xl font-black text-blue-500">
                     ~${archComparatorMetrics.cloudSqlEntMonthly}/mo
                   </div>
-                  <div className="text-[10px] font-mono text-zinc-500">
+                  <div className="text-[10px] text-zinc-500">
                     Compute ${archComparatorMetrics.cloudSqlEntComputeUsd} +{' '}
                     {2 + archComparatorMetrics.replicas}x SSD $
                     {archComparatorMetrics.cloudSqlEntStorageUsd}
                   </div>
                 </div>
 
-                <ul className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 space-y-1">
+                <ul className="text-[11px] text-zinc-600 dark:text-zinc-400 space-y-1">
                   <li>
                     • <strong>Availability SLA:</strong> 99.95% (~60s zonal failover)
                   </li>
@@ -1885,7 +1885,7 @@ LIMIT 25;`,
                   type="button"
                   disabled={provisioningComparatorArch === 'ENTERPRISE'}
                   onClick={() => handleProvisionFromComparator('ENTERPRISE')}
-                  className="w-full py-2 px-2.5 rounded-[8px] bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="w-full py-2 px-2.5 rounded-[8px] bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   <span>
@@ -1904,7 +1904,7 @@ LIMIT 25;`,
                         archComparatorMetrics.blueprints.ENTERPRISE.upgradeCli
                       );
                     }}
-                    className="py-1.5 px-2 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Terminal className="w-3 h-3 text-emerald-400" />
                     <span>Upgrade → Ent Plus</span>
@@ -1915,7 +1915,7 @@ LIMIT 25;`,
                     onClick={() =>
                       handleLoadComparatorIntoProvisioner('ENTERPRISE')
                     }
-                    className="py-1.5 px-2 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <ArrowRight className="w-3 h-3" />
                     <span>Load in Wizard</span>
@@ -1938,7 +1938,7 @@ LIMIT 25;`,
                   <span className="text-xs font-extrabold text-blue-600 dark:text-blue-300">
                     2. Cloud SQL Enterprise Plus (NVMe Cache)
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold bg-blue-500/20 text-blue-700 dark:text-blue-300">
+                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-500/20 text-blue-700 dark:text-blue-300">
                     {archComparatorMetrics.winnerArch === 'ENTERPRISE_PLUS'
                       ? '★ OPTIMAL FOR MYSQL'
                       : '99.99% <5s SLA'}
@@ -1946,17 +1946,17 @@ LIMIT 25;`,
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2">
-                  <div className="text-xl font-black font-mono text-blue-600 dark:text-blue-300">
+                  <div className="text-xl font-black text-blue-600 dark:text-blue-300">
                     ~${archComparatorMetrics.cloudSqlPlusMonthly}/mo
                   </div>
-                  <div className="text-[10px] font-mono text-zinc-500">
+                  <div className="text-[10px] text-zinc-500">
                     Compute ${archComparatorMetrics.cloudSqlPlusComputeUsd} +{' '}
                     {2 + archComparatorMetrics.replicas}x SSD $
                     {archComparatorMetrics.cloudSqlPlusStorageUsd}
                   </div>
                 </div>
 
-                <ul className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300 space-y-1">
+                <ul className="text-[11px] text-zinc-600 dark:text-zinc-300 space-y-1">
                   <li>
                     • <strong>Availability SLA:</strong> 99.99% (&lt;5s near-zero downtime)
                   </li>
@@ -1985,7 +1985,7 @@ LIMIT 25;`,
                   onClick={() =>
                     handleProvisionFromComparator('ENTERPRISE_PLUS')
                   }
-                  className="w-full py-2 px-2.5 rounded-[8px] bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="w-full py-2 px-2.5 rounded-[8px] bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Zap className="w-3.5 h-3.5" />
                   <span>
@@ -2005,7 +2005,7 @@ LIMIT 25;`,
                           .upgradeCli
                       );
                     }}
-                    className="py-1.5 px-2 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Terminal className="w-3 h-3 text-emerald-400" />
                     <span>Enable NVMe Cache</span>
@@ -2021,7 +2021,7 @@ LIMIT 25;`,
                         'Cloud SQL Enterprise Plus Federated X-Ray'
                       );
                     }}
-                    className="py-1.5 px-2 rounded bg-blue-500/20 hover:bg-blue-500/30 text-blue-700 dark:text-blue-200 text-[10px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2 rounded bg-blue-500/20 hover:bg-blue-500/30 text-blue-700 dark:text-blue-200 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Play className="w-3 h-3" />
                     <span>Federate in X-Ray</span>
@@ -2044,7 +2044,7 @@ LIMIT 25;`,
                   <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
                     3. Google Cloud AlloyDB (PostgreSQL AI)
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                     {archComparatorMetrics.winnerArch === 'ALLOYDB'
                       ? '★ OPTIMAL AI + HTAP WINNER'
                       : '100x COLUMNAR + SCANN'}
@@ -2052,16 +2052,16 @@ LIMIT 25;`,
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2">
-                  <div className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+                  <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">
                     ~${archComparatorMetrics.alloyDbMonthly}/mo
                   </div>
-                  <div className="text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
+                  <div className="text-[10px] text-emerald-700 dark:text-emerald-300">
                     1x Shared Colossus ${archComparatorMetrics.alloyDbStorageUsd}{' '}
                     (Saves ${archComparatorMetrics.replicaStorageSavedUsd}/mo!)
                   </div>
                 </div>
 
-                <ul className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 space-y-1">
+                <ul className="text-[11px] text-zinc-700 dark:text-zinc-300 space-y-1">
                   <li>
                     • <strong>Availability SLA:</strong> 99.99% (&lt;1s storage-decoupled failover)
                   </li>
@@ -2088,7 +2088,7 @@ LIMIT 25;`,
                   type="button"
                   disabled={provisioningComparatorArch === 'ALLOYDB'}
                   onClick={() => handleProvisionFromComparator('ALLOYDB')}
-                  className="w-full py-2 px-2.5 rounded-[8px] bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="w-full py-2 px-2.5 rounded-[8px] bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>
@@ -2107,7 +2107,7 @@ LIMIT 25;`,
                         archComparatorMetrics.blueprints.ALLOYDB.upgradeCli
                       );
                     }}
-                    className="py-1.5 px-2 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Terminal className="w-3 h-3 text-emerald-400" />
                     <span>DMS Migrate → AlloyDB</span>
@@ -2122,7 +2122,7 @@ LIMIT 25;`,
                         'AlloyDB ScaNN + BigQuery Federated Join'
                       );
                     }}
-                    className="py-1.5 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-[10px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Play className="w-3 h-3" />
                     <span>Hybrid Join in X-Ray</span>
@@ -2139,13 +2139,13 @@ LIMIT 25;`,
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <FileCode className="w-4 h-4 text-blue-500" />
-                    <span className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                    <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       {
                         archComparatorMetrics.blueprints[selectedComparatorArch]
                           .title
                       }
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
                       {
                         archComparatorMetrics.blueprints[selectedComparatorArch]
                           .badge
@@ -2161,7 +2161,7 @@ LIMIT 25;`,
                           selectedComparatorArch
                         )
                       }
-                      className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <ArrowRight className="w-3 h-3" />
                       <span>Load Sizing into Provisioner Form</span>
@@ -2177,7 +2177,7 @@ LIMIT 25;`,
                           `${selectedComparatorArch} SQL Blueprint`
                         )
                       }
-                      className="px-2.5 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
                     >
                       {copiedLabel ===
                       `${selectedComparatorArch} SQL Blueprint` ? (
@@ -2202,7 +2202,7 @@ LIMIT 25;`,
                           ].cli
                         )
                       }
-                      className="px-2.5 py-1 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10.5px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Terminal className="w-3 h-3 text-emerald-400" />
                       <span>Run Provision CLI in Cloud Shell</span>
@@ -2217,7 +2217,7 @@ LIMIT 25;`,
                           ].upgradeCli
                         )
                       }
-                      className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10.5px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Zap className="w-3 h-3" />
                       <span>
@@ -2237,7 +2237,7 @@ LIMIT 25;`,
                           `${selectedComparatorArch} Federated BigQuery X-Ray`
                         )
                       }
-                      className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3" />
                       <span>Dry-Run Federated SQL in BigQuery X-Ray →</span>
@@ -2247,7 +2247,7 @@ LIMIT 25;`,
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   <div>
-                    <div className="text-[10px] font-mono font-bold uppercase text-zinc-500 mb-1">
+                    <div className="text-[10px] font-bold uppercase text-zinc-500 mb-1">
                       Production Engine Tuning, Vector &amp; Columnar SQL:
                     </div>
                     <pre className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono text-emerald-700 dark:text-emerald-300 overflow-x-auto max-h-52">
@@ -2258,7 +2258,7 @@ LIMIT 25;`,
                     </pre>
                   </div>
                   <div>
-                    <div className="text-[10px] font-mono font-bold uppercase text-zinc-500 mb-1">
+                    <div className="text-[10px] font-bold uppercase text-zinc-500 mb-1">
                       Equivalent Provisioning &amp; Zero-Downtime Migration CLI:
                     </div>
                     <pre className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono text-blue-700 dark:text-blue-300 overflow-x-auto max-h-52">
@@ -2292,24 +2292,24 @@ LIMIT 25;`,
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Vector Table Name
                 </label>
                 <input
                   type="text"
                   value={vectorTableName}
                   onChange={(e) => setVectorTableName(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Dimensions
                 </label>
                 <select
                   value={vectorDimensions}
                   onChange={(e) => setVectorDimensions(Number(e.target.value))}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   <option value={768}>768 (Vertex text-embedding-005)</option>
                   <option value={1536}>1536 (High-Dimensional RAG)</option>
@@ -2317,13 +2317,13 @@ LIMIT 25;`,
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-mono text-zinc-500 mb-1">
+                <label className="block text-[11px] text-zinc-500 mb-1">
                   Vertex AI Model
                 </label>
                 <select
                   value={embeddingModel}
                   onChange={(e) => setEmbeddingModel(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
                 >
                   <option value="text-embedding-005">text-embedding-005</option>
                   <option value="text-multilingual-embedding-002">
@@ -2343,7 +2343,7 @@ LIMIT 25;`,
           </div>
 
           <div className="p-4 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314] space-y-2">
-            <div className="text-xs font-mono font-bold text-emerald-400 uppercase">
+            <div className="text-xs font-bold text-emerald-400 uppercase">
               Generated SQL ({sqlEngineFamily} · {sqlArchitecture})
             </div>
             <pre className="p-3 rounded-[8px] bg-white dark:bg-zinc-950 text-emerald-700 dark:text-emerald-300 font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
@@ -2478,7 +2478,7 @@ LIMIT 25;`,
                 <h3 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100">
                   Cloud Spanner Graph (ISO GQL) &amp; TrueTime 99.999% Global ACID Studio
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                   GRANULAR 100 PU (~$65/MO) · ZERO-REPLICA LAG · ISO GQL + SQL
                 </span>
               </div>
@@ -2487,7 +2487,7 @@ LIMIT 25;`,
               </p>
             </div>
 
-            <div className="flex items-center gap-2 font-mono text-xs">
+            <div className="flex items-center gap-2 text-xs">
               <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold">
                 Est. Monthly Spanner Cost ({spannerProcessingUnits} PU):{' '}
                 <strong>
@@ -2497,7 +2497,7 @@ LIMIT 25;`,
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-zinc-50 dark:bg-zinc-900/70 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-zinc-50 dark:bg-zinc-900/70 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800">
             <div>
               <label className="block text-[10.5px] text-zinc-500 mb-1">
                 Spanner Instance ID
@@ -2573,7 +2573,7 @@ LIMIT 25;`,
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono font-extrabold text-zinc-800 dark:text-zinc-200">
+                <span className="text-xs font-extrabold text-zinc-800 dark:text-zinc-200">
                   1. Spanner Graph Schema (`CREATE PROPERTY GRAPH`) + Interleaved Tables
                 </span>
                 <button
@@ -2584,7 +2584,7 @@ LIMIT 25;`,
                       'Spanner Graph DDL'
                     )
                   }
-                  className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
                   Copy Graph DDL
                 </button>
@@ -2619,7 +2619,7 @@ CREATE OR REPLACE PROPERTY GRAPH ${spannerGraphName}
 
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-mono font-extrabold text-zinc-800 dark:text-zinc-200">
+                <span className="text-xs font-extrabold text-zinc-800 dark:text-zinc-200">
                   2. ISO GQL Circular Fraud Ring Traversal + CLI Provisioning
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -2633,7 +2633,7 @@ CREATE OR REPLACE PROPERTY GRAPH ${spannerGraphName}
                         `Run #${nextRun}: Executed ISO GQL (${spannerHopDepth}-Hop Fraud Ring Traversal) on ${spannerGraphName}!`
                       );
                     }}
-                    className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-mono font-extrabold inline-flex items-center gap-1 cursor-pointer shadow-sm"
+                    className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer shadow-sm"
                   >
                     <Play className="w-3 h-3" />
                     <span>Run ISO GQL</span>
@@ -2645,7 +2645,7 @@ CREATE OR REPLACE PROPERTY GRAPH ${spannerGraphName}
                         `gcloud spanner instances create ${spannerInstanceId} --config=${spannerConfig} --description="CloudPulse Spanner Graph" --processing-units=${spannerProcessingUnits} --project=${projectId} && gcloud spanner databases create ${spannerDatabaseId} --instance=${spannerInstanceId} --project=${projectId}`
                       )
                     }
-                    className="px-2.5 py-1 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Terminal className="w-3 h-3 text-emerald-400" />
                     <span>Provision Spanner ({spannerProcessingUnits} PU) in Shell</span>
@@ -2658,7 +2658,7 @@ CREATE OR REPLACE PROPERTY GRAPH ${spannerGraphName}
                         'Spanner Graph Federated BigQuery X-Ray'
                       )
                     }
-                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Play className="w-3 h-3" />
                     <span>Federate in BigQuery X-Ray →</span>
@@ -2692,7 +2692,7 @@ gcloud spanner instances create ${spannerInstanceId} \\
                     : 'border-emerald-500/30'
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
                   <span className="text-emerald-600 dark:text-emerald-400 font-extrabold">
                     {spannerGqlRunCount > 0
                       ? `LIVE GQL RUN #${spannerGqlRunCount} · COMPLETE (${(2.4 + spannerHopDepth * 0.5).toFixed(1)}ms · 1 Paxos Split)`
@@ -2705,7 +2705,7 @@ gcloud spanner instances create ${spannerInstanceId} \\
                   </span>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[10.5px] font-mono text-zinc-700 dark:text-zinc-300">
+                  <table className="w-full text-left text-[10.5px] text-zinc-700 dark:text-zinc-300">
                     <thead>
                       <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
                         <th className="py-1 pr-2">ring_origin_account</th>
@@ -2801,7 +2801,7 @@ gcloud spanner instances create ${spannerInstanceId} \\
                 <h3 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100">
                   Datastream Serverless Zero-ETL CDC: AlloyDB &amp; Cloud SQL → BigQuery (`max_staleness`) &amp; BigLake Iceberg
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   PGLOGICAL / BINLOG CDC · ZERO DAG MAINTENANCE · AUTO-UPSERT
                 </span>
               </div>
@@ -2815,7 +2815,7 @@ gcloud spanner instances create ${spannerInstanceId} \\
                 type="button"
                 disabled={provisioningCdcTable}
                 onClick={handleProvisionCdcTargetTable}
-                className="px-3 py-1.5 rounded-[8px] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 rounded-[8px] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>
@@ -2827,7 +2827,7 @@ gcloud spanner instances create ${spannerInstanceId} \\
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-zinc-50 dark:bg-zinc-900/70 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-zinc-50 dark:bg-zinc-900/70 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800">
             <div>
               <label className="block text-[10.5px] text-zinc-500 mb-1">
                 CDC Source Engine
@@ -2895,7 +2895,7 @@ gcloud spanner instances create ${spannerInstanceId} \\
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono font-extrabold text-zinc-800 dark:text-zinc-200">
+                <span className="text-xs font-extrabold text-zinc-800 dark:text-zinc-200">
                   1. BigQuery Primary-Key Upsert Table DDL (`max_staleness = INTERVAL {cdcMaxStalenessMins} MINUTE`)
                 </span>
                 <button
@@ -2906,7 +2906,7 @@ gcloud spanner instances create ${spannerInstanceId} \\
                       'Datastream Zero-ETL CDC Live Query'
                     )
                   }
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Play className="w-3 h-3" />
                   <span>Query CDC Replica in BigQuery X-Ray →</span>
@@ -2935,7 +2935,7 @@ OPTIONS (
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono font-extrabold text-zinc-800 dark:text-zinc-200">
+                <span className="text-xs font-extrabold text-zinc-800 dark:text-zinc-200">
                   2. Datastream Serverless CDC Stream Provisioning CLI
                 </span>
                 <button
@@ -2945,7 +2945,7 @@ OPTIONS (
                       `gcloud datastream streams list --location=${sqlRegion} --project=${projectId}`
                     )
                   }
-                  className="px-2.5 py-1 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Terminal className="w-3 h-3 text-emerald-400" />
                   <span>Inspect Datastream CDC in Cloud Shell</span>

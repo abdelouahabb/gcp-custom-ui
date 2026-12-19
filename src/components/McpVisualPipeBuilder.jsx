@@ -203,7 +203,7 @@ export default function McpVisualPipeBuilder({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-[10px] font-mono font-extrabold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+          <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
             <GitBranch className="w-3.5 h-3.5" />
             <span>LIVE MCP TOOL-TO-TOOL PIPELINE CHAINER</span>
           </div>
@@ -234,7 +234,7 @@ export default function McpVisualPipeBuilder({
             data-feature-id="MCP_RUN_PIPE_BTN"
             disabled={running}
             onClick={handleRunPipe}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-extrabold cursor-pointer disabled:opacity-55"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-55"
           >
             {running ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
             <span>{running ? 'Executing Live Pipe…' : 'Run Live MCP Pipe'}</span>
@@ -243,7 +243,7 @@ export default function McpVisualPipeBuilder({
           <button
             type="button"
             onClick={() => setExportFormat((f) => (f === 'WORKFLOWS_YAML' ? 'NONE' : 'WORKFLOWS_YAML'))}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border text-xs font-mono font-bold cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border text-xs font-bold cursor-pointer ${
               exportFormat === 'WORKFLOWS_YAML'
                 ? 'border-amber-500 bg-amber-500 text-zinc-950'
                 : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300'
@@ -256,7 +256,7 @@ export default function McpVisualPipeBuilder({
           <button
             type="button"
             onClick={() => setExportFormat((f) => (f === 'TS' ? 'NONE' : 'TS'))}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border text-xs font-mono font-bold cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border text-xs font-bold cursor-pointer ${
               exportFormat === 'TS'
                 ? 'border-amber-500 bg-amber-500 text-zinc-950'
                 : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300'
@@ -272,7 +272,7 @@ export default function McpVisualPipeBuilder({
       <div className="flex flex-col md:flex-row items-stretch gap-2.5">
         {steps.map((st, idx) => (
           <React.Fragment key={idx}>
-            <div className="flex-1 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-2 font-mono text-xs">
+            <div className="flex-1 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-extrabold">
                   STEP {idx + 1}
@@ -330,7 +330,7 @@ export default function McpVisualPipeBuilder({
 
       {exportFormat !== 'NONE' && (
         <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-          <div className="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] font-mono">
+          <div className="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px]">
             <span className="font-extrabold text-zinc-700 dark:text-zinc-300">
               Exported {exportFormat === 'WORKFLOWS_YAML' ? 'Google Cloud Workflows YAML' : 'TypeScript MCP Pipe'}
             </span>
@@ -357,7 +357,7 @@ export default function McpVisualPipeBuilder({
       {/* Live Pipe Execution Output */}
       {pipeResult && (
         <div className="space-y-2.5">
-          <div className="text-xs font-mono text-zinc-500 flex items-center justify-between">
+          <div className="text-xs text-zinc-500 flex items-center justify-between">
             <span>
               Pipe Completed in <strong>{pipeResult.totalWallTimeMs}ms</strong>
             </span>
@@ -366,7 +366,7 @@ export default function McpVisualPipeBuilder({
             {(pipeResult.steps || []).map((st) => (
               <div
                 key={st.stepIndex}
-                className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 space-y-2 font-mono text-xs"
+                className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 space-y-2 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 font-extrabold text-zinc-900 dark:text-zinc-100">

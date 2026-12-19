@@ -77,13 +77,13 @@ function SortableKpiCard({ item }) {
               <span className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider truncate group-hover:text-zinc-950 dark:group-hover:text-white transition-colors">
                 {item.title}
               </span>
-              <span className="text-[10px] font-mono text-blue-600 dark:text-blue-400 inline-flex items-center gap-0.5 shrink-0">
+              <span className="text-[10px] text-blue-600 dark:text-blue-400 inline-flex items-center gap-0.5 shrink-0">
                 <span className="hidden sm:inline">{item.primaryTargetLabel}</span>
                 <ArrowUpRight className="w-2.5 h-2.5" />
               </span>
             </div>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-base font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50 font-mono tabular-nums">
+              <span className="text-base font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50 tabular-nums">
                 {item.value}
               </span>
               <span className="text-[10.5px] text-zinc-500 dark:text-[#7c879c] truncate">
@@ -93,7 +93,7 @@ function SortableKpiCard({ item }) {
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <span className="font-mono text-[10px] bg-zinc-100 dark:bg-[#151a25] text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-[#262e42] px-1.5 py-0.5 rounded">
+          <span className="text-[10px] bg-zinc-100 dark:bg-[#151a25] text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-[#262e42] px-1.5 py-0.5 rounded">
             {item.badge}
           </span>
           <button
@@ -122,7 +122,7 @@ function SortableKpiCard({ item }) {
                 e.stopPropagation();
                 link.onClick?.();
               }}
-              className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-zinc-100 hover:bg-blue-600 text-zinc-700 hover:text-white dark:bg-[#151a25] dark:hover:bg-blue-600 dark:text-zinc-300 dark:hover:text-white border border-zinc-200/80 dark:border-[#262e42] transition-colors cursor-pointer inline-flex items-center gap-1"
+              className="px-2 py-0.5 rounded text-[10px] font-semibold bg-zinc-100 hover:bg-blue-600 text-zinc-700 hover:text-white dark:bg-[#151a25] dark:hover:bg-blue-600 dark:text-zinc-300 dark:hover:text-white border border-zinc-200/80 dark:border-[#262e42] transition-colors cursor-pointer inline-flex items-center gap-1"
             >
               <span>{link.label}</span>
               <ArrowRight className="w-2.5 h-2.5 shrink-0" />
@@ -392,7 +392,7 @@ export default function SortableKpiRow({
             100% Live Google Cloud Project Telemetry (Click Card to Open Studio · Drag Handle to Reorder)
           </h6>
           <span
-            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors ${
               isSyncing
                 ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30'
                 : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
@@ -413,7 +413,7 @@ export default function SortableKpiRow({
               onClick={() => onRefreshOverview()}
               disabled={isSyncing}
               title="Revalidate live Google Cloud telemetry in the background without blocking UI"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-zinc-100 hover:bg-blue-600 text-zinc-700 hover:text-white dark:bg-zinc-900 dark:hover:bg-blue-600 dark:text-zinc-300 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 disabled:opacity-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-100 hover:bg-blue-600 text-zinc-700 hover:text-white dark:bg-zinc-900 dark:hover:bg-blue-600 dark:text-zinc-300 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 disabled:opacity-50 transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-2.5 h-2.5 ${isSyncing ? 'animate-spin' : ''}`} />
               <span>Sync Now</span>
@@ -430,7 +430,7 @@ export default function SortableKpiRow({
                   // ignore
                 }
               }}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
             >
               <span>Reset Card Order</span>
             </button>
@@ -553,7 +553,7 @@ export default function SortableKpiRow({
                     type="button"
                     onClick={seg.onClick}
                     title={`Open ${seg.label} (${seg.count} live assets)`}
-                    className="inline-flex items-center gap-1.5 text-[10.5px] font-mono text-zinc-600 hover:text-zinc-950 dark:text-[#8b95a5] dark:hover:text-white bg-transparent border-none shadow-none p-0 cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 text-[10.5px] text-zinc-600 hover:text-zinc-950 dark:text-[#8b95a5] dark:hover:text-white bg-transparent border-none shadow-none p-0 cursor-pointer transition-colors"
                   >
                     <span className={`w-2 h-2 rounded-full ${seg.dotClass} shrink-0`} />
                     <span>{seg.label}:</span>
@@ -564,7 +564,7 @@ export default function SortableKpiRow({
                 ))}
               </div>
             </div>
-            <span className="text-[10px] font-mono text-zinc-400 dark:text-[#647087] shrink-0">
+            <span className="text-[10px] text-zinc-400 dark:text-[#647087] shrink-0">
               Total Tracked Assets: <strong className="text-zinc-700 dark:text-zinc-300">{grandTotal}</strong>
             </span>
           </div>

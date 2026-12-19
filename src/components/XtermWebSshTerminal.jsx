@@ -2239,7 +2239,7 @@ export default function XtermWebSshTerminal({
           <Terminal className="w-4 h-4 text-emerald-500 shrink-0" />
 
           {isCloudRun && cloudRunService ? (
-            <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
               {`root@${cloudRunService.name} (${cloudRunService.region} · Cloud Run Container SSH)`}
             </span>
           ) : !isCloudRun && vms.length > 0 ? (
@@ -2272,7 +2272,7 @@ export default function XtermWebSshTerminal({
 
               {focusedVm && (
                 <span
-                  className={`inline-flex items-center gap-1 text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full border ${
+                  className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
                     isFocusedVmTransitional
                       ? 'bg-amber-500/15 text-amber-400 border-amber-500/30 animate-pulse'
                       : isFocusedVmRunning
@@ -2294,7 +2294,7 @@ export default function XtermWebSshTerminal({
               )}
             </div>
           ) : (
-            <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
               {sshEngine === 'cloud_shell'
                 ? `${customUsername}@cloud-shell (${projectId})`
                 : 'No Compute Engine VMs in Project'}
@@ -2315,7 +2315,7 @@ export default function XtermWebSshTerminal({
                         setViewMode('LIVE_SSH_PTY');
                         onSelectVm(focusedVm);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer"
                       title={`Connect interactive Xterm.js SSH to ${customUsername}@${focusedVm.name}`}
                     >
                       <Play className="w-3 h-3 fill-current" />
@@ -2327,7 +2327,7 @@ export default function XtermWebSshTerminal({
                     type="button"
                     disabled={isFocusedVmTransitional}
                     onClick={() => handleTriggerVmPower('STOP', false)}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-bold bg-red-500/15 hover:bg-red-600 text-red-600 dark:text-red-300 hover:text-white border border-red-500/30 transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-red-500/15 hover:bg-red-600 text-red-600 dark:text-red-300 hover:text-white border border-red-500/30 transition-colors cursor-pointer disabled:opacity-50"
                     title={`Stop VM "${focusedVm.name}" directly from Xterm.js`}
                   >
                     <Square className="w-2.5 h-2.5 fill-current" />
@@ -2338,7 +2338,7 @@ export default function XtermWebSshTerminal({
                     type="button"
                     disabled={isFocusedVmTransitional}
                     onClick={() => handleTriggerVmPower('RESET', false)}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer disabled:opacity-50"
                     title={`Reboot VM "${focusedVm.name}"`}
                   >
                     <RotateCcw className="w-3 h-3" />
@@ -2351,7 +2351,7 @@ export default function XtermWebSshTerminal({
                     type="button"
                     disabled={isFocusedVmTransitional}
                     onClick={() => handleTriggerVmPower('START', true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-mono font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
                     title={`Start VM "${focusedVm.name}" and automatically launch SSH once RUNNING`}
                   >
                     <Play className="w-3 h-3 fill-current" />
@@ -2366,7 +2366,7 @@ export default function XtermWebSshTerminal({
                     type="button"
                     disabled={isFocusedVmTransitional}
                     onClick={() => handleTriggerVmPower('START', false)}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer disabled:opacity-50"
                     title={`Start VM "${focusedVm.name}" without opening SSH`}
                   >
                     <Play className="w-2.5 h-2.5" />
@@ -2382,7 +2382,7 @@ export default function XtermWebSshTerminal({
               <button
                 type="button"
                 onClick={() => setReconnectNonce((n) => n + 1)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
                 title="Reconnect interactive Web-SSH PTY session"
               >
                 <RefreshCw className="w-3 h-3" />
@@ -2398,7 +2398,7 @@ export default function XtermWebSshTerminal({
                     }
                     onDisconnect();
                   }}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-bold bg-zinc-200/80 dark:bg-zinc-800 hover:bg-red-600 text-zinc-700 dark:text-zinc-300 hover:text-white border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-zinc-200/80 dark:bg-zinc-800 hover:bg-red-600 text-zinc-700 dark:text-zinc-300 hover:text-white border border-zinc-300 dark:border-zinc-700 transition-colors cursor-pointer"
                   title="Disconnect the active SSH session"
                 >
                   <PowerOff className="w-3 h-3" />
@@ -2412,7 +2412,7 @@ export default function XtermWebSshTerminal({
             <button
               type="button"
               onClick={onToggleExpand}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer"
               title={
                 isExpanded
                   ? 'Restore split-pane layout'
@@ -2574,7 +2574,7 @@ export default function XtermWebSshTerminal({
                 {isSessionEnabled && connStatus.status === 'CONNECTED' ? (
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
                 ) : (
-                  <span className="text-[9px] font-mono opacity-80">(Off)</span>
+                  <span className="text-[9px] opacity-80">(Off)</span>
                 )}
               </button>
 
@@ -2602,7 +2602,7 @@ export default function XtermWebSshTerminal({
                     <span>SCP / SFTP Files</span>
                     {scpTransferProgress?.active &&
                       !scpTransferProgress.completed && (
-                        <span className="px-1 rounded bg-white/20 text-[9px] font-mono">
+                        <span className="px-1 rounded bg-white/20 text-[9px]">
                           {scpTransferProgress.percent}%
                         </span>
                       )}
@@ -2727,7 +2727,7 @@ export default function XtermWebSshTerminal({
 
       {/* Optional Custom SSH Credentials Drawer (for VM SSH2) */}
       {!isCloudRun && showAuthModal && (
-        <div className="bg-zinc-50 dark:bg-zinc-900/95 border-b border-zinc-200 dark:border-zinc-800 p-3.5 space-y-2.5 text-xs font-mono">
+        <div className="bg-zinc-50 dark:bg-zinc-900/95 border-b border-zinc-200 dark:border-zinc-800 p-3.5 space-y-2.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-bold text-emerald-400 flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5" />
@@ -3690,7 +3690,7 @@ export default function XtermWebSshTerminal({
                             className="flex flex-wrap items-center justify-between gap-2 text-[10px] bg-white/70 dark:bg-zinc-950/70 px-2 py-1 rounded border border-zinc-200 dark:border-zinc-800"
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-mono font-bold text-zinc-800 dark:text-zinc-200">
+                              <span className="font-bold text-zinc-800 dark:text-zinc-200">
                                 {t.sourcePath}
                               </span>
                               <span className="text-zinc-400">→</span>
@@ -3769,7 +3769,7 @@ export default function XtermWebSshTerminal({
                                 gcsBackupReceipt.objectName
                               )
                             }
-                            className="font-mono font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                            className="font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                             title="Click to browse this object inside the Cloud Storage (gs://) Studio"
                           >
                             {gcsBackupReceipt.gcsUri}
@@ -3837,11 +3837,11 @@ export default function XtermWebSshTerminal({
                             }`}
                           >
                             <div className="space-y-0.5 min-w-0">
-                              <div className="font-mono font-bold text-zinc-900 dark:text-white truncate">
+                              <div className="font-bold text-zinc-900 dark:text-white truncate">
                                 VM: {t.sourcePath}{' '}
                                 {t.isDirectory ? '(Directory → .tar.gz)' : '(File → Raw)'}
                               </div>
-                              <div className="text-[10px] font-mono text-blue-600 dark:text-blue-400 truncate">
+                              <div className="text-[10px] text-blue-600 dark:text-blue-400 truncate">
                                 GCS: {t.gcsUri}
                               </div>
                             </div>
@@ -4137,7 +4137,7 @@ export default function XtermWebSshTerminal({
 
                       {scpTransferProgress.sha256 && (
                         <span
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30"
                           title={`Verified SHA-256 Digest: ${scpTransferProgress.sha256}`}
                         >
                           <Lock className="w-2.5 h-2.5" />
@@ -4146,7 +4146,7 @@ export default function XtermWebSshTerminal({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2.5 text-[11px] font-mono">
+                    <div className="flex items-center gap-2.5 text-[11px]">
                       {scpTransferProgress.totalBytes > 0 && (
                         <span className="text-zinc-600 dark:text-zinc-300 font-bold">
                           {formatBytes(scpTransferProgress.loadedBytes)} /{' '}
@@ -4198,7 +4198,7 @@ export default function XtermWebSshTerminal({
                     <span className="font-bold truncate">
                       {scpTransferProgress.stage}
                     </span>
-                    <div className="flex items-center gap-2 font-mono text-[9px]">
+                    <div className="flex items-center gap-2 text-[9px]">
                       <span
                         className={
                           scpTransferProgress.percent >= 5
@@ -4325,7 +4325,7 @@ export default function XtermWebSshTerminal({
                                 onClick={() =>
                                   navigator.clipboard?.writeText(h.sha256)
                                 }
-                                className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-emerald-500 font-mono cursor-pointer"
+                                className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-emerald-500 cursor-pointer"
                                 title={`Click to copy full SHA-256: ${h.sha256}`}
                               >
                                 SHA256: {h.sha256.slice(0, 10)}…
@@ -4352,7 +4352,7 @@ export default function XtermWebSshTerminal({
                         {scpChecksumResult.lineCount} lines)
                       </span>
                     </div>
-                    <div className="font-mono text-zinc-700 dark:text-zinc-300 truncate">
+                    <div className="text-zinc-700 dark:text-zinc-300 truncate">
                       SHA-256: {scpChecksumResult.sha256} | MD5:{' '}
                       {scpChecksumResult.md5}
                     </div>
@@ -4869,7 +4869,7 @@ export default function XtermWebSshTerminal({
                                           1800
                                         );
                                       }}
-                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold shrink-0 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35 cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold shrink-0 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35 cursor-pointer"
                                       title={`Verified SHA-256: ${scpChecksumResult.sha256} (click to copy)`}
                                     >
                                       {copiedShaPath === entry.path ? (
@@ -4909,7 +4909,7 @@ export default function XtermWebSshTerminal({
                                       modeOctal: entry.modeOctal || '644',
                                     })
                                   }
-                                  className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 hover:bg-amber-500/20 hover:text-amber-400 border border-zinc-200 dark:border-zinc-800 font-mono cursor-pointer disabled:opacity-40"
+                                  className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 hover:bg-amber-500/20 hover:text-amber-400 border border-zinc-200 dark:border-zinc-800 cursor-pointer disabled:opacity-40"
                                   title="Click to change permissions (chmod 644 / 755 / 600 / 777)"
                                 >
                                   {isRowChmodding
@@ -5198,7 +5198,7 @@ export default function XtermWebSshTerminal({
                                           onClick={() =>
                                             handleInspectScpChecksum(entry)
                                           }
-                                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold cursor-pointer disabled:opacity-70 ${
+                                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer disabled:opacity-70 ${
                                             isRowHashing
                                               ? 'bg-emerald-600 text-white'
                                               : hasVerifiedChecksum
@@ -5308,7 +5308,7 @@ export default function XtermWebSshTerminal({
         {viewMode === 'SERIAL_PORT_1' && (
           <div className="p-4 space-y-3 flex-1 flex flex-col">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-mono text-zinc-700 dark:text-zinc-300 font-bold">
+              <div className="text-xs text-zinc-700 dark:text-zinc-300 font-bold">
                 Compute Engine Serial Port 1 Output (
                 {(activeVm || focusedVm)?.name || 'VM'})
               </div>
@@ -5319,7 +5319,7 @@ export default function XtermWebSshTerminal({
                   onFetchSerialConsole &&
                   onFetchSerialConsole(activeVm || focusedVm)
                 }
-                className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
               >
                 {serialLoading ? 'Fetching...' : 'Refresh Serial Port 1'}
               </button>
@@ -5612,7 +5612,7 @@ export default function XtermWebSshTerminal({
                     setCopiedCli(true);
                     setTimeout(() => setCopiedCli(false), 1500);
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-mono text-blue-400 hover:text-blue-300 shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] text-blue-400 hover:text-blue-300 shrink-0 cursor-pointer"
                 >
                   {copiedCli ? (
                     <>
@@ -5631,7 +5631,7 @@ export default function XtermWebSshTerminal({
 
             {/* 1-Tap PTY Stream Macros */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mr-1">
+              <span className="text-[10px] uppercase tracking-wider text-zinc-500 mr-1">
                 Inject into PTY:
               </span>
               {macrosToRender.map((m) => (
@@ -5639,7 +5639,7 @@ export default function XtermWebSshTerminal({
                   key={m.label}
                   type="button"
                   onClick={() => sendToPty(m.cmd)}
-                  className="text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-emerald-500/15 text-zinc-700 dark:text-zinc-300 hover:text-emerald-300 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 px-2 py-0.5 rounded transition-colors cursor-pointer"
+                  className="text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-emerald-500/15 text-zinc-700 dark:text-zinc-300 hover:text-emerald-300 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 px-2 py-0.5 rounded transition-colors cursor-pointer"
                 >
                   {m.label}
                 </button>
@@ -5650,7 +5650,7 @@ export default function XtermWebSshTerminal({
                   xtermRef.current?.clear();
                   xtermRef.current?.focus();
                 }}
-                className="text-[10px] font-mono bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 rounded transition-colors cursor-pointer ml-auto"
+                className="text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 rounded transition-colors cursor-pointer ml-auto"
               >
                 Clear Screen
               </button>
@@ -5669,7 +5669,7 @@ export default function XtermWebSshTerminal({
               }`}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-zinc-500">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-500">
               <span>
                 {isCloudRun
                   ? 'Real Cloud Run Interactive Container SSH (@xterm/xterm + gcloud beta run services ssh PTY)'

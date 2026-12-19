@@ -755,7 +755,7 @@ export default function GdeStreamerPrivacyShield({
           type="button"
           onClick={() => updateConfig({ enabled: !config.enabled })}
           title="GDE Streamer & Tutorial Privacy Mode (Shortcut: Alt+G) — Hides your email, Cloud Billing Account ID, Project Numbers, and Public IPs for safe screen sharing & video recording"
-          className={`inline-flex items-center gap-1 rounded-l-[8px] px-2 py-1.5 text-[11px] font-mono font-bold border transition-all cursor-pointer whitespace-nowrap ${
+          className={`inline-flex items-center gap-1 rounded-l-[8px] px-2 py-1.5 text-[11px] font-bold border transition-all cursor-pointer whitespace-nowrap ${
             config.enabled
               ? 'bg-red-600 hover:bg-red-500 text-white border-red-500 shadow-sm'
               : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
@@ -796,11 +796,11 @@ export default function GdeStreamerPrivacyShield({
           <div className="flex items-start justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2.5">
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 border border-red-500/30 text-[10px] font-mono font-extrabold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 border border-red-500/30 text-[10px] font-extrabold">
                   <Video className="w-3 h-3" />
                   <span>GDE TUTORIAL PRIVACY SHIELD</span>
                 </span>
-                <span className="text-[10px] font-mono text-zinc-400">
+                <span className="text-[10px] text-zinc-400">
                   Alt+G
                 </span>
               </div>
@@ -815,7 +815,7 @@ export default function GdeStreamerPrivacyShield({
             <button
               type="button"
               onClick={() => updateConfig({ enabled: !config.enabled })}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold cursor-pointer border ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer border ${
                 config.enabled
                   ? 'bg-red-600 text-white border-red-500'
                   : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
@@ -877,7 +877,7 @@ export default function GdeStreamerPrivacyShield({
                     <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                       {item.label}
                     </div>
-                    <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                    <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
                       {item.desc}
                     </div>
                   </div>
@@ -897,7 +897,7 @@ export default function GdeStreamerPrivacyShield({
           {/* Custom Demo Alias Input */}
           <div className="pt-1 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
             <div>
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1">
+              <label className="block text-[10px] uppercase text-zinc-500 dark:text-zinc-400 mb-1">
                 On-Screen Demo Email Alias
               </label>
               <input
@@ -907,11 +907,11 @@ export default function GdeStreamerPrivacyShield({
                   updateConfig({ instructorAlias: e.target.value })
                 }
                 placeholder="gde-instructor@google-cloud-demo.dev"
-                className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100"
               />
             </div>
 
-            <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 dark:text-zinc-400 pt-1">
+            <div className="flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400 pt-1">
               <span>{activeShieldCount}/7 Privacy Shields Selected</span>
               <button
                 type="button"

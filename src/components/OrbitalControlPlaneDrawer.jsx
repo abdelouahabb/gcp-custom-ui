@@ -404,7 +404,7 @@ export default function OrbitalControlPlaneDrawer({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectDrawer(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold border transition-all cursor-pointer ${
                   active
                     ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                     : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
@@ -419,7 +419,7 @@ export default function OrbitalControlPlaneDrawer({
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* Continental Footprint & Carbon CFE% Micro-Badges */}
-          <div className="hidden xl:flex items-center gap-1.5 text-[11px] font-mono">
+          <div className="hidden xl:flex items-center gap-1.5 text-[11px]">
             <span className="px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
               Grid CFE: {orbitalMetrics.avgCfe}% Clean
             </span>
@@ -440,7 +440,7 @@ export default function OrbitalControlPlaneDrawer({
             type="button"
             onClick={onCloseDrawer}
             title="Close drawer"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-mono font-bold cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
             <span>Close</span>
@@ -453,7 +453,7 @@ export default function OrbitalControlPlaneDrawer({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-mono font-bold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+              <div className="text-xs font-bold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                 <Wand2 className="w-4 h-4" />
                 <span>
                   Describe-to-Deploy 3-Tier Cloud Stack Synthesizer (`POST /api/project/{projectId}/stack-deploy`)
@@ -470,7 +470,7 @@ export default function OrbitalControlPlaneDrawer({
                   onCloseDrawer();
                   onNavigateTab('GLOBAL_MAP');
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 <Globe className="w-3.5 h-3.5 text-blue-500" />
                 <span>Inspect 40 Regions on Global Map →</span>
@@ -493,10 +493,10 @@ export default function OrbitalControlPlaneDrawer({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {bp.title}
                     </div>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                       {bp.estIdleCost}
                     </span>
                   </div>
@@ -523,7 +523,7 @@ export default function OrbitalControlPlaneDrawer({
             className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1"
           >
             <div className="sm:col-span-4">
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1">
+              <label className="block text-[10px] uppercase text-zinc-500 dark:text-zinc-400 mb-1">
                 Stack Naming Prefix
               </label>
               <input
@@ -531,18 +531,18 @@ export default function OrbitalControlPlaneDrawer({
                 required
                 value={stackPrefix}
                 onChange={(e) => setStackPrefix(e.target.value)}
-                className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               />
             </div>
 
             <div className="sm:col-span-5">
-              <label className="block text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1">
+              <label className="block text-[10px] uppercase text-zinc-500 dark:text-zinc-400 mb-1">
                 Target Green GCP Region (CFE% Carbon-Free Energy)
               </label>
               <select
                 value={stackRegion}
                 onChange={(e) => setStackRegion(e.target.value)}
-                className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"
               >
                 {Object.entries(GCP_REGION_CARBON_DATA).map(([reg, info]) => (
                   <option key={reg} value={reg}>
@@ -570,14 +570,14 @@ export default function OrbitalControlPlaneDrawer({
 
           {lastStackResult && (
             <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/40 space-y-2">
-              <div className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300">
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 ✓ {lastStackResult.message}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {(lastStackResult.steps || []).map((st, idx) => (
                   <div
                     key={idx}
-                    className="p-2 rounded-lg bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono"
+                    className="p-2 rounded-lg bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 text-[11px]"
                   >
                     <div className="text-zinc-500 dark:text-zinc-400">
                       {st.step}
@@ -607,7 +607,7 @@ export default function OrbitalControlPlaneDrawer({
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <div className="text-xs font-mono font-bold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+              <div className="text-xs font-bold uppercase text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                 <History className="w-4 h-4" />
                 <span>
                   Cloud Flight Recorder &amp; 1-Tap Mutation Time-Machine (`GET /api/project/{projectId}/flight-recorder`)
@@ -620,7 +620,7 @@ export default function OrbitalControlPlaneDrawer({
             <button
               type="button"
               onClick={fetchFlightRecorder}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loadingFlight ? 'animate-spin' : ''}`}
@@ -630,7 +630,7 @@ export default function OrbitalControlPlaneDrawer({
           </div>
 
           {flightEvents.length === 0 ? (
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400">
               No reversible mutations recorded in this session yet. Provision a resource, deploy a 3-Tier Stack, or teleport a Cloud Run service to see live rollback capsules here.
             </div>
           ) : (
@@ -638,7 +638,7 @@ export default function OrbitalControlPlaneDrawer({
               {flightEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 text-xs font-mono"
+                  className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 text-xs"
                 >
                   <div>
                     <div className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -676,7 +676,7 @@ export default function OrbitalControlPlaneDrawer({
       {activeDrawer === 'AUTOPILOT_GUARD' && (
         <div className="space-y-3">
           <div>
-            <div className="text-xs font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+            <div className="text-xs font-bold uppercase text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
               <Cpu className="w-4 h-4" />
               <span>
                 Autonomous FinOps &amp; Zero-Trust Control-Plane Enforcer (100% Real GCP REST Execution)
@@ -692,11 +692,11 @@ export default function OrbitalControlPlaneDrawer({
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between space-y-3">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                  <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                     <DollarSign className="w-3.5 h-3.5 text-emerald-500" />
                     <span>Scale-to-Zero Enforcer</span>
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
                     {orbitalMetrics.warmRunCount} Warm Services
                   </span>
                 </div>
@@ -708,7 +708,7 @@ export default function OrbitalControlPlaneDrawer({
                 type="button"
                 disabled={Boolean(enforcerBusy)}
                 onClick={() => handleRunRealAutopilotAction('FREE_TIER')}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>
@@ -723,11 +723,11 @@ export default function OrbitalControlPlaneDrawer({
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between space-y-3">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                  <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
                     <span>12-Invariant Self-Healer</span>
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold">
                     Posture {orbitalMetrics.postureGrade} ({orbitalMetrics.riskyFwCount} Open FW)
                   </span>
                 </div>
@@ -739,7 +739,7 @@ export default function OrbitalControlPlaneDrawer({
                 type="button"
                 disabled={Boolean(enforcerBusy)}
                 onClick={() => handleRunRealAutopilotAction('SOC_GUARDIAN')}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>
@@ -754,11 +754,11 @@ export default function OrbitalControlPlaneDrawer({
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between space-y-3">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                  <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                     <Moon className="w-3.5 h-3.5 text-amber-500" />
                     <span>Night-Mode Fleet Switch</span>
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">
                     VMs + Cloud Run
                   </span>
                 </div>
@@ -771,7 +771,7 @@ export default function OrbitalControlPlaneDrawer({
                   type="button"
                   disabled={Boolean(enforcerBusy)}
                   onClick={() => handleRunRealAutopilotAction('HIBERNATE_SLEEP')}
-                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   <Moon className="w-3.5 h-3.5" />
                   <span>
@@ -782,7 +782,7 @@ export default function OrbitalControlPlaneDrawer({
                   type="button"
                   disabled={Boolean(enforcerBusy)}
                   onClick={() => handleRunRealAutopilotAction('HIBERNATE_WAKE')}
-                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-md bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-md bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   <Sun className="w-3.5 h-3.5" />
                   <span>
@@ -794,7 +794,7 @@ export default function OrbitalControlPlaneDrawer({
           </div>
 
           {lastEnforcerReceipt && (
-            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/40 text-xs font-mono space-y-1">
+            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/40 text-xs space-y-1">
               <div className="font-bold text-emerald-700 dark:text-emerald-300">
                 ✓ {lastEnforcerReceipt.title}
               </div>
