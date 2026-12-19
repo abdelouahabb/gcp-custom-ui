@@ -36,6 +36,40 @@ const execAsync = promisify(exec);
 const app = express();
 const PORT = Number(process.env.BACKEND_PORT || process.env.PORT || 4000);
 
+// Universal Express 4 Async-Safe Route Wrapper: ensures any rejected promise
+// inside any async route handler across all 8 server modules forwards cleanly
+// to the global JSON error middleware instead of hanging or crashing Node.
+for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+  const origMethod = app[method].bind(app);
+  app[method] = (routePath, ...handlers) => {
+    // Preserve Express's app.get('setting') getter overload when called with 1 arg
+    if (method === 'get' && handlers.length === 0) {
+      return origMethod(routePath);
+    }
+    const wrapped = handlers.map((fn) => {
+      if (typeof fn !== 'function' || fn.length === 4) return fn;
+      return function asyncSafeHandler(req, res, next) {
+        try {
+          const out = fn(req, res, next);
+          if (out && typeof out.then === 'function') {
+            out.catch(next);
+          }
+        } catch (syncErr) {
+          next(syncErr);
+        }
+      };
+    });
+    return origMethod(routePath, ...wrapped);
+  };
+}
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[CloudPulse] Unhandled promise rejection:', reason?.message || reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[CloudPulse] Uncaught exception:', err?.message || err);
+});
+
 const ipv4HttpsAgent = new https.Agent({
   family: 4,
   autoSelectFamily: false,
@@ -108418,6 +108452,43 @@ registerWave26FrontierRoutes(app, { getLocalOrMetadataAccessToken });
 registerWave27GovernanceRoutes(app, { getLocalOrMetadataAccessToken });
 registerGcloudSdk596Routes(app);
 registerAlloydbDbaasRoutes(app, { resolveRequestAuth, gcpFetch, recordFlightEvent });
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'cloudpulse-2026-backend',
+    uptimeSec: Math.round(process.uptime()),
+    memoryMb: Math.round(process.memoryUsage().rss / (1024 * 1024)),
+    nodeVersion: process.version,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Clean JSON 404 for unknown /api/* routes (prevents falling through to HTML)
+app.use('/api', (req, res) => {
+  res.status(404).json({
+    ok: false,
+    error: `Unknown API route: ${req.method} ${req.originalUrl}`,
+  });
+});
+
+// Global Express 4 JSON Error Middleware (handles malformed JSON, payload limits,
+// and any forwarded async route exceptions cleanly without leaking stack traces)
+app.use((err, req, res, _next) => {
+  if (res.headersSent) return;
+  const status = Number(err?.status || err?.statusCode || 500);
+  const message =
+    err?.type === 'entity.parse.failed'
+      ? 'Malformed JSON request body.'
+      : err?.type === 'entity.too.large'
+      ? 'Request payload exceeds 15 MB limit.'
+      : err?.message || 'Internal server error.';
+  console.error(`[CloudPulse API Error] ${req.method} ${req.originalUrl} -> ${status}: ${message}`);
+  res.status(status >= 400 && status < 600 ? status : 500).json({
+    ok: false,
+    error: message,
+  });
+});
 
 // Serve static production frontend (dist/) when in production / Cloud Run, or proxy to Vite in local dev!
 const distPath = path.join(__dirname, '../dist');
