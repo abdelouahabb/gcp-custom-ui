@@ -263,25 +263,31 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
       page.getByText(/2027 HORIZON STUDIO/i).first()
     ).toBeVisible();
 
-    // Switch to 2027 Deprecation Radar -> verify live scan renders checks
+    // Switch to 2027 Deprecation Radar -> verify all 8 live checks + countdown badges render
     await page.getByRole('button', { name: /2027 Deprecation Radar/i }).click();
     await expect(page).toHaveURL(/\/horizon-2027\/readiness$/);
     await expect(
       page.getByText(/Google Cloud CLI Managed Python 3\.14\+/i)
     ).toBeVisible();
+    await expect(
+      page.getByText(/Post-Quantum Cryptography \(KMS ML-KEM/i)
+    ).toBeVisible();
 
-    // Switch to Carbon-Zero Arbiter -> verify live CFE% table/regions render
+    // Switch to Carbon-Zero Arbiter -> verify live CFE% table, sovereignty filters & CO2 Saved/yr KPI
     await page.getByRole('button', { name: /Carbon-Zero & Sovereign Arbiter/i }).click();
     await expect(page).toHaveURL(/\/horizon-2027\/carbon$/);
     await expect(
-      page.getByText(/Top 2027 Ultra-Low-Carbon Sovereign Regions/i)
+      page.getByText(/CO₂ Saved\/yr/i)
     ).toBeVisible();
 
-    // Switch to Agentic Zero-Trust Mesh -> verify live posture score renders
+    // Switch to Agentic Zero-Trust Mesh -> verify live posture score & Interactive Policy Builder
     await page.getByRole('button', { name: /Agentic Identity Zero-Trust Mesh/i }).click();
     await expect(page).toHaveURL(/\/horizon-2027\/agentic$/);
     await expect(
       page.getByText(/Zero-Trust Score:/i)
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Interactive AI Semantic Governance Policy Builder/i)
     ).toBeVisible();
 
     expect(pageErrors).toEqual([]);

@@ -3078,4 +3078,34 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/horizon2027/agentic-zero-trust',
     safetyMode: 'READ_ONLY',
   },
+  H2027_BTN_EXPORT_RUNBOOK: {
+    badge: 'RUNBOOK EXPORTER',
+    title: 'Export Executable 2027 Autopilot Shell Runbook (.sh)',
+    whatItDoes:
+      'Downloads a set -euo pipefail bash script containing all synthesized steps, rationales, and rollback commands.',
+    enterpriseValue:
+      'Turns live AI plans into version-controllable GitOps runbooks for peer review.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_EXPORT_DOSSIER: {
+    badge: 'EXECUTIVE DOSSIER',
+    title: 'Export 2027 Readiness & Deprecation Dossier (.md)',
+    whatItDoes:
+      'Generates a Markdown executive report with your 2027 readiness score, cutoff countdown table, and remediation commands.',
+    enterpriseValue:
+      'Ready-to-share architecture review artifact for engineering leadership and compliance audits.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_EXPORT_CARBON: {
+    badge: 'CARBON MIGRATION PLAN',
+    title: 'Export Carbon-Zero Sovereign Migration Plan (.sh)',
+    whatItDoes:
+      'Downloads an executable shell plan for moving optimizable workloads to 90%+ CFE regions within their sovereign zone.',
+    enterpriseValue:
+      'Operationalizes ESG and FinOps sustainability targets with zero cross-border residency drift.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
 };

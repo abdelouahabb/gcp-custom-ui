@@ -1,16 +1,19 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import ReactECharts from 'echarts-for-react';
 import {
   Bot,
   CalendarClock,
   CheckCircle2,
+  Download,
   Leaf,
   Play,
   RefreshCw,
   ShieldCheck,
   Sparkles,
   AlertTriangle,
+  Check,
+  Wrench,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 
@@ -18,28 +21,28 @@ const PILLARS = [
   {
     id: 'AUTOPILOT',
     label: 'Autonomous Cloud Autopilot',
-    subtitle: 'Intent → Live Estate Plan → Gated CLI',
+    subtitle: 'Intent → Live Plan → Verify → .sh',
     icon: Bot,
     featureId: 'H2027_TAB_AUTOPILOT',
   },
   {
     id: 'READINESS_2027',
     label: '2027 Deprecation Radar',
-    subtitle: 'Python 3.14, gsutil, SQL & GKE Cutoffs',
+    subtitle: '8 Live Cutoffs, Countdowns & Dossier',
     icon: CalendarClock,
     featureId: 'H2027_TAB_READINESS',
   },
   {
     id: 'CARBON_SOVEREIGN',
     label: 'Carbon-Zero & Sovereign Arbiter',
-    subtitle: 'Live CFE% × Cost × Residency Placement',
+    subtitle: 'CFE% × kg CO₂ Saved × Sovereignty',
     icon: Leaf,
     featureId: 'H2027_TAB_CARBON',
   },
   {
     id: 'AGENTIC_MESH',
     label: 'Agentic Identity Zero-Trust Mesh',
-    subtitle: 'Agent ID GA, Model Armor & MCP Policy',
+    subtitle: 'Policy Builder, SA Audit & Model Armor',
     icon: ShieldCheck,
     featureId: 'H2027_TAB_AGENTIC',
   },
@@ -50,6 +53,16 @@ const SAMPLE_INTENTS = [
   'Prepare this project for EU Sovereign & DORA compliance using Model Armor data residency, Dataplex semantic governance, and PAM JIT access.',
   'Design a zero-downtime migration plan to move our highest-carbon workloads to 90%+ CFE regions while preserving data residency.',
 ];
+
+function downloadTextFile(filename, content, mime = 'text/plain') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export default function Horizon2027Studio({
   projectId,
@@ -71,6 +84,8 @@ export default function Horizon2027Studio({
   const [intentText, setIntentText] = useState(SAMPLE_INTENTS[0]);
   const [autopilotBusy, setAutopilotBusy] = useState(false);
   const [autopilotData, setAutopilotData] = useState(null);
+  const [stepVerifyMap, setStepVerifyMap] = useState({});
+  const [verifyingStepId, setVerifyingStepId] = useState('');
 
   // Pillar 2: 2027 Readiness Radar
   const [readinessBusy, setReadinessBusy] = useState(false);
@@ -79,10 +94,18 @@ export default function Horizon2027Studio({
   // Pillar 3: Carbon-Zero & Sovereign Arbiter
   const [carbonBusy, setCarbonBusy] = useState(false);
   const [carbonData, setCarbonData] = useState(null);
+  const [carbonFilter, setCarbonFilter] = useState('ALL'); // ALL | EU | US | OPTIMIZABLE
 
-  // Pillar 4: Agentic Zero-Trust Mesh
+  // Pillar 4: Agentic Zero-Trust Mesh + Interactive Semantic Governance Policy Builder
   const [agenticBusy, setAgenticBusy] = useState(false);
   const [agenticData, setAgenticData] = useState(null);
+  const [policyId, setPolicyId] = useState('cp-2027-prod-guard');
+  const [policyAgent, setPolicyAgent] = useState('cp-ops-agent');
+  const [policyConstraint, setPolicyConstraint] = useState(
+    'Block destructive production mutations and PII exports unless approved by a human SRE'
+  );
+  const [policyMcpTools, setPolicyMcpTools] = useState('bigquery_execute,gcs_delete,iam_mutate');
+  const [policyIgnoreConflicts, setPolicyIgnoreConflicts] = useState(false);
 
   useEffect(() => {
     if (initialSubTab && PILLARS.some((p) => p.id === initialSubTab)) {
@@ -107,6 +130,7 @@ export default function Horizon2027Studio({
   const runAutopilot = async () => {
     if (!projectId || !intentText.trim()) return;
     setAutopilotBusy(true);
+    setStepVerifyMap({});
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/horizon2027/autopilot-intent`,
@@ -119,6 +143,50 @@ export default function Horizon2027Studio({
     } finally {
       setAutopilotBusy(false);
     }
+  };
+
+  const verifyAutopilotStep = async (step) => {
+    if (!projectId || !step?.command) return;
+    setVerifyingStepId(step.id);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/horizon2027/verify-step`,
+        { command: step.command }
+      );
+      setStepVerifyMap((prev) => ({ ...prev, [step.id]: data }));
+      notify(data?.note || `Verified ${step.id}.`);
+    } catch (err) {
+      fail(err, `Verification failed for ${step.id}.`);
+    } finally {
+      setVerifyingStepId('');
+    }
+  };
+
+  const exportAutopilotRunbook = () => {
+    if (!autopilotData?.plan?.steps?.length) return;
+    const lines = [
+      '#!/usr/bin/env bash',
+      `# CloudPulse 2027 Horizon Autopilot Runbook — Project: ${projectId} (${region})`,
+      `# Intent: ${intentText.replace(/\r?\n/g, ' ')}`,
+      `# Engine: ${autopilotData.engineUsed}`,
+      'set -euo pipefail',
+      '',
+    ];
+    for (const st of autopilotData.plan.steps) {
+      lines.push(`# [${st.id} · ${st.phase}] ${st.title}${st.mutating ? ' (MUTATING)' : ''}`);
+      lines.push(`# Rationale: ${st.rationale}`);
+      lines.push(st.command);
+      if (st.rollbackCommand) {
+        lines.push(`# Rollback: ${st.rollbackCommand}`);
+      }
+      lines.push('');
+    }
+    downloadTextFile(
+      `${projectId}-horizon-2027-runbook.sh`,
+      lines.join('\n'),
+      'text/x-shellscript'
+    );
+    notify(`Exported ${projectId}-horizon-2027-runbook.sh`);
   };
 
   const runReadinessRadar = useCallback(async () => {
@@ -137,6 +205,32 @@ export default function Horizon2027Studio({
     }
   }, [projectId]);
 
+  const exportReadinessDossier = () => {
+    if (!readinessData?.checks?.length) return;
+    const md = [
+      `# CloudPulse 2027 Readiness & Deprecation Dossier — \`${projectId}\``,
+      '',
+      `- **Generated**: ${new Date().toISOString()}`,
+      `- **2027 Readiness Score**: **${readinessData.readinessScore}%** (${readinessData.readyCount} Ready · ${readinessData.warningCount} Watch · ${readinessData.actionCount} Action Required)`,
+      `- **Local SDK**: \`${readinessData.sdkVersion}\` (Python \`${readinessData.pythonVersion}\`)`,
+      '',
+      '## Live 2027 Cutoff Matrix',
+      '| Cutoff | Days Left | Category | Status | Check |',
+      '|---|---:|---|---|---|',
+      ...readinessData.checks.map(
+        (c) =>
+          `| ${c.deadline} | ${c.daysRemaining != null ? `T-${c.daysRemaining}d` : '—'} | ${c.category} | **${c.status}** | ${c.title} |`
+      ),
+      '',
+      '## Remediation Commands',
+      ...readinessData.checks.map(
+        (c) => `### ${c.title}\n${c.detail}\n\`\`\`bash\n${c.remediationCli}\n\`\`\`\n`
+      ),
+    ].join('\n');
+    downloadTextFile(`${projectId}-2027-readiness-dossier.md`, md, 'text/markdown');
+    notify(`Exported ${projectId}-2027-readiness-dossier.md`);
+  };
+
   const runCarbonArbiter = useCallback(async () => {
     if (!projectId) return;
     setCarbonBusy(true);
@@ -152,6 +246,40 @@ export default function Horizon2027Studio({
       setCarbonBusy(false);
     }
   }, [projectId]);
+
+  const filteredWorkloads = useMemo(() => {
+    const list = carbonData?.workloads || [];
+    if (carbonFilter === 'EU') return list.filter((w) => w.sovereignZone === 'EU');
+    if (carbonFilter === 'US') return list.filter((w) => w.sovereignZone === 'US');
+    if (carbonFilter === 'OPTIMIZABLE') return list.filter((w) => w.carbonReductionPct >= 15);
+    return list;
+  }, [carbonData, carbonFilter]);
+
+  const exportCarbonMigrationPlan = () => {
+    const targets = (carbonData?.workloads || []).filter((w) => w.migrationCli);
+    if (targets.length === 0) {
+      notify('All discovered workloads are already in optimal low-carbon regions.');
+      return;
+    }
+    const lines = [
+      '#!/usr/bin/env bash',
+      `# CloudPulse 2027 Carbon-Zero Sovereign Migration Plan — Project: ${projectId}`,
+      `# Estimated Annual CO2 Saved: ~${carbonData.estAnnualCo2SavedKg || 0} kg CO2eq/yr`,
+      'set -euo pipefail',
+      '',
+      ...targets.flatMap((w) => [
+        `# ${w.kind} ${w.name}: ${w.region} (${w.cfePct}% CFE) -> ${w.recommendedRegion} (${w.recommendedCfePct}% CFE, -${w.carbonReductionPct}% CO2, Sovereign: ${w.sovereignZone})`,
+        w.migrationCli,
+        '',
+      ]),
+    ];
+    downloadTextFile(
+      `${projectId}-carbon-zero-migration.sh`,
+      lines.join('\n'),
+      'text/x-shellscript'
+    );
+    notify(`Exported ${projectId}-carbon-zero-migration.sh (${targets.length} workloads).`);
+  };
 
   const runAgenticAudit = useCallback(async () => {
     if (!projectId) return;
@@ -169,7 +297,15 @@ export default function Horizon2027Studio({
     }
   }, [projectId, region]);
 
-  // Auto-load passive live scan when switching to Readiness / Carbon / Agentic tabs
+  const synthesizedPolicyCli = useMemo(() => {
+    const cleanId = policyId.trim() || 'cp-2027-guard';
+    const cleanAgent = policyAgent.trim() || 'cp-ops-agent';
+    const cleanConstraint = policyConstraint.replace(/"/g, '\\"').trim();
+    const toolsFlag = policyMcpTools.trim() ? ` --mcp-tools=${policyMcpTools.trim()}` : '';
+    const ignoreFlag = policyIgnoreConflicts ? ' --ignore-conflicts' : '';
+    return `gcloud ai semantic-governance-policies create ${cleanId} --location=${region} --agent=${cleanAgent} --display-name="${cleanId}" --natural-language-constraint="${cleanConstraint}"${toolsFlag}${ignoreFlag} --project=${projectId} --quiet`;
+  }, [policyId, policyAgent, policyConstraint, policyMcpTools, policyIgnoreConflicts, region, projectId]);
+
   useEffect(() => {
     if (!projectId) return;
     if (activeTab === 'READINESS_2027' && !readinessData && !readinessBusy) {
@@ -258,7 +394,7 @@ export default function Horizon2027Studio({
             itemStyle: {
               color: (p) => ((p.data?.value?.[0] || 0) >= 85 ? '#10b981' : '#f59e0b'),
             },
-            data: (carbonData.workloads || []).map((w) => ({
+            data: filteredWorkloads.map((w) => ({
               value: [w.cfePct, w.gridCarbonGCo2, w.estMonthlyUsd],
               meta: w,
             })),
@@ -276,17 +412,17 @@ export default function Horizon2027Studio({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10.5px] font-mono font-extrabold">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>2027 HORIZON STUDIO · LIVE ZERO-MOCK CONTROL PLANE</span>
+                <span>2027 HORIZON STUDIO · 10X LIVE CONTROL PLANE</span>
               </span>
               <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
                 Project: <strong>{projectId}</strong> · Gemini 4 + SDK 596.0.1
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-zinc-100">
-              The Future of Cloud (2027) — Autonomous Intent Autopilot, Deprecation Radar, Carbon-Zero Arbiter &amp; Agentic Zero-Trust
+              The Future of Cloud (2027) — Autonomous Intent Autopilot, 8-Point Cutoff Radar, Carbon-Zero Arbiter &amp; Agentic Zero-Trust
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              Every metric, graph, and CLI step is computed live from your real Google Cloud project (<code className="font-mono">{projectId}</code>) — zero mocks, zero hardcoded estates, 100% gated execution.
+              Every metric, graph, step verification, and exported runbook is computed live from your real Google Cloud project (<code className="font-mono">{projectId}</code>) — zero mocks, 100% gated execution.
             </p>
           </div>
 
@@ -342,7 +478,7 @@ export default function Horizon2027Studio({
       </div>
 
       {/* ==================================================================== */}
-      {/* PILLAR 1: AUTONOMOUS MULTI-AGENT CLOUD AUTOPILOT                     */}
+      {/* PILLAR 1: 10X AUTONOMOUS MULTI-AGENT CLOUD AUTOPILOT                 */}
       {/* ==================================================================== */}
       {activeTab === 'AUTOPILOT' && (
         <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
@@ -350,10 +486,10 @@ export default function Horizon2027Studio({
             <div className="flex items-center gap-2">
               <Bot className="w-4 h-4 text-amber-500" />
               <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-                Autonomous Cloud Intent Autopilot (Live Estate Grounding + Gemini 4)
+                Autonomous Cloud Intent Autopilot (Live Grounding + Step Verifier + .sh Runbook)
               </h3>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <select
                 value={aiModel}
                 onChange={(e) => setAiModel(e.target.value)}
@@ -363,6 +499,17 @@ export default function Horizon2027Studio({
                 <option value="gemini-4-neon">gemini-4-neon</option>
                 <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
               </select>
+              {autopilotData?.plan?.steps?.length > 0 && (
+                <button
+                  type="button"
+                  onClick={exportAutopilotRunbook}
+                  data-feature-id="H2027_BTN_EXPORT_RUNBOOK"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export .sh Runbook</span>
+                </button>
+              )}
               <button
                 type="button"
                 disabled={autopilotBusy || !intentText.trim()}
@@ -399,6 +546,26 @@ export default function Horizon2027Studio({
 
           {autopilotData && (
             <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              {/* Live Estate Grounding Strip */}
+              {autopilotData.liveEstate?.counts && (
+                <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-mono">
+                  <span className="text-zinc-500 font-bold">Live Grounded Estate:</span>
+                  {Object.entries(autopilotData.liveEstate.counts).map(([k, v]) => (
+                    <span
+                      key={k}
+                      className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200"
+                    >
+                      {k}: <strong>{v}</strong>
+                    </span>
+                  ))}
+                  {typeof autopilotData.plan?.estimatedMonthlySavingsUsd === 'number' && (
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
+                      Est. Savings: ${autopilotData.plan.estimatedMonthlySavingsUsd}/mo
+                    </span>
+                  )}
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                   {autopilotData.plan?.executiveSummary}
@@ -417,50 +584,73 @@ export default function Horizon2027Studio({
               )}
 
               <div className="space-y-2">
-                {(autopilotData.plan?.steps || []).map((st) => (
-                  <div
-                    key={st.id}
-                    className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-1.5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-extrabold">
-                          {st.id} · {st.phase}
-                        </span>
-                        <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
-                          {st.title}
-                        </span>
-                        {st.mutating && (
-                          <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[9.5px] font-mono font-bold">
-                            MUTATING
+                {(autopilotData.plan?.steps || []).map((st) => {
+                  const vRes = stepVerifyMap[st.id];
+                  return (
+                    <div
+                      key={st.id}
+                      className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-1.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-extrabold">
+                            {st.id} · {st.phase}
                           </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        {typeof onRunInShell === 'function' && (
+                          <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                            {st.title}
+                          </span>
+                          {st.mutating && (
+                            <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[9.5px] font-mono font-bold">
+                              MUTATING
+                            </span>
+                          )}
+                          {vRes && (
+                            <span
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold ${
+                                vRes.verified
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                                  : 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                              }`}
+                            >
+                              <Check className="w-3 h-3" />
+                              {vRes.verified ? `VERIFIED (${vRes.durationMs}ms)` : 'CHECK CLI'}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => onRunInShell(st.command)}
-                            className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-mono font-bold cursor-pointer"
+                            disabled={verifyingStepId === st.id}
+                            onClick={() => verifyAutopilotStep(st)}
+                            className="px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-bold cursor-pointer disabled:opacity-50"
                           >
-                            $ Shell
+                            {verifyingStepId === st.id ? 'Verifying...' : 'Verify Live'}
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => copyCli(st.command, st.id)}
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
-                        >
-                          Copy
-                        </button>
+                          {typeof onRunInShell === 'function' && (
+                            <button
+                              type="button"
+                              onClick={() => onRunInShell(st.command)}
+                              className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-mono font-bold cursor-pointer"
+                            >
+                              $ Shell
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => copyCli(st.command, st.id)}
+                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
+                          >
+                            Copy
+                          </button>
+                        </div>
                       </div>
+                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{st.rationale}</p>
+                      <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
+                        {st.command}
+                      </pre>
                     </div>
-                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{st.rationale}</p>
-                    <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
-                      {st.command}
-                    </pre>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -468,25 +658,38 @@ export default function Horizon2027Studio({
       )}
 
       {/* ==================================================================== */}
-      {/* PILLAR 2: 2027 READINESS & DEPRECATION RADAR                         */}
+      {/* PILLAR 2: 10X 2027 READINESS & DEPRECATION RADAR                     */}
       {/* ==================================================================== */}
       {activeTab === 'READINESS_2027' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-                2027 Readiness Score
+                2027 Readiness Score (8 Live Checks)
               </h3>
-              <button
-                type="button"
-                disabled={readinessBusy}
-                onClick={runReadinessRadar}
-                data-feature-id="H2027_BTN_RUN_READINESS"
-                className="inline-flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3 h-3 ${readinessBusy ? 'animate-spin' : ''}`} />
-                <span>Rescan</span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                {readinessData?.checks?.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={exportReadinessDossier}
+                    data-feature-id="H2027_BTN_EXPORT_DOSSIER"
+                    className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Dossier .md</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={readinessBusy}
+                  onClick={runReadinessRadar}
+                  data-feature-id="H2027_BTN_RUN_READINESS"
+                  className="inline-flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${readinessBusy ? 'animate-spin' : ''}`} />
+                  <span>Rescan</span>
+                </button>
+              </div>
             </div>
             {readinessGaugeOption ? (
               <ReactECharts option={readinessGaugeOption} style={{ height: 210 }} />
@@ -539,9 +742,14 @@ export default function Horizon2027Studio({
                       {c.title}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 font-mono text-[10px]">
+                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                    {c.daysRemaining != null && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-extrabold">
+                        T-{c.daysRemaining}d
+                      </span>
+                    )}
                     <span className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                      Cutoff: {c.deadline}
+                      {c.deadline}
                     </span>
                     <span
                       className={`px-1.5 py-0.5 rounded font-bold ${
@@ -554,6 +762,15 @@ export default function Horizon2027Studio({
                     >
                       {c.status}
                     </span>
+                    {typeof onNavigateTab === 'function' && c.ownerTab && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigateTab(c.ownerTab)}
+                        className="px-1.5 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-bold cursor-pointer"
+                      >
+                        Open Studio →
+                      </button>
+                    )}
                   </div>
                 </div>
                 <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{c.detail}</p>
@@ -587,31 +804,66 @@ export default function Horizon2027Studio({
       )}
 
       {/* ==================================================================== */}
-      {/* PILLAR 3: CARBON-ZERO & SOVEREIGN AI FINOPS ARBITER                  */}
+      {/* PILLAR 3: 10X CARBON-ZERO & SOVEREIGN AI FINOPS ARBITER              */}
       {/* ==================================================================== */}
       {activeTab === 'CARBON_SOVEREIGN' && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-7 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="lg:col-span-7 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-                  Live Workload Carbon × CFE% Placement Matrix ({carbonData?.totalWorkloads || 0} Resources)
+                  Live Workload Carbon × CFE% Placement Matrix ({filteredWorkloads.length} Shown)
                 </h3>
-                <button
-                  type="button"
-                  disabled={carbonBusy}
-                  onClick={runCarbonArbiter}
-                  data-feature-id="H2027_BTN_RUN_CARBON"
-                  className="inline-flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
-                >
-                  <RefreshCw className={`w-3 h-3 ${carbonBusy ? 'animate-spin' : ''}`} />
-                  <span>Scan Estate</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={exportCarbonMigrationPlan}
+                    data-feature-id="H2027_BTN_EXPORT_CARBON"
+                    className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Export .sh Plan</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={carbonBusy}
+                    onClick={runCarbonArbiter}
+                    data-feature-id="H2027_BTN_RUN_CARBON"
+                    className="inline-flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${carbonBusy ? 'animate-spin' : ''}`} />
+                    <span>Scan Estate</span>
+                  </button>
+                </div>
               </div>
+
+              {/* Sovereignty Policy Filter Pills */}
+              <div className="flex flex-wrap gap-1.5 font-mono text-[10.5px]">
+                {[
+                  { id: 'ALL', label: 'All Workloads' },
+                  { id: 'EU', label: 'EU Sovereign' },
+                  { id: 'US', label: 'US Sovereign' },
+                  { id: 'OPTIMIZABLE', label: 'Optimizable (-15%+ CO₂)' },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setCarbonFilter(f.id)}
+                    className={`px-2.5 py-1 rounded-md border font-bold cursor-pointer ${
+                      carbonFilter === f.id
+                        ? 'bg-amber-500 text-zinc-950 border-amber-500'
+                        : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+
               {carbonChartOption ? (
-                <ReactECharts option={carbonChartOption} style={{ height: 240 }} />
+                <ReactECharts option={carbonChartOption} style={{ height: 230 }} />
               ) : (
-                <div className="h-[240px] flex items-center justify-center text-xs font-mono text-zinc-500">
+                <div className="h-[230px] flex items-center justify-center text-xs font-mono text-zinc-500">
                   {carbonBusy ? 'Scanning deployed regions...' : 'No workloads scanned yet'}
                 </div>
               )}
@@ -621,46 +873,66 @@ export default function Horizon2027Studio({
               <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
                 Top 2027 Ultra-Low-Carbon Sovereign Regions
               </h3>
-              <div className="grid grid-cols-3 gap-2 font-mono text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-center">
                 <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                  <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+                  <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                     {carbonData?.avgCfePct ?? '—'}%
                   </div>
-                  <div className="text-[10px] text-zinc-500">Avg CFE%</div>
+                  <div className="text-[9.5px] text-zinc-500">Avg CFE%</div>
                 </div>
                 <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
+                  <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                     {carbonData?.avgGridCo2 ?? '—'}
                   </div>
-                  <div className="text-[10px] text-zinc-500">Avg gCO₂/kWh</div>
+                  <div className="text-[9.5px] text-zinc-500">Avg gCO₂</div>
                 </div>
                 <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
-                  <div className="text-base font-extrabold text-amber-600 dark:text-amber-400">
+                  <div className="text-sm font-extrabold text-amber-600 dark:text-amber-400">
                     {carbonData?.optimizableCount ?? 0}
                   </div>
-                  <div className="text-[10px] text-zinc-500">Optimizable</div>
+                  <div className="text-[9.5px] text-zinc-500">Optimizable</div>
+                </div>
+                <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                  <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                    {carbonData?.estAnnualCo2SavedKg ?? 0}kg
+                  </div>
+                  <div className="text-[9.5px] text-zinc-500">CO₂ Saved/yr</div>
                 </div>
               </div>
               <div className="space-y-1.5 text-[11px] font-mono">
                 {(carbonData?.greenestRegions || []).map((r) => (
                   <div
                     key={r.region}
-                    className="flex items-center justify-between p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800"
+                    className="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800"
                   >
-                    <div>
+                    <div className="truncate">
                       <strong className="text-zinc-900 dark:text-zinc-100">{r.region}</strong>{' '}
                       <span className="text-zinc-500">({r.label} · {r.sovereign})</span>
                     </div>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                      {r.cfe}% CFE · {r.gCo2}g
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                        {r.cfe}% CFE · {r.gCo2}g
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyCli(
+                            `gcloud config set compute/region ${r.region} --quiet`,
+                            `default region ${r.region}`
+                          )
+                        }
+                        className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[9.5px] font-bold cursor-pointer"
+                      >
+                        Set Default
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          {Array.isArray(carbonData?.workloads) && carbonData.workloads.length > 0 && (
+          {filteredWorkloads.length > 0 && (
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 overflow-x-auto">
               <table className="w-full text-left text-[11px] font-mono">
                 <thead className="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800">
@@ -674,7 +946,7 @@ export default function Horizon2027Studio({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                  {carbonData.workloads.slice(0, 20).map((w) => (
+                  {filteredWorkloads.slice(0, 25).map((w) => (
                     <tr key={`${w.kind}-${w.name}`}>
                       <td className="py-2 pr-3 font-bold text-zinc-900 dark:text-zinc-100">{w.name}</td>
                       <td className="py-2 pr-3 text-zinc-500">{w.kind}</td>
@@ -687,13 +959,24 @@ export default function Horizon2027Studio({
                       </td>
                       <td className="py-2">
                         {w.migrationCli ? (
-                          <button
-                            type="button"
-                            onClick={() => copyCli(w.migrationCli, `${w.name} migration`)}
-                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-bold cursor-pointer"
-                          >
-                            Copy Move CLI
-                          </button>
+                          <div className="flex items-center gap-1.5">
+                            {typeof onRunInShell === 'function' && (
+                              <button
+                                type="button"
+                                onClick={() => onRunInShell(w.migrationCli)}
+                                className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                              >
+                                $ Shell
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => copyCli(w.migrationCli, `${w.name} migration`)}
+                              className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-bold cursor-pointer"
+                            >
+                              Copy
+                            </button>
+                          </div>
                         ) : (
                           <span className="text-emerald-500">Clean</span>
                         )}
@@ -708,109 +991,204 @@ export default function Horizon2027Studio({
       )}
 
       {/* ==================================================================== */}
-      {/* PILLAR 4: AGENTIC IDENTITY & MCP ZERO-TRUST MESH AUDITOR             */}
+      {/* PILLAR 4: 10X AGENTIC IDENTITY & MCP ZERO-TRUST MESH AUDITOR         */}
       {/* ==================================================================== */}
       {activeTab === 'AGENTIC_MESH' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-                2027 Agentic Identity &amp; MCP Zero-Trust Mesh Auditor
-              </h3>
-            </div>
-            <div className="flex items-center gap-2">
-              {agenticData && (
-                <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-extrabold">
-                  Zero-Trust Score: {agenticData.postureScore}/100
-                </span>
-              )}
-              <button
-                type="button"
-                disabled={agenticBusy}
-                onClick={runAgenticAudit}
-                data-feature-id="H2027_BTN_RUN_AGENTIC"
-                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${agenticBusy ? 'animate-spin' : ''}`} />
-                <span>{agenticBusy ? 'Auditing...' : 'Audit Agentic Mesh'}</span>
-              </button>
-            </div>
-          </div>
-
-          {agenticData?.mermaidGraph && (
-            <MermaidArchitectureDiagram
-              title="Agentic Zero-Trust Control Plane Graph"
-              code={agenticData.mermaidGraph}
-              defaultExpanded={false}
-            />
-          )}
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-            {(agenticData?.pillars || []).map((p) => (
-              <div
-                key={p.id}
-                className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-1.5 font-mono text-[11px]"
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="font-bold text-zinc-900 dark:text-zinc-100">{p.title}</span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${
-                      p.status === 'OK' || p.status === 'EMPTY_OK'
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                        : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
-                    }`}
-                  >
-                    {p.status}
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                  2027 Agentic Identity &amp; MCP Zero-Trust Mesh Auditor
+                </h3>
+              </div>
+              <div className="flex items-center gap-2">
+                {agenticData && (
+                  <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-extrabold">
+                    Zero-Trust Score: {agenticData.postureScore}/100
                   </span>
-                </div>
-                <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{p.diagnostic}</div>
-                {p.enableCommand && (
-                  <button
-                    type="button"
-                    onClick={() => copyCli(p.enableCommand, p.serviceApi)}
-                    className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                  >
-                    Copy Enable API CLI
-                  </button>
                 )}
-              </div>
-            ))}
-          </div>
-
-          {Array.isArray(agenticData?.hardeningCommands) && (
-            <div className="space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-300">
-                1-Click 2027 Zero-Trust Hardening Commands (SDK 596.0.1):
-              </div>
-              {agenticData.hardeningCommands.map((cmd, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10px]"
+                <button
+                  type="button"
+                  disabled={agenticBusy}
+                  onClick={runAgenticAudit}
+                  data-feature-id="H2027_BTN_RUN_AGENTIC"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
                 >
-                  <code className="overflow-x-auto whitespace-pre-wrap">{cmd}</code>
-                  <div className="flex items-center gap-1 shrink-0">
-                    {typeof onRunInShell === 'function' && (
+                  <RefreshCw className={`w-3.5 h-3.5 ${agenticBusy ? 'animate-spin' : ''}`} />
+                  <span>{agenticBusy ? 'Auditing...' : 'Audit Agentic Mesh'}</span>
+                </button>
+              </div>
+            </div>
+
+            {agenticData?.mermaidGraph && (
+              <MermaidArchitectureDiagram
+                title="Agentic Zero-Trust Control Plane Graph"
+                code={agenticData.mermaidGraph}
+                defaultExpanded={false}
+              />
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              {(agenticData?.pillars || []).map((p) => (
+                <div
+                  key={p.id}
+                  className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-1.5 font-mono text-[11px]"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-bold text-zinc-900 dark:text-zinc-100">{p.title}</span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${
+                        p.status === 'OK' || p.status === 'EMPTY_OK'
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                          : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                      }`}
+                    >
+                      {p.status}
+                    </span>
+                  </div>
+                  <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{p.diagnostic}</div>
+                  {p.enableCommand && (
+                    <div className="flex items-center gap-2 pt-1">
+                      {typeof onRunInShell === 'function' && (
+                        <button
+                          type="button"
+                          onClick={() => onRunInShell(p.enableCommand)}
+                          className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                        >
+                          $ Enable API
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => onRunInShell(cmd)}
-                        className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold cursor-pointer"
+                        onClick={() => copyCli(p.enableCommand, p.serviceApi)}
+                        className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                       >
-                        $ Shell
+                        Copy CLI
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => copyCli(cmd, 'hardening CLI')}
-                      className="px-2 py-0.5 rounded bg-zinc-800 text-white cursor-pointer"
-                    >
-                      Copy
-                    </button>
-                  </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
-          )}
+
+            {/* Live Over-Privileged Service Accounts Table */}
+            {Array.isArray(agenticData?.overPrivilegedSas) && agenticData.overPrivilegedSas.length > 0 && (
+              <div className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-2 font-mono text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-extrabold text-rose-700 dark:text-rose-300">
+                    Over-Privileged Non-Human Service Accounts ({agenticData.overPrivilegedSas.length} Holding Owner/Editor)
+                  </span>
+                  {typeof onNavigateTab === 'function' && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab('SOVEREIGN_STUDIO')}
+                      className="px-2 py-0.5 rounded bg-blue-600/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                    >
+                      Open IAM Surgeon →
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  {agenticData.overPrivilegedSas.slice(0, 8).map((sa, idx) => {
+                    const revokeCli = `gcloud projects remove-iam-policy-binding ${projectId} --member="${sa.member}" --role="${sa.role}" --quiet`;
+                    return (
+                      <div
+                        key={`${sa.member}-${idx}`}
+                        className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-white/80 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800"
+                      >
+                        <div className="truncate">
+                          <span className="font-bold text-zinc-900 dark:text-zinc-100">{sa.member}</span>{' '}
+                          <span className="text-rose-600 dark:text-rose-400">({sa.role})</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyCli(revokeCli, 'revoke binding CLI')}
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-bold cursor-pointer shrink-0"
+                        >
+                          Copy Revoke CLI
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Interactive SDK 596.0.1 AI Semantic Governance Policy Builder */}
+          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <Wrench className="w-4 h-4 text-amber-500" />
+              <h4 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                Interactive AI Semantic Governance Policy Builder (SDK 596.0.1 --mcp-tools &amp; --ignore-conflicts)
+              </h4>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs font-mono">
+              <div>
+                <label className="block text-[10px] text-zinc-500 mb-1">Policy ID</label>
+                <input
+                  value={policyId}
+                  onChange={(e) => setPolicyId(e.target.value)}
+                  className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-zinc-500 mb-1">Target Agent ID</label>
+                <input
+                  value={policyAgent}
+                  onChange={(e) => setPolicyAgent(e.target.value)}
+                  className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-zinc-500 mb-1">Governed MCP Tools (--mcp-tools)</label>
+                <input
+                  value={policyMcpTools}
+                  onChange={(e) => setPolicyMcpTools(e.target.value)}
+                  className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+              <input
+                value={policyConstraint}
+                onChange={(e) => setPolicyConstraint(e.target.value)}
+                placeholder="Natural-language guardrail constraint..."
+                className="flex-1 min-w-[260px] rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+              />
+              <label className="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={policyIgnoreConflicts}
+                  onChange={(e) => setPolicyIgnoreConflicts(e.target.checked)}
+                />
+                <span>--ignore-conflicts</span>
+              </label>
+            </div>
+            <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10px]">
+              <code className="overflow-x-auto whitespace-pre-wrap">{synthesizedPolicyCli}</code>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {typeof onRunInShell === 'function' && (
+                  <button
+                    type="button"
+                    onClick={() => onRunInShell(synthesizedPolicyCli)}
+                    className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold cursor-pointer"
+                  >
+                    $ Shell
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => copyCli(synthesizedPolicyCli, 'Semantic Governance policy CLI')}
+                  className="px-2 py-0.5 rounded bg-zinc-800 text-white cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
