@@ -548,17 +548,19 @@ export default function FrontierOpsStudio({
     if (activeTab === 'BLAST_RADIUS') loadBlastResources();
   }, [activeTab, loadBlastResources]);
 
-  const runBlastSimulation = async (overrideKey) => {
+  const runBlastSimulation = async (overrideKey, overrideMode) => {
     const keyToUse = typeof overrideKey === 'string' && overrideKey ? overrideKey : brSelectedKey;
+    const modeToUse = typeof overrideMode === 'string' && overrideMode ? overrideMode : brFailureMode;
     if (!projectId || !keyToUse) return;
     if (overrideKey) setBrSelectedKey(overrideKey);
+    if (overrideMode) setBrFailureMode(overrideMode);
     const [resourceType, ...rest] = keyToUse.split('::');
     const resourceId = rest.join('::');
     setBrBusy(true);
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/frontier-ops/blast-radius/simulate`,
-        { resourceType, resourceId, failureMode: brFailureMode }
+        { resourceType, resourceId, failureMode: modeToUse }
       );
       setBrData(data);
       setBrHistory((prev) => {
@@ -785,6 +787,15 @@ export default function FrontierOpsStudio({
     }
     return [...map.entries()];
   }, [brResources, brSearch]);
+
+  // Keep selected target synced when search filter hides the previous selection
+  useEffect(() => {
+    if (!brSearch.trim() || groupedBrResources.length === 0) return;
+    const flatKeys = groupedBrResources.flatMap(([, items]) => items.map((r) => `${r.type}::${r.id}`));
+    if (flatKeys.length > 0 && !flatKeys.includes(brSelectedKey)) {
+      setBrSelectedKey(flatKeys[0]);
+    }
+  }, [brSearch, groupedBrResources, brSelectedKey]);
 
   return (
     <div className="space-y-4">
@@ -2186,7 +2197,11 @@ export default function FrontierOpsStudio({
               <select
                 aria-label="Select Blast-Radius Target"
                 value={brSelectedKey}
-                onChange={(e) => setBrSelectedKey(e.target.value)}
+                onChange={(e) => {
+                  const nextKey = e.target.value;
+                  setBrSelectedKey(nextKey);
+                  if (brData && nextKey) runBlastSimulation(nextKey, brFailureMode);
+                }}
                 className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
               >
                 {groupedBrResources.length === 0 && (
@@ -2213,7 +2228,11 @@ export default function FrontierOpsStudio({
               </label>
               <select
                 value={brFailureMode}
-                onChange={(e) => setBrFailureMode(e.target.value)}
+                onChange={(e) => {
+                  const nextMode = e.target.value;
+                  setBrFailureMode(nextMode);
+                  if (brData && brSelectedKey) runBlastSimulation(brSelectedKey, nextMode);
+                }}
                 className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
               >
                 <option value="DELETE">Accidental Deletion</option>
