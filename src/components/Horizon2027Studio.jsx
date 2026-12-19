@@ -95,6 +95,18 @@ export default function Horizon2027Studio({
   const [autopilotData, setAutopilotData] = useState(null);
   const [stepVerifyMap, setStepVerifyMap] = useState({});
   const [verifyingStepId, setVerifyingStepId] = useState('');
+  const [verifyingAll, setVerifyingAll] = useState(false);
+  const [runningReadOnlyId, setRunningReadOnlyId] = useState('');
+  const [stepOutputMap, setStepOutputMap] = useState({});
+  const [selectedStepIds, setSelectedStepIds] = useState({});
+  const [planHistory, setPlanHistory] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`cp_h2027_plans_${projectId || 'default'}`) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Pillar 2: 2027 Readiness Radar
   const [readinessBusy, setReadinessBusy] = useState(false);
@@ -385,10 +397,18 @@ export default function Horizon2027Studio({
   useEffect(() => {
     setAutopilotData(null);
     setStepVerifyMap({});
+    setStepOutputMap({});
+    setSelectedStepIds({});
     setReadinessData(null);
     setCarbonData(null);
     setAgenticData(null);
     setExpData(null);
+    try {
+      const savedPlans = JSON.parse(localStorage.getItem(`cp_h2027_plans_${projectId || 'default'}`) || '[]');
+      setPlanHistory(Array.isArray(savedPlans) ? savedPlans : []);
+    } catch {
+      setPlanHistory([]);
+    }
     try {
       const saved = JSON.parse(localStorage.getItem(`cp_h2027_exp_${projectId || 'default'}`) || '[]');
       setExpHistory(Array.isArray(saved) ? saved : []);
@@ -421,6 +441,29 @@ export default function Horizon2027Studio({
         { intent: intentText, region, model: aiModel }
       );
       setAutopilotData(data);
+      setStepVerifyMap({});
+      setStepOutputMap({});
+      const initSel = {};
+      for (const st of data?.plan?.steps || []) {
+        initSel[st.id] = true;
+      }
+      setSelectedStepIds(initSel);
+      const historyEntry = {
+        generatedAt: data.generatedAt || new Date().toISOString(),
+        intent: intentText,
+        engineUsed: data.engineUsed,
+        stepCount: data?.plan?.steps?.length || 0,
+        data,
+      };
+      setPlanHistory((prev) => {
+        const next = [historyEntry, ...prev.filter((p) => p.intent !== intentText)].slice(0, 6);
+        try {
+          localStorage.setItem(`cp_h2027_plans_${projectId}`, JSON.stringify(next));
+        } catch {
+          // ignore storage quota
+        }
+        return next;
+      });
       notify(`Synthesized ${data?.plan?.steps?.length || 0}-step 2027 Autopilot plan.`);
     } catch (err) {
       fail(err, 'Autopilot synthesis failed.');
@@ -446,23 +489,76 @@ export default function Horizon2027Studio({
     }
   };
 
+  const verifyAllAutopilotSteps = async () => {
+    const steps = autopilotData?.plan?.steps || [];
+    if (!projectId || steps.length === 0) return;
+    setVerifyingAll(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/horizon2027/verify-all-steps`,
+        { steps }
+      );
+      if (data?.results) {
+        setStepVerifyMap(data.results);
+      }
+      notify(
+        `SDK 596 Pre-Flight: ${data?.verifiedCount || 0}/${data?.totalCount || steps.length} steps verified (${data?.totalDurationMs || 0}ms).`
+      );
+    } catch (err) {
+      fail(err, 'Batch step verification failed.');
+    } finally {
+      setVerifyingAll(false);
+    }
+  };
+
+  const runReadOnlyAutopilotStep = async (step) => {
+    if (!projectId || !step?.command) return;
+    setRunningReadOnlyId(step.id);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/horizon2027/run-readonly-step`,
+        { command: step.command }
+      );
+      setStepOutputMap((prev) => ({ ...prev, [step.id]: data }));
+      notify(
+        data?.success
+          ? `Read-only step ${step.id} completed (${data.durationMs}ms).`
+          : `Step ${step.id} returned non-zero status (${data?.durationMs || 0}ms).`
+      );
+    } catch (err) {
+      fail(err, `Read-only execution failed for ${step.id}.`);
+    } finally {
+      setRunningReadOnlyId('');
+    }
+  };
+
   const exportAutopilotRunbook = () => {
-    if (!autopilotData?.plan?.steps?.length) return;
+    const allSteps = autopilotData?.plan?.steps || [];
+    if (allSteps.length === 0) return;
+    const chosen = allSteps.filter((st) => selectedStepIds[st.id] !== false);
+    const activeSteps = chosen.length > 0 ? chosen : allSteps;
+    const rollbackSteps = [...activeSteps].reverse().filter((st) => st.rollbackCommand);
     const lines = [
       '#!/usr/bin/env bash',
       `# CloudPulse 2027 Horizon Autopilot Runbook — Project: ${projectId} (${region})`,
       `# Intent: ${intentText.replace(/\r?\n/g, ' ')}`,
       `# Engine: ${autopilotData.engineUsed}`,
+      `# Usage: ./${projectId}-horizon-2027-runbook.sh [--rollback]`,
       'set -euo pipefail',
       '',
+      'if [[ "${1:-}" == "--rollback" ]]; then',
+      '  echo "Executing CloudPulse Rollback Sequence..."',
+      ...(rollbackSteps.length > 0
+        ? rollbackSteps.map((st) => `  # Rollback [${st.id}] ${st.title}\n  ${st.rollbackCommand}`)
+        : ['  echo "No mutating rollback commands in selected steps."']),
+      '  exit 0',
+      'fi',
+      '',
     ];
-    for (const st of autopilotData.plan.steps) {
+    for (const st of activeSteps) {
       lines.push(`# [${st.id} · ${st.phase}] ${st.title}${st.mutating ? ' (MUTATING)' : ''}`);
       lines.push(`# Rationale: ${st.rationale}`);
       lines.push(st.command);
-      if (st.rollbackCommand) {
-        lines.push(`# Rollback: ${st.rollbackCommand}`);
-      }
       lines.push('');
     }
     downloadTextFile(
@@ -470,7 +566,7 @@ export default function Horizon2027Studio({
       lines.join('\n'),
       'text/x-shellscript'
     );
-    notify(`Exported ${projectId}-horizon-2027-runbook.sh`);
+    notify(`Exported ${projectId}-horizon-2027-runbook.sh (${activeSteps.length} steps + --rollback mode)`);
   };
 
   const runReadinessRadar = useCallback(async () => {
@@ -784,15 +880,28 @@ export default function Horizon2027Studio({
                 <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
               </select>
               {autopilotData?.plan?.steps?.length > 0 && (
-                <button
-                  type="button"
-                  onClick={exportAutopilotRunbook}
-                  data-feature-id="H2027_BTN_EXPORT_RUNBOOK"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Export .sh Runbook</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    disabled={verifyingAll}
+                    onClick={verifyAllAutopilotSteps}
+                    data-testid="h2027-verify-all-btn"
+                    data-feature-id="H2027_AUTOPILOT_VERIFY_ALL"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>{verifyingAll ? 'Verifying All...' : 'Verify All (SDK 596)'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportAutopilotRunbook}
+                    data-feature-id="H2027_BTN_EXPORT_RUNBOOK"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export .sh (+Rollback)</span>
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -828,6 +937,31 @@ export default function Horizon2027Studio({
             placeholder="Describe any 2027 cloud architecture, FinOps, security, or migration goal..."
             className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-amber-500"
           />
+
+          {planHistory.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+              <span className="text-zinc-500 font-bold">Recent Plans:</span>
+              {planHistory.map((h, i) => (
+                <button
+                  key={`${h.generatedAt}-${i}`}
+                  type="button"
+                  data-feature-id="H2027_AUTOPILOT_HISTORY_ITEM"
+                  onClick={() => {
+                    setIntentText(h.intent);
+                    setAutopilotData(h.data);
+                    setStepVerifyMap({});
+                    setStepOutputMap({});
+                    const sel = {};
+                    for (const st of h.data?.plan?.steps || []) sel[st.id] = true;
+                    setSelectedStepIds(sel);
+                  }}
+                  className="px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                >
+                  {h.intent.slice(0, 38)}… ({h.stepCount} steps)
+                </button>
+              ))}
+            </div>
+          )}
 
           {autopilotData && (
             <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
@@ -871,22 +1005,42 @@ export default function Horizon2027Studio({
               <div className="space-y-2">
                 {(autopilotData.plan?.steps || []).map((st) => {
                   const vRes = stepVerifyMap[st.id];
+                  const outRes = stepOutputMap[st.id];
+                  const isChecked = selectedStepIds[st.id] !== false;
                   return (
                     <div
                       key={st.id}
-                      className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-1.5"
+                      className={`p-3 rounded-xl border transition-colors space-y-1.5 ${
+                        isChecked
+                          ? 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60'
+                          : 'border-zinc-200/50 dark:border-zinc-800/50 bg-zinc-50/30 dark:bg-zinc-950/30 opacity-65'
+                      }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            data-feature-id="H2027_AUTOPILOT_STEP_SELECT"
+                            onChange={(e) =>
+                              setSelectedStepIds((prev) => ({ ...prev, [st.id]: e.target.checked }))
+                            }
+                            title="Include step in exported .sh runbook"
+                            className="rounded border-zinc-400 accent-amber-500 cursor-pointer"
+                          />
                           <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-extrabold">
                             {st.id} · {st.phase}
                           </span>
                           <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                             {st.title}
                           </span>
-                          {st.mutating && (
+                          {st.mutating ? (
                             <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[9.5px] font-mono font-bold">
                               MUTATING
+                            </span>
+                          ) : (
+                            <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[9.5px] font-mono font-bold">
+                              READ-ONLY
                             </span>
                           )}
                           {vRes && (
@@ -902,7 +1056,7 @@ export default function Horizon2027Studio({
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             data-feature-id="H2027_BTN_VERIFY_STEP"
@@ -912,6 +1066,17 @@ export default function Horizon2027Studio({
                           >
                             {verifyingStepId === st.id ? 'Verifying...' : 'Verify Live'}
                           </button>
+                          {!st.mutating && (
+                            <button
+                              type="button"
+                              data-feature-id="H2027_AUTOPILOT_RUN_READONLY"
+                              disabled={runningReadOnlyId === st.id}
+                              onClick={() => runReadOnlyAutopilotStep(st)}
+                              className="px-2 py-0.5 rounded border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[10px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                            >
+                              {runningReadOnlyId === st.id ? 'Running...' : 'Run Read-Only'}
+                            </button>
+                          )}
                           {typeof onRunInShell === 'function' && (
                             <button
                               type="button"
@@ -936,6 +1101,34 @@ export default function Horizon2027Studio({
                       <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
                         {st.command}
                       </pre>
+                      {st.rollbackCommand && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-rose-500/25 bg-rose-500/[0.04] font-mono text-[10px]">
+                          <div className="min-w-0 text-rose-700 dark:text-rose-300 break-all">
+                            <span className="font-extrabold">Rollback:</span> {st.rollbackCommand}
+                          </div>
+                          <button
+                            type="button"
+                            data-feature-id="H2027_AUTOPILOT_COPY_ROLLBACK"
+                            onClick={() => copyCli(st.rollbackCommand, `${st.id} rollback`)}
+                            className="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-bold cursor-pointer shrink-0"
+                          >
+                            Copy Rollback
+                          </button>
+                        </div>
+                      )}
+                      {outRes && (
+                        <div className="rounded-lg border border-sky-500/30 bg-zinc-950 p-2.5 space-y-1 font-mono text-[10px]">
+                          <div className="flex items-center justify-between text-sky-300 font-bold">
+                            <span>
+                              Live Read-Only Output ({outRes.success ? 'EXIT 0' : 'NON-ZERO'} ·{' '}
+                              {outRes.durationMs}ms)
+                            </span>
+                          </div>
+                          <pre className="text-zinc-200 overflow-x-auto max-h-48 whitespace-pre-wrap">
+                            {outRes.stdout || outRes.stderr || '(no output)'}
+                          </pre>
+                        </div>
+                      )}
                     </div>
                   );
                 })}

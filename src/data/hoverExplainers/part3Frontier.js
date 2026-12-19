@@ -3218,6 +3218,56 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/horizon2027/verify-step',
     safetyMode: 'READ_ONLY',
   },
+  H2027_AUTOPILOT_VERIFY_ALL: {
+    badge: 'BATCH SDK 596 PRE-FLIGHT',
+    title: 'Verify All Plan Steps in Parallel Against SDK 596.0.1',
+    whatItDoes:
+      'Runs parallel manpage syntax verification across every step in the execution plan at once, reporting pass/fail badges and latency per command.',
+    enterpriseValue:
+      'Eliminates manual one-by-one checking so you can approve or export an entire multi-step runbook in seconds.',
+    gcpApis: 'POST /api/project/:id/horizon2027/verify-all-steps',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AUTOPILOT_RUN_READONLY: {
+    badge: 'SAFE INLINE EXECUTION',
+    title: 'Execute Read-Only Step Live & Preview Output Inline',
+    whatItDoes:
+      'Runs non-mutating discovery/audit steps (list, describe, search, get-iam-policy, bq ls) directly against your active project and streams real stdout inline, while strictly blocking any mutating verbs.',
+    enterpriseValue:
+      'Lets you inspect real live cloud state inside the plan before approving any mutating remediation step.',
+    gcpApis: 'POST /api/project/:id/horizon2027/run-readonly-step',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AUTOPILOT_STEP_SELECT: {
+    badge: 'SELECTIVE RUNBOOK EXPORT',
+    title: 'Include or Exclude Step in Exported .sh Runbook',
+    whatItDoes:
+      'Controls whether this step (and its corresponding --rollback command) is included when you click Export .sh (+Rollback).',
+    enterpriseValue:
+      'Lets operators cherry-pick approved steps for staged change windows without hand-editing shell scripts.',
+    gcpApis: 'Client-side runbook builder',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AUTOPILOT_COPY_ROLLBACK: {
+    badge: 'INSTANT ROLLBACK CLI',
+    title: 'Copy Verified Step Rollback Command',
+    whatItDoes:
+      'Copies the exact inverse/rollback gcloud command for this mutating step so you can revert changes immediately if needed.',
+    enterpriseValue:
+      'Enforces safe change-management discipline with a verified undo path for every production mutation.',
+    gcpApis: 'Navigator Clipboard API',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AUTOPILOT_HISTORY_ITEM: {
+    badge: 'PLAN HISTORY LEDGER',
+    title: 'Restore Previously Synthesized Autopilot Plan',
+    whatItDoes:
+      'Reloads a saved Autopilot execution plan from your browser ledger for this project without waiting for re-synthesis.',
+    enterpriseValue:
+      'Compare or re-export earlier FinOps, Security, or Data plans in 1 click.',
+    gcpApis: 'LocalStorage (cp_h2027_plans_<projectId>)',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_BTN_RUN_SHELL: {
     badge: 'LIVE TERMINAL DISPATCH',
     title: 'Send Command Directly to CloudPulse Interactive Shell',
