@@ -18,6 +18,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import ZeroSniffingWebCryptoEnclaveBar from './ZeroSniffingWebCryptoEnclaveBar';
 
 const PILLARS = [
   {
@@ -30,7 +31,7 @@ const PILLARS = [
   {
     id: 'READINESS_2027',
     label: '2027 Deprecation Radar',
-    subtitle: '8 Live Cutoffs, Countdowns & Dossier',
+    subtitle: '10 Live Cutoffs, Runway & Fix .sh',
     icon: CalendarClock,
     featureId: 'H2027_TAB_READINESS',
   },
@@ -88,6 +89,7 @@ export default function Horizon2027Studio({
   );
   const [region, setRegion] = useState('us-central1');
   const [aiModel, setAiModel] = useState('gemini-4-carbon');
+  const [aiPreferredProvider, setAiPreferredProvider] = useState('AUTO'); // AUTO | VERTEX_AI_OAUTH | AI_STUDIO_KEY
 
   // Pillar 1: Autonomous Intent Autopilot
   const [intentText, setIntentText] = useState(SAMPLE_INTENTS[0]);
@@ -440,7 +442,12 @@ export default function Horizon2027Studio({
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/horizon2027/autopilot-intent`,
-        { intent: intentText, region, model: aiModel }
+        {
+          intent: intentText,
+          region,
+          model: aiModel,
+          preferredProvider: aiPreferredProvider,
+        }
       );
       setAutopilotData(data);
       setStepVerifyMap({});
@@ -874,7 +881,7 @@ export default function Horizon2027Studio({
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-zinc-100">
-              The Future of Cloud (2027) — Autonomous Intent Autopilot, 8-Point Cutoff Radar, Carbon-Zero Arbiter &amp; Agentic Zero-Trust
+              The Future of Cloud (2027) — Autonomous Intent Autopilot, 10-Point Cutoff Radar, Carbon-Zero Arbiter &amp; Agentic Zero-Trust
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
               Every metric, graph, step verification, and exported runbook is computed live from your real Google Cloud project (<code className="font-mono">{projectId}</code>) — zero mocks, 100% gated execution.
@@ -945,15 +952,6 @@ export default function Horizon2027Studio({
               </h3>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={aiModel}
-                onChange={(e) => setAiModel(e.target.value)}
-                className="rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200"
-              >
-                <option value="gemini-4-carbon">gemini-4-carbon</option>
-                <option value="gemini-4-neon">gemini-4-neon</option>
-                <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
-              </select>
               {autopilotData?.plan?.steps?.length > 0 && (
                 <>
                   <button
@@ -990,6 +988,16 @@ export default function Horizon2027Studio({
               </button>
             </div>
           </div>
+
+          <ZeroSniffingWebCryptoEnclaveBar
+            projectId={projectId}
+            compact
+            selectedModel={aiModel}
+            onChangeModel={setAiModel}
+            preferredProvider={aiPreferredProvider}
+            onChangePreferredProvider={setAiPreferredProvider}
+            onShowToast={notify}
+          />
 
           <div className="flex flex-wrap gap-1.5">
             {SAMPLE_INTENTS.map((sample, idx) => (

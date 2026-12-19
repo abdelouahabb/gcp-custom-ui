@@ -62,7 +62,13 @@ function normalizeRegion(raw) {
 
 export function registerHorizon2027Routes(
   app,
-  { resolveRequestAuth, gcpFetch, classifyGcloudProbeError, getInstalledGcloudSdkInfo }
+  {
+    resolveRequestAuth,
+    gcpFetch,
+    classifyGcloudProbeError,
+    getInstalledGcloudSdkInfo,
+    decryptApiKeyFromMemory,
+  }
 ) {
   // ============================================================================
   // PILLAR 1: AUTONOMOUS MULTI-AGENT CLOUD AUTOPILOT (Intent -> Live Plan)
@@ -72,6 +78,10 @@ export function registerHorizon2027Routes(
     const intent = String(req.body?.intent || '').trim();
     const region = String(req.body?.region || 'us-central1').trim();
     const model = String(req.body?.model || 'gemini-4-carbon').trim();
+    const preferredProvider = String(
+      req.body?.preferredProvider || req.body?.authMode || 'AUTO'
+    ).toUpperCase(); // AUTO | VERTEX_AI_OAUTH | AI_STUDIO_KEY | API_KEY
+    const requestApiKey = String(req.body?.apiKey || '').trim();
 
     if (!intent) {
       return res.status(400).json({ ok: false, error: 'Enter a cloud operational intent to plan.' });
@@ -267,35 +277,82 @@ Return ONLY valid JSON (no markdown fences) with this exact shape:
 }
 Include 4 to 6 concrete steps using real resource names from the live telemetry when available, and SDK 596.0.1 syntax (e.g. gcloud dataplex, gcloud storage, gcloud model-armor, gcloud beta container --target-node-version).`;
 
-    const modelAttempts = [
-      { m: model, loc: 'global', host: 'aiplatform.googleapis.com' },
-      { m: 'gemini-4-neon', loc: region, host: `${region}-aiplatform.googleapis.com` },
-    ];
-    for (const attempt of modelAttempts) {
-      if (plan) break;
-      try {
-        const vertexUrl = `https://${attempt.host}/v1/projects/${encProj}/locations/${encodeURIComponent(
-          attempt.loc
-        )}/publishers/google/models/${encodeURIComponent(attempt.m)}:generateContent`;
-        const aiRes = await gcpFetch(vertexUrl, token, projectId, {
-          method: 'POST',
-          timeout: 12000,
-          data: {
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.2,
-              responseMimeType: 'application/json',
-            },
-          },
-        });
-        const rawText = aiRes?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        if (cleaned) {
-          plan = JSON.parse(cleaned);
-          engineUsed = `Vertex AI ${attempt.m} (${attempt.loc})`;
+    const resolvedApiKey =
+      requestApiKey ||
+      (typeof decryptApiKeyFromMemory === 'function' ? decryptApiKeyFromMemory() : '') ||
+      process.env.GEMINI_API_KEY ||
+      '';
+
+    const allowApiKey = preferredProvider === 'AI_STUDIO_KEY' || preferredProvider === 'API_KEY' || preferredProvider === 'AUTO';
+    const allowVertex = preferredProvider === 'VERTEX_AI_OAUTH' || preferredProvider === 'VERTEX_GCP' || preferredProvider === 'AUTO';
+
+    if (allowApiKey && resolvedApiKey) {
+      const apiModels = [...new Set([model, 'gemini-4-neon', 'gemini-4-carbon'])];
+      for (const m of apiModels) {
+        if (plan) break;
+        try {
+          const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+              m
+            )}:generateContent?key=${encodeURIComponent(resolvedApiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.2,
+                  responseMimeType: 'application/json',
+                },
+              }),
+              signal: AbortSignal.timeout(14000),
+            }
+          );
+          if (resp.ok) {
+            const aiRes = await resp.json();
+            const rawText = aiRes?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+            if (cleaned) {
+              plan = JSON.parse(cleaned);
+              engineUsed = `Gemini API Key RAM Vault (${m})`;
+            }
+          }
+        } catch {
+          // try next official Gemini 4 model
         }
-      } catch {
-        // try next cascade target
+      }
+    }
+    if (!plan && allowVertex) {
+      const modelAttempts = [
+        { m: model, loc: 'global', host: 'aiplatform.googleapis.com' },
+        { m: 'gemini-4-neon', loc: region, host: `${region}-aiplatform.googleapis.com` },
+      ];
+      for (const attempt of modelAttempts) {
+        if (plan) break;
+        try {
+          const vertexUrl = `https://${attempt.host}/v1/projects/${encProj}/locations/${encodeURIComponent(
+            attempt.loc
+          )}/publishers/google/models/${encodeURIComponent(attempt.m)}:generateContent`;
+          const aiRes = await gcpFetch(vertexUrl, token, projectId, {
+            method: 'POST',
+            timeout: 12000,
+            data: {
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.2,
+                responseMimeType: 'application/json',
+              },
+            },
+          });
+          const rawText = aiRes?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          if (cleaned) {
+            plan = JSON.parse(cleaned);
+            engineUsed = `Google Cloud Vertex AI (${attempt.m} · ${attempt.loc})`;
+          }
+        } catch {
+          // try next cascade target
+        }
       }
     }
 

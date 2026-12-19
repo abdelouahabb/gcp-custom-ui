@@ -3268,6 +3268,16 @@ export const part3Frontier = {
     gcpApis: 'LocalStorage (cp_h2027_plans_<projectId>)',
     safetyMode: 'READ_ONLY',
   },
+  H2027_AUTOPILOT_AUTH_MODE: {
+    badge: 'DUAL-ENGINE GEMINI 4',
+    title: 'Switch Between Google Cloud Vertex AI (OAuth2) and Gemini API Key',
+    whatItDoes:
+      'Lets you run Gemini 4 planning either through your active Google Cloud project Vertex AI OAuth2 session or directly via a Google AI Studio Gemini API Key (or CloudPulse RAM Vault).',
+    enterpriseValue:
+      'Works seamlessly in both enterprise GCP Vertex AI environments and Starter Tier / sandbox projects without Vertex AI enabled.',
+    gcpApis: 'aiplatform.googleapis.com (Vertex AI) | generativelanguage.googleapis.com (API Key)',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_RADAR_FILTER: {
     badge: 'CUTOFF STATUS FILTER',
     title: 'Filter 2027 Deprecation Checks by Readiness Status',
@@ -3445,7 +3455,17 @@ export const part3Frontier = {
       'Audits live IAM, Firewalls, GCS, Cloud Run, and APIs, then runs a Red vs. Blue tactical duel to map real attack chains and exact Blue-Team countermeasures.',
     enterpriseValue:
       'Delivers actionable, verifiable security hardening with projected score lift.',
-    gcpApis: 'POST /api/project/:id/frontier-ops/purple-arena + Vertex AI Gemini 4',
+    gcpApis: 'POST /api/project/:id/frontier-ops/purple-arena + Vertex AI / Gemini API Key',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_ARENA_AUTH_MODE: {
+    badge: 'DUAL-ENGINE GEMINI 4',
+    title: 'Switch Between Google Cloud Vertex AI (OAuth2) and Gemini API Key',
+    whatItDoes:
+      'Choose whether the Red-Team vs. Blue-Team Arena calls Vertex AI using your active Google Cloud OAuth2 token or the Gemini Developer API using an API Key (or CloudPulse RAM Vault).',
+    enterpriseValue:
+      'Guarantees full Gemini 4 tactical reasoning even on projects where Vertex AI API is disabled.',
+    gcpApis: 'aiplatform.googleapis.com | generativelanguage.googleapis.com',
     safetyMode: 'READ_ONLY',
   },
   FOPS_BTN_EXPORT_DOSSIER: {

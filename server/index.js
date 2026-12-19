@@ -108540,10 +108540,12 @@ registerHorizon2027Routes(app, {
   gcpFetch,
   classifyGcloudProbeError,
   getInstalledGcloudSdkInfo,
+  decryptApiKeyFromMemory,
 });
 registerFrontierOpsRoutes(app, {
   resolveRequestAuth,
   gcpFetch,
+  decryptApiKeyFromMemory,
 });
 
 app.get('/api/health', (_req, res) => {

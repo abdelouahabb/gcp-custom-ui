@@ -63,8 +63,62 @@ function sanitizeMermaidLabel(text) {
     .slice(0, 64);
 }
 
-async function callGemini4Json({ projectId, region = 'us-central1', token, gcpFetch, prompt }) {
-  const models = ['gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen'];
+async function callGemini4Json({
+  projectId,
+  region = 'us-central1',
+  token,
+  gcpFetch,
+  prompt,
+  authMode = 'VERTEX_GCP',
+  apiKey = '',
+  preferredModel = 'gemini-4-neon',
+}) {
+  const models = [...new Set([preferredModel, 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen'])];
+
+  const mode = String(authMode || 'AUTO').toUpperCase();
+  const allowApiKey = mode === 'AI_STUDIO_KEY' || mode === 'API_KEY' || mode === 'AUTO';
+  const allowVertex = mode === 'VERTEX_AI_OAUTH' || mode === 'VERTEX_GCP' || mode === 'AUTO';
+
+  if (allowApiKey && apiKey) {
+    for (const model of models) {
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+            model
+          )}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.2,
+                maxOutputTokens: 2048,
+                responseMimeType: 'application/json',
+              },
+            }),
+            signal: AbortSignal.timeout(14000),
+          }
+        );
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const text =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text || '')
+            .join('')
+            .trim() || '';
+        if (!text) continue;
+        const cleaned = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        return { ok: true, model: `Gemini API Key RAM Vault (${model})`, json: JSON.parse(cleaned) };
+      } catch {
+        // try next model
+      }
+    }
+    if (!allowVertex) return { ok: false, model: null, json: null };
+  }
+
+  if (!allowVertex) return { ok: false, model: null, json: null };
+
   for (const model of models) {
     try {
       const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(
@@ -74,8 +128,8 @@ async function callGemini4Json({ projectId, region = 'us-central1', token, gcpFe
       )}:generateContent`;
       const data = await gcpFetch(url, token, projectId, {
         method: 'POST',
-        timeout: 22000,
-        body: {
+        timeout: 12000,
+        data: {
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.2,
@@ -91,7 +145,7 @@ async function callGemini4Json({ projectId, region = 'us-central1', token, gcpFe
           .trim() || '';
       if (!text) continue;
       const cleaned = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-      return { ok: true, model, json: JSON.parse(cleaned) };
+      return { ok: true, model: `Google Cloud Vertex AI (${model})`, json: JSON.parse(cleaned) };
     } catch {
       // try next official Gemini 4 model
     }
@@ -325,7 +379,10 @@ function diffByKey(baseArr, targetArr, keyFn, eqFn = (a, b) => JSON.stringify(a)
   return { added, removed, modified };
 }
 
-export function registerFrontierOpsRoutes(app, { resolveRequestAuth, gcpFetch }) {
+export function registerFrontierOpsRoutes(
+  app,
+  { resolveRequestAuth, gcpFetch, decryptApiKeyFromMemory }
+) {
   // ============================================================================
   // 1. CLOUD TIME-MACHINE & LIVE GIT-BLAME FOR GCP
   // ============================================================================
@@ -537,6 +594,13 @@ export function registerFrontierOpsRoutes(app, { resolveRequestAuth, gcpFetch })
       return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
     }
     const region = String(req.body?.region || 'us-central1').trim();
+    const authMode = String(req.body?.preferredProvider || req.body?.authMode || 'AUTO').toUpperCase();
+    const preferredModel = String(req.body?.model || 'gemini-4-neon').trim();
+    const resolvedApiKey =
+      String(req.body?.apiKey || '').trim() ||
+      (typeof decryptApiKeyFromMemory === 'function' ? decryptApiKeyFromMemory() : '') ||
+      process.env.GEMINI_API_KEY ||
+      '';
     const capture = await captureLiveProjectState({ projectId, token, gcpFetch });
     const st = capture.state;
 
@@ -641,7 +705,16 @@ Return STRICT JSON with keys:
 - "blueTeamBrief": 2 concise technical sentences from the Blue Team perspective explaining the highest-leverage defense priority.
 - "executiveVerdict": 1 sentence board-level summary.`;
 
-    const aiRes = await callGemini4Json({ projectId, region, token, gcpFetch, prompt: aiPrompt });
+    const aiRes = await callGemini4Json({
+      projectId,
+      region,
+      token,
+      gcpFetch,
+      prompt: aiPrompt,
+      authMode,
+      apiKey: resolvedApiKey,
+      preferredModel,
+    });
     let executiveVerdict =
       rawFindings.length === 0
         ? `Project ${projectId} exhibits strong zero-trust baseline posture (${beforeScore}/100) with no open 0.0.0.0/0 ingress or legacy bucket ACL drift detected.`

@@ -19,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import ZeroSniffingWebCryptoEnclaveBar from './ZeroSniffingWebCryptoEnclaveBar';
 
 const PILLARS = [
   {
@@ -189,6 +190,8 @@ export default function FrontierOpsStudio({
   // =========================================================================
   const [arenaBusy, setArenaBusy] = useState(false);
   const [arenaData, setArenaData] = useState(null);
+  const [arenaPreferredProvider, setArenaPreferredProvider] = useState('AUTO'); // AUTO | VERTEX_AI_OAUTH | AI_STUDIO_KEY
+  const [arenaModel, setArenaModel] = useState('gemini-4-neon');
 
   const runPurpleArena = async () => {
     if (!projectId) return;
@@ -196,7 +199,10 @@ export default function FrontierOpsStudio({
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/frontier-ops/purple-arena`,
-        {}
+        {
+          preferredProvider: arenaPreferredProvider,
+          model: arenaModel,
+        }
       );
       setArenaData(data);
       notify(
@@ -774,7 +780,7 @@ export default function FrontierOpsStudio({
                 Autonomous Red-Team vs. Blue-Team Purple Arena (Live Posture Duel)
               </h3>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {arenaData && (
                 <button
                   type="button"
@@ -799,6 +805,16 @@ export default function FrontierOpsStudio({
               </button>
             </div>
           </div>
+
+          <ZeroSniffingWebCryptoEnclaveBar
+            projectId={projectId}
+            compact
+            selectedModel={arenaModel}
+            onChangeModel={setArenaModel}
+            preferredProvider={arenaPreferredProvider}
+            onChangePreferredProvider={setArenaPreferredProvider}
+            onShowToast={notify}
+          />
 
           {arenaData && (
             <div className="space-y-4">
