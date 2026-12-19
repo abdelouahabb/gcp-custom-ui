@@ -1498,7 +1498,7 @@ export default function Horizon2027Studio({
           {expTargets.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
               <span className="text-zinc-500 font-bold">Live Targets (Set A / Set B):</span>
-              {expTargets.slice(0, 6).map((t) => (
+              {expTargets.slice(0, 12).map((t) => (
                 <div
                   key={t.url}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"

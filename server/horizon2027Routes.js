@@ -870,39 +870,106 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
   });
 
   // ============================================================================
-  // PILLAR 5A: DISCOVER LIVE CLOUD RUN & GCP HTTPS EXPERIMENT TARGETS
+  // PILLAR 5A: DISCOVER ALL LIVE PROJECT ENDPOINTS (Cloud Run, Functions, Enabled GCP APIs)
   // ============================================================================
   app.get('/api/project/:projectId/horizon2027/experiment-targets', async (req, res) => {
     const { projectId } = req.params;
     const { token } = await resolveRequestAuth(req);
-    const discoveredRunTargets = [];
+    const discovered = [];
+    const seen = new Set();
+    const pushTarget = (t) => {
+      if (!t?.url || seen.has(t.url)) return;
+      seen.add(t.url);
+      discovered.push(t);
+    };
+
     if (token) {
-      const runRes = await gcpFetch(
-        `https://run.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/services`,
-        token,
-        projectId,
-        { timeout: 5000 }
-      ).catch(() => null);
-      for (const s of Array.isArray(runRes?.services) ? runRes.services : []) {
-        if (s.uri) {
-          discoveredRunTargets.push({
-            label: `Cloud Run: ${String(s.name || '').split('/').pop()} (${String(s.name || '').split('/')[3] || 'region'})`,
-            url: s.uri,
-            kind: 'CLOUD_RUN',
-          });
+      const [runRes, funcRes, svcRes] = await Promise.allSettled([
+        gcpFetch(
+          `https://run.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/services`,
+          token,
+          projectId,
+          { timeout: 5000 }
+        ),
+        gcpFetch(
+          `https://cloudfunctions.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/functions`,
+          token,
+          projectId,
+          { timeout: 5000 }
+        ),
+        gcpFetch(
+          `https://serviceusage.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/services?filter=state:ENABLED&pageSize=100`,
+          token,
+          projectId,
+          { timeout: 5000 }
+        ),
+      ]);
+
+      if (runRes.status === 'fulfilled') {
+        for (const s of Array.isArray(runRes.value?.services) ? runRes.value.services : []) {
+          if (s.uri) {
+            pushTarget({
+              label: `Cloud Run: ${String(s.name || '').split('/').pop()} (${String(s.name || '').split('/')[3] || 'region'})`,
+              url: s.uri,
+              kind: 'CLOUD_RUN',
+            });
+          }
+        }
+      }
+
+      if (funcRes.status === 'fulfilled') {
+        for (const f of Array.isArray(funcRes.value?.functions) ? funcRes.value.functions : []) {
+          const uri = f.serviceConfig?.uri || f.url;
+          if (uri) {
+            pushTarget({
+              label: `Function: ${String(f.name || '').split('/').pop()}`,
+              url: uri,
+              kind: 'CLOUD_FUNCTION',
+            });
+          }
+        }
+      }
+
+      if (svcRes.status === 'fulfilled') {
+        const preferredApis = [
+          'storage.googleapis.com',
+          'compute.googleapis.com',
+          'bigquery.googleapis.com',
+          'run.googleapis.com',
+          'alloydb.googleapis.com',
+          'sqladmin.googleapis.com',
+          'container.googleapis.com',
+          'aiplatform.googleapis.com',
+          'dataplex.googleapis.com',
+          'modelarmor.googleapis.com',
+        ];
+        const enabledNames = new Set(
+          (svcRes.value?.services || [])
+            .map((s) => String(s.config?.name || s.name || '').split('/').pop())
+            .filter(Boolean)
+        );
+        for (const api of preferredApis) {
+          if (enabledNames.has(api)) {
+            const url = api === 'storage.googleapis.com' ? 'https://storage.googleapis.com/generate_204' : `https://${api}/`;
+            pushTarget({
+              label: `Enabled API: ${api.replace('.googleapis.com', '')}`,
+              url,
+              kind: 'GCP_API',
+            });
+          }
         }
       }
     }
+
+    pushTarget({ label: 'GCS Global Edge (204)', url: 'https://storage.googleapis.com/generate_204', kind: 'GCP_EDGE' });
+    pushTarget({ label: 'Compute Engine API', url: 'https://compute.googleapis.com/', kind: 'GCP_API' });
+    pushTarget({ label: 'BigQuery API', url: 'https://bigquery.googleapis.com/', kind: 'GCP_API' });
+    pushTarget({ label: 'Cloud Run API', url: 'https://run.googleapis.com/', kind: 'GCP_API' });
+
     return res.json({
       ok: true,
       projectId,
-      targets: [
-        ...discoveredRunTargets.slice(0, 8),
-        { label: 'GCS Global Edge (204)', url: 'https://storage.googleapis.com/generate_204', kind: 'GCP_EDGE' },
-        { label: 'Compute Engine API', url: 'https://compute.googleapis.com/', kind: 'GCP_API' },
-        { label: 'BigQuery API', url: 'https://bigquery.googleapis.com/', kind: 'GCP_API' },
-        { label: 'Cloud Run API', url: 'https://run.googleapis.com/', kind: 'GCP_API' },
-      ],
+      targets: discovered.slice(0, 14),
     });
   });
 
