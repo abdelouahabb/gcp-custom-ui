@@ -6,6 +6,7 @@ import {
   CalendarClock,
   CheckCircle2,
   Download,
+  FlaskConical,
   Leaf,
   Play,
   RefreshCw,
@@ -45,6 +46,13 @@ const PILLARS = [
     subtitle: 'Policy Builder, SA Audit & Model Armor',
     icon: ShieldCheck,
     featureId: 'H2027_TAB_AGENTIC',
+  },
+  {
+    id: 'SCIENTIFIC_LAB',
+    label: 'Scientific Hypothesis Lab',
+    subtitle: 'Live A/B p50/p95/p99 & Welch t-test',
+    icon: FlaskConical,
+    featureId: 'H2027_TAB_SCIENTIFIC',
   },
 ];
 
@@ -106,6 +114,116 @@ export default function Horizon2027Studio({
   );
   const [policyMcpTools, setPolicyMcpTools] = useState('bigquery_execute,gcs_delete,iam_mutate');
   const [policyIgnoreConflicts, setPolicyIgnoreConflicts] = useState(false);
+
+  // Pillar 5: Cloud Scientific Hypothesis & Live A/B Telemetry Lab
+  const [expHypothesis, setExpHypothesis] = useState(
+    'GCP Storage Global Edge achieves lower p50 latency than Compute Engine API and maintains p95 < 450ms'
+  );
+  const [expTargetA, setExpTargetA] = useState('https://storage.googleapis.com/generate_204');
+  const [expTargetB, setExpTargetB] = useState('https://compute.googleapis.com/');
+  const [expSamples, setExpSamples] = useState(8);
+  const [expP95Threshold, setExpP95Threshold] = useState(450);
+  const [expBusy, setExpBusy] = useState(false);
+  const [expData, setExpData] = useState(null);
+
+  const runScientificExperiment = async () => {
+    if (!projectId) return;
+    setExpBusy(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/horizon2027/scientific-experiment`,
+        {
+          hypothesis: expHypothesis,
+          targetAUrl: expTargetA,
+          targetBUrl: expTargetB,
+          sampleCount: expSamples,
+          p95ThresholdMs: expP95Threshold,
+        }
+      );
+      setExpData(data);
+      notify(`Experiment complete: ${data?.welchTest?.verdict} (p=${data?.welchTest?.pValue})`);
+    } catch (err) {
+      fail(err, 'Scientific experiment failed.');
+    } finally {
+      setExpBusy(false);
+    }
+  };
+
+  const exportLabNotebook = () => {
+    if (!expData?.targetA || !expData?.targetB) return;
+    const { targetA: a, targetB: b, welchTest: w } = expData;
+    const md = [
+      `# CloudPulse 2027 Scientific Lab Notebook — \`${projectId}\``,
+      '',
+      `- **Measured At**: ${expData.measuredAt}`,
+      `- **Hypothesis ($H_1$)**: ${expData.hypothesisText}`,
+      `- **Sample Size ($N$)**: ${expData.sampleCount} live HTTPS probes per target`,
+      `- **Verdict**: **${w.verdict}** (Welch's $t = ${w.tStat}$, two-tailed $p = ${w.pValue}$, ${w.statisticallySignificant ? 'Statistically Significant $p < 0.05$' : 'Not Statistically Significant $p \\ge 0.05$'})`,
+      '',
+      '## Quantitative Telemetry Summary',
+      '| Metric | Target A | Target B |',
+      '|---|---:|---:|',
+      `| URL | \`${a.url}\` | \`${b.url}\` |`,
+      `| Success Rate | ${a.successRatePct}% | ${b.successRatePct}% |`,
+      `| Mean ± 95% CI | ${a.meanMs} ± ${a.ci95HalfWidthMs} ms | ${b.meanMs} ± ${b.ci95HalfWidthMs} ms |`,
+      `| p50 (Median) | ${a.p50Ms} ms | ${b.p50Ms} ms |`,
+      `| p95 | ${a.p95Ms} ms | ${b.p95Ms} ms |`,
+      `| p99 | ${a.p99Ms} ms | ${b.p99Ms} ms |`,
+      `| Jitter ($\\sigma$) | ${a.stdDevMs} ms | ${b.stdDevMs} ms |`,
+      '',
+      '## Raw Measured Samples (ms)',
+      `- **Target A**: \`[${a.samples.join(', ')}]\``,
+      `- **Target B**: \`[${b.samples.join(', ')}]\``,
+    ].join('\n');
+    downloadTextFile(`${projectId}-scientific-lab-notebook.md`, md, 'text/markdown');
+    notify(`Exported ${projectId}-scientific-lab-notebook.md`);
+  };
+
+  const expChartOption = expData
+    ? {
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { textStyle: { color: '#94a3b8', fontSize: 11 }, top: 0 },
+        grid: { left: 48, right: 20, top: 32, bottom: 28 },
+        xAxis: {
+          type: 'category',
+          data: ['Mean', 'p50', 'p95', 'p99', 'Jitter (σ)'],
+          axisLabel: { color: '#94a3b8', fontSize: 11 },
+        },
+        yAxis: {
+          type: 'value',
+          name: 'ms',
+          axisLabel: { color: '#94a3b8', fontSize: 10 },
+          splitLine: { lineStyle: { color: 'rgba(148,163,184,0.12)' } },
+        },
+        series: [
+          {
+            name: 'Target A',
+            type: 'bar',
+            itemStyle: { color: '#f59e0b', borderRadius: [4, 4, 0, 0] },
+            data: [
+              expData.targetA.meanMs,
+              expData.targetA.p50Ms,
+              expData.targetA.p95Ms,
+              expData.targetA.p99Ms,
+              expData.targetA.stdDevMs,
+            ],
+          },
+          {
+            name: 'Target B',
+            type: 'bar',
+            itemStyle: { color: '#3b82f6', borderRadius: [4, 4, 0, 0] },
+            data: [
+              expData.targetB.meanMs,
+              expData.targetB.p50Ms,
+              expData.targetB.p95Ms,
+              expData.targetB.p99Ms,
+              expData.targetB.stdDevMs,
+            ],
+          },
+        ],
+      }
+    : null;
 
   useEffect(() => {
     if (initialSubTab && PILLARS.some((p) => p.id === initialSubTab)) {
@@ -444,8 +562,8 @@ export default function Horizon2027Studio({
         </div>
       </div>
 
-      {/* 4-Pillar Warm-Amber Tab Switcher */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+      {/* 5-Pillar Warm-Amber Tab Switcher */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
         {PILLARS.map((p) => {
           const Icon = p.icon;
           const isActive = activeTab === p.id;
@@ -1189,6 +1307,168 @@ export default function Horizon2027Studio({
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* PILLAR 5: CLOUD SCIENTIFIC HYPOTHESIS & LIVE A/B TELEMETRY LAB       */}
+      {/* ==================================================================== */}
+      {activeTab === 'SCIENTIFIC_LAB' && (
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <FlaskConical className="w-4 h-4 text-amber-500" />
+              <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                Cloud Scientific Hypothesis &amp; Live A/B Telemetry Lab (Welch&apos;s t-test + 95% CI)
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {expData && (
+                <button
+                  type="button"
+                  onClick={exportLabNotebook}
+                  data-feature-id="H2027_BTN_EXPORT_LAB_NOTEBOOK"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Lab Notebook .md</span>
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={expBusy}
+                onClick={runScientificExperiment}
+                data-testid="h2027-run-experiment-btn"
+                data-feature-id="H2027_BTN_RUN_EXPERIMENT"
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>{expBusy ? `Measuring ${expSamples}x2 Live Probes...` : 'Run Live A/B Experiment'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs font-mono">
+            <div className="md:col-span-5">
+              <label className="block text-[10px] text-zinc-500 mb-1">Target A (Public HTTPS / Cloud Run URL)</label>
+              <input
+                value={expTargetA}
+                onChange={(e) => setExpTargetA(e.target.value)}
+                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+              />
+            </div>
+            <div className="md:col-span-5">
+              <label className="block text-[10px] text-zinc-500 mb-1">Target B (Comparison HTTPS Endpoint)</label>
+              <input
+                value={expTargetB}
+                onChange={(e) => setExpTargetB(e.target.value)}
+                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
+              />
+            </div>
+            <div className="md:col-span-1">
+              <label className="block text-[10px] text-zinc-500 mb-1">N Samples</label>
+              <input
+                type="number"
+                min={4}
+                max={16}
+                value={expSamples}
+                onChange={(e) => setExpSamples(Number(e.target.value) || 8)}
+                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2 py-1.5 text-xs"
+              />
+            </div>
+            <div className="md:col-span-1">
+              <label className="block text-[10px] text-zinc-500 mb-1">p95 SLO</label>
+              <input
+                type="number"
+                min={20}
+                max={5000}
+                value={expP95Threshold}
+                onChange={(e) => setExpP95Threshold(Number(e.target.value) || 450)}
+                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2 py-1.5 text-xs"
+              />
+            </div>
+          </div>
+
+          <input
+            value={expHypothesis}
+            onChange={(e) => setExpHypothesis(e.target.value)}
+            placeholder="Formulate your quantitative hypothesis (H1)..."
+            className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs font-mono"
+          />
+
+          {expData && (
+            <div data-testid="h2027-experiment-result" className="space-y-4 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              {/* Scientific Verdict & Welch's t-test Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-mono text-center">
+                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 col-span-2 sm:col-span-1">
+                  <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">
+                    {expData.welchTest.verdict}
+                  </div>
+                  <div className="text-[9.5px] text-zinc-500">Scientific Verdict</div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
+                    t = {expData.welchTest.tStat}
+                  </div>
+                  <div className="text-[9.5px] text-zinc-500">Welch&apos;s t-stat</div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div
+                    className={`text-sm font-extrabold ${
+                      expData.welchTest.statisticallySignificant
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-zinc-700 dark:text-zinc-300'
+                    }`}
+                  >
+                    p = {expData.welchTest.pValue}
+                  </div>
+                  <div className="text-[9.5px] text-zinc-500">
+                    {expData.welchTest.statisticallySignificant ? 'Significant (p<0.05)' : 'Not Significant'}
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                  <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                    {expData.welchTest.winner} ({expData.welchTest.speedupPct}%)
+                  </div>
+                  <div className="text-[9.5px] text-zinc-500">Faster Endpoint</div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
+                    {expData.targetA.meanMs} ± {expData.targetA.ci95HalfWidthMs}ms
+                  </div>
+                  <div className="text-[9.5px] text-zinc-500">Target A 95% CI</div>
+                </div>
+              </div>
+
+              {expChartOption && (
+                <ReactECharts option={expChartOption} style={{ height: 240 }} />
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-[10.5px]">
+                {[
+                  { title: 'Target A Telemetry', s: expData.targetA },
+                  { title: 'Target B Telemetry', s: expData.targetB },
+                ].map(({ title, s }) => (
+                  <div
+                    key={title}
+                    className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 space-y-1"
+                  >
+                    <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                      {title}: {s.url}
+                    </div>
+                    <div className="text-zinc-600 dark:text-zinc-300">
+                      p50: <strong>{s.p50Ms}ms</strong> · p95: <strong>{s.p95Ms}ms</strong> · p99:{' '}
+                      <strong>{s.p99Ms}ms</strong> · σ: <strong>{s.stdDevMs}ms</strong> · HTTP{' '}
+                      {s.lastStatus} ({s.successRatePct}%)
+                    </div>
+                    <div className="text-[9.5px] text-zinc-500 truncate">
+                      Samples (ms): [{s.samples.join(', ')}]
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

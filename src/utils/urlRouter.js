@@ -191,6 +191,7 @@ const SUBTAB_SHORT_SLUGS = {
     READINESS_2027: 'readiness',
     CARBON_SOVEREIGN: 'carbon',
     AGENTIC_MESH: 'agentic',
+    SCIENTIFIC_LAB: 'lab',
   },
   SOVEREIGN_STUDIO: {
     IAM_SURGEON: '',

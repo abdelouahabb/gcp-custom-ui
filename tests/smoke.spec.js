@@ -290,6 +290,13 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
       page.getByText(/Interactive AI Semantic Governance Policy Builder/i)
     ).toBeVisible();
 
+    // Switch to Scientific Hypothesis Lab -> run real live A/B Welch's t-test experiment
+    await page.getByRole('button', { name: /Scientific Hypothesis Lab/i }).click();
+    await expect(page).toHaveURL(/\/horizon-2027\/lab$/);
+    await page.getByTestId('h2027-run-experiment-btn').click();
+    await expect(page.getByTestId('h2027-experiment-result')).toContainText(/Welch's t-stat/i);
+    await expect(page.getByTestId('h2027-experiment-result')).toContainText(/p =/i);
+
     expect(pageErrors).toEqual([]);
   });
 });

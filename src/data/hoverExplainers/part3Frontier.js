@@ -3108,4 +3108,34 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  H2027_TAB_SCIENTIFIC: {
+    badge: 'SCIENTIFIC HYPOTHESIS LAB',
+    title: 'Cloud Scientific Hypothesis & Live A/B Telemetry Lab',
+    whatItDoes:
+      'Runs real live HTTPS/TLS sample probes across two cloud endpoints, computes p50/p95/p99 latency, 95% confidence intervals, and evaluates statistical significance with Welch t-test.',
+    enterpriseValue:
+      'Replaces guesswork with rigorous, peer-reviewable empirical cloud measurements and exportable lab notebooks.',
+    gcpApis: 'POST /api/project/:id/horizon2027/scientific-experiment',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_RUN_EXPERIMENT: {
+    badge: 'LIVE WELCH T-TEST',
+    title: 'Execute Live A/B HTTPS Telemetry Experiment',
+    whatItDoes:
+      'Measures N live HTTPS requests per target, computes p50/p95/p99 and jitter, and returns a two-tailed Welch t-test p-value and verdict.',
+    enterpriseValue:
+      'Empirically validates regional latency, Cloud Run cold-start regressions, or endpoint SLO compliance.',
+    gcpApis: 'POST /api/project/:id/horizon2027/scientific-experiment',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_EXPORT_LAB_NOTEBOOK: {
+    badge: 'LAB NOTEBOOK EXPORT',
+    title: 'Export Scientific Lab Notebook (.md)',
+    whatItDoes:
+      'Downloads a Markdown scientific report containing hypothesis H1, Welch t-statistic, p-value, 95% CI table, and raw sample arrays.',
+    enterpriseValue:
+      'Attach empirical performance proof directly to RFCs, architecture decision records, and postmortems.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
 };

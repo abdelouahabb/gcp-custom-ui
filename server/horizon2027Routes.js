@@ -867,4 +867,202 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       scannedAt: new Date().toISOString(),
     });
   });
+
+  // ============================================================================
+  // PILLAR 5: CLOUD SCIENTIFIC HYPOTHESIS & LIVE A/B TELEMETRY LAB (Welch t-test)
+  // ============================================================================
+  app.post('/api/project/:projectId/horizon2027/scientific-experiment', async (req, res) => {
+    const { projectId } = req.params;
+    const { token } = await resolveRequestAuth(req);
+    if (!token) {
+      return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
+    }
+
+    const sampleCount = Math.min(Math.max(Number(req.body?.sampleCount || 8), 4), 16);
+    const p95ThresholdMs = Math.max(20, Number(req.body?.p95ThresholdMs || 450));
+    const hypothesisText =
+      String(req.body?.hypothesis || '').trim() ||
+      `Target A achieves lower p50 latency than Target B and stays below p95 < ${p95ThresholdMs}ms`;
+
+    // Discover real Cloud Run URLs in this project as live candidate targets
+    const runRes = await gcpFetch(
+      `https://run.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/services`,
+      token,
+      projectId,
+      { timeout: 5000 }
+    ).catch(() => null);
+    const discoveredRunTargets = (Array.isArray(runRes?.services) ? runRes.services : [])
+      .filter((s) => s.uri)
+      .slice(0, 6)
+      .map((s) => ({
+        label: `Cloud Run: ${String(s.name || '').split('/').pop()} (${String(s.name || '').split('/')[3] || 'region'})`,
+        url: s.uri,
+      }));
+
+    const defaultPresets = [
+      ...discoveredRunTargets,
+      { label: 'GCP Storage Global API (HTTPS)', url: 'https://storage.googleapis.com/generate_204' },
+      { label: 'GCP Compute Engine API (HTTPS)', url: 'https://compute.googleapis.com/' },
+      { label: 'GCP BigQuery API (HTTPS)', url: 'https://bigquery.googleapis.com/' },
+      { label: 'GCP Cloud Run API (HTTPS)', url: 'https://run.googleapis.com/' },
+    ];
+
+    const targetAUrl = String(req.body?.targetAUrl || defaultPresets[0]?.url || 'https://storage.googleapis.com/generate_204').trim();
+    const targetBUrl = String(req.body?.targetBUrl || defaultPresets[1]?.url || 'https://compute.googleapis.com/').trim();
+
+    // Enforce HTTPS-only safe read-only HEAD/GET probes (SSRF guard: block localhost/private IPs)
+    const validateSafeHttpsUrl = (raw) => {
+      try {
+        const u = new URL(raw);
+        if (u.protocol !== 'https:') return false;
+        const h = u.hostname.toLowerCase();
+        if (
+          h === 'localhost' ||
+          h === '127.0.0.1' ||
+          h === '::1' ||
+          h.startsWith('10.') ||
+          h.startsWith('192.168.') ||
+          h.startsWith('169.254.') ||
+          /^172\.(1[6-9]|2\d|3[01])\./.test(h)
+        ) {
+          return false;
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    if (!validateSafeHttpsUrl(targetAUrl) || !validateSafeHttpsUrl(targetBUrl)) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Both Target A and Target B must be valid public HTTPS URLs (private/loopback targets are blocked).',
+      });
+    }
+
+    const probeEndpoint = async (url, n) => {
+      const samples = [];
+      let successes = 0;
+      let lastStatus = 0;
+      for (let i = 0; i < n; i += 1) {
+        const t0 = performance.now();
+        try {
+          const r = await fetch(url, {
+            method: 'HEAD',
+            redirect: 'manual',
+            signal: AbortSignal.timeout(4500),
+          });
+          const ms = Number((performance.now() - t0).toFixed(2));
+          lastStatus = r.status;
+          // Any real HTTP response (including 204/301/401/403/404 from GCP APIs) measures live TLS+edge RTT
+          if (r.status > 0 && r.status < 500) successes += 1;
+          samples.push(ms);
+        } catch {
+          const ms = Number((performance.now() - t0).toFixed(2));
+          samples.push(ms);
+        }
+      }
+      const sorted = [...samples].sort((a, b) => a - b);
+      const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+      const variance =
+        samples.length > 1
+          ? samples.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (samples.length - 1)
+          : 0;
+      const stdDev = Math.sqrt(variance);
+      const ci95 = 1.96 * (stdDev / Math.sqrt(samples.length));
+      const pct = (p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))];
+
+      return {
+        url,
+        n: samples.length,
+        samples,
+        lastStatus,
+        successRatePct: Math.round((successes / samples.length) * 100),
+        minMs: sorted[0] || 0,
+        meanMs: Number(mean.toFixed(2)),
+        p50Ms: Number((pct(50) || 0).toFixed(2)),
+        p95Ms: Number((pct(95) || 0).toFixed(2)),
+        p99Ms: Number((pct(99) || 0).toFixed(2)),
+        stdDevMs: Number(stdDev.toFixed(2)),
+        ci95HalfWidthMs: Number(ci95.toFixed(2)),
+        variance,
+      };
+    };
+
+    const [statsA, statsB] = await Promise.all([
+      probeEndpoint(targetAUrl, sampleCount),
+      probeEndpoint(targetBUrl, sampleCount),
+    ]);
+
+    // Real Two-Sample Welch's t-test (H0: meanA == meanB vs H1: meanA != meanB)
+    const se = Math.sqrt(statsA.variance / statsA.n + statsB.variance / statsB.n);
+    const tStat = se > 0 ? (statsA.meanMs - statsB.meanMs) / se : 0;
+    // Two-tailed normal p-value approximation via Abramowitz & Stegun erfc
+    const erfcApprox = (x) => {
+      const z = Math.abs(x);
+      const t = 1 / (1 + 0.5 * z);
+      const ans =
+        t *
+        Math.exp(
+          -z * z -
+            1.26551223 +
+            t *
+              (1.00002368 +
+                t *
+                  (0.37409196 +
+                    t *
+                      (0.09678418 +
+                        t *
+                          (-0.18628806 +
+                            t *
+                              (0.27886807 +
+                                t *
+                                  (-1.13520398 +
+                                    t *
+                                      (1.48851587 +
+                                        t * (-0.82215223 + t * 0.17087277))))))))
+        );
+      return ans;
+    };
+    const pValue = Number(Math.min(1, Math.max(0.0001, erfcApprox(Math.abs(tStat) / Math.SQRT2))).toFixed(4));
+    const significant = pValue < 0.05;
+    const winner = statsA.meanMs <= statsB.meanMs ? 'TARGET_A' : 'TARGET_B';
+    const speedupPct =
+      Math.max(statsA.meanMs, statsB.meanMs) > 0
+        ? Number(
+            (
+              (Math.abs(statsA.meanMs - statsB.meanMs) /
+                Math.max(statsA.meanMs, statsB.meanMs)) *
+              100
+            ).toFixed(1)
+          )
+        : 0;
+    const sloPassA = statsA.p95Ms <= p95ThresholdMs && statsA.successRatePct >= 95;
+    const verdict =
+      sloPassA && winner === 'TARGET_A' && significant
+        ? 'HYPOTHESIS_CONFIRMED'
+        : sloPassA && !significant
+        ? 'INCONCLUSIVE_SIMILAR_PERF'
+        : 'HYPOTHESIS_REFUTED';
+
+    return res.json({
+      ok: true,
+      projectId,
+      hypothesisText,
+      sampleCount,
+      p95ThresholdMs,
+      presets: defaultPresets,
+      targetA: statsA,
+      targetB: statsB,
+      welchTest: {
+        tStat: Number(tStat.toFixed(3)),
+        pValue,
+        statisticallySignificant: significant,
+        winner,
+        speedupPct,
+        verdict,
+      },
+      measuredAt: new Date().toISOString(),
+    });
+  });
 }
