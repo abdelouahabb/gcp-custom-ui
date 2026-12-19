@@ -2451,7 +2451,15 @@ export default function FrontierOpsStudio({
               </div>
 
               {blastGraphOption && (
-                <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3">
+                <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                    <span className="font-bold text-zinc-700 dark:text-zinc-300">
+                      Live Cross-Service Dependency Force Graph
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold">
+                      Source: 9 Live GCP Control-Plane APIs · Deterministic Correlation · $0.00 Read-Only
+                    </span>
+                  </div>
                   <ReactECharts option={blastGraphOption} style={{ height: 320 }} />
                 </div>
               )}
