@@ -318,7 +318,8 @@ export function registerGcloudSdk596Routes(app) {
                 full.endsWith('gcloudSdk596Routes.js') ||
                 full.endsWith('Sdk596FrontierPanels.jsx') ||
                 full.endsWith('GcloudAlphaBetaStudio.jsx') ||
-                full.endsWith('InteractiveDocsGuide.jsx')
+                full.endsWith('InteractiveDocsGuide.jsx') ||
+                full.includes(`${path.sep}hoverExplainers${path.sep}`)
               ) {
                 continue;
               }

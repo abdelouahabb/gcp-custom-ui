@@ -6673,7 +6673,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
-                        onClick={() => loadCommandIntoWorkbench(item.cmd, item.title)}
+                        onClick={() => handleLoadInWorkbench(item.cmd, item.title)}
                         className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
                       >
                         Load in Workbench
@@ -6746,7 +6746,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
             <Sdk596InteractiveDomainLab
               projectId={projectId}
               region={region}
-              onLoadCommand={loadCommandIntoWorkbench}
+              onLoadCommand={handleLoadInWorkbench}
               onRunInShell={onOpenShellWithCommand}
               onNotify={notify}
             />
@@ -6877,7 +6877,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
-                        onClick={() => loadCommandIntoWorkbench(item.cmd, item.title)}
+                        onClick={() => handleLoadInWorkbench(item.cmd, item.title)}
                         className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
                       >
                         Load in Workbench
@@ -7068,7 +7068,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
-                        onClick={() => loadCommandIntoWorkbench(item.cmd, item.title)}
+                        onClick={() => handleLoadInWorkbench(item.cmd, item.title)}
                         className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
                       >
                         Load in Workbench

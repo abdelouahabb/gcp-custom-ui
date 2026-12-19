@@ -170,49 +170,6 @@ export function Sdk596MigrationDoctorPanel({ projectId, onNotify }) {
           )}
         </div>
       )}
-
-      {compStatus && (
-        <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-zinc-900 dark:text-zinc-100">
-              {compStatus.ok
-                ? `gcloud Components: ${compStatus.installedCount} installed · ${compStatus.updatesAvailableCount} update(s) available`
-                : compStatus.error}
-            </span>
-            {compStatus.updatesAvailableCount > 0 && compStatus.updateCommand && (
-              <button
-                type="button"
-                onClick={() =>
-                  typeof onRunInShell === 'function'
-                    ? onRunInShell(compStatus.updateCommand)
-                    : navigator.clipboard?.writeText(compStatus.updateCommand)
-                }
-                className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold text-[10px] cursor-pointer"
-              >
-                {typeof onRunInShell === 'function' ? '$ Run Update' : 'Copy Update CLI'}
-              </button>
-            )}
-          </div>
-          {Array.isArray(compStatus.keyComponents) && compStatus.keyComponents.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {compStatus.keyComponents.map((c) => (
-                <span
-                  key={c.id}
-                  className={`px-2 py-0.5 rounded border text-[10px] ${
-                    /update available/i.test(c.state)
-                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
-                      : /installed/i.test(c.state)
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-500'
-                  }`}
-                >
-                  {c.id}: {c.currentVersion !== '-' ? c.currentVersion : c.state}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -357,49 +314,6 @@ export function DataplexSemanticSearchPanel({ projectId, onNotify, onRunInShell 
                   ))}
                 </tbody>
               </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {compStatus && (
-        <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-zinc-900 dark:text-zinc-100">
-              {compStatus.ok
-                ? `gcloud Components: ${compStatus.installedCount} installed · ${compStatus.updatesAvailableCount} update(s) available`
-                : compStatus.error}
-            </span>
-            {compStatus.updatesAvailableCount > 0 && compStatus.updateCommand && (
-              <button
-                type="button"
-                onClick={() =>
-                  typeof onRunInShell === 'function'
-                    ? onRunInShell(compStatus.updateCommand)
-                    : navigator.clipboard?.writeText(compStatus.updateCommand)
-                }
-                className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold text-[10px] cursor-pointer"
-              >
-                {typeof onRunInShell === 'function' ? '$ Run Update' : 'Copy Update CLI'}
-              </button>
-            )}
-          </div>
-          {Array.isArray(compStatus.keyComponents) && compStatus.keyComponents.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {compStatus.keyComponents.map((c) => (
-                <span
-                  key={c.id}
-                  className={`px-2 py-0.5 rounded border text-[10px] ${
-                    /update available/i.test(c.state)
-                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
-                      : /installed/i.test(c.state)
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-500'
-                  }`}
-                >
-                  {c.id}: {c.currentVersion !== '-' ? c.currentVersion : c.state}
-                </span>
-              ))}
             </div>
           )}
         </div>
