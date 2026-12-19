@@ -4,14 +4,18 @@ import ReactECharts from 'echarts-for-react';
 import {
   Activity,
   Camera,
+  CheckCircle2,
+  ChevronRight,
   Copy,
   Download,
+  FileText,
   GitCompare,
   History,
   Network,
   Pause,
   Play,
   RefreshCw,
+  Search,
   ShieldAlert,
   Snowflake,
   Swords,
@@ -51,6 +55,44 @@ const PILLARS = [
     featureId: 'FOPS_TAB_FLIGHT_RECORDER',
   },
 ];
+
+const TIME_MACHINE_DOMAIN_LABELS = {
+  iamBindings: 'IAM Bindings',
+  firewalls: 'VPC Firewalls',
+  vms: 'Compute VMs',
+  cloudRunServices: 'Cloud Run',
+  buckets: 'GCS Buckets',
+  sqlInstances: 'Cloud SQL',
+  enabledApis: 'Enabled APIs',
+  bigqueryDatasets: 'BQ Datasets',
+  serviceAccounts: 'Service Accounts',
+};
+
+function formatDiffRecord(domain, item) {
+  if (!item) return '';
+  switch (domain) {
+    case 'iamBindings':
+      return `${item.member} → ${item.role}`;
+    case 'firewalls':
+      return `${item.name} (${item.direction}, ${(item.sourceRanges || []).join(', ') || 'any'})`;
+    case 'vms':
+      return `${item.zone}/${item.name} [${item.status || 'UNKNOWN'}]`;
+    case 'cloudRunServices':
+      return `${item.region}/${item.name} (rev: ${item.latestRevision || 'n/a'}, ingress: ${item.ingress || 'all'})`;
+    case 'buckets':
+      return `gs://${item.name} (${item.location}, UBLA=${item.ubla ? 'ON' : 'OFF'})`;
+    case 'sqlInstances':
+      return `${item.name} (${item.databaseVersion || 'SQL'}, ${item.state || 'UNKNOWN'})`;
+    case 'enabledApis':
+      return item.api || String(item);
+    case 'bigqueryDatasets':
+      return `${item.id} (${item.location || 'US'})`;
+    case 'serviceAccounts':
+      return `${item.email}${item.disabled ? ' [DISABLED]' : ''}`;
+    default:
+      return JSON.stringify(item);
+  }
+}
 
 function downloadTextFile(filename, content, mime = 'text/plain') {
   const blob = new Blob([content], { type: mime });
@@ -109,6 +151,9 @@ export default function FrontierOpsStudio({
   const [diffTargetId, setDiffTargetId] = useState('LIVE');
   const [diffBusy, setDiffBusy] = useState(false);
   const [diffData, setDiffData] = useState(null);
+  const [selectedDiffDomain, setSelectedDiffDomain] = useState('');
+  const [blameSearch, setBlameSearch] = useState('');
+  const [blamePrincipalFilter, setBlamePrincipalFilter] = useState('ALL');
 
   const loadSnapshots = useCallback(async () => {
     if (!projectId) return;
@@ -164,15 +209,25 @@ export default function FrontierOpsStudio({
     }
   };
 
-  const runTimeMachineDiff = async () => {
+  const runTimeMachineDiff = async (overrideBaseId, overrideTargetId) => {
     if (!projectId) return;
+    const baseIdToUse = overrideBaseId || diffBaseId || snapshots[0]?.id;
+    const targetIdToUse = overrideTargetId || diffTargetId || 'LIVE';
+    if (overrideBaseId) setDiffBaseId(overrideBaseId);
+    if (overrideTargetId) setDiffTargetId(overrideTargetId);
     setDiffBusy(true);
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/frontier-ops/time-machine/diff`,
-        { baseId: diffBaseId || snapshots[0]?.id, targetId: diffTargetId || 'LIVE' }
+        { baseId: baseIdToUse, targetId: targetIdToUse }
       );
       setDiffData(data);
+      setBlamePrincipalFilter('ALL');
+      setBlameSearch('');
+      const firstDrifted = Object.entries(data?.diffs || {}).find(
+        ([, d]) => (d?.added?.length || 0) + (d?.removed?.length || 0) + (d?.modified?.length || 0) > 0
+      );
+      setSelectedDiffDomain(firstDrifted ? firstDrifted[0] : '');
       notify(
         data?.identical
           ? 'Zero infrastructure drift detected between selected states.'
@@ -184,6 +239,80 @@ export default function FrontierOpsStudio({
       setDiffBusy(false);
     }
   };
+
+  const exportDriftMarkdown = () => {
+    if (!diffData) return;
+    const lines = [
+      `# CloudPulse Time-Machine Drift & Audit Blame Report — \`${projectId}\``,
+      '',
+      `- **Base**: ${diffData.base?.label} (\`${diffData.base?.fingerprint}\` @ ${diffData.base?.capturedAt})`,
+      `- **Target**: ${diffData.target?.label} (\`${diffData.target?.fingerprint}\` @ ${diffData.target?.capturedAt})`,
+      `- **Status**: ${diffData.identical ? 'IDENTICAL (0 Drift)' : `DRIFT DETECTED (${diffData.totalChanges} changes)`}`,
+      '',
+      '## Domain Drift Breakdown',
+      ...Object.entries(diffData.diffs || {}).flatMap(([domain, d]) => {
+        const cnt = (d.added?.length || 0) + (d.removed?.length || 0) + (d.modified?.length || 0);
+        if (cnt === 0) return [];
+        return [
+          `### ${TIME_MACHINE_DOMAIN_LABELS[domain] || domain} (+${d.added?.length || 0} / -${d.removed?.length || 0} / ~${d.modified?.length || 0})`,
+          ...(d.added || []).map((x) => `- **ADDED**: \`${formatDiffRecord(domain, x)}\``),
+          ...(d.removed || []).map((x) => `- **REMOVED**: \`${formatDiffRecord(domain, x)}\``),
+          ...(d.modified || []).map(
+            (x) =>
+              `- **MODIFIED**: \`${formatDiffRecord(domain, x.before)}\` → \`${formatDiffRecord(domain, x.after)}\``
+          ),
+          '',
+        ];
+      }),
+      '## Rollback Commands',
+      ...(diffData.rollbackCommands?.length
+        ? diffData.rollbackCommands.map((rb) => `- **[${rb.domain}]** ${rb.reason}\n  \`\`\`bash\n  ${rb.command}\n  \`\`\``)
+        : ['- No automated rollback commands required.']),
+      '',
+      '## Cloud Audit Log Attribution (git blame)',
+      ...(diffData.auditBlame?.length
+        ? diffData.auditBlame.slice(0, 20).map(
+            (e) => `- \`${e.timestamp}\` | **${e.principalEmail}** | \`${e.methodName}\` | \`${e.resourceName}\``
+          )
+        : ['- No Admin Activity audit log mutations recorded in this window.']),
+    ];
+    downloadTextFile(`${projectId}-time-machine-drift.md`, lines.join('\n'), 'text/markdown');
+    notify(`Exported ${projectId}-time-machine-drift.md`);
+  };
+
+  const exportRollbackScript = () => {
+    if (!diffData?.rollbackCommands?.length) return;
+    const script = [
+      '#!/usr/bin/env bash',
+      'set -euo pipefail',
+      `# CloudPulse Time-Machine Rewind Script for project: ${projectId}`,
+      `# Base: ${diffData.base?.label} (${diffData.base?.fingerprint})`,
+      `# Target: ${diffData.target?.label} (${diffData.target?.fingerprint})`,
+      '# Review every command carefully before executing against production.',
+      '',
+      ...diffData.rollbackCommands.flatMap((rb, idx) => [
+        `# [${idx + 1}] [${rb.domain}] ${rb.reason}`,
+        rb.command,
+        '',
+      ]),
+    ].join('\n');
+    downloadTextFile(`${projectId}-time-machine-rollback.sh`, script, 'text/x-shellscript');
+    notify(`Downloaded ${projectId}-time-machine-rollback.sh`);
+  };
+
+  const filteredAuditBlame = useMemo(() => {
+    const list = Array.isArray(diffData?.auditBlame) ? diffData.auditBlame : [];
+    const q = blameSearch.trim().toLowerCase();
+    return list.filter((e) => {
+      if (blamePrincipalFilter !== 'ALL' && e.principalEmail !== blamePrincipalFilter) return false;
+      if (!q) return true;
+      return (
+        String(e.principalEmail || '').toLowerCase().includes(q) ||
+        String(e.methodName || '').toLowerCase().includes(q) ||
+        String(e.resourceName || '').toLowerCase().includes(q)
+      );
+    });
+  }, [diffData, blameSearch, blamePrincipalFilter]);
 
   // =========================================================================
   // PILLAR 2: AUTONOMOUS RED-TEAM VS. BLUE-TEAM ARENA STATE
@@ -558,6 +687,52 @@ export default function FrontierOpsStudio({
             </div>
           </div>
 
+          {/* Guided 3-Step Empty State when no snapshots exist yet */}
+          {snapshots.length === 0 && (
+            <div className="rounded-xl border border-amber-500/35 bg-amber-500/5 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">
+                    Start Here — 3 Steps to Zero-Blindspot Infrastructure Drift Forensics
+                  </div>
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
+                    Capture a cryptographic SHA-256 baseline of 9 live GCP domains, compare it against live production anytime, and attribute changes to exact IAM principals via Cloud Audit Logs.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={snapBusy}
+                  onClick={captureSnapshot}
+                  data-feature-id="FOPS_BTN_CAPTURE_SNAPSHOT"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>{snapBusy ? 'Capturing...' : 'Capture First Baseline Now'}</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">1. Seal Live Baseline</div>
+                  <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    Snapshots IAM, Firewalls, VMs, Cloud Run, GCS, Cloud SQL, APIs, BigQuery Datasets &amp; Service Accounts.
+                  </p>
+                </div>
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">2. Click Diff vs Live</div>
+                  <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    Detects every added, removed, or modified resource and correlates Cloud Audit Logs (`git blame`).
+                  </p>
+                </div>
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">3. Rewind or Export</div>
+                  <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    Run generated `gcloud` rollback commands in Shell or export a post-mortem `.md` / `.sh` runbook.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Diff Controls */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end text-xs p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
             <div className="md:col-span-5">
@@ -598,7 +773,7 @@ export default function FrontierOpsStudio({
               <button
                 type="button"
                 disabled={diffBusy || snapshots.length === 0}
-                onClick={runTimeMachineDiff}
+                onClick={() => runTimeMachineDiff()}
                 data-feature-id="FOPS_BTN_RUN_DIFF"
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
@@ -611,36 +786,61 @@ export default function FrontierOpsStudio({
           {/* Persisted Snapshots Ledger */}
           {snapshots.length > 0 && (
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-zinc-500">
-                Local Time-Machine Ledger ({snapshots.length} snapshots)
+              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500">
+                <span>Local Time-Machine Ledger ({snapshots.length} snapshots saved)</span>
+                <span className="text-[10px] font-normal">Click &quot;Diff vs Live&quot; on any baseline for instant drift forensics</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {snapshots.slice(0, 6).map((s) => (
-                  <div
-                    key={s.id}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-[11px]"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                        {s.label}
+                {snapshots.slice(0, 6).map((s) => {
+                  const isSelectedBase = diffBaseId === s.id;
+                  return (
+                    <div
+                      key={s.id}
+                      className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border text-[11px] transition-colors ${
+                        isSelectedBase
+                          ? 'border-amber-500/50 bg-amber-500/5'
+                          : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                            {s.label}
+                          </span>
+                          <code className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0">
+                            {s.fingerprint.slice(0, 8)}
+                          </code>
+                        </div>
+                        <div className="text-[10px] text-zinc-500 mt-0.5">
+                          {String(s.capturedAt || '').slice(0, 19).replace('T', ' ')} UTC · IAM:{s.summary?.iamBindings || 0} · FW:
+                          {s.summary?.firewalls || 0} · APIs:{s.summary?.enabledApis || 0} · GCS:
+                          {s.summary?.buckets || 0} · SAs:{s.summary?.serviceAccounts || 0}
+                        </div>
                       </div>
-                      <div className="text-[10px] text-zinc-500">
-                        SHA:{s.fingerprint.slice(0, 10)} · IAM:{s.summary?.iamBindings || 0} · FW:
-                        {s.summary?.firewalls || 0} · APIs:{s.summary?.enabledApis || 0} · GCS:
-                        {s.summary?.buckets || 0}
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          disabled={diffBusy}
+                          data-feature-id="FOPS_BTN_QUICK_DIFF"
+                          onClick={() => runTimeMachineDiff(s.id, 'LIVE')}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                        >
+                          <GitCompare className="w-3 h-3" />
+                          <span>Diff vs Live</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-feature-id="FOPS_BTN_DELETE_SNAPSHOT"
+                          onClick={() => deleteSnapshot(s.id)}
+                          className="p-1.5 rounded hover:bg-red-500/15 text-zinc-500 hover:text-red-500 cursor-pointer"
+                          title="Delete snapshot"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      data-feature-id="FOPS_BTN_DELETE_SNAPSHOT"
-                      onClick={() => deleteSnapshot(s.id)}
-                      className="p-1.5 rounded hover:bg-red-500/15 text-zinc-500 hover:text-red-500 cursor-pointer"
-                      title="Delete snapshot"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -648,37 +848,164 @@ export default function FrontierOpsStudio({
           {/* Semantic Diff & Audit Blame Results */}
           {diffData && (
             <div className="space-y-4 pt-3 border-t border-zinc-200 dark:border-zinc-800">
-              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-amber-500/35 bg-amber-500/10 text-xs">
-                <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
-                  {diffData.identical
-                    ? 'IDENTICAL STATE — Zero Infrastructure Drift Detected'
-                    : `DRIFT DETECTED — ${diffData.totalChanges} Semantic Changes`}
-                </span>
-                <span className="text-[11px] text-zinc-600 dark:text-zinc-300">
-                  {diffData.base?.fingerprint?.slice(0, 8)} → {diffData.target?.fingerprint?.slice(0, 8)}
-                </span>
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border text-xs ${
+                  diffData.identical
+                    ? 'border-emerald-500/35 bg-emerald-500/10'
+                    : 'border-amber-500/35 bg-amber-500/10'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {diffData.identical ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  ) : (
+                    <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
+                  )}
+                  <div>
+                    <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                      {diffData.identical
+                        ? 'IDENTICAL STATE — Zero Infrastructure Drift Detected'
+                        : `DRIFT DETECTED — ${diffData.totalChanges} Semantic Changes Across 9 Domains`}
+                    </div>
+                    <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400">
+                      {diffData.base?.label} (<code className="font-mono">{diffData.base?.fingerprint?.slice(0, 8)}</code>) →{' '}
+                      {diffData.target?.label} (<code className="font-mono">{diffData.target?.fingerprint?.slice(0, 8)}</code>)
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-feature-id="FOPS_BTN_EXPORT_DIFF_MD"
+                    onClick={exportDriftMarkdown}
+                    className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Export Drift (.md)</span>
+                  </button>
+                  {diffData.rollbackCommands?.length > 0 && (
+                    <button
+                      type="button"
+                      data-feature-id="FOPS_BTN_EXPORT_ROLLBACK_SH"
+                      onClick={exportRollbackScript}
+                      className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Rollback Script (.sh)</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {/* Domain Diff Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-[11px]">
-                {Object.entries(diffData.diffs || {}).map(([domain, d]) => {
-                  const cnt = (d.added?.length || 0) + (d.removed?.length || 0) + (d.modified?.length || 0);
-                  return (
-                    <div
-                      key={domain}
-                      className={`p-2 rounded-lg border ${
-                        cnt > 0
-                          ? 'border-amber-500/40 bg-amber-500/10'
-                          : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50'
-                      }`}
-                    >
-                      <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
-                        +{d.added?.length || 0} / -{d.removed?.length || 0} / ~{d.modified?.length || 0}
-                      </div>
-                      <div className="text-[9.5px] text-zinc-500 truncate mt-0.5">{domain}</div>
+              {/* Interactive 9-Domain Diff Grid */}
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold text-zinc-500">
+                  9-Domain Semantic Drift Matrix (Click any card to inspect exact resource deltas)
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2 text-center text-[11px]">
+                  {Object.entries(diffData.diffs || {}).map(([domain, d]) => {
+                    const cnt = (d.added?.length || 0) + (d.removed?.length || 0) + (d.modified?.length || 0);
+                    const isSelected = selectedDiffDomain === domain;
+                    return (
+                      <button
+                        key={domain}
+                        type="button"
+                        data-feature-id="FOPS_TIME_MACHINE_DOMAIN_CARD"
+                        onClick={() => setSelectedDiffDomain(isSelected ? '' : domain)}
+                        className={`p-2 rounded-lg border text-center transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-amber-500 bg-amber-500/15 ring-1 ring-amber-500/40'
+                            : cnt > 0
+                              ? 'border-amber-500/40 bg-amber-500/10 hover:border-amber-500'
+                              : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 hover:border-zinc-400 dark:hover:border-zinc-700'
+                        }`}
+                      >
+                        <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                          +{d.added?.length || 0} / -{d.removed?.length || 0} / ~{d.modified?.length || 0}
+                        </div>
+                        <div className="text-[9.5px] text-zinc-500 truncate mt-0.5">
+                          {TIME_MACHINE_DOMAIN_LABELS[domain] || domain}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Expandable Exact Semantic Drift Inspector */}
+                {selectedDiffDomain && diffData.diffs?.[selectedDiffDomain] && (
+                  <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3 space-y-2 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                        <ChevronRight className="w-3.5 h-3.5 text-amber-500" />
+                        <span>
+                          Exact Drift Inspector — {TIME_MACHINE_DOMAIN_LABELS[selectedDiffDomain] || selectedDiffDomain}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDiffDomain('')}
+                        className="text-[10.5px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
+                      >
+                        Close
+                      </button>
                     </div>
-                  );
-                })}
+                    {(diffData.diffs[selectedDiffDomain].added?.length || 0) +
+                      (diffData.diffs[selectedDiffDomain].removed?.length || 0) +
+                      (diffData.diffs[selectedDiffDomain].modified?.length || 0) ===
+                    0 ? (
+                      <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                        Zero changes in {TIME_MACHINE_DOMAIN_LABELS[selectedDiffDomain] || selectedDiffDomain} between the selected states.
+                      </p>
+                    ) : (
+                      <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                        {(diffData.diffs[selectedDiffDomain].added || []).map((item, i) => (
+                          <div
+                            key={`add-${i}`}
+                            className="flex items-start gap-2 p-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[11px]"
+                          >
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-extrabold shrink-0">
+                              ADDED
+                            </span>
+                            <code className="font-mono text-zinc-900 dark:text-zinc-100 break-all">
+                              {formatDiffRecord(selectedDiffDomain, item)}
+                            </code>
+                          </div>
+                        ))}
+                        {(diffData.diffs[selectedDiffDomain].removed || []).map((item, i) => (
+                          <div
+                            key={`rem-${i}`}
+                            className="flex items-start gap-2 p-2 rounded-md border border-red-500/30 bg-red-500/10 text-[11px]"
+                          >
+                            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-extrabold shrink-0">
+                              REMOVED
+                            </span>
+                            <code className="font-mono text-zinc-900 dark:text-zinc-100 break-all">
+                              {formatDiffRecord(selectedDiffDomain, item)}
+                            </code>
+                          </div>
+                        ))}
+                        {(diffData.diffs[selectedDiffDomain].modified || []).map((item, i) => (
+                          <div
+                            key={`mod-${i}`}
+                            className="flex items-start gap-2 p-2 rounded-md border border-amber-500/30 bg-amber-500/10 text-[11px]"
+                          >
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[9px] font-extrabold shrink-0">
+                              MODIFIED
+                            </span>
+                            <div className="space-y-0.5 min-w-0">
+                              <div className="text-zinc-500 line-through break-all">
+                                <code className="font-mono">{formatDiffRecord(selectedDiffDomain, item.before)}</code>
+                              </div>
+                              <div className="text-zinc-900 dark:text-zinc-100 font-semibold break-all">
+                                <code className="font-mono">{formatDiffRecord(selectedDiffDomain, item.after)}</code>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Rollback Commands */}
@@ -724,23 +1051,73 @@ export default function FrontierOpsStudio({
               )}
 
               {/* Cloud Audit Logs git blame */}
-              <div className="space-y-1.5">
-                <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                  Live Cloud Audit Log Attribution (git blame — {diffData.auditBlame?.length || 0} recent admin mutations)
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                    Live Cloud Audit Log Attribution (git blame — {filteredAuditBlame.length} of{' '}
+                    {diffData.auditBlame?.length || 0} recent admin mutations)
+                  </div>
+                  {(diffData.auditBlame?.length || 0) > 0 && (
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        value={blameSearch}
+                        onChange={(e) => setBlameSearch(e.target.value)}
+                        placeholder="Filter principal, method, resource..."
+                        className="pl-8 pr-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] w-60"
+                      />
+                    </div>
+                  )}
                 </div>
-                {diffData.auditBlame?.length > 0 ? (
+
+                {/* Top Mutators Quick-Filter Chips */}
+                {(diffData.topPrincipals?.length || 0) > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                    <span className="text-zinc-500 font-bold">Top Mutators:</span>
+                    <button
+                      type="button"
+                      onClick={() => setBlamePrincipalFilter('ALL')}
+                      className={`px-2 py-0.5 rounded-full border cursor-pointer font-bold ${
+                        blamePrincipalFilter === 'ALL'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                      }`}
+                    >
+                      All ({diffData.auditBlame?.length || 0})
+                    </button>
+                    {diffData.topPrincipals.map((p) => (
+                      <button
+                        key={p.email}
+                        type="button"
+                        onClick={() =>
+                          setBlamePrincipalFilter(blamePrincipalFilter === p.email ? 'ALL' : p.email)
+                        }
+                        className={`px-2 py-0.5 rounded-full border cursor-pointer font-semibold ${
+                          blamePrincipalFilter === p.email
+                            ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+                        }`}
+                      >
+                        {p.email} ({p.count})
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {filteredAuditBlame.length > 0 ? (
                   <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
                     <table className="w-full text-left text-[11px]">
                       <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
                         <tr>
-                          <th className="px-2.5 py-1.5">Timestamp</th>
+                          <th className="px-2.5 py-1.5">Timestamp (UTC)</th>
                           <th className="px-2.5 py-1.5">Principal (Who)</th>
                           <th className="px-2.5 py-1.5">Method</th>
                           <th className="px-2.5 py-1.5">Resource</th>
+                          <th className="px-2.5 py-1.5">Caller IP</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                        {diffData.auditBlame.slice(0, 10).map((e, i) => (
+                        {filteredAuditBlame.slice(0, 15).map((e, i) => (
                           <tr key={i} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
                             <td className="px-2.5 py-1.5 text-zinc-500 whitespace-nowrap">
                               {String(e.timestamp).slice(0, 19).replace('T', ' ')}
@@ -749,9 +1126,12 @@ export default function FrontierOpsStudio({
                               {e.principalEmail}
                             </td>
                             <td className="px-2.5 py-1.5 text-zinc-900 dark:text-zinc-100">
-                              {e.methodName}
+                              <code className="font-mono text-[10.5px]">{e.methodName}</code>
                             </td>
                             <td className="px-2.5 py-1.5 text-zinc-500">{e.resourceName}</td>
+                            <td className="px-2.5 py-1.5 text-zinc-400 whitespace-nowrap">
+                              {e.callerIp || '—'}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -759,7 +1139,9 @@ export default function FrontierOpsStudio({
                   </div>
                 ) : (
                   <p className="text-xs text-zinc-500">
-                    No Admin Activity audit log mutations recorded in this time window.
+                    {diffData.auditBlame?.length
+                      ? 'No audit log entries match your current filter.'
+                      : 'No Admin Activity audit log mutations recorded in this time window.'}
                   </p>
                 )}
               </div>

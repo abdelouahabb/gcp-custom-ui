@@ -3728,6 +3728,46 @@ export const part3Frontier = {
     gcpApis: 'DELETE /api/project/:id/frontier-ops/time-machine/snapshots/:id',
     safetyMode: 'DESTRUCTIVE_GATED',
   },
+  FOPS_BTN_QUICK_DIFF: {
+    badge: '1-CLICK DRIFT FORENSICS',
+    title: 'Diff This Baseline Against Live GCP Estate Now',
+    whatItDoes:
+      'Immediately compares this saved SHA-256 snapshot against live GCP across all 9 domains (IAM, Firewalls, VMs, Cloud Run, GCS, Cloud SQL, APIs, BigQuery, Service Accounts) and fetches Cloud Audit Log attribution.',
+    enterpriseValue:
+      'Zero dropdown fiddling — pinpoint production drift and who caused it in one click.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/time-machine/diff',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_EXPORT_DIFF_MD: {
+    badge: 'POST-MORTEM DOSSIER',
+    title: 'Export Semantic Drift & Audit Blame Report (.md)',
+    whatItDoes:
+      'Downloads a Markdown report detailing the exact added, removed, and modified resources across all 9 domains, rollback commands, and Cloud Audit Log git blame.',
+    enterpriseValue:
+      'Attach directly to incident post-mortems, CAB change reviews, or SOC2 audit trails.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_EXPORT_ROLLBACK_SH: {
+    badge: 'EXECUTABLE REWIND SCRIPT',
+    title: 'Download Time-Machine Rollback Script (.sh)',
+    whatItDoes:
+      'Generates a reviewable bash script with set -euo pipefail containing every synthesized gcloud rollback command for the detected drift.',
+    enterpriseValue:
+      'Enables peer-reviewed, repeatable infrastructure rewind during incident response.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_TIME_MACHINE_DOMAIN_CARD: {
+    badge: 'EXACT DRIFT INSPECTOR',
+    title: 'Inspect Exact Added, Removed & Modified Resources',
+    whatItDoes:
+      'Expands this GCP domain to show every individual resource delta (+ Added, - Removed, ~ Modified before → after) instead of aggregate counts.',
+    enterpriseValue:
+      'Surfaces exact IAM role changes, firewall edits, UBLA toggles, or API activations at a glance.',
+    gcpApis: '9-Domain Semantic State Diff',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_RUN_ARENA: {
     badge: 'GEMINI 4 DUEL',
     title: 'Launch Live Red-Team vs. Blue-Team Duel',

@@ -491,6 +491,16 @@ export function registerFrontierOpsRoutes(
         (t.enabledApis || []).map((a) => ({ api: a })),
         (x) => x.api
       ),
+      bigqueryDatasets: diffByKey(
+        b.bigqueryDatasets || [],
+        t.bigqueryDatasets || [],
+        (x) => x.id
+      ),
+      serviceAccounts: diffByKey(
+        b.serviceAccounts || [],
+        t.serviceAccounts || [],
+        (x) => x.email
+      ),
     };
 
     const totalChanges = Object.values(diffs).reduce(
@@ -503,6 +513,7 @@ export function registerFrontierOpsRoutes(
     for (const item of diffs.iamBindings.added) {
       rollbackCommands.push({
         domain: 'IAM',
+        severity: item.role === 'roles/owner' || item.role === 'roles/editor' ? 'HIGH' : 'MEDIUM',
         reason: `Revert newly added binding ${item.member} -> ${item.role}`,
         command: `gcloud projects remove-iam-policy-binding ${projectId} --member="${item.member}" --role="${item.role}" --quiet`,
       });
@@ -510,6 +521,7 @@ export function registerFrontierOpsRoutes(
     for (const item of diffs.iamBindings.removed) {
       rollbackCommands.push({
         domain: 'IAM',
+        severity: 'MEDIUM',
         reason: `Restore removed binding ${item.member} -> ${item.role}`,
         command: `gcloud projects add-iam-policy-binding ${projectId} --member="${item.member}" --role="${item.role}" --quiet`,
       });
@@ -517,6 +529,7 @@ export function registerFrontierOpsRoutes(
     for (const fw of diffs.firewalls.added) {
       rollbackCommands.push({
         domain: 'VPC_FIREWALL',
+        severity: (fw.sourceRanges || []).includes('0.0.0.0/0') ? 'HIGH' : 'MEDIUM',
         reason: `Remove newly added firewall rule ${fw.name}`,
         command: `gcloud compute firewall-rules delete ${fw.name} --project=${projectId} --quiet`,
       });
@@ -524,9 +537,36 @@ export function registerFrontierOpsRoutes(
     for (const apiItem of diffs.enabledApis.added) {
       rollbackCommands.push({
         domain: 'API',
+        severity: 'LOW',
         reason: `Disable newly enabled API ${apiItem.api}`,
         command: `gcloud services disable ${apiItem.api} --project=${projectId} --quiet`,
       });
+    }
+    for (const apiItem of diffs.enabledApis.removed) {
+      rollbackCommands.push({
+        domain: 'API',
+        severity: 'MEDIUM',
+        reason: `Re-enable previously active API ${apiItem.api}`,
+        command: `gcloud services enable ${apiItem.api} --project=${projectId} --quiet`,
+      });
+    }
+    for (const sa of diffs.serviceAccounts.added) {
+      rollbackCommands.push({
+        domain: 'SERVICE_ACCOUNT',
+        severity: 'MEDIUM',
+        reason: `Disable newly created service account ${sa.email}`,
+        command: `gcloud iam service-accounts disable ${sa.email} --project=${projectId} --quiet`,
+      });
+    }
+    for (const bMod of diffs.buckets.modified) {
+      if (bMod.before?.ubla && !bMod.after?.ubla) {
+        rollbackCommands.push({
+          domain: 'STORAGE',
+          severity: 'HIGH',
+          reason: `Re-enable Uniform Bucket-Level Access on gs://${bMod.after.name}`,
+          command: `gcloud storage buckets update gs://${bMod.after.name} --uniform-bucket-level-access --project=${projectId} --quiet`,
+        });
+      }
     }
 
     // Live Cloud Audit Logs attribution ("git blame" for GCP)
@@ -546,7 +586,7 @@ export function registerFrontierOpsRoutes(
             resourceNames: [`projects/${projectId}`],
             filter: `logName="projects/${projectId}/logs/cloudaudit.googleapis.com%2Factivity" AND timestamp>="${startIso}"`,
             orderBy: 'timestamp desc',
-            pageSize: 20,
+            pageSize: 30,
           },
         }
       );
@@ -560,6 +600,16 @@ export function registerFrontierOpsRoutes(
     } catch {
       auditBlame = [];
     }
+
+    const principalCounts = {};
+    for (const entry of auditBlame) {
+      const p = entry.principalEmail || 'system';
+      principalCounts[p] = (principalCounts[p] || 0) + 1;
+    }
+    const topPrincipals = Object.entries(principalCounts)
+      .map(([email, count]) => ({ email, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
 
     return res.json({
       ok: true,
@@ -579,8 +629,9 @@ export function registerFrontierOpsRoutes(
       identical: baseSnap.fingerprint === targetSnap.fingerprint,
       totalChanges,
       diffs,
-      rollbackCommands: rollbackCommands.slice(0, 15),
+      rollbackCommands: rollbackCommands.slice(0, 20),
       auditBlame,
+      topPrincipals,
     });
   });
 
