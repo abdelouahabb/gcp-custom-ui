@@ -38352,6 +38352,10 @@ if (process.env.GEMINI_API_KEY) {
 
 const DEFAULT_2026_GEMINI_MODELS = [
   {
+    id: 'gemini-4-helium',
+    label: 'gemini-4-helium (Newest Dec 2026 · Next-Gen Flagship · 1M Unified)',
+  },
+  {
     id: 'gemini-4-carbon',
     label: 'gemini-4-carbon (Frontier Deep Reasoning · 1M Unified Context)',
   },
@@ -38584,8 +38588,8 @@ async function executeLiveDualEngineGemini({
   const isDeepRequested = lowerM.includes('carbon') || lowerM.includes('pro');
   const selectedModel = rawModel || 'gemini-4-neon';
   const baseCandidates = isDeepRequested
-    ? ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']
-    : ['gemini-4-neon', 'gemini-4-hydrogen', 'gemini-4-carbon'];
+    ? ['gemini-4-helium', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']
+    : ['gemini-4-neon', 'gemini-4-helium', 'gemini-4-hydrogen', 'gemini-4-carbon'];
   const candidateModels = Array.from(
     new Set([rawModel, ...baseCandidates].filter(Boolean))
   );
@@ -88091,8 +88095,8 @@ app.post('/api/project/:projectId/soc/ai-commander', async (req, res) => {
   const isDeepRequested = lowerM.includes('carbon') || lowerM.includes('pro');
   const selectedModel = rawModel || 'gemini-4-neon';
   const baseCandidates = isDeepRequested
-    ? ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']
-    : ['gemini-4-neon', 'gemini-4-hydrogen', 'gemini-4-carbon'];
+    ? ['gemini-4-helium', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']
+    : ['gemini-4-neon', 'gemini-4-helium', 'gemini-4-hydrogen', 'gemini-4-carbon'];
   const candidateModels = Array.from(
     new Set([rawModel, ...baseCandidates].filter(Boolean))
   );

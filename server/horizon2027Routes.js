@@ -303,7 +303,7 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
     const allowVertex = preferredProvider === 'VERTEX_AI_OAUTH' || preferredProvider === 'VERTEX_GCP' || preferredProvider === 'AUTO';
 
     if (allowApiKey && resolvedApiKey) {
-      const apiModels = [...new Set([model, 'gemini-4-neon', 'gemini-4-carbon'])];
+      const apiModels = [...new Set([model, 'gemini-4-helium', 'gemini-4-neon', 'gemini-4-carbon'])];
       for (const m of apiModels) {
         if (plan) break;
         try {

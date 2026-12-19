@@ -432,6 +432,7 @@ export default function AlloyDbDbaasWorkbench({
                 >
                   <option value="gemini-4-neon">gemini-4-neon (Fast)</option>
                   <option value="gemini-4-carbon">gemini-4-carbon (Deep)</option>
+                  <option value="gemini-4-helium">gemini-4-helium (Flagship)</option>
                   <option value="gemini-4-hydrogen">gemini-4-hydrogen (Lite)</option>
                 </select>
                 <button

@@ -18,6 +18,11 @@ const CUSTOM_MODELS_STORAGE_KEY = 'cloudpulse_custom_gemini_models_v1';
 
 export const BASE_GEMINI_MODELS = [
   {
+    id: 'gemini-4-helium',
+    label: 'gemini-4-helium (Newest Dec 2026 · Next-Gen Flagship · 1M)',
+    isBuiltIn: true,
+  },
+  {
     id: 'gemini-4-carbon',
     label: 'gemini-4-carbon (Frontier Deep Reasoning · 1M Unified)',
     isBuiltIn: true,

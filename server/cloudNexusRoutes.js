@@ -22,6 +22,7 @@ const httpAgent = new http.Agent({ family: 4, keepAlive: false });
 const gcp = axios.create({ httpsAgent, timeout: 15000, validateStatus: () => true });
 
 export const VERTEX_MODEL_CATALOG = [
+  { id: 'gemini-4-helium', label: 'Gemini 4 Helium (Newest Dec 2026 · Next-Gen Flagship · 1M)', inputUsdPer1M: 1.5, outputUsdPer1M: 9.0 },
   { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon (Frontier Deep Reasoning · 1M)', inputUsdPer1M: 2.0, outputUsdPer1M: 12.0 },
   { id: 'gemini-4-neon', label: 'Gemini 4 Neon (Low-Latency Agentic Coding · 1M)', inputUsdPer1M: 0.5, outputUsdPer1M: 3.0 },
   { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Ultra-Fast High-QPS RAG · 1M)', inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
@@ -845,10 +846,10 @@ function resolveModelCandidates(model) {
     return Array.from(new Set([m, 'gemini-3.8-flash-cyber', 'gemini-4-carbon', 'gemini-4-neon'].filter(Boolean)));
   }
   if (lower.includes('carbon') || lower.includes('argon')) {
-    return Array.from(new Set(['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen'].filter(Boolean)));
+    return Array.from(new Set(['gemini-4-helium', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen'].filter(Boolean)));
   }
   if (lower.includes('neon') || lower.includes('hydrogen')) {
-    return Array.from(new Set([m, 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-4-carbon'].filter(Boolean)));
+    return Array.from(new Set([m, 'gemini-4-helium', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-4-carbon'].filter(Boolean)));
   }
   if (lower.includes('pro')) {
     return Array.from(new Set(['gemini-4-carbon', 'gemini-4-neon'].filter(Boolean)));

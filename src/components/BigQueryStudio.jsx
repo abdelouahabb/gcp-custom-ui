@@ -3992,6 +3992,9 @@ LIMIT 25;`;
                 <option value="gemini-4-neon">
                   gemini-4-neon (Low-Latency Agentic SQL · 1M)
                 </option>
+                <option value="gemini-4-helium">
+                  gemini-4-helium (Newest Dec 2026 · Next-Gen Flagship · 1M)
+                </option>
                 <option value="gemini-4-hydrogen">
                   gemini-4-hydrogen (Ultra-Fast High-QPS SQL · 1M)
                 </option>

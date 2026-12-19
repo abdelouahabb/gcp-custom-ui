@@ -412,6 +412,7 @@ LIMIT 15`,
             className="px-2 py-1 rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 font-mono text-[11px] text-zinc-900 dark:text-zinc-100"
           >
             <option value="gemini-4-neon">gemini-4-neon</option>
+            <option value="gemini-4-helium">gemini-4-helium</option>
             <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
             <option value="gemini-4-carbon">gemini-4-carbon</option>
           </select>

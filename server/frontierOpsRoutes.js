@@ -73,7 +73,7 @@ async function callGemini4Json({
   apiKey = '',
   preferredModel = 'gemini-4-neon',
 }) {
-  const models = [...new Set([preferredModel, 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen'])];
+  const models = [...new Set([preferredModel, 'gemini-4-helium', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen'])];
 
   const mode = String(authMode || 'AUTO').toUpperCase();
   const allowApiKey = mode === 'AI_STUDIO_KEY' || mode === 'API_KEY' || mode === 'AUTO';
