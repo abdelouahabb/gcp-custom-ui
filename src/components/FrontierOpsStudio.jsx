@@ -654,12 +654,18 @@ export default function FrontierOpsStudio({
   // PILLAR 4: LIVE CLOUD FLIGHT RECORDER HUD STATE
   // =========================================================================
   const [frStreaming, setFrStreaming] = useState(true);
+  const [frIntervalSec, setFrIntervalSec] = useState(5);
   const [frBusy, setFrBusy] = useState(false);
   const [frSamples, setFrSamples] = useState([]);
   const [frLatest, setFrLatest] = useState(null);
   const [freezeBusy, setFreezeBusy] = useState(false);
   const [freezePlan, setFreezePlan] = useState(null);
   const [showFrExplainer, setShowFrExplainer] = useState(false);
+  const [frThresholds, setFrThresholds] = useState({
+    logKb: 10240, // 10 MB/hr
+    bqMb: 1024, // 1 GB recent scan
+    rssMb: 512, // 512 MB local RSS
+  });
 
   const exportTelemetryCsv = () => {
     if (frSamples.length === 0) return;
@@ -667,6 +673,73 @@ export default function FrontierOpsStudio({
     const rows = frSamples.map((s) => `${s.t},${s.logKb},${s.runReqs},${s.bqMb},${s.rssMb}`);
     downloadTextFile(`${projectId}-flight-recorder-telemetry.csv`, [header, ...rows].join('\n'), 'text/csv');
     notify(`Exported ${frSamples.length} telemetry samples to CSV`);
+  };
+
+  const activeBreaches = useMemo(() => {
+    if (!frLatest?.metrics) return [];
+    const m = frLatest.metrics;
+    const list = [];
+    if ((m.loggingKbLastHour || 0) > frThresholds.logKb) {
+      list.push({
+        id: 'LOG_SPIKE',
+        label: `Logging Ingest (${m.loggingKbLastHour} KB/h) exceeded ${frThresholds.logKb} KB/h guardrail`,
+        actionLabel: 'Inspect Noisy Logs in Shell',
+        cli: `gcloud logging read 'severity>=INFO' --project=${projectId} --limit=20 --format="table(timestamp,severity,logName)" --quiet`,
+      });
+    }
+    if ((m.bqMbProcessedRecent || 0) > frThresholds.bqMb) {
+      list.push({
+        id: 'BQ_SCAN_SPIKE',
+        label: `BigQuery Recent Scan (${m.bqMbProcessedRecent} MB) exceeded ${frThresholds.bqMb} MB guardrail`,
+        actionLabel: 'List Recent BQ Jobs in Shell',
+        cli: `bq ls -j -n 15 --project_id=${projectId}`,
+      });
+    }
+    if ((m.backendRssMb || 0) > frThresholds.rssMb) {
+      list.push({
+        id: 'RSS_HIGH',
+        label: `Backend RSS (${m.backendRssMb} MB) exceeded ${frThresholds.rssMb} MB guardrail`,
+        actionLabel: 'Check Local Node Process',
+        cli: `ps -o pid,rss,vsz,cmd -p $$`,
+      });
+    }
+    return list;
+  }, [frLatest, frThresholds, projectId]);
+
+  const exportBlackBoxDossier = () => {
+    if (!frLatest) return;
+    const m = frLatest.metrics || {};
+    const md = [
+      `# CloudPulse Flight Recorder Black-Box Incident Snapshot — \`${projectId}\``,
+      '',
+      `- **Captured At**: ${frLatest.timestamp}`,
+      `- **Sampling Cadence**: ${frIntervalSec}s (${frSamples.length} ring-buffer samples)`,
+      '',
+      '## Live Telemetry KPIs',
+      `- **Logging Ingest (1h)**: ${m.loggingKbLastHour ?? 0} KB (Guardrail: ${frThresholds.logKb} KB)`,
+      `- **Cloud Run Requests (1h)**: ${m.cloudRunRequestsLastHour ?? 0}`,
+      `- **BigQuery Scanned (Recent ${m.bqRecentJobs ?? 0} jobs)**: ${m.bqMbProcessedRecent ?? 0} MB (Guardrail: ${frThresholds.bqMb} MB)`,
+      `- **Local Backend RSS**: ${m.backendRssMb ?? 0} MB (Uptime: ${m.backendUptimeSec ?? 0}s, Guardrail: ${frThresholds.rssMb} MB)`,
+      '',
+      '## Active Threshold Breaches',
+      ...(activeBreaches.length > 0
+        ? activeBreaches.map((b) => `- **${b.id}**: ${b.label}`)
+        : ['- None — all live telemetry metrics are within configured guardrails.']),
+      '',
+      '## Local Emulator TCP Health',
+      ...(frLatest.emulators || []).map(
+        (e) => `- **${e.name}** (\`:${e.port}\`): ${e.up ? `UP (${e.latencyMs}ms)` : 'OFF'}`
+      ),
+      '',
+      '## Recent BigQuery Jobs',
+      ...(frLatest.recentBqJobs?.length
+        ? frLatest.recentBqJobs.map(
+            (j) => `- \`${j.jobId}\` (${j.location}) | **${j.state}** | ${j.mbProcessed} MB${j.errorReason ? ` | Error: ${j.errorReason}` : ''}`
+          )
+        : ['- No recent BigQuery jobs recorded.']),
+    ].join('\n');
+    downloadTextFile(`${projectId}-flight-recorder-blackbox.md`, md, 'text/markdown');
+    notify(`Exported ${projectId}-flight-recorder-blackbox.md`);
   };
 
   const pollFlightRecorder = useCallback(async () => {
@@ -703,9 +776,9 @@ export default function FrontierOpsStudio({
     if (activeTab !== 'FLIGHT_RECORDER') return;
     pollFlightRecorder();
     if (!frStreaming) return;
-    const id = setInterval(pollFlightRecorder, 5000);
+    const id = setInterval(pollFlightRecorder, frIntervalSec * 1000);
     return () => clearInterval(id);
-  }, [activeTab, frStreaming, pollFlightRecorder]);
+  }, [activeTab, frStreaming, frIntervalSec, pollFlightRecorder]);
 
   const generateFreezePlan = async () => {
     if (!projectId) return;
@@ -2659,6 +2732,25 @@ export default function FrontierOpsStudio({
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <div
+                data-feature-id="FOPS_FR_CADENCE_SELECT"
+                className="inline-flex items-center rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden text-[11px] font-bold"
+              >
+                {[5, 15, 30].map((sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() => setFrIntervalSec(sec)}
+                    className={`px-2 py-1.5 cursor-pointer ${
+                      frIntervalSec === sec
+                        ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    {sec}s
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
                 onClick={() => setFrStreaming((s) => !s)}
@@ -2666,7 +2758,7 @@ export default function FrontierOpsStudio({
                 className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs font-bold cursor-pointer"
               >
                 {frStreaming ? <Pause className="w-3.5 h-3.5 text-amber-500" /> : <Play className="w-3.5 h-3.5" />}
-                <span>{frStreaming ? 'Live 5s Stream: ON' : 'Stream Paused'}</span>
+                <span>{frStreaming ? `Live ${frIntervalSec}s: ON` : 'Stream Paused'}</span>
               </button>
               <button
                 type="button"
@@ -2843,12 +2935,100 @@ export default function FrontierOpsStudio({
             </div>
           )}
 
+          {/* Live Alert Guardrails Bar + Active Breach Banner */}
+          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span className="font-extrabold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+                <span>Live Anomaly Alert Guardrails</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold ${
+                    activeBreaches.length > 0
+                      ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  {activeBreaches.length > 0
+                    ? `${activeBreaches.length} Active Breach${activeBreaches.length === 1 ? '' : 'es'}`
+                    : 'All Within Guardrails'}
+                </span>
+              </span>
+              <div
+                data-feature-id="FOPS_FR_ALERT_THRESHOLDS"
+                className="flex flex-wrap items-center gap-3 text-[10.5px]"
+              >
+                <label className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-400">
+                  <span>Log &gt;</span>
+                  <input
+                    type="number"
+                    min={10}
+                    value={frThresholds.logKb}
+                    onChange={(e) =>
+                      setFrThresholds((t) => ({ ...t, logKb: Math.max(10, Number(e.target.value) || 0) }))
+                    }
+                    className="w-16 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-[10.5px]"
+                  />
+                  <span>KB/h</span>
+                </label>
+                <label className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-400">
+                  <span>BQ &gt;</span>
+                  <input
+                    type="number"
+                    min={1}
+                    value={frThresholds.bqMb}
+                    onChange={(e) =>
+                      setFrThresholds((t) => ({ ...t, bqMb: Math.max(1, Number(e.target.value) || 0) }))
+                    }
+                    className="w-16 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-[10.5px]"
+                  />
+                  <span>MB</span>
+                </label>
+                <label className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-400">
+                  <span>RSS &gt;</span>
+                  <input
+                    type="number"
+                    min={64}
+                    value={frThresholds.rssMb}
+                    onChange={(e) =>
+                      setFrThresholds((t) => ({ ...t, rssMb: Math.max(64, Number(e.target.value) || 0) }))
+                    }
+                    className="w-16 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-[10.5px]"
+                  />
+                  <span>MB</span>
+                </label>
+              </div>
+            </div>
+
+            {activeBreaches.length > 0 && (
+              <div className="space-y-1.5">
+                {activeBreaches.map((b) => (
+                  <div
+                    key={b.id}
+                    className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border border-red-500/40 bg-red-500/10 text-[11px]"
+                  >
+                    <span className="font-bold text-red-700 dark:text-red-300">{b.label}</span>
+                    {typeof onRunInShell === 'function' && (
+                      <button
+                        type="button"
+                        data-feature-id="FOPS_BTN_RUN_SHELL"
+                        onClick={() => onRunInShell(b.cli)}
+                        className="px-2 py-0.5 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                      >
+                        {b.actionLabel} →
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Live Telemetry Oscilloscope with Provenance Badge */}
           {oscilloscopeOption && (
             <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
                 <span className="font-bold text-zinc-700 dark:text-zinc-300">
-                  Live 5-Second Telemetry Oscilloscope ({frSamples.length}/20 ring buffer)
+                  Live {frIntervalSec}-Second Telemetry Oscilloscope ({frSamples.length}/20 ring buffer)
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold">
@@ -2866,6 +3046,147 @@ export default function FrontierOpsStudio({
                 </div>
               </div>
               <ReactECharts option={oscilloscopeOption} style={{ height: 260 }} />
+            </div>
+          )}
+
+          {/* 1-Click Incident Black-Box & SRE Quick-Actions Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+            <button
+              type="button"
+              disabled={snapBusy}
+              onClick={() => captureSnapshot('Flight-Recorder Incident Checkpoint')}
+              data-feature-id="FOPS_BTN_CAPTURE_SNAPSHOT"
+              className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold cursor-pointer disabled:opacity-50"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Camera className="w-3.5 h-3.5" />
+                <span>Seal Incident Baseline</span>
+              </span>
+              <span>→</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!frLatest}
+              onClick={exportBlackBoxDossier}
+              data-feature-id="FOPS_BTN_EXPORT_BLACKBOX_MD"
+              className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 font-bold cursor-pointer disabled:opacity-50"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-amber-500" />
+                <span>Export Black-Box (.md)</span>
+              </span>
+              <span>→</span>
+            </button>
+
+            {typeof onRunInShell === 'function' && (
+              <button
+                type="button"
+                data-feature-id="FOPS_BTN_RUN_SHELL"
+                onClick={() =>
+                  onRunInShell(
+                    `gcloud logging read 'severity>=ERROR' --project=${projectId} --limit=20 --format="table(timestamp,severity,resource.type,textPayload)" --quiet`
+                  )
+                }
+                className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 font-bold cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-red-500" />
+                  <span>Tail Live Errors ($ Shell)</span>
+                </span>
+                <span>→</span>
+              </button>
+            )}
+
+            {typeof onRunInShell === 'function' && (
+              <button
+                type="button"
+                data-feature-id="FOPS_BTN_RUN_SHELL"
+                onClick={() =>
+                  onRunInShell(
+                    `gcloud compute project-info describe --project=${projectId} --format="table(quotas.metric,quotas.usage,quotas.limit)" --quiet`
+                  )
+                }
+                className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 font-bold cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Activity className="w-3.5 h-3.5 text-blue-500" />
+                  <span>Check Project Quotas</span>
+                </span>
+                <span>→</span>
+              </button>
+            )}
+          </div>
+
+          {/* Live Recent BigQuery Jobs Drill-Down (when jobs exist) */}
+          {(frLatest?.recentBqJobs?.length || 0) > 0 && (
+            <div className="space-y-1.5 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              <div className="text-[11px] font-bold text-zinc-500">
+                Live Recent BigQuery Jobs ({frLatest.recentBqJobs.length}) — Inspect or Cancel in 1 Click
+              </div>
+              <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+                <table className="w-full text-left text-[11px]">
+                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
+                    <tr>
+                      <th className="px-2.5 py-1.5">Job ID</th>
+                      <th className="px-2.5 py-1.5">Location</th>
+                      <th className="px-2.5 py-1.5">State</th>
+                      <th className="px-2.5 py-1.5">Scanned</th>
+                      <th className="px-2.5 py-1.5">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                    {frLatest.recentBqJobs.map((j) => (
+                      <tr key={j.jobId} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
+                        <td className="px-2.5 py-1.5">
+                          <code className="font-mono text-[10.5px] text-zinc-900 dark:text-zinc-100">
+                            {j.jobId}
+                          </code>
+                        </td>
+                        <td className="px-2.5 py-1.5 text-zinc-500">{j.location}</td>
+                        <td className="px-2.5 py-1.5 font-bold">
+                          <span
+                            className={
+                              j.errorReason
+                                ? 'text-red-600 dark:text-red-400'
+                                : j.state === 'RUNNING'
+                                  ? 'text-amber-600 dark:text-amber-400'
+                                  : 'text-emerald-600 dark:text-emerald-400'
+                            }
+                          >
+                            {j.errorReason ? `ERR: ${j.errorReason}` : j.state}
+                          </span>
+                        </td>
+                        <td className="px-2.5 py-1.5 text-zinc-700 dark:text-zinc-300">
+                          {j.mbProcessed} MB
+                        </td>
+                        <td className="px-2.5 py-1.5 flex items-center gap-1.5">
+                          {typeof onRunInShell === 'function' && (
+                            <button
+                              type="button"
+                              data-feature-id="FOPS_BTN_RUN_SHELL"
+                              onClick={() => onRunInShell(j.inspectCli)}
+                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold cursor-pointer"
+                            >
+                              Inspect
+                            </button>
+                          )}
+                          {j.cancelCli && typeof onRunInShell === 'function' && (
+                            <button
+                              type="button"
+                              data-feature-id="FOPS_BTN_RUN_SHELL"
+                              onClick={() => onRunInShell(j.cancelCli)}
+                              className="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold cursor-pointer"
+                            >
+                              Cancel Job
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 

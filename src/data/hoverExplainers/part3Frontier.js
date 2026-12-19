@@ -4188,6 +4188,36 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_FR_CADENCE_SELECT: {
+    badge: 'POLLING CADENCE',
+    title: 'Switch Flight Recorder Sampling Interval (5s / 15s / 30s)',
+    whatItDoes:
+      'Adjusts how frequently the HUD polls Cloud Monitoring v3, BigQuery Jobs API, and local TCP emulator ports.',
+    enterpriseValue:
+      'Use 5s during active incidents for fine-grained spike detection, or 30s for low-quota background monitoring.',
+    gcpApis: 'GET /api/project/:id/frontier-ops/flight-recorder',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_FR_ALERT_THRESHOLDS: {
+    badge: 'LIVE SLO GUARDRAILS',
+    title: 'Configure Live Anomaly Alert Thresholds (Log KB/h, BQ MB, RSS MB)',
+    whatItDoes:
+      'Evaluates every live telemetry sample against your thresholds and triggers an immediate red Breach Banner with 1-click Shell remediation whenever a metric exceeds its guardrail.',
+    enterpriseValue:
+      'Turns the oscilloscope from a passive chart into an active early-warning SRE cockpit.',
+    gcpApis: 'Client-side real-time threshold evaluation',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_EXPORT_BLACKBOX_MD: {
+    badge: 'INCIDENT BLACK-BOX',
+    title: 'Export Live Incident Black-Box Dossier (.md)',
+    whatItDoes:
+      'Captures the current live telemetry KPIs, active threshold breaches, local emulator TCP latencies, and recent BigQuery jobs into a timestamped Markdown incident snapshot.',
+    enterpriseValue:
+      'Attach directly to incident war-rooms, PagerDuty post-mortems, or escalation handoffs.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_RUN_SHELL: {
     badge: 'LIVE SHELL DISPATCH',
     title: 'Send Verified Command to Interactive Shell',

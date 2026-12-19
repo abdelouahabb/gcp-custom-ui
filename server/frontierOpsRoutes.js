@@ -1360,11 +1360,28 @@ Return STRICT JSON with keys:
 
     let bqBytesProcessedRecent = 0;
     let bqRecentJobs = 0;
+    let recentBqJobList = [];
     if (bqJobsRes.status === 'fulfilled' && Array.isArray(bqJobsRes.value?.jobs)) {
       bqRecentJobs = bqJobsRes.value.jobs.length;
-      for (const j of bqJobsRes.value.jobs) {
-        bqBytesProcessedRecent += Number(j.statistics?.totalBytesProcessed || 0);
-      }
+      recentBqJobList = bqJobsRes.value.jobs.slice(0, 8).map((j) => {
+        const bytes = Number(j.statistics?.totalBytesProcessed || 0);
+        bqBytesProcessedRecent += bytes;
+        const jobId = j.jobReference?.jobId || j.id || 'unknown';
+        const location = j.jobReference?.location || 'US';
+        return {
+          jobId,
+          location,
+          state: j.state || 'DONE',
+          userEmail: j.user_email || '',
+          mbProcessed: Number((bytes / (1024 * 1024)).toFixed(2)),
+          errorReason: j.errorResult?.reason || null,
+          inspectCli: `bq show -j --format=prettyjson ${projectId}:${location}.${jobId}`,
+          cancelCli:
+            j.state === 'RUNNING'
+              ? `bq cancel --location=${location} ${projectId}:${jobId}`
+              : null,
+        };
+      });
     }
 
     const mem = process.memoryUsage();
@@ -1384,6 +1401,7 @@ Return STRICT JSON with keys:
         backendUptimeSec: Math.round(process.uptime()),
       },
       emulators,
+      recentBqJobs: recentBqJobList,
     });
   });
 
