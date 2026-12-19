@@ -116,16 +116,35 @@ export default function Horizon2027Studio({
   const [policyIgnoreConflicts, setPolicyIgnoreConflicts] = useState(false);
 
   // Pillar 5: Cloud Scientific Hypothesis & Live A/B Telemetry Lab
-  const [expHypothesis, setExpHypothesis] = useState(
-    'GCP Storage Global Edge achieves lower p50 latency than Compute Engine API and maintains p95 < 450ms'
-  );
   const [expTargetA, setExpTargetA] = useState('https://storage.googleapis.com/generate_204');
   const [expTargetB, setExpTargetB] = useState('https://compute.googleapis.com/');
   const [expSamples, setExpSamples] = useState(8);
   const [expP95Threshold, setExpP95Threshold] = useState(450);
+  const [expCustomHypothesis, setExpCustomHypothesis] = useState('');
   const [expBusy, setExpBusy] = useState(false);
   const [expData, setExpData] = useState(null);
   const [expTargets, setExpTargets] = useState([]);
+
+  const describeEndpoint = useCallback(
+    (rawUrl) => {
+      const match = expTargets.find((t) => t.url === rawUrl);
+      if (match?.label) return match.label;
+      try {
+        const u = new URL(rawUrl);
+        return u.hostname;
+      } catch {
+        return rawUrl || 'Target';
+      }
+    },
+    [expTargets]
+  );
+
+  const autoHypothesis = useMemo(
+    () =>
+      `${describeEndpoint(expTargetA)} is faster than ${describeEndpoint(expTargetB)} (lower p50) and stays under p95 < ${expP95Threshold}ms`,
+    [describeEndpoint, expTargetA, expTargetB, expP95Threshold]
+  );
+  const expHypothesis = expCustomHypothesis.trim() ? expCustomHypothesis : autoHypothesis;
   const [expHistory, setExpHistory] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(`cp_h2027_exp_${projectId || 'default'}`) || '[]');
@@ -1564,12 +1583,28 @@ export default function Horizon2027Studio({
             </div>
           </div>
 
-          <input
-            value={expHypothesis}
-            onChange={(e) => setExpHypothesis(e.target.value)}
-            placeholder="Formulate your quantitative hypothesis (H1)..."
-            className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs font-mono"
-          />
+          <div className="space-y-1 font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+              <label className="text-zinc-500 font-bold">
+                Test Assertion / Pass-Fail Claim (auto-updates with Target A, Target B &amp; p95 SLO — saved to Lab Notebook .md)
+              </label>
+              {expCustomHypothesis.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setExpCustomHypothesis('')}
+                  className="text-amber-600 dark:text-amber-400 hover:underline font-bold cursor-pointer"
+                >
+                  Reset to Auto-Sync
+                </button>
+              )}
+            </div>
+            <input
+              value={expCustomHypothesis ? expCustomHypothesis : autoHypothesis}
+              onChange={(e) => setExpCustomHypothesis(e.target.value)}
+              placeholder="Auto-generated from Target A, Target B, and p95 SLO..."
+              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+            />
+          </div>
 
           {expData && (
             <div data-testid="h2027-experiment-result" className="space-y-4 pt-2 border-t border-zinc-200 dark:border-zinc-800">
