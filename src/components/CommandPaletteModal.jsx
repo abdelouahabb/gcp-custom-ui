@@ -315,6 +315,20 @@ export default function CommandPaletteModal({
         }
       },
       {
+        id: 'open-horizon-2027-studio',
+        category: '2027 Horizon Studio (Star)',
+        title: 'Open 2027 Horizon Studio (Autonomous Intent Autopilot, Deprecation Radar, Carbon-Zero Arbiter & Agentic Zero-Trust)',
+        subtitle: 'Live Gemini 4 intent-to-plan DAG, 2027 platform cutoff gauge, live CFE% carbon placement matrix & Agent Identity GA Zero-Trust Mesh',
+        keywords: '2027 horizon autopilot intent deprecation radar carbon cfe sovereign agentic zero trust model armor future cloud',
+        badge: '2027 HORIZON',
+        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+        icon: Sparkles,
+        run: () => {
+          onSelectTab('HORIZON_2027', 'AUTOPILOT');
+          onClose();
+        }
+      },
+      {
         id: 'open-wave16-dr-gameday',
         category: '2026 Innovation Lab (Star)',
         title: 'Open Multi-Region DR GameDay & RTO/RPO Blackout Prover',

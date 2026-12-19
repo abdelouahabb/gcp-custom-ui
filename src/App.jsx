@@ -185,6 +185,9 @@ const LocalCloudEmulatorsStudio = lazy(() =>
 const CloudFlightDeckNexusStudio = lazy(() =>
   import('./components/CloudFlightDeckNexusStudio')
 );
+const Horizon2027Studio = lazy(() =>
+  import('./components/Horizon2027Studio')
+);
 const AutonomousCloudSocStudio = lazy(() =>
   import('./components/AutonomousCloudSocStudio')
 );
@@ -524,6 +527,11 @@ function CloudPulseCockpit() {
       ? initialUrlNav.tab
       : 'TERRAFORM_DRIFT'
   );
+  const [horizon2027SubTab, setHorizon2027SubTab] = useState(() =>
+    initialCanonicalStudio === 'HORIZON_2027' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'AUTOPILOT'
+  );
   const [vpcSubTab, setVpcSubTab] = useState(() =>
     initialCanonicalStudio === 'VPC_NETWORKS' && initialUrlNav.tab
       ? initialUrlNav.tab
@@ -618,6 +626,7 @@ function CloudPulseCockpit() {
     MCP_HUB: 'Google Cloud Remote MCP Hub',
     LOCAL_EMULATORS: 'Local Cloud Emulators Studio',
     CLOUD_NEXUS: 'Terraform & Vertex Eval (Flight-Deck Nexus) Studio',
+    HORIZON_2027: '2027 Horizon Studio (Autonomous Cloud, Readiness, Carbon & Agentic Zero-Trust)',
     CLOUD_STORAGE: 'Cloud Storage & WORM Studio',
     BIGQUERY_STUDIO: 'BigQuery Lakehouse Studio',
     BIGLAKE_STUDIO: 'BigLake & Apache Iceberg Studio',
@@ -742,6 +751,7 @@ function CloudPulseCockpit() {
       MANAGED_SPARK_STUDIO: managedSparkSubTab,
       LOCAL_EMULATORS: localEmulatorsSubTab,
       CLOUD_NEXUS: cloudNexusSubTab,
+      HORIZON_2027: horizon2027SubTab,
       VPC_NETWORKS: vpcSubTab,
       SOVEREIGN_STUDIO: sovereignSubTab,
       INNOVATION_LAB: innovationSubTab,
@@ -1349,6 +1359,7 @@ function CloudPulseCockpit() {
       'MCP_HUB',
       'LOCAL_EMULATORS',
       'CLOUD_NEXUS',
+      'HORIZON_2027',
       'GLOBAL_MAP',
       'VPC_NETWORKS',
       'VM_SSH',
@@ -1697,6 +1708,7 @@ function CloudPulseCockpit() {
     else if (studioId === 'MANAGED_SPARK_STUDIO') setManagedSparkSubTab(subId);
     else if (studioId === 'LOCAL_EMULATORS') setLocalEmulatorsSubTab(subId);
     else if (studioId === 'CLOUD_NEXUS') setCloudNexusSubTab(subId);
+    else if (studioId === 'HORIZON_2027') setHorizon2027SubTab(subId);
     else if (studioId === 'BIGLAKE_STUDIO') setBigLakeSubTab(subId);
     else if (studioId === 'ALLOYDB_STUDIO') setAlloyDbSubTab(subId);
     else if (studioId === 'BIGQUERY_STUDIO') setBigQuerySubTab(subId);
@@ -1772,6 +1784,8 @@ function CloudPulseCockpit() {
       ? localEmulatorsSubTab
       : activeTab === 'CLOUD_NEXUS'
       ? cloudNexusSubTab
+      : activeTab === 'HORIZON_2027'
+      ? horizon2027SubTab
       : activeTab === 'VPC_NETWORKS'
       ? vpcSubTab
       : activeTab === 'SOVEREIGN_STUDIO'
@@ -3030,6 +3044,14 @@ function CloudPulseCockpit() {
       isStar: true,
       tip: 'Cloud Flight-Deck Nexus (2-in-1): Live Cloud-to-Terraform Reverse-Compiler & ClickOps Drift Time-Machine, and Vertex AI Multi-Model Arena with LLM Judge & Red-Team Probe',
       icon: Compass,
+    },
+    {
+      id: 'HORIZON_2027',
+      group: 'COMMAND',
+      label: '2027 Horizon Studio',
+      isStar: true,
+      tip: 'CloudPulse 2027 Horizon Studio: Autonomous Intent Autopilot (Gemini 4), Live 2027 Deprecation Radar, Carbon-Zero & Sovereign FinOps Arbiter, and Agentic Identity Zero-Trust Mesh',
+      icon: Sparkles,
     },
     {
       id: 'GLOBAL_MAP',
@@ -5086,6 +5108,19 @@ function CloudPulseCockpit() {
                     onShowError={setErrorBanner}
                   />
                 </div>
+              )}
+
+              {activeTab === 'HORIZON_2027' && (
+                <Horizon2027Studio
+                  projectId={selectedProjectId}
+                  initialSubTab={horizon2027SubTab}
+                  subTabNonce={studioSubTabNonce}
+                  onSubTabChange={(subId) => setHorizon2027SubTab(subId)}
+                  onRunInShell={handleRunInShell}
+                  onNavigateTab={handleNavigateStudioTab}
+                  onShowToast={showToast}
+                  onShowError={setErrorBanner}
+                />
               )}
 
               {activeTab === 'CLOUD_STORAGE' && (

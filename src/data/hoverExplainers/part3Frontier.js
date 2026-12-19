@@ -2988,4 +2988,94 @@ export const part3Frontier = {
     gcpApis: 'GET /api/sdk/components-status',
     safetyMode: 'READ_ONLY',
   },
+  HORIZON_2027: {
+    badge: '2027 HORIZON STUDIO',
+    title: 'CloudPulse 2027 Horizon — Autonomous Cloud, Deprecation Radar, Carbon-Zero & Agentic Zero-Trust',
+    whatItDoes:
+      'Unifies four 2027-ready cloud control planes: Intent-to-Plan Autopilot (Gemini 4), Live 2027 Cutoff Radar, Carbon-Zero & Sovereign Placement Arbiter, and Agentic Identity Zero-Trust Mesh.',
+    enterpriseValue:
+      'Prepares your real GCP estate for 2027 runtime cutoffs, CFE% sustainability mandates, and non-human AI agent governance.',
+    gcpApis: 'POST /api/project/:id/horizon2027/*',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_TAB_AUTOPILOT: {
+    badge: '2027 INTENT AUTOPILOT',
+    title: 'Autonomous Multi-Agent Cloud Autopilot (Intent → Live Plan)',
+    whatItDoes:
+      'Grounds Gemini 4 in your live VMs, Cloud Run services, GCS buckets, Cloud SQL, and BigQuery datasets to synthesize a multi-step execution DAG with rollback commands.',
+    enterpriseValue:
+      'Replaces manual multi-console runbook drafting with live, estate-aware execution plans.',
+    gcpApis: 'POST /api/project/:id/horizon2027/autopilot-intent',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_TAB_READINESS: {
+    badge: '2027 CUTOFF RADAR',
+    title: 'Live 2027 Readiness & Deprecation Radar',
+    whatItDoes:
+      'Audits managed Python 3.14, Cloud Functions runtimes, Cloud SQL engine versions, GKE release channels, standing Owner/Editor IAM, and gsutil/Dataplex cutoffs.',
+    enterpriseValue:
+      'Prevents surprise 2027 breaking cutoffs with a real-time 0-100 readiness gauge and copyable remediation commands.',
+    gcpApis: 'POST /api/project/:id/horizon2027/readiness-radar',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_TAB_CARBON: {
+    badge: 'CARBON-ZERO ARBITER',
+    title: 'Carbon-Zero & Sovereign AI FinOps Arbiter',
+    whatItDoes:
+      'Maps your real deployed VMs, Cloud Run services, GCS buckets, and Cloud SQL instances onto live GCP CFE% and gCO2/kWh grid profiles within their sovereign boundaries.',
+    enterpriseValue:
+      'Quantifies exact carbon reductions and synthesizes sovereign-safe region migration commands.',
+    gcpApis: 'POST /api/project/:id/horizon2027/carbon-sovereign-arbiter',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_TAB_AGENTIC: {
+    badge: '2027 AGENTIC ZERO-TRUST',
+    title: 'Agentic Identity & MCP Zero-Trust Mesh Auditor',
+    whatItDoes:
+      'Probes GA Agent Identity auth providers, AI Semantic Governance policies, Model Armor data-residency floor settings, MCP servers, and over-privileged Service Accounts.',
+    enterpriseValue:
+      'Secures autonomous AI agents and MCP tool boundaries before production scale-out.',
+    gcpApis: 'POST /api/project/:id/horizon2027/agentic-zero-trust',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_SYNTHESIZE_PLAN: {
+    badge: 'GEMINI 4 PLANNER',
+    title: 'Synthesize Live 2027 Execution Plan',
+    whatItDoes:
+      'Collects live project inventory and generates an executable multi-step gcloud plan + collapsed Mermaid DAG.',
+    enterpriseValue:
+      'Produces verified, rollback-ready cloud operations tailored to your exact project resources.',
+    gcpApis: 'POST /api/project/:id/horizon2027/autopilot-intent',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_RUN_READINESS: {
+    badge: '2027 READINESS SCAN',
+    title: 'Rescan Live 2027 Deprecation & Cutoff Posture',
+    whatItDoes:
+      'Re-runs parallel REST and CLI checks across SDK 596.0.1, Functions, Cloud SQL, GKE, and IAM.',
+    enterpriseValue:
+      'Verifies immediately after remediation that your 2027 readiness score improves.',
+    gcpApis: 'POST /api/project/:id/horizon2027/readiness-radar',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_RUN_CARBON: {
+    badge: 'CARBON ESTATE SCAN',
+    title: 'Scan Live Workloads for Carbon-Zero Sovereign Placement',
+    whatItDoes:
+      'Discovers active VMs, Cloud Run services, GCS buckets, and SQL instances and computes CFE% optimization targets.',
+    enterpriseValue:
+      'Identifies high-carbon placements and generates exact same-sovereignty migration CLI commands.',
+    gcpApis: 'POST /api/project/:id/horizon2027/carbon-sovereign-arbiter',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_RUN_AGENTIC: {
+    badge: 'AGENTIC MESH AUDIT',
+    title: 'Run Live Agentic Identity & MCP Zero-Trust Audit',
+    whatItDoes:
+      'Queries Agent Identity, AI Semantic Governance, Model Armor Floor Settings, Agent Registry MCP servers, and IAM SA Owner/Editor bindings.',
+    enterpriseValue:
+      'Delivers a live 0-100 Agentic Zero-Trust posture score and 1-click SDK 596.0.1 hardening CLI.',
+    gcpApis: 'POST /api/project/:id/horizon2027/agentic-zero-trust',
+    safetyMode: 'READ_ONLY',
+  },
 };

@@ -28,6 +28,7 @@ import {
 } from './gcloudSdk596Routes.js';
 import { registerGcloudCliLabRoutes } from './gcloudCliLabRoutes.js';
 import { registerAlloydbDbaasRoutes } from './alloydbDbaasRoutes.js';
+import { registerHorizon2027Routes } from './horizon2027Routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -108533,6 +108534,12 @@ registerWave26FrontierRoutes(app, { getLocalOrMetadataAccessToken });
 registerWave27GovernanceRoutes(app, { getLocalOrMetadataAccessToken });
 registerGcloudSdk596Routes(app);
 registerAlloydbDbaasRoutes(app, { resolveRequestAuth, gcpFetch, recordFlightEvent });
+registerHorizon2027Routes(app, {
+  resolveRequestAuth,
+  gcpFetch,
+  classifyGcloudProbeError,
+  getInstalledGcloudSdkInfo,
+});
 
 app.get('/api/health', (_req, res) => {
   res.json({

@@ -2305,6 +2305,7 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/sdk596/dataplex-search') ||
       rawUrl.includes('/sdk596/governance-audit') ||
       rawUrl.includes('/sdk596/live-probe') ||
+      rawUrl.includes('/horizon2027/') ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&
         ['SEARCH_DATAPLEX_SEMANTIC_CATALOG', 'RUN_SPARK_LOG_RCA_DOCTOR'].includes(

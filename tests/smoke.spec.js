@@ -243,4 +243,47 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('2027 Horizon Studio (/horizon-2027) renders all 4 live pillars with zero runtime errors', async ({
+    page,
+    request,
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message || String(err));
+    });
+
+    const ctxRes = await request.get('http://127.0.0.1:4000/api/context');
+    const ctxJson = await ctxRes.json();
+    test.skip(!ctxJson.authenticated, 'Requires authenticated gcloud session');
+
+    await page.goto('/horizon-2027');
+    await expect(page).toHaveURL(/\/horizon-2027$/);
+    await expect(
+      page.getByText(/2027 HORIZON STUDIO/i).first()
+    ).toBeVisible();
+
+    // Switch to 2027 Deprecation Radar -> verify live scan renders checks
+    await page.getByRole('button', { name: /2027 Deprecation Radar/i }).click();
+    await expect(page).toHaveURL(/\/horizon-2027\/readiness$/);
+    await expect(
+      page.getByText(/Google Cloud CLI Managed Python 3\.14\+/i)
+    ).toBeVisible();
+
+    // Switch to Carbon-Zero Arbiter -> verify live CFE% table/regions render
+    await page.getByRole('button', { name: /Carbon-Zero & Sovereign Arbiter/i }).click();
+    await expect(page).toHaveURL(/\/horizon-2027\/carbon$/);
+    await expect(
+      page.getByText(/Top 2027 Ultra-Low-Carbon Sovereign Regions/i)
+    ).toBeVisible();
+
+    // Switch to Agentic Zero-Trust Mesh -> verify live posture score renders
+    await page.getByRole('button', { name: /Agentic Identity Zero-Trust Mesh/i }).click();
+    await expect(page).toHaveURL(/\/horizon-2027\/agentic$/);
+    await expect(
+      page.getByText(/Zero-Trust Score:/i)
+    ).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+  });
 });
