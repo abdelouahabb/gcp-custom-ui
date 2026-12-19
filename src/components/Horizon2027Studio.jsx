@@ -311,6 +311,22 @@ export default function Horizon2027Studio({
     }
   }, [initialSubTab, subTabNonce]);
 
+  // Reset per-project live scan caches & reload experiment history on project switch
+  useEffect(() => {
+    setAutopilotData(null);
+    setStepVerifyMap({});
+    setReadinessData(null);
+    setCarbonData(null);
+    setAgenticData(null);
+    setExpData(null);
+    try {
+      const saved = JSON.parse(localStorage.getItem(`cp_h2027_exp_${projectId || 'default'}`) || '[]');
+      setExpHistory(Array.isArray(saved) ? saved : []);
+    } catch {
+      setExpHistory([]);
+    }
+  }, [projectId]);
+
   const switchTab = (nextId) => {
     setActiveTab(nextId);
     onSubTabChange?.(nextId);
