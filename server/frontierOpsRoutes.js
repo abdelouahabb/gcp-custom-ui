@@ -893,55 +893,106 @@ Return STRICT JSON with keys:
     }
     const capture = await captureLiveProjectState({ projectId, token, gcpFetch });
     const st = capture.state;
+
+    // Rank real single points of failure (SPOFs) from live 9-domain state (zero extra API calls)
     const resources = [
-      ...st.serviceAccounts.map((sa) => ({
-        type: 'SERVICE_ACCOUNT',
-        id: sa.email,
-        label: `Service Account: ${sa.email}`,
-      })),
-      ...st.firewalls.map((fw) => ({
-        type: 'VPC_FIREWALL',
-        id: fw.name,
-        label: `VPC Firewall: ${fw.name} (${fw.network})`,
-      })),
+      ...st.serviceAccounts.map((sa) => {
+        const roleCount = st.iamBindings.filter((b) => b.member === `serviceAccount:${sa.email}`).length;
+        const vmCount = st.vms.filter((v) => v.serviceAccounts.includes(sa.email)).length;
+        const runCount = st.cloudRunServices.filter((s) => s.serviceAccount === sa.email).length;
+        const score = roleCount * 12 + vmCount * 20 + runCount * 20 + (sa.disabled ? 0 : 10);
+        return {
+          type: 'SERVICE_ACCOUNT',
+          id: sa.email,
+          label: `Service Account: ${sa.email}`,
+          spofScore: score,
+          riskTag: vmCount + runCount > 0 ? `${vmCount + runCount} workloads · ${roleCount} roles` : `${roleCount} IAM roles`,
+        };
+      }),
+      ...st.firewalls.map((fw) => {
+        const affectedVms = st.vms.filter(
+          (v) =>
+            v.network === fw.network &&
+            (fw.targetTags.length === 0 || v.tags.some((tg) => fw.targetTags.includes(tg)))
+        ).length;
+        const isOpen = !fw.disabled && fw.sourceRanges.includes('0.0.0.0/0');
+        return {
+          type: 'VPC_FIREWALL',
+          id: fw.name,
+          label: `VPC Firewall: ${fw.name} (${fw.network})`,
+          spofScore: affectedVms * 18 + (isOpen ? 25 : 8),
+          riskTag: isOpen ? `0.0.0.0/0 · ${affectedVms} VMs` : `${affectedVms} VMs on ${fw.network}`,
+        };
+      }),
       ...st.cloudRunServices.map((s) => ({
         type: 'CLOUD_RUN',
         id: `${s.region}/${s.name}`,
         label: `Cloud Run: ${s.name} (${s.region})`,
+        spofScore: s.ingress === 'INGRESS_TRAFFIC_ALL' ? 45 : 28,
+        riskTag: s.ingress === 'INGRESS_TRAFFIC_ALL' ? 'Public HTTP edge' : 'Internal service',
       })),
       ...st.vms.map((v) => ({
         type: 'GCE_VM',
         id: `${v.zone}/${v.name}`,
         label: `Compute VM: ${v.name} (${v.zone})`,
+        spofScore: v.status === 'RUNNING' ? 40 : 12,
+        riskTag: `${v.status} · ${v.machineType}`,
       })),
       ...st.buckets.map((b) => ({
         type: 'GCS_BUCKET',
         id: b.name,
         label: `GCS Bucket: gs://${b.name} (${b.location})`,
+        spofScore: 35 + (b.ubla ? 0 : 10),
+        riskTag: `${b.storageClass} · ${b.location}`,
       })),
       ...st.bigqueryDatasets.map((d) => ({
         type: 'BQ_DATASET',
         id: d.id,
         label: `BigQuery Dataset: ${d.id} (${d.location})`,
+        spofScore: 38,
+        riskTag: `Analytical dataset (${d.location})`,
       })),
       ...st.sqlInstances.map((s) => ({
         type: 'CLOUD_SQL',
         id: s.name,
         label: `Cloud SQL: ${s.name} (${s.region})`,
+        spofScore: 65,
+        riskTag: `Primary DB (${s.databaseVersion})`,
       })),
-      ...[...new Set(st.iamBindings.map((b) => b.member))].slice(0, 30).map((member) => ({
-        type: 'IAM_PRINCIPAL',
-        id: member,
-        label: `IAM Principal: ${member}`,
-      })),
-      ...st.enabledApis.map((api) => ({
-        type: 'GCP_API',
-        id: api,
-        label: `Enabled API: ${api}`,
-      })),
+      ...[...new Set(st.iamBindings.map((b) => b.member))].slice(0, 30).map((member) => {
+        const roles = st.iamBindings.filter((b) => b.member === member).map((b) => b.role);
+        const hasAdmin = roles.some((r) => r === 'roles/owner' || r === 'roles/editor');
+        return {
+          type: 'IAM_PRINCIPAL',
+          id: member,
+          label: `IAM Principal: ${member}`,
+          spofScore: (hasAdmin ? 55 : 15) + roles.length * 8,
+          riskTag: hasAdmin ? `Standing Owner/Editor (${roles.length} roles)` : `${roles.length} IAM roles`,
+        };
+      }),
+      ...st.enabledApis.map((api) => {
+        const isCore = /^(iam|cloudresourcemanager|compute|storage|bigquery|run|sqladmin|logging|monitoring)\.googleapis\.com$/.test(api);
+        return {
+          type: 'GCP_API',
+          id: api,
+          label: `Enabled API: ${api}`,
+          spofScore: isCore ? 42 : 14,
+          riskTag: isCore ? 'Core control-plane API' : 'Project API',
+        };
+      }),
     ];
 
-    return res.json({ ok: true, projectId, totalResources: resources.length, resources });
+    const topSpofs = [...resources]
+      .sort((a, b) => (b.spofScore || 0) - (a.spofScore || 0))
+      .slice(0, 5);
+
+    return res.json({
+      ok: true,
+      projectId,
+      totalResources: resources.length,
+      resources,
+      topSpofs,
+    });
   });
 
   app.post('/api/project/:projectId/frontier-ops/blast-radius/simulate', async (req, res) => {
@@ -1132,34 +1183,78 @@ Return STRICT JSON with keys:
     const severity =
       tier1.length >= 4 ? 'CRITICAL' : tier1.length >= 2 ? 'HIGH' : tier1.length === 1 ? 'MEDIUM' : 'LOW';
 
-    const safeRunbook = [
-      `1. Capture a CloudPulse Time-Machine snapshot before executing ${failureMode} on ${resourceId}.`,
-      `2. Verify zero active callers in Cloud Audit Logs for the last 24h before proceeding.`,
-      `3. Prefer soft-disable or traffic drain over hard deletion for ${resourceType} (${resourceId}).`,
-      `4. Monitor Error Rate & p95 latency in the Flight Recorder HUD for 15 minutes post-change.`,
-    ];
+    const modeActionVerb =
+      failureMode === 'OUTAGE'
+        ? 'regional outage / unavailability'
+        : failureMode === 'REVOKE_IAM'
+          ? 'IAM permission revocation'
+          : 'deletion';
+
+    const reversibility =
+      failureMode === 'OUTAGE'
+        ? 'TRANSIENT (Failover / Traffic Reroute Required)'
+        : failureMode === 'REVOKE_IAM'
+          ? 'REVERSIBLE (< 60s via IAM Policy Re-Grant)'
+          : resourceType === 'GCS_BUCKET' || resourceType === 'BQ_DATASET' || resourceType === 'CLOUD_SQL'
+            ? 'HIGH RISK — DATA LOSS POSSIBLE (Verify Soft-Delete / Backup First)'
+            : resourceType === 'SERVICE_ACCOUNT'
+              ? 'SOFT-REVERSIBLE (30-day undelete window, IAM bindings lost)'
+              : 'REVERSIBLE (Re-create or Re-enable via IaC / gcloud)';
+
+    const safeRunbook =
+      failureMode === 'OUTAGE'
+        ? [
+            `1. Confirm active health status & error rates for ${resourceId} in the Flight Recorder HUD.`,
+            `2. Shift traffic or activate secondary region / read-replica failover for ${resourceType} (${resourceId}).`,
+            `3. Check Google Cloud Service Health and Cloud Audit Logs for correlated control-plane events.`,
+            `4. Once primary recovers, verify p95 latency & error budget before draining failover capacity.`,
+          ]
+        : failureMode === 'REVOKE_IAM'
+          ? [
+              `1. Capture a Time-Machine baseline snapshot so exact IAM bindings can be restored in 1 click.`,
+              `2. Query Live Audit Log git blame (last 7d) to verify whether ${resourceId} actively used these roles.`,
+              `3. Prefer IAM Deny/Condition or PAM JIT grant over abrupt revocation for ${resourceId}.`,
+              `4. Keep the Recovery CLI ready below to re-grant permissions in < 60s if 403s spike.`,
+            ]
+          : [
+              `1. Capture a CloudPulse Time-Machine snapshot before executing ${modeActionVerb} on ${resourceId}.`,
+              `2. Verify zero active callers in Cloud Audit Logs for the last 24h before proceeding.`,
+              `3. Prefer soft-disable or traffic drain over hard deletion for ${resourceType} (${resourceId}).`,
+              `4. Monitor Error Rate & p95 latency in the Flight Recorder HUD for 15 minutes post-change.`,
+            ];
 
     let preChangeVerifyCli = `gcloud projects describe ${projectId} --quiet`;
+    let recoveryCli = `# Restore from CloudPulse Time-Machine baseline or Terraform state for ${resourceId}`;
     if (resourceType === 'SERVICE_ACCOUNT') {
       preChangeVerifyCli = `gcloud iam service-accounts describe ${resourceId} --project=${projectId} --quiet`;
+      recoveryCli = `gcloud iam service-accounts enable ${resourceId} --project=${projectId} --quiet`;
     } else if (resourceType === 'VPC_FIREWALL') {
       preChangeVerifyCli = `gcloud compute firewall-rules describe ${resourceId} --project=${projectId} --quiet`;
+      recoveryCli = `gcloud compute firewall-rules update ${resourceId} --no-disabled --project=${projectId} --quiet`;
     } else if (resourceType === 'CLOUD_RUN') {
       const [reg, svcName] = String(resourceId).split('/');
       preChangeVerifyCli = `gcloud run services describe ${svcName || resourceId} --region=${reg || 'us-central1'} --project=${projectId} --quiet`;
+      recoveryCli = `gcloud run services update-traffic ${svcName || resourceId} --to-latest --region=${reg || 'us-central1'} --project=${projectId} --quiet`;
     } else if (resourceType === 'GCE_VM') {
       const [zn, vmName] = String(resourceId).split('/');
       preChangeVerifyCli = `gcloud compute instances describe ${vmName || resourceId} --zone=${zn || 'us-central1-a'} --project=${projectId} --quiet`;
+      recoveryCli = `gcloud compute instances start ${vmName || resourceId} --zone=${zn || 'us-central1-a'} --project=${projectId} --quiet`;
     } else if (resourceType === 'GCS_BUCKET') {
       preChangeVerifyCli = `gcloud storage buckets describe gs://${resourceId} --project=${projectId} --quiet`;
+      recoveryCli = `gcloud storage objects list gs://${resourceId}/** --soft-deleted --project=${projectId}`;
     } else if (resourceType === 'BQ_DATASET') {
       preChangeVerifyCli = `bq show --format=prettyjson ${projectId}:${resourceId}`;
+      recoveryCli = `# BigQuery Time-Travel recovery (up to 7 days): bq cp ${projectId}:${resourceId}.TABLE@-3600000 ${projectId}:${resourceId}.TABLE_RESTORED`;
     } else if (resourceType === 'CLOUD_SQL') {
       preChangeVerifyCli = `gcloud sql instances describe ${resourceId} --project=${projectId} --quiet`;
+      recoveryCli = `gcloud sql backups list --instance=${resourceId} --project=${projectId} --quiet`;
     } else if (resourceType === 'IAM_PRINCIPAL') {
+      const topRole = st.iamBindings.find((b) => b.member === resourceId)?.role || 'roles/viewer';
       preChangeVerifyCli = `gcloud projects get-iam-policy ${projectId} --flatten="bindings[].members" --filter="bindings.members:${resourceId}" --format="table(bindings.role,bindings.members)" --quiet`;
+      recoveryCli = `gcloud projects add-iam-policy-binding ${projectId} --member="${resourceId}" --role="${topRole}" --quiet`;
     } else if (resourceType === 'GCP_API') {
       preChangeVerifyCli = `gcloud services list --enabled --filter="config.name:${resourceId}" --project=${projectId} --quiet`;
+      recoveryCli = `gcloud services enable ${resourceId} --project=${projectId} --quiet`;
     }
 
     const mermaidLines = [
@@ -1181,11 +1276,13 @@ Return STRICT JSON with keys:
       resourceId,
       failureMode,
       severity,
+      reversibility,
       tier1Count: tier1.length,
       tier2Count: tier2.length,
       tier1,
       tier2,
       preChangeVerifyCli,
+      recoveryCli,
       graph: { nodes, links },
       safeRunbook,
       mermaidGraph: mermaidLines.join('\n'),

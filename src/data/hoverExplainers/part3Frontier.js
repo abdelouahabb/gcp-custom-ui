@@ -4048,6 +4048,26 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_BR_SPOF_CARD: {
+    badge: 'RANKED LIVE SPOF',
+    title: 'Simulate Top Single Point of Failure (SPOF) in 1 Click',
+    whatItDoes:
+      'Ranked automatically from your live 9-domain GCP state (IAM Owner/Editor bindings, 0.0.0.0/0 firewalls, shared service accounts, Cloud SQL primaries, and core APIs). Click to run an instant dry-run simulation.',
+    enterpriseValue:
+      'Highlights the highest-risk single points of failure without having to guess which resource to test.',
+    gcpApis: 'GET /blast-radius/resources + POST /blast-radius/simulate',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BR_HISTORY_REOPEN: {
+    badge: 'SCENARIO COMPARISON',
+    title: 'Re-Open Prior What-If Simulation Without Re-Running',
+    whatItDoes:
+      'Restores this previously simulated target, failure mode, ECharts dependency graph, and DR runbook so you can compare blast radius across multiple scenarios side by side.',
+    enterpriseValue:
+      'Speeds up architecture trade-off reviews and change-advisory board (CAB) planning.',
+    gcpApis: 'Client-side Session History',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_TOGGLE_STREAM: {
     badge: 'LIVE 5S OSCILLOSCOPE',
     title: 'Pause or Resume Live 5-Second Telemetry Stream',

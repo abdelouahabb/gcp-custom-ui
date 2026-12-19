@@ -197,8 +197,11 @@ export default function FrontierOpsStudio({
     setArenaData(null);
     setArenaSeverityFilter('ALL');
     setBrResources([]);
+    setBrTopSpofs([]);
+    setBrSearch('');
     setBrSelectedKey('');
     setBrData(null);
+    setBrHistory([]);
     setFrSamples([]);
     setFrLatest(null);
     setFreezePlan(null);
@@ -509,11 +512,14 @@ export default function FrontierOpsStudio({
   // PILLAR 3: INTERACTIVE "WHAT-IF" BLAST-RADIUS SIMULATOR STATE
   // =========================================================================
   const [brResources, setBrResources] = useState([]);
+  const [brTopSpofs, setBrTopSpofs] = useState([]);
+  const [brSearch, setBrSearch] = useState('');
   const [brSelectedKey, setBrSelectedKey] = useState('');
   const [brFailureMode, setBrFailureMode] = useState('DELETE');
   const [brBusy, setBrBusy] = useState(false);
   const [brLoadingRes, setBrLoadingRes] = useState(false);
   const [brData, setBrData] = useState(null);
+  const [brHistory, setBrHistory] = useState([]);
   const [showBrExplainer, setShowBrExplainer] = useState(false);
 
   const loadBlastResources = useCallback(async () => {
@@ -524,9 +530,12 @@ export default function FrontierOpsStudio({
         `/api/project/${encodeURIComponent(projectId)}/frontier-ops/blast-radius/resources`
       );
       const list = Array.isArray(data?.resources) ? data.resources : [];
+      const spofs = Array.isArray(data?.topSpofs) ? data.topSpofs : list.slice(0, 5);
       setBrResources(list);
+      setBrTopSpofs(spofs);
       if (list.length > 0 && !brSelectedKey) {
-        setBrSelectedKey(`${list[0].type}::${list[0].id}`);
+        const firstPick = spofs[0] || list[0];
+        setBrSelectedKey(`${firstPick.type}::${firstPick.id}`);
       }
     } catch {
       // ignore
@@ -552,6 +561,11 @@ export default function FrontierOpsStudio({
         { resourceType, resourceId, failureMode: brFailureMode }
       );
       setBrData(data);
+      setBrHistory((prev) => {
+        const key = `${data.resourceType}::${data.resourceId}::${data.failureMode}`;
+        const next = [{ ...data, simulatedAt: new Date().toISOString(), _key: key }, ...prev.filter((x) => x._key !== key)];
+        return next.slice(0, 6);
+      });
       notify(
         `Blast-radius simulated (${data?.severity}): ${data?.tier1Count || 0} Tier-1 + ${data?.tier2Count || 0} Tier-2 impacts`
       );
@@ -570,10 +584,16 @@ export default function FrontierOpsStudio({
       `- **Target Resource**: \`${brData.resourceType}: ${brData.resourceId}\``,
       `- **Simulated Event**: \`${brData.failureMode}\``,
       `- **Blast Severity**: **${brData.severity}** (${brData.tier1Count} Tier-1 Direct / ${brData.tier2Count} Tier-2 Cascading)`,
+      `- **Reversibility**: ${brData.reversibility || 'Verify backup/IaC before change'}`,
       '',
       '## Pre-Change Read-Only Verification CLI',
       '```bash',
       brData.preChangeVerifyCli || `gcloud projects describe ${projectId} --quiet`,
+      '```',
+      '',
+      '## Recovery / Undo CLI',
+      '```bash',
+      brData.recoveryCli || `# Restore ${brData.resourceId} via Time-Machine baseline or Terraform`,
       '```',
       '',
       '## Tier-1 Direct Impacts',
@@ -749,13 +769,22 @@ export default function FrontierOpsStudio({
   }, [frSamples]);
 
   const groupedBrResources = useMemo(() => {
+    const q = brSearch.trim().toLowerCase();
     const map = new Map();
     for (const r of brResources) {
+      if (
+        q &&
+        !String(r.label || '').toLowerCase().includes(q) &&
+        !String(r.type || '').toLowerCase().includes(q) &&
+        !String(r.riskTag || '').toLowerCase().includes(q)
+      ) {
+        continue;
+      }
       if (!map.has(r.type)) map.set(r.type, []);
       map.get(r.type).push(r);
     }
     return [...map.entries()];
-  }, [brResources]);
+  }, [brResources, brSearch]);
 
   return (
     <div className="space-y-4">
@@ -2136,7 +2165,21 @@ export default function FrontierOpsStudio({
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end text-xs p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
-            <div className="md:col-span-6">
+            <div className="md:col-span-3">
+              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                Filter Targets ({brResources.length})
+              </label>
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  value={brSearch}
+                  onChange={(e) => setBrSearch(e.target.value)}
+                  placeholder="Search API, IAM, VM, bucket..."
+                  className="w-full pl-8 pr-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                />
+              </div>
+            </div>
+            <div className="md:col-span-4">
               <label className="block text-[10px] text-zinc-500 font-bold mb-1">
                 Live GCP Resource Target
               </label>
@@ -2147,7 +2190,11 @@ export default function FrontierOpsStudio({
                 className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
               >
                 {groupedBrResources.length === 0 && (
-                  <option value="">Discovering live project resources...</option>
+                  <option value="">
+                    {brResources.length > 0
+                      ? 'No resources match your filter...'
+                      : 'Discovering live project resources...'}
+                  </option>
                 )}
                 {groupedBrResources.map(([type, items]) => (
                   <optgroup key={type} label={`${type} (${items.length})`}>
@@ -2160,7 +2207,7 @@ export default function FrontierOpsStudio({
                 ))}
               </select>
             </div>
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <label className="block text-[10px] text-zinc-500 font-bold mb-1">
                 Simulated Event
               </label>
@@ -2189,29 +2236,47 @@ export default function FrontierOpsStudio({
             </div>
           </div>
 
-          {/* 1-Click Quick-Pick Live Targets */}
-          {brResources.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
-              <span className="text-zinc-500 font-bold">Quick-Test Live Targets:</span>
-              {brResources.slice(0, 5).map((r) => {
-                const k = `${r.type}::${r.id}`;
-                const active = brSelectedKey === k;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    disabled={brBusy}
-                    onClick={() => runBlastSimulation(k)}
-                    className={`px-2 py-0.5 rounded-full border font-semibold cursor-pointer truncate max-w-[240px] ${
-                      active
-                        ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                        : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
-                    }`}
-                  >
-                    {r.label}
-                  </button>
-                );
-              })}
+          {/* Ranked Top-5 Live Single Points of Failure (SPOFs) */}
+          {brTopSpofs.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold text-zinc-500">
+                Top Live Single Points of Failure (SPOFs) — Click any target to simulate immediately
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                {brTopSpofs.map((r) => {
+                  const k = `${r.type}::${r.id}`;
+                  const active = brSelectedKey === k;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      disabled={brBusy}
+                      data-feature-id="FOPS_BR_SPOF_CARD"
+                      onClick={() => runBlastSimulation(k)}
+                      className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer disabled:opacity-50 ${
+                        active
+                          ? 'border-amber-500 bg-amber-500/10'
+                          : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 hover:border-amber-500/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 text-[10px]">
+                        <span className="font-extrabold text-amber-700 dark:text-amber-300 truncate">
+                          {r.type}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-300 font-bold shrink-0">
+                          Risk {r.spofScore || 0}
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100 truncate mt-1">
+                        {r.id}
+                      </div>
+                      <div className="text-[10px] text-zinc-500 truncate mt-0.5">
+                        {r.riskTag || 'Live dependency target'}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -2337,22 +2402,51 @@ export default function FrontierOpsStudio({
                   )}
                 </div>
 
-                <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-1.5">
-                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
-                    Safe-Decommission &amp; DR Runbook
+                <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                      Safe-Decommission &amp; DR Runbook
+                    </span>
+                    {brData.reversibility && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold">
+                        {brData.reversibility.split('(')[0].trim()}
+                      </span>
+                    )}
                   </div>
                   {(brData.safeRunbook || []).map((step, i) => (
                     <div key={i} className="text-[11px] text-zinc-700 dark:text-zinc-300">
                       {step}
                     </div>
                   ))}
-                  {brData.preChangeVerifyCli && (
-                    <div className="pt-1.5 border-t border-zinc-200 dark:border-zinc-800">
-                      <div className="text-[10px] font-bold text-zinc-500 mb-1">
-                        Pre-Change Verification CLI:
+                  {brData.recoveryCli && (
+                    <div className="pt-1.5 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                          Emergency Recovery / Undo CLI:
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {typeof onRunInShell === 'function' && !brData.recoveryCli.startsWith('#') && (
+                            <button
+                              type="button"
+                              data-feature-id="FOPS_BTN_RUN_SHELL"
+                              onClick={() => onRunInShell(brData.recoveryCli)}
+                              className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[9.5px] font-bold cursor-pointer"
+                            >
+                              $ Shell
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            data-feature-id="FOPS_BTN_COPY_CLI"
+                            onClick={() => copyText(brData.recoveryCli, 'recovery CLI')}
+                            className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[9.5px] font-bold cursor-pointer"
+                          >
+                            Copy
+                          </button>
+                        </div>
                       </div>
                       <code className="font-mono text-[10px] text-zinc-800 dark:text-zinc-200 break-all block">
-                        {brData.preChangeVerifyCli}
+                        {brData.recoveryCli}
                       </code>
                     </div>
                   )}
@@ -2366,6 +2460,73 @@ export default function FrontierOpsStudio({
                   defaultExpanded={false}
                 />
               )}
+            </div>
+          )}
+
+          {/* Recent What-If Simulations Comparison Ledger */}
+          {brHistory.length > 1 && (
+            <div className="space-y-1.5 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+              <div className="text-[11px] font-bold text-zinc-500">
+                Session What-If Comparison Ledger ({brHistory.length} scenarios — click any row to compare)
+              </div>
+              <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+                <table className="w-full text-left text-[11px]">
+                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
+                    <tr>
+                      <th className="px-2.5 py-1.5">Target Resource</th>
+                      <th className="px-2.5 py-1.5">Event</th>
+                      <th className="px-2.5 py-1.5">Severity</th>
+                      <th className="px-2.5 py-1.5">Tier-1 / Tier-2</th>
+                      <th className="px-2.5 py-1.5">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                    {brHistory.map((h) => {
+                      const isCurrent =
+                        brData &&
+                        brData.resourceId === h.resourceId &&
+                        brData.failureMode === h.failureMode;
+                      return (
+                        <tr
+                          key={h._key}
+                          className={
+                            isCurrent
+                              ? 'bg-amber-500/10'
+                              : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/40'
+                          }
+                        >
+                          <td className="px-2.5 py-1.5 font-bold text-zinc-900 dark:text-zinc-100">
+                            {h.resourceType}: {h.resourceId}
+                          </td>
+                          <td className="px-2.5 py-1.5 text-zinc-600 dark:text-zinc-400">
+                            {h.failureMode}
+                          </td>
+                          <td className="px-2.5 py-1.5 font-extrabold text-amber-700 dark:text-amber-300">
+                            {h.severity}
+                          </td>
+                          <td className="px-2.5 py-1.5 text-zinc-600 dark:text-zinc-400">
+                            {h.tier1Count} direct / {h.tier2Count} cascading
+                          </td>
+                          <td className="px-2.5 py-1.5">
+                            <button
+                              type="button"
+                              data-feature-id="FOPS_BR_HISTORY_REOPEN"
+                              onClick={() => {
+                                setBrSelectedKey(`${h.resourceType}::${h.resourceId}`);
+                                setBrFailureMode(h.failureMode);
+                                setBrData(h);
+                              }}
+                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-[10px] font-bold cursor-pointer"
+                            >
+                              {isCurrent ? 'Viewing' : 'Open Graph'}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
