@@ -514,6 +514,7 @@ export default function FrontierOpsStudio({
   const [brBusy, setBrBusy] = useState(false);
   const [brLoadingRes, setBrLoadingRes] = useState(false);
   const [brData, setBrData] = useState(null);
+  const [showBrExplainer, setShowBrExplainer] = useState(false);
 
   const loadBlastResources = useCallback(async () => {
     if (!projectId) return;
@@ -538,9 +539,11 @@ export default function FrontierOpsStudio({
     if (activeTab === 'BLAST_RADIUS') loadBlastResources();
   }, [activeTab, loadBlastResources]);
 
-  const runBlastSimulation = async () => {
-    if (!projectId || !brSelectedKey) return;
-    const [resourceType, ...rest] = brSelectedKey.split('::');
+  const runBlastSimulation = async (overrideKey) => {
+    const keyToUse = typeof overrideKey === 'string' && overrideKey ? overrideKey : brSelectedKey;
+    if (!projectId || !keyToUse) return;
+    if (overrideKey) setBrSelectedKey(overrideKey);
+    const [resourceType, ...rest] = keyToUse.split('::');
     const resourceId = rest.join('::');
     setBrBusy(true);
     try {
@@ -557,6 +560,41 @@ export default function FrontierOpsStudio({
     } finally {
       setBrBusy(false);
     }
+  };
+
+  const exportBlastRunbookMarkdown = () => {
+    if (!brData) return;
+    const md = [
+      `# CloudPulse What-If Blast-Radius & DR Runbook — \`${projectId}\``,
+      '',
+      `- **Target Resource**: \`${brData.resourceType}: ${brData.resourceId}\``,
+      `- **Simulated Event**: \`${brData.failureMode}\``,
+      `- **Blast Severity**: **${brData.severity}** (${brData.tier1Count} Tier-1 Direct / ${brData.tier2Count} Tier-2 Cascading)`,
+      '',
+      '## Pre-Change Read-Only Verification CLI',
+      '```bash',
+      brData.preChangeVerifyCli || `gcloud projects describe ${projectId} --quiet`,
+      '```',
+      '',
+      '## Tier-1 Direct Impacts',
+      ...(brData.tier1?.length
+        ? brData.tier1.map((t) => `- **${t.name}** (${t.kind}): ${t.detail}`)
+        : ['- No direct Tier-1 dependencies detected.']),
+      '',
+      '## Tier-2 Cascading Impacts',
+      ...(brData.tier2?.length
+        ? brData.tier2.map((t) => `- **${t.name}** (${t.kind}): ${t.detail}`)
+        : ['- No cascading Tier-2 dependencies detected.']),
+      '',
+      '## Safe-Decommission & DR Runbook',
+      ...(brData.safeRunbook || []).map((s) => `- ${s}`),
+    ].join('\n');
+    downloadTextFile(
+      `${projectId}-blast-radius-${String(brData.resourceType || 'target').toLowerCase()}.md`,
+      md,
+      'text/markdown'
+    );
+    notify(`Exported ${projectId} Blast-Radius DR Runbook (.md)`);
   };
 
   const blastGraphOption = useMemo(() => {
@@ -2061,8 +2099,17 @@ export default function FrontierOpsStudio({
             <div className="flex items-center gap-2">
               <Network className="w-4 h-4 text-amber-500" />
               <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-                Interactive &quot;What-If&quot; Blast-Radius Simulator (Read-Only Live Dependency Graph)
+                Interactive &quot;What-If&quot; Blast-Radius Simulator
               </h3>
+              <button
+                type="button"
+                data-feature-id="FOPS_BR_TOGGLE_GUIDE"
+                onClick={() => setShowBrExplainer((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+              >
+                <HelpCircle className="w-3 h-3 text-amber-500" />
+                <span>{showBrExplainer ? 'Hide Guide' : 'What is this?'}</span>
+              </button>
             </div>
             <button
               type="button"
@@ -2075,6 +2122,18 @@ export default function FrontierOpsStudio({
               <span>Refresh Resources ({brResources.length})</span>
             </button>
           </div>
+
+          {/* Collapsed-by-default Plain-English "What is this?" Guide */}
+          {showBrExplainer && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-2 text-[11.5px] text-zinc-600 dark:text-zinc-400">
+              <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                What is the Blast-Radius Simulator? A 100% read-only &quot;what breaks if I delete or revoke this?&quot; safety check.
+              </div>
+              <p className="leading-relaxed">
+                Before deleting a Service Account, VPC Firewall, Cloud Run service, VM, GCS Bucket, BigQuery Dataset, Cloud SQL instance, IAM Principal, or Enabled API, run a dry-run simulation here. CloudPulse correlates live GCP dependencies to show <strong>Tier-1 direct failures</strong>, <strong>Tier-2 cascading ripples</strong>, a force-directed dependency graph, and a safe DR runbook — without mutating a single resource.
+              </p>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end text-xs p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
             <div className="md:col-span-6">
@@ -2119,7 +2178,7 @@ export default function FrontierOpsStudio({
               <button
                 type="button"
                 disabled={brBusy || !brSelectedKey}
-                onClick={runBlastSimulation}
+                onClick={() => runBlastSimulation()}
                 data-testid="fops-simulate-blast-btn"
                 data-feature-id="FOPS_BTN_SIMULATE_BLAST"
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
@@ -2130,26 +2189,111 @@ export default function FrontierOpsStudio({
             </div>
           </div>
 
+          {/* 1-Click Quick-Pick Live Targets */}
+          {brResources.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+              <span className="text-zinc-500 font-bold">Quick-Test Live Targets:</span>
+              {brResources.slice(0, 5).map((r) => {
+                const k = `${r.type}::${r.id}`;
+                const active = brSelectedKey === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    disabled={brBusy}
+                    onClick={() => runBlastSimulation(k)}
+                    className={`px-2 py-0.5 rounded-full border font-semibold cursor-pointer truncate max-w-[240px] ${
+                      active
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                        : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {brData && (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-center">
-                <div className="p-3 rounded-xl border border-red-500/35 bg-red-500/10">
-                  <div className="text-base font-extrabold text-red-600 dark:text-red-400">
-                    {brData.severity}
+              {/* 3 Actionable Blast-Radius KPI Cards (Zero Duplicate Buttons) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                <div
+                  data-feature-id="FOPS_BR_KPI_SEVERITY"
+                  className="p-3 rounded-xl border border-red-500/35 bg-red-500/10 flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                      Blast Severity ({brData.failureMode})
+                    </div>
+                    <div className="text-lg font-extrabold text-red-600 dark:text-red-400 mt-0.5">
+                      {brData.severity}
+                    </div>
+                    <div className="text-[10px] text-zinc-500 truncate">
+                      {brData.resourceType}: {brData.resourceId}
+                    </div>
                   </div>
-                  <div className="text-[10px] text-zinc-500">Blast Severity</div>
+                  <button
+                    type="button"
+                    disabled={snapBusy}
+                    onClick={() => captureSnapshot(`Pre-Change: ${brData.resourceId}`)}
+                    className="w-full px-2 py-1 rounded-md border border-red-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-red-500/15 text-red-700 dark:text-red-300 text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    Seal Pre-Change Baseline →
+                  </button>
                 </div>
-                <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10">
-                  <div className="text-base font-extrabold text-amber-700 dark:text-amber-300">
-                    {brData.tier1Count}
+
+                <div
+                  data-feature-id="FOPS_BR_KPI_TIER1"
+                  className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10 flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                      Tier-1 Direct Impacts
+                    </div>
+                    <div className="text-lg font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
+                      {brData.tier1Count} Immediate Failure{brData.tier1Count === 1 ? '' : 's'}
+                    </div>
+                    <div className="text-[10px] text-zinc-500">
+                      Inspect live target before any change
+                    </div>
                   </div>
-                  <div className="text-[10px] text-zinc-500">Tier-1 Direct Impacts</div>
+                  {brData.preChangeVerifyCli && typeof onRunInShell === 'function' && (
+                    <button
+                      type="button"
+                      data-feature-id="FOPS_BTN_BR_VERIFY_SHELL"
+                      onClick={() => onRunInShell(brData.preChangeVerifyCli)}
+                      className="w-full px-2 py-1 rounded-md border border-amber-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold cursor-pointer"
+                    >
+                      Verify Target Live in Shell →
+                    </button>
+                  )}
                 </div>
-                <div className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10">
-                  <div className="text-base font-extrabold text-blue-700 dark:text-blue-300">
-                    {brData.tier2Count}
+
+                <div
+                  data-feature-id="FOPS_BR_KPI_TIER2"
+                  className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10 flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                      Tier-2 Cascading Impacts
+                    </div>
+                    <div className="text-lg font-extrabold text-blue-700 dark:text-blue-300 mt-0.5">
+                      {brData.tier2Count} Downstream Ripple{brData.tier2Count === 1 ? '' : 's'}
+                    </div>
+                    <div className="text-[10px] text-zinc-500">
+                      Export change-review DR runbook
+                    </div>
                   </div>
-                  <div className="text-[10px] text-zinc-500">Tier-2 Cascading Impacts</div>
+                  <button
+                    type="button"
+                    data-feature-id="FOPS_BTN_EXPORT_BR_MD"
+                    onClick={exportBlastRunbookMarkdown}
+                    className="w-full px-2 py-1 rounded-md border border-blue-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10.5px] font-bold cursor-pointer"
+                  >
+                    Export DR Runbook (.md) →
+                  </button>
                 </div>
               </div>
 
@@ -2159,7 +2303,8 @@ export default function FrontierOpsStudio({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              {/* 3-Column Tier-1, Tier-2 & Safe DR Runbook */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.04] space-y-1.5">
                   <div className="font-extrabold text-amber-700 dark:text-amber-300">
                     Tier-1 Direct Impacts ({brData.tier1?.length || 0})
@@ -2175,8 +2320,25 @@ export default function FrontierOpsStudio({
                     ))
                   )}
                 </div>
+
                 <div className="p-3 rounded-xl border border-blue-500/30 bg-blue-500/[0.04] space-y-1.5">
                   <div className="font-extrabold text-blue-700 dark:text-blue-300">
+                    Tier-2 Cascading Ripples ({brData.tier2?.length || 0})
+                  </div>
+                  {(brData.tier2 || []).length === 0 ? (
+                    <p className="text-[11px] text-zinc-500">No cascading Tier-2 ripples detected.</p>
+                  ) : (
+                    brData.tier2.map((item) => (
+                      <div key={item.id} className="text-[11px]">
+                        <span className="font-bold text-zinc-900 dark:text-zinc-100">{item.name}:</span>{' '}
+                        <span className="text-zinc-600 dark:text-zinc-400">{item.detail}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-1.5">
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                     Safe-Decommission &amp; DR Runbook
                   </div>
                   {(brData.safeRunbook || []).map((step, i) => (
@@ -2184,6 +2346,16 @@ export default function FrontierOpsStudio({
                       {step}
                     </div>
                   ))}
+                  {brData.preChangeVerifyCli && (
+                    <div className="pt-1.5 border-t border-zinc-200 dark:border-zinc-800">
+                      <div className="text-[10px] font-bold text-zinc-500 mb-1">
+                        Pre-Change Verification CLI:
+                      </div>
+                      <code className="font-mono text-[10px] text-zinc-800 dark:text-zinc-200 break-all block">
+                        {brData.preChangeVerifyCli}
+                      </code>
+                    </div>
+                  )}
                 </div>
               </div>
 

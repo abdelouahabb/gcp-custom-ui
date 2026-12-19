@@ -3988,6 +3988,66 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/frontier-ops/blast-radius/simulate',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_BR_TOGGLE_GUIDE: {
+    badge: 'PLAIN-ENGLISH GUIDE',
+    title: 'Toggle Blast-Radius Simulator Explanation Guide',
+    whatItDoes:
+      'Shows or hides the plain-English walkthrough explaining how the read-only dependency simulator predicts Tier-1 and Tier-2 outages before you modify or delete a live GCP resource.',
+    enterpriseValue:
+      'Makes pre-change impact analysis effortless for SREs and change-advisory reviewers.',
+    gcpApis: 'Client-side UI guide',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BR_KPI_SEVERITY: {
+    badge: 'BLAST SEVERITY + CHECKPOINT',
+    title: 'Overall Outage Severity & Pre-Change Baseline Checkpoint',
+    whatItDoes:
+      'Classifies the simulated failure from LOW to CRITICAL based on direct live dependencies, with a 1-click button to seal a Time-Machine baseline before touching the resource.',
+    enterpriseValue:
+      'Enforces safe change hygiene before high-risk decommissions or IAM revocations.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/time-machine/snapshot',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BR_KPI_TIER1: {
+    badge: 'DIRECT FAILURES',
+    title: 'Tier-1 Immediate Direct Impacts',
+    whatItDoes:
+      'Counts every live workload, IAM role, table, or endpoint that fails immediately if the target resource is deleted, revoked, or goes offline.',
+    enterpriseValue:
+      'Highlights immediate single points of failure before execution.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/blast-radius/simulate',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BR_KPI_TIER2: {
+    badge: 'CASCADING RIPPLES',
+    title: 'Tier-2 Downstream Cascading Impacts',
+    whatItDoes:
+      'Counts downstream services, data pipelines, and control planes that degrade indirectly when Tier-1 dependencies break.',
+    enterpriseValue:
+      'Surfaces hidden second-order blast radius across analytics, apps, and CI/CD.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/blast-radius/simulate',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_BR_VERIFY_SHELL: {
+    badge: 'PRE-CHANGE VERIFICATION',
+    title: 'Verify Target Resource Live in Shell (Read-Only)',
+    whatItDoes:
+      'Sends a tailored read-only gcloud describe/get-iam-policy/list command for the simulated target into the embedded Shell so you can inspect its live configuration first.',
+    enterpriseValue:
+      'Confirms real-time state before any decommission or revocation action.',
+    gcpApis: 'Embedded Xterm.js WebSocket Shell (Read-Only)',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_EXPORT_BR_MD: {
+    badge: 'CHANGE-REVIEW RUNBOOK',
+    title: 'Export Blast-Radius & DR Runbook (.md)',
+    whatItDoes:
+      'Downloads a Markdown report with the simulated target, severity, pre-change verification CLI, Tier-1 direct impacts, Tier-2 cascading ripples, and DR runbook steps.',
+    enterpriseValue:
+      'Ready to attach to Jira tickets, CAB approvals, or production change requests.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_TOGGLE_STREAM: {
     badge: 'LIVE 5S OSCILLOSCOPE',
     title: 'Pause or Resume Live 5-Second Telemetry Stream',

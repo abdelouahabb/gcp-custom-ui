@@ -1139,6 +1139,29 @@ Return STRICT JSON with keys:
       `4. Monitor Error Rate & p95 latency in the Flight Recorder HUD for 15 minutes post-change.`,
     ];
 
+    let preChangeVerifyCli = `gcloud projects describe ${projectId} --quiet`;
+    if (resourceType === 'SERVICE_ACCOUNT') {
+      preChangeVerifyCli = `gcloud iam service-accounts describe ${resourceId} --project=${projectId} --quiet`;
+    } else if (resourceType === 'VPC_FIREWALL') {
+      preChangeVerifyCli = `gcloud compute firewall-rules describe ${resourceId} --project=${projectId} --quiet`;
+    } else if (resourceType === 'CLOUD_RUN') {
+      const [reg, svcName] = String(resourceId).split('/');
+      preChangeVerifyCli = `gcloud run services describe ${svcName || resourceId} --region=${reg || 'us-central1'} --project=${projectId} --quiet`;
+    } else if (resourceType === 'GCE_VM') {
+      const [zn, vmName] = String(resourceId).split('/');
+      preChangeVerifyCli = `gcloud compute instances describe ${vmName || resourceId} --zone=${zn || 'us-central1-a'} --project=${projectId} --quiet`;
+    } else if (resourceType === 'GCS_BUCKET') {
+      preChangeVerifyCli = `gcloud storage buckets describe gs://${resourceId} --project=${projectId} --quiet`;
+    } else if (resourceType === 'BQ_DATASET') {
+      preChangeVerifyCli = `bq show --format=prettyjson ${projectId}:${resourceId}`;
+    } else if (resourceType === 'CLOUD_SQL') {
+      preChangeVerifyCli = `gcloud sql instances describe ${resourceId} --project=${projectId} --quiet`;
+    } else if (resourceType === 'IAM_PRINCIPAL') {
+      preChangeVerifyCli = `gcloud projects get-iam-policy ${projectId} --flatten="bindings[].members" --filter="bindings.members:${resourceId}" --format="table(bindings.role,bindings.members)" --quiet`;
+    } else if (resourceType === 'GCP_API') {
+      preChangeVerifyCli = `gcloud services list --enabled --filter="config.name:${resourceId}" --project=${projectId} --quiet`;
+    }
+
     const mermaidLines = [
       'flowchart LR',
       `  TARGET["${sanitizeMermaidLabel(`${failureMode}: ${resourceId}`)}"]`,
@@ -1162,6 +1185,7 @@ Return STRICT JSON with keys:
       tier2Count: tier2.length,
       tier1,
       tier2,
+      preChangeVerifyCli,
       graph: { nodes, links },
       safeRunbook,
       mermaidGraph: mermaidLines.join('\n'),
