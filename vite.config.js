@@ -8,9 +8,34 @@ import path from 'node:path';
 function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) {
   let backendProc = null;
   let checking = false;
-  const serverScript = path.resolve(process.cwd(), 'server/index.js');
+  let restartTimer = null;
+  let viteServerRef = null;
+  const serverDir = path.resolve(process.cwd(), 'server');
+  const serverScript = path.join(serverDir, 'index.js');
 
-  const startBackendProcess = () => {
+  const waitForBackendReadyAndReload = (attemptsLeft = 25) => {
+    if (attemptsLeft <= 0) return;
+    const sock = new net.Socket();
+    sock.setTimeout(350);
+    sock.once('connect', () => {
+      sock.destroy();
+      if (viteServerRef?.ws) {
+        console.log(
+          ` [CloudPulse Auto-Heal] Backend ready on ${backendHost}:${backendPort} — reloading browser...`
+        );
+        viteServerRef.ws.send({ type: 'full-reload', path: '*' });
+      }
+    });
+    const retry = () => {
+      sock.destroy();
+      setTimeout(() => waitForBackendReadyAndReload(attemptsLeft - 1), 250);
+    };
+    sock.once('error', retry);
+    sock.once('timeout', retry);
+    sock.connect(backendPort, backendHost);
+  };
+
+  const startBackendProcess = (notifyBrowser = false) => {
     if (backendProc && backendProc.exitCode === null) return;
     console.log(
       ` [CloudPulse Auto-Heal] Starting server/index.js on ${backendHost}:${backendPort}...`
@@ -27,9 +52,15 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
     backendProc.on('exit', () => {
       backendProc = null;
     });
+    if (notifyBrowser) {
+      setTimeout(() => waitForBackendReadyAndReload(25), 300);
+    }
   };
 
-  const restartBackendProcess = () => {
+  const restartBackendProcess = (reason = 'startup', notifyBrowser = false) => {
+    console.log(
+      ` [CloudPulse Auto-Heal] Restarting Express backend (${reason})...`
+    );
     try {
       if (backendProc && backendProc.exitCode === null) {
         backendProc.kill('SIGTERM');
@@ -39,11 +70,19 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
     } catch {
       // ignore
     }
-    setTimeout(startBackendProcess, 350);
+    setTimeout(() => startBackendProcess(notifyBrowser), 450);
+  };
+
+  const scheduleRestart = (changedFile) => {
+    if (restartTimer) clearTimeout(restartTimer);
+    restartTimer = setTimeout(() => {
+      restartTimer = null;
+      restartBackendProcess(`changed server/${changedFile}`, true);
+    }, 400);
   };
 
   const ensureBackendRunning = () => {
-    if (!enabled || checking) return;
+    if (!enabled || checking || restartTimer) return;
     checking = true;
     const socket = new net.Socket();
     socket.setTimeout(600);
@@ -54,7 +93,7 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
     const spawnIfDown = () => {
       socket.destroy();
       checking = false;
-      startBackendProcess();
+      startBackendProcess(false);
     };
     socket.once('error', spawnIfDown);
     socket.once('timeout', spawnIfDown);
@@ -65,6 +104,7 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
     name: 'cloudpulse-backend-watchdog',
     configureServer(server) {
       if (!enabled) return;
+      viteServerRef = server;
       try {
         const staleDist = path.resolve(process.cwd(), 'dist');
         if (fs.existsSync(staleDist)) {
@@ -73,15 +113,26 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
       } catch {
         // ignore
       }
-      restartBackendProcess();
+      restartBackendProcess('vite startup', true);
       const timer = setInterval(ensureBackendRunning, 4000);
-      fs.watchFile(serverScript, { interval: 1000 }, (curr, prev) => {
-        if (curr.mtimeMs !== prev.mtimeMs) {
-          restartBackendProcess();
-        }
-      });
+      let dirWatcher = null;
+      try {
+        dirWatcher = fs.watch(serverDir, (_eventType, filename) => {
+          if (filename && /\.m?js$/i.test(String(filename))) {
+            scheduleRestart(String(filename));
+          }
+        });
+      } catch {
+        fs.watchFile(serverScript, { interval: 1000 }, (curr, prev) => {
+          if (curr.mtimeMs !== prev.mtimeMs) {
+            scheduleRestart('index.js');
+          }
+        });
+      }
       server.httpServer?.once('close', () => {
         clearInterval(timer);
+        if (restartTimer) clearTimeout(restartTimer);
+        if (dirWatcher) dirWatcher.close();
         fs.unwatchFile(serverScript);
         if (backendProc && backendProc.exitCode === null) {
           backendProc.kill();
