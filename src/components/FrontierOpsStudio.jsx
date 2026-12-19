@@ -2211,99 +2211,57 @@ export default function FrontierOpsStudio({
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end text-xs p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
-            <div className="md:col-span-3">
-              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
-                Filter Targets ({brResources.length})
-              </label>
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                <input
-                  value={brSearch}
-                  onChange={(e) => setBrSearch(e.target.value)}
-                  placeholder="Search API, IAM, VM, bucket..."
-                  className="w-full pl-8 pr-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                />
-              </div>
-            </div>
-            <div className="md:col-span-4">
-              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
-                Live GCP Resource Target
-              </label>
-              <select
-                aria-label="Select Blast-Radius Target"
-                value={brSelectedKey}
-                onChange={(e) => {
-                  const nextKey = e.target.value;
-                  setBrSelectedKey(nextKey);
-                  if (brData && nextKey) runBlastSimulation(nextKey, brFailureMode);
-                }}
-                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
-              >
-                {groupedBrResources.length === 0 && (
-                  <option value="">
-                    {brResources.length > 0
-                      ? 'No resources match your filter...'
-                      : 'Discovering live project resources...'}
-                  </option>
-                )}
-                {groupedBrResources.map(([type, items]) => (
-                  <optgroup key={type} label={`${type} (${items.length})`}>
-                    {items.map((r) => (
-                      <option key={`${r.type}::${r.id}`} value={`${r.type}::${r.id}`}>
-                        {r.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-            <div className="md:col-span-2">
-              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
-                Simulated Event
-              </label>
-              <select
-                value={brFailureMode}
-                onChange={(e) => {
-                  const nextMode = e.target.value;
-                  setBrFailureMode(nextMode);
-                  if (brData && brSelectedKey) runBlastSimulation(brSelectedKey, nextMode);
-                }}
-                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
-              >
-                <option value="DELETE">Accidental Deletion</option>
-                <option value="OUTAGE">Regional / Service Outage</option>
-                <option value="REVOKE_IAM">IAM Permission Revocation</option>
-              </select>
-            </div>
-            <div className="md:col-span-3">
-              <button
-                type="button"
-                disabled={brBusy || !brSelectedKey}
-                onClick={() => runBlastSimulation()}
-                data-testid="fops-simulate-blast-btn"
-                data-feature-id="FOPS_BTN_SIMULATE_BLAST"
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
-              >
-                <ShieldAlert className="w-3.5 h-3.5" />
-                <span>{brBusy ? 'Simulating...' : 'Simulate Blast Radius'}</span>
-              </button>
+          {/* Step 1: Simulated Event Mode Segmented Bar (immediately updates Top-5 SPOFs + active simulation) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
+            <span className="text-[11px] font-extrabold text-zinc-700 dark:text-zinc-300">
+              Failure Scenario:
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { id: 'DELETE', label: 'Accidental Deletion' },
+                { id: 'OUTAGE', label: 'Regional / Service Outage' },
+                { id: 'REVOKE_IAM', label: 'IAM Permission Revocation' },
+              ].map((m) => {
+                const active = brFailureMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => {
+                      setBrFailureMode(m.id);
+                      if (brData && brSelectedKey) runBlastSimulation(brSelectedKey, m.id);
+                    }}
+                    className={`px-3 py-1 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                      active
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                        : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Mode-Aware & Filter-Aware Top-5 Live Single Points of Failure (SPOFs) */}
+          {/* Primary Fast Path (ON TOP): Mode-Aware Top-5 Live Single Points of Failure (SPOFs) */}
           {dynamicTopSpofs.length > 0 && (
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-zinc-500">
-                {brSearch.trim()
-                  ? `Top Matching Targets for "${brSearch.trim()}" (${brFailureMode}) — Click to simulate`
-                  : `Top Live Single Points of Failure for ${
-                      brFailureMode === 'REVOKE_IAM'
-                        ? 'IAM Revocation'
-                        : brFailureMode === 'OUTAGE'
-                          ? 'Service Outage'
-                          : 'Accidental Deletion'
-                    } — Click any target to simulate`}
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                  {brSearch.trim()
+                    ? `Top Matching Targets for "${brSearch.trim()}"`
+                    : `Recommended: Top 5 Live Single Points of Failure (${
+                        brFailureMode === 'REVOKE_IAM'
+                          ? 'IAM Revocation'
+                          : brFailureMode === 'OUTAGE'
+                            ? 'Service Outage'
+                            : 'Accidental Deletion'
+                      })`}
+                </span>
+                <span className="text-[10.5px] text-zinc-500">
+                  Click any card to simulate immediately — or pick another resource below
+                </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                 {dynamicTopSpofs.map((r) => {
@@ -2342,6 +2300,73 @@ export default function FrontierOpsStudio({
               </div>
             </div>
           )}
+
+          {/* Secondary Custom Choice Bar: Clearly invites user to pick any other live resource */}
+          <div className="p-3 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-900/30 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+              <span className="font-bold text-zinc-700 dark:text-zinc-300">
+                Or choose any other live GCP resource manually ({brResources.length} discovered)
+              </span>
+              <span className="text-[10px] text-zinc-500">
+                Filter by name/type or pick from all 9 domains
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end text-xs">
+              <div className="md:col-span-4">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    value={brSearch}
+                    onChange={(e) => setBrSearch(e.target.value)}
+                    placeholder="Filter by API, IAM, VM, bucket, dataset..."
+                    className="w-full pl-8 pr-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                  />
+                </div>
+              </div>
+              <div className="md:col-span-5">
+                <select
+                  aria-label="Select Blast-Radius Target"
+                  value={brSelectedKey}
+                  onChange={(e) => {
+                    const nextKey = e.target.value;
+                    setBrSelectedKey(nextKey);
+                    if (brData && nextKey) runBlastSimulation(nextKey, brFailureMode);
+                  }}
+                  className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+                >
+                  {groupedBrResources.length === 0 && (
+                    <option value="">
+                      {brResources.length > 0
+                        ? 'No resources match your filter...'
+                        : 'Discovering live project resources...'}
+                    </option>
+                  )}
+                  {groupedBrResources.map(([type, items]) => (
+                    <optgroup key={type} label={`${type} (${items.length})`}>
+                      {items.map((r) => (
+                        <option key={`${r.type}::${r.id}`} value={`${r.type}::${r.id}`}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+              <div className="md:col-span-3">
+                <button
+                  type="button"
+                  disabled={brBusy || !brSelectedKey}
+                  onClick={() => runBlastSimulation()}
+                  data-testid="fops-simulate-blast-btn"
+                  data-feature-id="FOPS_BTN_SIMULATE_BLAST"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  <ShieldAlert className="w-3.5 h-3.5" />
+                  <span>{brBusy ? 'Simulating...' : 'Simulate Selected Target'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
 
           {brData && (
             <div className="space-y-4">
