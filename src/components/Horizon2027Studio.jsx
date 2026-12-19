@@ -99,8 +99,13 @@ export default function Horizon2027Studio({
   const [verifyingStepId, setVerifyingStepId] = useState('');
   const [verifyingAll, setVerifyingAll] = useState(false);
   const [runningReadOnlyId, setRunningReadOnlyId] = useState('');
+  const [runningAllReadOnly, setRunningAllReadOnly] = useState(false);
   const [stepOutputMap, setStepOutputMap] = useState({});
   const [selectedStepIds, setSelectedStepIds] = useState({});
+  const [editedCommands, setEditedCommands] = useState({});
+  const [editingStepId, setEditingStepId] = useState('');
+  const [timeMachineSeal, setTimeMachineSeal] = useState(null);
+  const [sealingTm, setSealingTm] = useState(false);
   const [planHistory, setPlanHistory] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(`cp_h2027_plans_${projectId || 'default'}`) || '[]');
@@ -403,6 +408,9 @@ export default function Horizon2027Studio({
     setStepVerifyMap({});
     setStepOutputMap({});
     setSelectedStepIds({});
+    setEditedCommands({});
+    setEditingStepId('');
+    setTimeMachineSeal(null);
     setReadinessData(null);
     setCarbonData(null);
     setAgenticData(null);
@@ -435,7 +443,10 @@ export default function Horizon2027Studio({
     notify(`Copied ${label} to clipboard.`);
   };
 
-  const runAutopilot = async () => {
+  const getEffectiveCommand = (step) =>
+    editedCommands[step.id] !== undefined ? editedCommands[step.id] : step.command;
+
+  const runAutopilot = async (liveDiscoveryContext = null) => {
     if (!projectId || !intentText.trim()) return;
     setAutopilotBusy(true);
     setStepVerifyMap({});
@@ -447,11 +458,16 @@ export default function Horizon2027Studio({
           region,
           model: aiModel,
           preferredProvider: aiPreferredProvider,
+          ...(Array.isArray(liveDiscoveryContext) && liveDiscoveryContext.length > 0
+            ? { liveDiscoveryContext }
+            : {}),
         }
       );
       setAutopilotData(data);
       setStepVerifyMap({});
       setStepOutputMap({});
+      setEditedCommands({});
+      setEditingStepId('');
       const initSel = {};
       for (const st of data?.plan?.steps || []) {
         initSel[st.id] = true;
@@ -473,7 +489,11 @@ export default function Horizon2027Studio({
         }
         return next;
       });
-      notify(`Synthesized ${data?.plan?.steps?.length || 0}-step 2027 Autopilot plan.`);
+      notify(
+        Array.isArray(liveDiscoveryContext) && liveDiscoveryContext.length > 0
+          ? `Refined plan using ${liveDiscoveryContext.length} live discovery outputs.`
+          : `Synthesized ${data?.plan?.steps?.length || 0}-step 2027 Autopilot plan.`
+      );
     } catch (err) {
       fail(err, 'Autopilot synthesis failed.');
     } finally {
@@ -482,12 +502,13 @@ export default function Horizon2027Studio({
   };
 
   const verifyAutopilotStep = async (step) => {
-    if (!projectId || !step?.command) return;
+    const cmd = getEffectiveCommand(step);
+    if (!projectId || !cmd) return;
     setVerifyingStepId(step.id);
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/horizon2027/verify-step`,
-        { command: step.command }
+        { command: cmd }
       );
       setStepVerifyMap((prev) => ({ ...prev, [step.id]: data }));
       notify(data?.note || `Verified ${step.id}.`);
@@ -499,7 +520,10 @@ export default function Horizon2027Studio({
   };
 
   const verifyAllAutopilotSteps = async () => {
-    const steps = autopilotData?.plan?.steps || [];
+    const steps = (autopilotData?.plan?.steps || []).map((st) => ({
+      ...st,
+      command: getEffectiveCommand(st),
+    }));
     if (!projectId || steps.length === 0) return;
     setVerifyingAll(true);
     try {
@@ -521,12 +545,13 @@ export default function Horizon2027Studio({
   };
 
   const runReadOnlyAutopilotStep = async (step) => {
-    if (!projectId || !step?.command) return;
+    const cmd = getEffectiveCommand(step);
+    if (!projectId || !cmd) return null;
     setRunningReadOnlyId(step.id);
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/horizon2027/run-readonly-step`,
-        { command: step.command }
+        { command: cmd }
       );
       setStepOutputMap((prev) => ({ ...prev, [step.id]: data }));
       notify(
@@ -534,10 +559,56 @@ export default function Horizon2027Studio({
           ? `Read-only step ${step.id} completed (${data.durationMs}ms).`
           : `Step ${step.id} returned non-zero status (${data?.durationMs || 0}ms).`
       );
+      return data;
     } catch (err) {
       fail(err, `Read-only execution failed for ${step.id}.`);
+      return null;
     } finally {
       setRunningReadOnlyId('');
+    }
+  };
+
+  const runAllReadOnlySteps = async () => {
+    const roSteps = (autopilotData?.plan?.steps || []).filter((st) => !st.mutating);
+    if (!projectId || roSteps.length === 0) return;
+    setRunningAllReadOnly(true);
+    let okCount = 0;
+    for (const st of roSteps) {
+      const res = await runReadOnlyAutopilotStep(st);
+      if (res?.success) okCount += 1;
+    }
+    setRunningAllReadOnly(false);
+    notify(`Closed-loop discovery finished: ${okCount}/${roSteps.length} read-only steps succeeded.`);
+  };
+
+  const refinePlanWithLiveOutputs = () => {
+    const steps = autopilotData?.plan?.steps || [];
+    const ctx = steps
+      .filter((st) => stepOutputMap[st.id]?.stdout)
+      .map((st) => ({
+        stepId: st.id,
+        title: st.title,
+        command: getEffectiveCommand(st),
+        stdout: stepOutputMap[st.id].stdout,
+      }));
+    if (ctx.length === 0) return;
+    runAutopilot(ctx);
+  };
+
+  const sealTimeMachineBaseline = async () => {
+    if (!projectId) return;
+    setSealingTm(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/time-machine/snapshot`,
+        { label: `Pre-Autopilot: ${intentText.slice(0, 42)}` }
+      );
+      setTimeMachineSeal(data?.snapshot || null);
+      notify(`Time-Machine baseline sealed (SHA:${data?.snapshot?.fingerprint?.slice(0, 10)})`);
+    } catch (err) {
+      fail(err, 'Failed to seal Time-Machine baseline.');
+    } finally {
+      setSealingTm(false);
     }
   };
 
@@ -552,6 +623,7 @@ export default function Horizon2027Studio({
       `# CloudPulse 2027 Horizon Autopilot Runbook — Project: ${projectId} (${region})`,
       `# Intent: ${intentText.replace(/\r?\n/g, ' ')}`,
       `# Engine: ${autopilotData.engineUsed}`,
+      timeMachineSeal?.fingerprint ? `# Time-Machine Baseline SHA: ${timeMachineSeal.fingerprint}` : null,
       `# Usage: ./${projectId}-horizon-2027-runbook.sh [--rollback]`,
       'set -euo pipefail',
       '',
@@ -563,11 +635,11 @@ export default function Horizon2027Studio({
       '  exit 0',
       'fi',
       '',
-    ];
+    ].filter((l) => l !== null);
     for (const st of activeSteps) {
       lines.push(`# [${st.id} · ${st.phase}] ${st.title}${st.mutating ? ' (MUTATING)' : ''}`);
       lines.push(`# Rationale: ${st.rationale}`);
-      lines.push(st.command);
+      lines.push(getEffectiveCommand(st));
       lines.push('');
     }
     downloadTextFile(
@@ -576,6 +648,32 @@ export default function Horizon2027Studio({
       'text/x-shellscript'
     );
     notify(`Exported ${projectId}-horizon-2027-runbook.sh (${activeSteps.length} steps + --rollback mode)`);
+  };
+
+  const exportCloudBuildYaml = () => {
+    const allSteps = autopilotData?.plan?.steps || [];
+    if (allSteps.length === 0) return;
+    const chosen = allSteps.filter((st) => selectedStepIds[st.id] !== false);
+    const activeSteps = chosen.length > 0 ? chosen : allSteps;
+    const yaml = [
+      `# CloudPulse 2027 Autopilot GitOps Pipeline — Project: ${projectId}`,
+      `# Intent: ${intentText.replace(/\r?\n/g, ' ')}`,
+      'steps:',
+      ...activeSteps.flatMap((st) => [
+        `  - id: "${st.id}-${String(st.phase || 'step').toLowerCase()}"`,
+        `    name: "gcr.io/google.com/cloudsdktool/google-cloud-cli:slim"`,
+        `    entrypoint: "bash"`,
+        `    args:`,
+        `      - "-ceu"`,
+        `      - |`,
+        `        # ${st.title}`,
+        `        ${getEffectiveCommand(st)}`,
+      ]),
+      'options:',
+      '  logging: CLOUD_LOGGING_ONLY',
+    ].join('\n');
+    downloadTextFile(`${projectId}-autopilot-cloudbuild.yaml`, yaml, 'text/yaml');
+    notify(`Exported ${projectId}-autopilot-cloudbuild.yaml (${activeSteps.length} Cloud Build steps)`);
   };
 
   const runReadinessRadar = useCallback(async () => {
@@ -956,6 +1054,28 @@ export default function Horizon2027Studio({
                 <>
                   <button
                     type="button"
+                    disabled={runningAllReadOnly}
+                    onClick={runAllReadOnlySteps}
+                    data-feature-id="H2027_AUTOPILOT_RUN_ALL_RO"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>{runningAllReadOnly ? 'Discovering...' : 'Run All Read-Only'}</span>
+                  </button>
+                  {Object.values(stepOutputMap).some((o) => o?.stdout) && (
+                    <button
+                      type="button"
+                      disabled={autopilotBusy}
+                      onClick={refinePlanWithLiveOutputs}
+                      data-feature-id="H2027_AUTOPILOT_REFINE_PLAN"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-3 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Refine Plan with Live Output</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
                     disabled={verifyingAll}
                     onClick={verifyAllAutopilotSteps}
                     data-testid="h2027-verify-all-btn"
@@ -964,6 +1084,15 @@ export default function Horizon2027Studio({
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>{verifyingAll ? 'Verifying All...' : 'Verify All (SDK 596)'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportCloudBuildYaml}
+                    data-feature-id="H2027_AUTOPILOT_EXPORT_CB"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Cloud Build .yaml</span>
                   </button>
                   <button
                     type="button"
@@ -979,7 +1108,7 @@ export default function Horizon2027Studio({
               <button
                 type="button"
                 disabled={autopilotBusy || !intentText.trim()}
-                onClick={runAutopilot}
+                onClick={() => runAutopilot()}
                 data-feature-id="H2027_BTN_SYNTHESIZE_PLAN"
                 className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
               >
@@ -1048,6 +1177,57 @@ export default function Horizon2027Studio({
 
           {autopilotData && (
             <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              {/* 4-Metric Pre-Flight Readiness & Time-Machine Seal Strip */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-xs">
+                <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60">
+                  <div className="text-[10px] text-zinc-500">Risk Level</div>
+                  <div
+                    className={`text-sm font-extrabold ${
+                      autopilotData.plan?.riskLevel === 'HIGH'
+                        ? 'text-rose-500'
+                        : autopilotData.plan?.riskLevel === 'MEDIUM'
+                        ? 'text-amber-500'
+                        : 'text-emerald-500'
+                    }`}
+                  >
+                    {autopilotData.plan?.riskLevel || 'LOW'}
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60">
+                  <div className="text-[10px] text-zinc-500">Step Safety Mix</div>
+                  <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
+                    {(autopilotData.plan?.steps || []).filter((s) => !s.mutating).length} RO ·{' '}
+                    {(autopilotData.plan?.steps || []).filter((s) => s.mutating).length} Mutating
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04]">
+                  <div className="text-[10px] text-zinc-500">SDK 596 Verification</div>
+                  <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                    {Object.values(stepVerifyMap).filter((v) => v?.verified).length}/
+                    {(autopilotData.plan?.steps || []).length} Verified
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl border border-amber-500/35 bg-amber-500/[0.05] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[10px] text-zinc-500">Time-Machine Seal</div>
+                    <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300 truncate">
+                      {timeMachineSeal?.fingerprint
+                        ? `SHA:${timeMachineSeal.fingerprint.slice(0, 10)}`
+                        : 'Not Sealed Yet'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={sealingTm}
+                    onClick={sealTimeMachineBaseline}
+                    data-feature-id="H2027_AUTOPILOT_SEAL_TM"
+                    className="px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
+                  >
+                    {sealingTm ? 'Sealing...' : timeMachineSeal ? 'Re-Seal' : 'Seal Now'}
+                  </button>
+                </div>
+              </div>
+
               {/* Live Estate Grounding Strip */}
               {autopilotData.liveEstate?.counts && (
                 <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-mono">
@@ -1164,7 +1344,7 @@ export default function Horizon2027Studio({
                             <button
                               type="button"
                               data-feature-id="H2027_BTN_RUN_SHELL"
-                              onClick={() => onRunInShell(st.command)}
+                              onClick={() => onRunInShell(getEffectiveCommand(st))}
                               className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-mono font-bold cursor-pointer"
                             >
                               $ Shell
@@ -1172,8 +1352,18 @@ export default function Horizon2027Studio({
                           )}
                           <button
                             type="button"
+                            data-feature-id="H2027_AUTOPILOT_EDIT_CLI"
+                            onClick={() =>
+                              setEditingStepId((cur) => (cur === st.id ? '' : st.id))
+                            }
+                            className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono font-bold cursor-pointer"
+                          >
+                            {editingStepId === st.id ? 'Done Edit' : 'Edit CLI'}
+                          </button>
+                          <button
+                            type="button"
                             data-feature-id="H2027_BTN_COPY_CLI"
-                            onClick={() => copyCli(st.command, st.id)}
+                            onClick={() => copyCli(getEffectiveCommand(st), st.id)}
                             className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
                           >
                             Copy
@@ -1181,9 +1371,38 @@ export default function Horizon2027Studio({
                         </div>
                       </div>
                       <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{st.rationale}</p>
-                      <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
-                        {st.command}
-                      </pre>
+                      {editingStepId === st.id ? (
+                        <div className="space-y-1">
+                          <textarea
+                            rows={2}
+                            value={getEffectiveCommand(st)}
+                            onChange={(e) =>
+                              setEditedCommands((prev) => ({ ...prev, [st.id]: e.target.value }))
+                            }
+                            className="w-full p-2 rounded bg-zinc-950 border border-amber-500/60 text-emerald-300 font-mono text-[10.5px]"
+                          />
+                          {editedCommands[st.id] !== undefined && editedCommands[st.id] !== st.command && (
+                            <button
+                              type="button"
+                              data-feature-id="H2027_AUTOPILOT_EDIT_CLI"
+                              onClick={() =>
+                                setEditedCommands((prev) => {
+                                  const next = { ...prev };
+                                  delete next[st.id];
+                                  return next;
+                                })
+                              }
+                              className="text-[10px] font-mono text-amber-500 hover:underline cursor-pointer"
+                            >
+                              Reset command to original
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
+                          {getEffectiveCommand(st)}
+                        </pre>
+                      )}
                       {st.rollbackCommand && (
                         <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-rose-500/25 bg-rose-500/[0.04] font-mono text-[10px]">
                           <div className="min-w-0 text-rose-700 dark:text-rose-300 break-all">

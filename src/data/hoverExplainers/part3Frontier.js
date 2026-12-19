@@ -3278,6 +3278,56 @@ export const part3Frontier = {
     gcpApis: 'aiplatform.googleapis.com (Vertex AI) | generativelanguage.googleapis.com (API Key)',
     safetyMode: 'READ_ONLY',
   },
+  H2027_AUTOPILOT_RUN_ALL_RO: {
+    badge: 'CLOSED-LOOP DISCOVERY',
+    title: 'Execute All Read-Only Steps Live in Sequence',
+    whatItDoes:
+      'Runs every non-mutating DISCOVER, VERIFY, and GOVERN step in the plan sequentially against your live project and streams real stdout inline for every step.',
+    enterpriseValue:
+      'Automates pre-change fact gathering so you can inspect real live telemetry before refining or approving mutating steps.',
+    gcpApis: 'POST /api/project/:id/horizon2027/run-readonly-step',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AUTOPILOT_REFINE_PLAN: {
+    badge: 'CLOSED-LOOP GEMINI 4',
+    title: 'Refine Plan Using Live Discovery Outputs',
+    whatItDoes:
+      'Feeds the real stdout captured from your executed read-only steps back into Gemini 4 so it tightens and customizes the remediation commands around actual live output.',
+    enterpriseValue:
+      'Turns open-loop AI planning into a verified, closed-loop SRE workflow grounded in live command results.',
+    gcpApis: 'POST /api/project/:id/horizon2027/autopilot-intent (liveDiscoveryContext)',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AUTOPILOT_SEAL_TM: {
+    badge: 'CRYPTOGRAPHIC BASELINE',
+    title: 'Seal Cloud Time-Machine Pre-Flight Baseline',
+    whatItDoes:
+      'Captures a 9-API SHA-256 live posture snapshot in your local Time-Machine ledger right before you run any mutating Autopilot commands.',
+    enterpriseValue:
+      'Guarantees an exact pre-change restore point for semantic diffing and Cloud Audit Log git blame afterward.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/time-machine/snapshot',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AUTOPILOT_EXPORT_CB: {
+    badge: 'GITOPS CLOUD BUILD',
+    title: 'Export Selected Steps as cloudbuild.yaml Pipeline',
+    whatItDoes:
+      'Compiles your checked (and optionally edited) Autopilot steps into a PR-gated Google Cloud Build YAML pipeline using the official google-cloud-cli:slim image.',
+    enterpriseValue:
+      'Promotes interactive operational plans directly into auditable, peer-reviewed GitOps CI/CD workflows.',
+    gcpApis: 'Client-side Cloud Build YAML compiler',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AUTOPILOT_EDIT_CLI: {
+    badge: 'INLINE CLI EDITOR',
+    title: 'Edit Step Command Inline Before Verifying or Exporting',
+    whatItDoes:
+      'Lets you modify any step command directly in place (flags, zones, filters) and immediately re-verify against SDK 596.0.1, run inline, or export to .sh / Cloud Build YAML.',
+    enterpriseValue:
+      'Keeps human SREs in full control over every exact flag before execution.',
+    gcpApis: 'Client-side inline editor',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_RADAR_FILTER: {
     badge: 'CUTOFF STATUS FILTER',
     title: 'Filter 2027 Deprecation Checks by Readiness Status',

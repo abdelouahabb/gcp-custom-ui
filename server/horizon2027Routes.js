@@ -82,6 +82,14 @@ export function registerHorizon2027Routes(
       req.body?.preferredProvider || req.body?.authMode || 'AUTO'
     ).toUpperCase(); // AUTO | VERTEX_AI_OAUTH | AI_STUDIO_KEY | API_KEY
     const requestApiKey = String(req.body?.apiKey || '').trim();
+    const liveDiscoveryContext = Array.isArray(req.body?.liveDiscoveryContext)
+      ? req.body.liveDiscoveryContext.slice(0, 6).map((item) => ({
+          stepId: String(item.stepId || ''),
+          title: String(item.title || ''),
+          command: String(item.command || ''),
+          stdout: String(item.stdout || '').slice(0, 1200),
+        }))
+      : [];
 
     if (!intent) {
       return res.status(400).json({ ok: false, error: 'Enter a cloud operational intent to plan.' });
@@ -257,7 +265,15 @@ ${JSON.stringify(liveEstate, null, 2)}
 
 USER OPERATIONAL INTENT:
 ${intent}
-
+${
+  liveDiscoveryContext.length > 0
+    ? `\nCLOSED-LOOP LIVE DISCOVERY OUTPUTS JUST CAPTURED FROM THIS PROJECT:\n${JSON.stringify(
+        liveDiscoveryContext,
+        null,
+        2
+      )}\nRefine the remediation steps specifically around the real stdout outputs above.\n`
+    : ''
+}
 Return ONLY valid JSON (no markdown fences) with this exact shape:
 {
   "executiveSummary": "2-sentence summary grounded in the live resources above",
@@ -597,7 +613,11 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       ok: true,
       projectId,
       region,
-      engineUsed,
+      engineUsed:
+        liveDiscoveryContext.length > 0
+          ? `${engineUsed} · Closed-Loop Refined (${liveDiscoveryContext.length} live outputs)`
+          : engineUsed,
+      refinedFromLiveOutputs: liveDiscoveryContext.length,
       liveEstate,
       plan,
       mermaidGraph: mermaidLines.join('\n'),
