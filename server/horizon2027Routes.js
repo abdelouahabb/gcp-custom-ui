@@ -26,6 +26,115 @@ const GCP_REGION_CARBON_INDEX = {
   'asia': { cfe: 24, gCo2: 440, sovereign: 'APAC', label: 'Asia Multi-Region' },
 };
 
+function inferSovereignZone(region) {
+  const r = String(region || '').toLowerCase();
+  if (r === 'europe-west6') return 'CH';
+  if (r === 'europe-west2') return 'UK';
+  if (r.startsWith('europe-') || r === 'eu') return 'EU';
+  if (r.startsWith('us-') || r === 'us') return 'US';
+  if (r.startsWith('northamerica-northeast')) return 'CA';
+  if (r.startsWith('northamerica-south')) return 'MX';
+  if (r.startsWith('southamerica-')) return 'LATAM';
+  if (r.startsWith('asia-') || r.startsWith('australia-') || r === 'asia') return 'APAC';
+  if (r.startsWith('me-')) return 'ME';
+  if (r.startsWith('africa-')) return 'AFRICA';
+  return 'GLOBAL';
+}
+
+let liveCarbonCache = {
+  index: null,
+  datasetYear: 'fallback-2025',
+  source: 'BUILTIN_BASELINE',
+  syncedAt: null,
+  expiresAt: 0,
+};
+
+async function getLiveCarbonIndex({ forceRefresh = false } = {}) {
+  const now = Date.now();
+  if (!forceRefresh && liveCarbonCache.index && now < liveCarbonCache.expiresAt) {
+    return liveCarbonCache;
+  }
+
+  try {
+    let latestFile = '2025.csv';
+    try {
+      const dirRes = await fetch(
+        'https://api.github.com/repos/GoogleCloudPlatform/region-carbon-info/contents/data/yearly',
+        {
+          headers: { 'User-Agent': 'CloudPulse-2026', Accept: 'application/vnd.github+json' },
+          signal: AbortSignal.timeout(4500),
+        }
+      );
+      if (dirRes.ok) {
+        const files = await dirRes.json();
+        const csvYears = (Array.isArray(files) ? files : [])
+          .map((f) => String(f?.name || ''))
+          .filter((n) => /^\d{4}\.csv$/.test(n))
+          .sort();
+        if (csvYears.length > 0) {
+          latestFile = csvYears[csvYears.length - 1];
+        }
+      }
+    } catch {
+      // keep 2025.csv default if GitHub API rate-limited
+    }
+
+    const csvRes = await fetch(
+      `https://raw.githubusercontent.com/GoogleCloudPlatform/region-carbon-info/main/data/yearly/${latestFile}`,
+      { signal: AbortSignal.timeout(5500) }
+    );
+    if (!csvRes.ok) throw new Error(`HTTP ${csvRes.status}`);
+    const csvText = await csvRes.text();
+    const lines = csvText.split(/\r?\n/).filter((l) => l.trim());
+    const parsed = {
+      us: GCP_REGION_CARBON_INDEX.us,
+      eu: GCP_REGION_CARBON_INDEX.eu,
+      asia: GCP_REGION_CARBON_INDEX.asia,
+    };
+
+    let count = 0;
+    for (let i = 1; i < lines.length; i += 1) {
+      const cols = lines[i].split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+      const region = cols[0];
+      const label = cols[1];
+      const cfeRaw = Number(cols[2]);
+      const gCo2Raw = Number(cols[3]);
+      if (!region || !region.includes('-') || !Number.isFinite(gCo2Raw)) continue;
+      const cfePct = Number.isFinite(cfeRaw) ? Math.round(cfeRaw <= 1 ? cfeRaw * 100 : cfeRaw) : 0;
+      parsed[region] = {
+        cfe: cfePct,
+        gCo2: Math.round(gCo2Raw),
+        sovereign: inferSovereignZone(region),
+        label: label || region,
+      };
+      count += 1;
+    }
+
+    if (count >= 15) {
+      liveCarbonCache = {
+        index: parsed,
+        datasetYear: latestFile.replace(/\.csv$/, ''),
+        datasetUrl: `https://github.com/GoogleCloudPlatform/region-carbon-info/blob/main/data/yearly/${latestFile}`,
+        source: `LIVE_GITHUB_GOOGLE_REGION_CARBON_INFO (${latestFile})`,
+        syncedAt: new Date().toISOString(),
+        expiresAt: now + 6 * 3600 * 1000,
+      };
+      return liveCarbonCache;
+    }
+  } catch {
+    // fallback to built-in baseline if offline
+  }
+
+  return {
+    index: GCP_REGION_CARBON_INDEX,
+    datasetYear: 'baseline-2025',
+    datasetUrl: 'https://github.com/GoogleCloudPlatform/region-carbon-info',
+    source: 'OFFLINE_BUILTIN_BASELINE',
+    syncedAt: null,
+    expiresAt: now + 10 * 60 * 1000,
+  };
+}
+
 function runCliJson(bin, args, timeoutMs = 8000) {
   const startedAt = Date.now();
   return new Promise((resolve) => {
@@ -1097,6 +1206,10 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
     }
 
+    const forceRefreshCarbon = Boolean(req.body?.forceRefreshCarbon);
+    const carbonMeta = await getLiveCarbonIndex({ forceRefresh: forceRefreshCarbon });
+    const CARBON_INDEX = carbonMeta.index || GCP_REGION_CARBON_INDEX;
+
     const [vmsRes, runRes, bucketsRes, sqlRes, bqRes, gkeRes] = await Promise.allSettled([
       gcpFetch(
         `https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(projectId)}/aggregated/instances`,
@@ -1139,12 +1252,12 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
     const workloads = [];
     const addWorkload = (kind, name, rawRegion, estMonthlyUsd, migrationTemplate) => {
       const region = normalizeRegion(rawRegion);
-      const profile = GCP_REGION_CARBON_INDEX[region] || { cfe: 65, gCo2: 320, sovereign: 'GLOBAL', label: region };
+      const profile = CARBON_INDEX[region] || { cfe: 65, gCo2: 320, sovereign: 'GLOBAL', label: region };
       // Recommend cleanest region in the SAME sovereign boundary
-      const sameZoneCandidates = Object.entries(GCP_REGION_CARBON_INDEX)
+      const sameZoneCandidates = Object.entries(CARBON_INDEX)
         .filter(([r, p]) => r.includes('-') && p.sovereign === profile.sovereign)
-        .sort((a, b) => b[1].cfe - a[1].cfe);
-      const best = sameZoneCandidates[0] || ['europe-north1', GCP_REGION_CARBON_INDEX['europe-north1']];
+        .sort((a, b) => b[1].cfe - a[1].cfe || a[1].gCo2 - b[1].gCo2);
+      const best = sameZoneCandidates[0] || ['europe-north1', CARBON_INDEX['europe-north1'] || { cfe: 97, gCo2: 75 }];
       const recommendedRegion = best[0];
       const bestProfile = best[1];
       const carbonDeltaPct = Math.max(0, Math.round(((profile.gCo2 - bestProfile.gCo2) / Math.max(profile.gCo2, 1)) * 100));
@@ -1268,31 +1381,34 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
         if (w.carbonReductionPct < 15) return acc;
         // Conservative annual kWh proxy per workload tier (~420 kWh/yr VM/SQL, 120 kWh/yr Run/GCS)
         const annualKwh = w.kind === 'CLOUD_SQL' ? 680 : w.kind === 'GCE_VM' ? 420 : 120;
-        const deltaG = Math.max(0, w.gridCarbonGCo2 - (GCP_REGION_CARBON_INDEX[w.recommendedRegion]?.gCo2 || 75));
+        const deltaG = Math.max(0, w.gridCarbonGCo2 - (CARBON_INDEX[w.recommendedRegion]?.gCo2 || 75));
         return acc + (annualKwh * deltaG) / 1000;
       }, 0)
     );
 
+    const allRegions = Object.entries(CARBON_INDEX)
+      .filter(([r]) => r.includes('-'))
+      .map(([r, p]) => ({ region: r, ...p }))
+      .sort((a, b) => b.cfe - a.cfe || a.gCo2 - b.gCo2);
+
     return res.json({
       ok: true,
       projectId,
+      carbonDataset: {
+        year: carbonMeta.datasetYear,
+        source: carbonMeta.source,
+        url: carbonMeta.datasetUrl,
+        syncedAt: carbonMeta.syncedAt,
+        regionCount: allRegions.length,
+      },
       totalWorkloads: workloads.length,
       avgCfePct,
       avgGridCo2,
       optimizableCount,
       estAnnualCo2SavedKg,
       workloads,
-      greenestRegions: [
-        { region: 'northamerica-northeast1', label: 'Montréal', cfe: 100, gCo2: 28, sovereign: 'CA' },
-        { region: 'europe-north1', label: 'Finland', cfe: 97, gCo2: 75, sovereign: 'EU' },
-        { region: 'europe-west6', label: 'Zurich', cfe: 95, gCo2: 88, sovereign: 'CH' },
-        { region: 'europe-west9', label: 'Paris', cfe: 91, gCo2: 59, sovereign: 'EU' },
-        { region: 'us-west1', label: 'Oregon', cfe: 89, gCo2: 78, sovereign: 'US' },
-      ],
-      allRegions: Object.entries(GCP_REGION_CARBON_INDEX)
-        .filter(([r]) => r.includes('-'))
-        .map(([r, p]) => ({ region: r, ...p }))
-        .sort((a, b) => b.cfe - a.cfe),
+      greenestRegions: allRegions.slice(0, 6),
+      allRegions,
       scannedAt: new Date().toISOString(),
     });
   });

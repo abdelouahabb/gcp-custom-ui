@@ -3438,6 +3438,16 @@ export const part3Frontier = {
     gcpApis: 'Official Google Cloud CFE% × gCO2/kWh regional grid index',
     safetyMode: 'READ_ONLY',
   },
+  H2027_CARBON_SYNC_LIVE: {
+    badge: 'LIVE GOOGLE CARBON CSV',
+    title: 'Force-Sync Latest GoogleCloudPlatform/region-carbon-info CSV',
+    whatItDoes:
+      'Fetches the latest yearly CFE% and gCO2eq/kWh CSV directly from Google Cloud’s official open-source region-carbon-info GitHub repository (auto-detecting 2025.csv, 2026.csv, etc.) across all 40+ regions.',
+    enterpriseValue:
+      'Guarantees your ESG reports and sovereign placement decisions always reflect Google’s newest published grid carbon data without code changes.',
+    gcpApis: 'github.com/GoogleCloudPlatform/region-carbon-info/data/yearly/*.csv',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_BTN_RUN_SHELL: {
     badge: 'LIVE TERMINAL DISPATCH',
     title: 'Send Command Directly to CloudPulse Interactive Shell',

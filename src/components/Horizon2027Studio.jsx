@@ -891,15 +891,20 @@ export default function Horizon2027Studio({
     };
   }, [readinessData]);
 
-  const runCarbonArbiter = useCallback(async () => {
+  const runCarbonArbiter = useCallback(async (forceRefreshCarbon = false) => {
     if (!projectId) return;
     setCarbonBusy(true);
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/horizon2027/carbon-sovereign-arbiter`,
-        {}
+        { forceRefreshCarbon: Boolean(forceRefreshCarbon) }
       );
       setCarbonData(data);
+      if (forceRefreshCarbon && data?.carbonDataset) {
+        notify(
+          `Synced live Google Carbon Dataset (${data.carbonDataset.year}.csv · ${data.carbonDataset.regionCount} regions).`
+        );
+      }
     } catch (err) {
       fail(err, 'Carbon-Zero Arbiter scan failed.');
     } finally {
@@ -1959,7 +1964,21 @@ export default function Horizon2027Studio({
                   <button
                     type="button"
                     disabled={carbonBusy}
-                    onClick={runCarbonArbiter}
+                    onClick={() => runCarbonArbiter(true)}
+                    data-feature-id="H2027_CARBON_SYNC_LIVE"
+                    className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${carbonBusy ? 'animate-spin' : ''}`} />
+                    <span>
+                      {carbonData?.carbonDataset?.year
+                        ? `Sync Google CSV (${carbonData.carbonDataset.year})`
+                        : 'Sync Live CSV'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={carbonBusy}
+                    onClick={() => runCarbonArbiter(false)}
                     data-feature-id="H2027_BTN_RUN_CARBON"
                     className="inline-flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
                   >
@@ -2003,9 +2022,16 @@ export default function Horizon2027Studio({
             </div>
 
             <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-3">
-              <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-                Top 2027 Ultra-Low-Carbon Sovereign Regions
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                  Top 2027 Ultra-Low-Carbon Sovereign Regions
+                </h3>
+                {carbonData?.carbonDataset && (
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-mono font-bold">
+                    Live Google CSV {carbonData.carbonDataset.year} · {carbonData.carbonDataset.regionCount} regions
+                  </span>
+                )}
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-center">
                 <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
                   <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
