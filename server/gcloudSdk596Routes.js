@@ -453,9 +453,8 @@ export function registerGcloudSdk596Routes(app) {
           command: floorRes.command,
           durationMs: floorRes.durationMs,
           dataResidencyCompliant: Boolean(
-            floorSetting?.floorSettingMetadata?.multiLanguageDetection?.enableMultiLanguageDetection ||
-              floorSetting?.dataResidencyCompliant ||
-              floorSetting?.enableFloorSettingEnforcement
+            floorSetting?.dataResidencyCompliant ||
+              floorSetting?.floorSettingMetadata?.dataResidencyCompliant
           ),
           enforcementEnabled: Boolean(floorSetting?.enableFloorSettingEnforcement),
           raw: floorSetting,
@@ -550,7 +549,7 @@ export function registerGcloudSdk596Routes(app) {
           durationMs: cliRes.durationMs,
           items,
           synthesizedCommands: [
-            `bq update --reservation --project_id=${projectId} --location=US --edition=ENTERPRISE_PLUS ${resName}`,
+            `bq update --project_id=${projectId} --location=US --edition=ENTERPRISE_PLUS --reservations=${resName}`,
             `bq mk --transfer_config --project_id=${projectId} --data_source=scheduled_query --display_name="Hardened DTS" --secret_manager_managed_params='{"api_key":"projects/${projectId}/secrets/dts-key/versions/latest"}'`,
           ],
         });

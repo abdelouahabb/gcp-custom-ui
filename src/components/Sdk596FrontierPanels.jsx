@@ -7,7 +7,6 @@ import {
   FileSearch,
   RefreshCw,
   Search,
-  Shield,
   ShieldCheck,
   Sparkles,
   Terminal,
