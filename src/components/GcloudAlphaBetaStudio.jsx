@@ -25,6 +25,10 @@ import {
   Shield,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import {
+  Sdk596MigrationDoctorPanel,
+  Sdk596InteractiveDomainLab,
+} from './Sdk596FrontierPanels';
 
 export function ReleaseTrackBadge({ track = 'ALPHA' }) {
   const normalized = String(track || 'ALPHA').toUpperCase();
@@ -6733,6 +6737,18 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 <div>• <strong>Compute &amp; Backup DR</strong>: Regional disk <code className="font-mono">--guest-flush</code> snapshot fix, <code className="font-mono">network-attachments update --connection-preference</code> GA, and <code className="font-mono">backup-labels</code> on Backup DR plans.</div>
               </div>
             </div>
+            <Sdk596MigrationDoctorPanel
+              projectId={projectId}
+              onNotify={notify}
+            />
+          </div>
+          <div className="lg:col-span-12">
+            <Sdk596InteractiveDomainLab
+              projectId={projectId}
+              region={region}
+              onLoadCommand={loadCommandIntoWorkbench}
+              onNotify={notify}
+            />
           </div>
         </div>
       )}
@@ -7910,17 +7926,17 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {lastReceipt.probes.map((probe, idx) => (
                   <div
-                    key={`${probe.name || probe.id || idx}`}
+                    key={`${probe.name || probe.label || probe.id || idx}`}
                     className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         {probe.track && <ReleaseTrackBadge track={probe.track} />}
-                        <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
-                          {probe.name || probe.id || `Probe #${idx + 1}`}
+                        <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                          {probe.name || probe.label || probe.id || `Probe #${idx + 1}`}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] font-mono">
+                      <div className="flex items-center gap-2 text-[10px] font-mono shrink-0">
                         {typeof probe.durationMs === 'number' && (
                           <span className="text-zinc-500">{probe.durationMs}ms</span>
                         )}
@@ -7928,13 +7944,29 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           className={`px-1.5 py-0.5 rounded font-bold ${
                             probe.ok !== false
                               ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                              : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                              : probe.status === 'API_DISABLED'
+                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                              : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
                           }`}
                         >
-                          {probe.ok !== false ? 'OK' : 'CLI / API NOTE'}
+                          {probe.status || (probe.ok !== false ? 'OK' : 'CLI / API NOTE')}
                         </span>
                       </div>
                     </div>
+                    {probe.diagnostic && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono text-zinc-600 dark:text-zinc-400">
+                        <span>{probe.diagnostic}</span>
+                        {probe.enableCommand && (
+                          <button
+                            type="button"
+                            onClick={() => copyText(probe.enableCommand, `${probe.serviceApi} enable CLI`)}
+                            className="px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold cursor-pointer shrink-0"
+                          >
+                            Copy Enable API CLI
+                          </button>
+                        )}
+                      </div>
+                    )}
                     {probe.command && (
                       <div className="flex items-center justify-between gap-2 pt-0.5">
                         <code className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 truncate">

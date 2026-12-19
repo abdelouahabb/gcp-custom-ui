@@ -22,6 +22,10 @@ import { registerCloudEmulatorsRoutes } from './emulatorsRoutes.js';
 import { registerCloudNexusRoutes } from './cloudNexusRoutes.js';
 import { registerWave26FrontierRoutes } from './wave26FrontierRoutes.js';
 import { registerWave27GovernanceRoutes } from './wave27GovernanceRoutes.js';
+import {
+  registerGcloudSdk596Routes,
+  classifyGcloudProbeError,
+} from './gcloudSdk596Routes.js';
 import { registerAlloydbDbaasRoutes } from './alloydbDbaasRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -70867,17 +70871,35 @@ spec:
       ]);
 
       const probes = [
-        { key: 'agent_identity_semantic_gov', label: 'Agent Identity resolve-authorization [GA] & AI Semantic Governance --ignore-conflicts [596.0.1]', res: agentIdentityRes },
-        { key: 'model_armor_residency_kat', label: 'Model Armor --data-residency-compliant [GA], Assured Workloads V2 KAT & Audit Manager REP [596.0.1]', res: modelArmorRes },
-        { key: 'gke_target_node_version', label: 'GKE Declarative --target-node-version & --clear-target-node-version [BETA 596.0.1]', res: gkeClustersRes },
-        { key: 'biglake_iceberg_representations', label: 'BigLake Iceberg Views --update-from-file & Multi-Dialect SQL Representations [BETA 596.0.1]', res: biglakeIcebergRes },
-        { key: 'netmgmt_cloud_run_revision', label: 'Network Management Connectivity Tests --destination-cloud-run-revision [GA 596.0.1]', res: netMgmtRes },
-        { key: 'filestore_volume_pools', label: 'Cloud Filestore Volume Pools (PSC NFS) [BETA] & Bigtable Restore Deletion Protection [GA 596.0.1]', res: filestorePoolsRes },
-        { key: 'dataplex_replaces_datacatalog', label: 'Dataplex Entries/Aspect-Types (Replaces Removed data-catalog CLI) & Orchestration --params [596.0.1]', res: dataplexEntriesRes },
-        { key: 'builds_ranked_dataflow_bq', label: 'Cloud Build --worker-ranked-machine-series, Dataflow --cloud-build-worker-pool [GA] & bq 2.1.43 Hardening [596.0.1]', res: cloudBuildPoolsRes },
+        { key: 'agent_identity_semantic_gov', serviceApi: 'aiplatform.googleapis.com', label: 'Agent Identity resolve-authorization [GA] & AI Semantic Governance --ignore-conflicts [596.0.1]', res: agentIdentityRes },
+        { key: 'model_armor_residency_kat', serviceApi: 'modelarmor.googleapis.com', label: 'Model Armor --data-residency-compliant [GA], Assured Workloads V2 KAT & Audit Manager REP [596.0.1]', res: modelArmorRes },
+        { key: 'gke_target_node_version', serviceApi: 'container.googleapis.com', label: 'GKE Declarative --target-node-version & --clear-target-node-version [BETA 596.0.1]', res: gkeClustersRes },
+        { key: 'biglake_iceberg_representations', serviceApi: 'biglake.googleapis.com', label: 'BigLake Iceberg Views --update-from-file & Multi-Dialect SQL Representations [BETA 596.0.1]', res: biglakeIcebergRes },
+        { key: 'netmgmt_cloud_run_revision', serviceApi: 'networkmanagement.googleapis.com', label: 'Network Management Connectivity Tests --destination-cloud-run-revision [GA 596.0.1]', res: netMgmtRes },
+        { key: 'filestore_volume_pools', serviceApi: 'file.googleapis.com', label: 'Cloud Filestore Volume Pools (PSC NFS) [BETA] & Bigtable Restore Deletion Protection [GA 596.0.1]', res: filestorePoolsRes },
+        { key: 'dataplex_replaces_datacatalog', serviceApi: 'dataplex.googleapis.com', label: 'Dataplex Entries/Aspect-Types (Replaces Removed data-catalog CLI) & Orchestration --params [596.0.1]', res: dataplexEntriesRes },
+        { key: 'builds_ranked_dataflow_bq', serviceApi: 'cloudbuild.googleapis.com', label: 'Cloud Build --worker-ranked-machine-series, Dataflow --cloud-build-worker-pool [GA] & bq 2.1.43 Hardening [596.0.1]', res: cloudBuildPoolsRes },
       ];
 
-      const succeeded = probes.filter((p) => p.res?.ok).length;
+      const enrichedProbes = probes.map((p) => {
+        const diag = classifyGcloudProbeError(p.res, p.serviceApi, projectId);
+        return {
+          key: p.key,
+          label: p.label,
+          ok: Boolean(p.res?.ok),
+          status: diag.status,
+          diagnostic: diag.diagnostic,
+          serviceApi: diag.serviceApi,
+          enableCommand: diag.enableCommand,
+          durationMs: Number(p.res?.durationMs || 0),
+          count: Array.isArray(p.res?.data) ? p.res.data.length : 0,
+          command: p.res?.command || '',
+          output: p.res?.stdout || p.res?.stderr || '[]',
+        };
+      });
+
+      const succeeded = enrichedProbes.filter((p) => p.ok).length;
+      const disabledCount = enrichedProbes.filter((p) => p.status === 'API_DISABLED').length;
       return res.json({
         ok: true,
         actionKey: action,
@@ -70885,16 +70907,8 @@ spec:
         releaseBadge: `[NEW SDK ${liveSdk.coreVersion} · 2026-12-17] 8-Pillar GA & Beta Upgrades`,
         command: probes.map((p) => p.res?.command).filter(Boolean).join(' ; '),
         durationMs: probes.reduce((acc, p) => acc + Number(p.res?.durationMs || 0), 0),
-        summary: `SDK ${liveSdk.coreVersion} (core ${liveSdk.coreComponentVersion} · bq ${liveSdk.bqVersion} · Python ${liveSdk.pythonVersion} · Spanner Emu ${liveSdk.spannerEmulatorVersion}) 8-Pillar Live Probe completed (${succeeded}/8 live CLI probes succeeded in ${region}).`,
-        probes: probes.map((p) => ({
-          key: p.key,
-          label: p.label,
-          ok: Boolean(p.res?.ok),
-          durationMs: Number(p.res?.durationMs || 0),
-          count: Array.isArray(p.res?.data) ? p.res.data.length : 0,
-          command: p.res?.command || '',
-          output: p.res?.stdout || p.res?.stderr || '[]',
-        })),
+        summary: `SDK ${liveSdk.coreVersion} (core ${liveSdk.coreComponentVersion} · bq ${liveSdk.bqVersion} · Python ${liveSdk.pythonVersion} · Spanner Emu ${liveSdk.spannerEmulatorVersion}) 8-Pillar Live Probe: ${succeeded}/8 active, ${disabledCount} API(s) not yet enabled in ${projectId} (${region}).`,
+        probes: enrichedProbes,
       });
     }
 
@@ -112681,6 +112695,7 @@ registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToken });
 registerCloudNexusRoutes(app, { getLocalOrMetadataAccessToken });
 registerWave26FrontierRoutes(app, { getLocalOrMetadataAccessToken });
 registerWave27GovernanceRoutes(app, { getLocalOrMetadataAccessToken });
+registerGcloudSdk596Routes(app);
 registerAlloydbDbaasRoutes(app, { resolveRequestAuth, gcpFetch, recordFlightEvent });
 
 // Serve static production frontend (dist/) when in production / Cloud Run, or proxy to Vite in local dev!

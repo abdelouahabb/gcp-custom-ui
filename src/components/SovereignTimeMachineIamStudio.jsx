@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { WifKeylessPanel } from './OpsFrontierPanels';
+import { AiSemanticGovernancePanel } from './Sdk596FrontierPanels';
 import {
   ShieldAlert,
   ShieldCheck,
@@ -4668,14 +4669,20 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
       )}
 
       {activeSubTab === 'WIF_KEYLESS' && (
-        <WifKeylessPanel
-          projectId={projectId}
-          onShowToast={onTriggerToast}
-          onNavigateStudio={() => {
-            setActiveSubTab('IAM_SURGEON');
-            setIamSectionView('SA_VAULT');
-          }}
-        />
+        <div className="space-y-4">
+          <AiSemanticGovernancePanel
+            projectId={projectId}
+            onNotify={onTriggerToast}
+          />
+          <WifKeylessPanel
+            projectId={projectId}
+            onShowToast={onTriggerToast}
+            onNavigateStudio={() => {
+              setActiveSubTab('IAM_SURGEON');
+              setIamSectionView('SA_VAULT');
+            }}
+          />
+        </div>
       )}
 
       {/* =====================================================================

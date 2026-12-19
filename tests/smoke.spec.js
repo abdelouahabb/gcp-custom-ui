@@ -123,4 +123,124 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('SDK 596.0.1 Wave 8 CLI Lab & Breaking-Change Migration Doctor auto-rewrites legacy commands and verifies clean repo', async ({
+    page,
+    request,
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message || String(err));
+    });
+
+    const ctxRes = await request.get('http://127.0.0.1:4000/api/context');
+    const ctxJson = await ctxRes.json();
+    test.skip(!ctxJson.authenticated, 'Requires authenticated gcloud session');
+
+    // Open SDK 596.0.1 CLI Lab directly via clean SPA URL (/lab/cli)
+    await page.goto('/lab/cli');
+    await expect(
+      page.getByText(/SDK 596\.0\.1 Breaking-Change & Migration Doctor/i)
+    ).toBeVisible();
+    await expect(
+      page.getByText(/SDK 596\.0\.1 Live 6-Domain Explorer/i)
+    ).toBeVisible();
+
+    // Run Audit & Auto-Rewrite on sample legacy data-catalog/bq/gsutil script
+    await page.getByTestId('sdk596-audit-script-btn').click();
+    await expect(page.getByTestId('sdk596-migration-result')).toContainText(
+      /Detected \d+ breaking removal/i
+    );
+    await expect(page.getByTestId('sdk596-rewritten-script')).toContainText(
+      'gcloud dataplex entries search'
+    );
+    await expect(page.getByTestId('sdk596-rewritten-script')).toContainText(
+      '--service_directory_service'
+    );
+
+    // Run live Workspace Repo Scan -> confirms 0 breaking calls in CloudPulse
+    await page.getByTestId('sdk596-workspace-scan-btn').click();
+    await expect(page.getByTestId('sdk596-migration-result')).toContainText(
+      /Zero SDK .* breaking CLI calls found/i
+    );
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('SDK 596.0.1 live API contract: version-matrix, manpage validator & migration-doctor', async ({
+    request,
+  }) => {
+    const ctxRes = await request.get('http://127.0.0.1:4000/api/context');
+    expect(ctxRes.ok()).toBeTruthy();
+    const ctxJson = await ctxRes.json();
+    const proj = ctxJson.defaultProject || ctxJson.projects?.[0]?.projectId;
+    test.skip(!proj, 'No active GCP project discovered');
+
+    const matrixRes = await request.get('http://127.0.0.1:4000/api/sdk/version-matrix');
+    expect(matrixRes.ok()).toBeTruthy();
+    const matrix = await matrixRes.json();
+    expect(matrix.ok).toBe(true);
+    expect(matrix.coreVersion).toMatch(/^596\./);
+    expect(matrix.emulators?.SPANNER).toBeTruthy();
+
+    const validateRes = await request.post(
+      `http://127.0.0.1:4000/api/project/${encodeURIComponent(proj)}/alpha-beta/action`,
+      {
+        data: {
+          action: 'VALIDATE_GCLOUD_COMMAND_SYNTAX',
+          region: 'us-central1',
+          commandText:
+            'gcloud agent-identity auth-providers resolve-authorization demo --location=us-central1 --client-user-id=alice --quiet',
+        },
+      }
+    );
+    expect(validateRes.ok()).toBeTruthy();
+    const validateJson = await validateRes.json();
+    expect(validateJson.cliOk).toBe(true);
+    expect(validateJson.syntaxValid).toBe(true);
+
+    const scanRes = await request.post(
+      `http://127.0.0.1:4000/api/project/${encodeURIComponent(proj)}/sdk596/migration-doctor`,
+      { data: { mode: 'WORKSPACE_SCAN' } }
+    );
+    expect(scanRes.ok()).toBeTruthy();
+    const scanJson = await scanRes.json();
+    expect(scanJson.ok).toBe(true);
+    expect(scanJson.breakingCount).toBe(0);
+
+    const probeRes = await request.post(
+      `http://127.0.0.1:4000/api/project/${encodeURIComponent(proj)}/sdk596/live-probe`,
+      { data: { domain: 'GKE_TARGET_NODE_VERSION', region: 'us-central1' } }
+    );
+    expect(probeRes.ok()).toBeTruthy();
+    const probeJson = await probeRes.json();
+    expect(probeJson.ok).toBe(true);
+    expect(probeJson.synthesizedCommands.some((c) => c.includes('--target-node-version'))).toBe(true);
+  });
+
+  test('Clean SPA deep-links (/emulators/workbench & /data-engineering) render with zero runtime errors', async ({
+    page,
+    request,
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message || String(err));
+    });
+
+    const ctxRes = await request.get('http://127.0.0.1:4000/api/context');
+    const ctxJson = await ctxRes.json();
+    test.skip(!ctxJson.authenticated, 'Requires authenticated gcloud session');
+
+    await page.goto('/emulators/workbench');
+    await expect(page).toHaveURL(/\/emulators\/workbench$/);
+    await expect(page.getByText(/Local Cloud Emulators/i).first()).toBeVisible();
+
+    await page.goto('/data-engineering/fabric');
+    await expect(page).toHaveURL(/\/data-engineering\/fabric$/);
+    await expect(
+      page.getByText(/Live Dataplex Semantic Entry Search/i)
+    ).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+  });
 });

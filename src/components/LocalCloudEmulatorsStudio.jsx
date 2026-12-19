@@ -2393,6 +2393,20 @@ export default function LocalCloudEmulatorsStudio({
   const [firestoreEditionDraft, setFirestoreEditionDraft] = useState('standard');
   const [omniTagDraft, setOmniTagDraft] = useState('18.4.0');
   const [smokeReport, setSmokeReport] = useState(null);
+  const [sdkMatrix, setSdkMatrix] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    axios
+      .get('/api/sdk/version-matrix')
+      .then((res) => {
+        if (!cancelled && res.data?.coreVersion) setSdkMatrix(res.data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [remediation, setRemediation] = useState({});
   const [probeResults, setProbeResults] = useState({});
   const [copiedKey, setCopiedKey] = useState(null);
@@ -3020,6 +3034,12 @@ export default function LocalCloudEmulatorsStudio({
               <Container className="w-3 h-3" />
               gcloud beta emulators or Docker
             </StatusPill>
+            {sdkMatrix?.coreVersion && (
+              <StatusPill tone="amber">
+                <Terminal className="w-3 h-3" />
+                SDK {sdkMatrix.coreVersion} · Spanner {sdkMatrix.emulators?.SPANNER} · Firestore {sdkMatrix.emulators?.FIRESTORE} · {sdkMatrix.emulators?.BIGTABLE}
+              </StatusPill>
+            )}
           </div>
           <h2 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Local Cloud Emulators Studio

@@ -514,15 +514,24 @@ if (currentOsUser && currentOsUser.length >= 4 && currentOsUser !== 'root' && cu
 
 // 4. 100% Static Hover Explainer Coverage (Zero unmapped static data-feature-id / featureId)
 const explainerPath = path.join(SRC_DIR, 'components', 'InnovationHoverExplainer.jsx');
+const explainerShardsDir = path.join(SRC_DIR, 'data', 'hoverExplainers');
 let verifiedHoverIds = 0;
 if (fs.existsSync(explainerPath)) {
-  const explainerRaw = fs.readFileSync(explainerPath, 'utf8');
   const guideKeys = new Set();
-  for (const m of explainerRaw.matchAll(/^\s{2}([A-Z0-9_a-z-]+):\s*\{/gm)) {
-    guideKeys.add(m[1]);
+  const explainerSources = [explainerPath];
+  if (fs.existsSync(explainerShardsDir)) {
+    for (const f of fs.readdirSync(explainerShardsDir)) {
+      if (f.endsWith('.js')) explainerSources.push(path.join(explainerShardsDir, f));
+    }
+  }
+  for (const srcFile of explainerSources) {
+    const explainerRaw = fs.readFileSync(srcFile, 'utf8');
+    for (const m of explainerRaw.matchAll(/^\s{2}([A-Z0-9_a-z-]+):\s*\{/gm)) {
+      guideKeys.add(m[1]);
+    }
   }
   for (const file of srcCodeFiles) {
-    if (file === explainerPath) continue;
+    if (explainerSources.includes(file)) continue;
     const raw = fs.readFileSync(file, 'utf8');
     const rel = path.relative(ROOT_DIR, file);
     for (const m of raw.matchAll(/(?:data-feature-id|featureId)="([^"$]+)"/g)) {
@@ -531,7 +540,7 @@ if (fs.existsSync(explainerPath)) {
       verifiedHoverIds += 1;
       if (!guideKeys.has(fid)) {
         errors.push(
-          `[UNMAPPED_HOVER_FEATURE_ID] ${rel} references data-feature-id="${fid}" with no curated entry in InnovationHoverExplainer.jsx`
+          `[UNMAPPED_HOVER_FEATURE_ID] ${rel} references data-feature-id="${fid}" with no curated entry in InnovationHoverExplainer catalog`
         );
       }
     }

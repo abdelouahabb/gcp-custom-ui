@@ -2301,6 +2301,10 @@ export function classifyDestructiveAxiosConfig(config) {
           String(body.action || '').toUpperCase().startsWith('SCAN_') ||
           String(body.action || '').toUpperCase().startsWith('INSPECT_') ||
           String(body.action || '').toUpperCase().startsWith('VALIDATE_'))) ||
+      rawUrl.includes('/sdk596/migration-doctor') ||
+      rawUrl.includes('/sdk596/dataplex-search') ||
+      rawUrl.includes('/sdk596/governance-audit') ||
+      rawUrl.includes('/sdk596/live-probe') ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&
         ['SEARCH_DATAPLEX_SEMANTIC_CATALOG', 'RUN_SPARK_LOG_RCA_DOCTOR'].includes(

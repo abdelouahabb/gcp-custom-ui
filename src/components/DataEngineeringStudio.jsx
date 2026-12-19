@@ -28,6 +28,7 @@ import IcebergLakehousePlaybookMatrix from './IcebergLakehousePlaybookMatrix';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 import DataFabricMeshBridge from './DataFabricMeshBridge';
 import BigQueryPropertyGraphWorkbench from './BigQueryPropertyGraphWorkbench';
+import { DataplexSemanticSearchPanel } from './Sdk596FrontierPanels';
 
 export default function DataEngineeringStudio({
   projectId,
@@ -1132,14 +1133,20 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
 
       {/* TAB 0: 50-PLAYBOOK BORDERLESS ICEBERG LAKEHOUSE MATRIX */}
       {activeSubTab === 'DATA_FABRIC_MESH' && (
-        <DataFabricMeshBridge
-          projectId={projectId}
-          onNavigateTab={onNavigateTab}
-          onOpenBigQuerySql={onOpenBigQuerySql}
-          onRunInShell={onRunInShell}
-          onShowToast={onShowToast}
-          onShowError={onShowError}
-        />
+        <div className="space-y-4">
+          <DataFabricMeshBridge
+            projectId={projectId}
+            onNavigateTab={onNavigateTab}
+            onOpenBigQuerySql={onOpenBigQuerySql}
+            onRunInShell={onRunInShell}
+            onShowToast={onShowToast}
+            onShowError={onShowError}
+          />
+          <DataplexSemanticSearchPanel
+            projectId={projectId}
+            onNotify={onShowToast}
+          />
+        </div>
       )}
 
       {activeSubTab === 'BQ_PROPERTY_GRAPH' && (

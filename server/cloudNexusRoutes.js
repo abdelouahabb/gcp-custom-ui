@@ -1187,11 +1187,14 @@ export function registerCloudNexusRoutes(app, { getLocalOrMetadataAccessToken } 
       if (action === 'CREATE_CONNECTIVITY_TEST') {
         const testId = String(req.body?.testId || `cp-${Date.now().toString(36)}`).trim();
         const destIp = String(req.body?.destIp || '').trim();
+        const destCloudRunRevision = String(req.body?.destinationCloudRunRevision || '').trim();
         const targetPort = Number(req.body?.targetPort || 443);
         const protocol = String(req.body?.protocol || 'TCP').toUpperCase();
         let sourceVm = String(req.body?.sourceVm || '').trim();
         if (!/^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$/.test(testId)) return res.status(400).json({ ok: false, error: 'testId must be lowercase letters, digits and hyphens.' });
-        if (net.isIP(destIp) !== 4) return res.status(400).json({ ok: false, error: 'destIp must be a valid IPv4 address.' });
+        if (!destCloudRunRevision && net.isIP(destIp) !== 4) {
+          return res.status(400).json({ ok: false, error: 'Provide either a valid IPv4 destIp or destinationCloudRunRevision URI.' });
+        }
         if (!sourceVm) return res.status(400).json({ ok: false, error: 'sourceVm is required (instance name or projects/<id>/zones/<zone>/instances/<name>).' });
         if (!sourceVm.startsWith('projects/')) {
           const vms = await gAggregated(`https://compute.googleapis.com/compute/v1/projects/${P}/aggregated/instances`, token, 'instances');
@@ -1199,10 +1202,13 @@ export function registerCloudNexusRoutes(app, { getLocalOrMetadataAccessToken } 
           if (!vm) return res.status(404).json({ ok: false, error: `VM "${sourceVm}" not found in project ${projectId}.` });
           sourceVm = `projects/${projectId}/zones/${shortName(vm.zone)}/instances/${vm.name}`;
         }
+        const destination = destCloudRunRevision
+          ? { cloudRunRevision: { uri: destCloudRunRevision } }
+          : { ipAddress: destIp, port: targetPort };
         const r = await gSend('POST', base, token, {
           protocol,
           source: { instance: sourceVm },
-          destination: { ipAddress: destIp, port: targetPort },
+          destination,
         }, { testId });
         if (!r.ok) {
           return res.status(422).json({

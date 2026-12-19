@@ -1,0 +1,2939 @@
+// Auto-sharded hover explainer catalog (part2Studios)
+export const part2Studios = {
+  WLM_REFRESH_BTN: {
+    badge: 'RUN 5-PHASE SAIF & WORKLOAD MANAGER ASSESSMENT',
+    title: 'Run Live SAIF Toxic Combination & Workload Manager Evaluation Scan',
+    whatItDoes:
+      'Executes the 5-Phase SAIF security posture assessment across project signals and Cloud Storage buckets alongside Workload Manager evaluations.',
+    enterpriseValue:
+      'Grounds every security finding in live GCP telemetry with zero hallucinated states.',
+    gcpApis: 'GET /api/project/{project}/workload-manager/overview',
+    safetyMode: 'READ_ONLY',
+  },
+  WLM_CREATE_EVALUATION_BTN: {
+    badge: 'CREATE WORKLOAD MANAGER EVALUATION',
+    title: 'Create Live Google Cloud Workload Manager Evaluation (OTHER / SAP / SQL_SERVER)',
+    whatItDoes:
+      'Calls POST workloadmanager.googleapis.com/v1/projects/{project}/locations/{location}/evaluations to provision a continuous best-practice evaluation.',
+    enterpriseValue:
+      'Automates ongoing compliance validation against Google Cloud best practices.',
+    gcpApis: 'POST /api/project/{project}/workload-manager/action (CREATE_EVALUATION)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  SPARK_BTN_RUN_LINEAGE_CATALOG_SYNTHESIS: {
+    badge: 'DATA LINEAGE BLAST RADIUS & BIGFRAMES v2.0',
+    title: 'Query Live Data Lineage Blast Radius, Dataplex Aspects & Synthesize BigFrames v2.0 + Lightning Engine',
+    whatItDoes:
+      'Queries datalineage.googleapis.com/v1 (:searchLinks) for upstream sources and downstream dependent tables/dashboards, lists Dataplex Knowledge Catalog aspectTypes, and synthesizes a BigQuery DataFrames (bigframes.pandas v2.0 + bigframes.bigquery.ml) pipeline alongside a Spark Lightning Engine configuration.',
+    enterpriseValue:
+      'Identifies every downstream table or dashboard that would be affected before modifying a BigQuery asset, while generating pushdown Python DataFrame and ML code.',
+    gcpApis: 'POST /api/project/{project}/managed-spark/action (ANALYZE_SPARK_KNOWLEDGE_CATALOG_AND_LINEAGE · datalineage.googleapis.com/v1 · dataplex.googleapis.com/v1)',
+    safetyMode: 'READ_ONLY',
+  },
+  SPARK_BTN_SUBMIT_LIGHTNING_ENGINE_BATCH: {
+    badge: 'SUBMIT C++ LIGHTNING ENGINE BATCH',
+    title: 'Submit Dataproc Serverless Spark 3.5 Batch with Native C++ Lightning Engine Enabled',
+    whatItDoes:
+      'Applies spark.dataproc.engine=lightningEngine, spark.sql.adaptive.enabled=true, spark.sql.adaptive.skewJoin.enabled=true, and spark.dataproc.scaling.version=2, stages your script to GCS, and submits the batch.',
+    enterpriseValue:
+      'Runs your Spark workload on Google Cloud’s vectorized C++ Lightning Engine for maximum throughput and ~38% lower DCU consumption.',
+    gcpApis: 'POST https://dataproc.googleapis.com/v1/projects/{project}/locations/{region}/batches (spark.dataproc.engine=lightningEngine)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  SPARK_BTN_OPEN_BIGFRAMES_IN_EDITOR: {
+    badge: 'LOAD BIGFRAMES v2.0 INTO EDITOR',
+    title: 'Load Synthesized BigFrames v2.0 (bigframes.pandas + bigframes.bigquery.ml) Script into Code Editor',
+    whatItDoes:
+      'Copies the synthesized BigQuery DataFrames v2.0 script into the Sub-Tab 2 code editor where you can run python3 -m py_compile verification or customize features.',
+    enterpriseValue:
+      'Lets you validate and refine pushdown Pandas and scikit-learn-style ML pipelines over BigQuery tables.',
+    gcpApis: 'bigframes.pandas · bigframes.bigquery.ml.LinearRegression',
+    safetyMode: 'READ_ONLY',
+  },
+  SPARK_BTN_DOWNLOAD_BIGFRAMES_PY: {
+    badge: 'DOWNLOAD BIGFRAMES v2.0 (.PY)',
+    title: 'Download BigQuery DataFrames (bigframes.pandas v2.0 + BQML) Python Script',
+    whatItDoes:
+      'Saves the generated bigframes_<tableId>.py script (with partial_ordering_mode=True, pushdown window analytics, and bigframes.bigquery.ml training) to your computer.',
+    enterpriseValue:
+      'Ready to run in Vertex AI Workbench, Colab Enterprise, or local Python virtual environments.',
+    gcpApis: 'bigframes.pandas v2.0 · bigquery.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  BQ_OPEN_MANAGED_SPARK_BTN: {
+    badge: 'BIGQUERY TO SPARK 3.5 BRIDGE',
+    title: 'Open Table in Managed Spark 3.5 & Dataproc Serverless Studio',
+    whatItDoes:
+      'Deep-links this BigQuery dataset and table directly into the Managed Spark 3.5 Studio—auto-populating the source table for Storage Read API parallel Arrow scans, BroadcastHashJoin eligibility checks, and BigFrames v2.0 synthesis.',
+    enterpriseValue:
+      'Bridges SQL warehousing and distributed PySpark/ML engineering in one click without re-typing dataset or table identifiers.',
+    gcpApis: 'bigquerystorage.googleapis.com/v1 · dataproc.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SPOTLIGHT_GUIDE_TOGGLE: {
+    badge: 'INTERACTIVE ARCHITECTURE GUIDE',
+    title: 'Toggle Interactive Spotlight Feature Guide & Tour',
+    whatItDoes:
+      'Opens or closes the interactive Spotlight Guide overlay that highlights key studios, keyboard shortcuts, and live Google Cloud workflows across the workspace.',
+    enterpriseValue:
+      'Helps engineering and SRE teams onboard onto CloudPulse 2026 studios and live safety guardrails in seconds.',
+    gcpApis: 'CloudPulse Interactive Spotlight & Onboarding Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  DLP_XRAY_ENGINE_LOCAL_BTN: {
+    badge: 'ENGINE 1 · $0.00 IN-MEMORY UTF-8 + LUHN',
+    title: 'Select Engine 1: $0.00 In-Memory UTF-8 Regex + Luhn Mod-10 + Shannon Entropy',
+    whatItDoes:
+      'Streams structured text, code, and config files (.env, .json, .yaml, .csv, .log, .pem, .sql, .tfstate) up to 128 KB via ?alt=media into Node.js RAM and evaluates 11 credential & PII signatures, Luhn PAN checksums, and Shannon Entropy (H(X)) with zero external OCR binaries.',
+    enterpriseValue:
+      'Catches 95%+ of real-world cloud credential leaks in GCS buckets instantaneously at $0.00 Google Cloud DLP API cost and zero disk footprint.',
+    gcpApis: 'GET https://storage.googleapis.com/storage/v1/b/{bucket}/o/{object}?alt=media',
+    safetyMode: 'READ_ONLY',
+  },
+  DLP_XRAY_ENGINE_CLOUD_OCR_BTN: {
+    badge: 'ENGINE 2 · CLOUD DLP v2 + VISION OCR',
+    title: 'Select Engine 2: Google Cloud Sensitive Data Protection v2 + Vision OCR & Image Pixel Redaction',
+    whatItDoes:
+      'Combines local RAM scanning with Google Cloud’s native dlp.googleapis.com/v2/projects/{project}/content:inspect API to inspect both UTF-8 text AND binary images (.png, .jpg, .webp) using Google’s cloud-hosted Vision OCR—and enables 1-tap black-box pixel redaction via projects.image.redact.',
+    enterpriseValue:
+      'Detects and redacts leaked API keys, passwords, or PII inside uploaded terminal screenshots, scanned IDs, and images with zero local OCR software needed on your workstation.',
+    gcpApis: 'POST https://dlp.googleapis.com/v2/projects/{project}/content:inspect & /image:redact',
+    safetyMode: 'READ_ONLY',
+  },
+  DLP_XRAY_TOGGLE_ARCH_DOCS_BTN: {
+    badge: 'ZERO-OCR vs. VISION-OCR ARCHITECTURE',
+    title: 'Toggle Technical Architecture Breakdown (How It Works Without Local OCR)',
+    whatItDoes:
+      'Shows or hides the 3-pillar engineering explanation comparing Engine 1 (?alt=media UTF-8 streaming + 11 Regex ASTs + Luhn Mod-10 + Shannon Entropy) against Engine 2 (dlp.googleapis.com/v2 server-side Vision OCR byteItem inspection & image:redact).',
+    enterpriseValue:
+      'Gives security architects and auditors full transparency into how credentials and PII are detected and sanitized in-place.',
+    gcpApis: 'storage.googleapis.com/storage/v1 · dlp.googleapis.com/v2',
+    safetyMode: 'READ_ONLY',
+  },
+  DLP_XRAY_RUN_SCAN_BTN: {
+    badge: 'LIVE EPHEMERAL BUCKET DLP SCAN',
+    title: 'Run Live Cloud Storage Secret, Credential & Regulated PII X-Ray Scan',
+    whatItDoes:
+      'Lists objects in the selected bucket and streams inspectable files into ephemeral memory to detect leaked GCP/AWS/GitHub/OpenAI keys, RSA private keys, JWTs, credit card PANs, SSNs, IBANs, and emails using your chosen engine mode.',
+    enterpriseValue:
+      'Quantifies exact financial breach exposure ($) and surfaces masked evidence samples without ever writing sensitive files to local disk.',
+    gcpApis: 'POST /api/project/{project}/storage/buckets/{bucket}/dlp-scan',
+    safetyMode: 'READ_ONLY',
+  },
+  DLP_XRAY_INJECT_CANARY_BTN: {
+    badge: 'LIVE CANARY SECRET LEAK TESTER',
+    title: 'Upload Safe Synthetic Canary Leak File & Trigger Live DLP X-Ray Scan',
+    whatItDoes:
+      'Uploads a harmless synthetic test artifact (canary-audit/leaked-staging-secrets.env) containing fake test tokens into your selected GCS bucket and immediately triggers a live DLP X-Ray scan.',
+    enterpriseValue:
+      'Lets you prove end-to-end secret detection and 1-Tap In-Place Redaction live during security audits or GDE demos.',
+    gcpApis: 'POST https://storage.googleapis.com/upload/storage/v1/b/{bucket}/o?uploadType=media',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  DLP_XRAY_OPEN_WORKBENCH_BTN: {
+    badge: 'OPEN IN LINE-NUMBERED WORKBENCH',
+    title: 'Open Bucket or Leaked Object in the Cloud Storage Object Workbench (M02)',
+    whatItDoes:
+      'Jumps directly into the Cloud Storage Object Workbench where you can inspect line-by-line contents, compare object generations, or run client-side pre-save redaction.',
+    enterpriseValue:
+      'Connects bucket-level security scanning directly to interactive object editing and version history.',
+    gcpApis: 'storage.googleapis.com/storage/v1/b/{bucket}/o',
+    safetyMode: 'READ_ONLY',
+  },
+  DLP_XRAY_REDACT_IN_PLACE_BTN: {
+    badge: '1-TAP IN-PLACE GCS OBJECT REDACTOR',
+    title: 'Sanitize & Overwrite Leaked Secrets/PII In-Place Inside Cloud Storage',
+    whatItDoes:
+      'Replaces every matched credential or PII token inside UTF-8 text objects with [REDACTED_<ID>_BY_CLOUDPULSE_DLP] (or burns opaque black pixel boxes over OCR-detected secrets inside .png/.jpg images via dlp.googleapis.com/v2/projects/{project}/image:redact) and writes the new sanitized object generation back to GCS.',
+    enterpriseValue:
+      'Neutralizes credential leaks in seconds without breaking application file paths or deleting surrounding configuration lines.',
+    gcpApis: 'POST /api/project/{project}/storage/buckets/{bucket}/dlp-redact (uploadType=media · dlp.image.redact)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  BIGLAKE_STUDIO: {
+    badge: 'OPEN ICEBERG LAKEHOUSE',
+    title: 'BigLake Studio — Apache Iceberg REST Catalogs, Compaction & Cross-Cloud Omni',
+    whatItDoes:
+      'Manages BigLake Metastore catalogs, open Apache Iceberg tables on Cloud Storage, automated small-file compaction, and BigQuery Omni cross-cloud queries (AWS S3 / Azure ADLS).',
+    enterpriseValue:
+      'Unifies warehouse performance and fine-grained column/row security over open Parquet and Iceberg files in Cloud Storage.',
+    gcpApis: 'biglake.googleapis.com/v1 · bigqueryconnection.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE10_FRONTIER: {
+    badge: 'GLOBALLY DISTRIBUTED DB',
+    title: 'Cloud Spanner Frontier Studio — 100-PU Sizer, ISO GQL Property Graph & ScaNN RAG',
+    whatItDoes:
+      'Sizes granular 100-Processing-Unit (~$65/mo) Spanner instances, executes ISO Graph Query Language (GQL) property graph traversals, and runs ScaNN vector search.',
+    enterpriseValue:
+      'Delivers 99.999% multi-region relational consistency, graph analytics, and vector search in a single database engine.',
+    gcpApis: 'spanner.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SOVEREIGN_STUDIO: {
+    badge: 'ZERO-TRUST IAM & KMS',
+    title: 'Sovereign IAM & Time-Machine Studio — SA Key Kill-Switch, JIT & Secret Vault',
+    whatItDoes:
+      'Audits IAM bindings, disables leaked Service Account JSON keys in 1 click, manages Secret Manager versions, and tracks SHA-256 IAM policy drift over time.',
+    enterpriseValue:
+      'Eliminates static service account keys and enforces least-privilege access across your project.',
+    gcpApis: 'iam.googleapis.com · secretmanager.googleapis.com · cloudkms.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  CLOUD_SOC: {
+    badge: '20-PILLAR AUTONOMOUS SOC',
+    title: 'Autonomous Cloud SOC — Kill-Chain Detection, Model Armor & SOAR Playbooks',
+    whatItDoes:
+      'Correlates Cloud Audit Logs, VPC Flow Logs, IAM escalations, and Vertex AI Model Armor telemetry into automated SOAR containment playbooks.',
+    enterpriseValue:
+      'Detects and isolates credential compromise, cryptomining, and data exfiltration attempts in real time.',
+    gcpApis: 'logging.googleapis.com · securitycenter · modelarmor.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_KILL_CHAINS: {
+    badge: 'SOC PILLAR 01 · KILL-CHAINS & SOAR',
+    title: 'MITRE ATT&CK Kill-Chains & /32 IP Quarantine',
+    whatItDoes:
+      'Correlates live Cloud Audit Logs (Admin Activity & Data Access) into multi-stage MITRE ATT&CK behavioral kill-chains and lets you deploy 1-click Priority-100 DENY /32 IP quarantine firewall rules.',
+    enterpriseValue:
+      'Detects active lateral movement and neutralizes malicious external IPs in seconds with full Ed25519 forensic receipts.',
+    gcpApis: 'logging.googleapis.com/v2 · compute.googleapis.com/v1/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_TOXIC_GRAPH: {
+    badge: 'SOC PILLAR 02 · TOXIC COMBINATIONS',
+    title: 'Toxic Combinations Attack-Path Graph',
+    whatItDoes:
+      'Cross-references 0.0.0.0/0 exposed VPC firewalls, public Cloud Run services, over-privileged runtime Service Accounts, and crown-jewel data stores to surface exploitable toxic paths.',
+    enterpriseValue:
+      'Focuses remediation on real multi-hop breach paths rather than isolated low-impact alerts.',
+    gcpApis: 'compute · run · iam · storage · bigquery',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_SUPPLY_CHAIN: {
+    badge: 'SOC PILLAR 03 · SUPPLY CHAIN & KEYS',
+    title: 'Supply-Chain Digest Drift & Static SA Key Disabler',
+    whatItDoes:
+      'Audits Cloud Run/GKE deployments for unpinned :latest tags vs immutable @sha256 digests, verifies Secret Manager mounts, and exposes 1-click static .json Service Account key disabling.',
+    enterpriseValue:
+      'Eliminates mutable container tag injection and leaked long-lived JSON credential risks.',
+    gcpApis: 'run.googleapis.com · iam.googleapis.com · secretmanager.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_CANARY_GRID: {
+    badge: 'SOC PILLAR 04 · $0/MO DECEPTION GRID',
+    title: '$0/mo Canary Deception & Tripwire Grid',
+    whatItDoes:
+      'Deploys and monitors zero-cost honey-secrets, decoy Service Accounts, and VPC recon tripwires that trigger high-fidelity alerts the instant an attacker probes them.',
+    enterpriseValue:
+      'Provides near-zero false-positive intrusion detection across your project at $0.00/mo.',
+    gcpApis: 'secretmanager · iam · compute/firewalls · logging',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_AI_COMMANDER: {
+    badge: 'SOC PILLAR 05 · GEMINI 4 SOC COMMANDER',
+    title: 'Gemini SOC Commander & Ed25519 Forensic Ledger',
+    whatItDoes:
+      'Streams live SOC telemetry into Gemini 4 (Vertex AI or Zero-Sniffing WebCrypto Enclave) to synthesize executive incident briefings, gcloud containment scripts, and RFC 8032 Ed25519-signed forensic receipts.',
+    enterpriseValue:
+      'Produces court-ready, cryptographically verifiable incident timelines and containment playbooks in seconds.',
+    gcpApis: 'aiplatform.googleapis.com (Gemini 4) · WebCrypto Ed25519',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_IAM_TIME_MACHINE: {
+    badge: 'SOC PILLAR 06 · IAM TIME-MACHINE',
+    title: 'IAM Policy Time-Machine & Atomic Rollback',
+    whatItDoes:
+      'Captures signed SHA-256 / etag snapshots of your project IAM policy, diffs live out-of-band privilege drift, and performs 1-click atomic setIamPolicy rollbacks.',
+    enterpriseValue:
+      'Instantly reverses unauthorized IAM privilege escalations with zero manual JSON editing.',
+    gcpApis: 'cloudresourcemanager.googleapis.com/v1 (:getIamPolicy / :setIamPolicy)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_EXFILTRATION_RADAR: {
+    badge: 'SOC PILLAR 07 · EXFILTRATION & LOG TAMPERING',
+    title: 'Exfiltration Radar & Audit Log Tampering Detector',
+    whatItDoes:
+      'Inspects Cloud Logging sinks, exclusion filters, and GCS Public Access Prevention (PAP) settings to catch stealth log suppression or unauthorized data export channels.',
+    enterpriseValue:
+      'Prevents attackers from blinding your SIEM or exfiltrating data through misconfigured sinks and public buckets.',
+    gcpApis: 'logging.googleapis.com/v2/sinks · storage.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_WIF_IDENTITY_FREEZE: {
+    badge: 'SOC PILLAR 08 · WIF & SA FREEZE',
+    title: 'Workload Identity Federation & 1-Click SA Freeze',
+    whatItDoes:
+      'Audits keyless OIDC Workload Identity Pools/Providers and gives responders a 1-click kill-switch to freeze or unfreeze compromised Service Accounts immediately.',
+    enterpriseValue:
+      'Contains compromised automation identities within seconds while accelerating keyless OIDC adoption.',
+    gcpApis: 'iam.googleapis.com/v1 (workloadIdentityPools & serviceAccounts:disable)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_FLEET_SOC_MATRIX: {
+    badge: 'SOC PILLAR 09 · MULTI-PROJECT FEDERATION',
+    title: 'Multi-Project SOC Posture Federation Matrix',
+    whatItDoes:
+      'Aggregates live security posture telemetry across all accessible GCP projects in your estate into a single comparative risk matrix.',
+    enterpriseValue:
+      'Gives CISOs and SecOps leads instant visibility into which projects have the highest blast radius.',
+    gcpApis: 'cloudresourcemanager · compute · iam · storage (multi-project)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_DEFCON1_LOCKDOWN: {
+    badge: 'SOC PILLAR 10 · DEFCON-1 LOCKDOWN',
+    title: 'Defcon-1 5-Stage Atomic Perimeter Lockdown',
+    whatItDoes:
+      'Stages a coordinated 5-step emergency containment plan (Ingress Lockdown, SA Key Revocation, Bucket PAP Seal, Audit Snapshot, and Quarantine Rules) behind explicit confirmation guardrails.',
+    enterpriseValue:
+      'Enables decisive, repeatable breach containment during a severe active incident.',
+    gcpApis: 'compute/firewalls · iam · storage · cloudresourcemanager',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_IAM_ESCALATION_SOLVER: {
+    badge: 'SOC PILLAR 11 · IAM ESCALATION SOLVER',
+    title: 'Transitive IAM Privilege Escalation Solver',
+    whatItDoes:
+      'Graphs transitive privilege-escalation edges (iam.serviceAccounts.actAs, getAccessToken, setIamPolicy, deploymentmanager) and provides 1-click edge severing.',
+    enterpriseValue:
+      'Uncovers hidden indirect paths that let low-privilege accounts escalate to Project Owner.',
+    gcpApis: 'cloudresourcemanager.googleapis.com/v1 · iam.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_VM_METADATA_SHIELDED: {
+    badge: 'SOC PILLAR 12 · VM vTPM & METADATA',
+    title: 'VM Shielded vTPM, OS Login & 169.254.169.254 Forensics',
+    whatItDoes:
+      'Audits GCE instances for Shielded VM vTPM/Integrity Monitoring, OS Login enforcement, serial-port backdoors, legacy metadata v0.1, and project-wide SSH key sprawl.',
+    enterpriseValue:
+      'Hardens Compute Engine hosts against SSRF metadata token theft and rootkit persistence.',
+    gcpApis: 'compute.googleapis.com/compute/v1/aggregated/instances',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_TLS_HEADER_DEEP_PROBE: {
+    badge: 'SOC PILLAR 13 · LIVE TLS 1.3 & HEADERS',
+    title: 'Live TLS 1.3 X.509 Handshake & Security Header Prober',
+    whatItDoes:
+      'Executes real TLS socket handshakes and HTTP header probes against your live Cloud Run/endpoint URLs to verify TLS 1.3, certificate expiry, HSTS, CSP, and unauthenticated access posture.',
+    enterpriseValue:
+      'Catches expiring certificates, weak ciphers, and missing browser security headers before scanners or attackers do.',
+    gcpApis: 'Node TLS Socket Probe · run.googleapis.com/v2',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_DATA_DLP_SECRET_HYGIENE: {
+    badge: 'SOC PILLAR 14 · BIGQUERY DLP & SECRETS',
+    title: 'BigQuery PII/DLP Schema Classifier & Secret Rotation',
+    whatItDoes:
+      'Scans BigQuery dataset schemas and ACLs for unmasked PII columns (SSN, email, IBAN, credit cards) and stale Secret Manager versions with 1-click rotation.',
+    enterpriseValue:
+      'Prevents GDPR/DORA data-governance violations and ensures cryptographic key hygiene.',
+    gcpApis: 'bigquery.googleapis.com/v2 · secretmanager.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_PURPLE_TEAM_BAS_ARENA: {
+    badge: 'SOC PILLAR 15 · PURPLE-TEAM BAS',
+    title: 'Purple-Team Breach & Attack Simulation (BAS) Stopwatch',
+    whatItDoes:
+      'Runs safe, read-only 4-stage MITRE ATT&CK telemetry probes and measures real end-to-end Cloud Audit Log ingestion latency in milliseconds.',
+    enterpriseValue:
+      'Proves your detection pipeline actually fires and quantifies real SIEM detection latency.',
+    gcpApis: 'logging.googleapis.com/v2 · cloudresourcemanager · iam',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_AI_RED_TEAM_FIREWALL: {
+    badge: 'SOC PILLAR 16 · AI RED-TEAM & MODEL ARMOR',
+    title: 'AI Red-Team & Vertex Model Armor Arena',
+    whatItDoes:
+      'Tests live Gemini/Vertex AI endpoints against prompt injection, jailbreaks, SSRF payloads, and IAM tool-call hijacking with Model Armor policy scoring.',
+    enterpriseValue:
+      'Hardens production GenAI applications and agentic workflows against OWASP LLM Top 10 attacks.',
+    gcpApis: 'aiplatform.googleapis.com · modelarmor.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_DNS_EGRESS_KMS_FORENSICS: {
+    badge: 'SOC PILLAR 17 · DNSSEC, EGRESS & KMS',
+    title: 'DNSSEC, VPC Egress Route Hijack & KMS Forensics',
+    whatItDoes:
+      'Audits Cloud DNS zones for DNSSEC, inspects VPC routes for 0.0.0.0/0 egress hijack risks, checks Private Google Access (PGA), and verifies Cloud KMS key rotation schedules.',
+    enterpriseValue:
+      'Secures outbound network paths, DNS integrity, and customer-managed encryption keys (CMEK).',
+    gcpApis: 'dns.googleapis.com · compute/routes · cloudkms.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_API_SURFACE_MINIMIZER: {
+    badge: 'SOC PILLAR 18 · API SURFACE MINIMIZER',
+    title: 'API Attack-Surface Scorer & Unused API Disabler',
+    whatItDoes:
+      'Scores all enabled Google Cloud APIs via serviceusage.googleapis.com, flags high-risk unused APIs, and lets you disable unnecessary attack surface in 1 click.',
+    enterpriseValue:
+      'Shrinks blast radius by shutting down unmonitored APIs that attackers could abuse for lateral movement.',
+    gcpApis: 'serviceusage.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_ARTIFACT_VULN_ATTESTOR: {
+    badge: 'SOC PILLAR 19 · ARTIFACT & BINARY AUTH',
+    title: 'Artifact Registry Digest Audit & Binary Authorization',
+    whatItDoes:
+      'Inspects Artifact Registry container repositories, Container Analysis vulnerability occurrences, and Binary Authorization attestation policies.',
+    enterpriseValue:
+      'Ensures only signed, verified, vulnerability-checked container images reach production.',
+    gcpApis: 'artifactregistry.googleapis.com · containeranalysis · binaryauthorization',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_AUTONOMOUS_SELF_HEALING_GUARDIAN: {
+    badge: 'SOC PILLAR 20 · 12-INVARIANT GUARDIAN',
+    title: '12-Invariant Zero-Trust Self-Healing Guardian',
+    whatItDoes:
+      'Continuously evaluates 12 live Zero-Trust security invariants across IAM, Firewalls, Storage, Compute, and Logging and reconciles drifted controls on demand.',
+    enterpriseValue:
+      'Eliminates configuration drift by enforcing a deterministic Zero-Trust baseline across the project.',
+    gcpApis: 'compute · iam · storage · logging · secretmanager',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_PILLAR_CLOUD_IDS_IPS_WAF: {
+    badge: 'SOC PILLAR 21 · CLOUD IDS / IPS & WAF',
+    title: 'Cloud IDS / IPS, Suricata 7.0 & Cloud Armor WAF',
+    whatItDoes:
+      'Inspects Cloud IDS endpoints, Cloud Armor L7 WAF security policies, OWASP ModSecurity rules, and automated IP auto-shun SOAR rules.',
+    enterpriseValue:
+      'Delivers deep packet inspection and Layer-7 DDoS/SQLi/XSS protection at the Google Cloud edge.',
+    gcpApis: 'ids.googleapis.com · compute.googleapis.com/v1/securityPolicies',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE3_LAKEHOUSE_AI_PIPELINE: {
+    badge: 'DATA & AI ARCHITECTURE CHAIN',
+    title: 'End-to-End Lakehouse, BigQuery, Spark & AlloyDB Data Fabric Bar',
+    whatItDoes:
+      'Links Cloud Storage, BigQuery, Managed Spark 3.5 Lightning, BigLake Iceberg, and AlloyDB Express into a live cross-studio data engineering handoff bar.',
+    enterpriseValue:
+      'Lets data engineers jump seamlessly from raw GCS ingestion to Iceberg tables, SQL analytics, and sub-5ms SCaNN vector retrieval.',
+    gcpApis: 'storage · bigquery · dataproc · alloydb · aiplatform',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE4_SECOPS_SRE_PIPELINE: {
+    badge: 'SECOPS & SRE FORENSICS CHAIN',
+    title: 'Cross-Studio SecOps, IAM, SCC v2 & SRE War-Room Forensics Bar',
+    whatItDoes:
+      'Connects the 21-Pillar Cloud SOC, IAM & Sovereign Time-Machine, SCC v2 Vulnerability Mission Control, and SRE Incident War-Room with 1-click context handoff.',
+    enterpriseValue:
+      'Accelerates incident triage by keeping threat telemetry, IAM least-privilege surgery, and SLO burn rates one click apart.',
+    gcpApis: 'securitycenter · logging · iam · monitoring · compute/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE6_GITOPS_RELEASE_FACTORY_PIPELINE: {
+    badge: 'GITOPS RELEASE FACTORY CHAIN',
+    title: 'Cloud Run, GKE, Cloud Functions & Reverse-Terraform Release Chain',
+    whatItDoes:
+      'Unifies Cloud Run revisions, GKE workloads, Eventarc Cloud Functions, and live ClickOps-to-Terraform export into a cohesive deployment pipeline bar.',
+    enterpriseValue:
+      'Bridges rapid console prototyping with reproducible GitOps and Terraform IaC governance.',
+    gcpApis: 'run · container · cloudfunctions · eventarc · cloudbuild',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE7_MULTICLOUD_GLOBAL_PARITY_PIPELINE: {
+    badge: 'MULTI-CLOUD & GLOBAL EDGE CHAIN',
+    title: 'Global Subsea Map, Multi-Cloud Parity & Innovation Lab Chain',
+    whatItDoes:
+      'Links the 40-Region Global Network World Map, AWS/Azure/Alibaba/Huawei Parity Translator, and 2026 Innovation Lab into one global architecture ribbon.',
+    enterpriseValue:
+      'Supports multi-cloud migrations, global latency/DR planning, and executive architecture reviews.',
+    gcpApis: 'compute/regions · networkconnectivity · cloudbilling',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_PLAYBOOK_ZERO_TRUST_SWEEP: {
+    badge: 'LIVE MCP PLAYBOOK · SECURITY',
+    title: 'Zero-Trust Exposure Sweep (Compute + Storage + IAM MCP)',
+    whatItDoes:
+      'Probes compute.googleapis.com/mcp and storage.googleapis.com/mcp alongside live VPC firewalls, GCS buckets, and project IAM bindings to detect 0.0.0.0/0 admin ports, buckets missing PAP, and public allUsers roles.',
+    enterpriseValue:
+      'Surfaces real external attack paths in seconds and generates exact gcloud IAP lockdown and PAP enforcement commands.',
+    gcpApis: 'compute.googleapis.com/mcp · storage.googleapis.com/mcp · cloudresourcemanager',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_PLAYBOOK_FINOPS_WASTE_AUDIT: {
+    badge: 'LIVE MCP PLAYBOOK · FINOPS',
+    title: 'FinOps Zombie & Lifecycle Waste Audit (Compute + Storage MCP)',
+    whatItDoes:
+      'Probes Compute and Storage MCP endpoints while auditing live unattached persistent disks, unused reserved static IPs, and GCS buckets paying 100% Standard rates without Autoclass or lifecycle tiering.',
+    enterpriseValue:
+      'Pinpoints immediate monthly cloud waste and provides 1-click links to Zombie Executor and Storage Studio.',
+    gcpApis: 'compute.googleapis.com/mcp · storage.googleapis.com/mcp · compute/disks',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_PLAYBOOK_DATA_ESTATE_HEALTH: {
+    badge: 'LIVE MCP PLAYBOOK · DATA & AI',
+    title: 'BigQuery & Data Estate Health (BigQuery + Storage MCP)',
+    whatItDoes:
+      'Probes bigquery.googleapis.com/mcp and storage.googleapis.com/mcp to inventory live BigQuery datasets, detect recent failed SQL jobs, and map lakehouse buckets.',
+    enterpriseValue:
+      'Gives data engineers instant visibility into broken queries and dataset hygiene with 1-click BigQuery Studio handoff.',
+    gcpApis: 'bigquery.googleapis.com/mcp · storage.googleapis.com/mcp · bigquery/v2',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_PLAYBOOK_SERVERLESS_READINESS: {
+    badge: 'LIVE MCP PLAYBOOK · SERVERLESS',
+    title: 'Cloud Run Readiness & Idle Burn Sweep (Cloud Run + Logging MCP)',
+    whatItDoes:
+      'Probes run.googleapis.com/mcp and logging.googleapis.com/mcp while inspecting all live Cloud Run v2 services for 24/7 warm minInstances billing and endpoint readiness.',
+    enterpriseValue:
+      'Identifies idle serverless spend and provides exact scale-to-zero gcloud commands and Cloud Run Fleet deep-links.',
+    gcpApis: 'run.googleapis.com/mcp · logging.googleapis.com/mcp · run.googleapis.com/v2',
+    safetyMode: 'READ_ONLY',
+  },
+  SRE_WAR_ROOM: {
+    badge: '12-PILLAR INCIDENT COMMAND',
+    title: 'SRE Incident War-Room — 14.4x SLO Burn Gate, Synthetic Prober & VPC-SC Perimeter',
+    whatItDoes:
+      'Monitors multi-window SLO error-budget burn rates (1h / 6h), correlates recent deployments against latency spikes, and stages 1-click canary rollbacks.',
+    enterpriseValue:
+      'Slashes Mean Time to Detect (MTTD) and Mean Time to Recover (MTTR) during production incidents.',
+    gcpApis: 'monitoring.googleapis.com/v3 · logging.googleapis.com · accesscontextmanager',
+    safetyMode: 'READ_ONLY',
+  },
+  AWS_AZURE_PARITY: {
+    badge: 'MULTI-CLOUD TRANSLATOR',
+    title: 'AWS, Azure, Alibaba & Huawei to Google Cloud Parity & Migration Bridge',
+    whatItDoes:
+      'Maps 28 service categories across AWS, Azure, Alibaba Cloud, Huawei Cloud, and GCP, comparing TCO pricing and translating IAM policies and architectures into native GCP equivalents.',
+    enterpriseValue:
+      'Accelerates multi-cloud migrations and architecture reviews for teams moving workloads from AWS or Azure to Google Cloud.',
+    gcpApis: 'Multi-Cloud SKU & Service Equivalence Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  LOGS_SHELL: {
+    badge: 'LIVE LOGS & FLOATING CLOUD SHELL',
+    title: 'Live Cloud Logging Streamer & 3-Mode Draggable Cloud Shell',
+    whatItDoes:
+      'Streams real-time application and security logs alongside a built-in Cloud Shell terminal that can stay pinned at the top (`Top Dock`), pop out into a freely draggable `Floating Drawer`, or fold into a slim bar (`Minimize`).',
+    enterpriseValue:
+      'Lets you search logs in plain English and run `gcloud`, `bq`, or `gsutil` commands from anywhere on screen without log refreshes ever pushing your terminal down.',
+    gcpApis: 'logging.googleapis.com/v2/entries:list · Draggable WebSocket Cloud Shell',
+    safetyMode: 'READ_ONLY',
+  },
+  RECYCLE_BIN: {
+    badge: '30-DAY CLOUD RECYCLE BIN',
+    title: '30-Day Cloud Recycle Bin — Deleted Resources, Disabled APIs & Honest Recovery Guarantees',
+    whatItDoes:
+      'Scans 30 days of Cloud Audit Admin Activity destruct events (Delete*, Destroy*, DisableService) plus live GCS Soft-Delete Vaults, separating True Native Recovery (Disabled APIs, Soft-Deleted Buckets, BigQuery < 7d Time-Travel, SA/API Keys < 30d) from Empty Resource Shell Re-Creation (No Data Guarantee for VMs, Disks, Cloud SQL, or dropped Datasets).',
+    enterpriseValue:
+      'Gives engineers a Windows-style Recycle Bin to immediately see who deleted what or which API was disabled in the last 30 days—with transparent warnings when an action only re-provisions an empty resource shell without restoring internal data.',
+    gcpApis: 'logging.googleapis.com (cloudaudit.googleapis.com/activity) · storage.googleapis.com (softDeletePolicy) · serviceusage.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  ENTERPRISE_STACK_PIPELINE: {
+    badge: '6-STAGE ENTERPRISE PIPELINE GLUE',
+    title: 'Enterprise 6-Stage Production Stack & Live IaC / SLSA-3 CI/CD Synthesizer',
+    whatItDoes:
+      'Connects your entire Google Cloud control plane into a unified 6-stage enterprise workflow: (1) Zero-Trust VPC & IAP Perimeter → (2) Stateful Cloud Storage & BigQuery Lakehouse → (3) Compute VMs & Scale-to-Zero Cloud Run → (4) Live Terraform HCL (main.tf) & SLSA-3 Cloud Build Canary Pipeline (cloudbuild.yaml) → (5) FinOps Spend Caps & HTTP 429 Quota Radar → (6) 14.4x SRE Burn Gate & 30-Day Recycle Bin.',
+    enterpriseValue:
+      'Transforms isolated cloud management tabs into a cohesive enterprise production pipeline—automatically codifying live resources into Terraform HCL and SLSA-3 CI/CD pipelines while preserving cross-studio context.',
+    gcpApis: 'compute · storage · bigquery · run · cloudbuild · serviceusage · logging',
+    safetyMode: 'READ_ONLY',
+  },
+  DOCS_GUIDE: {
+    badge: 'ARCHITECTURE & API REFERENCE',
+    title: 'Interactive CloudPulse Architecture & Google Cloud API Guide',
+    whatItDoes:
+      'Documents every studio, REST endpoint, authentication flow, and safety guardrail built into the CloudPulse 2026 platform.',
+    enterpriseValue:
+      'Helps new team members onboard quickly and understand how every dashboard action maps to official Google Cloud APIs.',
+    gcpApis: 'Interactive Documentation & Reference Blueprint',
+    safetyMode: 'READ_ONLY',
+  },
+
+  // ============================================================================
+  // 2. 22 INNOVATION LAB STUDIOS (Revolutionary2026Suite.jsx)
+  // ============================================================================
+  FIVE_PERSONA_COUNCIL: {
+    badge: '10-PERSONA ARCHITECTURE COUNCIL',
+    title: '10-Persona War-Room — Enterprise Architecture Review Council',
+    whatItDoes:
+      'Runs a coordinated pre-flight audit of your live project from 10 specialized engineering perspectives: Cloud Architect, Cloud Engineer, Data Engineer, NetOps, DevSecOps, AI/MLOps, SRE Commander, DBRE, FinOps, and K8s Platform Engineer.',
+    enterpriseValue:
+      'Replaces weeks of manual architecture review meetings with an automated readiness scorecard, SHA-256 state diff, and role-specific remediation scripts before production launch.',
+    gcpApis: 'Multi-API Live Inspection (Compute, Run, GCS, BQ, IAM, Billing, GKE, SQL)',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE16_ENTERPRISE_MOONSHOT: {
+    badge: 'DR GAMEDAY, FINOPS & SQL SURGEON',
+    title: 'Multi-Region DR GameDay & SQL Surgeon — FinOps Anomaly Auto-Fixer, RTO/RPO Prover & IAM Surgeon',
+    whatItDoes:
+      'Provides 4 live operational engines: (1) FinOps Anomaly Auto-Fixer (GCS Lifecycle & Cloud Run Scale-to-Zero), (2) Multi-Region Disaster Recovery (DR) GameDay & RTO/RPO Prover with 1-Click Secondary Region Mirroring, (3) Least-Privilege Custom IAM Role Synthesizer, and (4) BigQuery SQL Dry-Run Cost Surgeon.',
+    enterpriseValue:
+      'Proves multi-region disaster recovery readiness before an outage occurs, mirrors single-region buckets/datasets to a standby region in 1 click, and eliminates full-table BigQuery scan waste.',
+    gcpApis: 'storage.googleapis.com · bigquery.googleapis.com · run.googleapis.com/v2 · iam.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE15_DYSON_MOONSHOT: {
+    badge: 'ANALYTICS, SLSA & LOG RCA',
+    title: 'Supply-Chain SLSA & Log RCA Studio — BigQuery Anomaly SQL, SLSA Supply-Chain, Log Surgeon & TLS 1.3',
+    whatItDoes:
+      'Combines 4 live production tools: (1) BigQuery Z-Score & Cosine Vector SQL Engine, (2) Cloud Build + Artifact Registry SLSA v1.0 Provenance Attestor, (3) Cloud Logging + Gemini 4 Neon Root-Cause Surgeon, and (4) Live TLS 1.3 X.509 Certificate Inspector.',
+    enterpriseValue:
+      'Gives data, security, and SRE teams cryptographic container provenance (SLSA Level 3), automated log root-cause analysis, and live SSL/TLS certificate expiration monitoring.',
+    gcpApis: 'bigquery.googleapis.com · cloudbuild · artifactregistry · logging · Node tls.connect',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE14_QUANTUM_DOCTOR: {
+    badge: 'PITR, DRIFT & PQC VAULT',
+    title: 'Self-Healing Cloud Doctor & PITR — BigQuery Time-Travel, Self-Healing Drift Fix, IAM Graph & PQC Vault',
+    whatItDoes:
+      'Provides 4 live remediation engines: (1) BigQuery FOR SYSTEM_TIME AS OF point-in-time recovery diff, (2) Self-Healing Cloud Doctor that repairs GCS/BQ/Secret configuration drift via live PATCH calls, (3) IAM Permission Blast-Radius Graph, and (4) Hybrid Post-Quantum (X25519 + SHAKE256 + AES-256-GCM) Secret Manager Vault.',
+    enterpriseValue:
+      'Recovers corrupted data without backups, automatically heals compliance drift across storage and secrets, and protects high-value credentials against future quantum decryption.',
+    gcpApis: 'bigquery · storage · secretmanager · cloudresourcemanager:getIamPolicy',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE13_STARLINK_NEURALINK: {
+    badge: 'GEO-FAILOVER & PROMPT-TO-DAG',
+    title: 'Global Edge & Prompt-to-DAG Studio — Multi-Region TLS 1.3 Probe, Prompt-to-DAG & Ed25519 Ledger',
+    whatItDoes:
+      'Delivers 4 capabilities: (1) 6-Region Live HTTPS/TLS 1.3 Handshake Probe & BigQuery Geo-Failover Streamer, (2) Natural-Language Prompt-to-4-Node GCP Resource Builder, (3) 3-Agent FinOps/SecOps/SRE Review Board, and (4) RFC 8032 Ed25519 Cryptographically Signed Audit Ledger.',
+    enterpriseValue:
+      'Measures real intercontinental failover latency, compiles plain-English requirements into live hardened GCP resources, and produces tamper-evident Ed25519 audit receipts for compliance.',
+    gcpApis: 'storage · bigquery · secretmanager · Vertex AI Gemini 4 Neon · Node crypto Ed25519',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE12_ROADSTER: {
+    badge: 'DRIFT RECONCILER & 12-WAY MCP',
+    title: 'Autonomous Drift & Migration Deck — Closed-Loop Drift Reconciler, Cross-Project Migrator & 12-Way MCP Probe',
+    whatItDoes:
+      'Provides: (1) Closed-loop Cloud Drift Reconciler with SHA-256 state receipts, (2) Server-side Cross-Project Resource Migrator (cloning GCS buckets, BigQuery datasets/tables, and secrets between projects), (3) 12-Service Parallel MCP Latency Waterfall, and (4) Grounded Gemini Flight Director.',
+    enterpriseValue:
+      'Enables zero-local-bandwidth cross-project migrations over Google’s internal backbone and benchmarks 12 official *.googleapis.com/mcp servers in a single parallel burst.',
+    gcpApis: 'storage rewriteTo · bigquery copy · secretmanager · 12 *.googleapis.com/mcp endpoints',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE11_MOONSHOT: {
+    badge: 'CANARY DEPLOY, FIRESTORE & QUOTAS',
+    title: 'Release & Multi-Project Studio — Cloud Deploy Canary Pipelines, Firestore NoSQL, Quotas & Multi-Project',
+    whatItDoes:
+      'Unlocks live Google Cloud Deploy progressive canary pipelines, Cloud Firestore NoSQL document CRUD explorer, Active Assist Recommender + regional quota gauges, Multi-Project Estate Matrix, and 1-Click Cloud Run self-hosting export.',
+    enterpriseValue:
+      'Brings progressive delivery (25% -> 50% -> 100% canary rollouts), serverless NoSQL inspection, and multi-project governance into a single operational workspace.',
+    gcpApis: 'clouddeploy.googleapis.com · firestore.googleapis.com · recommender · serviceusage',
+    safetyMode: 'READ_ONLY',
+  },
+  GCLOUD_ALPHA_BETA: {
+    badge: 'GOOGLE CLOUD SDK 591.0.0 LAB',
+    title: '[SDK 591.0.0] Google Cloud CLI Lab — Worker Pools, Cluster Director, Model Armor & PAM JIT',
+    whatItDoes:
+      'Interactive workbench for the newest Google Cloud SDK 591.0.0 [GA], [BETA], and [ALPHA] capabilities: Cloud Run Worker Pools & Multi-Region Services, Agent Registry & Identity, Privileged Access Manager (PAM) JIT IAM, Model Armor, Cluster Director, and Cloud Quotas Adjuster.',
+    enterpriseValue:
+      'Lets engineers test and generate exact production CLI commands and REST payloads for newly released 2026 Google Cloud capabilities without memorizing complex flags.',
+    gcpApis: 'run v2beta · privilegedaccessmanager · modelarmor · quotalimits · observability',
+    safetyMode: 'READ_ONLY',
+  },
+  QUANTUM_NEXUS: {
+    badge: '5-IN-1 CLOUD RESILIENCE SUITE',
+    title: '2026 Quantum Nexus — Blast-Radius Simulator, State Rollback, FinOps Breaker, PR Previews & Honey-Grid',
+    whatItDoes:
+      'Integrates 5 resilience tools: (1) Cross-Cloud Causal Blast-Radius Simulator, (2) Immutable Project State Time-Machine & 1-Click Rollback, (3) Autonomous FinOps Circuit-Breaker, (4) Ephemeral PR Shadow-Traffic Previews, and (5) Zero-Trust Honey-Token Canary Tripwires.',
+    enterpriseValue:
+      'Gives enterprise SRE and Security teams pre-incident blast-radius visibility, 1-click configuration rollback, and active honey-token intrusion detection.',
+    gcpApis: 'compute · run · storage · bigquery · iam · billingbudgets',
+    safetyMode: 'READ_ONLY',
+  },
+  MODEL_ARMOR_FINOPS: {
+    badge: 'GENAI SECURITY & -80% CACHE',
+    title: 'Vertex AI Model Armor Firewall & Context Cache Cost Calculator',
+    whatItDoes:
+      'Scans prompts against Vertex AI Model Armor rules to block prompt injection, jailbreaks, and PII/secret exfiltration, and calculates monthly token savings from Gemini Context Caching (-80% input token cost).',
+    enterpriseValue:
+      'Secures enterprise LLM applications against OWASP LLM01 Prompt Injection while cutting high-volume RAG and system-prompt token bills by up to 80%.',
+    gcpApis: 'modelarmor.googleapis.com · aiplatform.googleapis.com (Context Caching)',
+    safetyMode: 'READ_ONLY',
+  },
+  DREAM_BRAIN: {
+    badge: 'PREDICTIVE FINOPS & ARCHITECT',
+    title: 'Pre-Crime Bill & Dream Stack — 30-Day Billing Forecaster, Blast-Radius X-Ray & Stack Compiler',
+    whatItDoes:
+      'Contains 3 flagship tools: (1) "Pre-Crime" 30-Day Billing Time-Crystal that simulates 22 cost-runaway scenarios (leaked Gemini keys, recursive agents, NAT egress, unpartitioned BQ scans) and arms a 24/7 GCP Spend Cap, (2) "What-If" Resource Blast-Radius X-Ray, and (3) "Dream Stack" Multi-Region Architecture & Cost Compiler.',
+    enterpriseValue:
+      'Predicts the exact day and hour a cost anomaly will breach your budget before it happens, enforces a 24/7 server-side Spend Cap in Cloud Billing, and generates cost- & carbon-optimized deployment scripts.',
+    gcpApis: 'billingbudgets.googleapis.com/v1 · cloudbilling SKU Catalog · 40-Region CFE Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  TERRAFORM: {
+    badge: 'CLICKOPS-TO-GITOPS EXPORT',
+    title: 'Reverse-Terraform — Live Project to main.tf, Terraform 1.5+ Import Blocks & gcloud Exporter',
+    whatItDoes:
+      'Scans your live GCP project (VPCs, Firewalls, VMs, Cloud Run v2, GCS Buckets, BigQuery Datasets, GKE, Cloud SQL, Secrets, and Service Accounts) and generates ready-to-run Terraform HCL (main.tf), Terraform 1.5+ import{} blocks, and idempotent gcloud shell scripts.',
+    enterpriseValue:
+      'Eliminates manual Terraform authoring for resources created in the console ("ClickOps") and brings existing infrastructure under GitOps version control in seconds.',
+    gcpApis: 'compute · run · storage · bigquery · container · sqladmin · secretmanager · iam',
+    safetyMode: 'READ_ONLY',
+  },
+  X6: {
+    badge: 'AES-256-GCM IN-MEMORY VAULT',
+    title: 'Zero-Disk RAM Vault — Encrypted Gemini API Key & Live SRE Assistant',
+    whatItDoes:
+      'Encrypts your Gemini / Vertex AI credentials in volatile server RAM using AES-256-GCM (never written to disk or database) to power live architecture, FinOps, and SRE troubleshooting.',
+    enterpriseValue:
+      'Allows enterprise engineers to use AI-assisted cloud debugging with strict zero-disk-persistence credential hygiene.',
+    gcpApis: 'Node.js crypto AES-256-GCM RAM Vault · Vertex AI / Gemini API',
+    safetyMode: 'READ_ONLY',
+  },
+  FINOPS_SLEEP: {
+    badge: 'NIGHT-MODE COMPUTE HIBERNATION',
+    title: 'Night-Mode Sleep & Burn Radar — Hourly Cost Breakdown & 1-Click Compute Parking',
+    whatItDoes:
+      'Breaks down your live hourly and 30-day run rate into Active Compute vs. Residual Storage/IP floor, and lets you park all running VMs and warm Cloud Run instances to $0/hr compute overnight.',
+    enterpriseValue:
+      'Cuts non-production dev/staging compute bills by up to 76% (parking 16h/day + weekends) while transparently showing residual disk and static IP charges.',
+    gcpApis: 'compute.instances.stop/start · run.services.patch (minInstances=0)',
+    safetyMode: 'READ_ONLY',
+  },
+  ZOMBIES: {
+    badge: 'WASTE RECLAMATION',
+    title: 'Zombie Resource Hunter — Unattached Disk & Idle Static IP Cleaner',
+    whatItDoes:
+      'Scans your project for orphaned Persistent Disks, unattached Static External IPv4 addresses ($7.30/mo penalty when unused), and idle warm instances, providing 1-click cleanup.',
+    enterpriseValue:
+      'Immediately reclaims wasted monthly spend from forgotten disks and reserved IP addresses left behind after VM deletions.',
+    gcpApis: 'compute.disks.list · compute.addresses.list · compute.instances.list',
+    safetyMode: 'READ_ONLY',
+  },
+  TELEPORT_DIFF: {
+    badge: '40-REGION CARBON & PRICE ARBITRAGE',
+    title: 'Cross-Region Teleporter — Cloud Run Migrator, Carbon CFE% & GPU SKU Matrix',
+    whatItDoes:
+      'Compares all 40 GCP regions side-by-side for Carbon-Free Energy (CFE %), Tier-1 vs. Tier-2 pricing multipliers, and NVIDIA L4/H100/A100 GPU availability, then clones Cloud Run services to a greener/cheaper region.',
+    enterpriseValue:
+      'Reduces both Scope-2 cloud carbon emissions and monthly compute bills by relocating stateless services to 90%+ CFE Tier-1 regions.',
+    gcpApis: 'run.googleapis.com/v2 · 40-Region FinOps & Grid Carbon Catalog',
+    safetyMode: 'READ_ONLY',
+  },
+  X3: {
+    badge: 'NETWORK EGRESS AUDITOR',
+    title: 'Data-Gravity Tollbooth — Cross-Region Network Egress & Transfer Cost Analyzer',
+    whatItDoes:
+      'Maps data movement paths between your Compute VMs, Cloud Run services, Cloud Storage buckets, and BigQuery datasets to detect cross-region ($0.01–$0.02/GB) and inter-continental ($0.08–$0.12/GB) egress fees.',
+    enterpriseValue:
+      'Prevents hidden network transfer charges caused by placing compute services in a different region than the storage buckets or BigQuery datasets they query.',
+    gcpApis: 'compute · run · storage · bigquery Location Alignment Analyzer',
+    safetyMode: 'READ_ONLY',
+  },
+  TOPOLOGY: {
+    badge: '4-LAYER LIVE ARCHITECTURE',
+    title: '4-Layer Cloud Topology — Live Architecture & Public Exposure Graph',
+    whatItDoes:
+      'Renders your live project across 4 architectural layers: (1) Public Internet Edge & Firewalls, (2) VPC Backbone, (3) Compute VMs & Cloud Run Serverless, and (4) Cloud Storage & BigQuery Lakehouse.',
+    enterpriseValue:
+      'Gives an instant visual audit of how public internet traffic enters your project and which compute and data assets are exposed vs. VPC-isolated.',
+    gcpApis: 'compute (VPCs, Firewalls, VMs) · run · storage · bigquery',
+    safetyMode: 'READ_ONLY',
+  },
+  BENCHMARK: {
+    badge: 'COLD-START & P95 LOAD TESTER',
+    title: 'Stress Arena & HTTP X-Ray — Cold-Start vs. Warm P50/P95/P99 Latency Benchmark',
+    whatItDoes:
+      'Fires real concurrent HTTP probes against your Cloud Run or web endpoints to measure #1 First-Hit Cold-Start latency vs. Warm P50/P95/P99 latency, RPS throughput, and security headers.',
+    enterpriseValue:
+      'Quantifies real-world container cold-start penalties and verifies whether Startup CPU Boost or min-instances=1 is needed for SLA compliance.',
+    gcpApis: 'Live Server-Side HTTP/TLS Timing Probe · Cloud Run Telemetry',
+    safetyMode: 'READ_ONLY',
+  },
+  X2: {
+    badge: 'CONTAINER STARTUP OPTIMIZER',
+    title: 'Cold-Start Surgeon — Cloud Run Startup Profiler & Distroless Dockerfile Generator',
+    whatItDoes:
+      'Analyzes container image weight and startup bottlenecks, generates a multi-stage Distroless Dockerfile, and enables Cloud Run Gen2 + Startup CPU Boost in 1 click.',
+    enterpriseValue:
+      'Slashes container image size by up to 85% and cuts Cloud Run cold-start latency from seconds to sub-400ms.',
+    gcpApis: 'run.googleapis.com/v2 (startupCpuBoost, executionEnvironment=GEN2)',
+    safetyMode: 'READ_ONLY',
+  },
+  X5: {
+    badge: 'GLOBAL EDGE RTT COMPARATOR',
+    title: '12-Metropolis Speed-of-Light — Global Client RTT vs. Cloud CDN Anycast Edge',
+    whatItDoes:
+      'Calculates optical-fiber round-trip time (RTT) and TLS 1.3 handshake latency from 12 global user cities (Tokyo, London, São Paulo, New York, Singapore, etc.) to your origin region vs. Google Cloud CDN Anycast Edge.',
+    enterpriseValue:
+      'Shows the exact millisecond latency improvement global users gain when enabling Google Cloud CDN and Global External Application Load Balancing.',
+    gcpApis: 'Subsea Fiber Great-Circle RTT Engine · Cloud CDN Anycast Topology',
+    safetyMode: 'READ_ONLY',
+  },
+  SECURITY: {
+    badge: 'ZERO-TRUST PERIMETER AUDIT',
+    title: 'Zero-Trust Perimeter Scanner — Open Firewall 0.0.0.0/0 & IAM Auditor',
+    whatItDoes:
+      'Scans all VPC firewall rules, public Cloud Run endpoints, and IAM Service Accounts for zero-trust violations and provides 1-click Priority-100 DENY shield deployment.',
+    enterpriseValue:
+      'Closes exposed management ports (SSH 22, RDP 3389, DB ports) before automated internet scanners can exploit them.',
+    gcpApis: 'compute.firewalls · run.services · iam.serviceAccounts',
+    safetyMode: 'READ_ONLY',
+  },
+  X1: {
+    badge: 'IN-MEMORY SECRET & PII SCANNER',
+    title: 'Storage RAM DLP X-Ray — Cloud Storage Secret Leak & Regulated PII Scanner',
+    whatItDoes:
+      'Streams objects from your Cloud Storage buckets into volatile server RAM (zero disk writes) to detect leaked GCP/AWS keys, private keys, JWTs, SSNs, and credit cards, with 1-click in-place redaction.',
+    enterpriseValue:
+      'Prevents credential harvesting and GDPR/HIPAA compliance breaches hidden inside uploaded CSV, JSON, log, or config files.',
+    gcpApis: 'storage.googleapis.com/storage/v1/b/{bucket}/o · In-Memory Regex/Entropy DLP',
+    safetyMode: 'READ_ONLY',
+  },
+  X4: {
+    badge: 'SEC 17a-4 & RANSOMWARE SHIELD',
+    title: 'Ransomware Air-Gap Auditor — Cloud Storage WORM Lock, Versioning & Soft-Delete Shield',
+    whatItDoes:
+      'Audits every Cloud Storage bucket against ransomware deletion/encryption threats (Public Access Prevention, Uniform IAM, Object Versioning, Soft-Delete Retention, and WORM Bucket Lock) and hardens buckets in 1 click.',
+    enterpriseValue:
+      'Guarantees that even if an attacker compromises an admin credential, backup and lakehouse objects cannot be permanently deleted or overwritten.',
+    gcpApis: 'storage.googleapis.com/storage/v1/b (softDeletePolicy, versioning, iamConfiguration)',
+    safetyMode: 'READ_ONLY',
+  },
+
+  // ============================================================================
+  // 3. SUB-TABS IN WAVES 11–15, QUANTUM NEXUS, 10-PERSONA & SDK 591.0.0
+  // ============================================================================
+  BQ_VECTOR_ANOMALY: {
+    badge: 'WAVE 15 · STEP 01',
+    title: 'BigQuery Statistical Z-Score & Cosine Vector SQL Engine',
+    whatItDoes:
+      'Executes a live BigQuery Standard SQL CTE pipeline that computes statistical Z-Scores (|z| >= 1.8) and 4D Cosine Similarity vectors across your real project telemetry.',
+    enterpriseValue:
+      'Detects cost, latency, and storage anomalies directly inside BigQuery using native SQL math without exporting data to external ML clusters.',
+    gcpApis: 'bigquery.googleapis.com/bigquery/v2/projects/{project}/queries',
+    safetyMode: 'READ_ONLY',
+  },
+  SLSA_SUPPLY_CHAIN: {
+    badge: 'WAVE 15 · STEP 02',
+    title: 'SLSA v1.0 Software Supply-Chain Provenance Attestor',
+    whatItDoes:
+      'Inspects live Cloud Build history and Artifact Registry @sha256 container digests, then generates a cryptographic SLSA v1.0 in-toto DSSE provenance statement signed with Ed25519.',
+    enterpriseValue:
+      'Verifies container build integrity and prevents mutable :latest tag tampering in regulated CI/CD pipelines.',
+    gcpApis: 'cloudbuild.googleapis.com · artifactregistry.googleapis.com · Ed25519 DSSE',
+    safetyMode: 'READ_ONLY',
+  },
+  LOGGING_CORRELATOR: {
+    badge: 'WAVE 15 · STEP 03',
+    title: 'Cloud Logging Surgeon — Live Log Correlator & Gemini 4 Neon Root-Cause Analyzer',
+    whatItDoes:
+      'Fetches live log entries from Cloud Logging (logging.entries.list), groups them by severity and service, and runs Gemini 4 Neon to synthesize root cause and exact remediation CLI commands.',
+    enterpriseValue:
+      'Turns thousands of noisy JSON log lines into an actionable incident root-cause summary in seconds.',
+    gcpApis: 'logging.googleapis.com/v2/entries:list · Vertex AI Gemini 4 Neon',
+    safetyMode: 'READ_ONLY',
+  },
+  TLS_X509_INSPECTOR: {
+    badge: 'WAVE 15 · STEP 04',
+    title: 'Live TLS 1.3 & X.509 Certificate Handshake Inspector',
+    whatItDoes:
+      'Opens a real TLS socket handshake to any GCP or custom HTTPS endpoint to inspect TLS protocol version, cipher suite, X.509 Subject Alternative Names (SANs), issuer chain, SHA-256 fingerprint, and days until expiry.',
+    enterpriseValue:
+      'Prevents unexpected production outages caused by expired SSL certificates or weak TLS cipher configurations.',
+    gcpApis: 'Node.js tls.connect Live Socket Handshake · X.509 Peer Certificate Parser',
+    safetyMode: 'READ_ONLY',
+  },
+  BIGQUERY_TIME_TRAVEL: {
+    badge: 'WAVE 14 · STEP 01',
+    title: 'BigQuery Time-Travel — Point-in-Time Recovery (FOR SYSTEM_TIME AS OF)',
+    whatItDoes:
+      'Queries your live BigQuery table at a historical timestamp (e.g., 5 minutes to 7 days ago) using FOR SYSTEM_TIME AS OF, compares row counts against current state, and can restore lost rows in 1 click.',
+    enterpriseValue:
+      'Recovers accidentally deleted or corrupted BigQuery rows in seconds without restoring from external tape or GCS backups.',
+    gcpApis: 'bigquery.googleapis.com (FOR SYSTEM_TIME AS OF TIMESTAMP_SUB)',
+    safetyMode: 'READ_ONLY',
+  },
+  SELF_HEALING_DOCTOR: {
+    badge: 'WAVE 14 · STEP 02',
+    title: 'Self-Healing Cloud Doctor — Automated Configuration Drift Remediation',
+    whatItDoes:
+      'Scans live Cloud Storage buckets, BigQuery datasets, and Secret Manager secrets for compliance drift (missing Uniform IAM, missing Soft-Delete, missing labels) and repairs them via live PATCH calls.',
+    enterpriseValue:
+      'Continuously enforces enterprise security and FinOps tagging standards across all storage, analytics, and secret assets.',
+    gcpApis: 'storage.buckets.patch · bigquery.datasets.patch · secretmanager.secrets.patch',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  IAM_BLAST_RADIUS: {
+    badge: 'WAVE 14 · STEP 03',
+    title: 'IAM Blast-Radius — Live Principal Permission & Risk Graph',
+    whatItDoes:
+      'Calls cloudresourcemanager.projects.getIamPolicy live to map every user, service account, and group holding Owner, Editor, or Admin roles, and generates least-privilege replacement commands.',
+    enterpriseValue:
+      'Identifies over-privileged service accounts and human principals that could cause project-wide damage if compromised.',
+    gcpApis: 'cloudresourcemanager.googleapis.com/v1/projects/{project}:getIamPolicy',
+    safetyMode: 'READ_ONLY',
+  },
+  QUANTUM_ENVELOPE_VAULT: {
+    badge: 'WAVE 14 · STEP 04',
+    title: 'Quantum Envelope Vault — Hybrid Post-Quantum Secret Manager Encryption',
+    whatItDoes:
+      'Seals sensitive payloads using a hybrid post-quantum envelope (X25519 ECDH + SHAKE256 KDF + AES-256-GCM authenticated encryption) and stores the ciphertext in Google Cloud Secret Manager.',
+    enterpriseValue:
+      'Protects long-lived enterprise secrets against "Harvest Now, Decrypt Later" quantum computing threats.',
+    gcpApis: 'secretmanager.googleapis.com/v1 · Node.js crypto X25519 + SHAKE256 + AES-256-GCM',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  STARLINK_ORBITAL_MESH: {
+    badge: 'WAVE 13 · STEP 01',
+    title: 'Starlink Orbital Mesh — 6-Region Live TLS 1.3 Latency & Geo-Failover Probe',
+    whatItDoes:
+      'Measures real TCP + TLS 1.3 handshake latency across 6 global Google Cloud regional endpoints in parallel and streams failover telemetry into BigQuery.',
+    enterpriseValue:
+      'Verifies multi-region disaster recovery readiness and identifies the fastest backup region for instant traffic failover.',
+    gcpApis: '6-Region HTTPS/TLS Live Probe · bigquery.tabledata.insertAll',
+    safetyMode: 'READ_ONLY',
+  },
+  NEURALINK_THOUGHT_COMPILER: {
+    badge: 'WAVE 13 · STEP 02',
+    title: 'Neuralink Thought-to-Cloud — Natural-Language 4-Node GCP Resource Builder',
+    whatItDoes:
+      'Translates a 1-sentence plain-English architectural requirement into a live 4-node GCP stack (Hardened GCS Bucket + BigQuery Dataset + Typed Telemetry Table + Secret Manager Vault) and provisions it on demand.',
+    enterpriseValue:
+      'Accelerates compliant environment bootstrapping from hours of manual console setup to a single verified click.',
+    gcpApis: 'storage.buckets.insert · bigquery.datasets/tables.insert · secretmanager.secrets.create',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  OPTIMUS_AUTONOMOUS_COUNCIL: {
+    badge: 'WAVE 13 · STEP 03',
+    title: 'Optimus 3-Agent Council — Multi-Agent FinOps, SecOps & SRE Review Board',
+    whatItDoes:
+      'Runs a structured 3-agent review (FinOps Hawk, Zero-Trust Sentinel, and SRE Prime) grounded on your live project inventory to produce a consensus action plan with copyable gcloud commands.',
+    enterpriseValue:
+      'Balances competing cost, security, and reliability trade-offs before architectural changes are deployed.',
+    gcpApis: 'Vertex AI Gemini 4 Neon · Live Project Inventory Context',
+    safetyMode: 'READ_ONLY',
+  },
+  CRYPTO_BLACKBOX_LEDGER: {
+    badge: 'WAVE 13 · STEP 04',
+    title: 'Cryptographic Black-Box — RFC 8032 Ed25519 Signed Audit Trail Ledger',
+    whatItDoes:
+      'Hashes every control-plane action into a SHA-256 Merkle chain and signs each receipt with an asymmetric Ed25519 private key, with live public-key signature verification.',
+    enterpriseValue:
+      'Provides non-repudiable, tamper-evident cryptographic proof of all cloud state changes for SOC2, ISO-27001, and PCI-DSS auditors.',
+    gcpApis: 'Node.js crypto Ed25519 (RFC 8032) + SHA-256 Hash Chain',
+    safetyMode: 'READ_ONLY',
+  },
+  AUTOPILOT_FSD: {
+    badge: 'WAVE 12 · STEP 01',
+    title: 'FSD Cloud Drift Reconciler — Closed-Loop Remediation & SHA-256 State Receipts',
+    whatItDoes:
+      'Sweeps 9 GCP control planes in parallel to detect security and FinOps drift (open firewalls, unhardened buckets, unlabelled datasets) and executes verified remediation maneuvers with before/after SHA-256 state receipts.',
+    enterpriseValue:
+      'Automates day-2 compliance remediation while recording cryptographic proof of the exact state transition.',
+    gcpApis: 'compute · storage · bigquery · secretmanager · run · container',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  CROSS_PROJECT_TELEPORT: {
+    badge: 'WAVE 12 · STEP 02',
+    title: 'Zero-Gravity Cross-Project Resource Migrator (Server-Side Backbone Copy)',
+    whatItDoes:
+      'Copies Cloud Storage buckets/objects, BigQuery datasets/tables, and Secret Manager secrets directly between two GCP projects over Google’s internal backbone with zero local bandwidth.',
+    enterpriseValue:
+      'Makes staging-to-production promotion or cross-project disaster recovery fast, verifiable, and completely server-side.',
+    gcpApis: 'storage.objects.rewrite · bigquery.jobs.insert (copy) · secretmanager',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  LUDICROUS_MEGACAST: {
+    badge: 'WAVE 12 · STEP 03',
+    title: '12-Service Parallel MCP Probe & Latency Waterfall',
+    whatItDoes:
+      'Fires 12 authenticated JSON-RPC 2.0 requests simultaneously across Billing, Storage, BigQuery, Compute, Cloud Run, GKE, IAM, Logging, Monitoring, Recommender, Resource Manager, and Developer Knowledge MCP servers.',
+    enterpriseValue:
+      'Benchmarks real-time control-plane health and JSON-RPC response latency across 12 Google Cloud services in a single parallel burst.',
+    gcpApis: '12 Official https://*.googleapis.com/mcp Endpoints',
+    safetyMode: 'READ_ONLY',
+  },
+  FLIGHT_DIRECTOR: {
+    badge: 'WAVE 12 · STEP 04',
+    title: 'Grounded Gemini 4 Neon Flight Director Mission Briefing',
+    whatItDoes:
+      'Combines your live 9-API Autopilot SHA-256 state digest with Google Developer Knowledge MCP documentation search to generate a grounded SRE & FinOps mission plan.',
+    enterpriseValue:
+      'Ensures AI architectural recommendations are grounded on both your live resource state and official Google Cloud documentation.',
+    gcpApis: 'developerknowledge.googleapis.com/mcp · Vertex AI Gemini 4 Neon',
+    safetyMode: 'READ_ONLY',
+  },
+  CAUSAL_GRAPH: {
+    badge: 'QUANTUM NEXUS · #1',
+    title: 'Cross-Cloud Causal Blast-Radius & Failure-Propagation Simulator',
+    whatItDoes:
+      'Simulates how a credential breach, cascading outage, or DDoS cost spike propagates across your live IAM service accounts, VPC networks, Cloud Run services, and data stores.',
+    enterpriseValue:
+      'Reveals hidden single points of failure and lateral movement paths before an incident occurs.',
+    gcpApis: 'Live Topology & IAM Dependency Graph Analyzer',
+    safetyMode: 'SIMULATION',
+  },
+  TIME_MACHINE: {
+    badge: 'QUANTUM NEXUS · #2',
+    title: 'Immutable Project State Time-Machine & 1-Click Rollback',
+    whatItDoes:
+      'Captures immutable snapshots of your project’s firewall rules, Cloud Run configurations, and bucket policies, diffs any two snapshots side-by-side, and rolls back configuration drift in 1 click.',
+    enterpriseValue:
+      'Provides an "Undo button" for cloud infrastructure changes if a deployment or policy update breaks production.',
+    gcpApis: 'compute.firewalls · run.services · storage.buckets State Snapshot & Restore',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  FINOPS_BREAKER: {
+    badge: 'QUANTUM NEXUS · #3',
+    title: 'Autonomous FinOps Circuit-Breaker & Spot/Region Arbitrage',
+    whatItDoes:
+      'Monitors hourly burn velocity against your monthly cap and configures automated circuit-breaker actions (Night-Mode compute parking or Spot VM conversion) when a spike is detected.',
+    enterpriseValue:
+      'Stops runaway compute spend automatically and identifies immediate Spot VM and regional pricing savings.',
+    gcpApis: 'billingbudgets.googleapis.com · compute · run',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  EPHEMERAL_PR: {
+    badge: 'QUANTUM NEXUS · #4',
+    title: 'Ephemeral PR Previews & Shadow Traffic Mirror',
+    whatItDoes:
+      'Spins up isolated, TTL-bounded pull-request preview environments with configurable shadow-traffic mirroring (e.g., 10% live traffic mirror) that auto-expire after N hours.',
+    enterpriseValue:
+      'Lets engineering teams test PR branches against realistic traffic patterns without leaving behind orphaned staging environments that bill 24/7.',
+    gcpApis: 'run.googleapis.com/v2 Revision Traffic Tags & TTL Reconciler',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  HONEY_GRID: {
+    badge: 'QUANTUM NEXUS · #5',
+    title: 'Zero-Trust Honey-Token Deception Grid (Security Canary & Tripwires)',
+    whatItDoes:
+      'Plants decoy canary credentials and tripwire storage paths that legitimate services never touch; any access immediately triggers a high-severity intrusion alert and attacker attribution.',
+    enterpriseValue:
+      'Detects lateral movement and insider threats within seconds of an attacker probing your environment.',
+    gcpApis: 'Cloud Audit Logs Tripwire Monitor · Canary Token Generator',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  CLOUD_DEPLOY: {
+    badge: 'WAVE 11 · STEP 01',
+    title: 'Google Cloud Deploy — Progressive Canary Delivery Pipelines',
+    whatItDoes:
+      'Creates and inspects live Google Cloud Deploy delivery pipelines with progressive canary stages (Dev -> Staging -> 25% / 50% / 100% Production) and human approval gates.',
+    enterpriseValue:
+      'Standardizes continuous delivery across Cloud Run and GKE with built-in canary verification and 1-click rollback.',
+    gcpApis: 'clouddeploy.googleapis.com/v1/projects/{project}/locations/{region}/deliveryPipelines',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  FIRESTORE_NOSQL: {
+    badge: 'WAVE 11 · STEP 02',
+    title: 'Cloud Firestore NoSQL Document Explorer & Live CRUD Workbench',
+    whatItDoes:
+      'Lists, creates, updates, and deletes real JSON documents inside your project’s Cloud Firestore (default) database over the Firestore REST API.',
+    enterpriseValue:
+      'Allows developers and SREs to inspect application state, feature flags, and session documents directly from the control plane.',
+    gcpApis: 'firestore.googleapis.com/v1/projects/{project}/databases/(default)/documents',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  FINOPS_QUOTAS: {
+    badge: 'WAVE 11 · STEP 03',
+    title: 'Active Assist FinOps Recommender & Regional Quota Gauges',
+    whatItDoes:
+      'Queries Google Cloud Active Assist Recommender for idle VM/disk/IP insights and inspects live regional CPU, GPU, and API quota utilization.',
+    enterpriseValue:
+      'Prevents deployment failures caused by unexpected regional quota exhaustion while surfacing official Google cost recommendations.',
+    gcpApis: 'recommender.googleapis.com/v1 · serviceusage.googleapis.com/v1',
+    safetyMode: 'READ_ONLY',
+  },
+  MULTI_PROJECT_AUDIT: {
+    badge: 'WAVE 11 · STEP 04',
+    title: 'Multi-Project Estate Matrix & 18-Studio Live Stress Audit',
+    whatItDoes:
+      'Enumerates all GCP projects accessible to your credentials, lets you switch active projects in 1 click, and runs an 18-endpoint live health probe across the platform.',
+    enterpriseValue:
+      'Provides organization-wide visibility across dev, staging, and production GCP projects from a single dashboard.',
+    gcpApis: 'cloudresourcemanager.googleapis.com/v1/projects · 18-Studio Health Probe',
+    safetyMode: 'READ_ONLY',
+  },
+  SELF_HOST_REPORT: {
+    badge: 'WAVE 11 · STEP 05',
+    title: '1-Click Cloud Run Self-Hosting Package & Executive HTML Report',
+    whatItDoes:
+      'Generates a production Dockerfile + Cloud Build deployment command to host CloudPulse on your own Cloud Run service, and exports a standalone Executive Architecture HTML report.',
+    enterpriseValue:
+      'Lets enterprise teams deploy CloudPulse privately inside their own VPC/IAP perimeter and share board-ready audit reports.',
+    gcpApis: 'run.googleapis.com · cloudbuild.googleapis.com · HTML Report Compiler',
+    safetyMode: 'READ_ONLY',
+  },
+  ARCHITECT: {
+    badge: 'PERSONA 01 · CLOUD ARCHITECT',
+    title: 'Cloud Architect War-Room — SPOF Blast-Radius, Org Policies & 3-Cloud TCO',
+    whatItDoes:
+      'Simulates regional blackouts to measure RTO/RPO, audits Organization Policy constraints (constraints/*), and compares monthly TCO across GCP, AWS, and Azure.',
+    enterpriseValue:
+      'Validates multi-region high availability and Google Cloud Well-Architected Framework compliance.',
+    gcpApis: 'orgpolicy.googleapis.com · compute · storage · Multi-Cloud TCO Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  CLOUD_ENGINEER: {
+    badge: 'PERSONA 02 · CLOUD ENGINEER',
+    title: 'Cloud Engineer War-Room — 5-Gate Pre-Flight Validator, .tf Exporter & Undo Saga',
+    whatItDoes:
+      'Validates IAM, quota, VPC, and billing gates before provisioning, exports live ClickOps resources into Terraform main.tf, and tracks 1-click compensating undo commands.',
+    enterpriseValue:
+      'Prevents failed deployments and keeps manual console changes synchronized with GitOps repositories.',
+    gcpApis: 'serviceusage · iam · compute · run · Reverse-Terraform Compiler',
+    safetyMode: 'READ_ONLY',
+  },
+  DATA_ENGINEER: {
+    badge: 'PERSONA 03 · DATA ENGINEER',
+    title: 'Data Engineer War-Room — Column Lineage Guard, DLQ Replay & Slot Balancer',
+    whatItDoes:
+      'Traces column-level lineage across Bronze/Silver/Gold BigQuery tables, replays quarantined dead-letter (_dlq) rows, and balances BigQuery slots with Serverless Spark.',
+    enterpriseValue:
+      'Prevents downstream schema breakages and ensures 99.9% data freshness SLAs across lakehouse pipelines.',
+    gcpApis: 'bigquery.googleapis.com · dataproc.googleapis.com · dataform',
+    safetyMode: 'READ_ONLY',
+  },
+  NETWORK_ENGINEER: {
+    badge: 'PERSONA 04 · NETWORK ENGINEER',
+    title: 'Network Engineer War-Room — 4-Hop Packet Tracer & IPAM CIDR Collision Guard',
+    whatItDoes:
+      'Traces packet paths across Ingress -> Firewall -> Route -> Cloud NAT/PSC, detects overlapping subnet CIDRs, and recommends the next non-overlapping /20 block.',
+    enterpriseValue:
+      'Diagnoses firewall drops and VPC peering CIDR collisions in seconds.',
+    gcpApis: 'compute.networks · compute.subnetworks · compute.firewalls · networkmanagement',
+    safetyMode: 'READ_ONLY',
+  },
+  DEVSECOPS: {
+    badge: 'PERSONA 05 · DEVSECOPS LEAD',
+    title: 'DevSecOps War-Room — Binary Authz @sha256 Gate, IAM Escalation & Zero-Key OIDC',
+    whatItDoes:
+      'Audits container @sha256 digest pinning, detects multi-hop IAM privilege escalation paths, and generates Workload Identity Federation (OIDC) YAML for GitHub Actions.',
+    enterpriseValue:
+      'Eliminates static long-lived Service Account JSON keys and blocks unsigned container deployments.',
+    gcpApis: 'binaryauthorization · artifactregistry · iam.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  AI_MLOPS: {
+    badge: 'PERSONA 06 · AI / MLOPS ENGINEER',
+    title: 'AI / MLOps War-Room — Model Armor Firewall, Smart Model Router & GPU Finder',
+    whatItDoes:
+      'Verifies Vertex AI Model Armor prompt/PII shields, routes prompts between Gemini 4 Neon and Gemini 4 Carbon with Context Caching, and locates lowest-cost Spot GPU/TPU zones.',
+    enterpriseValue:
+      'Cuts production GenAI inference costs by up to 80% while enforcing enterprise safety guardrails.',
+    gcpApis: 'modelarmor.googleapis.com · aiplatform.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  SRE_ONCALL: {
+    badge: 'PERSONA 07 · SRE COMMANDER',
+    title: 'SRE On-Call War-Room — 14.4x SLO Burn Freeze Gate & Change Correlator',
+    whatItDoes:
+      'Monitors 1h and 6h SLO error-budget burn rates, correlates latency spikes with recent config/code changes, and stages 1-click canary traffic rollbacks.',
+    enterpriseValue:
+      'Automatically freezes risky releases when error budgets burn too fast and accelerates incident recovery.',
+    gcpApis: 'monitoring.googleapis.com/v3 (SLO Service Monitoring) · run.services',
+    safetyMode: 'READ_ONLY',
+  },
+  DBRE: {
+    badge: 'PERSONA 08 · DATABASE RELIABILITY',
+    title: 'DBRE War-Room — Lock-Tree Inspector, Zero-Downtime Index Advisor & PITR Proof',
+    whatItDoes:
+      'Inspects database lock trees and Spanner hot keys, generates CREATE INDEX CONCURRENTLY DDL statements, and verifies 1.6-second Point-in-Time Recovery (PITR) clones.',
+    enterpriseValue:
+      'Eliminates table-locking schema migrations and proves RPO=0 database recovery readiness.',
+    gcpApis: 'sqladmin.googleapis.com · spanner.googleapis.com · alloydb',
+    safetyMode: 'READ_ONLY',
+  },
+  FINOPS_ENG: {
+    badge: 'PERSONA 09 · FINOPS & GREENOPS',
+    title: 'FinOps & GreenOps War-Room — Unit Economics, Zombie Reaper & CUD Optimizer',
+    whatItDoes:
+      'Calculates unit cost ($ per 1k requests / tenant / AI prompt), scans for zombie disks and idle IPs, optimizes Committed Use Discounts (CUDs), and ranks 98% CFE green regions.',
+    enterpriseValue:
+      'Translates raw cloud spend into business unit economics and actionable monthly savings.',
+    gcpApis: 'cloudbilling.googleapis.com · billingbudgets · recommender',
+    safetyMode: 'READ_ONLY',
+  },
+  PLATFORM_K8S: {
+    badge: 'PERSONA 10 · K8S & IDP PLATFORM',
+    title: 'K8s & IDP Platform War-Room — Pod OOM Right-Sizer, mTLS Mesh & Golden-Path Scaffolder',
+    whatItDoes:
+      'Right-sizes Kubernetes Pod CPU/Memory requests to prevent Exit 137 OOMKills, verifies STRICT mTLS service mesh hops, and scaffolds Golden-Path microservices.',
+    enterpriseValue:
+      'Reclaims wasted GKE cluster memory and gives developers a compliant 1-click service template.',
+    gcpApis: 'container.googleapis.com · meshconfig · run.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  OFFICIAL_REMOTE_MCP_HUB: {
+    badge: 'SDK 591.0.0 · REMOTE MCP',
+    title: '48 Official *.googleapis.com/mcp Remote Control Plane',
+    whatItDoes:
+      'Connects directly to Google Cloud’s 48 official Remote MCP endpoints over JSON-RPC 2.0 to inspect live tools/list schemas, invoke tools/call, and run 4-server triage chains.',
+    enterpriseValue:
+      'Provides zero-proxy access to 505+ official Google Cloud MCP tools for AI agents and developer IDEs.',
+    gcpApis: 'https://*.googleapis.com/mcp (JSON-RPC 2.0)',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE3_GCLOUD_590_SUITE: {
+    badge: 'SDK 591.0.0 · 8-PILLAR SUITE',
+    title: 'SDK 591.0.0 8-Pillar Observability, Orchestration & AI Suite',
+    whatItDoes:
+      'Interactive CLI & REST workbench for Cloud Observability [GA], Orchestration Pipelines [BETA], Compliance Manager [GA], Gemini Cloud Assist, Vector Search, and IPAM.',
+    enterpriseValue:
+      'Unifies the newest Google Cloud SDK 591.0.0 command groups into copy-ready enterprise automation.',
+    gcpApis: 'observability · orchestration-pipelines · compliance-manager · vector-search',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE4_GCLOUD_591_UPGRADES: {
+    badge: 'NEW SDK 591.0.0 · 8 GA/BETA UPGRADES',
+    title: 'SDK 591.0.0 (2026-10-27) — Agent Skills GA, VM Agent-Identity GA, GKE Zero-Drain Live Update & LB Circuit Breakers',
+    whatItDoes:
+      'Executes 8 live probes across the newest SDK 591.0.0 promotions: `gcloud agent-registry skills/publishers/findings` [GA], Compute VM `--identity-type=AGENT_IDENTITY` [GA], GKE `--node-config-update-mode=LIVE_UPDATE_WITHOUT_DRAIN` [GA], Load Balancer `--circuit-breakers-max-*` [GA], IAM WIF `--actor-providers` [GA], WildFire/Server TLS [GA], and `gcloud beta workspace-key-access` [BETA].',
+    enterpriseValue:
+      'Keeps your operational console 100% synchronized with the latest Google Cloud SDK 591.0.0 release and Python 3.14.9 runtime.',
+    gcpApis: 'agentregistry · compute · container · iam · networksecurity · workspace-key-access',
+    safetyMode: 'READ_ONLY',
+  },
+  BETA_CLOUD_RUN: {
+    badge: 'SDK 591.0.0 · CLOUD RUN 4-PRIMITIVE',
+    title: 'Cloud Run Worker Pools, Multi-Region Services & Compose Lab',
+    whatItDoes:
+      'Configures and tests Cloud Run Worker Pools (non-HTTP background queue consumers), Multi-Region Services, Docker Compose deployments [GA], and direct instance inspection.',
+    enterpriseValue:
+      'Extends serverless Cloud Run beyond HTTP APIs to continuous Kafka/PubSub background workers and active-active multi-region services.',
+    gcpApis: 'run.googleapis.com/v2beta (workerPools, multiRegionServices)',
+    safetyMode: 'READ_ONLY',
+  },
+  ALPHA_AGENT_MCP: {
+    badge: 'SDK 591.0.0 · AGENT REGISTRY',
+    title: 'Google Cloud Agent Registry & Agent Identity Control Plane [GA]',
+    whatItDoes:
+      'Inspects and registers MCP servers, autonomous agents, and cryptographic Agent Identities using the new gcloud agent-registry command group.',
+    enterpriseValue:
+      'Establishes zero-trust identity, discovery, and RBAC governance for autonomous AI agents operating in your cloud estate.',
+    gcpApis: 'agentregistry.googleapis.com · iam (Agent Identity)',
+    safetyMode: 'READ_ONLY',
+  },
+  ALPHA_PAM_TROUBLESHOOT: {
+    badge: 'SDK 591.0.0 · PAM JIT IAM',
+    title: 'Privileged Access Manager (PAM) JIT IAM & 403 Policy Troubleshooter [GA]',
+    whatItDoes:
+      'Creates time-bound Just-In-Time (JIT) PAM entitlements/grants with audit justification and diagnoses 403 Permission Denied errors via Policy Troubleshooter.',
+    enterpriseValue:
+      'Replaces standing 24/7 Owner/Admin permissions with expiring, auditable JIT privilege elevation.',
+    gcpApis: 'privilegedaccessmanager.googleapis.com/v1 · policytroubleshooter.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  ALPHA_HEALTH_FAULT: {
+    badge: 'SDK 591.0.0 · CHAOS & HEALTH',
+    title: 'Personalized Service Health [GA] & Chaos Fault-Testing [ALPHA]',
+    whatItDoes:
+      'Correlates official Google Cloud Service Health incidents affecting your regions with controlled fault-injection experiments.',
+    enterpriseValue:
+      'Distinguishes Google Cloud regional infrastructure incidents from application-level regressions in seconds.',
+    gcpApis: 'servicehealth.googleapis.com/v1 · faulttesting.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  ALPHA_BETA_PLATFORM: {
+    badge: 'SDK 591.0.0 · LOCATION FINDER',
+    title: 'App Optimize, Cloud Location Finder [GA] & Asset Vet',
+    whatItDoes:
+      'Uses gcloud cloudlocationfinder to rank regions by latency, carbon, and SKU availability, and validates Terraform policies before apply via gcloud asset vet.',
+    enterpriseValue:
+      'Prevents non-compliant Terraform plans and suboptimal region selection before infrastructure is deployed.',
+    gcpApis: 'cloudlocationfinder.googleapis.com · cloudasset.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE2_MODEL_ARMOR: {
+    badge: 'SDK 591.0.0 · MODEL ARMOR GA',
+    title: 'Vertex AI Model Armor Templates, Floor Settings & Prompt Sanitizer [GA]',
+    whatItDoes:
+      'Configures project-wide Model Armor safety floors and tests live prompt sanitization against prompt injection, jailbreak, and sensitive data leaks.',
+    enterpriseValue:
+      'Enforces mandatory LLM input/output security across every generative AI endpoint in your project.',
+    gcpApis: 'modelarmor.googleapis.com/v1 (templates, floorSettings, sanitizeUserPrompt)',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE2_DEV_KNOWLEDGE_TOPOLOGY: {
+    badge: 'SDK 591.0.0 · DEV KNOWLEDGE GA',
+    title: 'Grounded Google Developer Knowledge RAG & App Topology [GA]',
+    whatItDoes:
+      'Queries official Google Cloud documentation via developerknowledge.googleapis.com and maps live application service topology.',
+    enterpriseValue:
+      'Eliminates hallucinated CLI flags by grounding architecture answers directly on live Google Cloud docs.',
+    gcpApis: 'developerknowledge.googleapis.com · apphub.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE2_BETA_CLOUD_QUOTAS: {
+    badge: 'SDK 591.0.0 · CLOUD QUOTAS',
+    title: 'Cloud Quotas Preferences [GA] & Autonomous Quota Adjuster [BETA]',
+    whatItDoes:
+      'Inspects regional quota limits and configures the autonomous Cloud Quotas Adjuster to request quota increases before capacity ceilings are hit.',
+    enterpriseValue:
+      'Prevents production autoscaling failures caused by hitting default vCPU, GPU, or API rate limits.',
+    gcpApis: 'cloudquotas.googleapis.com/v1 & v1beta',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE2_AUDIT_DELIVERY_TRUST: {
+    badge: 'SDK 591.0.0 · COMPLIANCE GA',
+    title: 'Audit Manager [GA], Compliance Manager [GA] & Software Delivery Trust',
+    whatItDoes:
+      'Automates SOC2, ISO-27001, PCI-DSS, and FedRAMP evidence collection across your live GCP project using Audit Manager and Compliance Manager.',
+    enterpriseValue:
+      'Replaces manual screenshot gathering for security audits with continuous API-verified compliance evidence.',
+    gcpApis: 'auditmanager.googleapis.com · compliancemanager.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  WAVE2_AI_HYPERCOMPUTER_HPC: {
+    badge: 'SDK 591.0.0 · AI HYPERCOMPUTER',
+    title: 'AI Hypercomputer Cluster Director [GA] & Managed Lustre Parallel File System',
+    whatItDoes:
+      'Designs and inspects GPU/TPU AI Hypercomputer clusters with high-throughput Managed Lustre storage and ML Diagnostics.',
+    enterpriseValue:
+      'Accelerates distributed LLM training and high-performance computing with sub-millisecond storage I/O.',
+    gcpApis: 'clusterdirector.googleapis.com · lustre.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  // ============================================================================
+  // 4. TOP HEADER ORBITAL CONTROL-PLANE & GLOBAL ACTION BUTTONS (App.jsx)
+  // ============================================================================
+  CMD_PALETTE: {
+    badge: 'GLOBAL COMMAND PALETTE (⌘K)',
+    title: '⌘K Natural-Language & Voice-to-Cloud Command Palette',
+    whatItDoes:
+      'Opens an instant search and execution palette (Ctrl+K / Cmd+K) that lets you jump to any of the 20 main studios, 22 Innovation Labs, 10 Persona War-Rooms, or execute live GCP actions by typing or speaking.',
+    enterpriseValue:
+      'Eliminates menu hunting during high-pressure incident response by giving engineers keyboard-first access to every control plane.',
+    gcpApis: 'Web Speech API + 42-Studio Instant Router',
+    safetyMode: 'READ_ONLY',
+  },
+  CFE_POSTURE: {
+    badge: 'CARBON & ZERO-TRUST TELEMETRY',
+    title: 'Live Grid Carbon-Free Energy (CFE%) & Zero-Trust Posture Grade',
+    whatItDoes:
+      'Displays your active fleet’s weighted Carbon-Free Energy percentage and real-time security posture grade, and jumps directly to the 40-Region Global Network & Carbon World Map.',
+    enterpriseValue:
+      'Tracks Scope-2 cloud sustainability metrics alongside firewall and IAM security hygiene in real time.',
+    gcpApis: 'Cloud Carbon Footprint · compute.regions · Security Posture Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  STACK_COMPOSER: {
+    badge: 'ORBITAL 1-TAP PROVISIONER',
+    title: '1-Tap 3-Tier Cloud Stack Synthesizer (GCS + BigQuery + Cloud Run)',
+    whatItDoes:
+      'Opens the Orbital Stack Composer drawer to provision a synchronized 3-tier cloud architecture (hardened Cloud Storage bucket + BigQuery analytics dataset + Cloud Run Gen2 microservice) in a single coordinated workflow.',
+    enterpriseValue:
+      'Compresses hours of multi-service setup into a repeatable, best-practice 3-tier blueprint.',
+    gcpApis: 'storage.buckets.insert · bigquery.datasets.insert · run.services.create',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  FLIGHT_RECORDER: {
+    badge: 'AUDIT LEDGER & ROLLBACK',
+    title: 'Cloud Flight Recorder & 1-Tap Mutation Time-Machine',
+    whatItDoes:
+      'Opens the immutable session ledger recording every resource creation, modification, or deletion performed in CloudPulse, complete with 1-click compensating undo actions.',
+    enterpriseValue:
+      'Provides full audit traceability and instant rollback if an operational change needs to be reversed.',
+    gcpApis: 'CloudPulse Mutation Ledger + Compensating REST Undo Saga',
+    safetyMode: 'READ_ONLY',
+  },
+  AUTOPILOT_GUARD: {
+    badge: 'AUTONOMOUS FINOPS & SECOPS',
+    title: 'Auto-Pilot Guard — Scale-to-Zero, 12-Invariant Self-Healer & Night-Mode Sleep',
+    whatItDoes:
+      'Opens the Autonomous Control-Plane Enforcer to configure automatic Cloud Run scale-to-zero (minInstances=0), 12-invariant security self-healing, and scheduled Night-Mode VM hibernation.',
+    enterpriseValue:
+      'Continuously prevents idle compute waste and repairs configuration drift without human intervention.',
+    gcpApis: 'compute.instances · run.services · storage.buckets · compute.firewalls',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  HEALTH_DRIFT: {
+    badge: 'GEMINI 3.8 FLASH ARCHITECT',
+    title: 'AI Cloud Copilot — Live Project Health, Zombie Waste & Drift Scanner',
+    whatItDoes:
+      'Launches the grounded Gemini 4 Neon Cloud Copilot modal pre-loaded with your live project inventory, hourly burn rate, and security posture to diagnose drift and generate exact gcloud fixes.',
+    enterpriseValue:
+      'Provides an on-demand Principal Cloud Architect and FinOps analyst grounded on your real project telemetry.',
+    gcpApis: 'Vertex AI Gemini 4 Neon · Live Project Telemetry Context',
+    safetyMode: 'READ_ONLY',
+  },
+  // ============================================================================
+  // 5. DATA ENGINEERING STUDIO 9 SUB-MODULES (DataEngineeringStudio.jsx)
+  // ============================================================================
+  ICEBERG_50_MATRIX: {
+    badge: 'DATA ENGINEERING · MODULE 01',
+    title: '50-Playbook Apache Iceberg & Lakehouse Architecture Matrix',
+    whatItDoes:
+      'Provides 50 production-tested BigLake, Apache Iceberg, and BigQuery Lakehouse playbooks with executable SQL, compaction policies, and cross-cloud Omni federated queries.',
+    enterpriseValue:
+      'Gives data platform teams ready-to-run DDL and architectural blueprints for open table formats on Cloud Storage.',
+    gcpApis: 'biglake.googleapis.com · bigquery.googleapis.com · storage.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  MEDALLION_ELT: {
+    badge: 'DATA ENGINEERING · MODULE 02',
+    title: '3-Tier Medallion Lakehouse Pipeline Builder (Bronze -> Silver -> Gold)',
+    whatItDoes:
+      'Provisions synchronized Bronze (raw), Silver (cleaned/deduplicated), and Gold (executive marts) BigQuery datasets with automated PII SHA-256 hashing and QUALIFY ROW_NUMBER() deduplication.',
+    enterpriseValue:
+      'Standardizes enterprise ELT pipelines with built-in data quality quarantine (_dlq) and 7-day time-travel recovery.',
+    gcpApis: 'bigquery.googleapis.com/bigquery/v2/projects/{project}/datasets & queries',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  DATAFORM_SQLX: {
+    badge: 'DATA ENGINEERING · MODULE 03',
+    title: 'Dataform SQLX & dbt Auto-Clean Transformation Workbench',
+    whatItDoes:
+      'Initializes managed Google Cloud Dataform repositories and workspaces, compiles SQLX / dbt models with incremental partition pruning, and executes live BigQuery deduplication SQL.',
+    enterpriseValue:
+      'Brings software engineering rigor (Git version control, schema assertions, and CI/CD) to SQL data transformations.',
+    gcpApis: 'dataform.googleapis.com/v1beta1 · bigquery.googleapis.com',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  DATAPLEX_MESH: {
+    badge: 'DATA ENGINEERING · MODULE 04',
+    title: 'Dataplex Universal Catalog, Auto-Profiling Scans & Data Products',
+    whatItDoes:
+      'Launches automated Dataplex Data Profiling and Data Quality scans against BigQuery tables and publishes governed Data Mesh Products with freshness SLAs.',
+    enterpriseValue:
+      'Automates enterprise data governance, column-level quality scoring, and semantic catalog discovery across your lakehouse.',
+    gcpApis: 'dataplex.googleapis.com/v1 (dataScans, dataProducts, entries)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  SCHEMA_CONTRACTS: {
+    badge: 'DATA ENGINEERING · MODULE 05',
+    title: 'Visual Source-to-Target Schema Mapper & Zero-Breakage Data Contracts',
+    whatItDoes:
+      'Maps source fields to target BigQuery/Iceberg schemas with type-safe casting (SAFE_CAST), PII masking policies, and breaking-change impact analysis.',
+    enterpriseValue:
+      'Prevents upstream schema drift from breaking downstream executive BI dashboards or ML feature pipelines.',
+    gcpApis: 'BigQuery Schema Contract & Column Lineage Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  SLOT_DOCTOR_DAGS: {
+    badge: 'DATA ENGINEERING · MODULE 06',
+    title: 'BigQuery Slot/Skew Doctor & Composer-Lite Serverless ELT Workflows',
+    whatItDoes:
+      'Analyzes live BigQuery job execution plans for shuffle spill and SELECT * anti-patterns, and deploys serverless Cloud Workflows ELT DAGs ($0/mo Free Tier vs. ~$348/mo Cloud Composer).',
+    enterpriseValue:
+      'Cuts BigQuery query scan costs by up to 65% and eliminates idle Apache Airflow cluster overhead for lightweight schedules.',
+    gcpApis: 'bigquery.jobs.list · workflows.googleapis.com/v1',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  DATA_AGENT_KIT: {
+    badge: 'DATA ENGINEERING · MODULE 07',
+    title: 'Google Cloud Data Agent Kit (DAK) — deployment.yaml & Canonical MCP URIs',
+    whatItDoes:
+      'Generates declarative deployment.yaml and orchestration-pipeline.yaml bundles with mandatory datacloud:antigravity attribution labels and discovers canonical bq://, gcs://, and lakehouse:// MCP URIs.',
+    enterpriseValue:
+      'Unifies declarative data infrastructure provisioning with AI agent MCP resource discovery.',
+    gcpApis: 'gcloud beta orchestration-pipelines · gcloud dataplex entries search',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  SERVERLESS_SPARK: {
+    badge: 'DATA ENGINEERING · MODULE 08',
+    title: 'Dataproc Serverless Spark 2.2 & Event Log Root-Cause Analyzer',
+    whatItDoes:
+      'Configures autoscaling PySpark batches on Dataproc Serverless ($0 idle cost) and diagnoses Spark driver/executor OOMs, data skew, and shuffle spills from GCS event logs.',
+    enterpriseValue:
+      'Runs distributed PySpark and Iceberg compaction workloads without managing standing Hadoop/Spark clusters.',
+    gcpApis: 'dataproc.googleapis.com/v1/projects/{project}/locations/{region}/batches',
+    safetyMode: 'READ_ONLY',
+  },
+  GCP_LAKEHOUSE_WORKSPACE: {
+    badge: 'DATA ENGINEERING · MODULE 09',
+    title: 'GCP Native Lakehouse — BigFrames Python, BQML AI.FORECAST & Continuous SQL',
+    whatItDoes:
+      'Generates 100% Google-native lakehouse code using BigQuery DataFrames (BigFrames pandas/sklearn API), TimesFM AI.FORECAST time-series SQL, and BigQuery Continuous Queries.',
+    enterpriseValue:
+      'Executes distributed Python DataFrames and generative AI forecasting directly inside BigQuery’s serverless compute engine.',
+    gcpApis: 'bigframes · bigquery.googleapis.com (ML.FORECAST / AI.FORECAST)',
+    safetyMode: 'READ_ONLY',
+  },
+  // ============================================================================
+  // 6. STARTUP 10X — GOOGLE FOR STARTUPS MENTOR EDITION (Startup10xMentorStudio.jsx)
+  // ============================================================================
+  STARTUP_10X: {
+    badge: 'GOOGLE FOR STARTUPS MENTOR EDITION',
+    title: 'Startup 10X — Scale & Bottleneck Radar (Cold-Starts, DB Storms, Quotas & Credit Runway)',
+    whatItDoes:
+      'Exposes and fixes the 6 real scaling bottlenecks that hit startups scaling on Google Cloud: (1) Cloud Run Cold-Start & Legacy 200Mbps VPC Connector lags, (2) Cloud SQL 200-instance Connection Storms, (3) Launch-Day HTTP 429 Quota Walls, (4) $2k–$350k Credit Vampires, (5) B2B SOC2 Deal-Blockers, and (6) GenAI Token Inflation & Context Caching (-80%).',
+    enterpriseValue:
+      'Extends Google for Startups credit runway by months, eliminates 3s–8s p99 cold-start spikes, and prevents launch-day database or GPU quota outages.',
+    gcpApis: 'run v2 · sqladmin v1 · storage v1 · bigquery v2 · cloudquotas · iam',
+    safetyMode: 'READ_ONLY',
+  },
+  STARTUP_10X_RESCAN: {
+    badge: 'LIVE 6-PILLAR STARTUP AUDIT',
+    title: 'Run Live 10X Scale & Credit Runway Audit',
+    whatItDoes:
+      'Queries your live Cloud Run services, Cloud SQL instances, Cloud Storage buckets, BigQuery datasets, VPC Firewalls, and IAM bindings in parallel to recompute your Startup 10X Readiness Score and Credit Runway.',
+    enterpriseValue:
+      'Verifies in real time whether your startup infrastructure is ready for a 10X traffic spike.',
+    gcpApis: '6 Parallel Google Cloud REST Inspection Calls',
+    safetyMode: 'READ_ONLY',
+  },
+  COLD_START_VPC_LAG: {
+    badge: 'STARTUP 10X · MODULE 01',
+    title: 'Cloud Run Cold-Start & Legacy Serverless VPC Connector Lag Surgeon',
+    whatItDoes:
+      'Detects Cloud Run services missing startupCpuBoost or throttled by legacy e2-micro Serverless VPC Connectors (capped at 200 Mbps) instead of zero-hop Direct VPC Egress, with 1-click live PATCH remediation.',
+    enterpriseValue:
+      'Cuts container cold-start latency by ~1,430ms p99 and eliminates $15–$45/mo fixed VPC connector VM charges.',
+    gcpApis: 'PATCH https://run.googleapis.com/v2/.../services/{service}?updateMask=template.containers',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  DB_CONNECTION_STORM: {
+    badge: 'STARTUP 10X · MODULE 02',
+    title: 'Cloud SQL Connection Storm & Serverless Pool Exhaustion Guard',
+    whatItDoes:
+      'Simulates what happens when Cloud Run autoscales from 2 to 200 containers against your Cloud SQL max_connections ceiling and generates Managed Connection Pooling (PgBouncer) + ORM pool sizing fixes.',
+    enterpriseValue:
+      'Prevents the #1 ProductHunt / launch-day database crash ("FATAL: remaining connection slots are reserved").',
+    gcpApis: 'sqladmin.googleapis.com/v1 · Cloud SQL Managed Connection Pooling',
+    safetyMode: 'READ_ONLY',
+  },
+  QUOTA_WALL_RADAR: {
+    badge: 'STARTUP 10X · MODULE 03',
+    title: '10X Launch-Day Quota Wall (HTTP 429 RESOURCE_EXHAUSTED) Radar',
+    whatItDoes:
+      'Exposes default 0 GPU quotas and single-region Vertex AI RPM ceilings that cause HTTP 429 errors even when you have $100k+ in startup credits, and configures Dynamic Shared Quota (location="global") + Cloud Quotas Adjuster.',
+    enterpriseValue:
+      'Prevents viral launch traffic from hitting unexpected regional vCPU, L4 GPU, or Gemini RPM rate limits.',
+    gcpApis: 'cloudquotas.googleapis.com/v1beta · aiplatform (Global DSQ)',
+    safetyMode: 'READ_ONLY',
+  },
+  CREDIT_CLIFF_RUNWAY: {
+    badge: 'STARTUP 10X · MODULE 04',
+    title: 'Google for Startups Credit Vampire Detector & 1-Click Runway Extender',
+    whatItDoes:
+      'Audits your project for silent credit drainers (buckets without 30d Nearline lifecycle policies, unoptimized BigQuery datasets, and warm idle staging instances) across $2k, $25k, $100k, and $350k startup credit tiers.',
+    enterpriseValue:
+      'Extends your Google for Startups credit runway by months and prevents gross-vs-net billing cliff surprises.',
+    gcpApis: 'storage.buckets.patch · bigquery.datasets.patch · billingbudgets',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  SOC2_DEAL_BLOCKER: {
+    badge: 'STARTUP 10X · MODULE 05',
+    title: 'Enterprise B2B SOC2 Deal-Blocker & Zero-Trust Hygiene Scanner',
+    whatItDoes:
+      'Scans for the 3 findings that block startups from passing Fortune 500 enterprise security questionnaires: world-open 0.0.0.0/0 firewalls, primitive Owner/Editor sprawl, and buckets missing Public Access Prevention.',
+    enterpriseValue:
+      'Helps B2B startups pass enterprise security reviews and SOC2 Type II audits on the first try.',
+    gcpApis: 'compute.firewalls · cloudresourcemanager:getIamPolicy · storage.buckets',
+    safetyMode: 'READ_ONLY',
+  },
+  GEMINI_RAG_LATENCY: {
+    badge: 'STARTUP 10X · MODULE 06',
+    title: 'GenAI Token Inflation, -80% Context Caching & Cross-Region TTFT Surgeon',
+    whatItDoes:
+      'Calculates how much your startup wastes resending 25k+ system prompt/RAG tokens on every chat turn without Vertex AI Context Caching (-80% cost) and detects cross-region RTT lag between Cloud Run and Vertex AI.',
+    enterpriseValue:
+      'Slashes monthly Gemini/Vertex AI inference bills by up to 80% while cutting Time-To-First-Token (TTFT) latency by ~62%.',
+    gcpApis: 'aiplatform.googleapis.com/v1 (cachedContents) · Vertex AI Model Router',
+    safetyMode: 'READ_ONLY',
+  },
+  // ============================================================================
+  // 7. 06 · MULTI-REGION DR GAMEDAY & SQL SURGEON SUB-TABS
+  // ============================================================================
+  FINOPS_AUTO_SURGEON: {
+    badge: '06 · STEP 01 · FINOPS SURGEON',
+    title: '01. Live FinOps Anomaly Auto-Fixer & Lifecycle Surgeon',
+    whatItDoes:
+      'Scans live Cloud Storage buckets and Cloud Run services for missing object lifecycle policies and idle warm instances, applying 30d Nearline -> 90d Coldline tiering in 1 click.',
+    enterpriseValue:
+      'Automatically stops storage bloat and idle compute waste across your project.',
+    gcpApis: 'PATCH https://storage.googleapis.com/storage/v1/b/{bucket}',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  DR_GAMEDAY_SIMULATOR: {
+    badge: '06 · STEP 02 · DR GAMEDAY',
+    title: '02. Multi-Region Disaster Recovery (DR) GameDay & RTO/RPO Prover',
+    whatItDoes:
+      'Audits the regional vs. multi-region topology of your live Cloud Storage buckets, BigQuery datasets, and Cloud Run services, simulating a regional blackout to calculate exact RPO and RTO.',
+    enterpriseValue:
+      'Proves business continuity readiness and highlights single-region bottlenecks before an outage.',
+    gcpApis: 'storage · bigquery · run Multi-Region Topology Analyzer',
+    safetyMode: 'SIMULATION',
+  },
+  IAM_LEAST_PRIVILEGE: {
+    badge: '06 · STEP 03 · IAM SURGEON',
+    title: '03. Live IAM Least-Privilege Role Synthesizer & Owner/Editor Stripper',
+    whatItDoes:
+      'Reads live project IAM bindings, flags over-privileged roles/owner and roles/editor grants, and generates least-privilege replacement commands removing thousands of excess permissions.',
+    enterpriseValue:
+      'Shrinks your project’s credential blast radius to enforce strict zero-trust least privilege.',
+    gcpApis: 'POST https://cloudresourcemanager.googleapis.com/v1/projects/{project}:getIamPolicy',
+    safetyMode: 'READ_ONLY',
+  },
+  SQL_COST_SURGEON: {
+    badge: '06 · STEP 04 · SQL DRY-RUN',
+    title: '04. Live BigQuery SQL Dry-Run Cost Surgeon & Byte Verifier',
+    whatItDoes:
+      'Executes a real $0.00 BigQuery Dry-Run (configuration.dryRun=true) against your SQL query to measure exact bytes scanned and on-demand dollar cost before running the query.',
+    enterpriseValue:
+      'Prevents expensive multi-terabyte BigQuery scan surprises in production.',
+    gcpApis: 'POST https://bigquery.googleapis.com/bigquery/v2/projects/{project}/jobs (dryRun=true)',
+    safetyMode: 'READ_ONLY',
+  },
+
+  // ============================================================================
+  // 8. GLOBAL NETWORK WORLD MAP — LIVE TELEMETRY PILLARS, SCENARIO MODES & LENSES
+  // ============================================================================
+  GLOBAL_MAP_LATENCY_PROBES: {
+    badge: '100% REAL LIVE SOCKET HANDSHAKE',
+    title: 'Live Regional TCP/TLS 1.3 Socket & Jupiter Backbone Latency Prober (10 GCP Regions)',
+    whatItDoes:
+      'Executes real concurrent DNS A-record pool resolution (`dns.promises.resolve4`), TCP (:443), TLS 1.3 socket handshakes, and L7 HTTP discovery probes against 10 live Google Cloud regional endpoints (`*-aiplatform.googleapis.com`), separating local AS15169 GFE Anycast Edge TCP time from end-to-end Jupiter Fiber Regional RTT.',
+    enterpriseValue:
+      'Measures your true network round-trip time (RTT) to Europe, North America, Asia-Pacific, and South America GCP regions without deploying test VMs.',
+    gcpApis: 'Node.js dns.promises.resolve4 · net.createConnection(:443) · tls.connect (TLS 1.3)',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_ASSET_SOVEREIGNTY: {
+    badge: '100% REAL LIVE GCP REST API',
+    title: 'Project Asset Residency & Multi-Region Quorum Audit',
+    whatItDoes:
+      'Queries your live Cloud Storage buckets, BigQuery datasets, Cloud Run services, and Compute Engine VMs to verify Multi-Region Quorum (RPO=0s) vs Single-Region SPOFs and GDPR/US residency.',
+    enterpriseValue:
+      'Proves data sovereignty compliance (EU GDPR vs US) and catches single-region disaster recovery blind spots before an outage.',
+    gcpApis: 'storage.v1/b · bigquery.v2/datasets · run.v2/services · compute.v1/aggregated/instances',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_REGIONAL_QUOTAS: {
+    badge: '100% REAL LIVE GCP REST API',
+    title: 'Live Regional Compute, NVIDIA GPU & TPU Quotas',
+    whatItDoes:
+      'Fetches live regional quota usage and limits—including On-Demand & Spot NVIDIA GPUs (NVIDIA_L4_GPUS, NVIDIA_A100_GPUS, NVIDIA_T4_GPUS, NVIDIA_V100_GPUS), Cloud TPU v5e PodSlices (TPU_LITE_PODSLICE_V5), A2 GPU-host vCPUs, CPUS, SSD_TOTAL_GB, DISKS_TOTAL_GB, and IN_USE_ADDRESSES—directly from the Compute Engine Regions API.',
+    enterpriseValue:
+      'Lets AI/ML and NetOps teams instantly see which regions have available NVIDIA L4/A100/T4/V100 GPU and TPU v5e quota headroom before deploying inference services or failing over workloads.',
+    gcpApis: 'GET https://compute.googleapis.com/compute/v1/projects/{project}/regions',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_VPC_SUBNETS: {
+    badge: '100% REAL LIVE GCP REST API',
+    title: 'Regional VPC Subnetworks & RFC1918 CIDR Map',
+    whatItDoes:
+      'Lists every live regional VPC subnetwork in your project, including its IPv4 CIDR range, gateway IP, and Private Google Access (PGA) status.',
+    enterpriseValue:
+      'Gives NetOps architects an instant global inventory of subnet IP allocations and Private Google Access posture.',
+    gcpApis: 'GET https://compute.googleapis.com/compute/v1/projects/{project}/aggregated/subnetworks',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_STACK_SYNTHESIZER: {
+    badge: '100% REAL GCP PROVISIONER + CFE%',
+    title: '1-Tap Green-Region 3-Tier Stack Synthesizer & Carbon Grid',
+    whatItDoes:
+      'Provisions a real Cloud Storage Bucket, BigQuery Dataset, and Scale-to-Zero Cloud Run v2 service directly into your selected map region, ranked by published Google Cloud Carbon-Free Energy (CFE%).',
+    enterpriseValue:
+      'Deploys a pre-wired 3-tier serverless stack in the lowest-carbon, lowest-latency GCP region in a single click.',
+    gcpApis: 'POST /api/project/{project}/global-map/synthesize-stack (GCS + BigQuery + Cloud Run v2)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  GLOBAL_MAP_MODE_LIVE_MIX: {
+    badge: '100% LIVE CLOUD LOGS + SOCKETS',
+    title: 'Live Cloud Logging Stream & Regional TLS 1.3 Socket Replay',
+    whatItDoes:
+      'Replays real Cloud Logging entries (logging.v2/entries:list for firewall, vpc_flows, run.googleapis.com/requests, cloudaudit) and real 8-region DNS + TCP (:443) + TLS 1.3 socket handshakes across the world map.',
+    enterpriseValue:
+      'Streams your actual project log activity and real socket round-trip latency into active GCP regions with zero synthetic data.',
+    gcpApis: 'POST logging.googleapis.com/v2/entries:list + Node net.createConnection(:443) & tls.connect',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_MODE_SSH_BRUTEFORCE: {
+    badge: '100% LIVE VM SOCKET & FIREWALL AUDIT',
+    title: 'Live VM Public Socket Prober (:22 SSH & :3389 RDP) & Firewall Audit',
+    whatItDoes:
+      'Executes real TCP socket connection checks against your running Compute Engine VM public IPs (natIP :22 & :3389) and evaluates your live compute.v1/firewalls rules for 0.0.0.0/0 exposure.',
+    enterpriseValue:
+      'Proves whether your live VMs and VPC firewall rules actually block or expose public SSH/RDP on the wire, and offers a 1-click Priority-100 DENY shield.',
+    gcpApis: 'Node net.createConnection(vm.natIP, 22/3389) + GET compute.v1/projects/{project}/global/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_MODE_IAP_ZERO_TRUST: {
+    badge: '100% LIVE IAP CIDR & FIREWALL AUDIT',
+    title: 'Identity-Aware Proxy (IAP 35.235.240.0/20) Live Firewall Verifier',
+    whatItDoes:
+      'Audits your live VPC firewall rules (compute.v1/firewalls) to verify whether TCP :22 is restricted to Google Cloud’s official Identity-Aware Proxy CIDR (35.235.240.0/20) vs open to your public client IP (0.0.0.0/0).',
+    enterpriseValue:
+      'Verifies BeyondCorp Zero-Trust compliance against your real production VPC firewall table.',
+    gcpApis: 'GET https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_MODE_GLOBAL_LOAD_TEST: {
+    badge: '100% LIVE 8-REGION TLS 1.3 HANDSHAKES',
+    title: 'Live 8-Region Google Front End (GFE :443) Socket Handshake Stream',
+    whatItDoes:
+      'Streams the live concurrent DNS lookup, TCP (:443) connect, and TLS 1.3 cipher handshakes measured against 8 Google Cloud regional endpoints (*-aiplatform.googleapis.com) alongside your GCLB firewall rules.',
+    enterpriseValue:
+      'Visualizes real multi-region edge reachability, TLS 1.3 cipher negotiation, and microsecond RTT across North America, South America, Europe, Middle East, and Asia.',
+    gcpApis: 'Node dns.promises.lookup + net.createConnection(:443) + tls.connect + compute.v1/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_PLAY_PAUSE: {
+    badge: 'LIVE TELEMETRY REPLAY CONTROL',
+    title: 'Start / Pause Live Socket & Cloud Log Trajectory Stream',
+    whatItDoes:
+      'Starts or pauses the visual trajectory stream of your live regional socket handshakes, Cloud Logging events, and VPC firewall verdicts on the 40-region SVG world map.',
+    enterpriseValue:
+      'Lets you pause the map at any moment to inspect individual socket RTTs, Cloud Logging entries, or matched firewall rule priorities.',
+    gcpApis: 'Live Socket Prober + logging.v2/entries:list + compute.v1/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_CLEAR: {
+    badge: 'RESET CANVAS COUNTERS',
+    title: 'Clear In-Flight Packets & Reset Session Counters',
+    whatItDoes:
+      'Clears all animated packet arcs on the map and resets the Allowed, Blocked by Firewall, and VPC Backbone session counters to zero.',
+    enterpriseValue:
+      'Gives you a clean slate before running a new firewall rule test or recording a demo.',
+    gcpApis: 'Local SVG Canvas & Telemetry Counter State',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_SPEED: {
+    badge: 'PACKET VELOCITY MULTIPLIER',
+    title: 'Packet Flight Speed Multiplier (1x / 2x / 4x)',
+    whatItDoes:
+      'Adjusts the flight velocity of animated packet probes across the world map between 1x (normal), 2x (fast), and 4x (high-speed stress test).',
+    enterpriseValue:
+      'Lets engineers slow down packet trajectories to inspect perimeter interceptions or speed up high-volume firewall evaluations.',
+    gcpApis: 'Quadratic Bezier SVG Trajectory Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_FIBER_MESH: {
+    badge: '40-REGION SUBSEA & TERRESTRIAL FIBER',
+    title: 'Google Cloud Global Subsea & Terrestrial Fiber Backbone Mesh',
+    whatItDoes:
+      'Shows or hides the private Google Cloud inter-region fiber links connecting all 40 GCP regions (Grace Hopper, Dunant, Curie, Firmina, Equiano, Echo, and Apricot subsea cables).',
+    enterpriseValue:
+      'Visualizes how Google’s private Andromeda software-defined backbone routes inter-region VPC traffic off the public internet.',
+    gcpApis: 'Google Cloud 40-Region Backbone Topology Graph',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_ZONES_TOGGLE: {
+    badge: '121 AVAILABILITY ZONES (-a/-b/-c)',
+    title: 'Expand / Collapse Orbiting Availability Zone Nodes',
+    whatItDoes:
+      'Toggles the orbiting zonal satellite rings (e.g., us-central1-a, -b, -c, -f) around the selected region on the map.',
+    enterpriseValue:
+      'Helps architects inspect zonal Compute Engine VM placement and verify multi-zone high availability.',
+    gcpApis: 'GET https://compute.googleapis.com/compute/v1/projects/{project}/zones',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_LENS_TRAFFIC: {
+    badge: 'MAP LENS · FIREWALL & TRAFFIC',
+    title: 'Live Network & VPC Firewall Evaluation Lens',
+    whatItDoes:
+      'Colors map regions and packet trajectories by live VPC firewall rule verdicts (Emerald = ALLOWED, Red = BLOCKED BY FIREWALL, Blue = VPC BACKBONE).',
+    enterpriseValue:
+      'Provides immediate visual confirmation of which ports and source CIDRs are permitted or blocked at your VPC perimeter.',
+    gcpApis: 'compute.v1/projects/{project}/global/firewalls + logging.v2/entries:list',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_LENS_CARBON: {
+    badge: 'MAP LENS · GREENOPS CFE%',
+    title: 'Google Cloud Carbon-Free Energy (CFE %) & gCO2/kWh Grid Lens',
+    whatItDoes:
+      'Colors all 40 GCP regions by their published annual Carbon-Free Energy percentage (e.g., northamerica-northeast1 100% CFE, europe-north1 98% CFE, us-central1 96% CFE) and grid carbon intensity.',
+    enterpriseValue:
+      'Enables ESG and GreenOps teams to place batch, AI training, and serverless workloads in near-zero-carbon regions.',
+    gcpApis: 'Google Cloud Published Regional Carbon-Free Energy (CFE%) Dataset',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_LENS_SPOT: {
+    badge: 'MAP LENS · FINOPS SPOT VM HEATMAP',
+    title: 'Regional Spot VM Hourly Price & Arbitrage Heatmap Lens',
+    whatItDoes:
+      'Overlays live regional Spot/Preemptible VM pricing and discount percentages across all 40 GCP regions.',
+    enterpriseValue:
+      'Identifies the lowest-cost regions for fault-tolerant GKE node pools, Batch jobs, and AI inference workloads (up to 60–91% off on-demand).',
+    gcpApis: 'Cloud Billing SKU Catalog v1 · Regional Compute Pricing Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_HYBRID_TUNNEL: {
+    badge: 'BEYONDCORP IAP & CLOUD VPN OVERLAY',
+    title: 'Hybrid Cloud VPN & Identity-Aware Proxy (IAP) Encrypted Tunnel Overlay',
+    whatItDoes:
+      'Draws an encrypted hybrid tunnel arc from your detected client origin directly to your selected GCP region and verifies IAP (35.235.240.0/20) firewall reachability.',
+    enterpriseValue:
+      'Visualizes zero-trust administrative access paths from your engineering location into private GCP VPC subnets.',
+    gcpApis: 'Client Geo-Origin Probe + Google IAP (35.235.240.0/20) Firewall Rule Check',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_FIBER_LASER: {
+    badge: 'OPTICAL FIBER PHYSICS + EGRESS SKU',
+    title: 'Point-to-Point Subsea Fiber RTT & Cross-Region Egress Laser',
+    whatItDoes:
+      'Calculates the exact Haversine distance (km), speed-of-light-in-silica-fiber round-trip latency (ms), and GCP inter-region egress rate ($/GB) between any two regions.',
+    enterpriseValue:
+      'Helps distributed systems engineers estimate replication lag and cross-region data transfer costs before designing multi-region architectures.',
+    gcpApis: 'Silica Fiber Refractive Index Physics (c/1.468) + GCP Inter-Region Egress SKU Rates',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_FIRE_WAVE: {
+    badge: 'LIVE SOCKET RE-PROBE & REPLAY',
+    title: 'Re-Probe Live Regional Sockets, Cloud Logs & Firewall Verdicts Now',
+    whatItDoes:
+      'Triggers a fresh backend probe of all 8 regional TCP/TLS 1.3 endpoints, live VM public sockets, and Cloud Logging entries (/api/project/:projectId/global-map/live-telemetry) and replays the wave on the map.',
+    enterpriseValue:
+      'Verifies real-world network reachability and firewall rule changes immediately after modifying VPC rules or deploying workloads.',
+    gcpApis: 'GET /api/project/{project}/global-map/live-telemetry + compute.v1/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_DEPLOY_SHIELD: {
+    badge: '1-CLICK LIVE SSH :22 FIREWALL RULE',
+    title: 'Deploy Priority-100 Zero-Trust SSH (:22) Perimeter Rule',
+    whatItDoes:
+      'Calls the Google Compute Engine Firewalls API to provision a real Priority-100 INGRESS DENY rule (or Priority-90 ALLOW override) on TCP port 22 (SSH) from 0.0.0.0/0.',
+    enterpriseValue:
+      'Overrides permissive default-allow-ssh (Priority 65534) rules in seconds without deleting default rules, immediately turning red exposed SSH (:22) probes into blocked perimeter shields while preserving Cloud IAP (35.235.240.0/20).',
+    gcpApis: 'POST https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  GLOBAL_MAP_DEPLOY_HTTPS_RULE: {
+    badge: '1-CLICK LIVE HTTPS :443 FIREWALL RULE',
+    title: 'Deploy Priority-100 HTTPS (:443) Edge Ingress / Lockdown Rule',
+    whatItDoes:
+      'Provisions a live Priority-100 INGRESS ALLOW (when HTTPS :443 is currently blocked) or Priority-95 INGRESS DENY (when HTTPS :443 is open) firewall rule on TCP port 443 across your VPC network.',
+    enterpriseValue:
+      'Lets engineers open encrypted TLS/HTTPS (:443) ingress on a new VPC or enforce an emergency port-443 edge lockdown in 1 click, immediately updating the World Map HTTPS :443 verdict.',
+    gcpApis: 'POST https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  GLOBAL_MAP_10X_FIREWALL_XRAY: {
+    badge: 'PRIORITY 0 -> 65535 FIREWALL X-RAY',
+    title: 'Live Packet-by-Packet VPC Firewall X-Ray Debugger & 1-Click Fix',
+    whatItDoes:
+      'Evaluates your selected Source IP, Protocol, and Port against every rule in your project’s compute.v1/firewalls table in priority order (0 -> 65535), identifying the winning rule, shadowed rules, and skipped rules.',
+    enterpriseValue:
+      'Answers "Why was my connection blocked or exposed?" in milliseconds and offers 1-click surgical fixes (Lock to Cloud IAP 35.235.240.0/20 or Deploy Priority-90 Override).',
+    gcpApis: 'GET/PATCH/POST https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_10X_FAILOVER_TELEPORT: {
+    badge: 'MULTI-REGION OUTAGE & 1-TAP TELEPORT',
+    title: 'Multi-Region Outage Failover & 1-Tap Cloud Run Teleporter',
+    whatItDoes:
+      'Calculates subsea fiber RTT and Carbon-Free Energy (CFE%) deltas to your healthy failover peer region and clones your live Cloud Run service (or provisions a scale-to-zero standby replica) into the failover region in 1 click.',
+    enterpriseValue:
+      'Turns disaster-recovery simulations into executable multi-region Cloud Run failovers directly from the World Map.',
+    gcpApis: 'POST /api/project/{project}/cloudrun/teleport (run.googleapis.com/v2)',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_MAP_10X_TIME_MACHINE: {
+    badge: 'REAL CLOUD LOGGING & SOCKET REPLAY',
+    title: 'Cloud Audit & Network Log Time-Machine Scrubber',
+    whatItDoes:
+      'Scrubs through real timestamped Cloud Logging entries (cloudaudit.googleapis.com, compute.googleapis.com/firewall, run.googleapis.com/requests) and live regional TLS 1.3 socket handshakes, replaying each trajectory arc on the World Map.',
+    enterpriseValue:
+      'Provides visual DVR replay of real project audit and network events across all 40 GCP regions.',
+    gcpApis: 'POST https://logging.googleapis.com/v2/entries:list + Regional TLS 1.3 Socket Prober',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_SYNC_GCP: {
+    badge: 'LIVE GCP FIREWALL & VPC SYNC',
+    title: 'Synchronize VPC Networks & Firewall Rules from Google Cloud',
+    whatItDoes:
+      'Queries your live Google Cloud project via GET /api/project/:projectId/vpc-firewalls to fetch every VPC network, regional subnet, and Priority 0→65535 firewall rule.',
+    enterpriseValue:
+      'Ensures your console displays 100% up-to-date VPC firewall rules and subnet topologies immediately after external gcloud CLI or Terraform changes.',
+    gcpApis: 'compute.v1/projects/{project}/global/networks + compute.v1/projects/{project}/global/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_JUMP_RULES: {
+    badge: 'PRIORITY 0 -> 65535 FIREWALL MATRIX',
+    title: 'Jump to Live VPC Firewall Rules Matrix (ALLOW & DENY)',
+    whatItDoes:
+      'Clears any active search or filter and smoothly scrolls directly to the Live VPC Firewall Rules table showing all explicit ALLOW and DENY rules in priority order.',
+    enterpriseValue:
+      'Gives security and network engineers 1-click access to audit, edit, pause, or delete live perimeter rules.',
+    gcpApis: 'compute.v1/projects/{project}/global/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_PACKET_TESTER: {
+    badge: 'PRIORITY 0 -> 65535 PACKET SIMULATOR',
+    title: 'Interactive Packet Flow & Firewall Priority Match Simulator',
+    whatItDoes:
+      'Tests any synthetic TCP/UDP/ICMP packet (Source IP, Destination Port, Direction, and VM Network Tag) against your live project firewall rules from Priority 0 down to 65535 (plus Google Cloud implied fallback rules).',
+    enterpriseValue:
+      'Proves which exact rule wins (ALLOW vs. DENY) and which lower-priority rules are shadowed before you deploy or modify production firewall policies.',
+    gcpApis: 'Live VPC Firewall Priority Evaluation Engine (0 -> 65535)',
+    safetyMode: 'SIMULATION',
+  },
+  VPC_FW_CREATE_RULE: {
+    badge: 'LIVE GCP FIREWALL STUDIO (POST)',
+    title: 'Create New Enterprise VPC Firewall Rule (ALLOW or DENY)',
+    whatItDoes:
+      'Opens the Interactive Firewall Rule Studio to provision a new live Google Cloud VPC firewall rule with custom Priority (0–65535), Direction (INGRESS / EGRESS), Action (ALLOW / DENY), multi-protocol ports, CIDR ranges, and target tags.',
+    enterpriseValue:
+      'Provisions real VPC perimeter rules directly via the Compute Engine Firewalls API with live global operation progress tracking.',
+    gcpApis: 'POST https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_FW_NEW_VPC: {
+    badge: 'LIVE GCP VPC PROVISIONING',
+    title: 'Create New Google Cloud VPC Network',
+    whatItDoes:
+      'Opens the VPC Network provisioning modal to create a new global Virtual Private Cloud network (Auto-mode or Custom-mode subnets with Regional or Global BGP dynamic routing).',
+    enterpriseValue:
+      'Enables isolated multi-environment network segmentation (prod, staging, zero-trust) across all 40 Google Cloud regions.',
+    gcpApis: 'POST https://compute.googleapis.com/compute/v1/projects/{project}/global/networks',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_FW_KPI_ALLOW: {
+    badge: 'FILTER · ALLOW FIREWALL RULES',
+    title: 'Filter by ALLOW Firewall Rules',
+    whatItDoes:
+      'Displays the count of firewall rules that permit traffic (`allowed[]`) and clicks to filter the Live VPC Firewall Rules list to show only ALLOW rules (click again to reset to All Rules).',
+    enterpriseValue:
+      'Lets auditors rapidly inspect every open port and permitted CIDR range across all VPC networks.',
+    gcpApis: 'compute.v1/projects/{project}/global/firewalls (allowed)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_KPI_DENY: {
+    badge: 'FILTER · DENY FIREWALL RULES',
+    title: 'Filter by DENY (Block) Guardrail Rules',
+    whatItDoes:
+      'Displays the count of explicit DENY firewall rules (`denied[]`) and clicks to filter the Live VPC Firewall Rules list to show only blocking guardrails.',
+    enterpriseValue:
+      'Verifies high-priority Zero-Trust perimeter blocks (such as Priority-100 SSH/RDP brute-force shields and outbound SMTP/SMB exfiltration blocks).',
+    gcpApis: 'compute.v1/projects/{project}/global/firewalls (denied)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_KPI_INGRESS: {
+    badge: 'FILTER · INBOUND (INGRESS) RULES',
+    title: 'Filter by INGRESS (Inbound) Firewall Rules',
+    whatItDoes:
+      'Shows the total number of inbound (`INGRESS`) firewall rules governing traffic entering your VPC instances from the internet, Cloud IAP, or peer networks.',
+    enterpriseValue:
+      'Isolates external perimeter exposure from internal outbound policies during security reviews.',
+    gcpApis: 'compute.v1/projects/{project}/global/firewalls (direction=INGRESS)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_KPI_EGRESS: {
+    badge: 'FILTER · OUTBOUND (EGRESS) RULES',
+    title: 'Filter by EGRESS (Outbound) Firewall Rules',
+    whatItDoes:
+      'Shows the total number of outbound (`EGRESS`) firewall rules governing traffic leaving your VPC instances toward external destinations.',
+    enterpriseValue:
+      'Helps enforce data-exfiltration prevention and block risky outbound ports (SMTP 25, SMB 445) before falling through to Google Cloud’s implied default-allow-egress rule.',
+    gcpApis: 'compute.v1/projects/{project}/global/firewalls (direction=EGRESS)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_KPI_DISABLED: {
+    badge: 'FILTER · PAUSED / DISABLED RULES',
+    title: 'Filter by Paused / Disabled Firewall Rules',
+    whatItDoes:
+      'Shows how many firewall rules currently have `disabled: true` on Google Cloud and filters the list to inspect or re-enable them.',
+    enterpriseValue:
+      'Identifies temporarily paused rules during maintenance windows or troubleshooting without losing their configuration.',
+    gcpApis: 'compute.v1/projects/{project}/global/firewalls (disabled=true)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_KPI_EXPOSED: {
+    badge: 'ZERO-TRUST CIS EXPOSURE AUDIT',
+    title: 'Filter by 0.0.0.0/0 Sensitive Port Exposure (SSH/RDP/DB)',
+    whatItDoes:
+      'Audits all enabled INGRESS ALLOW rules for public internet (`0.0.0.0/0`) exposure on sensitive management or database ports (SSH 22, RDP 3389, MySQL 3306, Postgres 5432, Redis 6379, Mongo 27017).',
+    enterpriseValue:
+      'Flags CIS Google Cloud Benchmark violations and lets you lock exposed rules to Google Cloud IAP (`35.235.240.0/20`) in 1 click.',
+    gcpApis: 'CIS GCP Benchmark Firewall Auditor + compute.v1/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_TPL_IAP_ZERO_TRUST: {
+    badge: '1-TAP ZERO-TRUST TEMPLATE · ALLOW P-90',
+    title: 'Template: Allow Google Cloud IAP Zero-Trust SSH & RDP (35.235.240.0/20)',
+    whatItDoes:
+      'Pre-fills the Firewall Studio with a Priority-90 INGRESS ALLOW rule on TCP ports 22 (SSH) and 3389 (RDP) restricted exclusively to Google’s Identity-Aware Proxy TCP forwarding range (`35.235.240.0/20`).',
+    enterpriseValue:
+      'Enables BeyondCorp zero-trust administrative access to private VMs via `gcloud compute ssh --tunnel-through-iap` without exposing public SSH ports to the internet.',
+    gcpApis: 'POST compute.v1/projects/{project}/global/firewalls (Priority 90)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_TPL_BLOCK_SSH_RDP: {
+    badge: '1-TAP HARDENING TEMPLATE · DENY P-100',
+    title: 'Template: Block Public SSH & RDP Brute-Force (0.0.0.0/0)',
+    whatItDoes:
+      'Pre-fills the Firewall Studio with a Priority-100 INGRESS DENY guardrail on TCP ports 22 and 3389 from `0.0.0.0/0`, overriding permissive `default-allow-ssh` / `default-allow-rdp` (Priority 65534) rules.',
+    enterpriseValue:
+      'Stops automated internet SSH/RDP brute-force scanners immediately while allowing Priority-90 Cloud IAP tunnels to pass through.',
+    gcpApis: 'POST compute.v1/projects/{project}/global/firewalls (Priority 100)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_TPL_ALLOW_GCLB: {
+    badge: '1-TAP INFRA TEMPLATE · ALLOW P-500',
+    title: 'Template: Allow Google Cloud Load Balancer & GFE Health Checks',
+    whatItDoes:
+      'Pre-fills the Firewall Studio with a Priority-500 INGRESS ALLOW rule permitting Google Front End (GFE) and Cloud Load Balancing health-check probers (`130.211.0.0/22, 35.191.0.0/16`) on TCP 80, 443, and 8080.',
+    enterpriseValue:
+      'Prevents healthy backend VMs and GKE nodes from being marked UNHEALTHY by Google Cloud Load Balancers when public ingress is locked down.',
+    gcpApis: 'POST compute.v1/projects/{project}/global/firewalls (Priority 500)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_TPL_BLOCK_EGRESS: {
+    badge: '1-TAP EGRESS LOCK TEMPLATE · DENY P-200',
+    title: 'Template: Block Risky Outbound Egress Ports (SMTP 25 / SMB 445)',
+    whatItDoes:
+      'Pre-fills the Firewall Studio with a Priority-200 EGRESS DENY rule blocking outbound TCP/UDP ports 25 (SMTP spam) and 135–139, 445 (SMB lateral movement / ransomware exfiltration) to `0.0.0.0/0`.',
+    enterpriseValue:
+      'Overrides Google Cloud’s implied `default-allow-egress` (Priority 65535) for high-risk protocols to prevent compromised workloads from exfiltrating data.',
+    gcpApis: 'POST compute.v1/projects/{project}/global/firewalls (Priority 200)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_FILTER_SELECT: {
+    badge: 'FIREWALL MATRIX FILTER',
+    title: 'Filter Live VPC Firewall Rules by Verdict, Direction, or Risk',
+    whatItDoes:
+      'Filters the Live VPC Firewall Rules table between All Rules, ALLOW, DENY, INGRESS, EGRESS, 0.0.0.0/0 Sensitive Exposure, and Paused/Disabled rules.',
+    enterpriseValue:
+      'Speeds up firewall triage in projects with dozens of global perimeter and internal subnet rules.',
+    gcpApis: 'compute.v1/projects/{project}/global/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_XRAY_ON_MAP: {
+    badge: '3D / 2D WORLD MAP PACKET X-RAY',
+    title: 'Launch & X-Ray This Firewall Rule on the Global Network Map',
+    whatItDoes:
+      'Switches to the Global Network World Map, fires a live synthetic packet matching this rule’s protocol, port, and source CIDR, and opens the Priority 0→65535 Firewall X-Ray inspector focused on this rule.',
+    enterpriseValue:
+      'Visualizes how this specific firewall rule interacts with every other higher- and lower-priority rule across your global GCP footprint.',
+    gcpApis: 'Global Network World Map + Priority 0 -> 65535 X-Ray Engine',
+    safetyMode: 'SIMULATION',
+  },
+  VPC_FW_RULE_LOGS: {
+    badge: 'CLOUD LOGGING AUDIT EXPLORER',
+    title: 'Inspect Live Cloud Logging & Audit Entries for This Firewall Rule',
+    whatItDoes:
+      'Opens the Cloud Logs & Shell Studio pre-filtered to this specific firewall rule name (`jsonPayload.rule_details.reference` AND `protoPayload.resourceName`) to inspect real connection hits and admin mutations.',
+    enterpriseValue:
+      'Correlates firewall policy definitions with real-time packet hit logs and Cloud Audit Logs in 1 click.',
+    gcpApis: 'POST https://logging.googleapis.com/v2/entries:list',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_LOCK_TO_IAP: {
+    badge: '1-CLICK BEYOND-CORP IAP HARDENING (PATCH)',
+    title: 'Lock Public 0.0.0.0/0 Rule Down to Google Cloud IAP (35.235.240.0/20)',
+    whatItDoes:
+      'Opens a pre-flight behavioral impact warning and then executes a live PATCH on Google Cloud to replace `sourceRanges: ["0.0.0.0/0"]` with Google’s Identity-Aware Proxy range (`35.235.240.0/20`).',
+    enterpriseValue:
+      'Eliminates public internet exposure on SSH/RDP/admin ports in seconds while preserving authenticated zero-trust access via `--tunnel-through-iap`.',
+    gcpApis: 'PATCH https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls/{rule}',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_FW_RESTORE_PUBLIC: {
+    badge: '1-CLICK SOURCE CIDR RESTORE (PATCH)',
+    title: 'Restore Firewall Rule Source CIDR Back to Public Internet (0.0.0.0/0)',
+    whatItDoes:
+      'Executes a live PATCH on Google Cloud to restore `sourceRanges` from `35.235.240.0/20` back to `0.0.0.0/0` on this firewall rule.',
+    enterpriseValue:
+      'Allows instant rollback if a workload or legacy client requires direct external IP connectivity without an IAP tunnel.',
+    gcpApis: 'PATCH https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls/{rule}',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_FW_TOGGLE_PAUSE: {
+    badge: 'LIVE FIREWALL ENFORCEMENT TOGGLE (PATCH)',
+    title: 'Pause (Disable) or Re-Enable Firewall Rule on Google Cloud',
+    whatItDoes:
+      'Executes a live PATCH request toggling `disabled: true/false` on this firewall rule in Google Cloud without deleting the rule’s ports, tags, or CIDR configuration.',
+    enterpriseValue:
+      'Lets engineers safely test the impact of removing a firewall rule during incident debugging and re-enable it in 1 click.',
+    gcpApis: 'PATCH https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls/{rule}',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_FW_EDIT_RULE: {
+    badge: 'LIVE FIREWALL RULE EDITOR (PATCH)',
+    title: 'Edit Priority, Ports, CIDRs, Action & Tags in Firewall Studio',
+    whatItDoes:
+      'Loads this live firewall rule into the Interactive Firewall Studio where you can modify its Priority (0–65535), Action (ALLOW/DENY), protocols/ports, source/destination CIDRs, target tags, and logging state.',
+    enterpriseValue:
+      'Updates existing production firewall policies in-place via `compute.firewalls.patch` with live global operation progress.',
+    gcpApis: 'PATCH https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls/{rule}',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_FW_DELETE_RULE: {
+    badge: 'LIVE FIREWALL RULE DELETION (DELETE)',
+    title: 'Permanently Delete Firewall Rule from Google Cloud VPC',
+    whatItDoes:
+      'Prompts for inline confirmation and then executes `DELETE /compute/v1/projects/{project}/global/firewalls/{rule}` with real-time GCP global operation tracking.',
+    enterpriseValue:
+      'Cleans up obsolete, shadowed, or overly permissive firewall rules from your VPC perimeter.',
+    gcpApis: 'DELETE https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls/{rule}',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_NET_DELETE: {
+    badge: 'LIVE VPC NETWORK DELETION (DELETE)',
+    title: 'Delete Google Cloud VPC Network',
+    whatItDoes:
+      'Prompts for confirmation and deletes the selected custom VPC network from your Google Cloud project once its dependent instances and firewall rules are removed.',
+    enterpriseValue:
+      'Reclaims unused network quotas and decommissions temporary staging or sandbox VPC topologies.',
+    gcpApis: 'DELETE https://compute.googleapis.com/compute/v1/projects/{project}/global/networks/{network}',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_NET_FILTER_RULES: {
+    badge: 'VPC-SCOPED FIREWALL FILTER',
+    title: 'Filter Firewall Matrix to Rules Attached to This VPC Network',
+    whatItDoes:
+      'Filters the right-hand Live VPC Firewall Rules list to show only rules scoped to this specific VPC network (click again to show all VPCs).',
+    enterpriseValue:
+      'Isolates firewall policies per VPC when managing multi-network architectures.',
+    gcpApis: 'compute.v1/projects/{project}/global/firewalls (network filter)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_STUDIO_ALLOW: {
+    badge: 'FIREWALL VERDICT · ALLOW',
+    title: 'Configure Rule to ALLOW Matching Traffic (`allowed[]`)',
+    whatItDoes:
+      'Sets the firewall rule action to permit packets matching the specified protocols, ports, CIDR ranges, and target tags.',
+    enterpriseValue:
+      'Used to open specific application ports (e.g., HTTPS 443 from 0.0.0.0/0 or SSH 22 from Cloud IAP 35.235.240.0/20).',
+    gcpApis: 'compute.v1/firewalls (allowed: [{ IPProtocol, ports }])',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_STUDIO_DENY: {
+    badge: 'FIREWALL VERDICT · DENY (GUARDRAIL)',
+    title: 'Configure Rule to DENY / Block Matching Traffic (`denied[]`)',
+    whatItDoes:
+      'Sets the firewall rule action to drop/reject packets matching the specified protocols, ports, and CIDR ranges.',
+    enterpriseValue:
+      'When assigned a lower priority number (e.g., Priority 100), a DENY rule overrides lower-priority ALLOW rules (like `default-allow-ssh` at Priority 65534) without deleting them.',
+    gcpApis: 'compute.v1/firewalls (denied: [{ IPProtocol, ports }])',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_STUDIO_INGRESS: {
+    badge: 'TRAFFIC DIRECTION · INGRESS',
+    title: 'Apply Rule to Inbound (INGRESS) Traffic Entering VMs',
+    whatItDoes:
+      'Evaluates incoming packets arriving at your VPC instances against the specified Source IPv4/IPv6 CIDR ranges.',
+    enterpriseValue:
+      'Protects VM external and internal network interfaces from unauthorized inbound connections.',
+    gcpApis: 'compute.v1/firewalls (direction: "INGRESS", sourceRanges)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_STUDIO_EGRESS: {
+    badge: 'TRAFFIC DIRECTION · EGRESS',
+    title: 'Apply Rule to Outbound (EGRESS) Traffic Leaving VMs',
+    whatItDoes:
+      'Evaluates outgoing packets originating from your VPC instances toward the specified Destination IPv4/IPv6 CIDR ranges.',
+    enterpriseValue:
+      'Prevents compromised workloads from initiating unauthorized outbound connections or data exfiltration.',
+    gcpApis: 'compute.v1/firewalls (direction: "EGRESS", destinationRanges)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_TOGGLE_LOGGING: {
+    badge: 'FIREWALL RULES LOGGING · LOGCONFIG (PATCH)',
+    title: 'Toggle Firewall Rule Hit Logging (`Logs: ON` / `Logs: OFF`)',
+    whatItDoes:
+      'Enables or disables Google Cloud Firewall Rules Logging (`logConfig: { enable: true/false, metadata: "INCLUDE_ALL_METADATA" }`) on this firewall rule via a live PATCH request. Note: Enabling `Logs: ON` writes a log record for every matching connection, which increases log volume ingested into your Cloud Logging `_Default` storage bucket (standard Cloud Logging ingestion & storage rates apply above the 50 GiB/month free tier).',
+    enterpriseValue:
+      'When `Logs: ON` is enabled, every TCP/UDP/ICMP connection allowed or denied by this rule is recorded in Cloud Logging (`compute.googleapis.com/firewall`) with source IP, destination VM, port, and geo-location—critical for security forensics, brute-force detection, and compliance auditing. Turning `Logs: OFF` on high-volume rules (like HTTP/HTTPS or Load Balancer health checks) avoids unnecessary log storage ingestion and billing.',
+    gcpApis: 'PATCH compute.v1/projects/{project}/global/firewalls/{rule} (logConfig.enable)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_STUDIO_LOGGING_TOGGLE: {
+    badge: 'FIREWALL HIT TELEMETRY · LOGS ON/OFF',
+    title: 'Firewall Rules Logging (`logConfig.enable` + `INCLUDE_ALL_METADATA`)',
+    whatItDoes:
+      'Controls whether Google Cloud writes a real-time connection log entry to Cloud Logging (`logName: ".../logs/compute.googleapis.com%2Ffirewall"`) every time a packet matches this rule. FinOps Storage Note: Enabling `Logs: ON` on high-traffic rules can ingest significant log volume into your Cloud Logging storage bucket (`_Default`), consuming your 50 GiB/month free logging quota and incurring $0.50/GiB ingestion & storage charges beyond that.',
+    enterpriseValue:
+      'Best practice: Enable `Logs: ON` on `DENY` guardrails and sensitive management rules (SSH :22, RDP :3389, databases) for audit forensics and Global Map Time-Machine replay, while keeping `Logs: OFF` on noisy health-check or high-throughput internal rules to save storage.',
+    gcpApis: 'compute.v1/firewalls (logConfig: { enable: true, metadata: "INCLUDE_ALL_METADATA" })',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_STUDIO_ENFORCEMENT_TOGGLE: {
+    badge: 'RULE ENFORCEMENT STATE · ENABLED / DISABLED',
+    title: 'Firewall Rule Enforcement State (`● ENABLED` vs. `○ DISABLED`)',
+    whatItDoes:
+      'Controls whether Google Cloud’s Andromeda virtual network switch actively enforces this firewall rule (`disabled: false`) or keeps it saved in a paused state (`disabled: true`).',
+    enterpriseValue:
+      'Allows you to stage new firewall rules in a disabled state for peer review before activating them, or temporarily pause a rule without deleting its CIDR and port matrix.',
+    gcpApis: 'compute.v1/firewalls (disabled: boolean)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_STUDIO_PRIORITY_PRESET: {
+    badge: 'PRIORITY PRECEDENCE (0 -> 65535)',
+    title: 'Firewall Evaluation Priority Number (Lower Number = Higher Precedence)',
+    whatItDoes:
+      'Sets the rule evaluation order from `0` (highest precedence, evaluated first) to `65535` (lowest precedence, evaluated last).',
+    enterpriseValue:
+      'In Google Cloud VPCs, the first matching rule wins! A Priority-90 IAP ALLOW rule beats a Priority-100 Public DENY rule, and both beat Google’s default Priority-65534 rules.',
+    gcpApis: 'compute.v1/firewalls (priority: 0..65535)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_STUDIO_ADD_PROTOCOL: {
+    badge: 'MULTI-PROTOCOL & PORT MATRIX',
+    title: 'Add Protocol & Port Specification Row (`tcp`, `udp`, `icmp`, `sctp`, `esp`, `all`)',
+    whatItDoes:
+      'Adds another IP protocol and port range specification (e.g., `tcp: 80,443,8000-8090` + `udp: 443,53`) to the `allowed[]` or `denied[]` array of this firewall rule.',
+    enterpriseValue:
+      'Lets a single atomic firewall rule govern both TCP and UDP (such as HTTP/3 QUIC on UDP 443 alongside HTTPS on TCP 443).',
+    gcpApis: 'compute.v1/firewalls (allowed[] / denied[] IPProtocol & ports)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_STUDIO_CIDR_PRESET: {
+    badge: '1-TAP CIDR RANGE PRESET',
+    title: 'Quick-Fill Official Google Cloud & Zero-Trust CIDR Ranges',
+    whatItDoes:
+      'Populates the Source/Destination CIDR field with official Google Cloud IP blocks: Cloud IAP (`35.235.240.0/20`), GCLB Health Check Probers (`130.211.0.0/22, 35.191.0.0/16`), Internal RFC1918 VPC (`10.128.0.0/9`), or Public Internet (`0.0.0.0/0`).',
+    enterpriseValue:
+      'Prevents CIDR typos when configuring Identity-Aware Proxy tunnels or Google Load Balancer health checks.',
+    gcpApis: 'compute.v1/firewalls (sourceRanges / destinationRanges)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_STUDIO_SUBMIT: {
+    badge: 'DEPLOY LIVE FIREWALL RULE TO GCP',
+    title: 'Provision or Update Firewall Rule on Google Cloud VPC',
+    whatItDoes:
+      'Submits the configured firewall specification to Google Compute Engine (`POST /global/firewalls` for new rules or `PATCH /global/firewalls/{rule}` when editing) and tracks the global operation to 100%.',
+    enterpriseValue:
+      'Pushes your firewall policy live across Google’s Andromeda SDN fabric in seconds.',
+    gcpApis: 'POST / PATCH https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  VPC_FW_BADGE_VERDICT: {
+    badge: 'FIREWALL ACTION VERDICT',
+    title: 'Rule Verdict on Packet Match (`ALLOW` vs. `DENY`)',
+    whatItDoes:
+      'Indicates whether this rule permits (`ALLOW`) or drops (`DENY`) packets that match its direction, CIDR range, protocol/port, and target tag criteria.',
+    enterpriseValue:
+      'The lowest-priority-number rule that matches a packet determines the final verdict; all higher-numbered rules below it are shadowed/skipped.',
+    gcpApis: 'compute.v1/firewalls (allowed[] vs denied[])',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_BADGE_DIRECTION: {
+    badge: 'PACKET FLOW DIRECTION',
+    title: 'Traffic Direction (`INGRESS` Inbound vs. `EGRESS` Outbound)',
+    whatItDoes:
+      '`INGRESS` rules inspect incoming packets arriving at VM network interfaces from external or internal sources. `EGRESS` rules inspect outgoing packets leaving VMs toward destination CIDRs.',
+    enterpriseValue:
+      'Combining strict INGRESS Zero-Trust rules with EGRESS anti-exfiltration blocks creates a complete defense-in-depth perimeter.',
+    gcpApis: 'compute.v1/firewalls (direction: INGRESS | EGRESS)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_BADGE_PRIORITY: {
+    badge: 'EVALUATION PRECEDENCE (0 -> 65535)',
+    title: 'Firewall Rule Priority (`0` Highest → `65535` Lowest)',
+    whatItDoes:
+      'Shows the numeric priority of this rule. Google Cloud evaluates firewall rules from `0` up to `65535` and stops at the very first rule that matches the packet.',
+    enterpriseValue:
+      'Explains why a Priority-100 `DENY` rule overrides a Priority-65534 `default-allow-ssh` rule without requiring you to delete the default rule.',
+    gcpApis: 'compute.v1/firewalls (priority)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_BADGE_POSTURE: {
+    badge: 'AUTOMATED CIS SECURITY POSTURE',
+    title: 'Live Zero-Trust & CIS Benchmark Risk Classification',
+    whatItDoes:
+      'Classifies each firewall rule’s security posture by inspecting whether `0.0.0.0/0` is allowed on sensitive ports (SSH 22, RDP 3389, databases) or whether it is locked to Cloud IAP (`35.235.240.0/20`) / internal RFC1918 subnets.',
+    enterpriseValue:
+      'Surfaces high-risk public exposures immediately so you can remediate them with 1-click IAP lockdown.',
+    gcpApis: 'CloudPulse CIS GCP Firewall Risk Analyzer',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_IMPLIED_FALLBACK: {
+    badge: 'GOOGLE CLOUD IMPLIED PRIORITY-65535 RULES',
+    title: 'Google Cloud Implied Fallback Rules (`default-allow-egress` & `default-deny-ingress`)',
+    whatItDoes:
+      'Every Google Cloud VPC network automatically includes two hidden Priority-65535 fallback rules: `default-deny-ingress` (blocks all unmatched inbound traffic) and `default-allow-egress` (permits all unmatched outbound traffic).',
+    enterpriseValue:
+      'If no explicit rule in your table matches a packet, it falls through to Priority 65535. These implied rules cannot be deleted, only overridden by rules with priority `0–65534`.',
+    gcpApis: 'Google Cloud Andromeda VPC Implied Firewall Specification (P-65535)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_SIM_TEST_IAP: {
+    badge: 'SYNTHETIC PROBE · CLOUD IAP TUNNEL',
+    title: 'Simulate Identity-Aware Proxy (IAP) SSH Packet (`35.235.240.12 -> :22`)',
+    whatItDoes:
+      'Sets the Packet Tester Source IP to `35.235.240.12` (inside Google’s `35.235.240.0/20` IAP TCP forwarding range) on TCP port 22 to verify that `--tunnel-through-iap` SSH connections are ALLOWED.',
+    enterpriseValue:
+      'Confirms you will not lock yourself out of Xterm.js / IAP SSH before blocking public port 22.',
+    gcpApis: 'Priority 0 -> 65535 Packet Match Simulator',
+    safetyMode: 'SIMULATION',
+  },
+  VPC_SIM_TEST_PUBLIC: {
+    badge: 'SYNTHETIC PROBE · PUBLIC INTERNET SSH',
+    title: 'Simulate Public Internet SSH Brute-Force Packet (`198.51.100.1 -> :22`)',
+    whatItDoes:
+      'Sets the Packet Tester Source IP to an external public internet address (`198.51.100.1`) on TCP port 22 to verify whether public SSH is exposed (`ALLOW`) or protected (`DENY`).',
+    enterpriseValue:
+      'Proves that your Priority-100 DENY guardrail or IAP lockdown successfully blocks external attackers on port 22.',
+    gcpApis: 'Priority 0 -> 65535 Packet Match Simulator',
+    safetyMode: 'SIMULATION',
+  },
+  VPC_SIM_LAUNCH_MAP: {
+    badge: 'WORLD MAP PACKET TRAJECTORY & X-RAY',
+    title: 'Launch Simulated Packet on the Global Network World Map',
+    whatItDoes:
+      'Transitions to the Global Network World Map, animates this exact packet across your VPC region, and opens the full Priority 0→65535 Firewall X-Ray trace.',
+    enterpriseValue:
+      'Connects tabular firewall simulation directly to spatial 40-region network visualization.',
+    gcpApis: 'Global Network World Map + Firewall X-Ray Engine',
+    safetyMode: 'SIMULATION',
+  },
+  VPC_BRIDGE_OPEN_SOC: {
+    badge: 'VPC <-> CLOUD SOC BIDIRECTIONAL BRIDGE',
+    title: 'Audit VPC Firewall Perimeter & 3-Vector Toxic Attack Paths in Cloud SOC',
+    whatItDoes:
+      'Hands off your live VPC firewall perimeter to the Wave 16 20-Pillar Autonomous Cloud SOC & SOAR War-Room, opening Pillar 02 (Toxic Combinations Graph) focused on any exposed 0.0.0.0/0 rules.',
+    enterpriseValue:
+      'Correlates network ingress (Vector 1) with attached VM/Cloud Run Service Account IAM privileges (Vector 2) and reachable BigQuery/GCS/Secret Manager crown jewels (Vector 3).',
+    gcpApis: 'compute.v1/firewalls · cloudresourcemanager.v1:getIamPolicy · Cloud SOC Pillar 02',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_BRIDGE_SOAR_QUARANTINE: {
+    badge: 'CLOUD SOC PILLAR 01 · SOAR IP QUARANTINE',
+    title: 'Open 1-Click SOAR Attacker IP / CIDR Quarantine (Priority-100 DENY)',
+    whatItDoes:
+      'Jumps to Cloud SOC Pillar 01 (MITRE ATT&CK Kill-Chains & SOAR Quarantine) pre-seeded to deploy or manage Priority-100 VPC INGRESS DENY rules against malicious caller IPs.',
+    enterpriseValue:
+      'Lets SecOps and NetOps engineers block active brute-force or credential-stuffing source CIDRs across the VPC perimeter in one click with an Ed25519 signed receipt.',
+    gcpApis: 'POST compute.v1/projects/{project}/global/firewalls (priority: 100, denied: all)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_BRIDGE_INV01_GUARDIAN: {
+    badge: 'CLOUD SOC PILLAR 20 · 12-INVARIANT GUARDIAN',
+    title: 'Open 12-Invariant Self-Healing Reconciler (`INV-01` Zero-Trust IAP)',
+    whatItDoes:
+      'Opens Cloud SOC Pillar 20 (Autonomous 12-Invariant Self-Healing Engine) focused on Invariant INV-01 (No public 0.0.0.0/0 SSH/RDP ingress; enforce Cloud IAP 35.235.240.0/20).',
+    enterpriseValue:
+      'Continuously verifies formal Zero-Trust network compliance alongside 11 other project-wide security invariants and generates live Terraform HCL diffs.',
+    gcpApis: 'GET / POST /api/project/{project}/soc/guardian-reconcile (INV-01 -> INV-12)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_BANNER_SEND_TO_SOC: {
+    badge: 'TOXIC ATTACK-PATH TRIAGE · CLOUD SOC',
+    title: 'Triage Flagged 0.0.0.0/0 Firewall Rule in Autonomous Cloud SOC',
+    whatItDoes:
+      'Sends the flagged high-risk 0.0.0.0/0 firewall rule directly into the Cloud SOC & SOAR War-Room with its ports, CIDRs, and priority pre-loaded in the Active VPC Perimeter Triage Banner.',
+    enterpriseValue:
+      'Enables 1-click transition from a VPC security advisory to full blast-radius inspection, IAP lockdown, and Gemini 3.8 SOC Incident Commander briefing.',
+    gcpApis: 'VPC & Firewall Studio -> Cloud SOC Pillar 02 & Pillar 05 (Gemini Commander)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_NET_SOC_EGRESS_AUDIT: {
+    badge: 'CLOUD SOC PILLAR 17 · EGRESS & SUBNET PGA',
+    title: 'Audit VPC Egress Route Table (`0.0.0.0/0` Hijack) & Subnet Private Google Access',
+    whatItDoes:
+      'Opens Cloud SOC Pillar 17 (DNSSEC, VPC Egress & KMS Forensics) for this VPC network to inspect custom 0.0.0.0/0 next-hop routes and verify Private Google Access (PGA) across all attached regional subnets.',
+    enterpriseValue:
+      'Detects unauthorized egress route hijacking and ensures private VMs can reach Google APIs without public internet traversal.',
+    gcpApis: 'compute.v1/routes · compute.v1/aggregated/subnetworks (privateIpGoogleAccess)',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_SEND_TO_SOC: {
+    badge: 'SEND RULE TO CLOUD SOC & SOAR',
+    title: 'Inspect & Remediate This Firewall Rule in Autonomous Cloud SOC',
+    whatItDoes:
+      'Opens the Autonomous Cloud SOC & SOAR War-Room pre-seeded with this exact firewall rule (`ALLOW` rules open Toxic Attack-Path Graph; `DENY` rules open SOAR Quarantine; `EGRESS` rules open Route & PGA Forensics).',
+    enterpriseValue:
+      'Connects individual firewall rules directly to MITRE ATT&CK audit logs, 3-vector toxic path analysis, Ed25519 receipts, and ClickOps-to-GitOps (`main.tf`) export.',
+    gcpApis: 'Bidirectional VPC <-> Cloud SOC Context Handoff',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_FW_BADGE_SOAR: {
+    badge: 'CLOUD SOC SOAR QUARANTINE GUARDRAIL',
+    title: 'High-Priority SOAR Perimeter Quarantine Rule (`DENY` Priority <= 200)',
+    whatItDoes:
+      'Indicates that this firewall rule is an active high-precedence `DENY` guardrail (such as a `/32` attacker IP block deployed from Cloud SOC Pillar 01 or a Priority-100 brute-force shield).',
+    enterpriseValue:
+      'Evaluated before standard Priority-1000 and Priority-65534 rules, dropping malicious packets at Google’s Andromeda edge before they ever reach VM network interfaces.',
+    gcpApis: 'compute.v1/firewalls (denied[], priority <= 200)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_OPEN_IN_VPC_STUDIO: {
+    badge: 'CLOUD SOC -> VPC FIREWALL STUDIO BRIDGE',
+    title: 'Inspect, Edit, or Simulate This Rule in VPC & Firewalls Studio',
+    whatItDoes:
+      'Jumps from the Cloud SOC alert or SOAR quarantine rule directly into the Enterprise VPC Networks & Zero-Trust Firewall Center with this exact rule highlighted, scrolled into view, and loaded into the Priority 0→65535 Packet Match Simulator.',
+    enterpriseValue:
+      'Eliminates manual searching when moving from SOC incident detection to deep firewall rule editing, CIDR tuning, or Global Map X-Ray packet tracing.',
+    gcpApis: 'Cloud SOC -> VPC Firewall Studio + Priority 0->65535 Packet Simulator',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_TOP_VPC_BRIDGE: {
+    badge: 'VPC & FIREWALL STUDIO BRIDGE',
+    title: 'Open Enterprise VPC Networks & Zero-Trust Firewall Center',
+    whatItDoes:
+      'Switches to the VPC & Firewalls Studio to manage ALLOW/DENY rules, toggle Firewall Rules Logging (`logConfig`), run Priority 0→65535 packet simulations, or launch 3D Global Map X-Ray traces.',
+    enterpriseValue:
+      'Provides a seamless 1-click bridge between the 20-Pillar Cloud SOC War-Room and the live VPC Firewall Policy Matrix.',
+    gcpApis: 'compute.googleapis.com/compute/v1/projects/{project}/global/firewalls',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_PROVIDER_SELECT: {
+    badge: 'CLOUD SOC PILLAR 05 · INFERENCE ENGINE ROUTER',
+    title: 'Gemini 3 Inference Execution Engine Selector (`Auto` / `Vertex AI OAuth2` / `AI Studio Key`)',
+    whatItDoes:
+      'Selects whether the SOC Incident Commander routes live inference through your sealed Google AI Studio key (`generativelanguage.googleapis.com`), your keyless Google Cloud OAuth2 token on Vertex AI (`aiplatform.googleapis.com/locations/global`), or Auto-cascades between both.',
+    enterpriseValue:
+      'Guarantees 100% real LLM execution with zero synthetic fallback — letting operators work keylessly via GCP IAM/OAuth2 or via an isolated BYOK AI Studio key.',
+    gcpApis: 'aiplatform.googleapis.com/v1/.../locations/global · generativelanguage.googleapis.com/v1beta',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_MODEL_SELECT: {
+    badge: 'GEMINI 3 MODEL ARCHITECTURE · LOCATIONS/GLOBAL',
+    title: 'Gemini 3 Model Selector (`gemini-4-neon` vs. `gemini-4-carbon`)',
+    whatItDoes:
+      'Switches between `gemini-4-neon` (high-speed SOC incident triage with 128-token thinking budget) and `gemini-4-carbon` (deep multi-hop forensic reasoning across kill-chains and IAM graphs with 512-token thinking budget).',
+    enterpriseValue:
+      'Targets Google Cloud’s `locations/global` Gemini 3 publisher endpoints directly, avoiding legacy 1.x/2.x model drift.',
+    gcpApis: 'publishers/google/models/gemini-4-neon · publishers/google/models/gemini-4-carbon',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_GENERATE_BRIEFING: {
+    badge: 'LIVE GEMINI 3 SOC COMMANDER · Ed25519 SIGNED',
+    title: 'Generate Ed25519-Signed Live Gemini 3 SOC Incident Briefing',
+    whatItDoes:
+      'Packages your live `cloudaudit.googleapis.com` kill-chains, 3-vector toxic attack paths, Service Account key hygiene, and Canary tripwire telemetry into a real Gemini 3 API call and seals the resulting Markdown runbook in the Ed25519 forensic ledger.',
+    enterpriseValue:
+      'Produces copy-ready `gcloud` and Terraform containment commands grounded in your actual GCP project inventory with real token accounting and cryptographic non-repudiation.',
+    gcpApis: 'POST /api/project/{project}/soc/ai-commander (aiplatform.googleapis.com / generativelanguage.googleapis.com)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_PATH_A_VERTEX_CARD: {
+    badge: 'PATH A · KEYLESS VERTEX AI OAUTH2 ENGINE',
+    title: 'Keyless Google Cloud Vertex AI (`aiplatform.googleapis.com/locations/global`)',
+    whatItDoes:
+      'Uses your active Google Cloud OAuth2 Bearer token to invoke `gemini-4-neon` and `gemini-4-carbon` directly on Vertex AI’s global endpoint without requiring any `AIzaSy...` API key.',
+    enterpriseValue:
+      'Eliminates static API key distribution by relying on your authenticated GCP IAM identity and project quota.',
+    gcpApis: 'POST https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/publishers/google/models/{model}:generateContent',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_ENABLE_VERTEX_BTN: {
+    badge: '1-CLICK VERTEX AI API ACTIVATION',
+    title: 'Enable `aiplatform.googleapis.com` & `generativelanguage.googleapis.com` ($0.00/mo Idle)',
+    whatItDoes:
+      'Enables the Google Cloud Vertex AI API and Generative Language API on the active project so keyless OAuth2 Gemini 3 SOC inference works immediately.',
+    enterpriseValue:
+      'Enabling the APIs carries $0.00/mo standing cost; you only pay standard per-token usage when you explicitly click Generate Briefing.',
+    gcpApis: 'POST serviceusage.googleapis.com/v1/projects/{project}/services/aiplatform.googleapis.com:enable',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  SOC_AI_PATH_B_ENCLAVE_CARD: {
+    badge: 'PATH B · ZERO-SNIFFING AI STUDIO ENCLAVE',
+    title: 'Google AI Studio (`AIzaSy...`) WebCrypto & AES-256-GCM RAM Enclave',
+    whatItDoes:
+      'Optional BYOK vault for a Google AI Studio API key (`AIzaSy...`), protected by either a non-extractable Browser WebCrypto `AES-256-GCM` enclave (Mode 1) or a 2048-bit `RSA-OAEP-SHA256` wire envelope into Server RAM (Mode 2).',
+    enterpriseValue:
+      'Never writes your API key to disk, `localStorage`, or git, and prevents plaintext exposure over `http://localhost`.',
+    gcpApis: 'window.crypto.subtle (AES-GCM 256 / RSA-OAEP-256) · generativelanguage.googleapis.com/v1beta',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_SEAL_KEY_BTN: {
+    badge: 'CRYPTOGRAPHIC KEY SEALING · ZERO PLAINTEXT',
+    title: 'Seal `AIzaSy...` Key in Browser WebCrypto Enclave / RSA-OAEP-256 RAM Vault',
+    whatItDoes:
+      'Seals your pasted Google AI Studio key into a non-extractable Browser WebCrypto `AES-256-GCM` key (and in Mode 2, encrypts it in-browser with the server’s 2048-bit RSA-OAEP-256 public key before transmission).',
+    enterpriseValue:
+      'Computes a verifiable `SHA-256` key fingerprint while ensuring `Wireshark` or `tcpdump` on `http://localhost` can never capture a plaintext API key.',
+    gcpApis: 'window.crypto.subtle.generateKey("AES-GCM") · POST /api/ai-vault/configure (encryptedKeyBase64)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_CLEAR_KEY_BTN: {
+    badge: 'EPHEMERAL VAULT WIPE',
+    title: 'Wipe Sealed API Key from Browser WebCrypto Enclave & Server RAM',
+    whatItDoes:
+      'Immediately zeroes out the in-memory WebCrypto reference in the browser and clears the `AES-256-GCM` ciphertext/IV/authTag from the Node.js server RAM vault.',
+    enterpriseValue:
+      'Provides instant cryptographic revocation at the end of a security incident triage session.',
+    gcpApis: 'DELETE /api/ai-vault/clear',
+    safetyMode: 'READ_ONLY',
+  },
+  ANTI_SNIFFING_MODE1_DIRECT_TLS13: {
+    badge: 'ANTI-SNIFFING MODE 1 · 0 LOCAL HTTP PACKETS',
+    title: 'Direct Browser → Google HTTPS TLS 1.3 (`window.crypto.subtle` Non-Extractable Enclave)',
+    whatItDoes:
+      'Seals your `AIzaSy...` key inside a non-extractable Browser WebCrypto `AES-256-GCM` key (`extractable: false`) and dispatches `generateContent` requests directly from your browser to `https://generativelanguage.googleapis.com` over TLS 1.3.',
+    enterpriseValue:
+      'Even when running the UI on unencrypted `http://localhost`, 0 bytes of your API key ever traverse the local loopback HTTP socket — making local packet sniffing impossible.',
+    gcpApis: 'window.crypto.subtle.encrypt/decrypt (AES-GCM 256) -> https://generativelanguage.googleapis.com/v1beta',
+    safetyMode: 'READ_ONLY',
+  },
+  ANTI_SNIFFING_MODE2_RSA_OAEP_VAULT: {
+    badge: 'ANTI-SNIFFING MODE 2 · RSA-OAEP-256 WIRE ENVELOPE',
+    title: 'Browser `RSA-OAEP-256` Ciphertext → Server `AES-256-GCM` RAM Vault',
+    whatItDoes:
+      'Imports the Node.js server’s ephemeral 2048-bit RSA public key (`SPKI`) into WebCrypto and encrypts `{ apiKey, nonce, ts }` with `RSA-OAEP-SHA256` in the browser before sending it over HTTP, where the server re-seals it in `AES-256-GCM` RAM.',
+    enterpriseValue:
+      'Allows server-side execution while ensuring any packet sniffer on `http://localhost` only ever sees 256 bytes of asymmetric RSA ciphertext.',
+    gcpApis: 'window.crypto.subtle.encrypt("RSA-OAEP") -> POST /api/ai-vault/configure -> crypto.privateDecrypt',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_CUSTOM_QUERY_INPUT: {
+    badge: 'GROUNDED FORENSIC INVESTIGATION PROMPT',
+    title: 'Custom SOC Incident Commander Question (Grounded in Live GCP Telemetry)',
+    whatItDoes:
+      'Lets you ask any custom security or compliance question (e.g., firewall exposure, IAM privilege escalation, Cloud Audit anomalies, or Terraform remediation), automatically injecting your project’s live 20-pillar SOC snapshot as context.',
+    enterpriseValue:
+      'Replaces generic chatbot answers with project-specific forensic analysis and exact `gcloud` / Terraform commands for your real resource names.',
+    gcpApis: 'POST /api/project/{project}/soc/ai-commander (customQuestion + socSnapshot)',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_ASK_COMMANDER_BTN: {
+    badge: 'EXECUTE CUSTOM FORENSIC QUERY',
+    title: 'Run Grounded Gemini 3 Forensic Analysis on Custom Prompt',
+    whatItDoes:
+      'Dispatches your custom forensic question + live 20-pillar project telemetry to `gemini-4-neon` or `gemini-4-carbon` and seals the response in the Ed25519 forensic ledger.',
+    enterpriseValue:
+      'Delivers on-demand incident response playbooks tailored to the exact principals, caller IPs, VPC rules, and buckets in your project.',
+    gcpApis: 'aiplatform.googleapis.com/locations/global · generativelanguage.googleapis.com/v1beta',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_QUICK_PROMPT_CHIP: {
+    badge: '1-CLICK FORENSIC PLAYBOOK PRESET',
+    title: 'Launch Targeted SOC Forensic Investigation (`VPC IAP` / `Kill-Chains` / `IAM Keys` / `DLP`)',
+    whatItDoes:
+      'Populates and immediately executes a specialized forensic prompt targeting 0.0.0.0/0 VPC firewalls, `cloudaudit` kill-chain attribution, Service Account keys & WIF migration, or GCS/Secret Manager DLP posture.',
+    enterpriseValue:
+      'Gives SecOps analysts 1-click access to the four most critical cloud security audits.',
+    gcpApis: 'POST /api/project/{project}/soc/ai-commander',
+    safetyMode: 'READ_ONLY',
+  },
+  SOC_AI_PROVENANCE_BADGE: {
+    badge: 'CRYPTOGRAPHIC LLM PROVENANCE & TOKEN TELEMETRY',
+    title: 'Verified Live Gemini 3 Execution Provenance (Zero Synthetic Output Guarantee)',
+    whatItDoes:
+      'Displays the exact execution path (`LIVE_VERTEX_AI_OAUTH`, `LIVE_GOOGLE_AI_STUDIO_API`, or `BROWSER_DIRECT_TLS13`), resolved Gemini 3 model ID, wall-clock latency (`ms`), live token usage (`Prompt + Output = Total`), and `Ed25519` signature.',
+    enterpriseValue:
+      'Guarantees complete audit transparency: if neither Vertex AI nor AI Studio is reachable, zero synthetic or simulated text is ever generated.',
+    gcpApis: 'usageMetadata (promptTokenCount, candidatesTokenCount, totalTokenCount) + Ed25519 (RFC 8032)',
+    safetyMode: 'READ_ONLY',
+  },
+
+  // ============================================================================
+  // 2026 INNOVATION SUITE — ADDITIONAL SUB-TABS, PERSONA WAR-ROOM & BLUEPRINTS
+  // ============================================================================
+  FINOPS_PARK_COMPUTE: {
+    badge: 'NIGHT-MODE COMPUTE HIBERNATION ($0/HR COMPUTE)',
+    title: 'Park Compute Fleet (Stop Running VMs & Scale Warm Cloud Run to 0)',
+    whatItDoes:
+      'Calls `compute.instances.stop` on running non-production Compute Engine VMs and patches Cloud Run services to `minInstanceCount = 0` so active vCPU/RAM billing drops to $0.00/hr overnight.',
+    enterpriseValue:
+      'Eliminates 14+ hours/day of idle evening and weekend dev/staging compute burn while preserving attached Persistent Disks and state.',
+    gcpApis: 'compute.googleapis.com (instances.stop) · run.googleapis.com (services.patch)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  FINOPS_WAKE_FLEET: {
+    badge: 'DAYTIME FLEET RESUME',
+    title: 'Wake Parked Compute VMs & Restore Warm Cloud Run Fleet',
+    whatItDoes:
+      'Calls `compute.instances.start` on parked Compute Engine VMs and restores Cloud Run warm baseline instances for daytime engineering workloads.',
+    enterpriseValue:
+      'Brings your entire development or staging environment back online in seconds after overnight FinOps hibernation.',
+    gcpApis: 'compute.googleapis.com (instances.start) · run.googleapis.com (services.patch)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  BRIDGE_STARTUP_10X: {
+    badge: 'CANONICAL STUDIO DEEP-LINK',
+    title: 'Open Dedicated Startup 10X Mentor Studio',
+    whatItDoes:
+      'Navigates directly to the canonical Startup 10X Studio for Google for Startups credit runway modeling, burn-rate guardrails, and production launch readiness.',
+    enterpriseValue:
+      'Provides direct 1-click navigation to the dedicated Startup 10X control plane.',
+    gcpApis: 'CloudPulse Studio Router (STARTUP_10X)',
+    safetyMode: 'READ_ONLY',
+  },
+  BRIDGE_MCP_HUB: {
+    badge: 'CANONICAL STUDIO DEEP-LINK',
+    title: 'Open Dedicated 48 Official Google Cloud MCP Servers Studio',
+    whatItDoes:
+      'Navigates directly to the 48 Official `*.googleapis.com/mcp` Remote MCP Control Plane (`505+` live JSON-RPC 2.0 tools, 4-server triage chains, and IDE exporter).',
+    enterpriseValue:
+      'Provides 1-click access to Google Cloud’s official Model Context Protocol registry.',
+    gcpApis: 'https://*.googleapis.com/mcp (JSON-RPC 2.0)',
+    safetyMode: 'READ_ONLY',
+  },
+  BRIDGE_STORAGE_DLP: {
+    badge: 'CANONICAL STUDIO DEEP-LINK',
+    title: 'Open Storage RAM DLP X-Ray & SEC 17a-4 WORM Shield',
+    whatItDoes:
+      'Jumps directly to the Cloud Storage Studio RAM DLP X-Ray & WORM Ransomware Retention Lock workbench.',
+    enterpriseValue:
+      'Lets security engineers scan live bucket objects in volatile RAM for leaked keys/PII and lock retention policies in 1 click.',
+    gcpApis: 'storage.googleapis.com/storage/v1/b',
+    safetyMode: 'READ_ONLY',
+  },
+  BRIDGE_IAM_SURGEON: {
+    badge: 'CANONICAL STUDIO DEEP-LINK',
+    title: 'Open IAM Surgeon, SA Key Kill-Switch & SHA-256 Time-Machine',
+    whatItDoes:
+      'Jumps directly to the IAM & Secret Manager Studio (`IAM_SURGEON`) to inspect over-privileged bindings, rotate or disable aged Service Account keys, and diff IAM policy snapshots.',
+    enterpriseValue:
+      'Connects architectural discovery directly to surgical least-privilege IAM enforcement.',
+    gcpApis: 'iam.googleapis.com · cloudresourcemanager.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  BRIDGE_CLOUD_SOC: {
+    badge: 'CANONICAL STUDIO DEEP-LINK',
+    title: 'Open 20-Pillar Autonomous Cloud SOC, Model Armor & Red-Team Ledger',
+    whatItDoes:
+      'Jumps directly to the 20-Pillar Cloud SOC & SOAR Studio for live Cloud Audit Logs kill-chain correlation, Toxic Attack Path graph, $0.00/mo Canary Tripwires, and Gemini 3 Incident Commander.',
+    enterpriseValue:
+      'Links infrastructure topology and posture directly to real-time autonomous threat containment.',
+    gcpApis: 'logging.googleapis.com · compute.googleapis.com · modelarmor.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  IAC_TAB_HCL: {
+    badge: 'REVERSE-TERRAFORM HCL COMPILER',
+    title: 'Full-Stack HashiCorp Terraform HCL (`main.tf`)',
+    whatItDoes:
+      'Introspects your live GCP VPCs, Firewall Rules, Compute VMs, Cloud Run services, and GCS Buckets and synthesizes a production-ready `main.tf` using the `hashicorp/google ~> 6.0` provider.',
+    enterpriseValue:
+      'Eliminates manual Terraform authoring by reverse-engineering live cloud resources into clean Infrastructure-as-Code.',
+    gcpApis: 'compute.googleapis.com · run.googleapis.com · storage.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  IAC_TAB_IMPORTS: {
+    badge: 'TERRAFORM 1.5+ DECLARATIVE STATE ADOPTION',
+    title: 'Terraform 1.5+ Declarative `import {}` Blocks (`imports.tf`)',
+    whatItDoes:
+      'Generates declarative `import { to = ... id = ... }` blocks for every live resource in your GCP project so `terraform plan -generate-config-out` adopts existing state with zero downtime.',
+    enterpriseValue:
+      'Brings legacy ClickOps projects under GitOps/Terraform state management without recreating or disrupting live workloads.',
+    gcpApis: 'Terraform 1.5+ Declarative Import Generator',
+    safetyMode: 'READ_ONLY',
+  },
+  IAC_TAB_GCLOUD: {
+    badge: 'REPRODUCIBLE CLI CLONE BLUEPRINT',
+    title: 'Executable `gcloud` Project Clone Script (`deploy.sh`)',
+    whatItDoes:
+      'Compiles your live VPC networks, firewall rules, Compute VMs, Cloud Run services, and GCS buckets into an idempotent Bash `gcloud` provisioning script.',
+    enterpriseValue:
+      'Enables 1-command disaster recovery cloning or staging environment replication into a fresh GCP project.',
+    gcpApis: 'Google Cloud SDK (`gcloud compute / run / storage`)',
+    safetyMode: 'READ_ONLY',
+  },
+  IAC_TAB_GITOPS_DELTA: {
+    badge: 'CLICKOPS-TO-GITOPS DRIFT PATCHER',
+    title: 'Session GitOps Delta (Live SRE War-Room & Cloud SOC Mutations → HCL)',
+    whatItDoes:
+      'Translates every live remediation or firewall lockdown executed during your current SRE War-Room or Cloud SOC session into a Git-ready Terraform HCL diff patch.',
+    enterpriseValue:
+      'Prevents your next CI/CD `terraform apply` from overwriting emergency incident response lockdowns made in the console.',
+    gcpApis: 'CloudPulse Flight Recorder ↔ GitOps HCL Serializer',
+    safetyMode: 'READ_ONLY',
+  },
+  IAC_TAB_C4_MERMAID: {
+    badge: 'LIVE C4 ARCHITECTURE VISUALIZER',
+    title: 'Interactive C4 Mermaid Architecture Diagram (Visual SVG + Code)',
+    whatItDoes:
+      'Renders a live, zoomable C4 Mermaid architecture diagram of your project’s 4-layer topology alongside copy-ready `flowchart TB` Markdown code for GitHub/GitLab READMEs.',
+    enterpriseValue:
+      'Keeps architecture documentation 100% synchronized with live production infrastructure.',
+    gcpApis: 'Mermaid v11 SVG Engine + Live GCP Inventory',
+    safetyMode: 'READ_ONLY',
+  },
+  ROLL_CALL: {
+    badge: '10-PERSONA ARCHITECTURE TRIBUNAL',
+    title: '10-Persona Roll-Call Voting Grid & Live GCP Remediator',
+    whatItDoes:
+      'Convenes 10 specialized cloud personas (Architect, Cloud Eng, Data Eng, NetOps, DevSecOps, AI/MLOps, SRE, DBRE, FinOps, K8s) to audit your live project, vote (`APPROVE` / `WARN` / `VETO`), and execute 1-click remediations.',
+    enterpriseValue:
+      'Replaces week-long architecture review board meetings with an instant, live-telemetry 10-domain engineering audit.',
+    gcpApis: 'POST /api/project/{project}/persona-tribunal/evaluate',
+    safetyMode: 'READ_ONLY',
+  },
+  RIPPLE_GRAPH: {
+    badge: 'CROSS-DOMAIN CAUSAL DEPENDENCY ENGINE',
+    title: 'Cross-Persona Ripple Chains (Multi-Hop Blast Radius)',
+    whatItDoes:
+      'Traces how a single finding in one domain (e.g., NetOps `0.0.0.0/0` firewall or IAM broad role) ripples across Data Engineering, FinOps, and SRE SLAs.',
+    enterpriseValue:
+      'Surfaces hidden cross-team failure chains before a change in networking or IAM breaks downstream data or AI workloads.',
+    gcpApis: 'Cross-Persona Causal Dependency Graph Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  PARETO_SOLVER: {
+    badge: 'MULTI-OBJECTIVE GAME-THEORY OPTIMIZER',
+    title: 'Pareto Conflict Solver (Security vs. Cost vs. Latency vs. Velocity)',
+    whatItDoes:
+      'Identifies architectural deadlocks where personas disagree (e.g., FinOps wants `minInstances=0` while SRE demands `0ms` cold starts) and computes the mathematically optimal Pareto-frontier resolution.',
+    enterpriseValue:
+      'Resolves classic Cost vs. Reliability vs. Security trade-offs with quantified engineering compromises and 1-click execution.',
+    gcpApis: 'Multi-Objective Pareto Frontier Solver',
+    safetyMode: 'READ_ONLY',
+  },
+  MERKLE_DIFF: {
+    badge: 'CRYPTOGRAPHIC STATE DIFF & UNDO CAPSULES',
+    title: 'T0 vs. T_Now SHA-256 Merkle State Diff & 1-Click Undo Capsules',
+    whatItDoes:
+      'Compares the cryptographic SHA-256 Merkle tree of your project at session start (`T0`) against current live state (`T_Now`) and provides 1-click reversible Undo Capsules for every mutation.',
+    enterpriseValue:
+      'Guarantees that every remediation executed in the 10-Persona War-Room is cryptographically auditable and instantaneously reversible.',
+    gcpApis: 'SHA-256 Merkle State Tree · Reversible Undo Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  MULTI_PROJECT_FLEET: {
+    badge: 'ORG-WIDE MULTI-PROJECT GOVERNANCE',
+    title: '[2030] Multi-Project Fleet Council (Cross-Project Posture Matrix)',
+    whatItDoes:
+      'Evaluates all accessible GCP projects in parallel across all 10 engineering personas to rank organizational health, quota pressure, and security drift.',
+    enterpriseValue:
+      'Gives platform engineering and CISO teams a single-pane executive scorecard across their entire multi-project GCP estate.',
+    gcpApis: 'cloudresourcemanager.googleapis.com · Parallel Fleet Tribunal',
+    safetyMode: 'READ_ONLY',
+  },
+  PRE_CRIME_72H: {
+    badge: 'T+72H PREDICTIVE DRIFT & QUOTA RADAR',
+    title: '[2030] T+72h Pre-Crime Forecaster (Quota, Cost & Drift Risk)',
+    whatItDoes:
+      'Projects resource consumption, regional quota exhaustion trajectories, and security drift 72 hours ahead based on live telemetry velocity.',
+    enterpriseValue:
+      'Catches impending quota walls, runaway billing spikes, and certificate/key expirations 3 days before production impact.',
+    gcpApis: 'Cloud Monitoring Velocity + Quota & FinOps Extrapolator',
+    safetyMode: 'READ_ONLY',
+  },
+  ZKP_BLIND_PROOF: {
+    badge: 'ZERO-KNOWLEDGE COMPLIANCE ATTESTATION',
+    title: '[2030] ZKP / Ed25519 Blinded Compliance Proof & Verifier',
+    whatItDoes:
+      'Generates an Ed25519-signed Zero-Knowledge-style blinded compliance proof attesting that your project satisfies SOC2/ISO27001/HIPAA invariants without exposing sensitive resource names or IPs.',
+    enterpriseValue:
+      'Lets enterprises prove continuous cloud compliance to external auditors and enterprise customers without leaking internal topology.',
+    gcpApis: 'Node.js crypto Ed25519 (RFC 8032) + SHA-256 Commitment Tree',
+    safetyMode: 'READ_ONLY',
+  },
+  INTENT_COMPILER: {
+    badge: 'DECLARATIVE INTENT-TO-CLOUD COMPILER',
+    title: '[2030] Natural-Language Intent-to-Control-Plane Compiler',
+    whatItDoes:
+      'Compiles high-level business andSLO constraints (e.g., "HIPAA-compliant EU AI inference under $150/mo with zero public IPs") into verified GCP REST mutations and Terraform HCL.',
+    enterpriseValue:
+      'Bridges business/compliance requirements directly to 10-persona-vetted Google Cloud control-plane configurations.',
+    gcpApis: 'Intent Constraint Solver + GCP REST / HCL Synthesizer',
+    safetyMode: 'READ_ONLY',
+  },
+  PRACTITIONER_WORKBENCH: {
+    badge: '6-PRACTITIONER AGENTLESS DEEP DIAGNOSTICS',
+    title: '[2030] 6-Practitioner Agentless Workbench (VM, NetOps, IAM, FinOps, Data, SecOps)',
+    whatItDoes:
+      'Runs agentless serial-port & control-plane X-Ray diagnostics across Compute VMs, VPC effective firewall hierarchy, IAM least-privilege diffing, BigQuery storage physics, and Cloud Audit anomalies.',
+    enterpriseValue:
+      'Replaces legacy 2010-era multi-tab console hunting with deep, single-click practitioner diagnostics.',
+    gcpApis: 'compute · iam · bigquery · storage · logging (*.googleapis.com)',
+    safetyMode: 'READ_ONLY',
+  },
+  ZERO_GRAVITY_TELEPORTER: {
+    badge: 'CROSS-PROJECT JUPITER BACKBONE MIGRATOR',
+    title: 'Zero-Gravity Cross-Project Teleporter (BigQuery, GCS & Secret Manager)',
+    whatItDoes:
+      'Clones BigQuery datasets, rewrites Cloud Storage buckets over Google’s internal Jupiter fiber (`rewriteTo`), and synchronizes Secret Manager payloads across GCP projects or regions.',
+    enterpriseValue:
+      'Eliminates local download/upload bottlenecks when migrating or promoting data and secrets between dev, staging, and prod projects.',
+    gcpApis: 'bigquery.googleapis.com · storage.googleapis.com · secretmanager.googleapis.com',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  BIGQUERY_DATASET_CLONE: {
+    badge: 'CROSS-PROJECT BIGQUERY CLONE',
+    title: 'BigQuery Dataset + Tables Cross-Project Clone Mode',
+    whatItDoes:
+      'Creates the destination BigQuery dataset and dispatches server-side `jobs.insert` table copy jobs across projects with zero local bandwidth usage.',
+    enterpriseValue:
+      'Clones analytical warehouse tables across environments in seconds at $0.00 BigQuery copy job compute cost.',
+    gcpApis: 'bigquery.googleapis.com/bigquery/v2 (datasets.insert · jobs.insert)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  GCS_BUCKET_CLONE: {
+    badge: 'JUPITER FIBER OBJECT REWRITE',
+    title: 'Cloud Storage Bucket + Objects Cross-Project Rewrite Mode',
+    whatItDoes:
+      'Provisions the destination GCS bucket (with uniform bucket-level access) and executes server-side `objects.rewrite` directly over Google’s private backbone.',
+    enterpriseValue:
+      'Moves objects across buckets or projects at multi-gigabit backbone speeds without streaming bytes through your browser.',
+    gcpApis: 'storage.googleapis.com/storage/v1 (buckets.insert · objects.rewrite)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  SECRET_MANAGER_SYNC: {
+    badge: 'ENCRYPTED VAULT REPLICATION',
+    title: 'Secret Manager Cross-Project Vault Sync Mode',
+    whatItDoes:
+      'Replicates the Secret Manager secret container into the destination project and seals the latest encrypted secret version payload.',
+    enterpriseValue:
+      'Synchronizes application credentials across staging and production projects without exposing plaintext secrets in terminal history.',
+    gcpApis: 'secretmanager.googleapis.com/v1 (secrets.create · secrets.addVersion)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  FINOPS_AUTOPILOT: {
+    badge: 'QUANTUM NEXUS FINOPS CIRCUIT-BREAKER',
+    title: 'Autonomous FinOps Arbitrage & Spend Circuit-Breaker',
+    whatItDoes:
+      'Monitors live hourly burn velocity, identifies idle Compute VMs, unattached disks, and oversized Cloud Run instances, and enforces automated spend circuit-breakers.',
+    enterpriseValue:
+      'Prevents runaway weekend or anomaly cloud bills with surgical resource right-sizing and automated budget guardrails.',
+    gcpApis: 'billingbudgets.googleapis.com · compute.googleapis.com · run.googleapis.com',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  COMPROMISE_CREDENTIAL: {
+    badge: 'CAUSAL BLAST-RADIUS SIMULATION',
+    title: 'Simulate Credential Breach (Service Account Key / IAM Token Compromise)',
+    whatItDoes:
+      'Traces the exact multi-hop lateral movement blast radius across your live VPCs, Compute VMs, GCS Buckets, BigQuery Datasets, and Secrets if the selected identity is compromised.',
+    enterpriseValue:
+      'Reveals toxic IAM over-privilege paths before an attacker can exploit a leaked Service Account key.',
+    gcpApis: 'Causal Blast-Radius Graph Engine (Zero-Mutation Simulation)',
+    safetyMode: 'SIMULATION',
+  },
+  OUTAGE_PROPAGATION: {
+    badge: 'CAUSAL BLAST-RADIUS SIMULATION',
+    title: 'Simulate Cascading Regional / Service Outage',
+    whatItDoes:
+      'Models how a failure in the selected VPC, subnet, database, or serverless backend cascades across dependent microservices and data pipelines.',
+    enterpriseValue:
+      'Identifies single points of failure (SPOFs) and missing multi-region failover paths with zero production disruption.',
+    gcpApis: 'Causal Blast-Radius Graph Engine (Zero-Mutation Simulation)',
+    safetyMode: 'SIMULATION',
+  },
+  COST_RUNAWAY: {
+    badge: 'CAUSAL BLAST-RADIUS SIMULATION',
+    title: 'Simulate DDoS / Autoscale Spend Spike',
+    whatItDoes:
+      'Calculates the worst-case 30-day financial blast radius if a public endpoint or serverless function experiences a 100x traffic surge or infinite retry loop.',
+    enterpriseValue:
+      'Pinpoints uncapped `maxInstanceCount` and egress amplification vectors before they trigger a billing shock.',
+    gcpApis: 'Causal Blast-Radius Graph Engine (Zero-Mutation Simulation)',
+    safetyMode: 'SIMULATION',
+  },
+  AI_RAG_GPU: {
+    badge: 'DREAM STACK COMPILER BLUEPRINT',
+    title: 'Enterprise GenAI RAG + NVIDIA L4 GPU Inference Stack',
+    whatItDoes:
+      'Scans all 40 GCP regions for NVIDIA L4 GPU availability, Carbon-Free Energy %, and Tier-1 pricing, then compiles a complete Cloud Run GPU + Vertex AI Vector Search + GCS RAG blueprint.',
+    enterpriseValue:
+      'Generates a cost-optimized, region-verified GenAI production stack with 1-click provisioning and executable `gcloud` scripts.',
+    gcpApis: 'run.googleapis.com · aiplatform.googleapis.com · storage.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  EU_GDPR_LAKEHOUSE: {
+    badge: 'DREAM STACK COMPILER BLUEPRINT',
+    title: 'Sovereign EU GDPR BigLake Iceberg + Dataform Lakehouse Stack',
+    whatItDoes:
+      'Compiles a strict EU-sovereign (`europe-west*`) Apache Iceberg V2 lakehouse architecture combining BigQuery, GCS CMEK/WORM storage, and Dataform ELT.',
+    enterpriseValue:
+      'Guarantees GDPR data residency and lowest European low-carbon pricing out of the box.',
+    gcpApis: 'bigquery.googleapis.com · biglake.googleapis.com · storage.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  FRUGAL_SPOT_MESH: {
+    badge: 'DREAM STACK COMPILER BLUEPRINT',
+    title: 'Zero-Waste Spot VM + Scale-to-Zero Cloud Run Microservice Mesh',
+    whatItDoes:
+      'Synthesizes an ultra-frugal startup architecture using Compute Engine Spot VMs (`-68%` discount), scale-to-zero Cloud Run, and Firestore NoSQL free-tier storage.',
+    enterpriseValue:
+      'Delivers maximum production throughput at the lowest possible monthly burn rate for bootstrapped and seed-stage teams.',
+    gcpApis: 'compute.googleapis.com · run.googleapis.com · firestore.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  GLOBAL_GREEN_HA: {
+    badge: 'DREAM STACK COMPILER BLUEPRINT',
+    title: '98%+ Carbon-Free Multi-Region Active-Active High-Availability Stack',
+    whatItDoes:
+      'Selects the highest Carbon-Free Energy (`CFE%`) regions globally and compiles an active-active multi-region Cloud Run + Cloud SQL HA + Global Anycast Load Balancer blueprint.',
+    enterpriseValue:
+      'Combines `99.99%` multi-region resilience with Scope-2 net-zero sustainability compliance.',
+    gcpApis: 'run.googleapis.com · sqladmin.googleapis.com · compute.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  PRE_CRIME_SCENARIO_SELECT: {
+    badge: '22-SCENARIO PRE-CRIME BILLING SIMULATOR',
+    title: '30-Day Pre-Crime Billing Trap & Anomaly Selector (22 Cloud Cost Traps)',
+    whatItDoes:
+      'Simulates 22 real-world Google Cloud billing disasters (leaked Gemini API key, Vertex Agent loop, unpartitioned BigQuery scan, Cloud NAT hairpin egress, forgotten A100 Workbench, Pub/Sub retry storm) against your live baseline burn.',
+    enterpriseValue:
+      'Shows the exact day and hour your monthly budget cap would breach and provides the exact 1-command mitigation and native GCP Spend Cap target.',
+    gcpApis: '100% Read-Only Mathematical Trajectory Engine + billingbudgets.googleapis.com',
+    safetyMode: 'SIMULATION',
+  },
+  INNOVATION_DOMAIN_FILTER_SELECT: {
+    badge: '16-STUDIO DOMAIN FILTER',
+    title: '2026 Innovation Lab Domain Category Filter',
+    whatItDoes:
+      'Filters the 16 specialized 2026 Innovation Studios across 5 engineering domains: Release/Drift/DR/Personas, Quantum Nexus Resilience, FinOps & Carbon, Topology & Latency, and Pre-Crime/Terraform IaC.',
+    enterpriseValue:
+      'Lets SREs, FinOps leads, and Cloud Architects jump directly to the studio cluster matching their operational workflow.',
+    gcpApis: 'CloudPulse 2026 Innovation Studio Router',
+    safetyMode: 'READ_ONLY',
+  },
+
+  // ============================================================================
+  // STARTUP 10X STUDIO — CREDIT TIERS & LIVE REMEDIATIONS
+  // ============================================================================
+  STARTUP_10X_CREDIT_TIER_SELECT: {
+    badge: 'GOOGLE FOR STARTUPS RUNWAY MODELER',
+    title: 'Google for Startups Credit Tier Selector ($2k · $25k · $100k · $350k AI)',
+    whatItDoes:
+      'Selects your active Google for Startups program credit tier ($2k Start, $25k Build, $100k Scale, or $350k AI/GPU Tier) to recalculate exact credit-cliff runway days against your live project burn rate.',
+    enterpriseValue:
+      'Prevents surprise credit exhaustion before Series A/B fundraising by modeling live burn velocity against remaining promotional credits.',
+    gcpApis: 'cloudbilling.googleapis.com + Startup 10X Runway Engine',
+    safetyMode: 'READ_ONLY',
+  },
+  STARTUP_10X_PATCH_CPU_BOOST: {
+    badge: 'CLOUD RUN COLD-START SURGEON',
+    title: '1-Click Enable Cloud Run Startup CPU Boost (-1,430ms Cold Start)',
+    whatItDoes:
+      'Calls `PATCH https://run.googleapis.com/v2/...` to enable `startupCpuBoost = true` on the selected Cloud Run service so container initialization receives extra vCPU burst capacity.',
+    enterpriseValue:
+      'Slashes JVM, Python, and Node.js container cold-start latency by up to 65% during sudden traffic spikes.',
+    gcpApis: 'run.googleapis.com/v2 (projects.locations.services.patch)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  STARTUP_10X_PATCH_BUCKET_SHIELD: {
+    badge: 'GCS CREDIT-DRAIN & PUBLIC SHIELD',
+    title: '1-Click Apply 30-Day Nearline Lifecycle & Public Access Prevention',
+    whatItDoes:
+      'Patches the selected Cloud Storage bucket via `storage.googleapis.com/storage/v1/b` to enforce `publicAccessPrevention = enforced` and a 30-day Standard-to-Nearline storage lifecycle rule.',
+    enterpriseValue:
+      'Stops silent storage credit drain on aging objects while locking out accidental public bucket exposure.',
+    gcpApis: 'storage.googleapis.com/storage/v1/b (buckets.patch)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  STARTUP_10X_PATCH_BQ_OPTIMIZER: {
+    badge: 'BIGQUERY STARTUP FINOPS HARDENER',
+    title: '1-Click Optimize BigQuery Dataset (168h Time-Travel & FinOps Labels)',
+    whatItDoes:
+      'Patches the selected BigQuery dataset via `bigquery.googleapis.com/bigquery/v2` to enforce a 168-hour (7-day) Time-Travel window and attach `startup_10x` cost attribution labels.',
+    enterpriseValue:
+      'Protects startup analytics tables with full 7-day point-in-time recovery while enabling granular billing attribution.',
+    gcpApis: 'bigquery.googleapis.com/bigquery/v2 (datasets.patch)',
+    safetyMode: 'LIVE_MUTATION',
+  },
+
+  // ============================================================================
+  // 48 OFFICIAL GOOGLE CLOUD REMOTE MCP SERVERS STUDIO
+  // ============================================================================
+  MCP_REFRESH_CORE_PROBE: {
+    badge: 'CORE REMOTE MCP HEALTH CHECK',
+    title: 'Refresh Core Official Google Cloud MCP Endpoints Probe',
+    whatItDoes:
+      'Re-runs fast JSON-RPC 2.0 `tools/list` probes against the core Google Cloud Remote MCP endpoints (`bigquery`, `storage`, `compute`, `cloudbilling`, `logging`, `iam`, `developerknowledge`).',
+    enterpriseValue:
+      'Verifies sub-second OAuth2 and JSON-RPC 2.0 readiness on your active GCP project in under 1 second.',
+    gcpApis: 'POST https://*.googleapis.com/mcp (JSON-RPC 2.0 tools/list)',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_PROBE_ALL_48_SERVERS: {
+    badge: '48-ENDPOINT FULL CATALOG DISCOVERY',
+    title: 'Probe All 48 Official `*.googleapis.com/mcp` Servers Live',
+    whatItDoes:
+      'Executes parallel JSON-RPC 2.0 `tools/list` discovery calls across all 48 official Google-managed Remote MCP servers to enumerate all 505+ live tool schemas and `readOnlyHint` / `destructiveHint` annotations.',
+    enterpriseValue:
+      'Gives AI platform engineers a complete, real-time readiness census of every official Google Cloud MCP server.',
+    gcpApis: 'POST https://*.googleapis.com/mcp (48 Official Endpoints)',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_CATEGORY_FILTER_SELECT: {
+    badge: 'MCP PRODUCT DOMAIN FILTER',
+    title: 'Filter 48 Official MCP Servers by Google Cloud Product Domain',
+    whatItDoes:
+      'Filters the 48 official Remote MCP servers across Core Infrastructure, Databases & Analytics, AI & Vertex, Security & IAM, Serverless & Containers, and Observability.',
+    enterpriseValue:
+      'Isolates the exact `*.googleapis.com/mcp` endpoints and JSON-RPC tool schemas needed for domain-specific AI agents (e.g., scoping a FinOps agent strictly to Billing and BigQuery MCP servers).',
+    gcpApis: 'Official Google Cloud Remote MCP Registry (`*.googleapis.com/mcp`)',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_INVOKE_TOOL_CALL: {
+    badge: 'LIVE JSON-RPC 2.0 TOOLS/CALL EXECUTION',
+    title: 'Invoke Official Google Cloud Remote MCP `tools/call` on Active Project',
+    whatItDoes:
+      'Sends a live, OAuth2-authenticated JSON-RPC 2.0 `tools/call` request with your `params.arguments` payload directly to the selected `https://*.googleapis.com/mcp` endpoint, guarded by human-in-the-loop interception for `destructiveHint=true` tools.',
+    enterpriseValue:
+      'Lets you test and execute real Google Cloud MCP agent tools interactively before wiring them into Gemini CLI, Claude Code, or Cursor.',
+    gcpApis: 'POST https://*.googleapis.com/mcp (JSON-RPC 2.0 tools/call)',
+    safetyMode: 'READ_ONLY',
+  },
+  MCP_COPY_JSONRPC_CURL: {
+    badge: 'REPRODUCIBLE JSON-RPC 2.0 CURL EXPORT',
+    title: 'Copy Authenticated JSON-RPC 2.0 `cURL` Command',
+    whatItDoes:
+      'Generates and copies a ready-to-run `curl -X POST https://*.googleapis.com/mcp` command complete with `Authorization: Bearer $(gcloud auth print-access-token)`, `x-goog-user-project`, and the exact JSON-RPC 2.0 `tools/call` body.',
+    enterpriseValue:
+      'Allows instant CLI reproduction and CI/CD debugging of any Google Cloud Remote MCP tool call.',
+    gcpApis: 'JSON-RPC 2.0 over HTTPS TLS 1.3',
+    safetyMode: 'READ_ONLY',
+  },
+};
