@@ -158,7 +158,7 @@ export default function FrontierOpsStudio({
   const [selectedDiffDomain, setSelectedDiffDomain] = useState('');
   const [blameSearch, setBlameSearch] = useState('');
   const [blamePrincipalFilter, setBlamePrincipalFilter] = useState('ALL');
-  const [showTmExplainer, setShowTmExplainer] = useState(true);
+  const [showTmExplainer, setShowTmExplainer] = useState(false);
   const [inspectedSnap, setInspectedSnap] = useState(null);
   const [inspectBusyId, setInspectBusyId] = useState('');
   const [inspectDomain, setInspectDomain] = useState('iamBindings');
