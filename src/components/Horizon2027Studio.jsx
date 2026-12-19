@@ -2459,6 +2459,125 @@ export default function Horizon2027Studio({
               </div>
             )}
 
+            {/* Guided "What To Do Next" Action Queue (Computed from Live Audit) */}
+            {agenticData && (() => {
+              const nextActions = [];
+              if (Array.isArray(agenticData.overPrivilegedSas) && agenticData.overPrivilegedSas.length > 0) {
+                const topSa = agenticData.overPrivilegedSas[0];
+                nextActions.push({
+                  id: 'ACTION_REVOKE_SA',
+                  priority: 'CRITICAL',
+                  title: `Remove standing ${topSa.role} from ${topSa.member}`,
+                  why: 'Non-human identities with Owner/Editor allow full lateral movement if an agent or key is compromised.',
+                  cli: `gcloud projects remove-iam-policy-binding ${projectId} --member="${topSa.member}" --role="${topSa.role}" --quiet`,
+                  ctaLabel: '$ Revoke in Shell',
+                });
+              }
+              if (!agenticData.residencyCompliant) {
+                nextActions.push({
+                  id: 'ACTION_MODEL_ARMOR',
+                  priority: 'HIGH',
+                  title: 'Enforce Model Armor Data-Residency Guardrail',
+                  why: 'Blocks prompt injection and prevents sensitive PII from leaving your sovereign boundary.',
+                  cli: `gcloud model-armor floorsettings update --full-uri=projects/${projectId}/locations/global/floorSetting --data-residency-compliant --quiet`,
+                  ctaLabel: '$ Enforce in Shell',
+                });
+              }
+              const disabledPillars = (agenticData.pillars || []).filter((p) => p.enableCommand);
+              for (const dp of disabledPillars.slice(0, 2)) {
+                nextActions.push({
+                  id: `ACTION_ENABLE_${dp.id}`,
+                  priority: 'MEDIUM',
+                  title: `Enable ${dp.title} API`,
+                  why: dp.diagnostic,
+                  cli: dp.enableCommand,
+                  ctaLabel: '$ Enable API',
+                });
+              }
+              nextActions.push({
+                id: 'ACTION_DEPLOY_POLICY',
+                priority: 'RECOMMENDED',
+                title: `Deploy AI Semantic Governance Policy ("${policyId}")`,
+                why: 'Enforces natural-language guardrails on MCP tools before agents can mutate production resources.',
+                cli: synthesizedPolicyCli,
+                ctaLabel: '$ Deploy Policy',
+              });
+
+              return (
+                <div
+                  data-feature-id="H2027_AGENTIC_NEXT_ACTION"
+                  className="rounded-xl border border-amber-500/40 bg-amber-500/[0.04] dark:bg-amber-950/15 p-3.5 space-y-2.5 font-mono"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-zinc-950 text-[11px] font-extrabold">
+                        !
+                      </span>
+                      <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                        Start Here — Recommended Next Actions ({nextActions.length} Steps to Reach 100/100)
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-zinc-500">
+                      Ordered by highest security impact · 1-click shell dispatch
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {nextActions.map((act, idx) => (
+                      <div
+                        key={act.id}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50 transition-colors"
+                      >
+                        <div className="space-y-0.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-zinc-200 dark:bg-zinc-800 text-[10px] font-extrabold text-zinc-800 dark:text-zinc-200">
+                              {idx + 1}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold ${
+                                act.priority === 'CRITICAL'
+                                  ? 'bg-rose-500/20 text-rose-600 dark:text-rose-300'
+                                  : act.priority === 'HIGH'
+                                  ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                                  : 'bg-blue-500/20 text-blue-700 dark:text-blue-300'
+                              }`}
+                            >
+                              {act.priority}
+                            </span>
+                            <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                              {act.title}
+                            </span>
+                          </div>
+                          <p className="text-[10.5px] text-zinc-600 dark:text-zinc-400 pl-6">
+                            {act.why}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0 pl-6 sm:pl-0">
+                          {typeof onRunInShell === 'function' && (
+                            <button
+                              type="button"
+                              data-feature-id="H2027_BTN_RUN_SHELL"
+                              onClick={() => onRunInShell(act.cli)}
+                              className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-extrabold cursor-pointer"
+                            >
+                              {act.ctaLabel}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            data-feature-id="H2027_BTN_COPY_CLI"
+                            onClick={() => copyCli(act.cli, act.title)}
+                            className="px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10.5px] font-bold cursor-pointer"
+                          >
+                            Copy
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
             {agenticData?.mermaidGraph && (
               <MermaidArchitectureDiagram
                 title="Agentic Zero-Trust Control Plane Graph"
@@ -2555,14 +2674,26 @@ export default function Horizon2027Studio({
                           <span className="font-bold text-zinc-900 dark:text-zinc-100">{sa.member}</span>{' '}
                           <span className="text-rose-600 dark:text-rose-400">({sa.role})</span>
                         </div>
-                        <button
-                          type="button"
-                          data-feature-id="H2027_BTN_COPY_CLI"
-                          onClick={() => copyCli(revokeCli, 'revoke binding CLI')}
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-bold cursor-pointer shrink-0"
-                        >
-                          Copy Revoke CLI
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {typeof onRunInShell === 'function' && (
+                            <button
+                              type="button"
+                              data-feature-id="H2027_BTN_RUN_SHELL"
+                              onClick={() => onRunInShell(revokeCli)}
+                              className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                            >
+                              $ Revoke in Shell
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            data-feature-id="H2027_BTN_COPY_CLI"
+                            onClick={() => copyCli(revokeCli, 'revoke binding CLI')}
+                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-bold cursor-pointer"
+                          >
+                            Copy Revoke CLI
+                          </button>
+                        </div>
                       </div>
                     );
                   })}

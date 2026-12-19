@@ -3498,6 +3498,16 @@ export const part3Frontier = {
     gcpApis: 'Cross-pillar handoff -> POST /horizon2027/autopilot-intent',
     safetyMode: 'READ_ONLY',
   },
+  H2027_AGENTIC_NEXT_ACTION: {
+    badge: 'GUIDED REMEDIATION QUEUE',
+    title: 'Prioritized Step-by-Step Zero-Trust Action Checklist',
+    whatItDoes:
+      'Translates your live Agentic Identity & MCP audit into a numbered, priority-ordered checklist (CRITICAL -> HIGH -> MEDIUM -> RECOMMENDED) with plain-English rationale and 1-click shell dispatch.',
+    enterpriseValue:
+      'Eliminates ambiguity so any cloud engineer immediately knows the exact next step to raise Zero-Trust posture to 100/100.',
+    gcpApis: 'Computed live from POST /horizon2027/agentic-zero-trust',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_BTN_RUN_SHELL: {
     badge: 'LIVE TERMINAL DISPATCH',
     title: 'Send Command Directly to CloudPulse Interactive Shell',
