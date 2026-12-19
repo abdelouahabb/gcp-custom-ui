@@ -3548,6 +3548,46 @@ export const part3Frontier = {
     gcpApis: 'cloudresourcemanager.googleapis.com:getIamPolicy',
     safetyMode: 'MUTATION_GATED',
   },
+  H2027_LAB_PRESET: {
+    badge: '1-CLICK BENCHMARK',
+    title: 'Load Ready-to-Run Live GCP A/B Benchmark Pair',
+    whatItDoes:
+      'Pre-fills Target A and Target B with a curated pair of live Google Cloud endpoints and auto-syncs the Hypothesis H1 claim so you can run a statistical latency experiment in 1 click.',
+    enterpriseValue:
+      'Removes setup friction when comparing Google Cloud edge vs. regional API endpoints.',
+    gcpApis: 'Client-side A/B preset loader',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_LAB_EXPORT_CSV: {
+    badge: 'RAW TELEMETRY .CSV',
+    title: 'Export Paired Live HTTPS Probe Samples (.csv)',
+    whatItDoes:
+      'Downloads every measured RTT sample for Target A and Target B along with the computed Welch t-test p-value, Cohen d effect size, and verdict.',
+    enterpriseValue:
+      'Import directly into Python, R, BigQuery, or Google Sheets for deeper statistical analysis.',
+    gcpApis: 'Client-side CSV export',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_LAB_DECISION_BANNER: {
+    badge: 'STATISTICAL VERDICT',
+    title: 'Plain-English Cloud Decision Verdict (Welch t-test + p95 SLO)',
+    whatItDoes:
+      'Translates raw two-tailed Welch t-test p-values, 95% confidence intervals, and Cohen d effect sizes into an unmistakable engineering recommendation.',
+    enterpriseValue:
+      'Prevents teams from acting on random network jitter by separating statistically significant regressions from noise.',
+    gcpApis: 'POST /api/project/:id/horizon2027/scientific-experiment',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_LAB_LOAD_HISTORY: {
+    badge: 'DRIFT RE-MEASUREMENT',
+    title: 'Reload Historical A/B Endpoints to Re-Measure Latency Drift',
+    whatItDoes:
+      'Restores Target A and Target B from this past experiment run into the active cards so you can re-run the exact same benchmark and track latency changes over time.',
+    enterpriseValue:
+      'Makes longitudinal performance regression tracking effortless across releases.',
+    gcpApis: 'LocalStorage (cp_h2027_exp_<projectId>)',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_BTN_RUN_SHELL: {
     badge: 'LIVE TERMINAL DISPATCH',
     title: 'Send Command Directly to CloudPulse Interactive Shell',

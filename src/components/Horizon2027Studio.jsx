@@ -272,6 +272,53 @@ export default function Horizon2027Studio({
     notify(`Exported ${projectId}-scientific-lab-notebook.md`);
   };
 
+  const exportExperimentCsv = () => {
+    if (!expData?.targetA || !expData?.targetB) return;
+    const a = expData.targetA;
+    const b = expData.targetB;
+    const n = Math.max(a.samples?.length || 0, b.samples?.length || 0);
+    const rows = [
+      ['SampleIndex', 'TargetA_URL', 'TargetA_ms', 'TargetB_URL', 'TargetB_ms', 'Welch_pValue', 'Cohens_d', 'Verdict'].join(','),
+      ...Array.from({ length: n }, (_, i) =>
+        [
+          i + 1,
+          `"${a.url}"`,
+          a.samples?.[i] ?? '',
+          `"${b.url}"`,
+          b.samples?.[i] ?? '',
+          expData.welchTest?.pValue ?? '',
+          expData.welchTest?.cohensD ?? '',
+          `"${expData.welchTest?.verdict || ''}"`,
+        ].join(',')
+      ),
+    ];
+    downloadTextFile(`${projectId}-ab-telemetry-samples.csv`, rows.join('\n'), 'text/csv');
+    notify(`Exported ${projectId}-ab-telemetry-samples.csv (${n} paired live samples)`);
+  };
+
+  const LAB_BENCHMARK_PRESETS = [
+    {
+      label: 'GCS Edge vs. Compute API',
+      a: 'https://storage.googleapis.com/generate_204',
+      b: 'https://compute.googleapis.com/',
+    },
+    {
+      label: 'BigQuery API vs. Cloud Run API',
+      a: 'https://bigquery.googleapis.com/',
+      b: 'https://run.googleapis.com/',
+    },
+    {
+      label: 'Vertex AI vs. Dataplex API',
+      a: 'https://aiplatform.googleapis.com/',
+      b: 'https://dataplex.googleapis.com/',
+    },
+    {
+      label: 'GCS Edge vs. BigQuery API',
+      a: 'https://storage.googleapis.com/generate_204',
+      b: 'https://bigquery.googleapis.com/',
+    },
+  ];
+
   const expWaterfallOption = expData?.targetA?.waterfall && expData?.targetB?.waterfall
     ? {
         backgroundColor: 'transparent',
@@ -2947,15 +2994,26 @@ export default function Horizon2027Studio({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {expData && (
-                <button
-                  type="button"
-                  onClick={exportLabNotebook}
-                  data-feature-id="H2027_BTN_EXPORT_LAB_NOTEBOOK"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-bold cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Lab Notebook .md</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={exportExperimentCsv}
+                    data-feature-id="H2027_LAB_EXPORT_CSV"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Raw Samples .csv</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportLabNotebook}
+                    data-feature-id="H2027_BTN_EXPORT_LAB_NOTEBOOK"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Lab Notebook .md</span>
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -2969,6 +3027,33 @@ export default function Horizon2027Studio({
                 <span>{expBusy ? `Measuring ${expSamples}x2 Live Probes...` : 'Run Live A/B Experiment'}</span>
               </button>
             </div>
+          </div>
+
+          {/* 1-Click Scientific Benchmark Scenarios */}
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="text-zinc-500 font-bold">Quick Benchmarks:</span>
+            {LAB_BENCHMARK_PRESETS.map((preset) => {
+              const isSelected = expTargetA === preset.a && expTargetB === preset.b;
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  data-feature-id="H2027_LAB_PRESET"
+                  onClick={() => {
+                    setExpTargetA(preset.a);
+                    setExpTargetB(preset.b);
+                    setExpCustomHypothesis('');
+                  }}
+                  className={`px-2.5 py-1 rounded-md border font-semibold cursor-pointer transition-colors ${
+                    isSelected
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-700 dark:text-zinc-300'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Clean A vs B Target Picker Cards + Swap & Probe Controls */}
@@ -3154,7 +3239,10 @@ export default function Horizon2027Studio({
             <div data-testid="h2027-experiment-result" className="space-y-4 pt-2 border-t border-zinc-200 dark:border-zinc-800">
               {/* Plain-English Cloud Decision Banner */}
               {expData.welchTest?.decisionHeadline && (
-                <div className="p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 space-y-1">
+                <div
+                  data-feature-id="H2027_LAB_DECISION_BANNER"
+                  className="p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 space-y-1"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       {expData.welchTest.decisionHeadline}
@@ -3312,16 +3400,34 @@ export default function Horizon2027Studio({
                       <th className="px-2 py-1">p-value</th>
                       <th className="px-2 py-1">Cohen&apos;s d</th>
                       <th className="px-2 py-1">Verdict</th>
+                      <th className="px-2 py-1 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                     {expHistory.map((h, idx) => (
-                      <tr key={`${h.measuredAt}-${idx}`}>
+                      <tr key={`${h.measuredAt}-${idx}`} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
                         <td className="px-2 py-1 text-zinc-500">{String(h.measuredAt || '').slice(11, 19)}Z</td>
                         <td className="px-2 py-1 font-bold">{h.meanA}ms / {h.meanB}ms</td>
                         <td className="px-2 py-1">p={h.pValue}</td>
                         <td className="px-2 py-1">d={h.cohensD ?? 0}</td>
                         <td className="px-2 py-1 font-bold text-amber-600 dark:text-amber-300">{h.verdict}</td>
+                        <td className="px-2 py-1 text-right">
+                          {h.targetA && h.targetB && (
+                            <button
+                              type="button"
+                              data-feature-id="H2027_LAB_LOAD_HISTORY"
+                              onClick={() => {
+                                setExpTargetA(h.targetA);
+                                setExpTargetB(h.targetB);
+                                setExpCustomHypothesis('');
+                                notify('Loaded historical A/B endpoints — ready to re-measure drift.');
+                              }}
+                              className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-amber-500 hover:text-zinc-950 font-bold cursor-pointer transition-colors"
+                            >
+                              Load A/B
+                            </button>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
