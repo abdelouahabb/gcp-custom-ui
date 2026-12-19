@@ -3268,6 +3268,36 @@ export const part3Frontier = {
     gcpApis: 'LocalStorage (cp_h2027_plans_<projectId>)',
     safetyMode: 'READ_ONLY',
   },
+  H2027_RADAR_FILTER: {
+    badge: 'CUTOFF STATUS FILTER',
+    title: 'Filter 2027 Deprecation Checks by Readiness Status',
+    whatItDoes:
+      'Filters the 10 live 2027 platform cutoff checks by ALL, ACTION_REQUIRED, WARNING, or READY so you can focus immediately on urgent blockers.',
+    enterpriseValue:
+      'Turns a 10-point compliance matrix into an instant priority queue for platform engineering teams.',
+    gcpApis: 'Client-side matrix filter',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_RADAR_SORT: {
+    badge: 'URGENCY SORT',
+    title: 'Toggle Sort Order: Closest Cutoff Date vs. Severity',
+    whatItDoes:
+      'Sorts the live 2027 cutoff matrix either chronologically by fewest days remaining (T-Xd) or by highest severity (ACTION -> WARNING -> READY).',
+    enterpriseValue:
+      'Helps teams sequence upgrades ahead of imminent February/March 2027 SDK & runtime cutoffs.',
+    gcpApis: 'Client-side matrix sort',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_RADAR_EXPORT_SH: {
+    badge: 'BATCH REMEDIATION .SH',
+    title: 'Export 2027 Readiness Batch Fix Script (.sh)',
+    whatItDoes:
+      'Generates an executable bash script bundling all non-READY remediation gcloud commands with cutoff dates and strict set -euo pipefail safety.',
+    enterpriseValue:
+      'Ready to hand directly to CI/CD or change-management review for rapid 2027 compliance remediation.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_BTN_RUN_SHELL: {
     badge: 'LIVE TERMINAL DISPATCH',
     title: 'Send Command Directly to CloudPulse Interactive Shell',

@@ -712,7 +712,7 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
     }
 
-    const [sdkInfo, sqlRes, funcRes, gkeRes, saRes, iamRes] = await Promise.all([
+    const [sdkInfo, sqlRes, funcRes, gkeRes, saRes, iamRes, runRes, gcsRes] = await Promise.all([
       getInstalledGcloudSdkInfo(),
       gcpFetch(
         `https://sqladmin.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances`,
@@ -743,6 +743,18 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
         token,
         projectId,
         { method: 'POST', data: {}, timeout: 5500 }
+      ).catch(() => null),
+      gcpFetch(
+        `https://run.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/services`,
+        token,
+        projectId,
+        { timeout: 5500 }
+      ).catch(() => null),
+      gcpFetch(
+        `https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(projectId)}&maxResults=100`,
+        token,
+        projectId,
+        { timeout: 5500 }
       ).catch(() => null),
     ]);
 
@@ -907,6 +919,48 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
           ? `${keyRings.length} Cloud KMS keyring(s) active in global; ready for PQC KEM key versions.`
           : `No global Cloud KMS keyrings detected yet; provision a KMS keyring for 2027 CMEK & PQC readiness.`,
       remediationCli: `gcloud kms keyrings list --location=global --project=${projectId} --quiet`,
+    });
+
+    // 9. Cloud Run Gen2 Execution Environment & Ingress Hardening (2027 Serverless Standard)
+    const runServices = Array.isArray(runRes?.services) ? runRes.services : [];
+    const gen1Run = runServices.filter(
+      (s) => s.template?.executionEnvironment === 'EXECUTION_ENVIRONMENT_GEN1'
+    );
+    addCheck({
+      id: 'CLOUD_RUN_GEN2_2027',
+      deadline: '2027-04-30',
+      category: 'Serverless',
+      title: 'Cloud Run Gen2 Execution Environment & Direct VPC Egress',
+      status: gen1Run.length > 0 ? 'WARNING' : 'READY',
+      ownerTab: 'CLOUD_RUN',
+      detail:
+        gen1Run.length > 0
+          ? `${gen1Run.length} Cloud Run service(s) pinned to legacy Gen1 sandbox: ${gen1Run.map((s) => s.name?.split('/').pop()).join(', ')}.`
+          : `All ${runServices.length} Cloud Run service(s) are Gen2-ready for 2027 workloads.`,
+      remediationCli: `gcloud run services list --project=${projectId} --format="table(metadata.name,region,status.url)" --quiet`,
+    });
+
+    // 10. GCS Legacy Fine-Grained ACLs -> Uniform Bucket-Level Access + Public Access Prevention
+    const gcsBuckets = Array.isArray(gcsRes?.items) ? gcsRes.items : [];
+    const legacyAclBuckets = gcsBuckets.filter(
+      (b) =>
+        !b.iamConfiguration?.uniformBucketLevelAccess?.enabled ||
+        b.iamConfiguration?.publicAccessPrevention !== 'enforced'
+    );
+    addCheck({
+      id: 'GCS_UBLA_PAP_2027',
+      deadline: '2027-05-15',
+      category: 'Storage & Catalog',
+      title: 'Cloud Storage Uniform Bucket-Level Access (UBLA) & Public Access Prevention',
+      status: legacyAclBuckets.length > 0 ? 'ACTION_REQUIRED' : 'READY',
+      ownerTab: 'CLOUD_STORAGE',
+      detail:
+        legacyAclBuckets.length > 0
+          ? `${legacyAclBuckets.length} of ${gcsBuckets.length} bucket(s) lack enforced UBLA or PAP: ${legacyAclBuckets.slice(0, 4).map((b) => b.name).join(', ')}.`
+          : `All ${gcsBuckets.length} Cloud Storage bucket(s) enforce Uniform Bucket-Level Access & PAP.`,
+      remediationCli: legacyAclBuckets[0]
+        ? `gcloud storage buckets update gs://${legacyAclBuckets[0].name} --uniform-bucket-level-access --public-access-prevention --project=${projectId} --quiet`
+        : `gcloud storage buckets list --project=${projectId} --format="table(name,location,uniform_bucket_level_access,public_access_prevention)" --quiet`,
     });
 
     // Attach live days-remaining countdown & owning studio metadata to every check

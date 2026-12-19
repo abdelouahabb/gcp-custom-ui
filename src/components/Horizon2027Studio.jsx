@@ -111,6 +111,8 @@ export default function Horizon2027Studio({
   // Pillar 2: 2027 Readiness Radar
   const [readinessBusy, setReadinessBusy] = useState(false);
   const [readinessData, setReadinessData] = useState(null);
+  const [readinessFilter, setReadinessFilter] = useState('ALL'); // ALL | ACTION_REQUIRED | WARNING | READY
+  const [readinessSort, setReadinessSort] = useState('DEADLINE'); // DEADLINE | SEVERITY
 
   // Pillar 3: Carbon-Zero & Sovereign Arbiter
   const [carbonBusy, setCarbonBusy] = useState(false);
@@ -610,6 +612,79 @@ export default function Horizon2027Studio({
     downloadTextFile(`${projectId}-2027-readiness-dossier.md`, md, 'text/markdown');
     notify(`Exported ${projectId}-2027-readiness-dossier.md`);
   };
+
+  const exportReadinessRemediationSh = () => {
+    if (!readinessData?.checks?.length) return;
+    const pending = readinessData.checks.filter((c) => c.status !== 'READY' && c.remediationCli);
+    const list = pending.length > 0 ? pending : readinessData.checks.filter((c) => c.remediationCli);
+    const lines = [
+      '#!/usr/bin/env bash',
+      `# CloudPulse 2027 Readiness Remediation Plan — Project: ${projectId}`,
+      `# Readiness Score: ${readinessData.readinessScore}% (${readinessData.actionCount} Action, ${readinessData.warningCount} Watch)`,
+      'set -euo pipefail',
+      '',
+      ...list.flatMap((c) => [
+        `# [${c.status} · Cutoff ${c.deadline}] ${c.title}`,
+        c.remediationCli,
+        '',
+      ]),
+    ];
+    downloadTextFile(`${projectId}-2027-readiness-fix.sh`, lines.join('\n'), 'text/x-shellscript');
+    notify(`Exported ${projectId}-2027-readiness-fix.sh (${list.length} commands)`);
+  };
+
+  const filteredReadinessChecks = useMemo(() => {
+    const raw = readinessData?.checks || [];
+    const filtered =
+      readinessFilter === 'ALL' ? raw : raw.filter((c) => c.status === readinessFilter);
+    const sevOrder = { ACTION_REQUIRED: 0, WARNING: 1, READY: 2 };
+    return [...filtered].sort((a, b) => {
+      if (readinessSort === 'SEVERITY') {
+        const diff = (sevOrder[a.status] ?? 9) - (sevOrder[b.status] ?? 9);
+        if (diff !== 0) return diff;
+      }
+      return (a.daysRemaining ?? 9999) - (b.daysRemaining ?? 9999);
+    });
+  }, [readinessData, readinessFilter, readinessSort]);
+
+  const readinessTimelineOption = useMemo(() => {
+    const checks = readinessData?.checks || [];
+    if (checks.length === 0) return null;
+    const sorted = [...checks].sort((a, b) => (a.daysRemaining ?? 9999) - (b.daysRemaining ?? 9999));
+    return {
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      grid: { left: 108, right: 24, top: 8, bottom: 20 },
+      xAxis: {
+        type: 'value',
+        name: 'days',
+        axisLabel: { color: '#94a3b8', fontSize: 9 },
+        splitLine: { lineStyle: { color: 'rgba(148,163,184,0.12)' } },
+      },
+      yAxis: {
+        type: 'category',
+        data: sorted.map((c) => c.id.replace(/_2027$/, '').replace(/_/g, ' ').slice(0, 16)),
+        axisLabel: { color: '#94a3b8', fontSize: 9 },
+      },
+      series: [
+        {
+          type: 'bar',
+          data: sorted.map((c) => ({
+            value: c.daysRemaining ?? 0,
+            itemStyle: {
+              color:
+                c.status === 'READY'
+                  ? '#10b981'
+                  : c.status === 'WARNING'
+                  ? '#f59e0b'
+                  : '#f43f5e',
+              borderRadius: [0, 4, 4, 0],
+            },
+          })),
+        },
+      ],
+    };
+  }, [readinessData]);
 
   const runCarbonArbiter = useCallback(async () => {
     if (!projectId) return;
@@ -1146,19 +1221,30 @@ export default function Horizon2027Studio({
           <div className="lg:col-span-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-                2027 Readiness Score (8 Live Checks)
+                2027 Readiness Score ({readinessData?.checks?.length || 10} Live Checks)
               </h3>
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {readinessData?.checks?.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={exportReadinessDossier}
-                    data-feature-id="H2027_BTN_EXPORT_DOSSIER"
-                    className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
-                  >
-                    <Download className="w-3 h-3" />
-                    <span>Dossier .md</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={exportReadinessRemediationSh}
+                      data-feature-id="H2027_RADAR_EXPORT_SH"
+                      className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>Fix .sh</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={exportReadinessDossier}
+                      data-feature-id="H2027_BTN_EXPORT_DOSSIER"
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>Dossier .md</span>
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
@@ -1181,33 +1267,99 @@ export default function Horizon2027Studio({
             )}
             {readinessData && (
               <div className="grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
-                <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                <button
+                  type="button"
+                  data-feature-id="H2027_RADAR_FILTER"
+                  onClick={() => setReadinessFilter((f) => (f === 'READY' ? 'ALL' : 'READY'))}
+                  className={`p-2 rounded-lg bg-emerald-500/10 border cursor-pointer transition-all ${
+                    readinessFilter === 'READY'
+                      ? 'border-emerald-500 ring-1 ring-emerald-500'
+                      : 'border-emerald-500/30 hover:border-emerald-500/60'
+                  }`}
+                >
                   <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                     {readinessData.readyCount}
                   </div>
                   <div className="text-[10px] text-zinc-500">Ready</div>
-                </div>
-                <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                </button>
+                <button
+                  type="button"
+                  data-feature-id="H2027_RADAR_FILTER"
+                  onClick={() => setReadinessFilter((f) => (f === 'WARNING' ? 'ALL' : 'WARNING'))}
+                  className={`p-2 rounded-lg bg-amber-500/10 border cursor-pointer transition-all ${
+                    readinessFilter === 'WARNING'
+                      ? 'border-amber-500 ring-1 ring-amber-500'
+                      : 'border-amber-500/30 hover:border-amber-500/60'
+                  }`}
+                >
                   <div className="text-sm font-extrabold text-amber-600 dark:text-amber-400">
                     {readinessData.warningCount}
                   </div>
                   <div className="text-[10px] text-zinc-500">Watch</div>
-                </div>
-                <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/30">
+                </button>
+                <button
+                  type="button"
+                  data-feature-id="H2027_RADAR_FILTER"
+                  onClick={() =>
+                    setReadinessFilter((f) => (f === 'ACTION_REQUIRED' ? 'ALL' : 'ACTION_REQUIRED'))
+                  }
+                  className={`p-2 rounded-lg bg-rose-500/10 border cursor-pointer transition-all ${
+                    readinessFilter === 'ACTION_REQUIRED'
+                      ? 'border-rose-500 ring-1 ring-rose-500'
+                      : 'border-rose-500/30 hover:border-rose-500/60'
+                  }`}
+                >
                   <div className="text-sm font-extrabold text-rose-600 dark:text-rose-400">
                     {readinessData.actionCount}
                   </div>
                   <div className="text-[10px] text-zinc-500">Action</div>
+                </button>
+              </div>
+            )}
+            {readinessTimelineOption && (
+              <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
+                <div className="text-[10px] font-mono font-bold text-zinc-500">
+                  2027 Cutoff Runway (Days Remaining)
                 </div>
+                <ReactECharts option={readinessTimelineOption} style={{ height: 220 }} />
               </div>
             )}
           </div>
 
           <div className="lg:col-span-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-2.5">
-            <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-              Live 2027 Platform Cutoff &amp; Deprecation Matrix ({projectId})
-            </h3>
-            {(readinessData?.checks || []).map((c) => (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                Live 2027 Platform Cutoff &amp; Deprecation Matrix ({projectId})
+              </h3>
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                {['ALL', 'ACTION_REQUIRED', 'WARNING', 'READY'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    data-feature-id="H2027_RADAR_FILTER"
+                    onClick={() => setReadinessFilter(st)}
+                    className={`px-2 py-0.5 rounded-md border font-bold cursor-pointer ${
+                      readinessFilter === st
+                        ? 'bg-amber-500 text-zinc-950 border-amber-500'
+                        : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
+                    }`}
+                  >
+                    {st === 'ACTION_REQUIRED' ? 'ACTION' : st}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  data-feature-id="H2027_RADAR_SORT"
+                  onClick={() =>
+                    setReadinessSort((s) => (s === 'DEADLINE' ? 'SEVERITY' : 'DEADLINE'))
+                  }
+                  className="px-2 py-0.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-bold cursor-pointer"
+                >
+                  Sort: {readinessSort === 'DEADLINE' ? 'Cutoff Date' : 'Severity'}
+                </button>
+              </div>
+            </div>
+            {filteredReadinessChecks.map((c) => (
               <div
                 key={c.id}
                 className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-1.5"
