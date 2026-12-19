@@ -3848,6 +3848,26 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_TM_MODE_SNAPSHOTS: {
+    badge: 'BASELINE-DRIVEN DRIFT',
+    title: 'Mode 1: State Snapshots, Semantic Drift Diff & Rewind',
+    whatItDoes:
+      'Focuses the workspace on capturing 9-domain SHA-256 baselines, inspecting full snapshot contents, comparing any baseline against live GCP, and generating rollback scripts.',
+    enterpriseValue:
+      'Clearly separates snapshot-based before/after state diffing from real-time Cloud Audit Log queries.',
+    gcpApis: '9-Domain Live GCP State Capture + Diff',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_TM_MODE_BLAME: {
+    badge: 'ALWAYS LIVE · NO SNAPSHOT NEEDED',
+    title: 'Mode 2: Live Cloud Audit Log git blame',
+    whatItDoes:
+      'Focuses the workspace on querying Google Cloud Admin Activity Audit Logs (cloudaudit.googleapis.com/activity) directly over the last 24 hours or 7 days — no baseline snapshot required.',
+    enterpriseValue:
+      'Answers who mutated your project and lets you inspect any principal IAM bindings in Shell immediately.',
+    gcpApis: 'POST https://logging.googleapis.com/v2/entries:list',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_RUN_ARENA: {
     badge: 'GEMINI 4 DUEL',
     title: 'Launch Live Red-Team vs. Blue-Team Duel',

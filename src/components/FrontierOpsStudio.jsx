@@ -159,6 +159,7 @@ export default function FrontierOpsStudio({
   const [blameSearch, setBlameSearch] = useState('');
   const [blamePrincipalFilter, setBlamePrincipalFilter] = useState('ALL');
   const [showTmExplainer, setShowTmExplainer] = useState(false);
+  const [tmMode, setTmMode] = useState('SNAPSHOTS'); // 'SNAPSHOTS' | 'AUDIT_BLAME'
   const [inspectedSnap, setInspectedSnap] = useState(null);
   const [inspectBusyId, setInspectBusyId] = useState('');
   const [inspectDomain, setInspectDomain] = useState('iamBindings');
@@ -863,7 +864,10 @@ export default function FrontierOpsStudio({
               <button
                 type="button"
                 disabled={diffBusy || snapshots.length === 0}
-                onClick={() => runTimeMachineDiff(snapshots[0]?.id, 'LIVE')}
+                onClick={() => {
+                  setTmMode('SNAPSHOTS');
+                  runTimeMachineDiff(snapshots[0]?.id, 'LIVE');
+                }}
                 className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
               >
                 <GitCompare className="w-3 h-3 text-amber-500" />
@@ -876,27 +880,35 @@ export default function FrontierOpsStudio({
               className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3 flex flex-col justify-between gap-2"
             >
               <div>
-                <div className="text-[10.5px] font-bold text-zinc-500">Live Audit git blame</div>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[10.5px] font-bold text-zinc-500">Live Audit git blame</span>
+                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                    NO SNAPSHOT NEEDED
+                  </span>
+                </div>
                 <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                   {liveBlameData || diffData
                     ? `${activeBlameEntries.length} Admin Mutations`
-                    : 'Ready to Query'}
+                    : 'Always Live'}
                 </div>
                 <div className="text-[10.5px] text-zinc-500">
                   {activeTopPrincipals.length > 0
                     ? `Top: ${activeTopPrincipals[0].email.split('@')[0]}`
-                    : 'Who changed what in Cloud Audit Logs'}
+                    : 'Reads GCP Admin Activity Logs directly'}
                 </div>
               </div>
               <button
                 type="button"
                 disabled={liveBlameBusy}
-                onClick={() => fetchLiveAuditBlame(24)}
+                onClick={() => {
+                  setTmMode('AUDIT_BLAME');
+                  fetchLiveAuditBlame(24);
+                }}
                 data-feature-id="FOPS_BTN_LOAD_BLAME"
                 className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
               >
                 <UserCheck className="w-3 h-3 text-amber-500" />
-                <span>{liveBlameBusy ? 'Querying Logs...' : 'Load Live Audit Blame (24h)'}</span>
+                <span>{liveBlameBusy ? 'Querying Logs...' : 'Open Live Audit Blame (24h)'}</span>
               </button>
             </div>
 
@@ -924,7 +936,10 @@ export default function FrontierOpsStudio({
               <button
                 type="button"
                 disabled={snapshots.length === 0 || Boolean(inspectBusyId)}
-                onClick={() => snapshots[0] && inspectSnapshot(snapshots[0].id)}
+                onClick={() => {
+                  setTmMode('SNAPSHOTS');
+                  if (snapshots[0]) inspectSnapshot(snapshots[0].id);
+                }}
                 data-feature-id="FOPS_BTN_INSPECT_SNAPSHOT"
                 className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
               >
@@ -934,6 +949,71 @@ export default function FrontierOpsStudio({
             </div>
           </div>
 
+          {/* Clear 2-Mode Switcher separating Snapshot-Based Drift vs Always-Live Audit Blame */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              data-feature-id="FOPS_TM_MODE_SNAPSHOTS"
+              onClick={() => setTmMode('SNAPSHOTS')}
+              className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                tmMode === 'SNAPSHOTS'
+                  ? 'border-amber-500 bg-amber-500/10'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 hover:border-amber-500/40'
+              }`}
+            >
+              <div>
+                <div
+                  className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                    tmMode === 'SNAPSHOTS'
+                      ? 'text-amber-800 dark:text-amber-300'
+                      : 'text-zinc-800 dark:text-zinc-200'
+                  }`}
+                >
+                  <GitCompare className="w-3.5 h-3.5" />
+                  <span>1. State Snapshots, Drift Diff &amp; Rewind</span>
+                </div>
+                <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                  Requires a saved baseline · Compares before vs. after across 9 GCP domains
+                </div>
+              </div>
+              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+                {snapshots.length} saved
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-feature-id="FOPS_TM_MODE_BLAME"
+              onClick={() => setTmMode('AUDIT_BLAME')}
+              className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                tmMode === 'AUDIT_BLAME'
+                  ? 'border-amber-500 bg-amber-500/10'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 hover:border-amber-500/40'
+              }`}
+            >
+              <div>
+                <div
+                  className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                    tmMode === 'AUDIT_BLAME'
+                      ? 'text-amber-800 dark:text-amber-300'
+                      : 'text-zinc-800 dark:text-zinc-200'
+                  }`}
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>2. Live Cloud Audit Log git blame</span>
+                </div>
+                <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                  Always live (no snapshot needed) · Reads Google Cloud Admin Activity Logs directly
+                </div>
+              </div>
+              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+                Always Live
+              </span>
+            </button>
+          </div>
+
+          {tmMode === 'SNAPSHOTS' && (
+            <div className="space-y-4">
           {/* 1-Click Quick-Tag Baseline Presets */}
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
             <span className="text-zinc-500 font-bold">Quick-Seal Baseline:</span>
@@ -1363,9 +1443,12 @@ export default function FrontierOpsStudio({
               )}
             </div>
           )}
+            </div>
+          )}
 
-          {/* Always-Accessible Live Cloud Audit Log git blame Panel */}
-          <div className="space-y-2.5 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+          {/* Mode 2: Always-Live Cloud Audit Log git blame (No Snapshot Required) */}
+          {tmMode === 'AUDIT_BLAME' && (
+          <div className="space-y-2.5 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
@@ -1405,6 +1488,17 @@ export default function FrontierOpsStudio({
                   }`}
                 >
                   {liveBlameBusy && liveBlameHours === 168 ? 'Loading...' : 'Load Last 7d'}
+                </button>
+                <button
+                  type="button"
+                  disabled={snapBusy}
+                  onClick={() => {
+                    setTmMode('SNAPSHOTS');
+                    captureSnapshot('Post-Audit Baseline');
+                  }}
+                  className="px-2.5 py-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                >
+                  Seal Post-Audit Baseline
                 </button>
                 {activeBlameEntries.length > 0 && (
                   <div className="relative">
@@ -1518,6 +1612,7 @@ export default function FrontierOpsStudio({
               </p>
             )}
           </div>
+          )}
         </div>
       )}
 
