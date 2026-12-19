@@ -151,6 +151,7 @@ export default function FrontierOpsStudio({
   const [snapshots, setSnapshots] = useState([]);
   const [snapLabel, setSnapLabel] = useState('');
   const [snapBusy, setSnapBusy] = useState(false);
+  const [lastSealedBaseline, setLastSealedBaseline] = useState(null);
   const [diffBaseId, setDiffBaseId] = useState('');
   const [diffTargetId, setDiffTargetId] = useState('LIVE');
   const [diffBusy, setDiffBusy] = useState(false);
@@ -186,6 +187,7 @@ export default function FrontierOpsStudio({
   // Reset all project-scoped state cleanly when switching GCP projects
   useEffect(() => {
     setSnapshots([]);
+    setLastSealedBaseline(null);
     setDiffBaseId('');
     setDiffTargetId('LIVE');
     setDiffData(null);
@@ -223,8 +225,11 @@ export default function FrontierOpsStudio({
       );
       if (!presetLabel) setSnapLabel('');
       notify(`Captured live snapshot ${data?.snapshot?.fingerprint}`);
+      if (data?.snapshot) {
+        setLastSealedBaseline(data.snapshot);
+        setDiffBaseId(data.snapshot.id);
+      }
       await loadSnapshots();
-      if (data?.snapshot?.id) setDiffBaseId(data.snapshot.id);
     } catch (err) {
       fail(err, 'Failed to capture live Time-Machine snapshot.');
     } finally {
@@ -979,6 +984,58 @@ export default function FrontierOpsStudio({
           })}
         </div>
       </div>
+
+      {/* Cross-Pillar Handoff Banner: jumps straight to Time-Machine after sealing a baseline from Pillars 2/3/4 */}
+      {lastSealedBaseline && activeTab !== 'TIME_MACHINE' && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <span className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
+              Baseline Sealed: &quot;{lastSealedBaseline.label}&quot;
+            </span>
+            <code className="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-950/70 text-emerald-700 dark:text-emerald-300 shrink-0">
+              {String(lastSealedBaseline.fingerprint || '').slice(0, 8)}
+            </code>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              data-feature-id="FOPS_BTN_OPEN_TIME_MACHINE"
+              onClick={() => {
+                setTmMode('SNAPSHOTS');
+                setDiffBaseId(lastSealedBaseline.id);
+                switchTab('TIME_MACHINE');
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer"
+            >
+              <History className="w-3.5 h-3.5" />
+              <span>Open in Time-Machine →</span>
+            </button>
+            <button
+              type="button"
+              data-feature-id="FOPS_BTN_INSPECT_SNAPSHOT"
+              onClick={() => {
+                setTmMode('SNAPSHOTS');
+                setDiffBaseId(lastSealedBaseline.id);
+                switchTab('TIME_MACHINE');
+                inspectSnapshot(lastSealedBaseline.id);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-emerald-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold cursor-pointer"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>Inspect X-Ray</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLastSealedBaseline(null)}
+              className="px-1.5 py-1 text-[11px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
+              aria-label="Dismiss sealed baseline notice"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ==================================================================== */}
       {/* PILLAR 1: CLOUD TIME-MACHINE & LIVE GIT BLAME FOR GCP                */}

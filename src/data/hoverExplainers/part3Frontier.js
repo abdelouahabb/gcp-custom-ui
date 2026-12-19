@@ -4238,6 +4238,16 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/frontier-ops/flight-recorder/freeze-plan',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_BTN_OPEN_TIME_MACHINE: {
+    badge: 'CROSS-PILLAR HANDOFF',
+    title: 'Open Sealed Baseline Directly in Cloud Time-Machine',
+    whatItDoes:
+      'Switches immediately to Pillar 1 (Cloud Time-Machine) with your newly sealed SHA-256 baseline pre-selected as the diff anchor.',
+    enterpriseValue:
+      'Zero friction between sealing a pre-fix/incident checkpoint and inspecting drift or rewinding changes.',
+    gcpApis: 'Client-side studio navigation',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_RUN_SHELL: {
     badge: 'LIVE SHELL DISPATCH',
     title: 'Send Verified Command to Interactive Shell',
