@@ -1086,7 +1086,7 @@ export default function Revolutionary2026Suite({
               className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
             >
               <option value="ALL">All Domains (15 Zero-Overlap Studios)</option>
-              <option value="ALPHA_BETA">Release Canary, Drift Migration, PQC Vault, DR GameDay, 10-Persona Board &amp; SDK 595.0.0 (8)</option>
+              <option value="ALPHA_BETA">Release Canary, Drift Migration, PQC Vault, DR GameDay, 10-Persona Board &amp; SDK 596.0.1 (8)</option>
               <option value="FINOPS">Night-Mode Scheduler, 40-Region Carbon/GPU Matrix &amp; Egress Tollbooth (3)</option>
               <option value="PERF_TOPOLOGY">4-Layer Exposure Topology &amp; Load/Cold-Start Suite (2)</option>
               <option value="AI_IAC">Pre-Crime Billing Forecaster, Dream Stack &amp; Reverse-Terraform + C4 Mermaid (2)</option>
@@ -1175,10 +1175,10 @@ export default function Revolutionary2026Suite({
             {
               id: 'GCLOUD_ALPHA_BETA',
               category: 'ALPHA_BETA',
-              badge: 'SDK 595.0.0',
+              badge: 'SDK 596.0.1',
               label:
-                '[SDK 595.0.0] Google Cloud CLI Lab — GKE Autopilot-in-Standard, Bigtable Memory Layers, Firestore MongoDB & Workload Mgr',
-              tip: 'Google Cloud SDK 595.0.0 [GA], [BETA], and [ALPHA] CLI Lab (Waves 1–7): GKE --autopilot-cluster-policies & Granular NAT, Bigtable Memory Layers GA, Firestore MongoDB GA, Workload Manager Beta, Secure Source Manager GA, AlloyDB z4d LSSD, Cloud SQL Blue-Green GA, BigLake Iceberg Views & gocloud Go CLI Preview',
+                '[SDK 596.0.1] Google Cloud CLI Lab — Agent Identity GA, AI Semantic Gov, Model Armor Residency, GKE Target Node & Dataplex',
+              tip: 'Google Cloud SDK 596.0.1 [GA], [BETA], and [ALPHA] CLI Lab (Waves 1–8): Agent Identity resolve-authorization GA, AI Semantic Governance --ignore-conflicts, Model Armor --data-residency-compliant, GKE --target-node-version, BigLake Iceberg Views SQL representations, Filestore Volume Pools, Dataplex migration & bq 2.1.43 hardening',
               icon: Terminal,
             },
             {
@@ -1435,7 +1435,7 @@ export default function Revolutionary2026Suite({
         />
       )}
 
-      {/* FLAGSHIP WAVE 1–7: [GA / BETA / ALPHA] GCLOUD 595.0.0 FRONTIER STUDIO */}
+      {/* FLAGSHIP WAVE 1–8: [GA / BETA / ALPHA] GCLOUD 596.0.1 FRONTIER STUDIO */}
       {subTab === 'GCLOUD_ALPHA_BETA' && (
         <GcloudAlphaBetaStudio
           projectId={projectId}

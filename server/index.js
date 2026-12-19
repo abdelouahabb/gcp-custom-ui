@@ -1785,14 +1785,16 @@ async function getInstalledGcloudSdkInfo() {
     });
     const parsed = JSON.parse(String(out || '{}'));
     cachedGcloudSdkInfo = {
-      coreVersion: parsed['Google Cloud SDK'] || '595.0.0',
-      coreComponentVersion: parsed.core || parsed.alpha || '2026.12.04',
-      alphaVersion: parsed.alpha || '2026.12.04',
-      betaVersion: parsed.beta || '2026.12.04',
-      bqVersion: parsed.bq || '2.1.42',
+      coreVersion: parsed['Google Cloud SDK'] || '596.0.1',
+      coreComponentVersion: parsed.core || parsed.alpha || '2026.12.17',
+      alphaVersion: parsed.alpha || '2026.12.17',
+      betaVersion: parsed.beta || '2026.12.17',
+      bqVersion: parsed.bq || '2.1.43',
       kubectlVersion: parsed.kubectl || '1.36.6',
-      pythonVersion: parsed['bundled-python3-unix'] || '3.14.10',
-      gsutilVersion: parsed.gsutil || '5.38',
+      pythonVersion: parsed['bundled-python3-unix'] || '3.14.11',
+      gsutilVersion: parsed.gsutil || '5.39',
+      spannerEmulatorVersion: parsed['cloud-spanner-emulator'] || '1.5.61',
+      firestoreEmulatorVersion: parsed['cloud-firestore-emulator'] || '1.23.0',
       raw: parsed,
     };
     cachedGcloudSdkInfoAt = Date.now();
@@ -1800,14 +1802,16 @@ async function getInstalledGcloudSdkInfo() {
   } catch {
     return (
       cachedGcloudSdkInfo || {
-        coreVersion: '595.0.0',
-        coreComponentVersion: '2026.12.04',
-        alphaVersion: '2026.12.04',
-        betaVersion: '2026.12.04',
-        bqVersion: '2.1.42',
+        coreVersion: '596.0.1',
+        coreComponentVersion: '2026.12.17',
+        alphaVersion: '2026.12.17',
+        betaVersion: '2026.12.17',
+        bqVersion: '2.1.43',
         kubectlVersion: '1.36.6',
-        pythonVersion: '3.14.10',
-        gsutilVersion: '5.38',
+        pythonVersion: '3.14.11',
+        gsutilVersion: '5.39',
+        spannerEmulatorVersion: '1.5.61',
+        firestoreEmulatorVersion: '1.23.0',
         raw: {},
       }
     );
@@ -68052,18 +68056,20 @@ app.get('/api/project/:projectId/alpha-beta/overview', async (req, res) => {
       sdkVerRes.status === 'fulfilled' && sdkVerRes.value?.data
         ? sdkVerRes.value.data
         : {
-            'Google Cloud SDK': '595.0.0',
-            alpha: '2026.12.04',
-            beta: '2026.12.04',
-            core: '2026.12.04',
-            bq: '2.1.42',
-            'bundled-python3-unix': '3.14.10',
+            'Google Cloud SDK': '596.0.1',
+            alpha: '2026.12.17',
+            beta: '2026.12.17',
+            core: '2026.12.17',
+            bq: '2.1.43',
+            'bundled-python3-unix': '3.14.11',
             'cloud-datastore-emulator': '2.3.1',
+            'cloud-firestore-emulator': '1.23.0',
+            'cloud-spanner-emulator': '1.5.61',
             kubectl: '1.36.6',
             minikube: '1.38.1',
             skaffold: '2.25.0',
             'terraform-tools': '0.12.3',
-            gsutil: '5.38',
+            gsutil: '5.39',
           };
 
     const runServices =
@@ -68195,18 +68201,22 @@ app.get('/api/project/:projectId/alpha-beta/overview', async (req, res) => {
       region,
       scannedAt: new Date().toISOString(),
       sdk: {
-        coreVersion: sdkVersions['Google Cloud SDK'] || '595.0.0',
-        alphaVersion: sdkVersions.alpha || '2026.12.04',
-        betaVersion: sdkVersions.beta || '2026.12.04',
-        bqVersion: sdkVersions.bq || '2.1.42',
+        coreVersion: sdkVersions['Google Cloud SDK'] || '596.0.1',
+        alphaVersion: sdkVersions.alpha || '2026.12.17',
+        betaVersion: sdkVersions.beta || '2026.12.17',
+        bqVersion: sdkVersions.bq || '2.1.43',
         kubectlVersion: sdkVersions.kubectl || '1.36.6',
-        pythonVersion: sdkVersions['bundled-python3-unix'] || '3.14.10',
+        pythonVersion: sdkVersions['bundled-python3-unix'] || '3.14.11',
         datastoreEmulatorVersion:
           sdkVersions['cloud-datastore-emulator'] || '2.3.1',
+        firestoreEmulatorVersion:
+          sdkVersions['cloud-firestore-emulator'] || '1.23.0',
+        spannerEmulatorVersion:
+          sdkVersions['cloud-spanner-emulator'] || '1.5.61',
         terraformToolsVersion: sdkVersions['terraform-tools'] || '0.12.3',
         skaffoldVersion: sdkVersions.skaffold || '2.25.0',
         minikubeVersion: sdkVersions.minikube || '1.38.1',
-        gsutilVersion: sdkVersions.gsutil || '5.38',
+        gsutilVersion: sdkVersions.gsutil || '5.39',
         components: sdkVersions,
       },
       releaseChannelWarnings: {
@@ -70808,7 +70818,88 @@ spec:
     }
 
     // ========================================================================
-    // 19D. [NEW WAVE 7 · GCLOUD 595.0.0] 8-PILLAR NEW GA & BETA UPGRADES PROBE
+    // 19E. [NEW WAVE 8 · GCLOUD 596.0.1] 8-PILLAR GA & BETA UPGRADES PROBE
+    // ========================================================================
+    if (action === 'SCAN_WAVE8_GCLOUD_596_UPGRADES') {
+      const liveSdk = await getInstalledGcloudSdkInfo();
+      const [
+        agentIdentityRes,
+        modelArmorRes,
+        gkeClustersRes,
+        biglakeIcebergRes,
+        netMgmtRes,
+        filestorePoolsRes,
+        dataplexEntriesRes,
+        cloudBuildPoolsRes,
+      ] = await Promise.all([
+        runGcloudAlphaBetaJson(
+          ['ai', 'semantic-governance-policies', 'list', `--project=${projectId}`, `--location=${region}`, '--limit=20', '--format=json', '--quiet'],
+          6500
+        ),
+        runGcloudAlphaBetaJson(
+          ['model-armor', 'templates', 'list', `--project=${projectId}`, `--location=${region}`, '--limit=20', '--format=json', '--quiet'],
+          6500
+        ),
+        runGcloudAlphaBetaJson(
+          ['beta', 'container', 'clusters', 'list', `--project=${projectId}`, '--limit=20', '--format=json', '--quiet'],
+          6500
+        ),
+        runGcloudAlphaBetaJson(
+          ['biglake', 'iceberg', 'catalogs', 'list', `--project=${projectId}`, '--limit=20', '--format=json', '--quiet'],
+          6500
+        ),
+        runGcloudAlphaBetaJson(
+          ['network-management', 'connectivity-tests', 'list', `--project=${projectId}`, '--limit=20', '--format=json', '--quiet'],
+          6500
+        ),
+        runGcloudAlphaBetaJson(
+          ['beta', 'filestore', 'volume-pools', 'list', `--project=${projectId}`, `--location=${region}`, '--limit=20', '--format=json', '--quiet'],
+          6500
+        ),
+        runGcloudAlphaBetaJson(
+          ['dataplex', 'entry-groups', 'list', `--project=${projectId}`, `--location=${region}`, '--limit=20', '--format=json', '--quiet'],
+          6500
+        ),
+        runGcloudAlphaBetaJson(
+          ['builds', 'worker-pools', 'list', `--project=${projectId}`, `--region=${region}`, '--limit=20', '--format=json', '--quiet'],
+          6500
+        ),
+      ]);
+
+      const probes = [
+        { key: 'agent_identity_semantic_gov', label: 'Agent Identity resolve-authorization [GA] & AI Semantic Governance --ignore-conflicts [596.0.1]', res: agentIdentityRes },
+        { key: 'model_armor_residency_kat', label: 'Model Armor --data-residency-compliant [GA], Assured Workloads V2 KAT & Audit Manager REP [596.0.1]', res: modelArmorRes },
+        { key: 'gke_target_node_version', label: 'GKE Declarative --target-node-version & --clear-target-node-version [BETA 596.0.1]', res: gkeClustersRes },
+        { key: 'biglake_iceberg_representations', label: 'BigLake Iceberg Views --update-from-file & Multi-Dialect SQL Representations [BETA 596.0.1]', res: biglakeIcebergRes },
+        { key: 'netmgmt_cloud_run_revision', label: 'Network Management Connectivity Tests --destination-cloud-run-revision [GA 596.0.1]', res: netMgmtRes },
+        { key: 'filestore_volume_pools', label: 'Cloud Filestore Volume Pools (PSC NFS) [BETA] & Bigtable Restore Deletion Protection [GA 596.0.1]', res: filestorePoolsRes },
+        { key: 'dataplex_replaces_datacatalog', label: 'Dataplex Entries/Aspect-Types (Replaces Removed data-catalog CLI) & Orchestration --params [596.0.1]', res: dataplexEntriesRes },
+        { key: 'builds_ranked_dataflow_bq', label: 'Cloud Build --worker-ranked-machine-series, Dataflow --cloud-build-worker-pool [GA] & bq 2.1.43 Hardening [596.0.1]', res: cloudBuildPoolsRes },
+      ];
+
+      const succeeded = probes.filter((p) => p.res?.ok).length;
+      return res.json({
+        ok: true,
+        actionKey: action,
+        releaseTrack: 'GA',
+        releaseBadge: `[NEW SDK ${liveSdk.coreVersion} · 2026-12-17] 8-Pillar GA & Beta Upgrades`,
+        command: probes.map((p) => p.res?.command).filter(Boolean).join(' ; '),
+        durationMs: probes.reduce((acc, p) => acc + Number(p.res?.durationMs || 0), 0),
+        summary: `SDK ${liveSdk.coreVersion} (core ${liveSdk.coreComponentVersion} · bq ${liveSdk.bqVersion} · Python ${liveSdk.pythonVersion} · Spanner Emu ${liveSdk.spannerEmulatorVersion}) 8-Pillar Live Probe completed (${succeeded}/8 live CLI probes succeeded in ${region}).`,
+        probes: probes.map((p) => ({
+          key: p.key,
+          label: p.label,
+          ok: Boolean(p.res?.ok),
+          durationMs: Number(p.res?.durationMs || 0),
+          count: Array.isArray(p.res?.data) ? p.res.data.length : 0,
+          command: p.res?.command || '',
+          output: p.res?.stdout || p.res?.stderr || '[]',
+        })),
+      });
+    }
+
+    // ========================================================================
+    // 19D. [WAVE 7 · GCLOUD 595.0.0] 8-PILLAR GA & BETA UPGRADES PROBE
     // ========================================================================
     if (action === 'SCAN_WAVE7_GCLOUD_595_UPGRADES') {
       const liveSdk = await getInstalledGcloudSdkInfo();
@@ -71328,11 +71419,19 @@ spec:
           sampleCli: `gcloud firestore databases list --project=${projectId} --limit=20 --quiet`,
           ownerStudioTab: 'GKE_STUDIO',
         },
+        {
+          suiteId: 'WAVE8_GCLOUD_596_UPGRADES',
+          title: 'SDK 596.0.1 GA/Beta Upgrades (Agent Identity GA, AI Semantic Gov, Model Armor Residency, GKE Target Node Version, Filestore Volume Pools, Dataplex Migration)',
+          track: 'GA',
+          serviceApi: 'dataplex.googleapis.com',
+          sampleCli: `gcloud dataplex entry-groups list --location=${region} --project=${projectId} --limit=20 --quiet`,
+          ownerStudioTab: 'DATA_ENGINEER_STUDIO',
+        },
       ];
 
       const detectedSdkVersions =
         verRes.status === 'fulfilled' ? verRes.value?.data || {} : {};
-      const liveSdkVer = detectedSdkVersions['Google Cloud SDK'] || '595.0.0';
+      const liveSdkVer = detectedSdkVersions['Google Cloud SDK'] || '596.0.1';
 
       const suiteReadinessMatrix = SUITES.map((s) => {
         const apiEnabled = enabledSet.has(s.serviceApi);
@@ -71457,6 +71556,8 @@ spec:
         'check-iam-policy',
         'explain',
         ' explain-denial',
+        'resolve-authorization',
+        'validate',
       ]);
       const mutatingVerbs = new Set([
         'create',
@@ -71479,6 +71580,9 @@ spec:
         'export',
         'revoke',
         'approve',
+        'trigger',
+        'restore',
+        'build',
       ]);
 
       const flagTokens = [];
@@ -71506,6 +71610,16 @@ spec:
               '--clear-custom-instructions',
               '--clear-kms-key',
               '--clear-automated-backup-keep-hot-duration',
+              '--ignore-conflicts',
+              '--data-residency-compliant',
+              '--no-data-residency-compliant',
+              '--semantic-search',
+              '--deletion-protection',
+              '--no-deletion-protection',
+              '--enable-automated-backup',
+              '--clear-target-node-version',
+              '--clear-worker-ranked-machine-series',
+              '--clear-destination-cloud-run-revision',
             ]);
             if (!knownBooleanFlags.has(tok)) {
               flagTokens.push(`${tok}=${tokens[i + 1]}`);
@@ -71555,6 +71669,62 @@ spec:
       // Map service domain to GCP Service API & CloudPulse Owning Studio
       const groupJoined = commandGroupTokens.join(' ').toLowerCase();
       const serviceCatalog = [
+        {
+          match: 'agent-identity',
+          api: 'agentidentity.googleapis.com',
+          studio: 'SOVEREIGN_STUDIO',
+          studioLabel: 'Agent Identity & Sovereign IAM Studio',
+          defaultListArgs: ['agent-identity', 'auth-providers', 'list', `--location=${region || 'us-central1'}`],
+        },
+        {
+          match: 'ai semantic-governance-policies',
+          api: 'aiplatform.googleapis.com',
+          studio: 'VERTEX_AI',
+          studioLabel: 'Vertex AI Semantic Governance Studio',
+          defaultListArgs: ['ai', 'semantic-governance-policies', 'list', `--location=${region || 'us-central1'}`],
+        },
+        {
+          match: 'filestore',
+          api: 'file.googleapis.com',
+          studio: 'STORAGE',
+          studioLabel: 'Cloud Storage & Filestore Volume Pools',
+          defaultListArgs: ['beta', 'filestore', 'volume-pools', 'list', `--location=${region || 'us-central1'}`],
+        },
+        {
+          match: 'network-management',
+          api: 'networkmanagement.googleapis.com',
+          studio: 'VPC_NETWORKS',
+          studioLabel: 'VPC & Network Intelligence Studio',
+          defaultListArgs: ['network-management', 'connectivity-tests', 'list'],
+        },
+        {
+          match: 'orchestration-pipelines',
+          api: 'composer.googleapis.com',
+          studio: 'DATA_ENGINEER_STUDIO',
+          studioLabel: 'Data Engineering & Orchestration Studio',
+          defaultListArgs: null,
+        },
+        {
+          match: 'assured',
+          api: 'assuredworkloads.googleapis.com',
+          studio: 'SOVEREIGN_STUDIO',
+          studioLabel: 'Sovereign Cloud & Assured Workloads Studio',
+          defaultListArgs: null,
+        },
+        {
+          match: 'builds',
+          api: 'cloudbuild.googleapis.com',
+          studio: 'CLOUD_RUN',
+          studioLabel: 'Cloud Build & Cloud Run Studio',
+          defaultListArgs: ['builds', 'worker-pools', 'list', `--region=${region || 'us-central1'}`],
+        },
+        {
+          match: 'dataflow',
+          api: 'dataflow.googleapis.com',
+          studio: 'DATA_ENGINEER_STUDIO',
+          studioLabel: 'Data Engineering & Dataflow Studio',
+          defaultListArgs: ['dataflow', 'jobs', 'list', `--region=${region || 'us-central1'}`],
+        },
         {
           match: 'agent-registry',
           api: 'agentregistry.googleapis.com',

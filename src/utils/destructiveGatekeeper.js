@@ -2292,6 +2292,7 @@ export function classifyDestructiveAxiosConfig(config) {
           'SCAN_WAVE4_GCLOUD_591_UPGRADES',
           'SCAN_WAVE5_GCLOUD_592_UPGRADES',
           'SCAN_WAVE6_GCLOUD_594_UPGRADES',
+          'SCAN_WAVE8_GCLOUD_596_UPGRADES',
           'SCAN_WAVE7_GCLOUD_595_UPGRADES',
           'VALIDATE_GCLOUD_COMMAND_SYNTAX',
           'EXECUTE_READONLY_GCLOUD_PROBE',

@@ -124,7 +124,7 @@ export default function StudioGcpAdvantageBar({
   const [liveGcloudProbeLabel, setLiveGcloudProbeLabel] = useState('');
   const [liveGcloudProbeResult, setLiveGcloudProbeResult] = useState(null);
 
-  const handleRunLiveGcloudProbe = async (command, label = 'SDK 595.0.0 Live Probe') => {
+  const handleRunLiveGcloudProbe = async (command, label = 'SDK 596.0.1 Live Probe') => {
     if (!projectId || !command) return;
     setLiveGcloudProbeLoading(true);
     setLiveGcloudProbeLabel(label);
@@ -505,7 +505,7 @@ export default function StudioGcpAdvantageBar({
                 {meta.badge}
               </span>
               <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                Direct REST API + gcloud 595.0.0 Live Probe (Online Token Bridged)
+                Direct REST API + gcloud 596.0.1 Live Probe (Online Token Bridged)
               </span>
               <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                 {meta.title}
@@ -853,7 +853,7 @@ export default function StudioGcpAdvantageBar({
                         GA 591.0.0
                       </span>
                       <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
-                        gcloud CLI 595.0.0 · Online Token Bridged
+                        gcloud CLI 596.0.1 · Online Token Bridged
                       </span>
                       <span className="font-bold text-zinc-900 dark:text-zinc-100">
                         Compute Backend Service Circuit Breakers &amp; WildFire Inline ML TLS Policies
@@ -1004,7 +1004,7 @@ export default function StudioGcpAdvantageBar({
                     ($0.00 Idle)
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
-                    gcloud CLI 595.0.0 GPU Flag Verification
+                    gcloud CLI 596.0.1 GPU Flag Verification
                   </span>
                 </div>
                 <div className="text-[11px] text-zinc-500">
@@ -1233,7 +1233,7 @@ export default function StudioGcpAdvantageBar({
                     </span>
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
                       <Wrench className="w-3 h-3 shrink-0" />
-                      <span>gcloud CLI 595.0.0 · Online Token Bridged</span>
+                      <span>gcloud CLI 596.0.1 · Online Token Bridged</span>
                     </span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">
                       Compute VM Cryptographic Agent Identity (
@@ -1522,7 +1522,7 @@ export default function StudioGcpAdvantageBar({
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
                       <Wrench className="w-3 h-3 shrink-0" />
-                      <span>gcloud CLI 595.0.0 · Online Token Bridged</span>
+                      <span>gcloud CLI 596.0.1 · Online Token Bridged</span>
                     </span>
                     <button
                       type="button"
@@ -1593,7 +1593,7 @@ export default function StudioGcpAdvantageBar({
                       BETA 591.0.0
                     </span>
                     <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold mr-1.5">
-                      gcloud CLI 595.0.0
+                      gcloud CLI 596.0.1
                     </span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">
                       Google Workspace Client-Side Encryption Key Access (
@@ -1683,7 +1683,7 @@ export default function StudioGcpAdvantageBar({
                     GA 591.0.0
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold shrink-0">
-                    gcloud CLI 595.0.0
+                    gcloud CLI 596.0.1
                   </span>
                   <span className="font-bold text-zinc-900 dark:text-zinc-100 shrink-0">
                     Creation-Time FinOps Labels (
@@ -1796,7 +1796,7 @@ export default function StudioGcpAdvantageBar({
                       GA 592.0.0
                     </span>
                     <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
-                      gcloud CLI 595.0.0 · Online Token Bridged
+                      gcloud CLI 596.0.1 · Online Token Bridged
                     </span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">
                       GKE Ambient Mesh (

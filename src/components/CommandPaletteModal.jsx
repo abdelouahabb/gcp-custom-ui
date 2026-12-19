@@ -303,10 +303,10 @@ export default function CommandPaletteModal({
       {
         id: 'open-gcloud-595-frontier',
         category: '2026 Innovation Lab (Star)',
-        title: 'Open [GA/BETA/ALPHA] Google Cloud SDK 595.0.0 CLI Lab (GKE Autopilot-in-Standard, Bigtable Memory Layers, Firestore MongoDB & Workload Mgr)',
-        subtitle: 'Interactive SDK 595.0.0 CLI Workbench (Waves 1–7) across GKE Autopilot Policies in Standard, Bigtable Memory Layers GA, Firestore MongoDB GA, Workload Manager Beta, AlloyDB z4d LSSD, SQL Blue-Green GA & gocloud Go CLI Preview',
-        keywords: 'gcloud 595 595.0.0 594 594.0.0 592 591 gocloud ga alpha beta bigtable memory layers firestore mongodb workload manager source manager alloydb z4d blue green biglake iceberg views worker pools gke autopilot granular nat',
-        badge: 'GCLOUD 595.0.0',
+        title: 'Open [GA/BETA/ALPHA] Google Cloud SDK 596.0.1 CLI Lab (Agent Identity GA, AI Semantic Gov, Model Armor Residency, GKE Target Node & Dataplex)',
+        subtitle: 'Interactive SDK 596.0.1 CLI Workbench (Waves 1–8) across Agent Identity GA, AI Semantic Governance, Model Armor Data Residency, GKE --target-node-version, BigLake Iceberg Views, Filestore Volume Pools, Dataplex migration & bq 2.1.43 hardening',
+        keywords: 'gcloud 596 596.0.1 596.0.0 595 595.0.0 594 592 591 ga alpha beta agent identity semantic governance model armor residency gke target node version filestore volume pools dataplex data catalog bigtable memory layers firestore mongodb workload manager',
+        badge: 'GCLOUD 596.0.1',
         badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
         icon: Cpu,
         run: () => {

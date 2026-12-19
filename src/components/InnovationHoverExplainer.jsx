@@ -1696,6 +1696,16 @@ export const INNOVATION_FEATURE_GUIDE = {
     gcpApis: 'POST https://compute.googleapis.com/compute/v1/projects/{project}/global/firewalls',
     safetyMode: 'READ_ONLY',
   },
+  WAVE8_GCLOUD_596_UPGRADES: {
+    badge: 'GCLOUD SDK 596.0.1 FRONTIER',
+    title: 'Google Cloud SDK 596.0.1 Release Track — Agent Identity GA, AI Semantic Governance & Dataplex Migration',
+    whatItDoes:
+      'Explores and live-probes the newest Google Cloud CLI 596.0.1 (2026-12-17) command groups: Agent Identity resolve-authorization GA, AI Semantic Governance --ignore-conflicts, Model Armor --data-residency-compliant, GKE --target-node-version, Filestore Volume Pools, and Dataplex migration replacing removed data-catalog commands.',
+    enterpriseValue:
+      'Lets platform engineers validate breaking SDK 596.0.x changes and test new GA/Beta primitives safely with live --help manpage inspection and 1-click shell runbooks.',
+    gcpApis: 'Google Cloud SDK 596.0.1 Live Read-Only Probe Bridge',
+    safetyMode: 'READ_ONLY',
+  },
   WAVE7_GCLOUD_595_UPGRADES: {
     badge: 'GCLOUD SDK 595.0.0 FRONTIER',
     title: 'Google Cloud SDK 595.0.0 Release Track — Firestore Enterprise, Spanner Chaos & AlloyDB PG 18',

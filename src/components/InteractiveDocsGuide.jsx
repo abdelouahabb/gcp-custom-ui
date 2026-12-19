@@ -676,23 +676,23 @@ const DOC_SECTIONS = [
   },
   {
     id: 'gcloud-590-alpha-beta-frontier-wave1-wave2-wave3',
-    wave: '[GA / BETA / ALPHA] GCLOUD 595.0.0 FRONTIER LAB · WAVES 1–7 (LIVE CLI WORKBENCH, 8-PILLAR UPGRADE PROBES & DYNAMIC SDK MATRIX)',
+    wave: '[GA / BETA / ALPHA] GCLOUD 596.0.1 FRONTIER LAB · WAVES 1–8 (LIVE CLI WORKBENCH, 8-PILLAR UPGRADE PROBES & DYNAMIC SDK MATRIX)',
     title:
-      '[GA / BETA / ALPHA] gcloud 595.0.0 CLI Lab — GKE Autopilot-in-Standard, Bigtable Memory Layers GA, Firestore MongoDB GA, Workload Manager Beta, AlloyDB z4d LSSD, SQL Blue-Green GA, Iceberg Views, Worker Pools & gocloud Preview',
-    badge: '2026 INNOVATION LAB (WAVES 1–7 · SDK 595.0.0)',
+      '[GA / BETA / ALPHA] gcloud 596.0.1 CLI Lab — Agent Identity GA, AI Semantic Governance, Model Armor Data Residency, GKE Target Node Version, Filestore Volume Pools & Dataplex Migration',
+    badge: '2026 INNOVATION LAB (WAVES 1–8 · SDK 596.0.1)',
     badgeColor: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
     icon: Rocket,
     targetTab: 'INNOVATION_LAB',
     targetSubTab: 'GCLOUD_ALPHA_BETA',
     problemSolved:
-      'Google Cloud SDK 595.0.0 (2026-12-08 · core 2026.12.04 · Python 3.14.10) promotes Bigtable memory-layers, Firestore MongoDB-compatible & realtime flags, GKE fleet config-management, and Secure Source Manager PRs/issues/branch-rules/hooks to GA, promotes Workload Manager to Beta, adds GKE --autopilot-cluster-policies in Standard clusters, Cloud Storage rsync --storage-class, Model Armor CSAM filter flags, DLP/Agent-Identity Regional Endpoints, and introduces the gocloud Go CLI preview alongside March 2027 gsutil unbundling and Notebooks v1 EOL notices.',
+      'Google Cloud SDK 596.0.1 (2026-12-17 · core 2026.12.17 · bq 2.1.43 · Python 3.14.11 · Spanner Emulator 1.5.61) promotes Agent Identity resolve-authorization and Dataflow --cloud-build-worker-pool to GA, adds AI Semantic Governance --ignore-conflicts, Model Armor --data-residency-compliant, Assured Workloads V2 KAT, GKE --target-node-version, BigLake Iceberg Views SQL representations, Network Management Cloud Run worker pool revision endpoints, Cloud Filestore Volume Pools, Cloud Build ranked machine series, bq 2.1.43 credential hardening + --edition upgrades, and completes the removal of legacy gcloud data-catalog CLI commands in favor of gcloud dataplex.',
     howItWorks: [
-      'Wave 7 (SDK 595.0.0 · 2026-12-08): 8-Pillar Live Probe across GKE --autopilot-cluster-policies & --enable-granular-nat, Cloud Bigtable memory-layers GA, Firestore --enable-mongodb-compatible-data-access GA, Cloud Run worker-pools in-place auto-scaling switch & --gpu=0 fix, Cloud Storage rsync --storage-class, Workload Manager Beta & Audit Manager PDF export, Model Armor CSAM flags + DLP/Agent-Identity Regional Endpoints, and Secure Source Manager GA.',
-      'Waves 4–6 (SDK 591.0.0 → 592.0.0 → 594.0.0): Preserves full 8-pillar live probes for AlloyDB z4d-highmem-16-standardlssd & Autoscaler GA, Cloud SQL Blue-Green Deployments GA, BigLake Apache Iceberg Views Beta, Cloud Run Worker Pools --scaling-cpu-target, GKE Ambient Mesh & --default-compute-class, Cloud Service Health Asset Impacts, and Agent Registry skill-encryption-spec GA.',
-      'Interactive CLI Syntax Validator & Read-Only Probe Workbench: Validates any gcloud command against the live installed binary (--help manpage inspection) and executes read-only probes with dynamic project/region token bridging and 1-click shell runbook (.sh) export.',
+      'Wave 8 (SDK 596.0.1 · 2026-12-17): 8-Pillar Live Probe across Agent Identity GA & AI Semantic Governance, Model Armor Data Residency GA + Assured Workloads KAT, GKE Declarative --target-node-version Beta, BigLake Iceberg Views multi-dialect SQL representations, Network Management --destination-cloud-run-revision GA, Filestore Volume Pools Beta & Bigtable Restore protection, Dataplex migration (replacing removed data-catalog CLI) + Orchestration --params, and Cloud Build ranked machine series + bq 2.1.43 hardening.',
+      'Waves 4–7 (SDK 591.0.0 → 595.0.0): Preserves full 8-pillar live probes for GKE Autopilot-in-Standard & Granular NAT, Bigtable Memory Layers GA, Firestore MongoDB GA, Workload Manager Beta, Secure Source Manager GA, AlloyDB z4d LSSD & Autoscaler GA, Cloud SQL Blue-Green GA, and Cloud Run Worker Pools.',
+      'Interactive CLI Syntax Validator & Read-Only Probe Workbench: Validates any gcloud command against the live installed binary (--help manpage inspection) and executes read-only probes with dynamic project/region token bridging and 1-click 16-suite shell runbook (.sh) export.',
     ],
     apisUsed: [
-      'GET /api/project/:id/alpha-beta/overview & POST /api/project/:id/alpha-beta/action (SCAN_WAVE7_GCLOUD_595_UPGRADES, SCAN_WAVE6_GCLOUD_594_UPGRADES, RUN_12_SUITE_SDK_AUDIT)',
+      'GET /api/project/:id/alpha-beta/overview & POST /api/project/:id/alpha-beta/action (SCAN_WAVE8_GCLOUD_596_UPGRADES, SCAN_WAVE7_GCLOUD_595_UPGRADES, SCAN_WAVE6_GCLOUD_594_UPGRADES, RUN_12_SUITE_SDK_AUDIT)',
       'Dynamic gcloud version --format=json --quiet discovery + GA / beta / alpha CLI & REST bridges',
     ],
     billingImpact:
