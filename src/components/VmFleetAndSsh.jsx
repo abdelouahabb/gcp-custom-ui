@@ -3259,8 +3259,8 @@ export default function VmFleetAndSsh({
                           <span>
                             {cvePatchBusyVm === `${cveVm.name}:APT_UPGRADE_SSH`
                               ? 'Running apt-get upgrade...'
-                              : rep.upgradablePackages?.length > 0 && sc.TOTAL > 0
-                              ? `Upgrade ${rep.upgradablePackages.length} Vulnerable Packages (${sc.TOTAL} CVEs)`
+                              : rep.upgradablePackages?.length > 0 && (sc.PATCHABLE ?? sc.TOTAL) > 0
+                              ? `Upgrade ${rep.upgradablePackages.length} Vulnerable Packages (${sc.PATCHABLE ?? sc.TOTAL} Patchable CVEs)`
                               : rep.upgradablePackages?.length > 0
                               ? `Upgrade ${rep.upgradablePackages.length} Outdated Packages via apt`
                               : 'Run Live apt-get upgrade -y'}

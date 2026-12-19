@@ -6692,7 +6692,10 @@ app.post('/api/project/:projectId/vms/:vmName/cve-scan', async (req, res) => {
             seenOsConfigKeys.add(dedupKey);
             const rawFixed = String(pkg.fixedVersion || '').trim();
             const rawInst = String(pkg.installedVersion || '').trim();
-            const isPatchable = Boolean(rawFixed && rawFixed !== rawInst && !/^(none|n\/a|unknown|unfixed)$/i.test(rawFixed));
+            const hasValidFixed = Boolean(rawFixed && !/^(none|n\/a|unknown|unfixed)$/i.test(rawFixed));
+            const isPatchable = Boolean(
+              hasValidFixed && rawInst && rawFixed !== rawInst
+            );
             if (isPatchable && pName && /^[a-z0-9][a-z0-9.+_-]*$/i.test(pName)) {
               upgradableSet.add(pName);
             }
@@ -6831,8 +6834,10 @@ app.post('/api/project/:projectId/vms/:vmName/cve-scan', async (req, res) => {
             const parse = (v) => {
               const s = String(v || '').trim();
               const colonIdx = s.indexOf(':');
-              const epoch = colonIdx >= 0 ? BigInt(s.slice(0, colonIdx) || '0') : 0n;
-              const rest = colonIdx >= 0 ? s.slice(colonIdx + 1) : s;
+              const epochStr = colonIdx >= 0 ? s.slice(0, colonIdx) : '';
+              const hasNumericEpoch = colonIdx >= 0 && /^\d+$/.test(epochStr);
+              const epoch = hasNumericEpoch ? BigInt(epochStr) : 0n;
+              const rest = hasNumericEpoch ? s.slice(colonIdx + 1) : s;
               const dashIdx = rest.lastIndexOf('-');
               const upstream = dashIdx >= 0 ? rest.slice(0, dashIdx) : rest;
               const rev = dashIdx >= 0 ? rest.slice(dashIdx + 1) : '';
