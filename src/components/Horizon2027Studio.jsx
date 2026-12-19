@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
   AlertTriangle,
+  ArrowLeftRight,
   Check,
   Wrench,
 } from 'lucide-react';
@@ -1513,75 +1514,153 @@ export default function Horizon2027Studio({
             </div>
           </div>
 
-          {/* Auto-Discovered Live Cloud Run & GCP Edge Target Presets */}
-          {expTargets.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
-              <span className="text-zinc-500 font-bold">Live Targets (Set A / Set B):</span>
-              {expTargets.slice(0, 12).map((t) => (
-                <div
-                  key={t.url}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
-                >
-                  <span className="text-zinc-700 dark:text-zinc-300 font-semibold">{t.label}</span>
-                  <button
-                    type="button"
-                    onClick={() => setExpTargetA(t.url)}
-                    className="px-1 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30 font-bold cursor-pointer"
-                  >
-                    A
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setExpTargetB(t.url)}
-                    className="px-1 rounded bg-blue-500/20 text-blue-700 dark:text-blue-300 hover:bg-blue-500/30 font-bold cursor-pointer"
-                  >
-                    B
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          {/* Clean A vs B Target Picker Cards + Swap & Probe Controls */}
+          {(() => {
+            const runTargets = expTargets.filter((t) => t.kind === 'CLOUD_RUN');
+            const fnTargets = expTargets.filter((t) => t.kind === 'CLOUD_FUNCTION');
+            const apiTargets = expTargets.filter((t) => t.kind !== 'CLOUD_RUN' && t.kind !== 'CLOUD_FUNCTION');
+            const hasUrl = (u) => expTargets.some((t) => t.url === u);
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs font-mono">
-            <div className="md:col-span-5">
-              <label className="block text-[10px] text-zinc-500 mb-1">Target A (Public HTTPS / Cloud Run URL)</label>
-              <input
-                value={expTargetA}
-                onChange={(e) => setExpTargetA(e.target.value)}
-                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
-              />
-            </div>
-            <div className="md:col-span-5">
-              <label className="block text-[10px] text-zinc-500 mb-1">Target B (Comparison HTTPS Endpoint)</label>
-              <input
-                value={expTargetB}
-                onChange={(e) => setExpTargetB(e.target.value)}
-                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
-              />
-            </div>
-            <div className="md:col-span-1">
-              <label className="block text-[10px] text-zinc-500 mb-1">N Samples</label>
-              <input
-                type="number"
-                min={4}
-                max={16}
-                value={expSamples}
-                onChange={(e) => setExpSamples(Number(e.target.value) || 8)}
-                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2 py-1.5 text-xs"
-              />
-            </div>
-            <div className="md:col-span-1">
-              <label className="block text-[10px] text-zinc-500 mb-1">p95 SLO</label>
-              <input
-                type="number"
-                min={20}
-                max={5000}
-                value={expP95Threshold}
-                onChange={(e) => setExpP95Threshold(Number(e.target.value) || 450)}
-                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2 py-1.5 text-xs"
-              />
-            </div>
-          </div>
+            const renderTargetOptions = () => (
+              <>
+                {runTargets.length > 0 && (
+                  <optgroup label={`Live Cloud Run Services (${runTargets.length})`}>
+                    {runTargets.map((t) => (
+                      <option key={t.url} value={t.url}>{t.label}</option>
+                    ))}
+                  </optgroup>
+                )}
+                {fnTargets.length > 0 && (
+                  <optgroup label={`Live Cloud Functions v2 (${fnTargets.length})`}>
+                    {fnTargets.map((t) => (
+                      <option key={t.url} value={t.url}>{t.label}</option>
+                    ))}
+                  </optgroup>
+                )}
+                {apiTargets.length > 0 && (
+                  <optgroup label={`Enabled GCP APIs & Global Edges (${apiTargets.length})`}>
+                    {apiTargets.map((t) => (
+                      <option key={t.url} value={t.url}>{t.label}</option>
+                    ))}
+                  </optgroup>
+                )}
+                <option value="__CUSTOM__">Custom HTTPS URL…</option>
+              </>
+            );
+
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch font-mono">
+                {/* Target A Card */}
+                <div className="lg:col-span-5 rounded-lg border border-amber-500/35 bg-amber-500/[0.03] dark:bg-amber-950/15 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">
+                        A
+                      </span>
+                      <span className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
+                        Target A — Baseline / Candidate
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-zinc-500">
+                      {expTargets.length > 0 ? `${expTargets.length} live endpoints` : 'HTTPS'}
+                    </span>
+                  </div>
+                  <select
+                    aria-label="Select Target A Endpoint"
+                    value={hasUrl(expTargetA) ? expTargetA : '__CUSTOM__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__CUSTOM__') setExpTargetA(e.target.value);
+                    }}
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                  >
+                    {renderTargetOptions()}
+                  </select>
+                  <input
+                    aria-label="Target A URL"
+                    value={expTargetA}
+                    onChange={(e) => setExpTargetA(e.target.value)}
+                    placeholder="https://your-service-a.run.app/"
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 text-[11px] text-zinc-700 dark:text-zinc-300"
+                  />
+                </div>
+
+                {/* Center Swap & Probe Controls */}
+                <div className="lg:col-span-2 flex flex-col justify-between gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prevA = expTargetA;
+                      setExpTargetA(expTargetB);
+                      setExpTargetB(prevA);
+                    }}
+                    title="Swap Target A and Target B"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/60 hover:text-amber-600 dark:hover:text-amber-400 px-2.5 py-1.5 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors"
+                  >
+                    <ArrowLeftRight className="w-3.5 h-3.5" />
+                    <span>Swap A / B</span>
+                  </button>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <div>
+                      <label className="block text-[10px] text-zinc-500 mb-1">Samples (N)</label>
+                      <input
+                        type="number"
+                        min={4}
+                        max={16}
+                        value={expSamples}
+                        onChange={(e) => setExpSamples(Number(e.target.value) || 8)}
+                        className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1 text-xs text-center"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-zinc-500 mb-1">p95 SLO ms</label>
+                      <input
+                        type="number"
+                        min={20}
+                        max={5000}
+                        value={expP95Threshold}
+                        onChange={(e) => setExpP95Threshold(Number(e.target.value) || 450)}
+                        className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1 text-xs text-center"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Target B Card */}
+                <div className="lg:col-span-5 rounded-lg border border-blue-500/35 bg-blue-500/[0.03] dark:bg-blue-950/15 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[11px] font-extrabold">
+                        B
+                      </span>
+                      <span className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
+                        Target B — Comparison / Control
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-zinc-500">
+                      {expTargets.length > 0 ? `${expTargets.length} live endpoints` : 'HTTPS'}
+                    </span>
+                  </div>
+                  <select
+                    aria-label="Select Target B Endpoint"
+                    value={hasUrl(expTargetB) ? expTargetB : '__CUSTOM__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__CUSTOM__') setExpTargetB(e.target.value);
+                    }}
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                  >
+                    {renderTargetOptions()}
+                  </select>
+                  <input
+                    aria-label="Target B URL"
+                    value={expTargetB}
+                    onChange={(e) => setExpTargetB(e.target.value)}
+                    placeholder="https://your-service-b.run.app/"
+                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 text-[11px] text-zinc-700 dark:text-zinc-300"
+                  />
+                </div>
+              </div>
+            );
+          })()}
 
           <div className="space-y-1 font-mono">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
