@@ -4108,6 +4108,86 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_BTN_DOWNLOAD_THAW_SH: {
+    badge: 'REVERSIBLE WAKE-UP',
+    title: 'Download Non-Prod Wake-Up / Thaw Script (.sh)',
+    whatItDoes:
+      'Downloads the matching bash script that restarts stopped GCE VMs, restores Cloud SQL activation-policy=ALWAYS, and restores Cloud Run min-instances.',
+    enterpriseValue:
+      'Makes overnight/weekend non-prod spend freezes 100% reversible in one command.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_FR_TOGGLE_GUIDE: {
+    badge: 'PLAIN-ENGLISH GUIDE',
+    title: 'Toggle Flight Recorder HUD Explanation Guide',
+    whatItDoes:
+      'Shows or hides the plain-English overview explaining how the 5-second live telemetry oscilloscope and reversible Spend Freeze planner work.',
+    enterpriseValue:
+      'Gives SREs and FinOps operators instant clarity on telemetry sources and cost-containment safety.',
+    gcpApis: 'Client-side UI guide',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_FR_KPI_LOGGING: {
+    badge: 'CLOUD MONITORING V3',
+    title: 'Live Cloud Logging Ingest Volume (Last 1 Hour)',
+    whatItDoes:
+      'Queries logging.googleapis.com/billing/bytes_ingested over the last 60 minutes, with a 1-click button to tail WARNING+ logs in Shell.',
+    enterpriseValue:
+      'Catches sudden log-storm billing spikes in real time.',
+    gcpApis: 'monitoring.googleapis.com/v3/projects/:id/timeSeries',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_FR_KPI_RUN: {
+    badge: 'CLOUD MONITORING V3',
+    title: 'Live Cloud Run Request Volume (Last 1 Hour)',
+    whatItDoes:
+      'Queries run.googleapis.com/request_count over the last 60 minutes, with a 1-click button to list your Cloud Run fleet in Shell.',
+    enterpriseValue:
+      'Monitors live serverless traffic surges alongside backend telemetry.',
+    gcpApis: 'monitoring.googleapis.com/v3/projects/:id/timeSeries',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_FR_KPI_BQ: {
+    badge: 'BIGQUERY JOBS API',
+    title: 'Recent BigQuery Bytes Scanned & Job Count',
+    whatItDoes:
+      'Sums totalBytesProcessed across your 10 most recent BigQuery jobs, with a 1-click button to inspect job IDs in Shell.',
+    enterpriseValue:
+      'Spots expensive runaway analytical scans before they blow monthly budgets.',
+    gcpApis: 'bigquery.googleapis.com/bigquery/v2/projects/:id/jobs',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_FR_KPI_RSS: {
+    badge: 'LOCAL RUNTIME HEALTH',
+    title: 'CloudPulse Express Backend Memory (RSS) & Trace CSV Export',
+    whatItDoes:
+      'Reports live Node.js process resident memory and uptime, with a 1-click button to export the 5-second oscilloscope ring buffer to CSV.',
+    enterpriseValue:
+      'Lets engineers archive live incident telemetry traces for post-mortem analysis.',
+    gcpApis: 'Node.js process.memoryUsage() + CSV Export',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_FR_KPI_EMULATORS: {
+    badge: 'LOCAL TCP HEALTH',
+    title: 'Local GCP Emulator TCP Probe Matrix',
+    whatItDoes:
+      'Probes local TCP ports for Pub/Sub (:8085), Firestore (:8080), Spanner (:9010), and AlloyDB Omni / PG18 (:5432) and reports live round-trip latency.',
+    enterpriseValue:
+      'Verifies $0.00/hr local development engines are online alongside live cloud metrics.',
+    gcpApis: 'Local loopback TCP probes (127.0.0.1)',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_EXPORT_TELEMETRY_CSV: {
+    badge: 'TRACE EXPORT',
+    title: 'Export Live Oscilloscope Telemetry Samples (.csv)',
+    whatItDoes:
+      'Downloads all captured 5-second ring-buffer telemetry points (Logging KB, Cloud Run Reqs, BigQuery MB, Backend RSS) as a standard CSV file.',
+    enterpriseValue:
+      'Ready for spreadsheets, incident tickets, or capacity-planning notebooks.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_RUN_SHELL: {
     badge: 'LIVE SHELL DISPATCH',
     title: 'Send Verified Command to Interactive Shell',

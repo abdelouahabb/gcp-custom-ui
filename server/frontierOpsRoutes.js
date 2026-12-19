@@ -1403,6 +1403,7 @@ Return STRICT JSON with keys:
         resource: `${vm.name} (${vm.zone})`,
         estMonthlySavingsUsd: 28,
         command: `gcloud compute instances stop ${vm.name} --zone=${vm.zone} --project=${projectId} --quiet`,
+        thawCommand: `gcloud compute instances start ${vm.name} --zone=${vm.zone} --project=${projectId} --quiet`,
       });
     }
     for (const sql of st.sqlInstances.filter((s) => s.activationPolicy === 'ALWAYS')) {
@@ -1411,6 +1412,7 @@ Return STRICT JSON with keys:
         resource: `${sql.name} (${sql.region})`,
         estMonthlySavingsUsd: 45,
         command: `gcloud sql instances patch ${sql.name} --activation-policy=NEVER --project=${projectId} --quiet`,
+        thawCommand: `gcloud sql instances patch ${sql.name} --activation-policy=ALWAYS --project=${projectId} --quiet`,
       });
     }
     for (const svc of st.cloudRunServices.filter((s) => s.minInstances > 0)) {
@@ -1419,6 +1421,7 @@ Return STRICT JSON with keys:
         resource: `${svc.name} (${svc.region}, min=${svc.minInstances})`,
         estMonthlySavingsUsd: 18 * svc.minInstances,
         command: `gcloud run services update ${svc.name} --region=${svc.region} --min-instances=0 --project=${projectId} --quiet`,
+        thawCommand: `gcloud run services update ${svc.name} --region=${svc.region} --min-instances=${svc.minInstances} --project=${projectId} --quiet`,
       });
     }
 
@@ -1440,6 +1443,16 @@ Return STRICT JSON with keys:
         ...(actions.length > 0
           ? actions.map((a) => `# ${a.type}: ${a.resource} (~$${a.estMonthlySavingsUsd}/mo)\n${a.command}`)
           : ['# All compute, SQL, and Cloud Run services are already scaled to zero or stopped.']),
+      ].join('\n'),
+      thawScript: [
+        `#!/usr/bin/env bash`,
+        `# CloudPulse Non-Prod Wake-Up / Thaw Plan — Project: ${projectId}`,
+        `# Generated: ${new Date().toISOString()}`,
+        `set -euo pipefail`,
+        '',
+        ...(actions.length > 0
+          ? actions.map((a) => `# RESTORE ${a.type}: ${a.resource}\n${a.thawCommand}`)
+          : ['# No frozen compute, SQL, or Cloud Run services to restore.']),
       ].join('\n'),
     });
   });

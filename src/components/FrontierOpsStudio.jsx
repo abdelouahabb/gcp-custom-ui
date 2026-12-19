@@ -659,6 +659,15 @@ export default function FrontierOpsStudio({
   const [frLatest, setFrLatest] = useState(null);
   const [freezeBusy, setFreezeBusy] = useState(false);
   const [freezePlan, setFreezePlan] = useState(null);
+  const [showFrExplainer, setShowFrExplainer] = useState(false);
+
+  const exportTelemetryCsv = () => {
+    if (frSamples.length === 0) return;
+    const header = 'timestamp,logging_kb_1h,cloud_run_reqs_1h,bq_mb_recent,backend_rss_mb';
+    const rows = frSamples.map((s) => `${s.t},${s.logKb},${s.runReqs},${s.bqMb},${s.rssMb}`);
+    downloadTextFile(`${projectId}-flight-recorder-telemetry.csv`, [header, ...rows].join('\n'), 'text/csv');
+    notify(`Exported ${frSamples.length} telemetry samples to CSV`);
+  };
 
   const pollFlightRecorder = useCallback(async () => {
     if (!projectId) return;
@@ -2637,8 +2646,17 @@ export default function FrontierOpsStudio({
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-amber-500" />
               <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-                Live Cloud Flight Recorder Telemetry HUD &amp; Non-Prod Spend Freeze
+                Live Cloud Flight Recorder HUD &amp; Reversible Spend Freeze
               </h3>
+              <button
+                type="button"
+                data-feature-id="FOPS_FR_TOGGLE_GUIDE"
+                onClick={() => setShowFrExplainer((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+              >
+                <HelpCircle className="w-3 h-3 text-amber-500" />
+                <span>{showFrExplainer ? 'Hide Guide' : 'What is this?'}</span>
+              </button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -2669,48 +2687,138 @@ export default function FrontierOpsStudio({
                 className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <Snowflake className="w-3.5 h-3.5" />
-                <span>{freezeBusy ? 'Scanning Active Spend...' : 'Build Non-Prod Spend Freeze Plan'}</span>
+                <span>{freezeBusy ? 'Scanning Active Spend...' : 'Build Spend Freeze Plan'}</span>
               </button>
             </div>
           </div>
 
-          {/* Live Telemetry KPIs */}
+          {/* Collapsed-by-default Plain-English "What is this?" Guide */}
+          {showFrExplainer && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-2 text-[11.5px] text-zinc-600 dark:text-zinc-400">
+              <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                What is the Flight Recorder HUD? A live 5-second GCP telemetry oscilloscope paired with a reversible Non-Prod Spend Freeze planner.
+              </div>
+              <p className="leading-relaxed">
+                It streams live Cloud Monitoring metrics (Logging ingest &amp; Cloud Run requests), BigQuery scanned MB, local backend RSS, and local Emulator TCP health every 5 seconds. When you need to cut overnight or weekend non-prod costs, click <strong>Build Spend Freeze Plan</strong> to generate both a reviewable <strong>Freeze (.sh)</strong> script AND a matching <strong>Wake-Up / Thaw (.sh)</strong> script — zero resources are modified until you run them.
+              </p>
+            </div>
+          )}
+
+          {/* Actionable 5-Card Live Telemetry KPIs */}
           {frLatest && (
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-              <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10">
-                <div className="text-base font-extrabold text-amber-700 dark:text-amber-300">
-                  {frLatest.metrics?.loggingKbLastHour ?? 0} KB
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <div
+                data-feature-id="FOPS_FR_KPI_LOGGING"
+                className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10 flex flex-col justify-between gap-2"
+              >
+                <div>
+                  <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    Logging Ingest (1h)
+                  </div>
+                  <div className="text-lg font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
+                    {frLatest.metrics?.loggingKbLastHour ?? 0} KB
+                  </div>
                 </div>
-                <div className="text-[10px] text-zinc-500">Logging Ingest (1h)</div>
+                {typeof onRunInShell === 'function' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onRunInShell(
+                        `gcloud logging read 'severity>=WARNING' --project=${projectId} --limit=10 --format="table(timestamp,severity,logName,textPayload)" --quiet`
+                      )
+                    }
+                    className="w-full px-2 py-1 rounded-md border border-amber-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-bold cursor-pointer"
+                  >
+                    Tail Warnings in Shell →
+                  </button>
+                )}
               </div>
-              <div className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10">
-                <div className="text-base font-extrabold text-blue-700 dark:text-blue-300">
-                  {frLatest.metrics?.cloudRunRequestsLastHour ?? 0}
+
+              <div
+                data-feature-id="FOPS_FR_KPI_RUN"
+                className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10 flex flex-col justify-between gap-2"
+              >
+                <div>
+                  <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    Cloud Run Reqs (1h)
+                  </div>
+                  <div className="text-lg font-extrabold text-blue-700 dark:text-blue-300 mt-0.5">
+                    {frLatest.metrics?.cloudRunRequestsLastHour ?? 0}
+                  </div>
                 </div>
-                <div className="text-[10px] text-zinc-500">Cloud Run Reqs (1h)</div>
+                {typeof onRunInShell === 'function' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onRunInShell(`gcloud run services list --project=${projectId} --quiet`)
+                    }
+                    className="w-full px-2 py-1 rounded-md border border-blue-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10px] font-bold cursor-pointer"
+                  >
+                    List Run Fleet in Shell →
+                  </button>
+                )}
               </div>
-              <div className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10">
-                <div className="text-base font-extrabold text-emerald-700 dark:text-emerald-300">
-                  {frLatest.metrics?.bqMbProcessedRecent ?? 0} MB
+
+              <div
+                data-feature-id="FOPS_FR_KPI_BQ"
+                className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-col justify-between gap-2"
+              >
+                <div>
+                  <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    BQ Scanned ({frLatest.metrics?.bqRecentJobs ?? 0} jobs)
+                  </div>
+                  <div className="text-lg font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
+                    {frLatest.metrics?.bqMbProcessedRecent ?? 0} MB
+                  </div>
+                </div>
+                {typeof onRunInShell === 'function' && (
+                  <button
+                    type="button"
+                    onClick={() => onRunInShell(`bq ls -j -n 10 --project_id=${projectId}`)}
+                    className="w-full px-2 py-1 rounded-md border border-emerald-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold cursor-pointer"
+                  >
+                    Inspect BQ Jobs in Shell →
+                  </button>
+                )}
+              </div>
+
+              <div
+                data-feature-id="FOPS_FR_KPI_RSS"
+                className="p-3 rounded-xl border border-purple-500/35 bg-purple-500/10 flex flex-col justify-between gap-2"
+              >
+                <div>
+                  <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    Backend RSS ({frLatest.metrics?.backendUptimeSec ?? 0}s)
+                  </div>
+                  <div className="text-lg font-extrabold text-purple-700 dark:text-purple-300 mt-0.5">
+                    {frLatest.metrics?.backendRssMb ?? 0} MB
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={frSamples.length === 0}
+                  data-feature-id="FOPS_BTN_EXPORT_TELEMETRY_CSV"
+                  onClick={exportTelemetryCsv}
+                  className="w-full px-2 py-1 rounded-md border border-purple-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-purple-500/15 text-purple-700 dark:text-purple-300 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                >
+                  Export Trace CSV ({frSamples.length}) →
+                </button>
+              </div>
+
+              <div
+                data-feature-id="FOPS_FR_KPI_EMULATORS"
+                className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex flex-col justify-between gap-2"
+              >
+                <div>
+                  <div className="text-[10.5px] font-bold text-zinc-500">Local Emulators UP</div>
+                  <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    {(frLatest.emulators || []).filter((e) => e.up).length}/
+                    {(frLatest.emulators || []).length}
+                  </div>
                 </div>
                 <div className="text-[10px] text-zinc-500">
-                  BQ Scanned ({frLatest.metrics?.bqRecentJobs ?? 0} jobs)
+                  Live TCP probes (:8085 :8080 :9010 :5432)
                 </div>
-              </div>
-              <div className="p-3 rounded-xl border border-purple-500/35 bg-purple-500/10">
-                <div className="text-base font-extrabold text-purple-700 dark:text-purple-300">
-                  {frLatest.metrics?.backendRssMb ?? 0} MB
-                </div>
-                <div className="text-[10px] text-zinc-500">
-                  Backend RSS ({frLatest.metrics?.backendUptimeSec ?? 0}s)
-                </div>
-              </div>
-              <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
-                <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
-                  {(frLatest.emulators || []).filter((e) => e.up).length}/
-                  {(frLatest.emulators || []).length}
-                </div>
-                <div className="text-[10px] text-zinc-500">Local Emulators UP</div>
               </div>
             </div>
           )}
@@ -2735,41 +2843,85 @@ export default function FrontierOpsStudio({
             </div>
           )}
 
-          {/* Live Telemetry Oscilloscope */}
+          {/* Live Telemetry Oscilloscope with Provenance Badge */}
           {oscilloscopeOption && (
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3">
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                <span className="font-bold text-zinc-700 dark:text-zinc-300">
+                  Live 5-Second Telemetry Oscilloscope ({frSamples.length}/20 ring buffer)
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold">
+                    Source: Cloud Monitoring v3 + BigQuery Jobs API + Local TCP Probes
+                  </span>
+                  {frSamples.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setFrSamples((prev) => prev.slice(-1))}
+                      className="text-[10px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
+                    >
+                      Clear Trace
+                    </button>
+                  )}
+                </div>
+              </div>
               <ReactECharts option={oscilloscopeOption} style={{ height: 260 }} />
             </div>
           )}
 
-          {/* Spend Freeze Plan Output */}
+          {/* Reversible Spend Freeze & Thaw Plan Output */}
           {freezePlan && (
             <div className="space-y-3 pt-3 border-t border-zinc-200 dark:border-zinc-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
-                  Non-Prod Spend Freeze Plan: {freezePlan.actionCount} Actions (~$
-                  {freezePlan.totalMonthlySavingsUsd}/mo est. savings)
+                <div>
+                  <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                    Reversible Non-Prod Spend Freeze Plan: {freezePlan.actionCount} Actions (~$
+                    {freezePlan.totalMonthlySavingsUsd}/mo est. savings)
+                  </div>
+                  <div className="text-[10.5px] text-zinc-500">
+                    Includes matching Wake-Up / Thaw script so you can safely pause overnight and restore in the morning.
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  data-feature-id="FOPS_BTN_DOWNLOAD_FREEZE_SH"
-                  onClick={() =>
-                    downloadTextFile(
-                      `${projectId}-spend-freeze.sh`,
-                      freezePlan.shellScript || '',
-                      'text/x-shellscript'
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1 text-[11px] font-bold cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download .sh</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-feature-id="FOPS_BTN_DOWNLOAD_FREEZE_SH"
+                    onClick={() =>
+                      downloadTextFile(
+                        `${projectId}-spend-freeze.sh`,
+                        freezePlan.shellScript || '',
+                        'text/x-shellscript'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Freeze Script (.sh)</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-feature-id="FOPS_BTN_DOWNLOAD_THAW_SH"
+                    onClick={() =>
+                      downloadTextFile(
+                        `${projectId}-spend-thaw.sh`,
+                        freezePlan.thawScript || '',
+                        'text/x-shellscript'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Wake-Up / Thaw (.sh)</span>
+                  </button>
+                </div>
               </div>
               {freezePlan.actions?.length === 0 ? (
-                <p className="text-xs text-emerald-600 dark:text-emerald-400">
-                  All GCE VMs, Cloud SQL instances, and Cloud Run services are already stopped or scaled to zero!
-                </p>
+                <div className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>
+                    Zero idle non-prod spend detected — all GCE VMs, Cloud SQL instances, and Cloud Run services are already stopped or scaled to zero!
+                  </span>
+                </div>
               ) : (
                 <div className="space-y-2">
                   {freezePlan.actions.map((a, i) => (
@@ -2777,11 +2929,11 @@ export default function FrontierOpsStudio({
                       key={i}
                       className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-[11px]"
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 space-y-0.5">
                         <div className="font-bold text-amber-700 dark:text-amber-300">
                           {a.type} · {a.resource} (~${a.estMonthlySavingsUsd}/mo)
                         </div>
-                        <code className="font-mono text-zinc-700 dark:text-zinc-300 break-all">{a.command}</code>
+                        <code className="font-mono text-zinc-700 dark:text-zinc-300 break-all block">{a.command}</code>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {typeof onRunInShell === 'function' && (
@@ -2792,7 +2944,17 @@ export default function FrontierOpsStudio({
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
                           >
                             <Terminal className="w-3 h-3" />
-                            <span>$ Shell</span>
+                            <span>$ Freeze</span>
+                          </button>
+                        )}
+                        {a.thawCommand && typeof onRunInShell === 'function' && (
+                          <button
+                            type="button"
+                            data-feature-id="FOPS_BTN_RUN_SHELL"
+                            onClick={() => onRunInShell(a.thawCommand)}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold cursor-pointer"
+                          >
+                            <span>$ Thaw</span>
                           </button>
                         )}
                         <button
