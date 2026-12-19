@@ -125,6 +125,31 @@ export default function Horizon2027Studio({
   const [expP95Threshold, setExpP95Threshold] = useState(450);
   const [expBusy, setExpBusy] = useState(false);
   const [expData, setExpData] = useState(null);
+  const [expTargets, setExpTargets] = useState([]);
+  const [expHistory, setExpHistory] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`cp_h2027_exp_${projectId || 'default'}`) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    if (!projectId || activeTab !== 'SCIENTIFIC_LAB') return;
+    let cancelled = false;
+    axios
+      .get(`/api/project/${encodeURIComponent(projectId)}/horizon2027/experiment-targets`)
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.data?.targets)) {
+          setExpTargets(res.data.targets);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId, activeTab]);
 
   const runScientificExperiment = async () => {
     if (!projectId) return;
@@ -141,7 +166,26 @@ export default function Horizon2027Studio({
         }
       );
       setExpData(data);
-      notify(`Experiment complete: ${data?.welchTest?.verdict} (p=${data?.welchTest?.pValue})`);
+      const entry = {
+        measuredAt: data.measuredAt,
+        targetA: data.targetA?.url,
+        targetB: data.targetB?.url,
+        meanA: data.targetA?.meanMs,
+        meanB: data.targetB?.meanMs,
+        pValue: data.welchTest?.pValue,
+        cohensD: data.welchTest?.cohensD,
+        verdict: data.welchTest?.verdict,
+      };
+      setExpHistory((prev) => {
+        const next = [entry, ...prev].slice(0, 8);
+        try {
+          localStorage.setItem(`cp_h2027_exp_${projectId}`, JSON.stringify(next));
+        } catch {
+          // ignore storage quota
+        }
+        return next;
+      });
+      notify(`Experiment complete: ${data?.welchTest?.verdict} (p=${data?.welchTest?.pValue}, d=${data?.welchTest?.cohensD})`);
     } catch (err) {
       fail(err, 'Scientific experiment failed.');
     } finally {
@@ -178,6 +222,42 @@ export default function Horizon2027Studio({
     downloadTextFile(`${projectId}-scientific-lab-notebook.md`, md, 'text/markdown');
     notify(`Exported ${projectId}-scientific-lab-notebook.md`);
   };
+
+  const expTimeSeriesOption = expData
+    ? {
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis' },
+        legend: { textStyle: { color: '#94a3b8', fontSize: 11 }, top: 0 },
+        grid: { left: 48, right: 20, top: 32, bottom: 28 },
+        xAxis: {
+          type: 'category',
+          data: (expData.targetA?.samples || []).map((_, i) => `#${i + 1}${i === 0 ? ' (Cold)' : ''}`),
+          axisLabel: { color: '#94a3b8', fontSize: 10 },
+        },
+        yAxis: {
+          type: 'value',
+          name: 'ms',
+          axisLabel: { color: '#94a3b8', fontSize: 10 },
+          splitLine: { lineStyle: { color: 'rgba(148,163,184,0.12)' } },
+        },
+        series: [
+          {
+            name: 'Target A (Sample RTT)',
+            type: 'line',
+            smooth: true,
+            itemStyle: { color: '#f59e0b' },
+            data: expData.targetA?.samples || [],
+          },
+          {
+            name: 'Target B (Sample RTT)',
+            type: 'line',
+            smooth: true,
+            itemStyle: { color: '#3b82f6' },
+            data: expData.targetB?.samples || [],
+          },
+        ],
+      }
+    : null;
 
   const expChartOption = expData
     ? {
@@ -1348,6 +1428,35 @@ export default function Horizon2027Studio({
             </div>
           </div>
 
+          {/* Auto-Discovered Live Cloud Run & GCP Edge Target Presets */}
+          {expTargets.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+              <span className="text-zinc-500 font-bold">Live Targets (Set A / Set B):</span>
+              {expTargets.slice(0, 6).map((t) => (
+                <div
+                  key={t.url}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                >
+                  <span className="text-zinc-700 dark:text-zinc-300 font-semibold">{t.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => setExpTargetA(t.url)}
+                    className="px-1 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30 font-bold cursor-pointer"
+                  >
+                    A
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExpTargetB(t.url)}
+                    className="px-1 rounded bg-blue-500/20 text-blue-700 dark:text-blue-300 hover:bg-blue-500/30 font-bold cursor-pointer"
+                  >
+                    B
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs font-mono">
             <div className="md:col-span-5">
               <label className="block text-[10px] text-zinc-500 mb-1">Target A (Public HTTPS / Cloud Run URL)</label>
@@ -1434,15 +1543,30 @@ export default function Horizon2027Studio({
                 </div>
                 <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                   <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-                    {expData.targetA.meanMs} ± {expData.targetA.ci95HalfWidthMs}ms
+                    d = {expData.welchTest.cohensD ?? 0} ({expData.welchTest.effectMagnitude || 'N/A'})
                   </div>
-                  <div className="text-[9.5px] text-zinc-500">Target A 95% CI</div>
+                  <div className="text-[9.5px] text-zinc-500">Cohen&apos;s d Effect Size</div>
                 </div>
               </div>
 
-              {expChartOption && (
-                <ReactECharts option={expChartOption} style={{ height: 240 }} />
-              )}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                {expChartOption && (
+                  <div className="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40">
+                    <div className="text-[10.5px] font-mono font-bold text-zinc-500 px-2 pt-1">
+                      Percentile Distribution (Mean / p50 / p95 / p99 / Jitter)
+                    </div>
+                    <ReactECharts option={expChartOption} style={{ height: 220 }} />
+                  </div>
+                )}
+                {expTimeSeriesOption && (
+                  <div className="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40">
+                    <div className="text-[10.5px] font-mono font-bold text-zinc-500 px-2 pt-1">
+                      Cold-Start (#1) vs Warm Steady-State Sample RTT (ms)
+                    </div>
+                    <ReactECharts option={expTimeSeriesOption} style={{ height: 220 }} />
+                  </div>
+                )}
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-[10.5px]">
                 {[
@@ -1466,6 +1590,54 @@ export default function Horizon2027Studio({
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {expHistory.length > 0 && (
+            <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5 font-mono text-[10.5px]">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-zinc-600 dark:text-zinc-300">
+                  Recorded Experiment History Ledger ({expHistory.length} Runs)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExpHistory([]);
+                    try {
+                      localStorage.removeItem(`cp_h2027_exp_${projectId}`);
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                  className="text-[10px] text-zinc-500 hover:text-rose-500 cursor-pointer"
+                >
+                  Clear History
+                </button>
+              </div>
+              <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+                <table className="w-full text-left text-[10px]">
+                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500">
+                    <tr>
+                      <th className="px-2 py-1">Timestamp</th>
+                      <th className="px-2 py-1">Mean A / B</th>
+                      <th className="px-2 py-1">p-value</th>
+                      <th className="px-2 py-1">Cohen&apos;s d</th>
+                      <th className="px-2 py-1">Verdict</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                    {expHistory.map((h, idx) => (
+                      <tr key={`${h.measuredAt}-${idx}`}>
+                        <td className="px-2 py-1 text-zinc-500">{String(h.measuredAt || '').slice(11, 19)}Z</td>
+                        <td className="px-2 py-1 font-bold">{h.meanA}ms / {h.meanB}ms</td>
+                        <td className="px-2 py-1">p={h.pValue}</td>
+                        <td className="px-2 py-1">d={h.cohensD ?? 0}</td>
+                        <td className="px-2 py-1 font-bold text-amber-600 dark:text-amber-300">{h.verdict}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

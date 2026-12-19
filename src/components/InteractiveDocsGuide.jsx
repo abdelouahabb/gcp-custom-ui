@@ -2364,6 +2364,34 @@ const DOC_SECTIONS = [
     billingImpact:
       'MCP discovery, benchmarking, OpenAPI compilation, and read-only tools/call incur $0.00 extra API fees. Destructive tools (destructiveHint=true) are blocked by a 409 Human-in-the-Loop Safety Gate.',
   },
+  {
+    id: 'horizon-2027-studio-5-pillars',
+    wave: 'SECTION 64 · 2027 HORIZON STUDIO (AUTONOMOUS AUTOPILOT, 2027 CUTOFF RADAR, CARBON-ZERO ARBITER, AGENTIC ZERO-TRUST & SCIENTIFIC LAB)',
+    title:
+      '2027 Horizon Studio (/horizon-2027) — 5 Live Zero-Mock Control Planes for the Future of Cloud',
+    badge: '2027 HORIZON (5 LIVE PILLARS)',
+    badgeColor: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
+    icon: Sparkles,
+    targetTab: 'HORIZON_2027',
+    problemSolved:
+      'Unifies intent-driven autonomous cloud planning, 2027 platform deprecation readiness, carbon-zero sovereign workload placement, non-human AI agent zero-trust governance, and rigorous statistical A/B latency experimentation in one live control plane.',
+    howItWorks: [
+      'Pillar 1 — Autonomous Cloud Intent Autopilot (POST /horizon2027/autopilot-intent & /verify-step): Grounds Vertex AI Gemini 4 in live project VMs, Cloud Run, GCS, Cloud SQL, and BigQuery assets to synthesize a multi-step plan, collapsed Mermaid DAG, live SDK 596.0.1 step pre-flight verification, and 1-click .sh runbook export.',
+      'Pillar 2 — 2027 Readiness & Deprecation Radar (POST /horizon2027/readiness-radar): Runs 8 live checks (Managed Python 3.14, gsutil unbundling, Functions runtimes, Cloud SQL engines, GKE release channels, IAM standing privileges, >90d SA keys, and Cloud KMS PQC readiness) with T-Xd countdowns, ECharts gauge, and .md executive dossier export.',
+      'Pillar 3 — Carbon-Zero & Sovereign FinOps Arbiter (POST /horizon2027/carbon-sovereign-arbiter): Maps live resources onto GCP CFE% and gCO2/kWh grid profiles within sovereign boundaries, calculates annual CO2 savings (kg/yr), and exports same-sovereignty migration .sh plans.',
+      'Pillar 4 — Agentic Identity & MCP Zero-Trust Mesh (POST /horizon2027/agentic-zero-trust): Audits Agent Identity GA, AI Semantic Governance, Model Armor --data-residency-compliant floor settings, MCP servers, and over-privileged Service Accounts, plus an interactive SDK 596.0.1 Semantic Governance Policy Builder.',
+      'Pillar 5 — Cloud Scientific Hypothesis & Live A/B Telemetry Lab (GET /horizon2027/experiment-targets & POST /horizon2027/scientific-experiment): Measures live HTTPS/TLS sample arrays across Cloud Run and GCP edge targets, computes p50/p95/p99, 95% CI, Welch t-test p-value, and Cohen d effect size with Cold-Start vs Warm ECharts and .md Lab Notebook export.',
+    ],
+    apisUsed: [
+      'POST /api/project/:id/horizon2027/autopilot-intent & /verify-step',
+      'POST /api/project/:id/horizon2027/readiness-radar',
+      'POST /api/project/:id/horizon2027/carbon-sovereign-arbiter',
+      'POST /api/project/:id/horizon2027/agentic-zero-trust',
+      'GET /api/project/:id/horizon2027/experiment-targets & POST /scientific-experiment',
+    ],
+    billingImpact:
+      'All 5 Horizon 2027 discovery, readiness, carbon, agentic audit, and scientific telemetry probes are 100% read-only ($0.00 infrastructure mutations). Synthesized mutating CLI commands require explicit operator execution in Shell.',
+  },
 ];
 
 export default function InteractiveDocsGuide({

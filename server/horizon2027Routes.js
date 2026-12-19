@@ -869,6 +869,43 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
   });
 
   // ============================================================================
+  // PILLAR 5A: DISCOVER LIVE CLOUD RUN & GCP HTTPS EXPERIMENT TARGETS
+  // ============================================================================
+  app.get('/api/project/:projectId/horizon2027/experiment-targets', async (req, res) => {
+    const { projectId } = req.params;
+    const { token } = await resolveRequestAuth(req);
+    const discoveredRunTargets = [];
+    if (token) {
+      const runRes = await gcpFetch(
+        `https://run.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/locations/-/services`,
+        token,
+        projectId,
+        { timeout: 5000 }
+      ).catch(() => null);
+      for (const s of Array.isArray(runRes?.services) ? runRes.services : []) {
+        if (s.uri) {
+          discoveredRunTargets.push({
+            label: `Cloud Run: ${String(s.name || '').split('/').pop()} (${String(s.name || '').split('/')[3] || 'region'})`,
+            url: s.uri,
+            kind: 'CLOUD_RUN',
+          });
+        }
+      }
+    }
+    return res.json({
+      ok: true,
+      projectId,
+      targets: [
+        ...discoveredRunTargets.slice(0, 8),
+        { label: 'GCS Global Edge (204)', url: 'https://storage.googleapis.com/generate_204', kind: 'GCP_EDGE' },
+        { label: 'Compute Engine API', url: 'https://compute.googleapis.com/', kind: 'GCP_API' },
+        { label: 'BigQuery API', url: 'https://bigquery.googleapis.com/', kind: 'GCP_API' },
+        { label: 'Cloud Run API', url: 'https://run.googleapis.com/', kind: 'GCP_API' },
+      ],
+    });
+  });
+
+  // ============================================================================
   // PILLAR 5: CLOUD SCIENTIFIC HYPOTHESIS & LIVE A/B TELEMETRY LAB (Welch t-test)
   // ============================================================================
   app.post('/api/project/:projectId/horizon2027/scientific-experiment', async (req, res) => {
@@ -1025,6 +1062,12 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       return ans;
     };
     const pValue = Number(Math.min(1, Math.max(0.0001, erfcApprox(Math.abs(tStat) / Math.SQRT2))).toFixed(4));
+    // Effect Size: Cohen's d (pooled standard deviation)
+    const pooledSd = Math.sqrt((statsA.variance + statsB.variance) / 2);
+    const cohensD = pooledSd > 0 ? Number(((statsA.meanMs - statsB.meanMs) / pooledSd).toFixed(3)) : 0;
+    const absD = Math.abs(cohensD);
+    const effectMagnitude =
+      absD >= 0.8 ? 'LARGE' : absD >= 0.5 ? 'MEDIUM' : absD >= 0.2 ? 'SMALL' : 'NEGLIGIBLE';
     const significant = pValue < 0.05;
     const winner = statsA.meanMs <= statsB.meanMs ? 'TARGET_A' : 'TARGET_B';
     const speedupPct =
@@ -1057,6 +1100,8 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       welchTest: {
         tStat: Number(tStat.toFixed(3)),
         pValue,
+        cohensD,
+        effectMagnitude,
         statisticallySignificant: significant,
         winner,
         speedupPct,
