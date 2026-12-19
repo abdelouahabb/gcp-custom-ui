@@ -547,6 +547,36 @@ if (fs.existsSync(explainerPath)) {
   }
 }
 
+// 5. 100% Canonical Studio Deep-Link Parity (InteractiveDocsGuide, GcloudAlphaBetaStudio, gcloudCliLabRoutes)
+const appPath = path.join(SRC_DIR, 'App.jsx');
+let verifiedNavTargets = 0;
+if (fs.existsSync(appPath)) {
+  const appRaw = fs.readFileSync(appPath, 'utf8');
+  const mValid = appRaw.match(/const VALID_TOP_LEVEL_TABS = new Set\(\[([\s\S]*?)\]\);/);
+  if (mValid) {
+    const validTabs = new Set([...mValid[1].matchAll(/'([A-Z0-9_]+)'/g)].map((m) => m[1]));
+    const navChecks = [
+      { file: path.join(SRC_DIR, 'components', 'InteractiveDocsGuide.jsx'), re: /targetTab:\s*'([A-Z0-9_]+)'/g },
+      { file: path.join(SRC_DIR, 'components', 'GcloudAlphaBetaStudio.jsx'), re: /(?:ownerTab|ownerStudioTab):\s*'([A-Z0-9_]+)'/g },
+      { file: path.join(SERVER_DIR, 'gcloudCliLabRoutes.js'), re: /studio:\s*'([^']+)'/g },
+    ];
+    for (const chk of navChecks) {
+      if (!fs.existsSync(chk.file)) continue;
+      const raw = fs.readFileSync(chk.file, 'utf8');
+      const rel = path.relative(ROOT_DIR, chk.file);
+      for (const m of raw.matchAll(chk.re)) {
+        const target = m[1];
+        verifiedNavTargets += 1;
+        if (!validTabs.has(target)) {
+          errors.push(
+            `[INVALID_STUDIO_NAV_TARGET] ${rel} references unknown studio tab "${target}" (not in VALID_TOP_LEVEL_TABS)`
+          );
+        }
+      }
+    }
+  }
+}
+
 const elapsedMs = Date.now() - startMs;
 
 if (errors.length > 0) {
@@ -560,5 +590,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Static guardrail check PASSED in ${elapsedMs}ms (${serverFiles.length} server files, ${srcCodeFiles.length} frontend modules, ${checkedMutatingCalls} mutating DELETE/PATCH/PUT/POST calls verified, ${verifiedHoverIds} hover feature IDs verified, 0 hardcoded usernames, 0 astral emojis, 0 Mermaid \\n/expanded violations, 0 missing imports).`
+  `Static guardrail check PASSED in ${elapsedMs}ms (${serverFiles.length} server files, ${srcCodeFiles.length} frontend modules, ${checkedMutatingCalls} mutating DELETE/PATCH/PUT/POST calls verified, ${verifiedHoverIds} hover feature IDs verified, ${verifiedNavTargets} studio deep-link targets verified, 0 hardcoded usernames, 0 astral emojis, 0 Mermaid \\n/expanded violations, 0 missing imports).`
 );

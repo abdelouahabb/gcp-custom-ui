@@ -533,7 +533,7 @@ const STUDIO_TABS = [
     shortLabel: '[SDK 592.0.0] 8 GA Upgrades (AlloyDB Autoscaler, GKE Ambient Mesh, Backup-DR, DWS Spark)',
     subtitle: 'alloydb --enable-autoscaler [GA] · sql reconcile-networking · GKE --enable-ambient-networking [GA] · backup-dr auto-protection [GA] · dataproc DWS',
     icon: Sparkles,
-    ownerStudioTab: 'GKE_FINOPS',
+    ownerStudioTab: 'GKE_STUDIO',
     ownerStudioLabel: 'Open GKE & Database Fleet Studios',
   },
   // WAVE 4: GOOGLE CLOUD SDK 591.0.0 (2026-10-27) 8 GA/BETA UPGRADES
@@ -879,8 +879,8 @@ export default function GcloudAlphaBetaStudio({
   const handleNavigateOwnerStudio = (studioTab, studioLabel = 'Studio') => {
     if (!studioTab) return;
     const normalized =
-      studioTab === 'APPHUB_GDC' || studioTab === 'APP_TOPOLOGY'
-        ? 'TOPOLOGY'
+      studioTab === 'APPHUB_GDC' || studioTab === 'APP_TOPOLOGY' || studioTab === 'TOPOLOGY'
+        ? 'GLOBAL_MAP'
         : studioTab === 'REMOTE_MCP'
         ? 'MCP_HUB'
         : studioTab;
@@ -4025,7 +4025,7 @@ spec:
               rationale:
                 'Discover upstream/downstream resource bindings and synthesize golden Terraform/AppHub templates across spaces.',
               cliCommand: `gcloud app-topology domains list --project=${projectId} --location=${region}`,
-              ownerStudioTab: 'APPHUB_GDC',
+              ownerStudioTab: 'GLOBAL_MAP',
               ownerStudioLabel: 'App Hub Studio',
             },
           ],
@@ -4043,14 +4043,14 @@ spec:
               label: 'Generate Live App Topology Resource Graph (GA 591.0.0)',
               track: 'GA',
               command: `gcloud app-topology resources-graph generate --project=${projectId} --location=${region} --format=json`,
-              ownerStudioTab: 'APPHUB_GDC',
+              ownerStudioTab: 'GLOBAL_MAP',
               ownerStudioLabel: 'App Hub Studio',
             },
             {
               label: 'List Application Design Center Spaces (GA 591.0.0)',
               track: 'GA',
               command: `gcloud design-center spaces list --project=${projectId} --location=${region} --format=json`,
-              ownerStudioTab: 'APPHUB_GDC',
+              ownerStudioTab: 'GLOBAL_MAP',
               ownerStudioLabel: 'App Hub Studio',
             },
           ],
@@ -4105,7 +4105,7 @@ spec:
               layer: 'NETWORK_AND_IDENTITY',
               region,
               status: 'READY_TO_BIND',
-              ownerStudioTab: 'APPHUB_GDC',
+              ownerStudioTab: 'GLOBAL_MAP',
               ownerStudioLabel: 'App Hub Studio',
               inspectCli: `gcloud app-topology domains list --location=${region} --project=${projectId}`,
             },
@@ -4170,7 +4170,7 @@ spec:
               service: 'App Design Center Space [GA 591.0.0]',
               spec: `Application Topology & Blueprint Space (${region})`,
               monthlyUsd: 0.0,
-              ownerStudioTab: 'APPHUB_GDC',
+              ownerStudioTab: 'GLOBAL_MAP',
               ownerStudioLabel: 'App Hub Studio',
               provisionCli: `gcloud design-center spaces create ${projectId}-design-space --location=${region} --project=${projectId}`,
             },
@@ -6351,23 +6351,23 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   title: '1. AlloyDB Autoscaler, Cron Schedules & Target Connections Count (--enable-autoscaler)',
                   cmd: `gcloud alloydb instances update cp-alloydb-primary --cluster=cp-alloydb-cluster --project=${projectId} --region=${region} --enable-autoscaler --autoscaler-max-node-count=8 --autoscaler-target-cpu-usage=0.70 --autoscaler-target-connections-count=1000 --autoscaler-set-schedule=peak-hours --autoscaler-schedule-cron-exp="0 8 * * 1-5" --autoscaler-schedule-duration-seconds=36000 --autoscaler-schedule-min-node-count=4`,
                   desc: 'Promoted to GA in 592.0.0 on alloydb instances create/update: --enable-autoscaler, cron schedules, --autoscaler-target-connections-count, plus Auth Proxy v1.17.2 & beta --connection-pooling-authproxy-pooler-scaling-type.',
-                  ownerTab: 'CLOUD_SQL_ALLOYDB',
-                  ownerLabel: 'Cloud SQL & AlloyDB Studio',
+                  ownerTab: 'ALLOYDB_STUDIO',
+                  ownerLabel: 'AlloyDB Mastery Studio',
                 },
                 {
                   badge: '[NEW GA · 592.0.0]',
                   title: '2. Cloud SQL Private Service Connect DNS Reconciliation (reconcile-networking)',
                   cmd: `gcloud sql instances reconcile-networking cp-pg16-primary --project=${projectId}`,
                   desc: 'New GA command in 592.0.0: reconciles Private Service Connect (PSC) DNS networking configuration for a Cloud SQL instance without instance recreation.',
-                  ownerTab: 'CLOUD_SQL_ALLOYDB',
-                  ownerLabel: 'Cloud SQL & AlloyDB Studio',
+                  ownerTab: 'CLOUD_SQL_STUDIO',
+                  ownerLabel: 'Cloud SQL Studio',
                 },
                 {
                   badge: '[NEW GA · 592.0.0]',
                   title: '3. GKE Zero-Sidecar Ambient Mesh (--enable-ambient-networking) & Dataplane V2 Migration',
                   cmd: `gcloud container clusters update cp-autopilot --project=${projectId} --region=${region} --enable-ambient-networking --enable-dataplane-v2`,
                   desc: 'Promoted --enable-ambient-networking to GA on clusters create, create-auto, and update, and added --enable-dataplane-v2 to initiate live GKE Dataplane V2 migration.',
-                  ownerTab: 'GKE_FINOPS',
+                  ownerTab: 'GKE_STUDIO',
                   ownerLabel: 'GKE Studio',
                 },
                 {

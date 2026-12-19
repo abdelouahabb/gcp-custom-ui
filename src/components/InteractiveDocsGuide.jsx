@@ -1620,7 +1620,7 @@ const DOC_SECTIONS = [
     badge: 'BILLING & APIS TAB',
     badgeColor: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30',
     icon: DollarSign,
-    targetTab: 'BILLING_APIS',
+    targetTab: 'FINOPS',
     problemSolved:
       'Google Cloud public OAuth APIs (cloudbilling.googleapis.com and billingbudgets.googleapis.com) only expose consumed credits and budget alerts—they do not expose unspent promotional credit grant balances in real time, and multi-grant deduction is too complex to infer automatically.',
     howItWorks: [
@@ -2002,7 +2002,7 @@ const DOC_SECTIONS = [
     badgeColor:
       'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
     icon: Sparkles,
-    targetTab: 'SOVEREIGN_IAM',
+    targetTab: 'SOVEREIGN_STUDIO',
     problemSolved:
       'Modifying a BigQuery table without knowing its multi-hop downstream lineage breaks executive dashboards; permanent 24/7 Owner/Editor IAM bindings violate Zero-Standing-Privilege; isolated static bucket alerts miss multi-signal SAIF toxic combinations; and manual GKE Spot/CUD node pools suffer from stockout cascades and CUD exhaustion.',
     howItWorks: [
