@@ -943,6 +943,9 @@ export default function FrontierOpsStudio({
                 onChange={(e) => setBrSelectedKey(e.target.value)}
                 className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
               >
+                {groupedBrResources.length === 0 && (
+                  <option value="">Discovering live project resources...</option>
+                )}
                 {groupedBrResources.map(([type, items]) => (
                   <optgroup key={type} label={`${type} (${items.length})`}>
                     {items.map((r) => (

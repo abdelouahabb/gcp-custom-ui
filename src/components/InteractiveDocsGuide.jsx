@@ -2392,6 +2392,32 @@ const DOC_SECTIONS = [
     billingImpact:
       'All 5 Horizon 2027 discovery, readiness, carbon, agentic audit, and scientific telemetry probes are 100% read-only ($0.00 infrastructure mutations). Synthesized mutating CLI commands require explicit operator execution in Shell.',
   },
+  {
+    id: 'frontier-ops-command-suite',
+    wave: 'SECTION 65 · FRONTIER OPS COMMAND SUITE (TIME-MACHINE GIT BLAME, RED/BLUE ARENA, WHAT-IF BLAST RADIUS & LIVE FLIGHT RECORDER)',
+    title:
+      'Frontier Ops Command Suite (/frontier-ops) — Cloud Time-Machine, Purple-Team Arena, Blast-Radius Simulator & Flight Recorder HUD',
+    badge: 'FRONTIER OPS (4 LIVE SYSTEMS)',
+    badgeColor: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
+    icon: ShieldCheck,
+    targetTab: 'FRONTIER_OPS',
+    problemSolved:
+      'Brings four zero-mock operational capabilities missing from standard cloud consoles: cryptographic GCP state snapshots with Cloud Audit Log git blame, autonomous Red-Team vs. Blue-Team posture duels, read-only cross-service blast-radius simulation, and a live 5-second telemetry oscilloscope with a non-prod spend freeze planner.',
+    howItWorks: [
+      '1. Cloud Time-Machine & Audit-Log git blame (/frontier-ops): Snapshots 9 live GCP APIs into a SHA-256 local ledger, computes semantic diffs against any prior snapshot or live state, correlates logging.googleapis.com Admin Activity Audit Logs for principalEmail attribution, and generates 1-click gcloud rollback CLIs.',
+      '2. Autonomous Red-Team vs. Blue-Team Purple Arena (/frontier-ops/purple-arena): Audits live IAM, Firewalls, GCS, Cloud Run, and API posture, runs a Gemini 4 tactical duel with round-by-round attack chains, Blue-Team countermeasures, projected score lift, collapsed Mermaid graph, and .md Dossier export.',
+      '3. Interactive What-If Blast-Radius Simulator (/frontier-ops/blast-radius): Discovers live Service Accounts, Firewalls, Cloud Run, VMs, GCS Buckets, BigQuery Datasets, Cloud SQL, IAM Principals, and Enabled APIs, rendering Tier-1/Tier-2 ripple graphs in ECharts + safe DR runbooks.',
+      '4. Live Cloud Flight Recorder HUD (/frontier-ops/flight-recorder): Polls Cloud Monitoring, BigQuery jobs, backend RSS, and local Emulator TCP health every 5s into a live oscilloscope and builds a reviewable Non-Prod Spend Freeze .sh script.',
+    ],
+    apisUsed: [
+      'GET/POST/DELETE /api/project/:id/frontier-ops/time-machine/*',
+      'POST /api/project/:id/frontier-ops/purple-arena',
+      'GET/POST /api/project/:id/frontier-ops/blast-radius/*',
+      'GET/POST /api/project/:id/frontier-ops/flight-recorder/*',
+    ],
+    billingImpact:
+      'All Time-Machine snapshots, semantic diffs, Purple-Team posture scans, Blast-Radius simulations, and Flight Recorder polls are read-only ($0.00 extra GCP resource cost). Only optional Vertex AI Gemini 4 summaries incur standard token pricing.',
+  },
 ];
 
 export default function InteractiveDocsGuide({

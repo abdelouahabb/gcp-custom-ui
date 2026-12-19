@@ -806,6 +806,25 @@ function CloudPulseCockpit() {
     if (tabId === 'BIGQUERY_STUDIO' && subId === 'TIME_MACHINE') {
       return 'FOR SYSTEM_TIME AS OF 7-Day Time-Machine';
     }
+    if (tabId === 'FRONTIER_OPS') {
+      const frontierMap = {
+        TIME_MACHINE: 'Cloud Time-Machine & Audit-Log git blame',
+        PURPLE_ARENA: 'Autonomous Red-Team vs. Blue-Team Arena',
+        BLAST_RADIUS: 'Interactive What-If Blast-Radius Simulator',
+        FLIGHT_RECORDER: 'Live Cloud Flight Recorder Telemetry HUD',
+      };
+      if (frontierMap[subId]) return frontierMap[subId];
+    }
+    if (tabId === 'HORIZON_2027') {
+      const horizonMap = {
+        AUTOPILOT: 'Autonomous Cloud Intent Autopilot',
+        READINESS_2027: '2027 Readiness & Deprecation Radar',
+        CARBON_SOVEREIGN: 'Carbon-Zero & Sovereign FinOps Arbiter',
+        AGENTIC_MESH: 'Agentic Identity Zero-Trust Mesh',
+        SCIENTIFIC_LAB: 'Scientific Hypothesis & Live A/B Lab',
+      };
+      if (horizonMap[subId]) return horizonMap[subId];
+    }
     return SUBTAB_DISPLAY_LABELS[subId] || subId;
   }, []);
 

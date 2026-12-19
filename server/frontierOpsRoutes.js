@@ -734,6 +734,16 @@ Return STRICT JSON with keys:
         id: s.name,
         label: `Cloud SQL: ${s.name} (${s.region})`,
       })),
+      ...[...new Set(st.iamBindings.map((b) => b.member))].slice(0, 30).map((member) => ({
+        type: 'IAM_PRINCIPAL',
+        id: member,
+        label: `IAM Principal: ${member}`,
+      })),
+      ...st.enabledApis.map((api) => ({
+        type: 'GCP_API',
+        id: api,
+        label: `Enabled API: ${api}`,
+      })),
     ];
 
     return res.json({ ok: true, projectId, totalResources: resources.length, resources });
@@ -873,6 +883,55 @@ Return STRICT JSON with keys:
       st.cloudRunServices.slice(0, 4).forEach((s) =>
         addImpact(2, `run_${s.name}`, `Cloud Run: ${s.name}`, 'App backend enters read/write degradation', 'APP')
       );
+    } else if (resourceType === 'IAM_PRINCIPAL') {
+      const boundRoles = st.iamBindings.filter((b) => b.member === resourceId);
+      boundRoles.forEach((b, i) =>
+        addImpact(
+          1,
+          `iam_p_${i}`,
+          `Role: ${b.role}`,
+          `Principal ${resourceId} loses ${b.role} immediately`,
+          'IAM'
+        )
+      );
+      if (boundRoles.some((b) => b.role === 'roles/owner' || b.role === 'roles/editor')) {
+        addImpact(
+          2,
+          'iam_admin_ops',
+          'Project Admin & CI/CD Control Plane',
+          'Deployment pipelines or operators relying on this principal fail authorization checks',
+          'CONTROL_PLANE'
+        );
+      }
+    } else if (resourceType === 'GCP_API') {
+      addImpact(
+        1,
+        'api_ctrl',
+        `API Endpoint: ${resourceId}`,
+        `All live control-plane & data-plane calls to ${resourceId} return 403 SERVICE_DISABLED`,
+        'API_SURFACE'
+      );
+      if (resourceId.includes('bigquery')) {
+        st.bigqueryDatasets.slice(0, 4).forEach((d) =>
+          addImpact(2, `bq_${d.id}`, `BigQuery Dataset: ${d.id}`, 'SQL queries and scheduled jobs halt', 'DATA')
+        );
+      } else if (resourceId.includes('storage')) {
+        st.buckets.slice(0, 4).forEach((b) =>
+          addImpact(2, `gcs_${b.name}`, `GCS Bucket: ${b.name}`, 'Object reads/writes fail across apps', 'STORAGE')
+        );
+      } else if (resourceId.includes('compute')) {
+        st.vms.slice(0, 4).forEach((v) =>
+          addImpact(2, `vm_${v.name}`, `Compute VM: ${v.name}`, 'VM orchestration and autoscaling APIs fail', 'COMPUTE')
+        );
+      } else {
+        addImpact(
+          2,
+          'api_downstream',
+          `Dependent Services (${st.enabledApis.length} enabled APIs)`,
+          `Any microservice or CloudPulse studio calling ${resourceId} degrades immediately`,
+          'DEPENDENCY'
+        );
+      }
     }
 
     const severity =
