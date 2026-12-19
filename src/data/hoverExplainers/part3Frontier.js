@@ -3358,6 +3358,56 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  H2027_RADAR_SEND_AUTOPILOT: {
+    badge: 'CLOSED-LOOP HANDOFF',
+    title: 'Send Live 2027 Blockers to Autonomous Intent Autopilot',
+    whatItDoes:
+      'Pre-populates Autonomous Cloud Intent Autopilot with your exact ACTION_REQUIRED and WARNING 2027 findings and switches you straight to Pillar 1 to synthesize a verified, rollback-sealed migration plan.',
+    enterpriseValue:
+      'Bridges deprecation detection directly to executable, rollback-safe remediation in one click.',
+    gcpApis: 'Cross-pillar handoff -> POST /horizon2027/autopilot-intent',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_RADAR_EXPORT_ICS: {
+    badge: 'GOOGLE CALENDAR .ICS',
+    title: 'Export 2027 Cutoff Reminders (.ics Calendar File)',
+    whatItDoes:
+      'Generates a standards-compliant RFC-5545 .ics calendar file containing all non-READY 2027 Google Cloud deprecation cutoff dates, details, and remediation CLIs.',
+    enterpriseValue:
+      'Import directly into Google Calendar or team on-call schedules so no 2027 EOL deadline is missed.',
+    gcpApis: 'Client-side RFC-5545 .ics export',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_RADAR_EXPORT_CSV: {
+    badge: 'JIRA / SHEETS .CSV',
+    title: 'Export 2027 Readiness Matrix (.csv)',
+    whatItDoes:
+      'Downloads a structured CSV containing all 10 live checks, cutoff dates, days remaining, affected resources, and remediation commands.',
+    enterpriseValue:
+      'Drop directly into Google Sheets, Jira, or Linear to track cross-team 2027 migration epics.',
+    gcpApis: 'Client-side CSV export',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_RADAR_CATEGORY: {
+    badge: 'DOMAIN FILTER',
+    title: 'Filter 2027 Cutoffs by Cloud Domain',
+    whatItDoes:
+      'Narrows the 10 live deprecation checks to a specific domain (Zero-Trust IAM, Serverless, Databases, Kubernetes, Storage & Catalog, CLI & Runtime, Post-Quantum Crypto).',
+    enterpriseValue:
+      'Lets platform, data, and security teams isolate only the 2027 cutoffs they own.',
+    gcpApis: 'Client-side domain filter',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_RADAR_RUN_AUDIT: {
+    badge: 'LIVE INLINE AUDIT',
+    title: 'Execute Read-Only Audit Command Live Inline',
+    whatItDoes:
+      'Runs this check’s safe read-only gcloud list/describe/get-iam-policy command against your active project and prints real stdout right inside the Radar card.',
+    enterpriseValue:
+      'Verifies live resource details on the spot without leaving the 2027 Readiness matrix.',
+    gcpApis: 'POST /api/project/:id/horizon2027/run-readonly-step',
+    safetyMode: 'READ_ONLY',
+  },
   H2027_BTN_RUN_SHELL: {
     badge: 'LIVE TERMINAL DISPATCH',
     title: 'Send Command Directly to CloudPulse Interactive Shell',

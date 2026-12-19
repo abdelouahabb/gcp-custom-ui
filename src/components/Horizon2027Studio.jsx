@@ -119,7 +119,10 @@ export default function Horizon2027Studio({
   const [readinessBusy, setReadinessBusy] = useState(false);
   const [readinessData, setReadinessData] = useState(null);
   const [readinessFilter, setReadinessFilter] = useState('ALL'); // ALL | ACTION_REQUIRED | WARNING | READY
+  const [readinessCategory, setReadinessCategory] = useState('ALL');
   const [readinessSort, setReadinessSort] = useState('DEADLINE'); // DEADLINE | SEVERITY
+  const [radarRunningId, setRadarRunningId] = useState('');
+  const [radarOutputMap, setRadarOutputMap] = useState({});
 
   // Pillar 3: Carbon-Zero & Sovereign Arbiter
   const [carbonBusy, setCarbonBusy] = useState(false);
@@ -738,10 +741,104 @@ export default function Horizon2027Studio({
     notify(`Exported ${projectId}-2027-readiness-fix.sh (${list.length} commands)`);
   };
 
+  const exportReadinessCalendarIcs = () => {
+    const checks = readinessData?.checks || [];
+    if (checks.length === 0) return;
+    const pending = checks.filter((c) => c.status !== 'READY');
+    const items = pending.length > 0 ? pending : checks;
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const events = items.flatMap((c) => {
+      const dt = String(c.deadline || '2027-06-01').replace(/-/g, '');
+      return [
+        'BEGIN:VEVENT',
+        `UID:${c.id}-${projectId}@cloudpulse.local`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${dt}`,
+        `SUMMARY:[GCP 2027 Cutoff · ${c.status}] ${c.title} (${projectId})`,
+        `DESCRIPTION:${String(c.detail || '').replace(/[\r\n]+/g, ' ')} | CLI: ${String(c.remediationCli || '')}`,
+        'END:VEVENT',
+      ];
+    });
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//CloudPulse 2026//2027 Readiness Radar//EN',
+      ...events,
+      'END:VCALENDAR',
+    ].join('\r\n');
+    downloadTextFile(`${projectId}-2027-cutoffs.ics`, ics, 'text/calendar');
+    notify(`Exported ${projectId}-2027-cutoffs.ics (${items.length} Google Calendar cutoff reminders)`);
+  };
+
+  const exportReadinessCsv = () => {
+    const checks = readinessData?.checks || [];
+    if (checks.length === 0) return;
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [
+      ['ID', 'Deadline', 'DaysRemaining', 'Category', 'Status', 'Title', 'Detail', 'AffectedResources', 'RemediationCLI'].join(','),
+      ...checks.map((c) =>
+        [
+          c.id,
+          c.deadline,
+          c.daysRemaining ?? '',
+          c.category,
+          c.status,
+          c.title,
+          c.detail,
+          (c.affectedResources || []).join('; '),
+          c.remediationCli || '',
+        ]
+          .map(esc)
+          .join(',')
+      ),
+    ];
+    downloadTextFile(`${projectId}-2027-readiness.csv`, rows.join('\n'), 'text/csv');
+    notify(`Exported ${projectId}-2027-readiness.csv (${checks.length} checks)`);
+  };
+
+  const sendRadarBlockersToAutopilot = () => {
+    const checks = readinessData?.checks || [];
+    const blockers = checks.filter((c) => c.status !== 'READY');
+    const summary =
+      blockers.length > 0
+        ? `Remediate my ${blockers.length} live 2027 Readiness blockers in ${projectId}: ${blockers
+            .map((b) => `${b.title} (${b.deadline})`)
+            .join('; ')}`
+        : `Verify and harden all 10 Google Cloud 2027 Readiness controls (KMS PQC, UBLA/PAP, Gen2 Cloud Run, Zero-Standing IAM) in ${projectId}`;
+    setIntentText(summary);
+    switchTab('AUTOPILOT');
+    notify('Loaded 2027 Readiness blockers into Autonomous Cloud Intent Autopilot.');
+  };
+
+  const runRadarReadOnlyAudit = async (check) => {
+    if (!projectId || !check?.remediationCli) return;
+    setRadarRunningId(check.id);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/horizon2027/run-readonly-step`,
+        { command: check.remediationCli }
+      );
+      setRadarOutputMap((prev) => ({ ...prev, [check.id]: data }));
+      notify(`Live audit completed for ${check.id} (${data?.durationMs || 0}ms).`);
+    } catch (err) {
+      fail(err, `Inline audit blocked or failed for ${check.id} (use $ Shell for mutating commands).`);
+    } finally {
+      setRadarRunningId('');
+    }
+  };
+
+  const readinessCategories = useMemo(() => {
+    const set = new Set((readinessData?.checks || []).map((c) => c.category).filter(Boolean));
+    return ['ALL', ...Array.from(set)];
+  }, [readinessData]);
+
   const filteredReadinessChecks = useMemo(() => {
     const raw = readinessData?.checks || [];
-    const filtered =
-      readinessFilter === 'ALL' ? raw : raw.filter((c) => c.status === readinessFilter);
+    const filtered = raw.filter(
+      (c) =>
+        (readinessFilter === 'ALL' || c.status === readinessFilter) &&
+        (readinessCategory === 'ALL' || c.category === readinessCategory)
+    );
     const sevOrder = { ACTION_REQUIRED: 0, WARNING: 1, READY: 2 };
     return [...filtered].sort((a, b) => {
       if (readinessSort === 'SEVERITY') {
@@ -750,7 +847,7 @@ export default function Horizon2027Studio({
       }
       return (a.daysRemaining ?? 9999) - (b.daysRemaining ?? 9999);
     });
-  }, [readinessData, readinessFilter, readinessSort]);
+  }, [readinessData, readinessFilter, readinessCategory, readinessSort]);
 
   const readinessTimelineOption = useMemo(() => {
     const checks = readinessData?.checks || [];
@@ -1455,6 +1552,15 @@ export default function Horizon2027Studio({
                   <>
                     <button
                       type="button"
+                      onClick={sendRadarBlockersToAutopilot}
+                      data-feature-id="H2027_RADAR_SEND_AUTOPILOT"
+                      className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                    >
+                      <Bot className="w-3 h-3" />
+                      <span>Plan in Autopilot</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={exportReadinessRemediationSh}
                       data-feature-id="H2027_RADAR_EXPORT_SH"
                       className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
@@ -1464,12 +1570,30 @@ export default function Horizon2027Studio({
                     </button>
                     <button
                       type="button"
+                      onClick={exportReadinessCalendarIcs}
+                      data-feature-id="H2027_RADAR_EXPORT_ICS"
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                    >
+                      <CalendarClock className="w-3 h-3" />
+                      <span>.ics</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={exportReadinessCsv}
+                      data-feature-id="H2027_RADAR_EXPORT_CSV"
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>.csv</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={exportReadinessDossier}
                       data-feature-id="H2027_BTN_EXPORT_DOSSIER"
                       className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
-                      <span>Dossier .md</span>
+                      <span>.md</span>
                     </button>
                   </>
                 )}
@@ -1574,6 +1698,19 @@ export default function Horizon2027Studio({
                     {st === 'ACTION_REQUIRED' ? 'ACTION' : st}
                   </button>
                 ))}
+                <select
+                  aria-label="Filter by Category"
+                  value={readinessCategory}
+                  onChange={(e) => setReadinessCategory(e.target.value)}
+                  data-feature-id="H2027_RADAR_CATEGORY"
+                  className="px-2 py-0.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-bold cursor-pointer"
+                >
+                  {readinessCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat === 'ALL' ? 'All Categories' : cat}
+                    </option>
+                  ))}
+                </select>
                 <button
                   type="button"
                   data-feature-id="H2027_RADAR_SORT"
@@ -1635,10 +1772,36 @@ export default function Horizon2027Studio({
                   </div>
                 </div>
                 <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{c.detail}</p>
+                {Array.isArray(c.affectedResources) && c.affectedResources.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1 font-mono text-[9.5px]">
+                    <span className="text-zinc-500 font-bold">Detected:</span>
+                    {c.affectedResources.map((resName, idx) => (
+                      <span
+                        key={idx}
+                        className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300"
+                      >
+                        {resName}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 {c.remediationCli && (
                   <div className="flex items-center justify-between gap-2 p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px]">
                     <code className="truncate">{c.remediationCli}</code>
                     <div className="flex items-center gap-1 shrink-0">
+                      {/^gcloud\s+.*\b(list|describe|get-iam-policy|search|version)\b/.test(
+                        c.remediationCli
+                      ) && (
+                        <button
+                          type="button"
+                          disabled={radarRunningId === c.id}
+                          data-feature-id="H2027_RADAR_RUN_AUDIT"
+                          onClick={() => runRadarReadOnlyAudit(c)}
+                          className="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold cursor-pointer disabled:opacity-50"
+                        >
+                          {radarRunningId === c.id ? 'Auditing...' : 'Run Audit'}
+                        </button>
+                      )}
                       {typeof onRunInShell === 'function' && (
                         <button
                           type="button"
@@ -1658,6 +1821,17 @@ export default function Horizon2027Studio({
                         Copy
                       </button>
                     </div>
+                  </div>
+                )}
+                {radarOutputMap[c.id] && (
+                  <div className="rounded-lg border border-sky-500/30 bg-zinc-950 p-2 font-mono text-[10px]">
+                    <div className="text-sky-300 font-bold mb-1">
+                      Live Audit Output ({radarOutputMap[c.id].success ? 'EXIT 0' : 'NON-ZERO'} ·{' '}
+                      {radarOutputMap[c.id].durationMs}ms)
+                    </div>
+                    <pre className="text-zinc-200 overflow-x-auto max-h-40 whitespace-pre-wrap">
+                      {radarOutputMap[c.id].stdout || radarOutputMap[c.id].stderr || '(empty output)'}
+                    </pre>
                   </div>
                 )}
               </div>

@@ -867,6 +867,7 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       category: 'Serverless',
       title: 'Cloud Functions Runtime Modernization (Python 3.10 / Node 18 EOL)',
       status: legacyFuncs.length > 0 ? 'ACTION_REQUIRED' : 'READY',
+      affectedResources: legacyFuncs.map((f) => `${f.name?.split('/').pop()} (${f.buildConfig?.runtime})`),
       detail:
         legacyFuncs.length > 0
           ? `${legacyFuncs.length} function(s) running deprecated runtimes: ${legacyFuncs.map((f) => f.name?.split('/').pop()).join(', ')}.`
@@ -885,6 +886,7 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       category: 'Databases',
       title: 'Cloud SQL / AlloyDB Engine Currency (PG 16–18 & MySQL 8.4)',
       status: legacySqls.length > 0 ? 'ACTION_REQUIRED' : 'READY',
+      affectedResources: legacySqls.map((s) => `${s.name} (${s.databaseVersion})`),
       detail:
         legacySqls.length > 0
           ? `${legacySqls.length} Cloud SQL instance(s) on legacy versions: ${legacySqls.map((s) => `${s.name} (${s.databaseVersion})`).join(', ')}.`
@@ -901,6 +903,7 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       category: 'Kubernetes',
       title: 'GKE Release Channels & Declarative --target-node-version (SDK 596)',
       status: unchanneledGke.length > 0 ? 'WARNING' : 'READY',
+      affectedResources: unchanneledGke.map((c) => `${c.name} (${c.location})`),
       detail:
         unchanneledGke.length > 0
           ? `${unchanneledGke.length} cluster(s) lack an automatic GKE release channel.`
@@ -911,7 +914,10 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
     // 5. IAM Standing Privilege (Owner / Editor sprawl on human or SA principals)
     const bindings = Array.isArray(iamRes?.bindings) ? iamRes.bindings : [];
     const broadBindings = bindings.filter((b) => b.role === 'roles/owner' || b.role === 'roles/editor');
-    const broadMembersCount = broadBindings.reduce((acc, b) => acc + (b.members?.length || 0), 0);
+    const broadMembersList = broadBindings.flatMap((b) =>
+      (b.members || []).map((m) => `${m} (${b.role.replace('roles/', '')})`)
+    );
+    const broadMembersCount = broadMembersList.length;
     const saCount = Array.isArray(saRes?.accounts) ? saRes.accounts.length : 0;
     addCheck({
       id: 'IAM_ZERO_STANDING_2027',
@@ -919,8 +925,9 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       category: 'Zero-Trust IAM',
       title: 'Zero-Standing-Privilege (PAM JIT Replacing Owner/Editor Sprawl)',
       status: broadMembersCount > 4 ? 'WARNING' : 'READY',
+      affectedResources: broadMembersList.slice(0, 8),
       detail: `${broadMembersCount} standing Owner/Editor binding(s) across ${saCount} service account(s) in ${projectId}.`,
-      remediationCli: `gcloud pam check-onboarding-status --project=${projectId} --location=global --quiet`,
+      remediationCli: `gcloud projects get-iam-policy ${projectId} --flatten="bindings[].members" --filter="bindings.role:(roles/owner OR roles/editor)" --format="table(bindings.role,bindings.members)" --quiet`,
     });
 
     // 6. gsutil March 2027 Unbundling & Data Catalog Removal
@@ -1010,6 +1017,7 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       title: 'Cloud Run Gen2 Execution Environment & Direct VPC Egress',
       status: gen1Run.length > 0 ? 'WARNING' : 'READY',
       ownerTab: 'CLOUD_RUN',
+      affectedResources: gen1Run.map((s) => s.name?.split('/').pop()),
       detail:
         gen1Run.length > 0
           ? `${gen1Run.length} Cloud Run service(s) pinned to legacy Gen1 sandbox: ${gen1Run.map((s) => s.name?.split('/').pop()).join(', ')}.`
@@ -1031,6 +1039,7 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       title: 'Cloud Storage Uniform Bucket-Level Access (UBLA) & Public Access Prevention',
       status: legacyAclBuckets.length > 0 ? 'ACTION_REQUIRED' : 'READY',
       ownerTab: 'CLOUD_STORAGE',
+      affectedResources: legacyAclBuckets.slice(0, 8).map((b) => `gs://${b.name}`),
       detail:
         legacyAclBuckets.length > 0
           ? `${legacyAclBuckets.length} of ${gcsBuckets.length} bucket(s) lack enforced UBLA or PAP: ${legacyAclBuckets.slice(0, 4).map((b) => b.name).join(', ')}.`
