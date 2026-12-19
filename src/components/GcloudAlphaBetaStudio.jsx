@@ -31,11 +31,11 @@ export function ReleaseTrackBadge({ track = 'ALPHA' }) {
   if (normalized === 'GA') {
     return (
       <span
-        title="Google Cloud GA Track (Promoted in SDK 592.0.0 · 2026.10.30): Production General Availability command group."
+        title="Google Cloud GA Track: Production General Availability command group."
         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shrink-0"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-        <span>[GA · PROMOTED 592.0.0]</span>
+        <span>[GA · PROMOTED]</span>
       </span>
     );
   }
@@ -53,7 +53,7 @@ export function ReleaseTrackBadge({ track = 'ALPHA' }) {
   if (normalized === 'ALPHA_AND_BETA') {
     return (
       <span
-        title="Combined Google Cloud GA + BETA + ALPHA Track (SDK 592.0.0)"
+        title="Combined Google Cloud GA + BETA + ALPHA Track"
         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/40 shrink-0"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
@@ -1916,8 +1916,9 @@ export default function GcloudAlphaBetaStudio({
               onChange={(e) => setWaveFilter(e.target.value)}
               className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
             >
-              <option value="ALL">Domain: All CLI Suites (11)</option>
-              <option value="WAVE_7">NEW SDK 595.0.0 GA/Beta Upgrades (1)</option>
+              <option value="ALL">Domain: All CLI Suites ({STUDIO_TABS.length})</option>
+              <option value="WAVE_8">NEW SDK 596.0.1 GA/Beta Upgrades (1)</option>
+              <option value="WAVE_7">SDK 595.0.0 GA/Beta Upgrades (1)</option>
               <option value="WAVE_6">SDK 594.0.0 GA/Beta Upgrades (1)</option>
               <option value="WAVE_5">SDK 592.0.0 GA/Beta Upgrades (1)</option>
               <option value="WAVE_4">SDK 591.0.0 GA/Beta Upgrades (1)</option>
@@ -1933,7 +1934,7 @@ export default function GcloudAlphaBetaStudio({
               className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
             >
               <option value="ALL">Track: All Tracks</option>
-              <option value="GA">Track: [GA 595.0.0]</option>
+              <option value="GA">Track: [GA {overview?.sdk?.coreVersion || '596.0.1'}]</option>
               <option value="BETA">Track: [BETA] Only</option>
               <option value="ALPHA">Track: [ALPHA] Only</option>
             </select>
@@ -1987,21 +1988,27 @@ export default function GcloudAlphaBetaStudio({
                   <Icon className="w-4 h-4 shrink-0 opacity-80" />
                   <span
                     className={`text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded-full ${
-                      tab.wave === 'WAVE_7'
-                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                      isActive
+                        ? 'bg-zinc-950/15 text-zinc-950 border border-zinc-950/30'
+                        : tab.wave === 'WAVE_8'
+                        ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40'
+                        : tab.wave === 'WAVE_7'
+                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40'
                         : tab.wave === 'WAVE_6'
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40'
                         : tab.wave === 'WAVE_5'
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40'
                         : tab.wave === 'WAVE_3'
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40'
                         : tab.wave === 'WAVE_2'
-                        ? 'bg-blue-500/20 text-blue-400 border border-blue-500/40'
-                        : 'bg-zinc-500/15 text-zinc-400 border border-zinc-500/30'
+                        ? 'bg-blue-500/20 text-blue-600 dark:text-blue-300 border border-blue-500/40'
+                        : 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-400 border border-zinc-500/30'
                     }`}
                   >
-                    {tab.wave === 'WAVE_7'
-                      ? 'NEW 595.0.0'
+                    {tab.wave === 'WAVE_8'
+                      ? 'NEW 596.0.1'
+                      : tab.wave === 'WAVE_7'
+                      ? 'SDK 595.0.0'
                       : tab.wave === 'WAVE_6'
                       ? 'SDK 594.0.0'
                       : tab.wave === 'WAVE_5'
@@ -6741,7 +6748,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
               <div className="flex items-center gap-2">
                 <ReleaseTrackBadge track="GA" />
                 <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-                  Google Cloud SDK {overview?.sdk?.coreVersion || '595.0.0'} (2026-12-08) — 8-Pillar New Upgrades Probe
+                  Google Cloud SDK 595.0.0 (2026-12-08) — 8-Pillar Upgrades Probe
                 </h3>
               </div>
               <button
@@ -6765,7 +6772,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
               Executes 8 live CLI probes and command synthesizers for the newly
               promoted capabilities in{' '}
               <code className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                Google Cloud SDK {overview?.sdk?.coreVersion || '595.0.0'} (core {overview?.sdk?.alphaVersion || '2026.12.04'} · kubectl {overview?.sdk?.kubectlVersion || '1.36.6'} · bq {overview?.sdk?.bqVersion || '2.1.42'} · Python {overview?.sdk?.pythonVersion || '3.14.10'})
+                Google Cloud SDK 595.0.0 (core 2026.12.04 · kubectl 1.36.6 · bq 2.1.42 · Python 3.14.10)
               </code>
               :
             </p>
@@ -6883,7 +6890,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
           {/* Right 5 Cols: SDK 595.0.0 Breaking Changes, gocloud Go CLI Preview & Component Matrix */}
           <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-3 text-xs">
             <h4 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
-              SDK {overview?.sdk?.coreVersion || '595.0.0'} (2026-12-08) Breaking Changes &amp; Installed Matrix
+              SDK 595.0.0 (2026-12-08) Breaking Changes &amp; Component Matrix
             </h4>
             <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1.5">
               <div className="font-bold text-rose-700 dark:text-rose-300">
@@ -6901,7 +6908,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 2. Live Installed Component Upgrades (2026.12.04)
               </div>
               <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
-                • Google Cloud SDK: <strong>{overview?.sdk?.coreVersion || '595.0.0'}</strong> (core / alpha / beta {overview?.sdk?.alphaVersion || '2026.12.04'})<br />
+                • Google Cloud SDK: <strong>595.0.0</strong> (core / alpha / beta 2026.12.04)<br />
                 • Bundled Python: <strong>{overview?.sdk?.pythonVersion || '3.14.10'}</strong> (OpenSSL 3.5.10 + cryptography 50.0.2 / OpenSSL 4.0.3)<br />
                 • bq: <strong>{overview?.sdk?.bqVersion || '2.1.42'}</strong> (Google Auth default for SA impersonation &amp; GCE)<br />
                 • kubectl: <strong>{overview?.sdk?.kubectlVersion || '1.36.6'}</strong> (CVE-2026-128085 patched; supports up to 1.37.3) · Cloud SQL Proxy <strong>2.28.2</strong> · Config Connector <strong>1.162.0</strong>

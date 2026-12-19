@@ -71679,14 +71679,14 @@ spec:
         {
           match: 'ai semantic-governance-policies',
           api: 'aiplatform.googleapis.com',
-          studio: 'VERTEX_AI',
-          studioLabel: 'Vertex AI Semantic Governance Studio',
+          studio: 'CLOUD_NEXUS',
+          studioLabel: 'Vertex AI Arena & Semantic Governance',
           defaultListArgs: ['ai', 'semantic-governance-policies', 'list', `--location=${region || 'us-central1'}`],
         },
         {
           match: 'filestore',
           api: 'file.googleapis.com',
-          studio: 'STORAGE',
+          studio: 'CLOUD_STORAGE',
           studioLabel: 'Cloud Storage & Filestore Volume Pools',
           defaultListArgs: ['beta', 'filestore', 'volume-pools', 'list', `--location=${region || 'us-central1'}`],
         },
