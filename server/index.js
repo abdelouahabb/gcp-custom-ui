@@ -6798,6 +6798,55 @@ app.post('/api/project/:projectId/vms/:vmName/cve-scan', async (req, res) => {
             })
           );
 
+          // Exact Debian/Ubuntu dpkg version comparator (handles epoch:upstream-rev and '~' tilde ordering)
+          const compareDebSegment = (aStr, bStr) => {
+            const charOrder = (ch) => {
+              if (!ch) return 0;
+              if (ch === '~') return -1;
+              if (/[A-Za-z]/.test(ch)) return ch.charCodeAt(0);
+              return ch.charCodeAt(0) + 256;
+            };
+            let i = 0;
+            let j = 0;
+            while (i < aStr.length || j < bStr.length) {
+              while (
+                (i < aStr.length && !/\d/.test(aStr[i])) ||
+                (j < bStr.length && !/\d/.test(bStr[j]))
+              ) {
+                const ca = i < aStr.length && !/\d/.test(aStr[i]) ? aStr[i++] : '';
+                const cb = j < bStr.length && !/\d/.test(bStr[j]) ? bStr[j++] : '';
+                const diff = charOrder(ca) - charOrder(cb);
+                if (diff !== 0) return diff;
+              }
+              let na = '';
+              let nb = '';
+              while (i < aStr.length && /\d/.test(aStr[i])) na += aStr[i++];
+              while (j < bStr.length && /\d/.test(bStr[j])) nb += bStr[j++];
+              const numDiff = BigInt(na || '0') - BigInt(nb || '0');
+              if (numDiff !== 0n) return numDiff > 0n ? 1 : -1;
+            }
+            return 0;
+          };
+          const compareDebVersion = (aRaw, bRaw) => {
+            const parse = (v) => {
+              const s = String(v || '').trim();
+              const colonIdx = s.indexOf(':');
+              const epoch = colonIdx >= 0 ? BigInt(s.slice(0, colonIdx) || '0') : 0n;
+              const rest = colonIdx >= 0 ? s.slice(colonIdx + 1) : s;
+              const dashIdx = rest.lastIndexOf('-');
+              const upstream = dashIdx >= 0 ? rest.slice(0, dashIdx) : rest;
+              const rev = dashIdx >= 0 ? rest.slice(dashIdx + 1) : '';
+              return { epoch, upstream, rev };
+            };
+            const pa = parse(aRaw);
+            const pb = parse(bRaw);
+            if (pa.epoch !== pb.epoch) return pa.epoch > pb.epoch ? 1 : -1;
+            const upDiff = compareDebSegment(pa.upstream, pb.upstream);
+            if (upDiff !== 0) return upDiff;
+            return compareDebSegment(pa.rev, pb.rev);
+          };
+
+          const ecoLower = String(osvEcosystemUsed || '').toLowerCase();
           toFetch.forEach((item, i) => {
             const detail = detailsArr[i]?.status === 'fulfilled' ? detailsArr[i].value : null;
             const cveAlias =
@@ -6812,9 +6861,27 @@ app.post('/api/project/:projectId/vms/:vmName/cve-scan', async (req, res) => {
             const severity = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].includes(rawSev) ? rawSev : 'MEDIUM';
             const cvssScore =
               severity === 'CRITICAL' ? 9.1 : severity === 'HIGH' ? 7.5 : severity === 'MEDIUM' ? 5.3 : 3.1;
+
+            // Match ONLY the exact (ecosystem, package) affected entry — never pull fixed
+            // versions from other Ubuntu releases (e.g. 22.04/24.04) or sibling packages (e.g. python3.12).
+            const pkgLower = item.pkg.name.toLowerCase();
+            const affectedList = Array.isArray(detail?.affected) ? detail.affected : [];
+            const matchedAffected = affectedList.find((aff) => {
+              const affEco = String(aff?.package?.ecosystem || '').toLowerCase();
+              if (affEco !== ecoLower) return false;
+              const affPkg = String(aff?.package?.name || '').toLowerCase();
+              if (affPkg === pkgLower) return true;
+              const bins = aff?.ecosystem_specific?.binaries;
+              return Boolean(
+                bins &&
+                  typeof bins === 'object' &&
+                  Object.keys(bins).some((b) => b.toLowerCase() === pkgLower)
+              );
+            });
+
             let fixedVer = '';
-            for (const aff of Array.isArray(detail?.affected) ? detail.affected : []) {
-              for (const rng of Array.isArray(aff?.ranges) ? aff.ranges : []) {
+            if (matchedAffected) {
+              for (const rng of Array.isArray(matchedAffected.ranges) ? matchedAffected.ranges : []) {
                 const fx = (rng?.events || []).find((ev) => ev?.fixed)?.fixed;
                 if (fx) {
                   fixedVer = String(fx).trim();
@@ -6822,7 +6889,16 @@ app.post('/api/project/:projectId/vms/:vmName/cve-scan', async (req, res) => {
                 }
               }
             }
-            const isOsvPatchable = Boolean(fixedVer && fixedVer !== item.pkg.version);
+
+            // If a fixed version exists for this exact distro+package and installed >= fixed,
+            // the VM is already patched — drop the false positive completely.
+            if (fixedVer && compareDebVersion(item.pkg.version, fixedVer) >= 0) {
+              return;
+            }
+
+            const isOsvPatchable = Boolean(
+              fixedVer && compareDebVersion(item.pkg.version, fixedVer) < 0
+            );
             if (isOsvPatchable && /^[a-z0-9][a-z0-9.+_-]*$/i.test(item.pkg.name)) {
               upgradableSet.add(item.pkg.name);
             }
@@ -6832,7 +6908,7 @@ app.post('/api/project/:projectId/vms/:vmName/cve-scan', async (req, res) => {
               cvssV3Score: cvssScore,
               packageName: item.pkg.name,
               installedVersion: item.pkg.version,
-              fixedVersion: isOsvPatchable ? fixedVer : 'No fix yet',
+              fixedVersion: isOsvPatchable ? fixedVer : 'Awaiting distro fix',
               patchable: isOsvPatchable,
               packageType: 'apt',
               source: 'OSV_DEV',
