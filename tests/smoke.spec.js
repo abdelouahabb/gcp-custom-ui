@@ -244,7 +244,7 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('2027 Horizon Studio (/horizon-2027) renders all 4 live pillars with zero runtime errors', async ({
+  test('2027 Horizon Studio (/horizon-2027) renders all 5 live pillars with zero runtime errors', async ({
     page,
     request,
   }) => {
@@ -290,9 +290,12 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
       page.getByText(/Interactive AI Semantic Governance Policy Builder/i)
     ).toBeVisible();
 
-    // Switch to Scientific Hypothesis Lab -> run real live A/B Welch's t-test experiment
+    // Switch to Scientific Hypothesis Lab -> verify A/B target pickers, Swap button & live Welch's t-test
     await page.getByRole('button', { name: /Scientific Hypothesis Lab/i }).click();
     await expect(page).toHaveURL(/\/horizon-2027\/lab$/);
+    await expect(page.getByLabel('Select Target A Endpoint')).toBeVisible();
+    await expect(page.getByLabel('Select Target B Endpoint')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Swap A \/ B/i })).toBeVisible();
     await page.getByTestId('h2027-run-experiment-btn').click();
     await expect(page.getByTestId('h2027-experiment-result')).toContainText(/Welch's t-stat/i);
     await expect(page.getByTestId('h2027-experiment-result')).toContainText(/p =/i);

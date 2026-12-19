@@ -898,10 +898,10 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
           { timeout: 5000 }
         ),
         gcpFetch(
-          `https://serviceusage.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/services?filter=state:ENABLED&pageSize=100`,
+          `https://serviceusage.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/services?filter=state:ENABLED&pageSize=200`,
           token,
           projectId,
-          { timeout: 5000 }
+          { timeout: 6000 }
         ),
       ]);
 
@@ -931,32 +931,23 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       }
 
       if (svcRes.status === 'fulfilled') {
-        const preferredApis = [
-          'storage.googleapis.com',
-          'compute.googleapis.com',
-          'bigquery.googleapis.com',
-          'run.googleapis.com',
-          'alloydb.googleapis.com',
-          'sqladmin.googleapis.com',
-          'container.googleapis.com',
-          'aiplatform.googleapis.com',
-          'dataplex.googleapis.com',
-          'modelarmor.googleapis.com',
-        ];
-        const enabledNames = new Set(
-          (svcRes.value?.services || [])
-            .map((s) => String(s.config?.name || s.name || '').split('/').pop())
-            .filter(Boolean)
-        );
-        for (const api of preferredApis) {
-          if (enabledNames.has(api)) {
-            const url = api === 'storage.googleapis.com' ? 'https://storage.googleapis.com/generate_204' : `https://${api}/`;
-            pushTarget({
-              label: `Enabled API: ${api.replace('.googleapis.com', '')}`,
-              url,
-              kind: 'GCP_API',
-            });
-          }
+        const enabledServices = (Array.isArray(svcRes.value?.services) ? svcRes.value.services : [])
+          .map((s) => {
+            const api = String(s.config?.name || s.name || '').split('/').pop();
+            const title = String(s.config?.title || '').trim();
+            return { api, title };
+          })
+          .filter((item) => item.api && item.api.endsWith('.googleapis.com'))
+          .sort((a, b) => (a.title || a.api).localeCompare(b.title || b.api));
+
+        for (const { api, title } of enabledServices) {
+          const shortName = api.replace(/\.googleapis\.com$/, '');
+          const url = api === 'storage.googleapis.com' ? 'https://storage.googleapis.com/generate_204' : `https://${api}/`;
+          pushTarget({
+            label: title ? `${title} (${shortName})` : `Enabled API: ${shortName}`,
+            url,
+            kind: 'GCP_API',
+          });
         }
       }
     }
@@ -969,7 +960,8 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
     return res.json({
       ok: true,
       projectId,
-      targets: discovered.slice(0, 14),
+      totalCount: discovered.length,
+      targets: discovered,
     });
   });
 

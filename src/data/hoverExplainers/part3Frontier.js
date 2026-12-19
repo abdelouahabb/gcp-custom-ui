@@ -3198,4 +3198,94 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/horizon2027/scientific-experiment (hypothesis)',
     safetyMode: 'READ_ONLY',
   },
+  H2027_BTN_INTENT_PRESET: {
+    badge: 'AUTOPILOT PRESET',
+    title: 'Load Architectural Intent Preset',
+    whatItDoes:
+      'Populates the Autonomous Intent Autopilot prompt with a production-grade 2027 cloud architecture objective ready for live estate-grounded planning.',
+    enterpriseValue:
+      'Accelerates multi-service architecture planning without writing prompts from scratch.',
+    gcpApis: 'Client-side preset loader',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_VERIFY_STEP: {
+    badge: 'LIVE SDK 596 VERIFIER',
+    title: 'Verify Autopilot Step Against Installed gcloud CLI',
+    whatItDoes:
+      'Validates the synthesized gcloud command syntax and flags live against your local Google Cloud SDK 596.0.1 manpages before execution.',
+    enterpriseValue:
+      'Catches hallucinated or deprecated CLI flags before a single command touches production.',
+    gcpApis: 'POST /api/project/:id/horizon2027/verify-step',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_RUN_SHELL: {
+    badge: 'LIVE TERMINAL DISPATCH',
+    title: 'Send Command Directly to CloudPulse Interactive Shell',
+    whatItDoes:
+      'Dispatches the exact verified gcloud command into the embedded Xterm.js shell so you can inspect and execute it against your active project.',
+    enterpriseValue:
+      'Zero-friction handoff from AI/telemetry diagnosis to audited terminal execution.',
+    gcpApis: 'Embedded Xterm.js WebSocket Shell',
+    safetyMode: 'MUTATION_GATED',
+  },
+  H2027_BTN_COPY_CLI: {
+    badge: 'CLIPBOARD COPY',
+    title: 'Copy Verified gcloud CLI Command',
+    whatItDoes:
+      'Copies the exact project-scoped gcloud command to your system clipboard for CI/CD pipelines, runbooks, or peer review.',
+    enterpriseValue:
+      'Eliminates manual transcription errors across incident response and migration workflows.',
+    gcpApis: 'Navigator Clipboard API',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_OPEN_STUDIO: {
+    badge: 'CROSS-STUDIO DEEP LINK',
+    title: 'Jump to Owning CloudPulse Studio',
+    whatItDoes:
+      'Navigates directly to the specialized CloudPulse studio responsible for remediating this finding (e.g., IAM Surgeon, Sovereign Shield, Compute, or SQL).',
+    enterpriseValue:
+      'Cuts mean-time-to-remediation by linking every audit finding directly to its live operational control plane.',
+    gcpApis: 'Client-side SPA Router',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_CARBON_FILTER: {
+    badge: 'SOVEREIGNTY FILTER',
+    title: 'Filter Carbon-Zero Regions by Jurisdiction & CFE%',
+    whatItDoes:
+      'Filters the live Google Cloud CFE% × gCO2/kWh region matrix by All Regions, EU Sovereign (GDPR/DORA), US Low-Carbon, or 90%+ Carbon-Free Energy.',
+    enterpriseValue:
+      'Identifies greenest compliant deployment regions without violating data-residency mandates.',
+    gcpApis: 'Client-side region filter over live CFE matrix',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_SET_DEFAULT_REGION: {
+    badge: 'DEFAULT REGION CLI',
+    title: 'Copy gcloud Default Region Command',
+    whatItDoes:
+      'Copies `gcloud config set compute/region <region> --quiet` for this low-carbon region so future CLI deployments default to it.',
+    enterpriseValue:
+      'Makes carbon-aware region selection effortless across developer workstations.',
+    gcpApis: 'gcloud config set compute/region',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_RESET_HYPOTHESIS: {
+    badge: 'AUTO-SYNC RESET',
+    title: 'Restore Auto-Synced Test Assertion',
+    whatItDoes:
+      'Clears your manual hypothesis override and re-links the Test Assertion field to dynamically track Target A, Target B, and the p95 SLO threshold.',
+    enterpriseValue:
+      'Prevents stale hypothesis text from remaining attached after you switch A/B endpoints.',
+    gcpApis: 'Client-side state reset',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_BTN_CLEAR_EXP_HISTORY: {
+    badge: 'EXPERIMENT LEDGER',
+    title: 'Clear Local Experiment History Ledger',
+    whatItDoes:
+      'Clears the browser-persisted A/B telemetry run history for this project without affecting any cloud resources.',
+    enterpriseValue:
+      'Lets you start a clean benchmark series before exporting or presenting results.',
+    gcpApis: 'LocalStorage (cp_h2027_exp_<projectId>)',
+    safetyMode: 'READ_ONLY',
+  },
 };

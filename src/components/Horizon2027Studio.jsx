@@ -812,6 +812,7 @@ export default function Horizon2027Studio({
               <button
                 key={idx}
                 type="button"
+                data-feature-id="H2027_BTN_INTENT_PRESET"
                 onClick={() => setIntentText(sample)}
                 className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-[10.5px] font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
@@ -904,6 +905,7 @@ export default function Horizon2027Studio({
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
+                            data-feature-id="H2027_BTN_VERIFY_STEP"
                             disabled={verifyingStepId === st.id}
                             onClick={() => verifyAutopilotStep(st)}
                             className="px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-bold cursor-pointer disabled:opacity-50"
@@ -913,6 +915,7 @@ export default function Horizon2027Studio({
                           {typeof onRunInShell === 'function' && (
                             <button
                               type="button"
+                              data-feature-id="H2027_BTN_RUN_SHELL"
                               onClick={() => onRunInShell(st.command)}
                               className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-mono font-bold cursor-pointer"
                             >
@@ -921,6 +924,7 @@ export default function Horizon2027Studio({
                           )}
                           <button
                             type="button"
+                            data-feature-id="H2027_BTN_COPY_CLI"
                             onClick={() => copyCli(st.command, st.id)}
                             className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-bold cursor-pointer"
                           >
@@ -1049,6 +1053,7 @@ export default function Horizon2027Studio({
                     {typeof onNavigateTab === 'function' && c.ownerTab && (
                       <button
                         type="button"
+                        data-feature-id="H2027_BTN_OPEN_STUDIO"
                         onClick={() => onNavigateTab(c.ownerTab)}
                         className="px-1.5 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-bold cursor-pointer"
                       >
@@ -1065,6 +1070,7 @@ export default function Horizon2027Studio({
                       {typeof onRunInShell === 'function' && (
                         <button
                           type="button"
+                          data-feature-id="H2027_BTN_RUN_SHELL"
                           onClick={() => onRunInShell(c.remediationCli)}
                           className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold cursor-pointer"
                         >
@@ -1073,6 +1079,7 @@ export default function Horizon2027Studio({
                       )}
                       <button
                         type="button"
+                        data-feature-id="H2027_BTN_COPY_CLI"
                         onClick={() => copyCli(c.remediationCli, c.id)}
                         className="px-2 py-0.5 rounded bg-zinc-800 text-white cursor-pointer"
                       >
@@ -1132,6 +1139,7 @@ export default function Horizon2027Studio({
                   <button
                     key={f.id}
                     type="button"
+                    data-feature-id="H2027_BTN_CARBON_FILTER"
                     onClick={() => setCarbonFilter(f.id)}
                     className={`px-2.5 py-1 rounded-md border font-bold cursor-pointer ${
                       carbonFilter === f.id
@@ -1199,6 +1207,7 @@ export default function Horizon2027Studio({
                       </span>
                       <button
                         type="button"
+                        data-feature-id="H2027_BTN_SET_DEFAULT_REGION"
                         onClick={() =>
                           copyCli(
                             `gcloud config set compute/region ${r.region} --quiet`,
@@ -1247,6 +1256,7 @@ export default function Horizon2027Studio({
                             {typeof onRunInShell === 'function' && (
                               <button
                                 type="button"
+                                data-feature-id="H2027_BTN_RUN_SHELL"
                                 onClick={() => onRunInShell(w.migrationCli)}
                                 className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
                               >
@@ -1255,6 +1265,7 @@ export default function Horizon2027Studio({
                             )}
                             <button
                               type="button"
+                              data-feature-id="H2027_BTN_COPY_CLI"
                               onClick={() => copyCli(w.migrationCli, `${w.name} migration`)}
                               className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-bold cursor-pointer"
                             >
@@ -1338,6 +1349,7 @@ export default function Horizon2027Studio({
                       {typeof onRunInShell === 'function' && (
                         <button
                           type="button"
+                          data-feature-id="H2027_BTN_RUN_SHELL"
                           onClick={() => onRunInShell(p.enableCommand)}
                           className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
                         >
@@ -1346,6 +1358,7 @@ export default function Horizon2027Studio({
                       )}
                       <button
                         type="button"
+                        data-feature-id="H2027_BTN_COPY_CLI"
                         onClick={() => copyCli(p.enableCommand, p.serviceApi)}
                         className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                       >
@@ -1367,6 +1380,7 @@ export default function Horizon2027Studio({
                   {typeof onNavigateTab === 'function' && (
                     <button
                       type="button"
+                      data-feature-id="H2027_BTN_OPEN_STUDIO"
                       onClick={() => onNavigateTab('SOVEREIGN_STUDIO')}
                       className="px-2 py-0.5 rounded bg-blue-600/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
                     >
@@ -1388,6 +1402,7 @@ export default function Horizon2027Studio({
                         </div>
                         <button
                           type="button"
+                          data-feature-id="H2027_BTN_COPY_CLI"
                           onClick={() => copyCli(revokeCli, 'revoke binding CLI')}
                           className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-bold cursor-pointer shrink-0"
                         >
@@ -1457,6 +1472,7 @@ export default function Horizon2027Studio({
                 {typeof onRunInShell === 'function' && (
                   <button
                     type="button"
+                    data-feature-id="H2027_BTN_RUN_SHELL"
                     onClick={() => onRunInShell(synthesizedPolicyCli)}
                     className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold cursor-pointer"
                   >
@@ -1465,6 +1481,7 @@ export default function Horizon2027Studio({
                 )}
                 <button
                   type="button"
+                  data-feature-id="H2027_BTN_COPY_CLI"
                   onClick={() => copyCli(synthesizedPolicyCli, 'Semantic Governance policy CLI')}
                   className="px-2 py-0.5 rounded bg-zinc-800 text-white cursor-pointer"
                 >
@@ -1677,6 +1694,7 @@ export default function Horizon2027Studio({
               {expCustomHypothesis.trim() && (
                 <button
                   type="button"
+                  data-feature-id="H2027_BTN_RESET_HYPOTHESIS"
                   onClick={() => setExpCustomHypothesis('')}
                   className="text-amber-600 dark:text-amber-400 hover:underline font-bold cursor-pointer"
                 >
@@ -1831,6 +1849,7 @@ export default function Horizon2027Studio({
                 </span>
                 <button
                   type="button"
+                  data-feature-id="H2027_BTN_CLEAR_EXP_HISTORY"
                   onClick={() => {
                     setExpHistory([]);
                     try {
