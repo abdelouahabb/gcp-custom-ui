@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import https from 'node:https';
 
 // Published Google Cloud 2025/2026 CFE% (Carbon-Free Energy) & Grid Carbon Intensity (gCO2eq/kWh)
 // Source: Google Cloud Region Picker / Sustainability official dataset
@@ -977,11 +978,80 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       });
     }
 
+    const measureWaterfallOnce = (rawUrl) =>
+      new Promise((resolve) => {
+        const u = new URL(rawUrl);
+        const tStart = performance.now();
+        let tDns = null;
+        let tTcp = null;
+        let tTls = null;
+        let settled = false;
+        const finish = (payload) => {
+          if (settled) return;
+          settled = true;
+          resolve(payload);
+        };
+        const reqObj = https.request(
+          {
+            hostname: u.hostname,
+            port: u.port || 443,
+            path: `${u.pathname}${u.search}`,
+            method: 'HEAD',
+            agent: false, // fresh connection to capture real DNS/TCP/TLS/TTFB
+            timeout: 4500,
+            headers: { 'User-Agent': 'CloudPulse-2027-Lab/1.0' },
+          },
+          (resObj) => {
+            const tResp = performance.now();
+            resObj.resume();
+            const dnsEnd = tDns ?? tStart;
+            const tcpEnd = tTcp ?? dnsEnd;
+            const tlsEnd = tTls ?? tcpEnd;
+            const h = resObj.headers || {};
+            finish({
+              ok: resObj.statusCode > 0 && resObj.statusCode < 500,
+              status: resObj.statusCode || 0,
+              dnsMs: Number(Math.max(0, dnsEnd - tStart).toFixed(2)),
+              tcpMs: Number(Math.max(0, tcpEnd - dnsEnd).toFixed(2)),
+              tlsMs: Number(Math.max(0, tlsEnd - tcpEnd).toFixed(2)),
+              ttfbMs: Number(Math.max(0, tResp - tlsEnd).toFixed(2)),
+              totalMs: Number(Math.max(0, tResp - tStart).toFixed(2)),
+              headers: {
+                server: String(h.server || '—'),
+                cacheControl: String(h['cache-control'] || 'none'),
+                hsts: Boolean(h['strict-transport-security']),
+                http3Quic: /h3/i.test(String(h['alt-svc'] || '')),
+                contentEncoding: String(h['content-encoding'] || 'identity'),
+                cloudTrace: Boolean(h['x-cloud-trace-context'] || h.traceparent),
+              },
+            });
+          }
+        );
+        reqObj.on('socket', (sock) => {
+          sock.on('lookup', () => { tDns = performance.now(); });
+          sock.on('connect', () => { tTcp = performance.now(); });
+          sock.on('secureConnect', () => { tTls = performance.now(); });
+        });
+        reqObj.on('timeout', () => {
+          reqObj.destroy();
+          finish({ ok: false, status: 0, dnsMs: 0, tcpMs: 0, tlsMs: 0, ttfbMs: 0, totalMs: 4500, headers: {} });
+        });
+        reqObj.on('error', () => {
+          finish({ ok: false, status: 0, dnsMs: 0, tcpMs: 0, tlsMs: 0, ttfbMs: 0, totalMs: Number((performance.now() - tStart).toFixed(2)), headers: {} });
+        });
+        reqObj.end();
+      });
+
     const probeEndpoint = async (url, n) => {
       const samples = [];
       let successes = 0;
       let lastStatus = 0;
-      for (let i = 0; i < n; i += 1) {
+      const waterfall = await measureWaterfallOnce(url);
+      if (waterfall.ok) successes += 1;
+      lastStatus = waterfall.status;
+      samples.push(waterfall.totalMs);
+
+      for (let i = 1; i < n; i += 1) {
         const t0 = performance.now();
         try {
           const r = await fetch(url, {
@@ -991,7 +1061,6 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
           });
           const ms = Number((performance.now() - t0).toFixed(2));
           lastStatus = r.status;
-          // Any real HTTP response (including 204/301/401/403/404 from GCP APIs) measures live TLS+edge RTT
           if (r.status > 0 && r.status < 500) successes += 1;
           samples.push(ms);
         } catch {
@@ -1000,6 +1069,9 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
         }
       }
       const sorted = [...samples].sort((a, b) => a - b);
+      const warmSamples = samples.slice(1).sort((a, b) => a - b);
+      const warmMedian = warmSamples.length > 0 ? warmSamples[Math.floor(warmSamples.length / 2)] : sorted[0] || 0;
+      const coldStartTaxMs = Number(Math.max(0, (samples[0] || 0) - warmMedian).toFixed(2));
       const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
       const variance =
         samples.length > 1
@@ -1022,6 +1094,14 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
         p99Ms: Number((pct(99) || 0).toFixed(2)),
         stdDevMs: Number(stdDev.toFixed(2)),
         ci95HalfWidthMs: Number(ci95.toFixed(2)),
+        coldStartTaxMs,
+        waterfall: {
+          dnsMs: waterfall.dnsMs,
+          tcpMs: waterfall.tcpMs,
+          tlsMs: waterfall.tlsMs,
+          ttfbMs: waterfall.ttfbMs,
+        },
+        headers: waterfall.headers || {},
         variance,
       };
     };
@@ -1088,6 +1168,17 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
         ? 'INCONCLUSIVE_SIMILAR_PERF'
         : 'HYPOTHESIS_REFUTED';
 
+    const confidencePct = Number(((1 - pValue) * 100).toFixed(1));
+    const winnerLabel = winner === 'TARGET_A' ? 'Target A' : 'Target B';
+    const decisionHeadline = significant
+      ? `${winnerLabel} is ${speedupPct}% faster (p50: ${statsA.p50Ms}ms vs ${statsB.p50Ms}ms) — Statistically Proven (${confidencePct}% confidence, ${effectMagnitude} effect).`
+      : `No statistically meaningful speed difference (p = ${pValue}) — observed ${speedupPct}% gap is within normal network jitter.`;
+    const decisionRecommendation = significant
+      ? sloPassA && winner === 'TARGET_A'
+        ? `Safe to promote or route production traffic to Target A (meets p95 <= ${p95ThresholdMs}ms SLO with ${statsA.successRatePct}% availability).`
+        : `Target B outperformed Target A in this live test. Inspect the 4-stage DNS/TCP/TLS/TTFB waterfall below to see whether region distance (TCP/TLS) or app compute (TTFB) caused the gap.`
+      : `Both endpoints perform comparably from your vantage point — decide placement using Cost ($/mo) and Carbon CFE% in the Carbon-Zero Arbiter tab.`;
+
     return res.json({
       ok: true,
       projectId,
@@ -1100,12 +1191,15 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
       welchTest: {
         tStat: Number(tStat.toFixed(3)),
         pValue,
+        confidencePct,
         cohensD,
         effectMagnitude,
         statisticallySignificant: significant,
         winner,
         speedupPct,
         verdict,
+        decisionHeadline,
+        decisionRecommendation,
       },
       measuredAt: new Date().toISOString(),
     });

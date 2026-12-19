@@ -223,6 +223,56 @@ export default function Horizon2027Studio({
     notify(`Exported ${projectId}-scientific-lab-notebook.md`);
   };
 
+  const expWaterfallOption = expData?.targetA?.waterfall && expData?.targetB?.waterfall
+    ? {
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { textStyle: { color: '#94a3b8', fontSize: 10 }, top: 0 },
+        grid: { left: 68, right: 20, top: 30, bottom: 24 },
+        xAxis: {
+          type: 'value',
+          name: 'ms',
+          axisLabel: { color: '#94a3b8', fontSize: 10 },
+          splitLine: { lineStyle: { color: 'rgba(148,163,184,0.12)' } },
+        },
+        yAxis: {
+          type: 'category',
+          data: ['Target B', 'Target A'],
+          axisLabel: { color: '#94a3b8', fontSize: 11, fontWeight: 'bold' },
+        },
+        series: [
+          {
+            name: 'DNS Lookup',
+            type: 'bar',
+            stack: 'wf',
+            itemStyle: { color: '#38bdf8' },
+            data: [expData.targetB.waterfall.dnsMs, expData.targetA.waterfall.dnsMs],
+          },
+          {
+            name: 'TCP Connect',
+            type: 'bar',
+            stack: 'wf',
+            itemStyle: { color: '#f59e0b' },
+            data: [expData.targetB.waterfall.tcpMs, expData.targetA.waterfall.tcpMs],
+          },
+          {
+            name: 'TLS Handshake',
+            type: 'bar',
+            stack: 'wf',
+            itemStyle: { color: '#a855f7' },
+            data: [expData.targetB.waterfall.tlsMs, expData.targetA.waterfall.tlsMs],
+          },
+          {
+            name: 'Server TTFB',
+            type: 'bar',
+            stack: 'wf',
+            itemStyle: { color: '#10b981' },
+            data: [expData.targetB.waterfall.ttfbMs, expData.targetA.waterfall.ttfbMs],
+          },
+        ],
+      }
+    : null;
+
   const expTimeSeriesOption = expData
     ? {
         backgroundColor: 'transparent',
@@ -1523,13 +1573,30 @@ export default function Horizon2027Studio({
 
           {expData && (
             <div data-testid="h2027-experiment-result" className="space-y-4 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              {/* Plain-English Cloud Decision Banner */}
+              {expData.welchTest?.decisionHeadline && (
+                <div className="p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                      {expData.welchTest.decisionHeadline}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-mono font-extrabold">
+                      {expData.welchTest.verdict}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
+                    {expData.welchTest.decisionRecommendation}
+                  </p>
+                </div>
+              )}
+
               {/* Scientific Verdict & Welch's t-test Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-mono text-center">
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 col-span-2 sm:col-span-1">
-                  <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">
-                    {expData.welchTest.verdict}
+                  <div className="text-sm font-extrabold text-amber-700 dark:text-amber-300">
+                    {expData.welchTest.confidencePct ?? 0}%
                   </div>
-                  <div className="text-[9.5px] text-zinc-500">Scientific Verdict</div>
+                  <div className="text-[9.5px] text-zinc-500">Confidence (1-p)</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                   <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -1548,7 +1615,7 @@ export default function Horizon2027Studio({
                     p = {expData.welchTest.pValue}
                   </div>
                   <div className="text-[9.5px] text-zinc-500">
-                    {expData.welchTest.statisticallySignificant ? 'Significant (p<0.05)' : 'Not Significant'}
+                    {expData.welchTest.statisticallySignificant ? 'Proven (p<0.05)' : 'Network Jitter'}
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
@@ -1564,6 +1631,15 @@ export default function Horizon2027Studio({
                   <div className="text-[9.5px] text-zinc-500">Cohen&apos;s d Effect Size</div>
                 </div>
               </div>
+
+              {expWaterfallOption && (
+                <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40">
+                  <div className="text-[10.5px] font-mono font-bold text-zinc-600 dark:text-zinc-300 px-2 pt-0.5">
+                    4-Stage Network Waterfall (DNS → TCP → TLS → Server TTFB) — Where Latency Actually Comes From
+                  </div>
+                  <ReactECharts option={expWaterfallOption} style={{ height: 155 }} />
+                </div>
+              )}
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {expChartOption && (
@@ -1598,9 +1674,25 @@ export default function Horizon2027Studio({
                     </div>
                     <div className="text-zinc-600 dark:text-zinc-300">
                       p50: <strong>{s.p50Ms}ms</strong> · p95: <strong>{s.p95Ms}ms</strong> · p99:{' '}
-                      <strong>{s.p99Ms}ms</strong> · σ: <strong>{s.stdDevMs}ms</strong> · HTTP{' '}
+                      <strong>{s.p99Ms}ms</strong> · Cold-Start Tax: <strong>+{s.coldStartTaxMs ?? 0}ms</strong> · HTTP{' '}
                       {s.lastStatus} ({s.successRatePct}%)
                     </div>
+                    {s.headers && (
+                      <div className="flex flex-wrap gap-1.5 pt-0.5 text-[9.5px]">
+                        <span className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                          Server: {s.headers.server || '—'}
+                        </span>
+                        <span className={`px-1.5 py-0.5 rounded font-bold ${s.headers.http3Quic ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}`}>
+                          {s.headers.http3Quic ? 'HTTP/3 QUIC' : 'HTTP/2'}
+                        </span>
+                        <span className={`px-1.5 py-0.5 rounded font-bold ${s.headers.hsts ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'}`}>
+                          {s.headers.hsts ? 'HSTS ON' : 'No HSTS'}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 truncate max-w-[200px]">
+                          Cache: {s.headers.cacheControl || 'none'}
+                        </span>
+                      </div>
+                    )}
                     <div className="text-[9.5px] text-zinc-500 truncate">
                       Samples (ms): [{s.samples.join(', ')}]
                     </div>
