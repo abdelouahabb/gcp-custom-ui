@@ -788,6 +788,42 @@ export default function FrontierOpsStudio({
     return [...map.entries()];
   }, [brResources, brSearch]);
 
+  const dynamicTopSpofs = useMemo(() => {
+    const q = brSearch.trim().toLowerCase();
+    const modeBoost = (r) => {
+      const base = Number(r.spofScore || 0);
+      if (brFailureMode === 'REVOKE_IAM') {
+        if (r.type === 'IAM_PRINCIPAL') return base + 35;
+        if (r.type === 'SERVICE_ACCOUNT') return base + 30;
+        if (r.type === 'GCP_API' && /iam|cloudresourcemanager/.test(r.id)) return base + 20;
+        return Math.max(5, base - 10);
+      }
+      if (brFailureMode === 'OUTAGE') {
+        if (r.type === 'CLOUD_RUN' || r.type === 'CLOUD_SQL' || r.type === 'GCE_VM') return base + 30;
+        if (r.type === 'GCP_API' && /run|compute|storage|bigquery|logging|monitoring/.test(r.id)) return base + 22;
+        if (r.type === 'IAM_PRINCIPAL') return Math.max(5, base - 25);
+        return base;
+      }
+      // DELETE mode: prioritize stateful & destructive targets
+      if (r.type === 'CLOUD_SQL' || r.type === 'GCS_BUCKET' || r.type === 'BQ_DATASET') return base + 25;
+      if (r.type === 'VPC_FIREWALL') return base + 15;
+      return base;
+    };
+
+    const pool = (brResources.length > 0 ? brResources : brTopSpofs).filter((r) => {
+      if (!q) return true;
+      return (
+        String(r.label || '').toLowerCase().includes(q) ||
+        String(r.type || '').toLowerCase().includes(q) ||
+        String(r.riskTag || '').toLowerCase().includes(q)
+      );
+    });
+
+    return [...pool]
+      .map((r) => ({ ...r, effectiveRiskScore: modeBoost(r) }))
+      .sort((a, b) => b.effectiveRiskScore - a.effectiveRiskScore)
+      .slice(0, 5);
+  }, [brResources, brTopSpofs, brFailureMode, brSearch]);
   // Keep selected target synced when search filter hides the previous selection
   useEffect(() => {
     if (!brSearch.trim() || groupedBrResources.length === 0) return;
@@ -2255,14 +2291,22 @@ export default function FrontierOpsStudio({
             </div>
           </div>
 
-          {/* Ranked Top-5 Live Single Points of Failure (SPOFs) */}
-          {brTopSpofs.length > 0 && (
+          {/* Mode-Aware & Filter-Aware Top-5 Live Single Points of Failure (SPOFs) */}
+          {dynamicTopSpofs.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-[11px] font-bold text-zinc-500">
-                Top Live Single Points of Failure (SPOFs) — Click any target to simulate immediately
+                {brSearch.trim()
+                  ? `Top Matching Targets for "${brSearch.trim()}" (${brFailureMode}) — Click to simulate`
+                  : `Top Live Single Points of Failure for ${
+                      brFailureMode === 'REVOKE_IAM'
+                        ? 'IAM Revocation'
+                        : brFailureMode === 'OUTAGE'
+                          ? 'Service Outage'
+                          : 'Accidental Deletion'
+                    } — Click any target to simulate`}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-                {brTopSpofs.map((r) => {
+                {dynamicTopSpofs.map((r) => {
                   const k = `${r.type}::${r.id}`;
                   const active = brSelectedKey === k;
                   return (
@@ -2271,7 +2315,7 @@ export default function FrontierOpsStudio({
                       type="button"
                       disabled={brBusy}
                       data-feature-id="FOPS_BR_SPOF_CARD"
-                      onClick={() => runBlastSimulation(k)}
+                      onClick={() => runBlastSimulation(k, brFailureMode)}
                       className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer disabled:opacity-50 ${
                         active
                           ? 'border-amber-500 bg-amber-500/10'
@@ -2283,7 +2327,7 @@ export default function FrontierOpsStudio({
                           {r.type}
                         </span>
                         <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-300 font-bold shrink-0">
-                          Risk {r.spofScore || 0}
+                          Risk {r.effectiveRiskScore || r.spofScore || 0}
                         </span>
                       </div>
                       <div className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100 truncate mt-1">
