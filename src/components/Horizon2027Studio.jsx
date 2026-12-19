@@ -1263,11 +1263,11 @@ export default function Horizon2027Studio({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 max-w-4xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10.5px] font-mono font-extrabold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10.5px] font-extrabold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>2027 HORIZON STUDIO · 10X LIVE CONTROL PLANE</span>
               </span>
-              <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
+              <span className="text-[11px] text-zinc-600 dark:text-zinc-300">
                 Project: <strong>{projectId}</strong> · Gemini 4 + SDK 596.0.1
               </span>
             </div>
@@ -1284,7 +1284,7 @@ export default function Horizon2027Studio({
               value={region}
               onChange={(e) => setRegion(e.target.value)}
               aria-label="Target region"
-              className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200"
+              className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200"
             >
               <option value="us-central1">us-central1</option>
               <option value="us-west1">us-west1 (89% CFE)</option>
@@ -1318,7 +1318,7 @@ export default function Horizon2027Studio({
               <div className="min-w-0">
                 <div className="text-xs font-extrabold truncate">{p.label}</div>
                 <div
-                  className={`text-[10.5px] font-mono truncate mt-0.5 ${
+                  className={`text-[10.5px] truncate mt-0.5 ${
                     isActive ? 'text-zinc-900/80' : 'text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
@@ -1338,7 +1338,7 @@ export default function Horizon2027Studio({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Bot className="w-4 h-4 text-amber-500" />
-              <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                 Autonomous Cloud Intent Autopilot (Live Grounding + Step Verifier + .sh Runbook)
               </h3>
             </div>
@@ -1350,7 +1350,7 @@ export default function Horizon2027Studio({
                     disabled={runningAllReadOnly}
                     onClick={runAllReadOnlySteps}
                     data-feature-id="H2027_AUTOPILOT_RUN_ALL_RO"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{runningAllReadOnly ? 'Discovering...' : 'Run All Read-Only'}</span>
@@ -1361,7 +1361,7 @@ export default function Horizon2027Studio({
                       disabled={autopilotBusy}
                       onClick={refinePlanWithLiveOutputs}
                       data-feature-id="H2027_AUTOPILOT_REFINE_PLAN"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-3 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Refine Plan with Live Output</span>
@@ -1373,7 +1373,7 @@ export default function Horizon2027Studio({
                     onClick={verifyAllAutopilotSteps}
                     data-testid="h2027-verify-all-btn"
                     data-feature-id="H2027_AUTOPILOT_VERIFY_ALL"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>{verifyingAll ? 'Verifying All...' : 'Verify All (SDK 596)'}</span>
@@ -1382,7 +1382,7 @@ export default function Horizon2027Studio({
                     type="button"
                     onClick={exportCloudBuildYaml}
                     data-feature-id="H2027_AUTOPILOT_EXPORT_CB"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-bold cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Cloud Build .yaml</span>
@@ -1391,7 +1391,7 @@ export default function Horizon2027Studio({
                     type="button"
                     onClick={exportAutopilotRunbook}
                     data-feature-id="H2027_BTN_EXPORT_RUNBOOK"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-bold cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Export .sh (+Rollback)</span>
@@ -1403,7 +1403,7 @@ export default function Horizon2027Studio({
                 disabled={autopilotBusy || !intentText.trim()}
                 onClick={() => runAutopilot()}
                 data-feature-id="H2027_BTN_SYNTHESIZE_PLAN"
-                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>{autopilotBusy ? 'Synthesizing Live Plan...' : 'Synthesize Live Execution Plan'}</span>
@@ -1428,7 +1428,7 @@ export default function Horizon2027Studio({
                 type="button"
                 data-feature-id="H2027_BTN_INTENT_PRESET"
                 onClick={() => setIntentText(sample)}
-                className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-[10.5px] font-mono text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-[10.5px] text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 Preset {idx + 1}: {sample.slice(0, 56)}…
               </button>
@@ -1444,7 +1444,7 @@ export default function Horizon2027Studio({
           />
 
           {planHistory.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
               <span className="text-zinc-500 font-bold">Recent Plans:</span>
               {planHistory.map((h, i) => (
                 <button
@@ -1471,7 +1471,7 @@ export default function Horizon2027Studio({
           {autopilotData && (
             <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
               {/* 4-Metric Pre-Flight Readiness & Time-Machine Seal Strip */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-xs">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
                 <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60">
                   <div className="text-[10px] text-zinc-500">Risk Level</div>
                   <div
@@ -1523,7 +1523,7 @@ export default function Horizon2027Studio({
 
               {/* Live Estate Grounding Strip */}
               {autopilotData.liveEstate?.counts && (
-                <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-mono">
+                <div className="flex flex-wrap items-center gap-2 text-[10.5px]">
                   <span className="text-zinc-500 font-bold">Live Grounded Estate:</span>
                   {Object.entries(autopilotData.liveEstate.counts).map(([k, v]) => (
                     <span
@@ -1545,7 +1545,7 @@ export default function Horizon2027Studio({
                 <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                   {autopilotData.plan?.executiveSummary}
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
                   {autopilotData.engineUsed}
                 </span>
               </div>
@@ -1584,24 +1584,24 @@ export default function Horizon2027Studio({
                             title="Include step in exported .sh runbook"
                             className="rounded border-zinc-400 accent-amber-500 cursor-pointer"
                           />
-                          <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
                             {st.id} · {st.phase}
                           </span>
                           <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                             {st.title}
                           </span>
                           {st.mutating ? (
-                            <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[9.5px] font-mono font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[9.5px] font-bold">
                               MUTATING
                             </span>
                           ) : (
-                            <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[9.5px] font-mono font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[9.5px] font-bold">
                               READ-ONLY
                             </span>
                           )}
                           {vRes && (
                             <span
-                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold ${
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-bold ${
                                 vRes.verified
                                   ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
                                   : 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
@@ -1618,7 +1618,7 @@ export default function Horizon2027Studio({
                             data-feature-id="H2027_BTN_VERIFY_STEP"
                             disabled={verifyingStepId === st.id}
                             onClick={() => verifyAutopilotStep(st)}
-                            className="px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                            className="px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold cursor-pointer disabled:opacity-50"
                           >
                             {verifyingStepId === st.id ? 'Verifying...' : 'Verify Live'}
                           </button>
@@ -1628,7 +1628,7 @@ export default function Horizon2027Studio({
                               data-feature-id="H2027_AUTOPILOT_RUN_READONLY"
                               disabled={runningReadOnlyId === st.id}
                               onClick={() => runReadOnlyAutopilotStep(st)}
-                              className="px-2 py-0.5 rounded border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[10px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                              className="px-2 py-0.5 rounded border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[10px] font-bold cursor-pointer disabled:opacity-50"
                             >
                               {runningReadOnlyId === st.id ? 'Running...' : 'Run Read-Only'}
                             </button>
@@ -1649,7 +1649,7 @@ export default function Horizon2027Studio({
                             onClick={() =>
                               setEditingStepId((cur) => (cur === st.id ? '' : st.id))
                             }
-                            className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
                           >
                             {editingStepId === st.id ? 'Done Edit' : 'Edit CLI'}
                           </button>
@@ -1685,7 +1685,7 @@ export default function Horizon2027Studio({
                                   return next;
                                 })
                               }
-                              className="text-[10px] font-mono text-amber-500 hover:underline cursor-pointer"
+                              className="text-[10px] text-amber-500 hover:underline cursor-pointer"
                             >
                               Reset command to original
                             </button>
@@ -1740,7 +1740,7 @@ export default function Horizon2027Studio({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                 2027 Readiness Score ({readinessData?.checks?.length || 10} Live Checks)
               </h3>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1750,7 +1750,7 @@ export default function Horizon2027Studio({
                       type="button"
                       onClick={sendRadarBlockersToAutopilot}
                       data-feature-id="H2027_RADAR_SEND_AUTOPILOT"
-                      className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2 py-1 text-[10.5px] font-bold cursor-pointer"
                     >
                       <Bot className="w-3 h-3" />
                       <span>Plan in Autopilot</span>
@@ -1759,7 +1759,7 @@ export default function Horizon2027Studio({
                       type="button"
                       onClick={exportReadinessRemediationSh}
                       data-feature-id="H2027_RADAR_EXPORT_SH"
-                      className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-1 text-[10.5px] font-bold cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
                       <span>Fix .sh</span>
@@ -1768,7 +1768,7 @@ export default function Horizon2027Studio({
                       type="button"
                       onClick={exportReadinessCalendarIcs}
                       data-feature-id="H2027_RADAR_EXPORT_ICS"
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-bold cursor-pointer"
                     >
                       <CalendarClock className="w-3 h-3" />
                       <span>.ics</span>
@@ -1777,7 +1777,7 @@ export default function Horizon2027Studio({
                       type="button"
                       onClick={exportReadinessCsv}
                       data-feature-id="H2027_RADAR_EXPORT_CSV"
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-bold cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
                       <span>.csv</span>
@@ -1786,7 +1786,7 @@ export default function Horizon2027Studio({
                       type="button"
                       onClick={exportReadinessDossier}
                       data-feature-id="H2027_BTN_EXPORT_DOSSIER"
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-1 text-[10.5px] font-bold cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
                       <span>.md</span>
@@ -1798,7 +1798,7 @@ export default function Horizon2027Studio({
                   disabled={readinessBusy}
                   onClick={runReadinessRadar}
                   data-feature-id="H2027_BTN_RUN_READINESS"
-                  className="inline-flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3 h-3 ${readinessBusy ? 'animate-spin' : ''}`} />
                   <span>Rescan</span>
@@ -1808,12 +1808,12 @@ export default function Horizon2027Studio({
             {readinessGaugeOption ? (
               <ReactECharts option={readinessGaugeOption} style={{ height: 210 }} />
             ) : (
-              <div className="h-[210px] flex items-center justify-center text-xs font-mono text-zinc-500">
+              <div className="h-[210px] flex items-center justify-center text-xs text-zinc-500">
                 {readinessBusy ? 'Auditing live GCP project...' : 'Click Rescan to audit'}
               </div>
             )}
             {readinessData && (
-              <div className="grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
+              <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
                 <button
                   type="button"
                   data-feature-id="H2027_RADAR_FILTER"
@@ -1865,7 +1865,7 @@ export default function Horizon2027Studio({
             )}
             {readinessTimelineOption && (
               <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
-                <div className="text-[10px] font-mono font-bold text-zinc-500">
+                <div className="text-[10px] font-bold text-zinc-500">
                   2027 Cutoff Runway (Days Remaining)
                 </div>
                 <ReactECharts option={readinessTimelineOption} style={{ height: 220 }} />
@@ -1875,10 +1875,10 @@ export default function Horizon2027Studio({
 
           <div className="lg:col-span-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                 Live 2027 Platform Cutoff &amp; Deprecation Matrix ({projectId})
               </h3>
-              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                 {['ALL', 'ACTION_REQUIRED', 'WARNING', 'READY'].map((st) => (
                   <button
                     key={st}
@@ -1935,7 +1935,7 @@ export default function Horizon2027Studio({
                       {c.title}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                     {c.daysRemaining != null && (
                       <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-extrabold">
                         T-{c.daysRemaining}d
@@ -1969,7 +1969,7 @@ export default function Horizon2027Studio({
                 </div>
                 <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{c.detail}</p>
                 {Array.isArray(c.affectedResources) && c.affectedResources.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1 font-mono text-[9.5px]">
+                  <div className="flex flex-wrap items-center gap-1 text-[9.5px]">
                     <span className="text-zinc-500 font-bold">Detected:</span>
                     {c.affectedResources.map((resName, idx) => (
                       <span
@@ -2044,7 +2044,7 @@ export default function Horizon2027Studio({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-7 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                <h3 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                   Live Workload Carbon × CFE% Placement Matrix ({filteredWorkloads.length} Shown)
                 </h3>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -2052,7 +2052,7 @@ export default function Horizon2027Studio({
                     type="button"
                     onClick={sendCarbonPlanToAutopilot}
                     data-feature-id="H2027_CARBON_SEND_AUTOPILOT"
-                    className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1 text-[10.5px] font-bold cursor-pointer"
                   >
                     <Bot className="w-3 h-3" />
                     <span>Plan in Autopilot</span>
@@ -2061,7 +2061,7 @@ export default function Horizon2027Studio({
                     type="button"
                     onClick={exportCarbonEsgReport}
                     data-feature-id="H2027_CARBON_ESG_MD"
-                    className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[10.5px] font-bold cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     <span>ESG .md</span>
@@ -2070,7 +2070,7 @@ export default function Horizon2027Studio({
                     type="button"
                     onClick={exportCarbonMigrationPlan}
                     data-feature-id="H2027_BTN_EXPORT_CARBON"
-                    className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[10.5px] font-bold cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     <span>Export .sh Plan</span>
@@ -2080,7 +2080,7 @@ export default function Horizon2027Studio({
                     disabled={carbonBusy}
                     onClick={() => runCarbonArbiter(true)}
                     data-feature-id="H2027_CARBON_SYNC_LIVE"
-                    className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3 h-3 ${carbonBusy ? 'animate-spin' : ''}`} />
                     <span>Sync Google Carbon CSV</span>
@@ -2090,7 +2090,7 @@ export default function Horizon2027Studio({
                     disabled={carbonBusy}
                     onClick={() => runCarbonArbiter(false)}
                     data-feature-id="H2027_BTN_RUN_CARBON"
-                    className="inline-flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-mono font-bold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3 h-3 ${carbonBusy ? 'animate-spin' : ''}`} />
                     <span>Scan Estate</span>
@@ -2099,7 +2099,7 @@ export default function Horizon2027Studio({
               </div>
 
               {/* Sovereignty Policy Filter Pills */}
-              <div className="flex flex-wrap gap-1.5 font-mono text-[10.5px]">
+              <div className="flex flex-wrap gap-1.5 text-[10.5px]">
                 {[
                   { id: 'ALL', label: 'All Workloads' },
                   { id: 'EU', label: 'EU Sovereign' },
@@ -2125,7 +2125,7 @@ export default function Horizon2027Studio({
               {carbonChartOption ? (
                 <ReactECharts option={carbonChartOption} style={{ height: 230 }} />
               ) : (
-                <div className="h-[230px] flex items-center justify-center text-xs font-mono text-zinc-500">
+                <div className="h-[230px] flex items-center justify-center text-xs text-zinc-500">
                   {carbonBusy ? 'Scanning deployed regions...' : 'No workloads scanned yet'}
                 </div>
               )}
@@ -2133,19 +2133,19 @@ export default function Horizon2027Studio({
 
             <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                <h3 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                   Top 2027 Ultra-Low-Carbon Sovereign Regions
                 </h3>
                 {carbonData?.carbonDataset && (
                   <span
                     title={`Source: ${carbonData.carbonDataset.source} · SHA-256: ${carbonData.carbonDataset.contentSha} · Synced: ${carbonData.carbonDataset.syncedAt || 'baseline'}`}
-                    className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-mono font-bold"
+                    className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold"
                   >
                     Live Google Carbon CSV · SHA:{carbonData.carbonDataset.contentSha?.slice(0, 8)} · {carbonData.carbonDataset.regionCount} regions
                   </span>
                 )}
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                 <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
                   <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                     {carbonData?.avgCfePct ?? '—'}%
@@ -2171,7 +2171,7 @@ export default function Horizon2027Studio({
                   <div className="text-[9.5px] text-zinc-500">CO₂ Saved/yr</div>
                 </div>
               </div>
-              <div className="space-y-1.5 text-[11px] font-mono">
+              <div className="space-y-1.5 text-[11px]">
                 {(carbonData?.greenestRegions || []).map((r) => (
                   <div
                     key={r.region}
@@ -2209,7 +2209,7 @@ export default function Horizon2027Studio({
           {simResult && (
             <div
               data-feature-id="H2027_CARBON_SIMULATOR"
-              className="rounded-2xl border border-emerald-500/35 bg-emerald-500/[0.04] dark:bg-emerald-950/15 p-4 space-y-3 font-mono"
+              className="rounded-2xl border border-emerald-500/35 bg-emerald-500/[0.04] dark:bg-emerald-950/15 p-4 space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -2279,7 +2279,7 @@ export default function Horizon2027Studio({
 
           {filteredWorkloads.length > 0 && (
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 overflow-x-auto">
-              <table className="w-full text-left text-[11px] font-mono">
+              <table className="w-full text-left text-[11px]">
                 <thead className="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800">
                   <tr>
                     <th className="py-1.5 pr-3">Resource</th>
@@ -2346,21 +2346,21 @@ export default function Horizon2027Studio({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                   2027 Agentic Identity &amp; MCP Zero-Trust Mesh Auditor
                 </h3>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {agenticData && (
                   <>
-                    <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-extrabold">
+                    <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold">
                       Zero-Trust Score: {agenticData.postureScore}/100
                     </span>
                     <button
                       type="button"
                       onClick={sendAgenticGapsToAutopilot}
                       data-feature-id="H2027_AGENTIC_SEND_AUTOPILOT"
-                      className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
                     >
                       <Bot className="w-3.5 h-3.5" />
                       <span>Plan in Autopilot</span>
@@ -2369,7 +2369,7 @@ export default function Horizon2027Studio({
                       type="button"
                       onClick={exportAgenticHardeningSh}
                       data-feature-id="H2027_AGENTIC_EXPORT_SH"
-                      className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Hardening .sh</span>
@@ -2378,7 +2378,7 @@ export default function Horizon2027Studio({
                       type="button"
                       onClick={exportAgenticDossierMd}
                       data-feature-id="H2027_AGENTIC_EXPORT_MD"
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2.5 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Dossier .md</span>
@@ -2390,7 +2390,7 @@ export default function Horizon2027Studio({
                   disabled={agenticBusy}
                   onClick={runAgenticAudit}
                   data-feature-id="H2027_BTN_RUN_AGENTIC"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${agenticBusy ? 'animate-spin' : ''}`} />
                   <span>{agenticBusy ? 'Auditing...' : 'Audit Agentic Mesh'}</span>
@@ -2400,7 +2400,7 @@ export default function Horizon2027Studio({
 
             {/* Zero-Trust Posture Progress Strip & 3-KPI Summary */}
             {agenticData && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/50 font-mono">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/50">
                 <div className="lg:col-span-5 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-zinc-700 dark:text-zinc-300">
@@ -2506,7 +2506,7 @@ export default function Horizon2027Studio({
               return (
                 <div
                   data-feature-id="H2027_AGENTIC_NEXT_ACTION"
-                  className="rounded-xl border border-amber-500/40 bg-amber-500/[0.04] dark:bg-amber-950/15 p-3.5 space-y-2.5 font-mono"
+                  className="rounded-xl border border-amber-500/40 bg-amber-500/[0.04] dark:bg-amber-950/15 p-3.5 space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -2592,7 +2592,7 @@ export default function Horizon2027Studio({
                 return (
                   <div
                     key={p.id}
-                    className={`flex flex-col justify-between p-3.5 rounded-xl border border-l-4 transition-all hover:shadow-md font-mono text-[11px] ${
+                    className={`flex flex-col justify-between p-3.5 rounded-xl border border-l-4 transition-all hover:shadow-md text-[11px] ${
                       isHealthy
                         ? 'border-zinc-200 dark:border-zinc-800 border-l-emerald-500 bg-emerald-500/[0.03] dark:bg-emerald-950/15 hover:border-emerald-500/60'
                         : 'border-zinc-200 dark:border-zinc-800 border-l-amber-500 bg-amber-500/[0.03] dark:bg-amber-950/15 hover:border-amber-500/60'
@@ -2646,7 +2646,7 @@ export default function Horizon2027Studio({
 
             {/* Live Over-Privileged Service Accounts Table */}
             {Array.isArray(agenticData?.overPrivilegedSas) && agenticData.overPrivilegedSas.length > 0 && (
-              <div className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-2 font-mono text-[11px]">
+              <div className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-2 text-[11px]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-extrabold text-rose-700 dark:text-rose-300">
                     Over-Privileged Non-Human Service Accounts ({agenticData.overPrivilegedSas.length} Holding Owner/Editor)
@@ -2707,11 +2707,11 @@ export default function Horizon2027Studio({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Wrench className="w-4 h-4 text-amber-500" />
-                <h4 className="text-xs font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                <h4 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                   Interactive AI Semantic Governance Policy Builder (SDK 596.0.1 --mcp-tools &amp; --ignore-conflicts)
                 </h4>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                 <span className="text-zinc-500 font-bold">Quick Templates:</span>
                 {AGENTIC_POLICY_TEMPLATES.map((tpl) => (
                   <button
@@ -2737,7 +2737,7 @@ export default function Horizon2027Studio({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch font-mono">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
               {/* Left: Policy Parameters */}
               <div className="lg:col-span-7 space-y-2.5 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2859,7 +2859,7 @@ export default function Horizon2027Studio({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <FlaskConical className="w-4 h-4 text-amber-500" />
-              <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                 Cloud Scientific Hypothesis &amp; Live A/B Telemetry Lab (Welch&apos;s t-test + 95% CI)
               </h3>
             </div>
@@ -2869,7 +2869,7 @@ export default function Horizon2027Studio({
                   type="button"
                   onClick={exportLabNotebook}
                   data-feature-id="H2027_BTN_EXPORT_LAB_NOTEBOOK"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1.5 text-xs font-bold cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Lab Notebook .md</span>
@@ -2881,7 +2881,7 @@ export default function Horizon2027Studio({
                 onClick={runScientificExperiment}
                 data-testid="h2027-run-experiment-btn"
                 data-feature-id="H2027_BTN_RUN_EXPERIMENT"
-                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>{expBusy ? `Measuring ${expSamples}x2 Live Probes...` : 'Run Live A/B Experiment'}</span>
@@ -2924,7 +2924,7 @@ export default function Horizon2027Studio({
             );
 
             return (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch font-mono">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
                 {/* Target A Card */}
                 <div
                   data-feature-id="H2027_LAB_TARGET_A"
@@ -3044,7 +3044,7 @@ export default function Horizon2027Studio({
             );
           })()}
 
-          <div data-feature-id="H2027_LAB_TEST_ASSERTION" className="space-y-1 font-mono">
+          <div data-feature-id="H2027_LAB_TEST_ASSERTION" className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
               <label className="text-zinc-500 font-bold">
                 Test Assertion / Pass-Fail Claim (auto-updates with Target A, Target B &amp; p95 SLO — saved to Lab Notebook .md)
@@ -3077,7 +3077,7 @@ export default function Horizon2027Studio({
                     <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       {expData.welchTest.decisionHeadline}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-mono font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-extrabold">
                       {expData.welchTest.verdict}
                     </span>
                   </div>
@@ -3088,7 +3088,7 @@ export default function Horizon2027Studio({
               )}
 
               {/* Scientific Verdict & Welch's t-test Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-mono text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 col-span-2 sm:col-span-1">
                   <div className="text-sm font-extrabold text-amber-700 dark:text-amber-300">
                     {expData.welchTest.confidencePct ?? 0}%
@@ -3131,7 +3131,7 @@ export default function Horizon2027Studio({
 
               {expWaterfallOption && (
                 <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40">
-                  <div className="text-[10.5px] font-mono font-bold text-zinc-600 dark:text-zinc-300 px-2 pt-0.5">
+                  <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-300 px-2 pt-0.5">
                     4-Stage Network Waterfall (DNS → TCP → TLS → Server TTFB) — Where Latency Actually Comes From
                   </div>
                   <ReactECharts option={expWaterfallOption} style={{ height: 155 }} />
@@ -3141,7 +3141,7 @@ export default function Horizon2027Studio({
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {expChartOption && (
                   <div className="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40">
-                    <div className="text-[10.5px] font-mono font-bold text-zinc-500 px-2 pt-1">
+                    <div className="text-[10.5px] font-bold text-zinc-500 px-2 pt-1">
                       Percentile Distribution (Mean / p50 / p95 / p99 / Jitter)
                     </div>
                     <ReactECharts option={expChartOption} style={{ height: 220 }} />
@@ -3149,7 +3149,7 @@ export default function Horizon2027Studio({
                 )}
                 {expTimeSeriesOption && (
                   <div className="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40">
-                    <div className="text-[10.5px] font-mono font-bold text-zinc-500 px-2 pt-1">
+                    <div className="text-[10.5px] font-bold text-zinc-500 px-2 pt-1">
                       Cold-Start (#1) vs Warm Steady-State Sample RTT (ms)
                     </div>
                     <ReactECharts option={expTimeSeriesOption} style={{ height: 220 }} />
@@ -3157,7 +3157,7 @@ export default function Horizon2027Studio({
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-[10.5px]">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[10.5px]">
                 {[
                   { title: 'Target A Telemetry', s: expData.targetA },
                   { title: 'Target B Telemetry', s: expData.targetB },
@@ -3200,7 +3200,7 @@ export default function Horizon2027Studio({
           )}
 
           {expHistory.length > 0 && (
-            <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5 font-mono text-[10.5px]">
+            <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5 text-[10.5px]">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-zinc-600 dark:text-zinc-300">
                   Recorded Experiment History Ledger ({expHistory.length} Runs)
