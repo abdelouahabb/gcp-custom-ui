@@ -338,6 +338,7 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
     await page.getByRole('button', { name: /Live Flight Recorder HUD/i }).click();
     await expect(page).toHaveURL(/\/frontier-ops\/flight-recorder$/);
     await expect(page.getByText(/Logging Ingest \(1h\)/i)).toBeVisible({ timeout: 15000 });
+    await page.getByRole('button', { name: /Reversible Non-Prod Spend Freeze/i }).click();
     await expect(page.getByTestId('fops-freeze-plan-btn')).toBeVisible();
 
     expect(pageErrors).toEqual([]);

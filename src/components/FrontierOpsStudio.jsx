@@ -661,6 +661,7 @@ export default function FrontierOpsStudio({
   const [freezeBusy, setFreezeBusy] = useState(false);
   const [freezePlan, setFreezePlan] = useState(null);
   const [showFrExplainer, setShowFrExplainer] = useState(false);
+  const [frMode, setFrMode] = useState('TELEMETRY'); // 'TELEMETRY' | 'SPEND_FREEZE'
   const [frThresholds, setFrThresholds] = useState({
     logKb: 10240, // 10 MB/hr
     bqMb: 1024, // 1 GB recent scan
@@ -2770,17 +2771,6 @@ export default function FrontierOpsStudio({
                 <RefreshCw className={`w-3.5 h-3.5 ${frBusy ? 'animate-spin' : ''}`} />
                 <span>Sample Now</span>
               </button>
-              <button
-                type="button"
-                disabled={freezeBusy}
-                onClick={generateFreezePlan}
-                data-testid="fops-freeze-plan-btn"
-                data-feature-id="FOPS_BTN_FREEZE_PLAN"
-                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
-              >
-                <Snowflake className="w-3.5 h-3.5" />
-                <span>{freezeBusy ? 'Scanning Active Spend...' : 'Build Spend Freeze Plan'}</span>
-              </button>
             </div>
           </div>
 
@@ -2935,6 +2925,71 @@ export default function FrontierOpsStudio({
             </div>
           )}
 
+          {/* Clear 2-Mode Switcher separating Live Telemetry HUD vs Reversible Non-Prod Spend Freeze */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              data-feature-id="FOPS_FR_MODE_TELEMETRY"
+              onClick={() => setFrMode('TELEMETRY')}
+              className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                frMode === 'TELEMETRY'
+                  ? 'border-amber-500 bg-amber-500/10'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 hover:border-amber-500/40'
+              }`}
+            >
+              <div>
+                <div
+                  className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                    frMode === 'TELEMETRY'
+                      ? 'text-amber-800 dark:text-amber-300'
+                      : 'text-zinc-800 dark:text-zinc-200'
+                  }`}
+                >
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>1. Live Telemetry Oscilloscope &amp; SLO Guardrails</span>
+                </div>
+                <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                  Real-time Cloud Monitoring, alert thresholds, Black-Box .md &amp; BQ jobs
+                </div>
+              </div>
+              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+                {frStreaming ? `${frIntervalSec}s Live` : 'Paused'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-feature-id="FOPS_FR_MODE_FREEZE"
+              onClick={() => setFrMode('SPEND_FREEZE')}
+              className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                frMode === 'SPEND_FREEZE'
+                  ? 'border-amber-500 bg-amber-500/10'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 hover:border-amber-500/40'
+              }`}
+            >
+              <div>
+                <div
+                  className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                    frMode === 'SPEND_FREEZE'
+                      ? 'text-amber-800 dark:text-amber-300'
+                      : 'text-zinc-800 dark:text-zinc-200'
+                  }`}
+                >
+                  <Snowflake className="w-3.5 h-3.5" />
+                  <span>2. Reversible Non-Prod Spend Freeze &amp; Wake-Up</span>
+                </div>
+                <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                  Scan idle VMs, Cloud SQL &amp; Cloud Run → Generate Freeze (.sh) + Thaw (.sh)
+                </div>
+              </div>
+              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+                {freezePlan ? `${freezePlan.actionCount} actions` : 'Dry-Run'}
+              </span>
+            </button>
+          </div>
+
+          {frMode === 'TELEMETRY' && (
+          <div className="space-y-4">
           {/* Live Alert Guardrails Bar + Active Breach Banner */}
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -3190,7 +3245,41 @@ export default function FrontierOpsStudio({
             </div>
           )}
 
-          {/* Reversible Spend Freeze & Thaw Plan Output */}
+          {/* Reversible Spend Freeze & Thaw Workspace (Mode 2) */}
+          </div>
+          )}
+
+          {frMode === 'SPEND_FREEZE' && (
+            <div className="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                    <Snowflake className="w-4 h-4 text-amber-500" />
+                    <span>Reversible Non-Prod Spend Freeze &amp; Wake-Up Planner</span>
+                  </div>
+                  <p className="text-[11px] text-zinc-500 mt-0.5">
+                    100% read-only dry-run scan of running GCE VMs, always-on Cloud SQL instances, and Cloud Run services with min-instances &gt; 0. Generates both Freeze (.sh) and Wake-Up / Thaw (.sh) scripts.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={freezeBusy}
+                  onClick={generateFreezePlan}
+                  data-testid="fops-freeze-plan-btn"
+                  data-feature-id="FOPS_BTN_FREEZE_PLAN"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  <Snowflake className="w-3.5 h-3.5" />
+                  <span>
+                    {freezeBusy
+                      ? 'Scanning Active Spend...'
+                      : freezePlan
+                        ? 'Re-Scan Active Spend'
+                        : 'Build Spend Freeze Plan'}
+                  </span>
+                </button>
+              </div>
+
           {freezePlan && (
             <div className="space-y-3 pt-3 border-t border-zinc-200 dark:border-zinc-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3292,6 +3381,8 @@ export default function FrontierOpsStudio({
                   ))}
                 </div>
               )}
+            </div>
+          )}
             </div>
           )}
         </div>

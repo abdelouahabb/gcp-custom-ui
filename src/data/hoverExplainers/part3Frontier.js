@@ -4218,6 +4218,26 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_FR_MODE_TELEMETRY: {
+    badge: 'LIVE OSCILLOSCOPE MODE',
+    title: 'Mode 1: Live Telemetry Oscilloscope & SLO Guardrails',
+    whatItDoes:
+      'Focuses the workspace on real-time 5s/15s/30s Cloud Monitoring telemetry, configurable anomaly alert guardrails, Incident Black-Box exports, and live BigQuery job drill-down.',
+    enterpriseValue:
+      'Keeps real-time SRE observability clean and separate from FinOps spend-freeze workflows.',
+    gcpApis: 'GET /api/project/:id/frontier-ops/flight-recorder',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_FR_MODE_FREEZE: {
+    badge: 'REVERSIBLE FINOPS MODE',
+    title: 'Mode 2: Reversible Non-Prod Spend Freeze & Wake-Up',
+    whatItDoes:
+      'Focuses the workspace on dry-run scanning running GCE VMs, always-on Cloud SQL instances, and Cloud Run min-instances to synthesize matching Freeze (.sh) and Wake-Up / Thaw (.sh) scripts.',
+    enterpriseValue:
+      'Places the Spend Freeze trigger directly above its generated plan and scripts with zero scrolling.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/flight-recorder/freeze-plan',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_RUN_SHELL: {
     badge: 'LIVE SHELL DISPATCH',
     title: 'Send Verified Command to Interactive Shell',
