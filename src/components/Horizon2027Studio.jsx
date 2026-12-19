@@ -1971,11 +1971,7 @@ export default function Horizon2027Studio({
                     className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[10.5px] font-mono font-bold cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3 h-3 ${carbonBusy ? 'animate-spin' : ''}`} />
-                    <span>
-                      {carbonData?.carbonDataset?.year
-                        ? `Sync Google CSV (${carbonData.carbonDataset.year})`
-                        : 'Sync Live CSV'}
-                    </span>
+                    <span>Sync Google Carbon CSV</span>
                   </button>
                   <button
                     type="button"
@@ -2033,7 +2029,7 @@ export default function Horizon2027Studio({
                     title={`Source: ${carbonData.carbonDataset.source} · SHA-256: ${carbonData.carbonDataset.contentSha} · Synced: ${carbonData.carbonDataset.syncedAt || 'baseline'}`}
                     className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-mono font-bold"
                   >
-                    Live Google CSV {carbonData.carbonDataset.year} · SHA:{carbonData.carbonDataset.contentSha?.slice(0, 8)} · {carbonData.carbonDataset.regionCount} regions
+                    Live Google Carbon CSV · SHA:{carbonData.carbonDataset.contentSha?.slice(0, 8)} · {carbonData.carbonDataset.regionCount} regions
                   </span>
                 )}
               </div>
