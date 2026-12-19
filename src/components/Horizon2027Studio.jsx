@@ -902,7 +902,9 @@ export default function Horizon2027Studio({
       setCarbonData(data);
       if (forceRefreshCarbon && data?.carbonDataset) {
         notify(
-          `Synced live Google Carbon Dataset (${data.carbonDataset.year}.csv · ${data.carbonDataset.regionCount} regions).`
+          data.carbonDataset.changed
+            ? `NEW Google Carbon data detected! Synced ${data.carbonDataset.year}.csv (SHA:${data.carbonDataset.contentSha} · ${data.carbonDataset.regionCount} regions).`
+            : `Up to date with Google GitHub (${data.carbonDataset.year}.csv · SHA:${data.carbonDataset.contentSha} · ${data.carbonDataset.regionCount} regions).`
         );
       }
     } catch (err) {
@@ -2027,8 +2029,11 @@ export default function Horizon2027Studio({
                   Top 2027 Ultra-Low-Carbon Sovereign Regions
                 </h3>
                 {carbonData?.carbonDataset && (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-mono font-bold">
-                    Live Google CSV {carbonData.carbonDataset.year} · {carbonData.carbonDataset.regionCount} regions
+                  <span
+                    title={`Source: ${carbonData.carbonDataset.source} · SHA-256: ${carbonData.carbonDataset.contentSha} · Synced: ${carbonData.carbonDataset.syncedAt || 'baseline'}`}
+                    className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-mono font-bold"
+                  >
+                    Live Google CSV {carbonData.carbonDataset.year} · SHA:{carbonData.carbonDataset.contentSha?.slice(0, 8)} · {carbonData.carbonDataset.regionCount} regions
                   </span>
                 )}
               </div>

@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import crypto from 'node:crypto';
 import https from 'node:https';
 
 // Published Google Cloud 2025/2026 CFE% (Carbon-Free Energy) & Grid Carbon Intensity (gCO2eq/kWh)
@@ -111,10 +112,14 @@ async function getLiveCarbonIndex({ forceRefresh = false } = {}) {
     }
 
     if (count >= 15) {
+      const contentSha = crypto.createHash('sha256').update(csvText).digest('hex').slice(0, 12);
+      const changed = Boolean(liveCarbonCache.contentSha && liveCarbonCache.contentSha !== contentSha);
       liveCarbonCache = {
         index: parsed,
         datasetYear: latestFile.replace(/\.csv$/, ''),
         datasetUrl: `https://github.com/GoogleCloudPlatform/region-carbon-info/blob/main/data/yearly/${latestFile}`,
+        contentSha,
+        changed,
         source: `LIVE_GITHUB_GOOGLE_REGION_CARBON_INFO (${latestFile})`,
         syncedAt: new Date().toISOString(),
         expiresAt: now + 6 * 3600 * 1000,
@@ -1398,6 +1403,8 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
         year: carbonMeta.datasetYear,
         source: carbonMeta.source,
         url: carbonMeta.datasetUrl,
+        contentSha: carbonMeta.contentSha || 'baseline',
+        changed: Boolean(carbonMeta.changed),
         syncedAt: carbonMeta.syncedAt,
         regionCount: allRegions.length,
       },
