@@ -398,6 +398,77 @@ export function registerFrontierOpsRoutes(
     return res.json({ ok: true, projectId, snapshots });
   });
 
+  app.get(
+    '/api/project/:projectId/frontier-ops/time-machine/snapshots/:snapshotId',
+    async (req, res) => {
+      const { projectId, snapshotId } = req.params;
+      const snap = loadSnapshots(projectId).find((s) => s.id === snapshotId);
+      if (!snap) {
+        return res.status(404).json({ ok: false, error: `Snapshot ${snapshotId} not found.` });
+      }
+      return res.json({ ok: true, projectId, snapshot: snap });
+    }
+  );
+
+  app.get('/api/project/:projectId/frontier-ops/time-machine/audit-blame', async (req, res) => {
+    const { projectId } = req.params;
+    const { token } = await resolveRequestAuth(req);
+    if (!token) {
+      return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
+    }
+    const hours = Math.min(Math.max(Number(req.query?.hours) || 24, 1), 168);
+    const startIso = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+    let auditBlame = [];
+    let errorNote = null;
+    try {
+      const logRes = await gcpFetch(
+        'https://logging.googleapis.com/v2/entries:list',
+        token,
+        projectId,
+        {
+          method: 'POST',
+          timeout: 8000,
+          body: {
+            resourceNames: [`projects/${projectId}`],
+            filter: `logName="projects/${projectId}/logs/cloudaudit.googleapis.com%2Factivity" AND timestamp>="${startIso}"`,
+            orderBy: 'timestamp desc',
+            pageSize: 40,
+          },
+        }
+      );
+      auditBlame = (Array.isArray(logRes?.entries) ? logRes.entries : []).map((e) => ({
+        timestamp: e.timestamp || '',
+        principalEmail: e.protoPayload?.authenticationInfo?.principalEmail || 'system',
+        methodName: e.protoPayload?.methodName || 'unknown',
+        resourceName: String(e.protoPayload?.resourceName || '').split('/').slice(-2).join('/'),
+        callerIp: e.protoPayload?.requestMetadata?.callerIp || '',
+      }));
+    } catch (err) {
+      errorNote = err?.message || 'Unable to query Cloud Audit Logs.';
+      auditBlame = [];
+    }
+
+    const principalCounts = {};
+    for (const entry of auditBlame) {
+      const p = entry.principalEmail || 'system';
+      principalCounts[p] = (principalCounts[p] || 0) + 1;
+    }
+    const topPrincipals = Object.entries(principalCounts)
+      .map(([email, count]) => ({ email, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+
+    return res.json({
+      ok: true,
+      projectId,
+      hours,
+      queriedAt: new Date().toISOString(),
+      auditBlame,
+      topPrincipals,
+      errorNote,
+    });
+  });
+
   app.post('/api/project/:projectId/frontier-ops/time-machine/snapshot', async (req, res) => {
     const { projectId } = req.params;
     const { token } = await resolveRequestAuth(req);

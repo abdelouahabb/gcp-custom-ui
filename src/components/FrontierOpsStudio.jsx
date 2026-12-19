@@ -8,8 +8,11 @@ import {
   ChevronRight,
   Copy,
   Download,
+  Eye,
+  FileJson,
   FileText,
   GitCompare,
+  HelpCircle,
   History,
   Network,
   Pause,
@@ -21,6 +24,7 @@ import {
   Swords,
   Terminal,
   Trash2,
+  UserCheck,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 import ZeroSniffingWebCryptoEnclaveBar from './ZeroSniffingWebCryptoEnclaveBar';
@@ -154,6 +158,13 @@ export default function FrontierOpsStudio({
   const [selectedDiffDomain, setSelectedDiffDomain] = useState('');
   const [blameSearch, setBlameSearch] = useState('');
   const [blamePrincipalFilter, setBlamePrincipalFilter] = useState('ALL');
+  const [showTmExplainer, setShowTmExplainer] = useState(true);
+  const [inspectedSnap, setInspectedSnap] = useState(null);
+  const [inspectBusyId, setInspectBusyId] = useState('');
+  const [inspectDomain, setInspectDomain] = useState('iamBindings');
+  const [liveBlameData, setLiveBlameData] = useState(null);
+  const [liveBlameBusy, setLiveBlameBusy] = useState(false);
+  const [liveBlameHours, setLiveBlameHours] = useState(24);
 
   const loadSnapshots = useCallback(async () => {
     if (!projectId) return;
@@ -175,15 +186,17 @@ export default function FrontierOpsStudio({
     if (activeTab === 'TIME_MACHINE') loadSnapshots();
   }, [activeTab, loadSnapshots]);
 
-  const captureSnapshot = async () => {
+  const captureSnapshot = async (presetLabel) => {
     if (!projectId) return;
     setSnapBusy(true);
     try {
+      const resolvedLabel =
+        (typeof presetLabel === 'string' && presetLabel.trim()) || snapLabel.trim() || undefined;
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/frontier-ops/time-machine/snapshot`,
-        { label: snapLabel.trim() || undefined }
+        { label: resolvedLabel }
       );
-      setSnapLabel('');
+      if (!presetLabel) setSnapLabel('');
       notify(`Captured live snapshot ${data?.snapshot?.fingerprint}`);
       await loadSnapshots();
       if (data?.snapshot?.id) setDiffBaseId(data.snapshot.id);
@@ -191,6 +204,61 @@ export default function FrontierOpsStudio({
       fail(err, 'Failed to capture live Time-Machine snapshot.');
     } finally {
       setSnapBusy(false);
+    }
+  };
+
+  const inspectSnapshot = async (snapshotId) => {
+    if (!projectId || !snapshotId) return;
+    setInspectBusyId(snapshotId);
+    try {
+      const { data } = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/time-machine/snapshots/${encodeURIComponent(
+          snapshotId
+        )}`
+      );
+      if (data?.snapshot) {
+        setInspectedSnap(data.snapshot);
+        const firstNonEmpty = Object.keys(TIME_MACHINE_DOMAIN_LABELS).find(
+          (k) => Array.isArray(data.snapshot.state?.[k]) && data.snapshot.state[k].length > 0
+        );
+        setInspectDomain(firstNonEmpty || 'iamBindings');
+        notify(`Loaded 9-domain X-Ray for ${data.snapshot.label}`);
+      }
+    } catch (err) {
+      fail(err, 'Failed to load snapshot details.');
+    } finally {
+      setInspectBusyId('');
+    }
+  };
+
+  const exportSnapshotJson = (snap) => {
+    if (!snap) return;
+    downloadTextFile(
+      `${projectId}-snapshot-${snap.fingerprint?.slice(0, 8) || 'baseline'}.json`,
+      JSON.stringify(snap, null, 2),
+      'application/json'
+    );
+    notify(`Exported full 9-domain snapshot JSON (${snap.fingerprint?.slice(0, 8)})`);
+  };
+
+  const fetchLiveAuditBlame = async (hours = 24) => {
+    if (!projectId) return;
+    setLiveBlameHours(hours);
+    setLiveBlameBusy(true);
+    try {
+      const { data } = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/time-machine/audit-blame?hours=${hours}`
+      );
+      setLiveBlameData(data);
+      setBlamePrincipalFilter('ALL');
+      setBlameSearch('');
+      notify(
+        `Loaded ${data?.auditBlame?.length || 0} live Cloud Audit Log admin mutations (last ${hours}h)`
+      );
+    } catch (err) {
+      fail(err, 'Failed to query live Cloud Audit Logs.');
+    } finally {
+      setLiveBlameBusy(false);
     }
   };
 
@@ -300,10 +368,21 @@ export default function FrontierOpsStudio({
     notify(`Downloaded ${projectId}-time-machine-rollback.sh`);
   };
 
+  const activeBlameEntries = useMemo(() => {
+    if (liveBlameData?.auditBlame) return liveBlameData.auditBlame;
+    if (diffData?.auditBlame) return diffData.auditBlame;
+    return [];
+  }, [liveBlameData, diffData]);
+
+  const activeTopPrincipals = useMemo(() => {
+    if (liveBlameData?.topPrincipals) return liveBlameData.topPrincipals;
+    if (diffData?.topPrincipals) return diffData.topPrincipals;
+    return [];
+  }, [liveBlameData, diffData]);
+
   const filteredAuditBlame = useMemo(() => {
-    const list = Array.isArray(diffData?.auditBlame) ? diffData.auditBlame : [];
     const q = blameSearch.trim().toLowerCase();
-    return list.filter((e) => {
+    return activeBlameEntries.filter((e) => {
       if (blamePrincipalFilter !== 'ALL' && e.principalEmail !== blamePrincipalFilter) return false;
       if (!q) return true;
       return (
@@ -312,7 +391,7 @@ export default function FrontierOpsStudio({
         String(e.resourceName || '').toLowerCase().includes(q)
       );
     });
-  }, [diffData, blameSearch, blamePrincipalFilter]);
+  }, [activeBlameEntries, blameSearch, blamePrincipalFilter]);
 
   // =========================================================================
   // PILLAR 2: AUTONOMOUS RED-TEAM VS. BLUE-TEAM ARENA STATE
@@ -665,18 +744,27 @@ export default function FrontierOpsStudio({
               <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                 Cloud Time-Machine &amp; Live Audit-Log git blame
               </h3>
+              <button
+                type="button"
+                data-feature-id="FOPS_TM_TOGGLE_GUIDE"
+                onClick={() => setShowTmExplainer((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+              >
+                <HelpCircle className="w-3 h-3 text-amber-500" />
+                <span>{showTmExplainer ? 'Hide Guide' : 'What is this?'}</span>
+              </button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input
                 value={snapLabel}
                 onChange={(e) => setSnapLabel(e.target.value)}
                 placeholder="Optional label (e.g. Pre-Deploy Baseline)"
-                className="rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs w-64"
+                className="rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs w-56"
               />
               <button
                 type="button"
                 disabled={snapBusy}
-                onClick={captureSnapshot}
+                onClick={() => captureSnapshot()}
                 data-testid="fops-capture-snapshot-btn"
                 data-feature-id="FOPS_BTN_CAPTURE_SNAPSHOT"
                 className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
@@ -687,51 +775,182 @@ export default function FrontierOpsStudio({
             </div>
           </div>
 
-          {/* Guided 3-Step Empty State when no snapshots exist yet */}
-          {snapshots.length === 0 && (
-            <div className="rounded-xl border border-amber-500/35 bg-amber-500/5 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">
-                    Start Here — 3 Steps to Zero-Blindspot Infrastructure Drift Forensics
-                  </div>
-                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
-                    Capture a cryptographic SHA-256 baseline of 9 live GCP domains, compare it against live production anytime, and attribute changes to exact IAM principals via Cloud Audit Logs.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={snapBusy}
-                  onClick={captureSnapshot}
-                  data-feature-id="FOPS_BTN_CAPTURE_SNAPSHOT"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>{snapBusy ? 'Capturing...' : 'Capture First Baseline Now'}</span>
-                </button>
+          {/* Plain-English "What is this?" Explainer */}
+          {showTmExplainer && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-2.5">
+              <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                What is Cloud Time-Machine? Think of it as <code className="font-mono text-amber-700 dark:text-amber-300">git commit</code> + <code className="font-mono text-amber-700 dark:text-amber-300">git diff</code> + <code className="font-mono text-amber-700 dark:text-amber-300">git blame</code> for your live GCP project.
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
+              <p className="text-[11.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Whenever someone edits IAM roles, opens a firewall port, enables an API, or modifies a Cloud Run service or bucket outside Terraform, Cloud Time-Machine catches the exact drift, shows <strong>who made the change</strong> in Cloud Audit Logs, and generates the exact <code className="font-mono">gcloud</code> rollback command to undo it.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                 <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
-                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">1. Seal Live Baseline</div>
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">1. Seal 9-Domain Baseline</div>
                   <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Snapshots IAM, Firewalls, VMs, Cloud Run, GCS, Cloud SQL, APIs, BigQuery Datasets &amp; Service Accounts.
+                    Saves a SHA-256 cryptographic snapshot of IAM, Firewalls, VMs, Cloud Run, GCS, Cloud SQL, APIs, BigQuery &amp; Service Accounts.
                   </p>
                 </div>
                 <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
-                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">2. Click Diff vs Live</div>
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">2. Diff vs Live &amp; Inspect X-Ray</div>
                   <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Detects every added, removed, or modified resource and correlates Cloud Audit Logs (`git blame`).
+                    Compare any baseline against live GCP to spot exact added/removed/modified resources, or inspect &amp; export full snapshot JSON.
                   </p>
                 </div>
                 <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
-                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">3. Rewind or Export</div>
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">3. Live git blame &amp; 1-Click Rewind</div>
                   <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Run generated `gcloud` rollback commands in Shell or export a post-mortem `.md` / `.sh` runbook.
+                    See which IAM principal mutated your project in the last 24h/7d, inspect their permissions, or run rollback CLIs in Shell.
                   </p>
                 </div>
               </div>
             </div>
           )}
+
+          {/* 4 Actionable KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div
+              data-feature-id="FOPS_TM_KPI_BASELINES"
+              className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3 flex flex-col justify-between gap-2"
+            >
+              <div>
+                <div className="text-[10.5px] font-bold text-zinc-500">Saved Baselines</div>
+                <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                  {snapshots.length} {snapshots.length === 1 ? 'Snapshot' : 'Snapshots'}
+                </div>
+                <div className="text-[10.5px] text-zinc-500">
+                  {snapshots[0]
+                    ? `Latest: ${snapshots[0].label}`
+                    : 'No baseline captured yet'}
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={snapBusy}
+                onClick={() => captureSnapshot('Pre-Deploy Baseline')}
+                className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+              >
+                <Camera className="w-3 h-3" />
+                <span>Seal Pre-Deploy Baseline</span>
+              </button>
+            </div>
+
+            <div
+              data-feature-id="FOPS_TM_KPI_DRIFT"
+              className={`rounded-xl border p-3 flex flex-col justify-between gap-2 ${
+                diffData
+                  ? diffData.identical
+                    ? 'border-emerald-500/35 bg-emerald-500/5'
+                    : 'border-amber-500/45 bg-amber-500/10'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50'
+              }`}
+            >
+              <div>
+                <div className="text-[10.5px] font-bold text-zinc-500">Live Drift Posture</div>
+                <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                  {diffData
+                    ? diffData.identical
+                      ? '0 Drift (Clean)'
+                      : `${diffData.totalChanges} Changes`
+                    : 'Not Checked Yet'}
+                </div>
+                <div className="text-[10.5px] text-zinc-500">
+                  {diffData
+                    ? `${diffData.rollbackCommands?.length || 0} rollback CLIs synthesized`
+                    : 'Compare latest baseline vs live GCP'}
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={diffBusy || snapshots.length === 0}
+                onClick={() => runTimeMachineDiff(snapshots[0]?.id, 'LIVE')}
+                className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+              >
+                <GitCompare className="w-3 h-3 text-amber-500" />
+                <span>{diffBusy ? 'Comparing...' : 'Check Drift vs Live Now'}</span>
+              </button>
+            </div>
+
+            <div
+              data-feature-id="FOPS_TM_KPI_BLAME"
+              className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3 flex flex-col justify-between gap-2"
+            >
+              <div>
+                <div className="text-[10.5px] font-bold text-zinc-500">Live Audit git blame</div>
+                <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                  {liveBlameData || diffData
+                    ? `${activeBlameEntries.length} Admin Mutations`
+                    : 'Ready to Query'}
+                </div>
+                <div className="text-[10.5px] text-zinc-500">
+                  {activeTopPrincipals.length > 0
+                    ? `Top: ${activeTopPrincipals[0].email.split('@')[0]}`
+                    : 'Who changed what in Cloud Audit Logs'}
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={liveBlameBusy}
+                onClick={() => fetchLiveAuditBlame(24)}
+                data-feature-id="FOPS_BTN_LOAD_BLAME"
+                className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+              >
+                <UserCheck className="w-3 h-3 text-amber-500" />
+                <span>{liveBlameBusy ? 'Querying Logs...' : 'Load Live Audit Blame (24h)'}</span>
+              </button>
+            </div>
+
+            <div
+              data-feature-id="FOPS_TM_KPI_XRAY"
+              className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3 flex flex-col justify-between gap-2"
+            >
+              <div>
+                <div className="text-[10.5px] font-bold text-zinc-500">9-Domain Estate X-Ray</div>
+                <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                  {snapshots[0]
+                    ? `${
+                        (snapshots[0].summary?.iamBindings || 0) +
+                        (snapshots[0].summary?.firewalls || 0) +
+                        (snapshots[0].summary?.enabledApis || 0) +
+                        (snapshots[0].summary?.buckets || 0) +
+                        (snapshots[0].summary?.serviceAccounts || 0)
+                      } Tracked Items`
+                    : '9 GCP Domains'}
+                </div>
+                <div className="text-[10.5px] text-zinc-500">
+                  Browse every captured resource &amp; export JSON
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={snapshots.length === 0 || Boolean(inspectBusyId)}
+                onClick={() => snapshots[0] && inspectSnapshot(snapshots[0].id)}
+                data-feature-id="FOPS_BTN_INSPECT_SNAPSHOT"
+                className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+              >
+                <Eye className="w-3 h-3 text-amber-500" />
+                <span>{inspectBusyId ? 'Loading X-Ray...' : 'Inspect Latest Snapshot'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 1-Click Quick-Tag Baseline Presets */}
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="text-zinc-500 font-bold">Quick-Seal Baseline:</span>
+            {['Pre-Deploy Baseline', 'Post-Incident Checkpoint', 'Weekly Compliance Audit'].map(
+              (preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  disabled={snapBusy}
+                  onClick={() => captureSnapshot(preset)}
+                  className="px-2.5 py-1 rounded-full border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-700 dark:text-zinc-300 font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  + {preset}
+                </button>
+              )
+            )}
+          </div>
 
           {/* Diff Controls */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end text-xs p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
@@ -786,9 +1005,11 @@ export default function FrontierOpsStudio({
           {/* Persisted Snapshots Ledger */}
           {snapshots.length > 0 && (
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-zinc-500">
                 <span>Local Time-Machine Ledger ({snapshots.length} snapshots saved)</span>
-                <span className="text-[10px] font-normal">Click &quot;Diff vs Live&quot; on any baseline for instant drift forensics</span>
+                <span className="text-[10px] font-normal">
+                  Use &quot;Diff vs Live&quot; to check drift or &quot;Inspect&quot; to browse all 9 domains &amp; export JSON
+                </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {snapshots.slice(0, 6).map((s) => {
@@ -830,6 +1051,16 @@ export default function FrontierOpsStudio({
                         </button>
                         <button
                           type="button"
+                          disabled={inspectBusyId === s.id}
+                          data-feature-id="FOPS_BTN_INSPECT_SNAPSHOT"
+                          onClick={() => inspectSnapshot(s.id)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/40 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>Inspect</span>
+                        </button>
+                        <button
+                          type="button"
                           data-feature-id="FOPS_BTN_DELETE_SNAPSHOT"
                           onClick={() => deleteSnapshot(s.id)}
                           className="p-1.5 rounded hover:bg-red-500/15 text-zinc-500 hover:text-red-500 cursor-pointer"
@@ -845,7 +1076,88 @@ export default function FrontierOpsStudio({
             </div>
           )}
 
-          {/* Semantic Diff & Audit Blame Results */}
+          {/* 9-Domain Snapshot X-Ray Browser (Actionable even with 0 drift) */}
+          {inspectedSnap && (
+            <div className="rounded-xl border border-amber-500/35 bg-zinc-50/70 dark:bg-zinc-900/50 p-3.5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                    <Eye className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Snapshot X-Ray: {inspectedSnap.label}</span>
+                    <code className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">
+                      {inspectedSnap.fingerprint}
+                    </code>
+                  </div>
+                  <div className="text-[10.5px] text-zinc-500">
+                    Captured {String(inspectedSnap.capturedAt || '').slice(0, 19).replace('T', ' ')} UTC — Full 9-domain cryptographic state archive
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-feature-id="FOPS_BTN_EXPORT_SNAPSHOT_JSON"
+                    onClick={() => exportSnapshotJson(inspectedSnap)}
+                    className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300 cursor-pointer"
+                  >
+                    <FileJson className="w-3.5 h-3.5" />
+                    <span>Export Snapshot JSON</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInspectedSnap(null)}
+                    className="px-2 py-1 text-[11px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(TIME_MACHINE_DOMAIN_LABELS).map(([k, label]) => {
+                  const arr = Array.isArray(inspectedSnap.state?.[k]) ? inspectedSnap.state[k] : [];
+                  const active = inspectDomain === k;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setInspectDomain(k)}
+                      className={`px-2.5 py-1 rounded-md border text-[11px] font-bold cursor-pointer ${
+                        active
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+                      }`}
+                    >
+                      {label} ({arr.length})
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="max-h-52 overflow-y-auto rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 divide-y divide-zinc-200 dark:divide-zinc-800 text-[11px]">
+                {(Array.isArray(inspectedSnap.state?.[inspectDomain])
+                  ? inspectedSnap.state[inspectDomain]
+                  : []
+                ).length === 0 ? (
+                  <div className="p-3 text-zinc-500">
+                    No resources captured in {TIME_MACHINE_DOMAIN_LABELS[inspectDomain] || inspectDomain}.
+                  </div>
+                ) : (
+                  inspectedSnap.state[inspectDomain].slice(0, 50).map((item, idx) => (
+                    <div key={idx} className="px-3 py-1.5 flex items-center justify-between gap-2">
+                      <code className="font-mono text-zinc-800 dark:text-zinc-200 break-all">
+                        {formatDiffRecord(
+                          inspectDomain,
+                          inspectDomain === 'enabledApis' && typeof item === 'string'
+                            ? { api: item }
+                            : item
+                        )}
+                      </code>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Semantic Diff Results */}
           {diffData && (
             <div className="space-y-4 pt-3 border-t border-zinc-200 dark:border-zinc-800">
               <div
@@ -1049,104 +1361,163 @@ export default function FrontierOpsStudio({
                   ))}
                 </div>
               )}
+            </div>
+          )}
 
-              {/* Cloud Audit Logs git blame */}
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+          {/* Always-Accessible Live Cloud Audit Log git blame Panel */}
+          <div className="space-y-2.5 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                  <UserCheck className="w-3.5 h-3.5 text-amber-500" />
+                  <span>
                     Live Cloud Audit Log Attribution (git blame — {filteredAuditBlame.length} of{' '}
-                    {diffData.auditBlame?.length || 0} recent admin mutations)
-                  </div>
-                  {(diffData.auditBlame?.length || 0) > 0 && (
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        value={blameSearch}
-                        onChange={(e) => setBlameSearch(e.target.value)}
-                        placeholder="Filter principal, method, resource..."
-                        className="pl-8 pr-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] w-60"
-                      />
-                    </div>
-                  )}
+                    {activeBlameEntries.length} admin mutations)
+                  </span>
                 </div>
-
-                {/* Top Mutators Quick-Filter Chips */}
-                {(diffData.topPrincipals?.length || 0) > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
-                    <span className="text-zinc-500 font-bold">Top Mutators:</span>
-                    <button
-                      type="button"
-                      onClick={() => setBlamePrincipalFilter('ALL')}
-                      className={`px-2 py-0.5 rounded-full border cursor-pointer font-bold ${
-                        blamePrincipalFilter === 'ALL'
-                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                          : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
-                      }`}
-                    >
-                      All ({diffData.auditBlame?.length || 0})
-                    </button>
-                    {diffData.topPrincipals.map((p) => (
-                      <button
-                        key={p.email}
-                        type="button"
-                        onClick={() =>
-                          setBlamePrincipalFilter(blamePrincipalFilter === p.email ? 'ALL' : p.email)
-                        }
-                        className={`px-2 py-0.5 rounded-full border cursor-pointer font-semibold ${
-                          blamePrincipalFilter === p.email
-                            ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                            : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
-                        }`}
-                      >
-                        {p.email} ({p.count})
-                      </button>
-                    ))}
+                <p className="text-[10.5px] text-zinc-500">
+                  Query Google Cloud Admin Activity logs directly anytime — no diff required — to see who modified IAM, Compute, Run, or Storage.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={liveBlameBusy}
+                  data-feature-id="FOPS_BTN_LOAD_BLAME"
+                  onClick={() => fetchLiveAuditBlame(24)}
+                  className={`px-2.5 py-1 rounded-md border text-[11px] font-bold cursor-pointer disabled:opacity-50 ${
+                    liveBlameData && liveBlameHours === 24
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                      : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-amber-500/50'
+                  }`}
+                >
+                  {liveBlameBusy && liveBlameHours === 24 ? 'Loading...' : 'Load Last 24h'}
+                </button>
+                <button
+                  type="button"
+                  disabled={liveBlameBusy}
+                  data-feature-id="FOPS_BTN_LOAD_BLAME"
+                  onClick={() => fetchLiveAuditBlame(168)}
+                  className={`px-2.5 py-1 rounded-md border text-[11px] font-bold cursor-pointer disabled:opacity-50 ${
+                    liveBlameData && liveBlameHours === 168
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                      : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-amber-500/50'
+                  }`}
+                >
+                  {liveBlameBusy && liveBlameHours === 168 ? 'Loading...' : 'Load Last 7d'}
+                </button>
+                {activeBlameEntries.length > 0 && (
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      value={blameSearch}
+                      onChange={(e) => setBlameSearch(e.target.value)}
+                      placeholder="Filter principal, method..."
+                      className="pl-8 pr-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] w-48"
+                    />
                   </div>
-                )}
-
-                {filteredAuditBlame.length > 0 ? (
-                  <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
-                    <table className="w-full text-left text-[11px]">
-                      <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
-                        <tr>
-                          <th className="px-2.5 py-1.5">Timestamp (UTC)</th>
-                          <th className="px-2.5 py-1.5">Principal (Who)</th>
-                          <th className="px-2.5 py-1.5">Method</th>
-                          <th className="px-2.5 py-1.5">Resource</th>
-                          <th className="px-2.5 py-1.5">Caller IP</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                        {filteredAuditBlame.slice(0, 15).map((e, i) => (
-                          <tr key={i} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
-                            <td className="px-2.5 py-1.5 text-zinc-500 whitespace-nowrap">
-                              {String(e.timestamp).slice(0, 19).replace('T', ' ')}
-                            </td>
-                            <td className="px-2.5 py-1.5 text-amber-700 dark:text-amber-300 font-bold">
-                              {e.principalEmail}
-                            </td>
-                            <td className="px-2.5 py-1.5 text-zinc-900 dark:text-zinc-100">
-                              <code className="font-mono text-[10.5px]">{e.methodName}</code>
-                            </td>
-                            <td className="px-2.5 py-1.5 text-zinc-500">{e.resourceName}</td>
-                            <td className="px-2.5 py-1.5 text-zinc-400 whitespace-nowrap">
-                              {e.callerIp || '—'}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="text-xs text-zinc-500">
-                    {diffData.auditBlame?.length
-                      ? 'No audit log entries match your current filter.'
-                      : 'No Admin Activity audit log mutations recorded in this time window.'}
-                  </p>
                 )}
               </div>
             </div>
-          )}
+
+            {/* Top Mutators Quick-Filter Chips */}
+            {activeTopPrincipals.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                <span className="text-zinc-500 font-bold">Top Mutators:</span>
+                <button
+                  type="button"
+                  onClick={() => setBlamePrincipalFilter('ALL')}
+                  className={`px-2 py-0.5 rounded-full border cursor-pointer font-bold ${
+                    blamePrincipalFilter === 'ALL'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                      : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                  }`}
+                >
+                  All ({activeBlameEntries.length})
+                </button>
+                {activeTopPrincipals.map((p) => (
+                  <button
+                    key={p.email}
+                    type="button"
+                    onClick={() =>
+                      setBlamePrincipalFilter(blamePrincipalFilter === p.email ? 'ALL' : p.email)
+                    }
+                    className={`px-2 py-0.5 rounded-full border cursor-pointer font-semibold ${
+                      blamePrincipalFilter === p.email
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                        : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+                    }`}
+                  >
+                    {p.email} ({p.count})
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {filteredAuditBlame.length > 0 ? (
+              <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+                <table className="w-full text-left text-[11px]">
+                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
+                    <tr>
+                      <th className="px-2.5 py-1.5">Timestamp (UTC)</th>
+                      <th className="px-2.5 py-1.5">Principal (Who)</th>
+                      <th className="px-2.5 py-1.5">Method</th>
+                      <th className="px-2.5 py-1.5">Resource</th>
+                      <th className="px-2.5 py-1.5">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                    {filteredAuditBlame.slice(0, 15).map((e, i) => {
+                      const inspectIamCli = `gcloud projects get-iam-policy ${projectId} --flatten="bindings[].members" --filter="bindings.members:${e.principalEmail}" --format="table(bindings.role,bindings.members)" --quiet`;
+                      return (
+                        <tr key={i} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
+                          <td className="px-2.5 py-1.5 text-zinc-500 whitespace-nowrap">
+                            {String(e.timestamp).slice(0, 19).replace('T', ' ')}
+                          </td>
+                          <td className="px-2.5 py-1.5 text-amber-700 dark:text-amber-300 font-bold">
+                            {e.principalEmail}
+                          </td>
+                          <td className="px-2.5 py-1.5 text-zinc-900 dark:text-zinc-100">
+                            <code className="font-mono text-[10.5px]">{e.methodName}</code>
+                          </td>
+                          <td className="px-2.5 py-1.5 text-zinc-500">{e.resourceName}</td>
+                          <td className="px-2.5 py-1.5 whitespace-nowrap">
+                            {typeof onRunInShell === 'function' ? (
+                              <button
+                                type="button"
+                                data-feature-id="FOPS_BTN_RUN_SHELL"
+                                onClick={() => onRunInShell(inspectIamCli)}
+                                className="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-bold cursor-pointer"
+                              >
+                                Inspect IAM in Shell
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                data-feature-id="FOPS_BTN_COPY_CLI"
+                                onClick={() => copyText(inspectIamCli, 'IAM inspection CLI')}
+                                className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                              >
+                                Copy IAM CLI
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-xs text-zinc-500">
+                {activeBlameEntries.length > 0
+                  ? 'No audit log entries match your current filter.'
+                  : liveBlameData || diffData
+                    ? 'No Admin Activity audit log mutations recorded in this time window.'
+                    : 'Click "Load Last 24h" or "Load Last 7d" above to pull live GCP Admin Activity audit logs.'}
+              </p>
+            )}
+          </div>
         </div>
       )}
 

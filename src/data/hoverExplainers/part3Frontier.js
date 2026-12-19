@@ -3768,6 +3768,86 @@ export const part3Frontier = {
     gcpApis: '9-Domain Semantic State Diff',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_TM_TOGGLE_GUIDE: {
+    badge: 'PLAIN-ENGLISH GUIDE',
+    title: 'Toggle Cloud Time-Machine Explanation Guide',
+    whatItDoes:
+      'Shows or hides the plain-English walkthrough explaining how Cloud Time-Machine works like git commit + git diff + git blame for your live Google Cloud project.',
+    enterpriseValue:
+      'Helps engineers and stakeholders immediately understand what Time-Machine tracks and what actions to take.',
+    gcpApis: 'Client-side UI guide',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_TM_KPI_BASELINES: {
+    badge: 'CRYPTOGRAPHIC LEDGER',
+    title: 'Saved SHA-256 Infrastructure Baselines',
+    whatItDoes:
+      'Displays how many 9-domain GCP posture snapshots are sealed locally and lets you capture a tagged Pre-Deploy Baseline in one click.',
+    enterpriseValue:
+      'Creates repeatable restore checkpoints before Terraform applies, IAM changes, or production releases.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/time-machine/snapshot',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_TM_KPI_DRIFT: {
+    badge: 'LIVE DRIFT POSTURE',
+    title: 'Current Infrastructure Drift vs. Latest Baseline',
+    whatItDoes:
+      'Reports whether your live GCP project matches your baseline (0 Drift) or has detected changes, with a 1-click button to run a live comparison.',
+    enterpriseValue:
+      'Detects out-of-band console edits and shadow changes before they cause security or outage regressions.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/time-machine/diff',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_TM_KPI_BLAME: {
+    badge: 'AUDIT LOG ATTRIBUTION',
+    title: 'Live Cloud Audit Log Admin Mutations (git blame)',
+    whatItDoes:
+      'Shows how many Admin Activity mutations were recorded in Google Cloud Audit Logs and lets you pull the live 24h or 7d feed in one click.',
+    enterpriseValue:
+      'Answers "who changed what and when?" directly from tamper-evident Google Cloud Audit Logs.',
+    gcpApis: 'GET /api/project/:id/frontier-ops/time-machine/audit-blame',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_TM_KPI_XRAY: {
+    badge: '9-DOMAIN ESTATE X-RAY',
+    title: 'Inspect Captured Snapshot Resources & Export JSON',
+    whatItDoes:
+      'Opens the full 9-domain resource browser for your latest saved snapshot so you can inspect every IAM binding, firewall, bucket, API, and service account even when drift is zero.',
+    enterpriseValue:
+      'Turns every Time-Machine snapshot into an auditable, exportable compliance artifact.',
+    gcpApis: 'GET /api/project/:id/frontier-ops/time-machine/snapshots/:id',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_LOAD_BLAME: {
+    badge: 'DIRECT AUDIT QUERY',
+    title: 'Load Live Cloud Audit Log Attribution (No Diff Required)',
+    whatItDoes:
+      'Queries cloudaudit.googleapis.com/activity directly for the last 24 hours or 7 days, ranking top mutating IAM principals and providing 1-click IAM inspection in Shell.',
+    enterpriseValue:
+      'Gives SREs and security teams instant visibility into who modified production infrastructure.',
+    gcpApis: 'GET /api/project/:id/frontier-ops/time-machine/audit-blame + logging.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_INSPECT_SNAPSHOT: {
+    badge: 'SNAPSHOT X-RAY BROWSER',
+    title: 'Browse All 9 Captured GCP Domains Inside This Snapshot',
+    whatItDoes:
+      'Loads the full saved JSON state of this snapshot so you can inspect IAM bindings, firewalls, VMs, Cloud Run, buckets, Cloud SQL, APIs, BigQuery datasets, and service accounts.',
+    enterpriseValue:
+      'Provides full transparency into every baseline checkpoint for audits and change reviews.',
+    gcpApis: 'GET /api/project/:id/frontier-ops/time-machine/snapshots/:id',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_EXPORT_SNAPSHOT_JSON: {
+    badge: 'JSON COMPLIANCE ARCHIVE',
+    title: 'Download Full 9-Domain Snapshot as JSON',
+    whatItDoes:
+      'Exports the complete SHA-256 sealed snapshot JSON (all 9 GCP domains + metadata) to your local machine.',
+    enterpriseValue:
+      'Ideal for GitOps archival, SIEM ingestion, or offline compliance evidence.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_RUN_ARENA: {
     badge: 'GEMINI 4 DUEL',
     title: 'Launch Live Red-Team vs. Blue-Team Duel',
