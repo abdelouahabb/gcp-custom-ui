@@ -183,6 +183,27 @@ export default function FrontierOpsStudio({
     }
   }, [projectId, diffBaseId]);
 
+  // Reset all project-scoped state cleanly when switching GCP projects
+  useEffect(() => {
+    setSnapshots([]);
+    setDiffBaseId('');
+    setDiffTargetId('LIVE');
+    setDiffData(null);
+    setSelectedDiffDomain('');
+    setInspectedSnap(null);
+    setLiveBlameData(null);
+    setBlameSearch('');
+    setBlamePrincipalFilter('ALL');
+    setArenaData(null);
+    setArenaSeverityFilter('ALL');
+    setBrResources([]);
+    setBrSelectedKey('');
+    setBrData(null);
+    setFrSamples([]);
+    setFrLatest(null);
+    setFreezePlan(null);
+  }, [projectId]);
+
   useEffect(() => {
     if (activeTab === 'TIME_MACHINE') loadSnapshots();
   }, [activeTab, loadSnapshots]);
@@ -400,7 +421,7 @@ export default function FrontierOpsStudio({
   const [arenaBusy, setArenaBusy] = useState(false);
   const [arenaData, setArenaData] = useState(null);
   const [arenaPreferredProvider, setArenaPreferredProvider] = useState('AUTO'); // AUTO | VERTEX_AI_OAUTH | AI_STUDIO_KEY
-  const [arenaModel, setArenaModel] = useState('gemini-4-neon');
+  const [arenaModel, setArenaModel] = useState('gemini-4-helium');
   const [showArenaExplainer, setShowArenaExplainer] = useState(false);
   const [arenaSeverityFilter, setArenaSeverityFilter] = useState('ALL');
 
@@ -951,8 +972,12 @@ export default function FrontierOpsStudio({
                     ? `${
                         (snapshots[0].summary?.iamBindings || 0) +
                         (snapshots[0].summary?.firewalls || 0) +
-                        (snapshots[0].summary?.enabledApis || 0) +
+                        (snapshots[0].summary?.vms || 0) +
+                        (snapshots[0].summary?.cloudRunServices || 0) +
                         (snapshots[0].summary?.buckets || 0) +
+                        (snapshots[0].summary?.sqlInstances || 0) +
+                        (snapshots[0].summary?.enabledApis || 0) +
+                        (snapshots[0].summary?.bigqueryDatasets || 0) +
                         (snapshots[0].summary?.serviceAccounts || 0)
                       } Tracked Items`
                     : '9 GCP Domains'}
@@ -1501,6 +1526,19 @@ export default function FrontierOpsStudio({
                 </button>
                 <button
                   type="button"
+                  disabled={liveBlameBusy}
+                  data-feature-id="FOPS_BTN_LOAD_BLAME"
+                  onClick={() => fetchLiveAuditBlame(720)}
+                  className={`px-2.5 py-1 rounded-md border text-[11px] font-bold cursor-pointer disabled:opacity-50 ${
+                    liveBlameData && liveBlameHours === 720
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                      : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-amber-500/50'
+                  }`}
+                >
+                  {liveBlameBusy && liveBlameHours === 720 ? 'Loading...' : 'Load Last 30d'}
+                </button>
+                <button
+                  type="button"
                   disabled={snapBusy}
                   onClick={() => {
                     setTmMode('SNAPSHOTS');
@@ -1890,7 +1928,21 @@ export default function FrontierOpsStudio({
 
               {/* Round-by-Round Actionable Cards (with Red Verification Probe + Blue Fix) */}
               <div className="space-y-2.5">
-                {filteredArenaRounds.map((r, i) => (
+                {filteredArenaRounds.length === 0 ? (
+                  <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 text-xs text-zinc-500 flex items-center justify-between gap-2">
+                    <span>
+                      No attack chains match severity <strong>{arenaSeverityFilter}</strong>.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setArenaSeverityFilter('ALL')}
+                      className="px-2.5 py-1 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-bold cursor-pointer"
+                    >
+                      Show All ({(arenaData.rounds || []).length})
+                    </button>
+                  </div>
+                ) : (
+                filteredArenaRounds.map((r, i) => (
                   <div
                     key={r.id || i}
                     className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2.5 text-xs"
@@ -1984,7 +2036,8 @@ export default function FrontierOpsStudio({
                       </div>
                     </div>
                   </div>
-                ))}
+                ))
+                )}
               </div>
 
               {arenaData.mermaidGraph && (

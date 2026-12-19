@@ -416,7 +416,7 @@ export function registerFrontierOpsRoutes(
     if (!token) {
       return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
     }
-    const hours = Math.min(Math.max(Number(req.query?.hours) || 24, 1), 168);
+    const hours = Math.min(Math.max(Number(req.query?.hours) || 24, 1), 720);
     const startIso = new Date(Date.now() - hours * 3600 * 1000).toISOString();
     let auditBlame = [];
     let errorNote = null;
