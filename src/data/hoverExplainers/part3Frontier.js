@@ -3898,6 +3898,76 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_ARENA_TOGGLE_GUIDE: {
+    badge: 'PLAIN-ENGLISH GUIDE',
+    title: 'Toggle Purple-Team Arena Explanation Guide',
+    whatItDoes:
+      'Shows or hides the plain-English walkthrough explaining how the automated Red-Team vs. Blue-Team duel inspects your live GCP posture and generates safe verification probes + hardening commands.',
+    enterpriseValue:
+      'Makes the Purple-Team workflow clear on first sight for both SREs and security reviewers.',
+    gcpApis: 'Client-side UI guide',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_EXPORT_HARDENING_SH: {
+    badge: 'BLUE-TEAM RUNBOOK',
+    title: 'Download Blue-Team Hardening Script (.sh)',
+    whatItDoes:
+      'Compiles every Blue-Team remediation gcloud command from the duel into a single reviewable bash script with set -euo pipefail.',
+    enterpriseValue:
+      'Enables peer-reviewed, repeatable security hardening across staging and production.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_RED_PROBE: {
+    badge: 'READ-ONLY VERIFICATION',
+    title: 'Verify Red-Team Exposure in Shell (Read-Only Probe)',
+    whatItDoes:
+      'Dispatches a 100% read-only gcloud describe/get-iam-policy/list command into Shell so you can confirm the exact exposure live before applying any fix.',
+    enterpriseValue:
+      'Eliminates blind remediation — prove the finding first, then patch with confidence.',
+    gcpApis: 'Embedded Xterm.js WebSocket Shell (Read-Only)',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_ARENA_KPI_BEFORE: {
+    badge: 'LIVE RISK SCORE',
+    title: 'Current Live Security Posture Score',
+    whatItDoes:
+      'Shows your project’s live baseline score out of 100 based on detected firewall, IAM, GCS, Cloud Run, and Model Armor exposures, with a 1-click button to verify the top risk in Shell.',
+    enterpriseValue:
+      'Quantifies real cloud attack surface without synthetic mock findings.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/purple-arena',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_ARENA_KPI_AFTER: {
+    badge: 'HARDENED TARGET SCORE',
+    title: 'Projected Security Score After Blue-Team Fixes',
+    whatItDoes:
+      'Estimates your improved security score once the generated Blue-Team countermeasures are applied, with 1-click download of the complete hardening script (.sh).',
+    enterpriseValue:
+      'Gives engineering leaders a clear before-vs-after ROI for security remediation sprints.',
+    gcpApis: 'Blue-Team Countermeasure Synthesis',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_ARENA_KPI_LIFT: {
+    badge: 'PROJECTED LIFT + SAFETY',
+    title: 'Projected Risk Reduction & Pre-Fix Baseline Checkpoint',
+    whatItDoes:
+      'Displays the net posture score gain (+pts) and lets you seal a Time-Machine baseline checkpoint in 1 click before running any hardening command.',
+    enterpriseValue:
+      'Pairs security remediation with instant rollback safety.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/time-machine/snapshot',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_ARENA_KPI_ENGINE: {
+    badge: 'DUAL-ENGINE GEMINI 4',
+    title: 'Active Tactical Reasoning Engine & Dossier Export',
+    whatItDoes:
+      'Shows which Gemini 4 model & provider (Vertex AI OAuth2 or API Key RAM Vault) produced the Red/Blue analysis, with 1-click executive Markdown dossier export.',
+    enterpriseValue:
+      'Maintains full AI auditability and provenance for SOC and compliance teams.',
+    gcpApis: 'aiplatform.googleapis.com | generativelanguage.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_REFRESH_RESOURCES: {
     badge: 'LIVE INVENTORY',
     title: 'Refresh Selectable Blast-Radius Resources',

@@ -401,6 +401,8 @@ export default function FrontierOpsStudio({
   const [arenaData, setArenaData] = useState(null);
   const [arenaPreferredProvider, setArenaPreferredProvider] = useState('AUTO'); // AUTO | VERTEX_AI_OAUTH | AI_STUDIO_KEY
   const [arenaModel, setArenaModel] = useState('gemini-4-neon');
+  const [showArenaExplainer, setShowArenaExplainer] = useState(false);
+  const [arenaSeverityFilter, setArenaSeverityFilter] = useState('ALL');
 
   const runPurpleArena = async () => {
     if (!projectId) return;
@@ -455,6 +457,32 @@ export default function FrontierOpsStudio({
     downloadTextFile(`${projectId}-purple-team-dossier.md`, md, 'text/markdown');
     notify(`Exported ${projectId}-purple-team-dossier.md`);
   };
+
+  const exportBlueHardeningScript = () => {
+    if (!arenaData?.rounds?.length) return;
+    const script = [
+      '#!/usr/bin/env bash',
+      'set -euo pipefail',
+      `# CloudPulse Blue-Team Hardening Script for project: ${projectId}`,
+      `# Generated: ${arenaData.duelAt} | Projected Score: ${arenaData.beforeScore} -> ${arenaData.afterScore}/100 (+${arenaData.scoreDelta} pts)`,
+      '# Review every command carefully before running against production.',
+      '',
+      ...arenaData.rounds.flatMap((r, i) => [
+        `# [Round ${i + 1}] ${r.id} (${r.severity}, +${r.riskReduction} pts)`,
+        `# Countermeasure: ${r.blueFixSummary}`,
+        r.blueFixCli,
+        '',
+      ]),
+    ].join('\n');
+    downloadTextFile(`${projectId}-blue-team-hardening.sh`, script, 'text/x-shellscript');
+    notify(`Downloaded ${projectId}-blue-team-hardening.sh`);
+  };
+
+  const filteredArenaRounds = useMemo(() => {
+    const list = Array.isArray(arenaData?.rounds) ? arenaData.rounds : [];
+    if (arenaSeverityFilter === 'ALL') return list;
+    return list.filter((r) => String(r.severity || '').toUpperCase() === arenaSeverityFilter);
+  }, [arenaData, arenaSeverityFilter]);
 
   // =========================================================================
   // PILLAR 3: INTERACTIVE "WHAT-IF" BLAST-RADIUS SIMULATOR STATE
@@ -1625,20 +1653,50 @@ export default function FrontierOpsStudio({
             <div className="flex items-center gap-2">
               <Swords className="w-4 h-4 text-amber-500" />
               <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-                Autonomous Red-Team vs. Blue-Team Purple Arena (Live Posture Duel)
+                Autonomous Red-Team vs. Blue-Team Purple Arena
               </h3>
+              <button
+                type="button"
+                data-feature-id="FOPS_ARENA_TOGGLE_GUIDE"
+                onClick={() => setShowArenaExplainer((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+              >
+                <HelpCircle className="w-3 h-3 text-amber-500" />
+                <span>{showArenaExplainer ? 'Hide Guide' : 'What is this?'}</span>
+              </button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {arenaData && (
-                <button
-                  type="button"
-                  onClick={exportPurpleDossier}
-                  data-feature-id="FOPS_BTN_EXPORT_DOSSIER"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 px-3 py-1.5 text-xs font-bold cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Purple Dossier .md</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    disabled={snapBusy}
+                    onClick={() => captureSnapshot('Pre-Purple-Fix Baseline')}
+                    data-feature-id="FOPS_BTN_CAPTURE_SNAPSHOT"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2.5 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Seal Pre-Fix Baseline</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportBlueHardeningScript}
+                    data-feature-id="FOPS_BTN_EXPORT_HARDENING_SH"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    <Terminal className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Hardening .sh</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportPurpleDossier}
+                    data-feature-id="FOPS_BTN_EXPORT_DOSSIER"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Dossier .md</span>
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -1654,6 +1712,38 @@ export default function FrontierOpsStudio({
             </div>
           </div>
 
+          {/* Collapsed-by-default Plain-English "What is this?" Guide */}
+          {showArenaExplainer && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-2.5">
+              <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                What is the Purple-Team Arena? An automated, zero-mutation security duel against your live GCP posture.
+              </div>
+              <p className="text-[11.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Instead of static checklists, the Arena inspects your live VPC Firewalls, Standing IAM Owner/Editor bindings, GCS legacy ACLs, public Cloud Run services, and Model Armor APIs — then pairs a <strong>Red Team</strong> (real attack chains + read-only verification probes) against a <strong>Blue Team</strong> (exact least-privilege <code className="font-mono">gcloud</code> countermeasures) powered by Gemini 4.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">1. Verify Exposure Safely</div>
+                  <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    Every round includes a read-only Red Probe CLI so you can verify the exact risk before touching anything.
+                  </p>
+                </div>
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">2. Seal Baseline &amp; Apply Fix</div>
+                  <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    Seal a Time-Machine checkpoint in 1 click, then dispatch Blue-Team countermeasures into Shell or export a `.sh` script.
+                  </p>
+                </div>
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                  <div className="font-extrabold text-zinc-900 dark:text-zinc-100">3. Measure Posture Lift</div>
+                  <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    See projected score improvement (`Before → After /100`) and export an executive Markdown dossier for SOC reviews.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           <ZeroSniffingWebCryptoEnclaveBar
             projectId={projectId}
             compact
@@ -1664,33 +1754,151 @@ export default function FrontierOpsStudio({
             onShowToast={notify}
           />
 
+          {/* Pre-Duel Actionable Readiness State */}
+          {!arenaData && (
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                    Ready to Audit 5 Live GCP Attack Surfaces (100% Read-Only Reconnaissance)
+                  </div>
+                  <p className="text-[11px] text-zinc-500 mt-0.5">
+                    Click &quot;Launch Red vs. Blue Duel&quot; to inspect your real project posture, rank exploit chains, and generate ready-to-run Blue-Team fixes.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={arenaBusy}
+                  onClick={runPurpleArena}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  <Swords className="w-3.5 h-3.5" />
+                  <span>{arenaBusy ? 'Auditing...' : 'Start Live Duel Now'}</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
+                {[
+                  { title: 'VPC Firewalls', desc: '0.0.0.0/0 open ingress rules' },
+                  { title: 'Standing IAM', desc: 'Owner / Editor privilege paths' },
+                  { title: 'GCS Buckets', desc: 'Legacy ACL & UBLA posture' },
+                  { title: 'Cloud Run', desc: 'Public ingress & attached SAs' },
+                  { title: 'AI Guardrails', desc: 'Model Armor prompt shield' },
+                ].map((surface) => (
+                  <div
+                    key={surface.title}
+                    className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                  >
+                    <div className="font-extrabold text-zinc-900 dark:text-zinc-100">{surface.title}</div>
+                    <div className="text-[10px] text-zinc-500 mt-0.5">{surface.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {arenaData && (
             <div className="space-y-4">
-              {/* Scoreboard */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                <div className="p-3 rounded-xl border border-red-500/35 bg-red-500/10">
-                  <div className="text-lg font-extrabold text-red-600 dark:text-red-400">
-                    {arenaData.beforeScore}/100
+              {/* Actionable 4-Card Scoreboard */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div
+                  data-feature-id="FOPS_ARENA_KPI_BEFORE"
+                  className="p-3 rounded-xl border border-red-500/35 bg-red-500/10 flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                      Current Live Posture
+                    </div>
+                    <div className="text-xl font-extrabold text-red-600 dark:text-red-400 mt-0.5">
+                      {arenaData.beforeScore}/100
+                    </div>
+                    <div className="text-[10px] text-zinc-500">
+                      {(arenaData.rounds || []).length} live exposure{(arenaData.rounds || []).length === 1 ? '' : 's'} detected
+                    </div>
                   </div>
-                  <div className="text-[10px] text-zinc-500">Current Posture</div>
+                  {arenaData.rounds?.[0] && typeof onRunInShell === 'function' && (
+                    <button
+                      type="button"
+                      data-feature-id="FOPS_BTN_RED_PROBE"
+                      onClick={() => onRunInShell(arenaData.rounds[0].redProbeCli)}
+                      className="w-full px-2 py-1 rounded-md border border-red-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-red-500/15 text-red-700 dark:text-red-300 text-[10.5px] font-bold cursor-pointer"
+                    >
+                      Verify Top Risk in Shell →
+                    </button>
+                  )}
                 </div>
-                <div className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10">
-                  <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
-                    {arenaData.afterScore}/100
+
+                <div
+                  data-feature-id="FOPS_ARENA_KPI_AFTER"
+                  className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                      After Blue-Team Fixes
+                    </div>
+                    <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                      {arenaData.afterScore}/100
+                    </div>
+                    <div className="text-[10px] text-zinc-500">
+                      Projected hardened security score
+                    </div>
                   </div>
-                  <div className="text-[10px] text-zinc-500">After Blue Fixes</div>
+                  {arenaData.rounds?.length > 0 && (
+                    <button
+                      type="button"
+                      data-feature-id="FOPS_BTN_EXPORT_HARDENING_SH"
+                      onClick={exportBlueHardeningScript}
+                      className="w-full px-2 py-1 rounded-md border border-emerald-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-bold cursor-pointer"
+                    >
+                      Download All Fixes (.sh) →
+                    </button>
+                  )}
                 </div>
-                <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10">
-                  <div className="text-lg font-extrabold text-amber-700 dark:text-amber-300">
-                    +{arenaData.scoreDelta} pts
+
+                <div
+                  data-feature-id="FOPS_ARENA_KPI_LIFT"
+                  className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10 flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                      Projected Risk Reduction
+                    </div>
+                    <div className="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
+                      +{arenaData.scoreDelta} pts
+                    </div>
+                    <div className="text-[10px] text-zinc-500">
+                      Seal baseline before applying fixes
+                    </div>
                   </div>
-                  <div className="text-[10px] text-zinc-500">Projected Lift</div>
+                  <button
+                    type="button"
+                    disabled={snapBusy}
+                    onClick={() => captureSnapshot('Pre-Purple-Fix Baseline')}
+                    className="w-full px-2 py-1 rounded-md border border-amber-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    Seal Time-Machine Baseline →
+                  </button>
                 </div>
-                <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
-                  <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
-                    {arenaData.aiModel}
+
+                <div
+                  data-feature-id="FOPS_ARENA_KPI_ENGINE"
+                  className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="text-[10.5px] font-bold text-zinc-500">Tactical Reasoning Engine</div>
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 mt-1 truncate">
+                      {arenaData.aiModel}
+                    </div>
+                    <div className="text-[10px] text-zinc-500 mt-0.5">
+                      Audited {String(arenaData.duelAt || '').slice(11, 19)} UTC
+                    </div>
                   </div>
-                  <div className="text-[10px] text-zinc-500 mt-1">Tactical Engine</div>
+                  <button
+                    type="button"
+                    onClick={exportPurpleDossier}
+                    className="w-full px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 text-[10.5px] font-bold cursor-pointer"
+                  >
+                    Export Executive Dossier (.md) →
+                  </button>
                 </div>
               </div>
 
@@ -1710,31 +1918,104 @@ export default function FrontierOpsStudio({
                 </div>
               </div>
 
-              {/* Round-by-Round Cards */}
+              {/* Severity Filter Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                  Actionable Attack Chains &amp; Blue-Team Countermeasures ({filteredArenaRounds.length} of{' '}
+                  {(arenaData.rounds || []).length})
+                </div>
+                <div className="flex items-center gap-1 text-[10.5px]">
+                  {['ALL', 'HIGH', 'MEDIUM', 'LOW'].map((sev) => (
+                    <button
+                      key={sev}
+                      type="button"
+                      onClick={() => setArenaSeverityFilter(sev)}
+                      className={`px-2 py-0.5 rounded-full border font-bold cursor-pointer ${
+                        arenaSeverityFilter === sev
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+                      }`}
+                    >
+                      {sev}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Round-by-Round Actionable Cards (with Red Verification Probe + Blue Fix) */}
               <div className="space-y-2.5">
-                {(arenaData.rounds || []).map((r, i) => (
+                {filteredArenaRounds.map((r, i) => (
                   <div
                     key={r.id || i}
-                    className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2 text-xs"
+                    className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2.5 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                         Round {i + 1}: {r.id}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          r.severity === 'HIGH'
+                            ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+                            : r.severity === 'MEDIUM'
+                              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                              : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                        }`}
+                      >
                         {r.severity} · +{r.riskReduction} pts
                       </span>
                     </div>
-                    <div className="text-[11px] text-red-600 dark:text-red-400">
-                      <span className="font-bold">Red Path:</span> {r.attackChain}
+                    <div className="text-[11.5px] text-red-600 dark:text-red-400">
+                      <span className="font-bold">Red Attack Chain:</span> {r.attackChain}
                     </div>
-                    <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
-                      <span className="font-bold">Blue Counter:</span> {r.blueFixSummary}
+                    <div className="text-[11.5px] text-emerald-700 dark:text-emerald-300">
+                      <span className="font-bold">Blue Countermeasure:</span> {r.blueFixSummary}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <code className="font-mono text-[10.5px] text-zinc-700 dark:text-zinc-300 break-all">
-                        {r.blueFixCli}
-                      </code>
+
+                    {/* Step 1: Read-Only Red Verification Probe */}
+                    {r.redProbeCli && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border border-red-500/20 bg-red-500/[0.03]">
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold text-red-600 dark:text-red-400">
+                            Step 1 · Verify Exposure (Read-Only Probe)
+                          </div>
+                          <code className="font-mono text-[10.5px] text-zinc-700 dark:text-zinc-300 break-all">
+                            {r.redProbeCli}
+                          </code>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {typeof onRunInShell === 'function' && (
+                            <button
+                              type="button"
+                              data-feature-id="FOPS_BTN_RED_PROBE"
+                              onClick={() => onRunInShell(r.redProbeCli)}
+                              className="px-2 py-0.5 rounded border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 text-[10px] font-bold cursor-pointer"
+                            >
+                              Verify in Shell
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            data-feature-id="FOPS_BTN_COPY_CLI"
+                            onClick={() => copyText(r.redProbeCli, `${r.id} probe`)}
+                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                          >
+                            Copy
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step 2: Blue-Team Countermeasure CLI */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.04]">
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                          Step 2 · Apply Blue-Team Remediation
+                        </div>
+                        <code className="font-mono text-[10.5px] text-zinc-800 dark:text-zinc-200 break-all">
+                          {r.blueFixCli}
+                        </code>
+                      </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {typeof onRunInShell === 'function' && (
                           <button
