@@ -1,0 +1,1242 @@
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import axios from 'axios';
+import ReactECharts from 'echarts-for-react';
+import {
+  Activity,
+  Camera,
+  Copy,
+  Download,
+  GitCompare,
+  History,
+  Network,
+  Pause,
+  Play,
+  RefreshCw,
+  ShieldAlert,
+  Snowflake,
+  Swords,
+  Terminal,
+  Trash2,
+} from 'lucide-react';
+import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+
+const PILLARS = [
+  {
+    id: 'TIME_MACHINE',
+    label: 'Cloud Time-Machine & git blame',
+    subtitle: 'Snapshots → Diff → Audit Blame → Rewind',
+    icon: History,
+    featureId: 'FOPS_TAB_TIME_MACHINE',
+  },
+  {
+    id: 'PURPLE_ARENA',
+    label: 'Red vs. Blue Purple-Team Arena',
+    subtitle: 'Live Posture Duel → Fixes → .md Dossier',
+    icon: Swords,
+    featureId: 'FOPS_TAB_PURPLE_ARENA',
+  },
+  {
+    id: 'BLAST_RADIUS',
+    label: 'What-If Blast-Radius Simulator',
+    subtitle: 'Cross-Service Ripple Graph & DR Runbook',
+    icon: Network,
+    featureId: 'FOPS_TAB_BLAST_RADIUS',
+  },
+  {
+    id: 'FLIGHT_RECORDER',
+    label: 'Live Flight Recorder HUD',
+    subtitle: 'Real-Time Oscilloscope & Spend Freeze',
+    icon: Activity,
+    featureId: 'FOPS_TAB_FLIGHT_RECORDER',
+  },
+];
+
+function downloadTextFile(filename, content, mime = 'text/plain') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export default function FrontierOpsStudio({
+  projectId,
+  initialSubTab = 'TIME_MACHINE',
+  onSubTabChange,
+  onRunInShell,
+  onToast,
+}) {
+  const [activeTab, setActiveTab] = useState(
+    PILLARS.some((p) => p.id === initialSubTab) ? initialSubTab : 'TIME_MACHINE'
+  );
+
+  useEffect(() => {
+    if (initialSubTab && PILLARS.some((p) => p.id === initialSubTab) && initialSubTab !== activeTab) {
+      setActiveTab(initialSubTab);
+    }
+  }, [initialSubTab]);
+
+  const switchTab = (id) => {
+    setActiveTab(id);
+    if (typeof onSubTabChange === 'function') onSubTabChange(id);
+  };
+
+  const notify = (msg) => {
+    if (typeof onToast === 'function') onToast(msg, 'success');
+  };
+  const fail = (err, fallback) => {
+    const msg = err?.response?.data?.error || err?.message || fallback;
+    if (typeof onToast === 'function') onToast(msg, 'error');
+  };
+  const copyText = (text, label) => {
+    if (!text) return;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    notify(`Copied ${label || 'command'} to clipboard`);
+  };
+
+  // =========================================================================
+  // PILLAR 1: CLOUD TIME-MACHINE STATE
+  // =========================================================================
+  const [snapshots, setSnapshots] = useState([]);
+  const [snapLabel, setSnapLabel] = useState('');
+  const [snapBusy, setSnapBusy] = useState(false);
+  const [diffBaseId, setDiffBaseId] = useState('');
+  const [diffTargetId, setDiffTargetId] = useState('LIVE');
+  const [diffBusy, setDiffBusy] = useState(false);
+  const [diffData, setDiffData] = useState(null);
+
+  const loadSnapshots = useCallback(async () => {
+    if (!projectId) return;
+    try {
+      const { data } = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/time-machine/snapshots`
+      );
+      const list = Array.isArray(data?.snapshots) ? data.snapshots : [];
+      setSnapshots(list);
+      if (list.length > 0 && !diffBaseId) {
+        setDiffBaseId(list[0].id);
+      }
+    } catch {
+      // ignore
+    }
+  }, [projectId, diffBaseId]);
+
+  useEffect(() => {
+    if (activeTab === 'TIME_MACHINE') loadSnapshots();
+  }, [activeTab, loadSnapshots]);
+
+  const captureSnapshot = async () => {
+    if (!projectId) return;
+    setSnapBusy(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/time-machine/snapshot`,
+        { label: snapLabel.trim() || undefined }
+      );
+      setSnapLabel('');
+      notify(`Captured live snapshot ${data?.snapshot?.fingerprint}`);
+      await loadSnapshots();
+      if (data?.snapshot?.id) setDiffBaseId(data.snapshot.id);
+    } catch (err) {
+      fail(err, 'Failed to capture live Time-Machine snapshot.');
+    } finally {
+      setSnapBusy(false);
+    }
+  };
+
+  const deleteSnapshot = async (snapshotId) => {
+    if (!projectId || !snapshotId) return;
+    try {
+      await axios.delete(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/time-machine/snapshots/${encodeURIComponent(
+          snapshotId
+        )}`
+      );
+      notify('Deleted snapshot from local Time-Machine ledger');
+      await loadSnapshots();
+    } catch (err) {
+      fail(err, 'Failed to delete snapshot.');
+    }
+  };
+
+  const runTimeMachineDiff = async () => {
+    if (!projectId) return;
+    setDiffBusy(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/time-machine/diff`,
+        { baseId: diffBaseId || snapshots[0]?.id, targetId: diffTargetId || 'LIVE' }
+      );
+      setDiffData(data);
+      notify(
+        data?.identical
+          ? 'Zero infrastructure drift detected between selected states.'
+          : `Detected ${data?.totalChanges || 0} infrastructure changes + ${data?.auditBlame?.length || 0} audit log entries.`
+      );
+    } catch (err) {
+      fail(err, 'Failed to compute Time-Machine diff.');
+    } finally {
+      setDiffBusy(false);
+    }
+  };
+
+  // =========================================================================
+  // PILLAR 2: AUTONOMOUS RED-TEAM VS. BLUE-TEAM ARENA STATE
+  // =========================================================================
+  const [arenaBusy, setArenaBusy] = useState(false);
+  const [arenaData, setArenaData] = useState(null);
+
+  const runPurpleArena = async () => {
+    if (!projectId) return;
+    setArenaBusy(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/purple-arena`,
+        {}
+      );
+      setArenaData(data);
+      notify(
+        `Purple-Team Duel complete: ${data?.rounds?.length || 0} attack chains analyzed (${data?.beforeScore} -> ${data?.afterScore}/100)`
+      );
+    } catch (err) {
+      fail(err, 'Purple-Team Arena execution failed.');
+    } finally {
+      setArenaBusy(false);
+    }
+  };
+
+  const exportPurpleDossier = () => {
+    if (!arenaData) return;
+    const md = [
+      `# CloudPulse Purple-Team Penetration & Remediation Dossier — \`${projectId}\``,
+      '',
+      `- **Timestamp**: ${arenaData.duelAt}`,
+      `- **Engine**: \`${arenaData.aiModel}\``,
+      `- **Posture Score Delta**: **${arenaData.beforeScore}/100 → ${arenaData.afterScore}/100 (+${arenaData.scoreDelta} pts)**`,
+      '',
+      `## Executive Verdict`,
+      arenaData.executiveVerdict,
+      '',
+      `## Red-Team Assessment`,
+      arenaData.redTeamBrief,
+      '',
+      `## Blue-Team Defense Strategy`,
+      arenaData.blueTeamBrief,
+      '',
+      `## Round-by-Round Live Attack Chains & Countermeasures`,
+      ...(arenaData.rounds || []).flatMap((r, i) => [
+        `### Round ${i + 1}: ${r.id} (${r.severity}, +${r.riskReduction} pts)`,
+        `- **Attack Chain**: ${r.attackChain}`,
+        `- **Red Verification Probe**: \`${r.redProbeCli}\``,
+        `- **Blue Countermeasure**: ${r.blueFixSummary}`,
+        `- **Blue Remediation CLI**: \`${r.blueFixCli}\``,
+        '',
+      ]),
+    ].join('\n');
+    downloadTextFile(`${projectId}-purple-team-dossier.md`, md, 'text/markdown');
+    notify(`Exported ${projectId}-purple-team-dossier.md`);
+  };
+
+  // =========================================================================
+  // PILLAR 3: INTERACTIVE "WHAT-IF" BLAST-RADIUS SIMULATOR STATE
+  // =========================================================================
+  const [brResources, setBrResources] = useState([]);
+  const [brSelectedKey, setBrSelectedKey] = useState('');
+  const [brFailureMode, setBrFailureMode] = useState('DELETE');
+  const [brBusy, setBrBusy] = useState(false);
+  const [brLoadingRes, setBrLoadingRes] = useState(false);
+  const [brData, setBrData] = useState(null);
+
+  const loadBlastResources = useCallback(async () => {
+    if (!projectId) return;
+    setBrLoadingRes(true);
+    try {
+      const { data } = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/blast-radius/resources`
+      );
+      const list = Array.isArray(data?.resources) ? data.resources : [];
+      setBrResources(list);
+      if (list.length > 0 && !brSelectedKey) {
+        setBrSelectedKey(`${list[0].type}::${list[0].id}`);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setBrLoadingRes(false);
+    }
+  }, [projectId, brSelectedKey]);
+
+  useEffect(() => {
+    if (activeTab === 'BLAST_RADIUS') loadBlastResources();
+  }, [activeTab, loadBlastResources]);
+
+  const runBlastSimulation = async () => {
+    if (!projectId || !brSelectedKey) return;
+    const [resourceType, ...rest] = brSelectedKey.split('::');
+    const resourceId = rest.join('::');
+    setBrBusy(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/blast-radius/simulate`,
+        { resourceType, resourceId, failureMode: brFailureMode }
+      );
+      setBrData(data);
+      notify(
+        `Blast-radius simulated (${data?.severity}): ${data?.tier1Count || 0} Tier-1 + ${data?.tier2Count || 0} Tier-2 impacts`
+      );
+    } catch (err) {
+      fail(err, 'Blast-radius simulation failed.');
+    } finally {
+      setBrBusy(false);
+    }
+  };
+
+  const blastGraphOption = useMemo(() => {
+    if (!brData?.graph?.nodes?.length) return null;
+    return {
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'item' },
+      legend: {
+        data: ['Target Resource', 'Tier-1 Direct Impact', 'Tier-2 Cascading Impact'],
+        textStyle: { color: '#94a3b8', fontSize: 10 },
+        top: 0,
+      },
+      series: [
+        {
+          type: 'graph',
+          layout: 'force',
+          roam: true,
+          draggable: true,
+          label: { show: true, position: 'bottom', color: '#cbd5e1', fontSize: 10 },
+          force: { repulsion: 260, edgeLength: 105 },
+          categories: [
+            { name: 'Target Resource', itemStyle: { color: '#ef4444' } },
+            { name: 'Tier-1 Direct Impact', itemStyle: { color: '#f59e0b' } },
+            { name: 'Tier-2 Cascading Impact', itemStyle: { color: '#3b82f6' } },
+          ],
+          data: brData.graph.nodes,
+          links: brData.graph.links,
+          lineStyle: { color: 'source', curveness: 0.18, width: 2 },
+        },
+      ],
+    };
+  }, [brData]);
+
+  // =========================================================================
+  // PILLAR 4: LIVE CLOUD FLIGHT RECORDER HUD STATE
+  // =========================================================================
+  const [frStreaming, setFrStreaming] = useState(true);
+  const [frBusy, setFrBusy] = useState(false);
+  const [frSamples, setFrSamples] = useState([]);
+  const [frLatest, setFrLatest] = useState(null);
+  const [freezeBusy, setFreezeBusy] = useState(false);
+  const [freezePlan, setFreezePlan] = useState(null);
+
+  const pollFlightRecorder = useCallback(async () => {
+    if (!projectId) return;
+    setFrBusy(true);
+    try {
+      const { data } = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/flight-recorder`
+      );
+      if (data?.ok) {
+        setFrLatest(data);
+        const label = new Date(data.timestamp).toTimeString().slice(0, 8);
+        setFrSamples((prev) =>
+          [
+            ...prev,
+            {
+              t: label,
+              logKb: data.metrics?.loggingKbLastHour || 0,
+              runReqs: data.metrics?.cloudRunRequestsLastHour || 0,
+              bqMb: data.metrics?.bqMbProcessedRecent || 0,
+              rssMb: data.metrics?.backendRssMb || 0,
+            },
+          ].slice(-20)
+        );
+      }
+    } catch {
+      // ignore transient poll error
+    } finally {
+      setFrBusy(false);
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    if (activeTab !== 'FLIGHT_RECORDER') return;
+    pollFlightRecorder();
+    if (!frStreaming) return;
+    const id = setInterval(pollFlightRecorder, 5000);
+    return () => clearInterval(id);
+  }, [activeTab, frStreaming, pollFlightRecorder]);
+
+  const generateFreezePlan = async () => {
+    if (!projectId) return;
+    setFreezeBusy(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/frontier-ops/flight-recorder/freeze-plan`,
+        {}
+      );
+      setFreezePlan(data);
+      notify(
+        `Spend Freeze Plan ready: ${data?.actionCount || 0} actions (~$${data?.totalMonthlySavingsUsd || 0}/mo)`
+      );
+    } catch (err) {
+      fail(err, 'Failed to build Spend Freeze Plan.');
+    } finally {
+      setFreezeBusy(false);
+    }
+  };
+
+  const oscilloscopeOption = useMemo(() => {
+    if (frSamples.length === 0) return null;
+    return {
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis' },
+      legend: {
+        textStyle: { color: '#94a3b8', fontSize: 10 },
+        top: 0,
+      },
+      grid: { left: 48, right: 20, top: 32, bottom: 26 },
+      xAxis: {
+        type: 'category',
+        data: frSamples.map((s) => s.t),
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
+      },
+      yAxis: {
+        type: 'value',
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
+        splitLine: { lineStyle: { color: 'rgba(148,163,184,0.12)' } },
+      },
+      series: [
+        {
+          name: 'Logging KB (1h)',
+          type: 'line',
+          smooth: true,
+          data: frSamples.map((s) => s.logKb),
+          itemStyle: { color: '#f59e0b' },
+        },
+        {
+          name: 'Cloud Run Reqs (1h)',
+          type: 'line',
+          smooth: true,
+          data: frSamples.map((s) => s.runReqs),
+          itemStyle: { color: '#3b82f6' },
+        },
+        {
+          name: 'BigQuery MB (recent)',
+          type: 'line',
+          smooth: true,
+          data: frSamples.map((s) => s.bqMb),
+          itemStyle: { color: '#10b981' },
+        },
+        {
+          name: 'Backend RSS MB',
+          type: 'line',
+          smooth: true,
+          data: frSamples.map((s) => s.rssMb),
+          itemStyle: { color: '#a855f7' },
+        },
+      ],
+    };
+  }, [frSamples]);
+
+  const groupedBrResources = useMemo(() => {
+    const map = new Map();
+    for (const r of brResources) {
+      if (!map.has(r.type)) map.set(r.type, []);
+      map.get(r.type).push(r);
+    }
+    return [...map.entries()];
+  }, [brResources]);
+
+  return (
+    <div className="space-y-4">
+      {/* Studio Hero Header */}
+      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-extrabold tracking-wider uppercase">
+              <Swords className="w-3 h-3" />
+              <span>FRONTIER OPS COMMAND SUITE</span>
+            </div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">
+              Time-Machine, Red/Blue Arena, Blast-Radius &amp; Live Flight Recorder
+            </h2>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
+              100% live GCP state snapshots, Audit-Log git blame, autonomous Gemini 4 Purple-Team duels,
+              cross-service outage simulation, and real-time telemetry oscilloscope for{' '}
+              <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                {projectId || 'active project'}
+              </span>
+              .
+            </p>
+          </div>
+        </div>
+
+        {/* 4 Pillar Selector Tabs (Warm-Amber Active Discipline) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4">
+          {PILLARS.map((p) => {
+            const Icon = p.icon;
+            const isActive = activeTab === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                data-feature-id={p.featureId}
+                onClick={() => switchTab(p.id)}
+                className={`text-left rounded-xl border p-3 transition-all cursor-pointer ${
+                  isActive
+                    ? 'border-amber-500 bg-amber-500/10 shadow-sm shadow-amber-500/10'
+                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 hover:border-amber-500/40'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Icon
+                    className={`w-4 h-4 ${
+                      isActive ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-500'
+                    }`}
+                  />
+                  <span
+                    className={`text-xs font-extrabold font-mono ${
+                      isActive
+                        ? 'text-amber-800 dark:text-amber-200'
+                        : 'text-zinc-800 dark:text-zinc-200'
+                    }`}
+                  >
+                    {p.label}
+                  </span>
+                </div>
+                <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400 mt-1">{p.subtitle}</p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ==================================================================== */}
+      {/* PILLAR 1: CLOUD TIME-MACHINE & LIVE GIT BLAME FOR GCP                */}
+      {/* ==================================================================== */}
+      {activeTab === 'TIME_MACHINE' && (
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <History className="w-4 h-4 text-amber-500" />
+              <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                Cloud Time-Machine &amp; Live Audit-Log git blame
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                value={snapLabel}
+                onChange={(e) => setSnapLabel(e.target.value)}
+                placeholder="Optional label (e.g. Pre-Deploy Baseline)"
+                className="rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 text-xs font-mono w-64"
+              />
+              <button
+                type="button"
+                disabled={snapBusy}
+                onClick={captureSnapshot}
+                data-testid="fops-capture-snapshot-btn"
+                data-feature-id="FOPS_BTN_CAPTURE_SNAPSHOT"
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>{snapBusy ? 'Capturing Live State...' : 'Capture Live Snapshot'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Diff Controls */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end font-mono text-xs p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
+            <div className="md:col-span-5">
+              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                Base Snapshot (From)
+              </label>
+              <select
+                value={diffBaseId}
+                onChange={(e) => setDiffBaseId(e.target.value)}
+                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+              >
+                {snapshots.length === 0 && <option value="">Capture a snapshot first...</option>}
+                {snapshots.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label} [{s.fingerprint.slice(0, 8)}]
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="md:col-span-5">
+              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                Target State (To)
+              </label>
+              <select
+                value={diffTargetId}
+                onChange={(e) => setDiffTargetId(e.target.value)}
+                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+              >
+                <option value="LIVE">Live GCP Estate (Now)</option>
+                {snapshots.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label} [{s.fingerprint.slice(0, 8)}]
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="md:col-span-2">
+              <button
+                type="button"
+                disabled={diffBusy || snapshots.length === 0}
+                onClick={runTimeMachineDiff}
+                data-feature-id="FOPS_BTN_RUN_DIFF"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+              >
+                <GitCompare className="w-3.5 h-3.5" />
+                <span>{diffBusy ? 'Diffing...' : 'Diff + Blame'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Persisted Snapshots Ledger */}
+          {snapshots.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-mono font-bold text-zinc-500">
+                Local Time-Machine Ledger ({snapshots.length} snapshots)
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {snapshots.slice(0, 6).map((s) => (
+                  <div
+                    key={s.id}
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 font-mono text-[11px]"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                        {s.label}
+                      </div>
+                      <div className="text-[10px] text-zinc-500">
+                        SHA:{s.fingerprint.slice(0, 10)} · IAM:{s.summary?.iamBindings || 0} · FW:
+                        {s.summary?.firewalls || 0} · APIs:{s.summary?.enabledApis || 0} · GCS:
+                        {s.summary?.buckets || 0}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      data-feature-id="FOPS_BTN_DELETE_SNAPSHOT"
+                      onClick={() => deleteSnapshot(s.id)}
+                      className="p-1.5 rounded hover:bg-red-500/15 text-zinc-500 hover:text-red-500 cursor-pointer"
+                      title="Delete snapshot"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Semantic Diff & Audit Blame Results */}
+          {diffData && (
+            <div className="space-y-4 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-amber-500/35 bg-amber-500/10 font-mono text-xs">
+                <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                  {diffData.identical
+                    ? 'IDENTICAL STATE — Zero Infrastructure Drift Detected'
+                    : `DRIFT DETECTED — ${diffData.totalChanges} Semantic Changes`}
+                </span>
+                <span className="text-[11px] text-zinc-600 dark:text-zinc-300">
+                  {diffData.base?.fingerprint?.slice(0, 8)} → {diffData.target?.fingerprint?.slice(0, 8)}
+                </span>
+              </div>
+
+              {/* Domain Diff Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 font-mono text-center text-[11px]">
+                {Object.entries(diffData.diffs || {}).map(([domain, d]) => {
+                  const cnt = (d.added?.length || 0) + (d.removed?.length || 0) + (d.modified?.length || 0);
+                  return (
+                    <div
+                      key={domain}
+                      className={`p-2 rounded-lg border ${
+                        cnt > 0
+                          ? 'border-amber-500/40 bg-amber-500/10'
+                          : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50'
+                      }`}
+                    >
+                      <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                        +{d.added?.length || 0} / -{d.removed?.length || 0} / ~{d.modified?.length || 0}
+                      </div>
+                      <div className="text-[9.5px] text-zinc-500 truncate mt-0.5">{domain}</div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Rollback Commands */}
+              {diffData.rollbackCommands?.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-xs font-mono font-bold text-amber-700 dark:text-amber-300">
+                    1-Click Rewind / Rollback Commands ({diffData.rollbackCommands.length})
+                  </div>
+                  {diffData.rollbackCommands.map((rb, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 font-mono text-[11px]"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-zinc-500 text-[10px]">
+                          [{rb.domain}] {rb.reason}
+                        </div>
+                        <code className="text-zinc-900 dark:text-zinc-100 break-all">{rb.command}</code>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {typeof onRunInShell === 'function' && (
+                          <button
+                            type="button"
+                            data-feature-id="FOPS_BTN_RUN_SHELL"
+                            onClick={() => onRunInShell(rb.command)}
+                            className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                          >
+                            $ Shell
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          data-feature-id="FOPS_BTN_COPY_CLI"
+                          onClick={() => copyText(rb.command, 'rollback CLI')}
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Cloud Audit Logs git blame */}
+              <div className="space-y-1.5">
+                <div className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                  Live Cloud Audit Log Attribution (git blame — {diffData.auditBlame?.length || 0} recent admin mutations)
+                </div>
+                {diffData.auditBlame?.length > 0 ? (
+                  <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+                    <table className="w-full text-left font-mono text-[11px]">
+                      <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
+                        <tr>
+                          <th className="px-2.5 py-1.5">Timestamp</th>
+                          <th className="px-2.5 py-1.5">Principal (Who)</th>
+                          <th className="px-2.5 py-1.5">Method</th>
+                          <th className="px-2.5 py-1.5">Resource</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                        {diffData.auditBlame.slice(0, 10).map((e, i) => (
+                          <tr key={i} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
+                            <td className="px-2.5 py-1.5 text-zinc-500 whitespace-nowrap">
+                              {String(e.timestamp).slice(0, 19).replace('T', ' ')}
+                            </td>
+                            <td className="px-2.5 py-1.5 text-amber-700 dark:text-amber-300 font-bold">
+                              {e.principalEmail}
+                            </td>
+                            <td className="px-2.5 py-1.5 text-zinc-900 dark:text-zinc-100">
+                              {e.methodName}
+                            </td>
+                            <td className="px-2.5 py-1.5 text-zinc-500">{e.resourceName}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-xs font-mono text-zinc-500">
+                    No Admin Activity audit log mutations recorded in this time window.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* PILLAR 2: AUTONOMOUS RED-TEAM VS. BLUE-TEAM ARENA                    */}
+      {/* ==================================================================== */}
+      {activeTab === 'PURPLE_ARENA' && (
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Swords className="w-4 h-4 text-amber-500" />
+              <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                Autonomous Red-Team vs. Blue-Team Purple Arena (Live Posture Duel)
+              </h3>
+            </div>
+            <div className="flex items-center gap-2">
+              {arenaData && (
+                <button
+                  type="button"
+                  onClick={exportPurpleDossier}
+                  data-feature-id="FOPS_BTN_EXPORT_DOSSIER"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Purple Dossier .md</span>
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={arenaBusy}
+                onClick={runPurpleArena}
+                data-testid="fops-run-arena-btn"
+                data-feature-id="FOPS_BTN_RUN_ARENA"
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>{arenaBusy ? 'Running Live Duel...' : 'Launch Red vs. Blue Duel'}</span>
+              </button>
+            </div>
+          </div>
+
+          {arenaData && (
+            <div className="space-y-4">
+              {/* Scoreboard */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-center">
+                <div className="p-3 rounded-xl border border-red-500/35 bg-red-500/10">
+                  <div className="text-lg font-extrabold text-red-600 dark:text-red-400">
+                    {arenaData.beforeScore}/100
+                  </div>
+                  <div className="text-[10px] text-zinc-500">Current Posture</div>
+                </div>
+                <div className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10">
+                  <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                    {arenaData.afterScore}/100
+                  </div>
+                  <div className="text-[10px] text-zinc-500">After Blue Fixes</div>
+                </div>
+                <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10">
+                  <div className="text-lg font-extrabold text-amber-700 dark:text-amber-300">
+                    +{arenaData.scoreDelta} pts
+                  </div>
+                  <div className="text-[10px] text-zinc-500">Projected Lift</div>
+                </div>
+                <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
+                  <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
+                    {arenaData.aiModel}
+                  </div>
+                  <div className="text-[10px] text-zinc-500 mt-1">Tactical Engine</div>
+                </div>
+              </div>
+
+              {/* Red vs Blue Briefs */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl border border-red-500/35 bg-red-500/[0.04] space-y-1">
+                  <div className="text-xs font-mono font-extrabold text-red-600 dark:text-red-400">
+                    RED-TEAM ATTACK ASSESSMENT
+                  </div>
+                  <p className="text-xs text-zinc-700 dark:text-zinc-300">{arenaData.redTeamBrief}</p>
+                </div>
+                <div className="p-3.5 rounded-xl border border-emerald-500/35 bg-emerald-500/[0.04] space-y-1">
+                  <div className="text-xs font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+                    BLUE-TEAM DEFENSE STRATEGY
+                  </div>
+                  <p className="text-xs text-zinc-700 dark:text-zinc-300">{arenaData.blueTeamBrief}</p>
+                </div>
+              </div>
+
+              {/* Round-by-Round Cards */}
+              <div className="space-y-2.5">
+                {(arenaData.rounds || []).map((r, i) => (
+                  <div
+                    key={r.id || i}
+                    className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 space-y-2 font-mono text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                        Round {i + 1}: {r.id}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                        {r.severity} · +{r.riskReduction} pts
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-red-600 dark:text-red-400">
+                      <span className="font-bold">Red Path:</span> {r.attackChain}
+                    </div>
+                    <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
+                      <span className="font-bold">Blue Counter:</span> {r.blueFixSummary}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <code className="text-[10.5px] text-zinc-700 dark:text-zinc-300 break-all">
+                        {r.blueFixCli}
+                      </code>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {typeof onRunInShell === 'function' && (
+                          <button
+                            type="button"
+                            data-feature-id="FOPS_BTN_RUN_SHELL"
+                            onClick={() => onRunInShell(r.blueFixCli)}
+                            className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                          >
+                            $ Shell Fix
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          data-feature-id="FOPS_BTN_COPY_CLI"
+                          onClick={() => copyText(r.blueFixCli, r.id)}
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {arenaData.mermaidGraph && (
+                <MermaidArchitectureDiagram
+                  title="Red-Team Attack Paths vs. Blue-Team Countermeasures"
+                  chart={arenaData.mermaidGraph}
+                  defaultExpanded={false}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* PILLAR 3: INTERACTIVE "WHAT-IF" BLAST-RADIUS SIMULATOR               */}
+      {/* ==================================================================== */}
+      {activeTab === 'BLAST_RADIUS' && (
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Network className="w-4 h-4 text-amber-500" />
+              <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                Interactive &quot;What-If&quot; Blast-Radius Simulator (Read-Only Live Dependency Graph)
+              </h3>
+            </div>
+            <button
+              type="button"
+              disabled={brLoadingRes}
+              onClick={loadBlastResources}
+              data-feature-id="FOPS_BTN_REFRESH_RESOURCES"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs font-mono font-bold cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${brLoadingRes ? 'animate-spin' : ''}`} />
+              <span>Refresh Resources ({brResources.length})</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end font-mono text-xs p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
+            <div className="md:col-span-6">
+              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                Live GCP Resource Target
+              </label>
+              <select
+                aria-label="Select Blast-Radius Target"
+                value={brSelectedKey}
+                onChange={(e) => setBrSelectedKey(e.target.value)}
+                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+              >
+                {groupedBrResources.map(([type, items]) => (
+                  <optgroup key={type} label={`${type} (${items.length})`}>
+                    {items.map((r) => (
+                      <option key={`${r.type}::${r.id}`} value={`${r.type}::${r.id}`}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+            <div className="md:col-span-3">
+              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                Simulated Event
+              </label>
+              <select
+                value={brFailureMode}
+                onChange={(e) => setBrFailureMode(e.target.value)}
+                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+              >
+                <option value="DELETE">Accidental Deletion</option>
+                <option value="OUTAGE">Regional / Service Outage</option>
+                <option value="REVOKE_IAM">IAM Permission Revocation</option>
+              </select>
+            </div>
+            <div className="md:col-span-3">
+              <button
+                type="button"
+                disabled={brBusy || !brSelectedKey}
+                onClick={runBlastSimulation}
+                data-testid="fops-simulate-blast-btn"
+                data-feature-id="FOPS_BTN_SIMULATE_BLAST"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+              >
+                <ShieldAlert className="w-3.5 h-3.5" />
+                <span>{brBusy ? 'Simulating...' : 'Simulate Blast Radius'}</span>
+              </button>
+            </div>
+          </div>
+
+          {brData && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 font-mono text-center">
+                <div className="p-3 rounded-xl border border-red-500/35 bg-red-500/10">
+                  <div className="text-base font-extrabold text-red-600 dark:text-red-400">
+                    {brData.severity}
+                  </div>
+                  <div className="text-[10px] text-zinc-500">Blast Severity</div>
+                </div>
+                <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10">
+                  <div className="text-base font-extrabold text-amber-700 dark:text-amber-300">
+                    {brData.tier1Count}
+                  </div>
+                  <div className="text-[10px] text-zinc-500">Tier-1 Direct Impacts</div>
+                </div>
+                <div className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10">
+                  <div className="text-base font-extrabold text-blue-700 dark:text-blue-300">
+                    {brData.tier2Count}
+                  </div>
+                  <div className="text-[10px] text-zinc-500">Tier-2 Cascading Impacts</div>
+                </div>
+              </div>
+
+              {blastGraphOption && (
+                <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3">
+                  <ReactECharts option={blastGraphOption} style={{ height: 320 }} />
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-xs">
+                <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.04] space-y-1.5">
+                  <div className="font-extrabold text-amber-700 dark:text-amber-300">
+                    Tier-1 Direct Impacts ({brData.tier1?.length || 0})
+                  </div>
+                  {(brData.tier1 || []).length === 0 ? (
+                    <p className="text-[11px] text-zinc-500">No direct Tier-1 dependencies detected.</p>
+                  ) : (
+                    brData.tier1.map((item) => (
+                      <div key={item.id} className="text-[11px]">
+                        <span className="font-bold text-zinc-900 dark:text-zinc-100">{item.name}:</span>{' '}
+                        <span className="text-zinc-600 dark:text-zinc-400">{item.detail}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <div className="p-3 rounded-xl border border-blue-500/30 bg-blue-500/[0.04] space-y-1.5">
+                  <div className="font-extrabold text-blue-700 dark:text-blue-300">
+                    Safe-Decommission &amp; DR Runbook
+                  </div>
+                  {(brData.safeRunbook || []).map((step, i) => (
+                    <div key={i} className="text-[11px] text-zinc-700 dark:text-zinc-300">
+                      {step}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {brData.mermaidGraph && (
+                <MermaidArchitectureDiagram
+                  title="Blast-Radius Ripple Summary"
+                  chart={brData.mermaidGraph}
+                  defaultExpanded={false}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* PILLAR 4: LIVE CLOUD FLIGHT RECORDER TELEMETRY HUD                   */}
+      {/* ==================================================================== */}
+      {activeTab === 'FLIGHT_RECORDER' && (
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Activity className="w-4 h-4 text-amber-500" />
+              <h3 className="text-sm font-extrabold font-mono text-zinc-900 dark:text-zinc-100">
+                Live Cloud Flight Recorder Telemetry HUD &amp; Non-Prod Spend Freeze
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setFrStreaming((s) => !s)}
+                data-feature-id="FOPS_BTN_TOGGLE_STREAM"
+                className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+              >
+                {frStreaming ? <Pause className="w-3.5 h-3.5 text-amber-500" /> : <Play className="w-3.5 h-3.5" />}
+                <span>{frStreaming ? 'Live 5s Stream: ON' : 'Stream Paused'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={frBusy}
+                onClick={pollFlightRecorder}
+                data-feature-id="FOPS_BTN_POLL_HUD"
+                className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs font-mono font-bold cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${frBusy ? 'animate-spin' : ''}`} />
+                <span>Sample Now</span>
+              </button>
+              <button
+                type="button"
+                disabled={freezeBusy}
+                onClick={generateFreezePlan}
+                data-testid="fops-freeze-plan-btn"
+                data-feature-id="FOPS_BTN_FREEZE_PLAN"
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-mono font-extrabold cursor-pointer disabled:opacity-50"
+              >
+                <Snowflake className="w-3.5 h-3.5" />
+                <span>{freezeBusy ? 'Scanning Active Spend...' : 'Build Non-Prod Spend Freeze Plan'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Live Telemetry KPIs */}
+          {frLatest && (
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-mono text-center">
+              <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10">
+                <div className="text-base font-extrabold text-amber-700 dark:text-amber-300">
+                  {frLatest.metrics?.loggingKbLastHour ?? 0} KB
+                </div>
+                <div className="text-[10px] text-zinc-500">Logging Ingest (1h)</div>
+              </div>
+              <div className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10">
+                <div className="text-base font-extrabold text-blue-700 dark:text-blue-300">
+                  {frLatest.metrics?.cloudRunRequestsLastHour ?? 0}
+                </div>
+                <div className="text-[10px] text-zinc-500">Cloud Run Reqs (1h)</div>
+              </div>
+              <div className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10">
+                <div className="text-base font-extrabold text-emerald-700 dark:text-emerald-300">
+                  {frLatest.metrics?.bqMbProcessedRecent ?? 0} MB
+                </div>
+                <div className="text-[10px] text-zinc-500">
+                  BQ Scanned ({frLatest.metrics?.bqRecentJobs ?? 0} jobs)
+                </div>
+              </div>
+              <div className="p-3 rounded-xl border border-purple-500/35 bg-purple-500/10">
+                <div className="text-base font-extrabold text-purple-700 dark:text-purple-300">
+                  {frLatest.metrics?.backendRssMb ?? 0} MB
+                </div>
+                <div className="text-[10px] text-zinc-500">
+                  Backend RSS ({frLatest.metrics?.backendUptimeSec ?? 0}s)
+                </div>
+              </div>
+              <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
+                <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
+                  {(frLatest.emulators || []).filter((e) => e.up).length}/
+                  {(frLatest.emulators || []).length}
+                </div>
+                <div className="text-[10px] text-zinc-500">Local Emulators UP</div>
+              </div>
+            </div>
+          )}
+
+          {/* Local Emulator Live TCP Health Pills */}
+          {frLatest?.emulators?.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              <span className="text-zinc-500 font-bold">Local Emulators:</span>
+              {frLatest.emulators.map((e) => (
+                <span
+                  key={e.port}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border ${
+                    e.up
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      : 'border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${e.up ? 'bg-emerald-500' : 'bg-zinc-400'}`} />
+                  {e.name} (:{e.port}) {e.up ? `${e.latencyMs}ms` : 'OFF'}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Live Telemetry Oscilloscope */}
+          {oscilloscopeOption && (
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3">
+              <ReactECharts option={oscilloscopeOption} style={{ height: 260 }} />
+            </div>
+          )}
+
+          {/* Spend Freeze Plan Output */}
+          {freezePlan && (
+            <div className="space-y-3 pt-3 border-t border-zinc-200 dark:border-zinc-800 font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                  Non-Prod Spend Freeze Plan: {freezePlan.actionCount} Actions (~$
+                  {freezePlan.totalMonthlySavingsUsd}/mo est. savings)
+                </div>
+                <button
+                  type="button"
+                  data-feature-id="FOPS_BTN_DOWNLOAD_FREEZE_SH"
+                  onClick={() =>
+                    downloadTextFile(
+                      `${projectId}-spend-freeze.sh`,
+                      freezePlan.shellScript || '',
+                      'text/x-shellscript'
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download .sh</span>
+                </button>
+              </div>
+              {freezePlan.actions?.length === 0 ? (
+                <p className="text-xs text-emerald-600 dark:text-emerald-400">
+                  All GCE VMs, Cloud SQL instances, and Cloud Run services are already stopped or scaled to zero!
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {freezePlan.actions.map((a, i) => (
+                    <div
+                      key={i}
+                      className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-[11px]"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold text-amber-700 dark:text-amber-300">
+                          {a.type} · {a.resource} (~${a.estMonthlySavingsUsd}/mo)
+                        </div>
+                        <code className="text-zinc-700 dark:text-zinc-300 break-all">{a.command}</code>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {typeof onRunInShell === 'function' && (
+                          <button
+                            type="button"
+                            data-feature-id="FOPS_BTN_RUN_SHELL"
+                            onClick={() => onRunInShell(a.command)}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                          >
+                            <Terminal className="w-3 h-3" />
+                            <span>$ Shell</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          data-feature-id="FOPS_BTN_COPY_CLI"
+                          onClick={() => copyText(a.command, a.resource)}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" />
+                          <span>Copy</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

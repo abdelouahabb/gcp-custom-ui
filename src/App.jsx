@@ -13,6 +13,7 @@ import {
   Sun,
   Moon,
   Sparkles,
+  Swords,
   RefreshCw,
   ChevronDown,
   ChevronUp,
@@ -187,6 +188,9 @@ const CloudFlightDeckNexusStudio = lazy(() =>
 );
 const Horizon2027Studio = lazy(() =>
   import('./components/Horizon2027Studio')
+);
+const FrontierOpsStudio = lazy(() =>
+  import('./components/FrontierOpsStudio')
 );
 const AutonomousCloudSocStudio = lazy(() =>
   import('./components/AutonomousCloudSocStudio')
@@ -532,6 +536,11 @@ function CloudPulseCockpit() {
       ? initialUrlNav.tab
       : 'AUTOPILOT'
   );
+  const [frontierOpsSubTab, setFrontierOpsSubTab] = useState(() =>
+    initialCanonicalStudio === 'FRONTIER_OPS' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'TIME_MACHINE'
+  );
   const [vpcSubTab, setVpcSubTab] = useState(() =>
     initialCanonicalStudio === 'VPC_NETWORKS' && initialUrlNav.tab
       ? initialUrlNav.tab
@@ -627,6 +636,7 @@ function CloudPulseCockpit() {
     LOCAL_EMULATORS: 'Local Cloud Emulators Studio',
     CLOUD_NEXUS: 'Terraform & Vertex Eval (Flight-Deck Nexus) Studio',
     HORIZON_2027: '2027 Horizon Studio (Autonomous Cloud, Readiness, Carbon & Agentic Zero-Trust)',
+    FRONTIER_OPS: 'Frontier Ops Suite (Time-Machine, Red/Blue Arena, Blast-Radius & Flight Recorder)',
     CLOUD_STORAGE: 'Cloud Storage & WORM Studio',
     BIGQUERY_STUDIO: 'BigQuery Lakehouse Studio',
     BIGLAKE_STUDIO: 'BigLake & Apache Iceberg Studio',
@@ -752,6 +762,7 @@ function CloudPulseCockpit() {
       LOCAL_EMULATORS: localEmulatorsSubTab,
       CLOUD_NEXUS: cloudNexusSubTab,
       HORIZON_2027: horizon2027SubTab,
+      FRONTIER_OPS: frontierOpsSubTab,
       VPC_NETWORKS: vpcSubTab,
       SOVEREIGN_STUDIO: sovereignSubTab,
       INNOVATION_LAB: innovationSubTab,
@@ -1360,6 +1371,7 @@ function CloudPulseCockpit() {
       'LOCAL_EMULATORS',
       'CLOUD_NEXUS',
       'HORIZON_2027',
+      'FRONTIER_OPS',
       'GLOBAL_MAP',
       'VPC_NETWORKS',
       'VM_SSH',
@@ -1709,6 +1721,7 @@ function CloudPulseCockpit() {
     else if (studioId === 'LOCAL_EMULATORS') setLocalEmulatorsSubTab(subId);
     else if (studioId === 'CLOUD_NEXUS') setCloudNexusSubTab(subId);
     else if (studioId === 'HORIZON_2027') setHorizon2027SubTab(subId);
+    else if (studioId === 'FRONTIER_OPS') setFrontierOpsSubTab(subId);
     else if (studioId === 'BIGLAKE_STUDIO') setBigLakeSubTab(subId);
     else if (studioId === 'ALLOYDB_STUDIO') setAlloyDbSubTab(subId);
     else if (studioId === 'BIGQUERY_STUDIO') setBigQuerySubTab(subId);
@@ -1786,6 +1799,8 @@ function CloudPulseCockpit() {
       ? cloudNexusSubTab
       : activeTab === 'HORIZON_2027'
       ? horizon2027SubTab
+      : activeTab === 'FRONTIER_OPS'
+      ? frontierOpsSubTab
       : activeTab === 'VPC_NETWORKS'
       ? vpcSubTab
       : activeTab === 'SOVEREIGN_STUDIO'
@@ -3052,6 +3067,14 @@ function CloudPulseCockpit() {
       isStar: true,
       tip: 'CloudPulse 2027 Horizon Studio: Autonomous Intent Autopilot (Gemini 4), Live 2027 Deprecation Radar, Carbon-Zero & Sovereign FinOps Arbiter, and Agentic Identity Zero-Trust Mesh',
       icon: Sparkles,
+    },
+    {
+      id: 'FRONTIER_OPS',
+      group: 'COMMAND',
+      label: 'Frontier Ops Suite',
+      isStar: true,
+      tip: 'CloudPulse Frontier Ops Suite (4-in-1): Cloud Time-Machine & Audit git blame, Autonomous Red vs. Blue Purple Arena, What-If Blast-Radius Simulator, and Live Flight Recorder Telemetry HUD',
+      icon: Swords,
     },
     {
       id: 'GLOBAL_MAP',
@@ -5120,6 +5143,16 @@ function CloudPulseCockpit() {
                   onNavigateTab={handleNavigateStudioTab}
                   onShowToast={showToast}
                   onShowError={setErrorBanner}
+                />
+              )}
+
+              {activeTab === 'FRONTIER_OPS' && (
+                <FrontierOpsStudio
+                  projectId={selectedProjectId}
+                  initialSubTab={frontierOpsSubTab}
+                  onSubTabChange={(subId) => setFrontierOpsSubTab(subId)}
+                  onRunInShell={handleRunInShell}
+                  onToast={showToast}
                 />
               )}
 

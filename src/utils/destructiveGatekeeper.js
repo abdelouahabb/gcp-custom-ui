@@ -2306,6 +2306,7 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/sdk596/governance-audit') ||
       rawUrl.includes('/sdk596/live-probe') ||
       rawUrl.includes('/horizon2027/') ||
+      (rawUrl.includes('/frontier-ops/') && String(method || '').toUpperCase() === 'POST') ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&
         ['SEARCH_DATAPLEX_SEMANTIC_CATALOG', 'RUN_SPARK_LOG_RCA_DOCTOR'].includes(
@@ -2422,6 +2423,32 @@ export function classifyDestructiveAxiosConfig(config) {
     }
 
     // 3A-0000. 10-Persona Council Live GCP Remediation (LOCK_FIREWALL_TO_IAP | ENABLE_FIREWALL_AUDIT_LOGGING | ENFORCE_BUCKET_PAP | BATCH_REMEDIATE_ALL_SAFE_FINDINGS)
+    if (
+      String(method || '').toUpperCase() === 'DELETE' &&
+      rawUrl.includes('/frontier-ops/time-machine/snapshots/')
+    ) {
+      const snapId = decodeURIComponent(rawUrl.split('/').pop() || 'snapshot');
+      return {
+        gateType: 'DESTRUCTIVE_DELETE',
+        releaseTrack: 'GA',
+        title: `Delete Time-Machine Snapshot "${snapId}"?`,
+        headerBadge: 'Frontier Ops · Cloud Time-Machine Ledger',
+        targetLabel: 'Local Time-Machine Snapshot',
+        resourceKind: 'Local Cryptographic Posture Snapshot (.cloudpulse-logs)',
+        targetName: snapId,
+        location: 'Local Workspace Ledger',
+        projectId,
+        method: 'DELETE',
+        endpoint: rawUrl,
+        confirmLabel: `Delete Snapshot "${snapId}"`,
+        cancelToast: `Snapshot deletion cancelled.`,
+        laymanSummary: `Removes the saved baseline snapshot "${snapId}" from your local CloudPulse Time-Machine ledger. No live Google Cloud resources are modified.`,
+        whatHappensNext: `1. Removes "${snapId}" from .cloudpulse-logs/time-machine/${projectId}.json.\n2. Remaining snapshots stay intact for future semantic diffs.`,
+        costWarning: `ZERO COST IMPACT ($0.00/MO): Local ledger cleanup only.`,
+        impactWarning: `You will no longer be able to diff against "${snapId}" after deleting it.`,
+      };
+    }
+
     if (
       rawUrl.includes('/enterprise-personas/action') &&
       String(body.action || '').toUpperCase() ===

@@ -302,4 +302,44 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('Frontier Ops Suite (/frontier-ops) renders all 4 live pillars with zero runtime errors', async ({
+    page,
+    request,
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message || String(err));
+    });
+
+    const ctxRes = await request.get('http://127.0.0.1:4000/api/context');
+    const ctxJson = await ctxRes.json();
+    test.skip(!ctxJson.authenticated, 'Requires authenticated gcloud session');
+
+    // Pillar 1: Cloud Time-Machine
+    await page.goto('/frontier-ops');
+    await expect(page).toHaveURL(/\/frontier-ops$/);
+    await expect(page.getByText(/FRONTIER OPS COMMAND SUITE/i)).toBeVisible();
+    await expect(page.getByTestId('fops-capture-snapshot-btn')).toBeVisible();
+
+    // Pillar 2: Autonomous Red vs. Blue Purple-Team Arena
+    await page.getByRole('button', { name: /Red vs\. Blue Purple-Team Arena/i }).click();
+    await expect(page).toHaveURL(/\/frontier-ops\/purple-arena$/);
+    await page.getByTestId('fops-run-arena-btn').click();
+    await expect(page.getByText(/RED-TEAM ATTACK ASSESSMENT/i)).toBeVisible({ timeout: 25000 });
+    await expect(page.getByText(/BLUE-TEAM DEFENSE STRATEGY/i)).toBeVisible();
+
+    // Pillar 3: Interactive What-If Blast-Radius Simulator
+    await page.getByRole('button', { name: /What-If Blast-Radius Simulator/i }).click();
+    await expect(page).toHaveURL(/\/frontier-ops\/blast-radius$/);
+    await expect(page.getByTestId('fops-simulate-blast-btn')).toBeVisible();
+
+    // Pillar 4: Live Cloud Flight Recorder HUD
+    await page.getByRole('button', { name: /Live Flight Recorder HUD/i }).click();
+    await expect(page).toHaveURL(/\/frontier-ops\/flight-recorder$/);
+    await expect(page.getByText(/Logging Ingest \(1h\)/i)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('fops-freeze-plan-btn')).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+  });
 });

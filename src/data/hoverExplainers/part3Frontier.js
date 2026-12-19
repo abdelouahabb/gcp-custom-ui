@@ -3288,4 +3288,174 @@ export const part3Frontier = {
     gcpApis: 'LocalStorage (cp_h2027_exp_<projectId>)',
     safetyMode: 'READ_ONLY',
   },
+  FOPS_TAB_TIME_MACHINE: {
+    badge: 'CLOUD TIME-MACHINE',
+    title: 'Cloud Time-Machine & Live Audit-Log git blame',
+    whatItDoes:
+      'Captures SHA-256 posture snapshots of live IAM, Firewalls, VMs, Cloud Run, GCS, SQL & APIs, diffs any two states semantically, and correlates Cloud Audit Logs for exact principal attribution.',
+    enterpriseValue:
+      'Provides instant "git blame" and 1-click rollback CLIs for unexpected GCP infrastructure drift.',
+    gcpApis: 'GET/POST /api/project/:id/frontier-ops/time-machine/*',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_TAB_PURPLE_ARENA: {
+    badge: 'AUTONOMOUS PURPLE-TEAM',
+    title: 'Red-Team vs. Blue-Team Live Posture Arena',
+    whatItDoes:
+      'Runs an automated Red-Team attacker vs. Blue-Team defender duel grounded on your actual live GCP security posture, producing concrete attack chains, remediation CLIs, and a board-ready .md dossier.',
+    enterpriseValue:
+      'Transforms raw misconfigurations into prioritized multi-hop attack paths with measurable risk-score reduction.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/purple-arena',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_TAB_BLAST_RADIUS: {
+    badge: 'WHAT-IF SIMULATOR',
+    title: 'Interactive Cross-Service Blast-Radius Simulator',
+    whatItDoes:
+      'Simulates accidental deletion, outage, or IAM revocation on any live Service Account, Firewall, Cloud Run service, VM, Bucket, BigQuery Dataset, or Cloud SQL instance without mutating production.',
+    enterpriseValue:
+      'Reveals Tier-1 direct and Tier-2 cascading failures in an interactive ECharts dependency graph before running destructive changes.',
+    gcpApis: 'GET/POST /api/project/:id/frontier-ops/blast-radius/*',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_TAB_FLIGHT_RECORDER: {
+    badge: 'LIVE TELEMETRY HUD',
+    title: 'Live Cloud Flight Recorder Oscilloscope & Spend Freeze',
+    whatItDoes:
+      'Streams real-time Cloud Monitoring, BigQuery scan volume, CloudPulse backend RSS, and local Emulator TCP health into a live oscilloscope, plus generates an audited Non-Prod Spend Freeze plan.',
+    enterpriseValue:
+      'Unifies live operational burn-rate telemetry with a 1-click reviewable stop/scale-to-zero savings script.',
+    gcpApis: 'GET/POST /api/project/:id/frontier-ops/flight-recorder/*',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_CAPTURE_SNAPSHOT: {
+    badge: 'LIVE POSTURE CAPTURE',
+    title: 'Capture Cryptographic Live GCP Snapshot',
+    whatItDoes:
+      'Queries 9 live GCP APIs in parallel, computes a SHA-256 posture fingerprint, and stores the baseline in your local Time-Machine ledger.',
+    enterpriseValue:
+      'Creates a clean pre-deploy or pre-incident reference point in seconds.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/time-machine/snapshot',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_RUN_DIFF: {
+    badge: 'SEMANTIC DIFF + BLAME',
+    title: 'Run Semantic Infrastructure Diff & Cloud Audit git blame',
+    whatItDoes:
+      'Compares two snapshots (or a baseline vs. live GCP state right now), lists every added/removed/modified resource, queries Cloud Audit Logs for who changed it, and generates rollback CLIs.',
+    enterpriseValue:
+      'Pinpoints unauthorized or accidental drift and who triggered it in seconds.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/time-machine/diff + logging.googleapis.com',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_DELETE_SNAPSHOT: {
+    badge: 'LEDGER CLEANUP',
+    title: 'Delete Local Time-Machine Snapshot',
+    whatItDoes:
+      'Removes this saved snapshot from your local workspace ledger after Gatekeeper confirmation (never touches live GCP resources).',
+    enterpriseValue:
+      'Keeps your local Time-Machine baseline history tidy and focused.',
+    gcpApis: 'DELETE /api/project/:id/frontier-ops/time-machine/snapshots/:id',
+    safetyMode: 'DESTRUCTIVE_GATED',
+  },
+  FOPS_BTN_RUN_ARENA: {
+    badge: 'GEMINI 4 DUEL',
+    title: 'Launch Live Red-Team vs. Blue-Team Duel',
+    whatItDoes:
+      'Audits live IAM, Firewalls, GCS, Cloud Run, and APIs, then runs a Red vs. Blue tactical duel to map real attack chains and exact Blue-Team countermeasures.',
+    enterpriseValue:
+      'Delivers actionable, verifiable security hardening with projected score lift.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/purple-arena + Vertex AI Gemini 4',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_EXPORT_DOSSIER: {
+    badge: 'BOARD DOSSIER',
+    title: 'Export Purple-Team Penetration & Remediation Dossier (.md)',
+    whatItDoes:
+      'Downloads a Markdown executive report with before/after scores, Red/Blue briefs, and every round-by-round CLI command.',
+    enterpriseValue:
+      'Ready to attach to security reviews, SOC audits, or compliance tickets.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_REFRESH_RESOURCES: {
+    badge: 'LIVE INVENTORY',
+    title: 'Refresh Selectable Blast-Radius Resources',
+    whatItDoes:
+      'Re-queries live Service Accounts, VPC Firewalls, Cloud Run, VMs, GCS Buckets, BigQuery Datasets, and Cloud SQL instances.',
+    enterpriseValue:
+      'Ensures your what-if simulation targets reflect the latest live project inventory.',
+    gcpApis: 'GET /api/project/:id/frontier-ops/blast-radius/resources',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_SIMULATE_BLAST: {
+    badge: 'ZERO-MUTATION SIMULATION',
+    title: 'Simulate Cross-Service Failure Blast Radius',
+    whatItDoes:
+      'Correlates real live GCP dependencies to render Tier-1 direct impacts, Tier-2 cascading impacts, an interactive ECharts force graph, and a safe DR runbook.',
+    enterpriseValue:
+      'Prevents costly production outages before deleting or revoking shared cloud resources.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/blast-radius/simulate',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_TOGGLE_STREAM: {
+    badge: 'LIVE 5S OSCILLOSCOPE',
+    title: 'Pause or Resume Live 5-Second Telemetry Stream',
+    whatItDoes:
+      'Toggles automatic 5-second polling of Cloud Monitoring, BigQuery jobs, backend RSS, and local Emulator TCP health.',
+    enterpriseValue:
+      'Lets you freeze the oscilloscope trace to inspect spikes or resume continuous live monitoring.',
+    gcpApis: 'GET /api/project/:id/frontier-ops/flight-recorder',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_POLL_HUD: {
+    badge: 'INSTANT SAMPLE',
+    title: 'Capture Immediate Live Telemetry Sample',
+    whatItDoes:
+      'Triggers an immediate live poll of Cloud Monitoring, BigQuery, Node memory, and local Emulator TCP ports.',
+    enterpriseValue:
+      'Refreshes all HUD KPIs and oscilloscope series on demand.',
+    gcpApis: 'GET /api/project/:id/frontier-ops/flight-recorder',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_FREEZE_PLAN: {
+    badge: 'FINOPS PANIC SWITCH',
+    title: 'Build Non-Prod Spend Freeze Plan (Dry-Run)',
+    whatItDoes:
+      'Scans live running GCE VMs, always-on Cloud SQL instances, and Cloud Run services with min-instances > 0, and builds a reviewable stop/scale-down batch plan with estimated monthly savings.',
+    enterpriseValue:
+      'Gives you an instant, auditable cost-containment script without mutating resources until you explicitly run it.',
+    gcpApis: 'POST /api/project/:id/frontier-ops/flight-recorder/freeze-plan',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_DOWNLOAD_FREEZE_SH: {
+    badge: 'RUNBOOK EXPORT',
+    title: 'Download Non-Prod Spend Freeze Script (.sh)',
+    whatItDoes:
+      'Downloads the generated executable bash script containing all gated gcloud stop/pause/scale-zero commands.',
+    enterpriseValue:
+      'Shareable with FinOps teams or executable in scheduled off-hours CI jobs.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  FOPS_BTN_RUN_SHELL: {
+    badge: 'LIVE SHELL DISPATCH',
+    title: 'Send Verified Command to Interactive Shell',
+    whatItDoes:
+      'Dispatches the exact verified gcloud command into the embedded Xterm.js terminal for review and execution.',
+    enterpriseValue:
+      'Zero-friction handoff from Time-Machine, Purple Arena, or Spend Freeze to audited CLI execution.',
+    gcpApis: 'Embedded Xterm.js WebSocket Shell',
+    safetyMode: 'MUTATION_GATED',
+  },
+  FOPS_BTN_COPY_CLI: {
+    badge: 'CLIPBOARD COPY',
+    title: 'Copy Verified gcloud CLI Command',
+    whatItDoes:
+      'Copies the exact project-scoped gcloud command to your clipboard.',
+    enterpriseValue:
+      'Eliminates manual transcription errors across incident response and FinOps workflows.',
+    gcpApis: 'Navigator Clipboard API',
+    safetyMode: 'READ_ONLY',
+  },
 };
