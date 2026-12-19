@@ -3508,6 +3508,46 @@ export const part3Frontier = {
     gcpApis: 'Computed live from POST /horizon2027/agentic-zero-trust',
     safetyMode: 'READ_ONLY',
   },
+  H2027_AGENTIC_KPI_SCORE: {
+    badge: 'ZERO-TRUST MATURITY SCORE',
+    title: 'Live Agentic Zero-Trust Posture Score (0–100)',
+    whatItDoes:
+      'Aggregates live checks across Agent Identity GA, AI Semantic Governance Policies, Model Armor Data-Residency Compliance, MCP Server Registry, and non-human IAM least-privilege.',
+    enterpriseValue:
+      'Gives security and platform leads a single real-time KPI tracking readiness for autonomous AI agents in production.',
+    gcpApis: 'POST /api/project/:id/horizon2027/agentic-zero-trust',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AGENTIC_KPI_CONTROLS: {
+    badge: 'CONTROL PLANE STATUS',
+    title: 'Active Agentic Zero-Trust Control Planes (4 Pillars)',
+    whatItDoes:
+      'Counts how many of the 4 Google Cloud 2027 AI governance APIs (Agent Identity, Semantic Governance, Model Armor, MCP Registry) are enabled and reachable in this project.',
+    enterpriseValue:
+      'Highlights missing foundational APIs before deploying autonomous agents or MCP tool servers.',
+    gcpApis: 'gcloud agent-identity, ai semantic-governance-policies, model-armor, agent-registry',
+    safetyMode: 'READ_ONLY',
+  },
+  H2027_AGENTIC_KPI_ARMOR: {
+    badge: 'MODEL ARMOR RESIDENCY',
+    title: 'Model Armor Data-Residency Floor Compliance',
+    whatItDoes:
+      'Checks whether your project’s global Model Armor floor setting enforces --data-residency-compliant, ensuring prompt-injection and PII screening never leaves your sovereign region.',
+    enterpriseValue:
+      'Required for EU GDPR/DORA and regulated AI deployments; click "Enforce in Shell" to enable it in one command.',
+    gcpApis: 'gcloud model-armor floorsettings update --data-residency-compliant',
+    safetyMode: 'MUTATION_GATED',
+  },
+  H2027_AGENTIC_KPI_BROAD_SA: {
+    badge: 'NON-HUMAN IAM RISK',
+    title: 'Over-Privileged Non-Human Service Accounts (Owner / Editor)',
+    whatItDoes:
+      'Identifies Service Accounts holding standing roles/owner or roles/editor that an AI agent or compromised workload could abuse for full-project lateral movement.',
+    enterpriseValue:
+      'Click "Revoke Top SA" to immediately dispatch a least-privilege IAM binding removal command to the shell.',
+    gcpApis: 'cloudresourcemanager.googleapis.com:getIamPolicy',
+    safetyMode: 'MUTATION_GATED',
+  },
   H2027_BTN_RUN_SHELL: {
     badge: 'LIVE TERMINAL DISPATCH',
     title: 'Send Command Directly to CloudPulse Interactive Shell',

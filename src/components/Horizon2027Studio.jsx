@@ -2398,10 +2398,13 @@ export default function Horizon2027Studio({
               </div>
             </div>
 
-            {/* Zero-Trust Posture Progress Strip & 3-KPI Summary */}
+            {/* Zero-Trust Posture Progress Strip & 3 Actionable KPI Cards */}
             {agenticData && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/50">
-                <div className="lg:col-span-5 space-y-1.5">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/50">
+                <div
+                  data-feature-id="H2027_AGENTIC_KPI_SCORE"
+                  className="lg:col-span-4 flex flex-col justify-center space-y-1.5 pr-1"
+                >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-zinc-700 dark:text-zinc-300">
                       Agentic Zero-Trust Maturity
@@ -2422,38 +2425,117 @@ export default function Horizon2027Studio({
                       style={{ width: `${Math.max(4, Math.min(100, agenticData.postureScore || 0))}%` }}
                     />
                   </div>
+                  <div className="text-[10px] text-zinc-500">
+                    Hover any card for details · click actions to harden live
+                  </div>
                 </div>
-                <div className="lg:col-span-7 grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
-                      {(agenticData.pillars || []).filter((p) => p.status === 'OK' || p.status === 'EMPTY_OK').length}/
-                      {(agenticData.pillars || []).length}
+                <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
+                  <div
+                    data-feature-id="H2027_AGENTIC_KPI_CONTROLS"
+                    className="flex flex-col justify-between p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50 transition-colors"
+                  >
+                    <div>
+                      <div className="text-[10px] font-semibold text-zinc-500">Controls Active</div>
+                      <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                        {(agenticData.pillars || []).filter((p) => p.status === 'OK' || p.status === 'EMPTY_OK').length}/
+                        {(agenticData.pillars || []).length} Pillars Ready
+                      </div>
                     </div>
-                    <div className="text-[9.5px] text-zinc-500">Controls Active</div>
-                  </div>
-                  <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    <div
-                      className={`text-sm font-extrabold ${
-                        agenticData.residencyCompliant
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-amber-600 dark:text-amber-400'
-                      }`}
+                    <button
+                      type="button"
+                      disabled={agenticBusy}
+                      onClick={runAgenticAudit}
+                      data-feature-id="H2027_BTN_RUN_AGENTIC"
+                      className="mt-2 self-start text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                     >
-                      {agenticData.residencyCompliant ? 'ENFORCED' : 'PENDING'}
-                    </div>
-                    <div className="text-[9.5px] text-zinc-500">Model Armor Residency</div>
+                      Re-scan Controls ↻
+                    </button>
                   </div>
-                  <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    <div
-                      className={`text-sm font-extrabold ${
-                        (agenticData.overPrivilegedSas?.length || 0) === 0
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
-                      }`}
-                    >
-                      {agenticData.overPrivilegedSas?.length || 0}
+
+                  <div
+                    data-feature-id="H2027_AGENTIC_KPI_ARMOR"
+                    className={`flex flex-col justify-between p-2.5 rounded-lg bg-white dark:bg-zinc-950 border transition-colors ${
+                      agenticData.residencyCompliant
+                        ? 'border-emerald-500/35 hover:border-emerald-500/60'
+                        : 'border-amber-500/40 hover:border-amber-500/70'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-[10px] font-semibold text-zinc-500">
+                        Model Armor Data Residency
+                      </div>
+                      <div
+                        className={`text-sm font-extrabold ${
+                          agenticData.residencyCompliant
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-amber-600 dark:text-amber-400'
+                        }`}
+                      >
+                        {agenticData.residencyCompliant ? 'ENFORCED' : 'NOT ENFORCED'}
+                      </div>
                     </div>
-                    <div className="text-[9.5px] text-zinc-500">Broad Non-Human SAs</div>
+                    {!agenticData.residencyCompliant && typeof onRunInShell === 'function' ? (
+                      <button
+                        type="button"
+                        data-feature-id="H2027_BTN_RUN_SHELL"
+                        onClick={() =>
+                          onRunInShell(
+                            `gcloud model-armor floorsettings update --full-uri=projects/${projectId}/locations/global/floorSetting --data-residency-compliant --quiet`
+                          )
+                        }
+                        className="mt-2 self-start px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                      >
+                        Enforce in Shell →
+                      </button>
+                    ) : (
+                      <span className="mt-2 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                        Sovereign guardrail active
+                      </span>
+                    )}
+                  </div>
+
+                  <div
+                    data-feature-id="H2027_AGENTIC_KPI_BROAD_SA"
+                    className={`flex flex-col justify-between p-2.5 rounded-lg bg-white dark:bg-zinc-950 border transition-colors ${
+                      (agenticData.overPrivilegedSas?.length || 0) === 0
+                        ? 'border-emerald-500/35 hover:border-emerald-500/60'
+                        : 'border-rose-500/40 hover:border-rose-500/70'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-[10px] font-semibold text-zinc-500">
+                        Broad Non-Human SAs
+                      </div>
+                      <div
+                        className={`text-sm font-extrabold ${
+                          (agenticData.overPrivilegedSas?.length || 0) === 0
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-rose-600 dark:text-rose-400'
+                        }`}
+                      >
+                        {agenticData.overPrivilegedSas?.length || 0} Holding Owner/Editor
+                      </div>
+                    </div>
+                    {(agenticData.overPrivilegedSas?.length || 0) > 0 &&
+                    typeof onRunInShell === 'function' ? (
+                      <button
+                        type="button"
+                        data-feature-id="H2027_BTN_RUN_SHELL"
+                        onClick={() => {
+                          const sa = agenticData.overPrivilegedSas[0];
+                          onRunInShell(
+                            `gcloud projects remove-iam-policy-binding ${projectId} --member="${sa.member}" --role="${sa.role}" --quiet`
+                          );
+                        }}
+                        className="mt-2 self-start px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer"
+                      >
+                        Revoke Top SA →
+                      </button>
+                    ) : (
+                      <span className="mt-2 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                        Least-privilege compliant
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
