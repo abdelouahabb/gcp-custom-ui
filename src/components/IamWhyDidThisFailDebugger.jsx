@@ -1049,13 +1049,34 @@ export default function IamWhyDidThisFailDebugger({
                             <code className="font-mono text-[10px] break-all">
                               {result.remediation.verifyCli}
                             </code>
-                            <button
-                              type="button"
-                              onClick={() => copyText(result.remediation.verifyCli, 'verify IAM CLI')}
-                              className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer shrink-0"
-                            >
-                              Copy Verify CLI
-                            </button>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => runTroubleshoot()}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                              >
+                                <RefreshCw className={`w-2.5 h-2.5 ${busy ? 'animate-spin' : ''}`} />
+                                <span>Re-Verify Live Now</span>
+                              </button>
+                              {typeof onRunInShell === 'function' && (
+                                <button
+                                  type="button"
+                                  onClick={() => onRunInShell(result.remediation.verifyCli)}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                                >
+                                  <Terminal className="w-2.5 h-2.5" />
+                                  <span>Run in Shell</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => copyText(result.remediation.verifyCli, 'verify IAM CLI')}
+                                className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                              >
+                                Copy CLI
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
