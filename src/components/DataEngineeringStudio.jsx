@@ -24,7 +24,6 @@ import {
   Lock,
   Zap,
 } from 'lucide-react';
-import IcebergLakehousePlaybookMatrix from './IcebergLakehousePlaybookMatrix';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 import DataFabricMeshBridge from './DataFabricMeshBridge';
 import BigQueryPropertyGraphWorkbench from './BigQueryPropertyGraphWorkbench';
@@ -34,6 +33,8 @@ export default function DataEngineeringStudio({
   projectId,
   initialSubTab,
   subTabNonce = 0,
+  onSubTabChange,
+  onNavigate,
   onNavigateTab,
   onOpenBigQuerySql,
   onOpenBigLakeStudio,
@@ -46,7 +47,6 @@ export default function DataEngineeringStudio({
   const VALID_DATA_ENG_TABS = new Set([
     'DATA_FABRIC_MESH',
     'BQ_PROPERTY_GRAPH',
-    'ICEBERG_50_MATRIX',
     'MEDALLION_ELT',
     'DATAFORM_SQLX',
     'DATAPLEX_MESH',
@@ -58,10 +58,26 @@ export default function DataEngineeringStudio({
     'STREAMING_ICEBERG_CDC',
   ]);
   const normalizeDataEngSubTab = (subId) =>
-    subId && VALID_DATA_ENG_TABS.has(subId) ? subId : 'ICEBERG_50_MATRIX';
+    subId && VALID_DATA_ENG_TABS.has(subId) ? subId : 'DATA_FABRIC_MESH';
   const [activeSubTab, setActiveSubTab] = useState(
     normalizeDataEngSubTab(initialSubTab)
   );
+  const handleSelectSubTab = useCallback(
+    (nextTab) => {
+      setActiveSubTab(nextTab);
+      onSubTabChange?.(nextTab);
+    },
+    [onSubTabChange]
+  );
+  const handleOpenBigLakePlaybook = useCallback(() => {
+    if (onOpenBigLakeStudio) {
+      onOpenBigLakeStudio('ICEBERG_50_MATRIX');
+    } else if (onNavigate) {
+      onNavigate('BIGLAKE_STUDIO', 'ICEBERG_50_MATRIX');
+    } else {
+      onNavigateTab?.('BIGLAKE_STUDIO', 'ICEBERG_50_MATRIX');
+    }
+  }, [onOpenBigLakeStudio, onNavigate, onNavigateTab]);
   useEffect(() => {
     if (initialSubTab && VALID_DATA_ENG_TABS.has(initialSubTab)) {
       setActiveSubTab(initialSubTab);
@@ -1026,12 +1042,6 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 badge: 'GQL · Gemini 4',
               },
               {
-                id: 'ICEBERG_50_MATRIX',
-                icon: Layers,
-                label: '50-Playbook Iceberg Lakehouse Matrix',
-                badge: '50 Scenarios',
-              },
-              {
                 id: 'MEDALLION_ELT',
                 icon: GitBranch,
                 label: 'Medallion Pipeline Builder',
@@ -1095,7 +1105,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                   role="tab"
                   aria-selected={isActive}
                   data-feature-id={t.id}
-                  onClick={() => setActiveSubTab(t.id)}
+                  onClick={() => handleSelectSubTab(t.id)}
                   title={`${t.label} (${t.badge})`}
                   className={`w-full h-11 px-3 rounded-md text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                     isActive
@@ -1127,11 +1137,31 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 </button>
               );
             })}
+            {(onOpenBigLakeStudio || onNavigate || onNavigateTab) && (
+              <button
+                type="button"
+                data-feature-id="ICEBERG_50_MATRIX"
+                onClick={handleOpenBigLakePlaybook}
+                title="Open 50-Playbook Iceberg Lakehouse Matrix in BigLake Studio (/biglake)"
+                className="w-full h-11 px-3 rounded-md text-xs font-bold transition-all cursor-pointer border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between gap-2"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="p-1 rounded-md shrink-0 bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                    <Layers className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="truncate">50-Playbook Iceberg Matrix</span>
+                </div>
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                  <span>/biglake</span>
+                  <ArrowRight className="w-3 h-3" />
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* TAB 0: 50-PLAYBOOK BORDERLESS ICEBERG LAKEHOUSE MATRIX */}
+      {/* TAB 0: LIVE 6-ENGINE DATA FABRIC MESH */}
       {activeSubTab === 'DATA_FABRIC_MESH' && (
         <div className="space-y-4">
           <DataFabricMeshBridge
@@ -1154,28 +1184,6 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
         <BigQueryPropertyGraphWorkbench
           projectId={projectId}
           onOpenBigQuerySql={onOpenBigQuerySql}
-          onShowToast={onShowToast}
-          onShowError={onShowError}
-        />
-      )}
-
-      {activeSubTab === 'ICEBERG_50_MATRIX' && (
-        <IcebergLakehousePlaybookMatrix
-          projectId={projectId}
-          onRunInShell={onRunInShell}
-          onOpenBigQuerySql={onOpenBigQuerySql}
-          onNavigateTab={onNavigateTab}
-          onOpenBigLakeStudio={onOpenBigLakeStudio}
-          onOpenServerlessSpark={({ bucket, batchId }) => {
-            if (bucket) setSparkBucket(bucket);
-            if (batchId) setSparkBatchId(batchId);
-            setActiveSubTab('SERVERLESS_SPARK');
-            onShowToast?.(
-              `Loaded Iceberg Playbook into Serverless Spark Studio (${
-                batchId || 'spark-iceberg-batch'
-              })`
-            );
-          }}
           onShowToast={onShowToast}
           onShowError={onShowError}
         />
@@ -1461,7 +1469,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                         onClick={() => {
                           setCleanSourceDs(p.bronzeDataset);
                           setCleanTargetDs(p.silverDataset);
-                          setActiveSubTab('DATAFORM_SQLX');
+                          handleSelectSubTab('DATAFORM_SQLX');
                         }}
                         className="text-blue-500 hover:underline font-bold cursor-pointer"
                       >
@@ -2748,7 +2756,7 @@ print("Zero-Cluster Serverless Spark Iceberg Medallion Commit Complete!")`;
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveSubTab('ICEBERG_50_MATRIX')}
+                  onClick={handleOpenBigLakePlaybook}
                   className="px-2.5 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 >
                   50 Iceberg Playbooks →

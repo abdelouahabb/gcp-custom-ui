@@ -402,6 +402,7 @@ export default function AlloyDbMasteryStudio({
   projectId,
   initialSubTab = null,
   subTabNonce = 0,
+  onSubTabChange,
   onNavigateTab,
   onRunInShell,
   onRefreshOverview,
@@ -412,6 +413,13 @@ export default function AlloyDbMasteryStudio({
     initialSubTab && ALLOYDB_PILLARS.some((p) => p.id === initialSubTab)
       ? initialSubTab
       : 'EXPRESS_QUICKSTART'
+  );
+  const handleSelectPillar = useCallback(
+    (nextPillar) => {
+      setActivePillar(nextPillar);
+      onSubTabChange?.(nextPillar);
+    },
+    [onSubTabChange]
   );
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -843,7 +851,7 @@ CREATE TABLE knowledge_docs (
 
   const sendSqlToLiveRunner = (sqlText, label = 'SQL') => {
     setLiveSqlInput(sqlText);
-    setActivePillar('LIVE_SQL_AND_OMNI');
+    handleSelectPillar('LIVE_SQL_AND_OMNI');
     fetchOmniStatus();
     notify(`Loaded ${label} into Live Wire-Protocol SQL Runner`);
   };
@@ -942,7 +950,7 @@ CREATE TABLE knowledge_docs (
       const safeIdx = Math.max(0, Math.min(trackObj.beats.length - 1, idx));
       const beat = trackObj.beats[safeIdx];
       setDemoBeatIdx(safeIdx);
-      if (beat?.pillar) setActivePillar(beat.pillar);
+      if (beat?.pillar) handleSelectPillar(beat.pillar);
       if (beat?.pillar === 'ZERO_LOCKIN_PGLOGICAL' && beat.subView) {
         setLockInLab(beat.subView);
       } else if (beat?.pillar === 'BEYOND_AURORA_AGENTS' && beat.subView) {
@@ -971,7 +979,7 @@ CREATE TABLE knowledge_docs (
     if (actionKey === 'RUN_READINESS_XRAY') {
       await runReadinessXray();
     } else if (actionKey === 'RUN_LIVE_INTROSPECT') {
-      setActivePillar('LIVE_SQL_AND_OMNI');
+      handleSelectPillar('LIVE_SQL_AND_OMNI');
       await executeLiveSql('INTROSPECT_ALLOYDB');
     } else if (actionKey === 'LOAD_SCANN_POV') {
       setLiveSqlInput(`-- Live Proof-of-Value Benchmark: Seed 2,000 Vectors & Compare SCaNN vs Sequential Scan
@@ -992,26 +1000,26 @@ EXPLAIN (ANALYZE, BUFFERS)
 SELECT id, category FROM cloudpulse_pov_vectors
 ORDER BY embedding <=> (SELECT embedding FROM cloudpulse_pov_vectors LIMIT 1)
 LIMIT 10;`);
-      setActivePillar('LIVE_SQL_AND_OMNI');
+      handleSelectPillar('LIVE_SQL_AND_OMNI');
       notify('Loaded Live SCaNN PoV Benchmark — click Execute Live SQL!');
     } else if (actionKey === 'RUN_COMPAT_AUDIT') {
-      setActivePillar('ZERO_LOCKIN_PGLOGICAL');
+      handleSelectPillar('ZERO_LOCKIN_PGLOGICAL');
       await runCompatAudit();
     } else if (actionKey === 'RUN_SOVEREIGN_AUDIT') {
-      setActivePillar('BEYOND_AURORA_AGENTS');
+      handleSelectPillar('BEYOND_AURORA_AGENTS');
       setAuroraView('SOVEREIGN_SHIELD');
       await runSovereignAudit();
     } else if (actionKey === 'EXPORT_DOSSIER') {
       exportExecutiveDossier();
     } else if (actionKey === 'COMPILE_TERRAFORM') {
-      setActivePillar('BEYOND_AURORA_AGENTS');
+      handleSelectPillar('BEYOND_AURORA_AGENTS');
       setAuroraView('TERRAFORM_HCL');
       await compileTerraformHcl();
     } else if (actionKey === 'RUN_NL2SQL') {
-      setActivePillar('LIVE_SQL_AND_OMNI');
+      handleSelectPillar('LIVE_SQL_AND_OMNI');
       await runNl2SqlCopilot();
     } else if (actionKey === 'OPEN_PLAYBOOK') {
-      setActivePillar('PLAYBOOK_MATRIX');
+      handleSelectPillar('PLAYBOOK_MATRIX');
     }
   };
 
@@ -1770,7 +1778,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
   }, [topicFilter]);
 
   const jumpToScenarioLab = (scenario) => {
-    setActivePillar(scenario.targetPillar);
+    handleSelectPillar(scenario.targetPillar);
     if (scenario.targetPillar === 'ZERO_LOCKIN_PGLOGICAL') {
       setLockInLab(scenario.targetLab);
     } else if (scenario.targetPillar === 'BEYOND_AURORA_AGENTS') {
@@ -2071,7 +2079,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
               <button
                 key={p.id}
                 type="button"
-                onClick={() => setActivePillar(p.id)}
+                onClick={() => handleSelectPillar(p.id)}
                 className={`p-3 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
                   isActive
                     ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-100 shadow-sm'

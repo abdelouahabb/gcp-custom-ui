@@ -353,12 +353,21 @@ export default function CloudFunctionsEventarcStudio({
   projectId,
   initialSubTab = null,
   subTabNonce = 0,
+  onSubTabChange,
   onSelectTab,
   onRunInShell,
   onShowToast,
 }) {
   const [activeSubTab, setActiveSubTab] = useState(
     normalizeFunctionsSubTab(initialSubTab)
+  );
+  const handleSelectSubTab = useCallback(
+    (nextTab) => {
+      const normalized = normalizeFunctionsSubTab(nextTab);
+      setActiveSubTab(normalized);
+      onSubTabChange?.(normalized);
+    },
+    [onSubTabChange]
   );
   useEffect(() => {
     if (initialSubTab) {
@@ -598,7 +607,7 @@ export default function CloudFunctionsEventarcStudio({
     const handleFunctionsFocus = (e) => {
       const detail = e?.detail || {};
       if (detail.subTab) {
-        setActiveSubTab(normalizeFunctionsSubTab(detail.subTab));
+        handleSelectSubTab(detail.subTab);
       }
       if (detail.topicName) {
         setWizardMode('BEGINNER');
@@ -1304,7 +1313,7 @@ main:
                 data-feature-id={`FUNCTIONS_TAB_${tab.id}`}
                 title={`${tab.label} (${tab.badge})`}
                 onClick={() => {
-                  setActiveSubTab(tab.id);
+                  handleSelectSubTab(tab.id);
                   if (typeof window !== 'undefined') {
                     window.requestAnimationFrame(() => {
                       const el = document.getElementById('functions-active-subtab-anchor');
@@ -2595,7 +2604,7 @@ main:
               </p>
               <button
                 type="button"
-                onClick={() => setActiveSubTab('TRIGGER_WIZARD')}
+                onClick={() => handleSelectSubTab('TRIGGER_WIZARD')}
                 className="px-3.5 py-1.5 rounded-md text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
               >
                 Open Trigger Wizard
@@ -3285,7 +3294,7 @@ gcloud pubsub subscriptions pull ${dlqTopicName}-sub --limit=20 --auto-ack --for
                       badge: simRps < 30 ? '★ BEST FOR EVENT BURSTS' : 'EVENT-DRIVEN',
                       pros: 'Zero idle cost ($0.00 at 0 RPS) · Native Eventarc CEL triggers · 80x concurrency per instance',
                       actionLabel: 'Configure Function Trigger Wizard →',
-                      onAction: () => setActiveSubTab('TRIGGER_WIZARD'),
+                      onAction: () => handleSelectSubTab('TRIGGER_WIZARD'),
                     },
                     {
                       name: '2. Cloud Run Multi-Container Service',

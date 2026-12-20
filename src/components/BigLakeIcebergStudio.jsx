@@ -67,6 +67,7 @@ export default function BigLakeIcebergStudio({
   projectId,
   initialSubTab,
   subTabNonce = 0,
+  onSubTabChange,
   onRunInShell,
   onOpenBigQuerySql,
   onOpenDataEngineerStudio,
@@ -78,6 +79,13 @@ export default function BigLakeIcebergStudio({
 }) {
   const [activeTab, setActiveTab] = useState(
     initialSubTab || 'METASTORE_CATALOGS'
+  );
+  const handleSelectTab = useCallback(
+    (nextTab) => {
+      setActiveTab(nextTab);
+      onSubTabChange?.(nextTab);
+    },
+    [onSubTabChange]
   );
   useEffect(() => {
     if (initialSubTab) {
@@ -1366,7 +1374,7 @@ OPTIONS (
                 role="tab"
                 aria-selected={isActive}
                 data-feature-id={`BIGLAKE_TAB_${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleSelectTab(tab.id)}
                 title={`${tab.label} (${tab.badge})`}
                 className={`w-full h-11 px-3 rounded-md text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                   isActive
@@ -1693,7 +1701,7 @@ OPTIONS (
                     type="button"
                     onClick={() => {
                       setBigLakeUseCase('BIGLAKE_EXTERNAL');
-                      setActiveTab('PROVISION_WIZARD');
+                      handleSelectTab('PROVISION_WIZARD');
                       onShowToast?.(
                         'Loaded 3-Step BigLake Connection + Automatic Metadata Cache Upgrade Wizard!'
                       );
@@ -1850,7 +1858,7 @@ OPTIONS (
                     <button
                       type="button"
                       onClick={() => {
-                        setActiveTab('RLS_CLS_OMNI');
+                        handleSelectTab('RLS_CLS_OMNI');
                         onShowToast?.(
                           'Opened Row-Level Security & Column Masking Studio for BigLake Iceberg!'
                         );
@@ -2761,7 +2769,7 @@ OPTIONS (
           onRunInShell={onRunInShell}
           onOpenBigQuerySql={onOpenBigQuerySql}
           onNavigateTab={onNavigateTab}
-          onOpenBigLakeStudio={(sub) => setActiveTab(sub || 'COMPACTION_DOCTOR')}
+          onOpenBigLakeStudio={(sub) => handleSelectTab(sub || 'COMPACTION_DOCTOR')}
           onOpenServerlessSpark={() =>
             onOpenDataEngineerStudio
               ? onOpenDataEngineerStudio('SERVERLESS_SPARK')

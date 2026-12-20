@@ -179,6 +179,7 @@ export default function CloudStorageStudio({
     S3_COMPATIBLE_IMPORT: 'S3 / MinIO / Ceph Importer (M03)',
     FINOPS_LIFECYCLE: '4-Tier Lifecycle FinOps (M04)',
     WORM_LOCK: 'SEC 17a-4 WORM Lock (M05)',
+    RANSOMWARE_AIRGAP: 'Ransomware Air-Gap & WORM Lock (M05)',
     DLP_XRAY: 'RAM DLP Secret & PII X-Ray (M06)',
   };
   const [buckets, setBuckets] = useState([]);

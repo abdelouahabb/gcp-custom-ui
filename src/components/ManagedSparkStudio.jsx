@@ -687,6 +687,7 @@ export default function ManagedSparkStudio({
   projectId,
   initialSubTab = 'SERVERLESS_BATCHES',
   subTabNonce = 0,
+  onSubTabChange,
   onNavigateTab,
   onOpenBigQuerySql,
   onOpenLogsExplorer,
@@ -709,6 +710,14 @@ export default function ManagedSparkStudio({
   };
   const [activeSubTab, setActiveSubTab] = useState(
     normalizeSparkSubTab(initialSubTab)
+  );
+  const handleSelectSubTab = useCallback(
+    (nextTab) => {
+      const normalized = normalizeSparkSubTab(nextTab);
+      setActiveSubTab(normalized);
+      onSubTabChange?.(normalized);
+    },
+    [onSubTabChange]
   );
   const [region, setRegion] = useState('us-central1');
   const [loading, setLoading] = useState(false);
@@ -1348,7 +1357,7 @@ export default function ManagedSparkStudio({
     const onOpenManagedSpark = (ev) => {
       const detail = ev?.detail || {};
       if (detail.subTab && SUB_TABS.some((t) => t.id === detail.subTab)) {
-        setActiveSubTab(detail.subTab);
+        handleSelectSubTab(detail.subTab);
       }
       if (detail.region) setRegion(detail.region);
       if (detail.bucketName) {
@@ -1503,7 +1512,7 @@ export default function ManagedSparkStudio({
       return;
     }
     setSelectedBatchForRca(idToInspect);
-    setActiveSubTab('TROUBLESHOOTING_RCA');
+    handleSelectSubTab('TROUBLESHOOTING_RCA');
     setDiagnosticsLoading(true);
     try {
       const res = await axios.post(
@@ -1932,7 +1941,7 @@ export default function ManagedSparkStudio({
                 data-subtab-id={tab.id}
                 data-feature-id={`SPARK_TAB_${tab.id}`}
                 title={tab.shortDesc || tab.label}
-                onClick={() => setActiveSubTab(tab.id)}
+                onClick={() => handleSelectSubTab(tab.id)}
                 className={`w-full h-9 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
                   isActive
                     ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-sm'
@@ -2686,7 +2695,7 @@ export default function ManagedSparkStudio({
               <button
                 type="button"
                 data-feature-id="SPARK_BTN_CUSTOMIZE_IN_TAB2"
-                onClick={() => setActiveSubTab('SPARK_CONNECT_NOTEBOOKS')}
+                onClick={() => handleSelectSubTab('SPARK_CONNECT_NOTEBOOKS')}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
               >
                 <FileCode2 className="w-3.5 h-3.5" />
@@ -4035,7 +4044,7 @@ export default function ManagedSparkStudio({
                         data-feature-id="SPARK_BTN_OPEN_BIGFRAMES_IN_EDITOR"
                         onClick={() => {
                           setCustomPyCode(lineageCatalogResult.bigFramesCode);
-                          setActiveSubTab('SPARK_CONNECT_NOTEBOOKS');
+                          handleSelectSubTab('SPARK_CONNECT_NOTEBOOKS');
                           onShowToast?.(
                             'Loaded BigFrames v2.0 script into editor!'
                           );

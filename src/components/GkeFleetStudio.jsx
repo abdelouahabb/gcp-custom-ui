@@ -92,7 +92,7 @@ function normalizeGkeSubTab(raw) {
   }
   if (raw === 'POD_FINOPS' || raw === 'GPU_FINOPS') return 'GPU_FINOPS';
   if (raw === 'DOCKER_GEN' || raw === 'WORKLOAD_YAML') return 'WORKLOAD_YAML';
-  if (raw === 'WORKLOAD_ID' || raw === 'FLEET_DEPLOY') return 'FLEET_DEPLOY';
+  if (raw === 'WORKLOAD_ID' || raw === 'FLEET_DEPLOY' || raw === 'CLUSTERS') return 'FLEET_DEPLOY';
   return raw;
 }
 
@@ -100,6 +100,7 @@ export default function GkeFleetStudio({
   projectId,
   initialSubTab = null,
   subTabNonce = 0,
+  onSubTabChange,
   onSelectTab,
   onOpenProvisionGke,
   onRunInShell,
@@ -108,6 +109,14 @@ export default function GkeFleetStudio({
 }) {
   const [activeSubTab, setActiveSubTab] = useState(
     normalizeGkeSubTab(initialSubTab)
+  );
+  const handleSelectSubTab = useCallback(
+    (nextTab) => {
+      const normalized = normalizeGkeSubTab(nextTab);
+      setActiveSubTab(normalized);
+      onSubTabChange?.(normalized);
+    },
+    [onSubTabChange]
   );
   useEffect(() => {
     if (initialSubTab) {
@@ -119,13 +128,13 @@ export default function GkeFleetStudio({
     const handleGkeSubTab = (evt) => {
       const target = evt?.detail?.subTab;
       if (target) {
-        setActiveSubTab(normalizeGkeSubTab(target));
+        handleSelectSubTab(target);
       }
     };
     window.addEventListener('cloudpulse:gke-subtab', handleGkeSubTab);
     return () =>
       window.removeEventListener('cloudpulse:gke-subtab', handleGkeSubTab);
-  }, []);
+  }, [handleSelectSubTab]);
   const [gkeData, setGkeData] = useState(null);
   const [loadingGke, setLoadingGke] = useState(false);
 
@@ -728,7 +737,7 @@ spec:
               aria-selected={active}
               data-feature-id={`GKE_TAB_${t.id}`}
               onClick={() => {
-                setActiveSubTab(t.id);
+                handleSelectSubTab(t.id);
                 if (typeof window !== 'undefined') {
                   window.requestAnimationFrame(() => {
                     const el = document.getElementById('gke-active-subtab-anchor');

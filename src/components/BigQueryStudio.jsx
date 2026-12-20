@@ -1112,18 +1112,16 @@ LIMIT 25;`;
 
   return (
     <div className="space-y-5">
-      {/* Clean Compact Studio Header */}
-      <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
-              <Database className="w-4 h-4" />
-            </div>
-            <h2 className="text-base font-bold text-zinc-950 dark:text-zinc-50">
-              BigQuery Studio
-            </h2>
-            <span className="px-2 py-0.5 rounded-full text-[11px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
-              {projectId}
+      {/* Slim Cross-Studio Quick-Jump & KPI Bar */}
+      <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-xl p-3.5 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300">
+              <Database className="w-3.5 h-3.5 text-amber-500" />
+              <span>{projectId}</span>
+            </span>
+            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Quick-jump &amp; dataset actions
             </span>
           </div>
 
