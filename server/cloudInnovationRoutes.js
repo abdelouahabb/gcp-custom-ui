@@ -758,9 +758,14 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
       fetchProjectPostureSnapshot(projectId, token, gcpFetch),
     ]);
 
-    // 1. Inspect GCS buckets + probe up to 5 buckets for *.tfstate objects
+    // 1. Inspect GCS buckets + prioritize state-named buckets before probing up to 8 for *.tfstate objects
     const rawBuckets = Array.isArray(gcsRes?.items) ? gcsRes.items : [];
-    const probeBuckets = rawBuckets.slice(0, 5);
+    const prioritizedBuckets = [...rawBuckets].sort((a, b) => {
+      const aMatch = /tfstate|terraform|iac-state|state/i.test(String(a.name || '')) ? 0 : 1;
+      const bMatch = /tfstate|terraform|iac-state|state/i.test(String(b.name || '')) ? 0 : 1;
+      return aMatch - bMatch;
+    });
+    const probeBuckets = prioritizedBuckets.slice(0, 8);
     const probedObjects = await Promise.allSettled(
       probeBuckets.map((b) =>
         gcpFetch(
@@ -949,6 +954,26 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         'Pin exact provider versions (e.g. version = "= 6.14.0") and commit .terraform.lock.hcl with terraform init -lockfile=readonly in CI.'
       );
     }
+    if (/backend\s+"local"/.test(hclText)) {
+      addFinding(
+        'HCSEC_LOCAL_STATE_BACKEND',
+        'HIGH',
+        'STATE_AND_STORAGE',
+        'Local Terraform State Backend Detected (backend "local")',
+        'Stores plaintext .tfstate on developer workstations without locking, versioning, or centralized audit logging.',
+        'Migrate state to a hardened Sovereign GCS backend (UBLA + PAP + Versioning + CMEK).'
+      );
+    }
+    if (/credentials\s*=\s*(file\(|"[^"]*\.json")/i.test(hclText)) {
+      addFinding(
+        'HCSEC_STATIC_CREDENTIALS_FILE',
+        'CRITICAL',
+        'SUPPLY_CHAIN_HCSEC_2026_64',
+        'Static Service Account JSON Key File Referenced in Provider Block',
+        'Referencing local JSON key files in provider "google" is a primary credential-exfiltration vector in CI/CD compromises.',
+        'Remove credentials = file(...) and authenticate via keyless Workload Identity Federation (WIF) or ADC.'
+      );
+    }
     if (/(private_key|AIza[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{20,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----)/i.test(hclText)) {
       addFinding(
         'HCSEC_HARDCODED_SECRET',
@@ -989,14 +1014,14 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         'Remove allUsers/allAuthenticatedUsers and gate access via Identity-Aware Proxy or specific principals.'
       );
     }
-    if (/google_storage_bucket/.test(hclText) && /uniform_bucket_level_access\s*=\s*false/.test(hclText)) {
+    if (/google_storage_bucket/.test(hclText) && !/uniform_bucket_level_access\s*=\s*true/.test(hclText)) {
       addFinding(
         'GCP_GCS_NO_UBLA',
         'HIGH',
         'STATE_AND_STORAGE',
-        'GCS Bucket Has Uniform Bucket-Level Access Disabled',
-        'Legacy object ACLs bypass centralized IAM policies.',
-        'Set uniform_bucket_level_access = true on every google_storage_bucket resource.'
+        'GCS Bucket Missing uniform_bucket_level_access = true',
+        'Disabled or omitted Uniform Bucket-Level Access allows legacy object ACLs to bypass centralized IAM policies.',
+        'Explicitly set uniform_bucket_level_access = true on every google_storage_bucket resource.'
       );
     }
     if (/google_storage_bucket/.test(hclText) && !/public_access_prevention\s*=\s*"enforced"/.test(hclText)) {

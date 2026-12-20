@@ -197,12 +197,15 @@ const SOC_PILLARS = [
   },
   {
     id: 'CLOUD_IDS_IPS_WAF',
-    step: '21',
+    step: '24',
     title: 'Cloud IDS / IPS & WAF',
     subtitle: 'Suricata 7.0 Signatures, Cloud Armor L7 IPS & Auto-Shun SOAR',
     icon: ShieldAlert,
   },
-];
+].map((pillar, idx) => ({
+  ...pillar,
+  step: String(idx + 1).padStart(2, '0'),
+}));
 
 export default function AutonomousCloudSocStudio({
   projectId,

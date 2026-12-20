@@ -4462,10 +4462,20 @@ export const part3Frontier = {
     badge: 'LIVE ZERO-TRUST AUDIT',
     title: 'Run Live GCP Terraform State, SA Key & HCL Supply-Chain Audit',
     whatItDoes:
-      'Scans live GCS state buckets (UBLA/PAP/Versioning/CMEK), static Service Account JSON keys, Workload Identity Pools, 30-day Terraform audit log runners, and 10 shift-left HCL rules, then compiles Sovereign GCS + WIF + SCC CI artifacts.',
+      'Scans live GCS state buckets (UBLA/PAP/Versioning/CMEK), static Service Account JSON keys, Workload Identity Pools, 30-day Terraform audit log runners, and 12 shift-left HCL rules, then compiles Sovereign GCS + WIF + SCC CI artifacts.',
     enterpriseValue:
       'Eliminates HCP SaaS lock-in, static key exposure, and floating provider supply-chain risks.',
     gcpApis: 'POST /api/project/:id/innovation/terraform-zero-trust',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_TF_SHIELD_EXPORT_MD: {
+    badge: 'HCSEC-2026-64 DOSSIER',
+    title: 'Export Terraform Zero-Trust Audit Dossier (.md)',
+    whatItDoes:
+      'Downloads a Markdown security sign-off report with your live Zero-Trust score, static key exposure count, shift-left HCL findings, and exact-pinned Sovereign GCS backend.tf.',
+    enterpriseValue:
+      'Provides immediate audit evidence for leadership and security reviews post-HCSEC-2026-64.',
+    gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
   FOPS_BTN_OPEN_TIME_MACHINE: {

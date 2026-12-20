@@ -105,6 +105,37 @@ export default function TerraformZeroTrustShield({
     if (typeof onShowToast === 'function') onShowToast(`Copied ${label} to clipboard`);
   };
 
+  const exportAuditDossier = () => {
+    if (!data) return;
+    const s = data.summary || {};
+    const lines = [
+      `# CloudPulse HCSEC-2026-64 Terraform Zero-Trust Audit Dossier`,
+      '',
+      `- **Project**: \`${projectId}\``,
+      `- **Scanned At**: ${data.scannedAt}`,
+      `- **Zero-Trust Score**: **${data.zeroTrustScore}/100**`,
+      `- **Active Static SA JSON Keys**: ${s.staticSaKeysCount || 0}`,
+      `- **Workload Identity Pools (Keyless WIF)**: ${s.wifPoolsCount || 0}`,
+      `- **GCS State Buckets**: ${s.stateBucketsCount || 0} (${s.riskyStateBucketsCount || 0} needing hardening)`,
+      `- **30-Day Terraform Runners in Audit Logs**: ${s.terraformRunners30d || 0}`,
+      `- **Shift-Left HCL Findings**: ${s.hclFindingsCount || 0} (${s.hclCriticalCount || 0} CRITICAL)`,
+      '',
+      '## HCL Supply-Chain & Security Findings',
+      ...((data.hclFindings || []).length
+        ? data.hclFindings.map(
+            (f) => `- **[${f.severity}] ${f.title}** (${f.category}): ${f.detail} — *Fix*: ${f.fixHint}`
+          )
+        : ['- None detected.']),
+      '',
+      '## Sovereign GCS Backend (`backend.tf`)',
+      '```hcl',
+      data.artifacts?.sovereignBackendTf || '',
+      '```',
+    ];
+    downloadText(`cloudpulse-hcsec-2026-64-${projectId}.md`, lines.join('\n'), 'text/markdown');
+    if (typeof onShowToast === 'function') onShowToast('Exported HCSEC-2026-64 Audit Dossier (.md)');
+  };
+
   return (
     <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
       {/* Header */}
@@ -125,16 +156,29 @@ export default function TerraformZeroTrustShield({
           </button>
         </div>
 
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => runScan()}
-          data-feature-id="INNOV_TF_SHIELD_RUN_BTN"
-          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
-        >
-          <Play className="w-3.5 h-3.5" />
-          <span>{busy ? 'Auditing Live State & HCL...' : 'Run Live Terraform Zero-Trust Audit'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {data && (
+            <button
+              type="button"
+              onClick={exportAuditDossier}
+              data-feature-id="INNOV_TF_SHIELD_EXPORT_MD"
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-amber-500" />
+              <span>Dossier .md</span>
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => runScan()}
+            data-feature-id="INNOV_TF_SHIELD_RUN_BTN"
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+          >
+            <Play className="w-3.5 h-3.5" />
+            <span>{busy ? 'Auditing Live State & HCL...' : 'Run Live Terraform Zero-Trust Audit'}</span>
+          </button>
+        </div>
       </div>
 
       {showGuide && (
@@ -384,9 +428,37 @@ export default function TerraformZeroTrustShield({
             rows={7}
             value={hclInput}
             onChange={(e) => setHclInput(e.target.value)}
-            placeholder="Paste Terraform HCL (.tf) here to check for HCSEC-2026-64 floating providers, HCP cloud{} lock-in, hardcoded secrets, 0.0.0.0/0 firewalls, roles/owner, or non-UBLA buckets..."
+            placeholder="Paste Terraform HCL (.tf) here to check for HCSEC-2026-64 floating providers, HCP cloud{} lock-in, static credentials = file(...), hardcoded secrets, 0.0.0.0/0 firewalls, roles/owner, or missing UBLA..."
             className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-950 text-emerald-300 font-mono text-[11px] p-3"
           />
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[10.5px] text-zinc-500">
+              {hclInput.trim()
+                ? `${hclInput.split('\n').length} lines ready to scan`
+                : 'Leave empty to auto-synthesize & scan your live GCP project resources'}
+            </div>
+            <div className="flex items-center gap-1.5">
+              {data?.hclAnalyzed && !hclInput.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setHclInput(data.hclAnalyzed)}
+                  className="px-2.5 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-bold cursor-pointer"
+                >
+                  Load Synthesized .tf Into Editor
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => runScan(hclInput)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
+              >
+                <Play className="w-3 h-3" />
+                <span>{busy ? 'Scanning HCL...' : 'Scan HCL Now'}</span>
+              </button>
+            </div>
+          </div>
 
           {data && (
             <div className="space-y-2">
