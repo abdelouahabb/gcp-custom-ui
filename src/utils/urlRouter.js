@@ -186,6 +186,7 @@ const SUBTAB_SHORT_SLUGS = {
   },
   CLOUD_NEXUS: {
     TERRAFORM_DRIFT: '',
+    TERRAFORM_ZERO_TRUST: 'terraform-security',
     BLAST_RADIUS: 'blast-radius',
     VERTEX_ARENA: 'vertex-arena',
     FLIGHT_RECORDER: 'flight-recorder',

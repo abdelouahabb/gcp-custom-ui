@@ -3,6 +3,8 @@ import React, {
   useEffect,
   useCallback,
   useMemo,
+  lazy,
+  Suspense,
 } from 'react';
 import axios from 'axios';
 import {
@@ -32,7 +34,10 @@ import {
   Eraser,
   Target,
   ExternalLink,
+  Lock,
 } from 'lucide-react';
+
+const TerraformZeroTrustShield = lazy(() => import('./TerraformZeroTrustShield'));
 
 /* ============================================================================
  * Static UI metadata only. Every resource, graph node, probe result, model
@@ -46,6 +51,13 @@ const SUB_TABS = [
     shortDesc:
       'Reverse-compile live Google Cloud resources into Terraform HCL and detect ClickOps drift between snapshots',
     icon: FileCode2,
+  },
+  {
+    id: 'TERRAFORM_ZERO_TRUST',
+    label: 'Terraform Zero-Trust Shield',
+    shortDesc:
+      'HCSEC-2026-64 live GCS state audit, static SA keys, lockfile SHA-256 verifier & 1-click HCL auto-hardener',
+    icon: Lock,
   },
   {
     id: 'BLAST_RADIUS',
@@ -70,7 +82,7 @@ const SUB_TABS = [
   },
 ];
 
-const STANDALONE_TAB_IDS = new Set(['TERRAFORM_DRIFT', 'VERTEX_ARENA']);
+const STANDALONE_TAB_IDS = new Set(['TERRAFORM_DRIFT', 'TERRAFORM_ZERO_TRUST', 'VERTEX_ARENA']);
 
 const HCL_FILES = [
   { id: 'mainTf', label: 'main.tf' },
@@ -334,14 +346,30 @@ function ListChips({ title, items, tone }) {
 
 export default function CloudFlightDeckNexusStudio({
   projectId,
+  initialSubTab = 'TERRAFORM_DRIFT',
+  onSubTabChange,
+  onRunInShell,
   onShowToast,
+  onShowError,
   onNavigateStudio,
   embeddedTab,
 }) {
   const [activeSubTabState, setActiveSubTab] = useState(
-    embeddedTab || 'TERRAFORM_DRIFT'
+    embeddedTab || initialSubTab || 'TERRAFORM_DRIFT'
   );
+  const [handoffHcl, setHandoffHcl] = useState('');
   const activeSubTab = embeddedTab || activeSubTabState;
+
+  useEffect(() => {
+    if (!embeddedTab && initialSubTab && STANDALONE_TAB_IDS.has(initialSubTab)) {
+      setActiveSubTab(initialSubTab);
+    }
+  }, [embeddedTab, initialSubTab]);
+
+  const selectSubTab = (tabId) => {
+    setActiveSubTab(tabId);
+    if (typeof onSubTabChange === 'function') onSubTabChange(tabId);
+  };
   const [busy, setBusy] = useState('');
   const [copiedKey, setCopiedKey] = useState(null);
 
@@ -875,7 +903,7 @@ export default function CloudFlightDeckNexusStudio({
               data-subtab-id={tab.id}
               data-feature-id={`NEXUS_TAB_${tab.id}`}
               title={tab.shortDesc}
-              onClick={() => setActiveSubTab(tab.id)}
+              onClick={() => selectSubTab(tab.id)}
               className={`px-3 h-9 rounded-md border text-xs font-bold flex items-center gap-2 cursor-pointer transition ${
                 isActive ? TAB_ACTIVE : TAB_INACTIVE
               }`}
@@ -975,6 +1003,17 @@ export default function CloudFlightDeckNexusStudio({
           featureId="NEXUS_BTN_DOWNLOAD_TF_BUNDLE"
         >
           Download .tf Bundle
+        </Btn>
+        <Btn
+          icon={Lock}
+          disabled={!tf?.hclBundle}
+          onClick={() => {
+            setHandoffHcl(bundleText('mainTf') || '');
+            selectSubTab('TERRAFORM_ZERO_TRUST');
+          }}
+          featureId="NEXUS_BTN_SCAN_TF_ZERO_TRUST"
+        >
+          Audit main.tf (Zero-Trust)
         </Btn>
       </div>
 
@@ -2242,6 +2281,24 @@ export default function CloudFlightDeckNexusStudio({
     <div className="space-y-3">
       {!embeddedTab && header}
       {activeSubTab === 'TERRAFORM_DRIFT' && terraformTab}
+      {activeSubTab === 'TERRAFORM_ZERO_TRUST' && (
+        <Suspense
+          fallback={
+            <div className="p-6 text-xs text-zinc-500 animate-pulse">
+              Loading Terraform Zero-Trust &amp; Sovereign State Shield...
+            </div>
+          }
+        >
+          <TerraformZeroTrustShield
+            projectId={projectId}
+            initialHclText={handoffHcl}
+            initialView={handoffHcl ? 'HCL_SCANNER' : 'LIVE_AUDIT'}
+            onRunInShell={onRunInShell}
+            onShowToast={onShowToast}
+            onShowError={onShowError}
+          />
+        </Suspense>
+      )}
       {activeSubTab === 'BLAST_RADIUS' && blastTab}
       {activeSubTab === 'VERTEX_ARENA' && arenaTab}
       {activeSubTab === 'FLIGHT_RECORDER' && recorderTab}

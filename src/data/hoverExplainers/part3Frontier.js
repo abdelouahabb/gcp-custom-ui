@@ -4488,6 +4488,26 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/innovation/terraform-zero-trust',
     safetyMode: 'READ_ONLY',
   },
+  NEXUS_TAB_TERRAFORM_ZERO_TRUST: {
+    badge: 'HCSEC-2026-64 SHIELD',
+    title: 'Terraform Zero-Trust & Sovereign State Shield',
+    whatItDoes:
+      'Opens the live GCS state-bucket audit, static SA key scanner, .terraform.lock.hcl SHA-256 verifier, 1-click HCL auto-hardener, and Sovereign GCS + WIF + SCC CI blueprint right inside Terraform & Vertex Eval.',
+    enterpriseValue:
+      'Keeps Terraform reverse-compilation, ClickOps drift, and Zero-Trust supply-chain security side by side.',
+    gcpApis: 'POST /api/project/:id/innovation/terraform-zero-trust',
+    safetyMode: 'READ_ONLY',
+  },
+  NEXUS_BTN_SCAN_TF_ZERO_TRUST: {
+    badge: '1-CLICK ZERO-TRUST HANDOFF',
+    title: 'Audit Reverse-Compiled main.tf in Terraform Zero-Trust Shield',
+    whatItDoes:
+      'Loads your live reverse-compiled main.tf directly into the Shift-Left HCL Supply-Chain Scanner to verify HCSEC-2026-64 compliance and auto-harden any findings.',
+    enterpriseValue:
+      'Ensures reverse-compiled infrastructure code meets Zero-Trust standards before committing to Git.',
+    gcpApis: 'Client-side handoff -> POST /api/project/:id/innovation/terraform-zero-trust',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',

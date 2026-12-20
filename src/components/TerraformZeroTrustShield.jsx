@@ -68,22 +68,31 @@ function downloadText(filename, content, mime = 'text/plain') {
 
 export default function TerraformZeroTrustShield({
   projectId,
+  initialHclText = '',
+  initialView = 'LIVE_AUDIT',
   onRunInShell,
   onShowToast,
   onShowError,
 }) {
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState(null);
-  const [hclInput, setHclInput] = useState('');
+  const [hclInput, setHclInput] = useState(initialHclText || '');
   const [lockfileInput, setLockfileInput] = useState('');
   const [showHardenedPreview, setShowHardenedPreview] = useState(false);
-  const [activeView, setActiveView] = useState('LIVE_AUDIT'); // LIVE_AUDIT | HCL_SCANNER | SOVEREIGN_BLUEPRINT
+  const [activeView, setActiveView] = useState(initialView || 'LIVE_AUDIT'); // LIVE_AUDIT | HCL_SCANNER | SOVEREIGN_BLUEPRINT
   const [showGuide, setShowGuide] = useState(false);
 
   useEffect(() => {
     setData(null);
     setShowHardenedPreview(false);
   }, [projectId]);
+
+  useEffect(() => {
+    if (initialHclText) {
+      setHclInput(initialHclText);
+      setActiveView('HCL_SCANNER');
+    }
+  }, [initialHclText]);
 
   const runScan = async (overrideHcl = null, overrideLock = null) => {
     if (!projectId) return;

@@ -5136,7 +5136,11 @@ function CloudPulseCockpit() {
                 <div className="space-y-4">
                   <CloudFlightDeckNexusStudio
                     projectId={selectedProjectId}
+                    initialSubTab={cloudNexusSubTab}
+                    onSubTabChange={setCloudNexusSubTab}
+                    onRunInShell={handleRunInShell}
                     onShowToast={showToast}
+                    onShowError={setErrorBanner}
                     onNavigateStudio={handleNavigateStudioTab}
                   />
                   <PersonaContextualHelper
