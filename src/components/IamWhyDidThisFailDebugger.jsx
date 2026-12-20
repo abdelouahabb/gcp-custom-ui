@@ -163,6 +163,7 @@ export default function IamWhyDidThisFailDebugger({
   const [activeBundleId, setActiveBundleId] = useState('');
   const [denialsBusy, setDenialsBusy] = useState(false);
   const [recentDenials, setRecentDenials] = useState(null);
+  const [analysisEngine, setAnalysisEngine] = useState('REGEX'); // REGEX | GEMINI_4
   const [aiModel, setAiModel] = useState('gemini-4-helium');
   const [preferredProvider, setPreferredProvider] = useState('AUTO');
 
@@ -233,7 +234,10 @@ export default function IamWhyDidThisFailDebugger({
           ttlMinutes: overrides.ttlMinutes !== undefined ? overrides.ttlMinutes : ttlMinutes,
           batchPermissions:
             overrides.batchPermissions !== undefined ? overrides.batchPermissions : undefined,
-          useAiAnalysis: Boolean(overrides.useAiAnalysis),
+          useAiAnalysis:
+            overrides.useAiAnalysis !== undefined
+              ? Boolean(overrides.useAiAnalysis)
+              : analysisEngine === 'GEMINI_4',
           model: aiModel,
           preferredProvider,
         }
@@ -339,22 +343,24 @@ export default function IamWhyDidThisFailDebugger({
           <button
             type="button"
             disabled={busy}
-            onClick={() => runTroubleshoot({ useAiAnalysis: true })}
-            data-feature-id="IAM_DEBUGGER_AI_ANALYZE_BTN"
-            className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{busy ? 'Analyzing...' : 'Gemini 4 Deep Analysis'}</span>
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => runTroubleshoot({ useAiAnalysis: false })}
+            onClick={() => runTroubleshoot()}
             data-feature-id="IAM_DEBUGGER_RUN_BTN"
             className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
           >
-            <Play className="w-3.5 h-3.5" />
-            <span>{busy ? 'Tracing Live IAM...' : 'Trace Permission Live'}</span>
+            {analysisEngine === 'GEMINI_4' ? (
+              <Sparkles className="w-3.5 h-3.5" />
+            ) : (
+              <Play className="w-3.5 h-3.5" />
+            )}
+            <span>
+              {busy
+                ? analysisEngine === 'GEMINI_4'
+                  ? 'Tracing + Running Gemini 4...'
+                  : 'Tracing Live IAM...'
+                : analysisEngine === 'GEMINI_4'
+                  ? 'Run Trace + Gemini 4 Analysis'
+                  : 'Trace Permission Live ($0.00)'}
+            </span>
           </button>
         </div>
       </div>
@@ -370,15 +376,82 @@ export default function IamWhyDidThisFailDebugger({
         </div>
       )}
 
-      <ZeroSniffingWebCryptoEnclaveBar
-        projectId={projectId}
-        compact
-        selectedModel={aiModel}
-        onChangeModel={setAiModel}
-        preferredProvider={preferredProvider}
-        onChangePreferredProvider={setPreferredProvider}
-        onShowToast={onShowToast}
-      />
+      {/* Clean 2-Engine Choice: Free Deterministic Regex vs. Gemini 4 LLM (API Key or Vertex AI) */}
+      <div className="space-y-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setAnalysisEngine('REGEX')}
+            className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left cursor-pointer transition-all ${
+              analysisEngine === 'REGEX'
+                ? 'border-amber-500 bg-amber-500/10 shadow-xs'
+                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 hover:border-amber-500/40'
+            }`}
+          >
+            <div>
+              <div
+                className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                  analysisEngine === 'REGEX'
+                    ? 'text-amber-800 dark:text-amber-300'
+                    : 'text-zinc-900 dark:text-zinc-100'
+                }`}
+              >
+                <Play className="w-3.5 h-3.5 text-amber-500" />
+                <span>Engine 1: Deterministic Regex &amp; Live IAM</span>
+              </div>
+              <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                Instant &lt;1ms error parsing + live GCP role expansion · Zero LLM cost
+              </div>
+            </div>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold shrink-0">
+              $0.00 FREE
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-feature-id="IAM_DEBUGGER_AI_ANALYZE_BTN"
+            onClick={() => setAnalysisEngine('GEMINI_4')}
+            className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left cursor-pointer transition-all ${
+              analysisEngine === 'GEMINI_4'
+                ? 'border-amber-500 bg-amber-500/10 shadow-xs'
+                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 hover:border-amber-500/40'
+            }`}
+          >
+            <div>
+              <div
+                className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                  analysisEngine === 'GEMINI_4'
+                    ? 'text-amber-800 dark:text-amber-300'
+                    : 'text-zinc-900 dark:text-zinc-100'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>Engine 2: Gemini 4 LLM Deep Stack-Trace Analyzer</span>
+              </div>
+              <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                Decodes messy Terraform/gRPC/VPC-SC/Org-Policy traces · Choose Vertex AI or API Key
+              </div>
+            </div>
+            <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold shrink-0">
+              LLM MODE
+            </span>
+          </button>
+        </div>
+
+        {/* Only reveal the Vertex AI / API Key Dual-Engine Bar when Engine 2 (LLM) is chosen */}
+        {analysisEngine === 'GEMINI_4' && (
+          <ZeroSniffingWebCryptoEnclaveBar
+            projectId={projectId}
+            compact
+            selectedModel={aiModel}
+            onChangeModel={setAiModel}
+            preferredProvider={preferredProvider}
+            onChangePreferredProvider={setPreferredProvider}
+            onShowToast={onShowToast}
+          />
+        )}
+      </div>
 
       {/* 6 One-Click Real 403 Error Presets */}
       <div className="flex flex-wrap items-center gap-1.5">
