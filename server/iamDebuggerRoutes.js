@@ -2,6 +2,7 @@ import {
   parseGcpPermissionError,
   recommendLeastPrivilegeRole,
   buildRemediationArtifacts,
+  WORKLOAD_PREFLIGHT_BUNDLES,
 } from './iamDebuggerEngine.js';
 
 /**
@@ -251,12 +252,59 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
           : 'NOT_GRANTED';
 
     const recommendation = recommendLeastPrivilegeRole(permission);
+    const ttlMinutes = Number(req.body?.ttlMinutes) || 120;
     const remediation = buildRemediationArtifacts({
       projectId,
       principal: normalizedPrincipal,
       permission,
       recommendedRole: recommendation.role,
+      ttlMinutes,
     });
+
+    // Optional Multi-Permission Workload Preflight Batch Check
+    const batchPermissions = Array.isArray(req.body?.batchPermissions)
+      ? req.body.batchPermissions.map((p) => String(p || '').trim()).filter(Boolean).slice(0, 8)
+      : [];
+    let batchResults = null;
+    if (batchPermissions.length > 0) {
+      const expandedPermsSet = new Set();
+      let hasOwner = false;
+      expandedResults.forEach((r, idx) => {
+        if (rolesToCheck[idx].role === 'roles/owner') hasOwner = true;
+        if (r.status === 'fulfilled' && Array.isArray(r.value?.includedPermissions)) {
+          for (const p of r.value.includedPermissions) expandedPermsSet.add(p);
+        }
+      });
+      const checks = batchPermissions.map((bp) => {
+        const granted = hasOwner || expandedPermsSet.has(bp);
+        const rec = recommendLeastPrivilegeRole(bp);
+        return {
+          permission: bp,
+          granted,
+          recommendedRole: granted ? null : rec.role,
+          reason: rec.reason,
+        };
+      });
+      const missingRoles = [...new Set(checks.filter((c) => !c.granted && c.recommendedRole).map((c) => c.recommendedRole))];
+      batchResults = {
+        total: checks.length,
+        grantedCount: checks.filter((c) => c.granted).length,
+        missingCount: checks.filter((c) => !c.granted).length,
+        checks,
+        consolidatedMissingRoles: missingRoles,
+        consolidatedFixScript: missingRoles
+          .map((role) =>
+            buildRemediationArtifacts({
+              projectId,
+              principal: normalizedPrincipal,
+              permission: 'workload-preflight',
+              recommendedRole: role,
+              ttlMinutes,
+            }).tempCelCli
+          )
+          .join('\n'),
+      };
+    }
 
     return res.json({
       ok: true,
@@ -283,6 +331,60 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
       policyTroubleshooter,
       recommendation,
       remediation,
+      batchResults,
+      workloadBundles: WORKLOAD_PREFLIGHT_BUNDLES,
     });
+  });
+
+  // 3. Live Auto-Harvest Real 403 PERMISSION_DENIED Events From 7-Day Cloud Audit Logs
+  app.get('/api/project/:projectId/iam-debugger/recent-denials', async (req, res) => {
+    const { projectId } = req.params;
+    const { token } = await resolveRequestAuth(req);
+    if (!token) {
+      return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
+    }
+    const start7dIso = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+    try {
+      const data = await gcpFetch(
+        'https://logging.googleapis.com/v2/entries:list',
+        token,
+        projectId,
+        {
+          method: 'POST',
+          timeout: 8000,
+          body: {
+            resourceNames: [`projects/${projectId}`],
+            filter: `logName:"cloudaudit.googleapis.com" AND protoPayload.status.code=7 AND timestamp>="${start7dIso}"`,
+            orderBy: 'timestamp desc',
+            pageSize: 25,
+          },
+        }
+      );
+      const entries = Array.isArray(data?.entries) ? data.entries : [];
+      const denials = entries.map((e) => {
+        const msg = e.protoPayload?.status?.message || '';
+        const methodName = e.protoPayload?.methodName || '';
+        const principal = e.protoPayload?.authenticationInfo?.principalEmail || 'unknown';
+        const resourceName = String(e.protoPayload?.resourceName || '');
+        const parsed = parseGcpPermissionError(msg, projectId);
+        return {
+          timestamp: e.timestamp || '',
+          principal,
+          methodName,
+          resourceName,
+          message: msg.slice(0, 260),
+          extractedPermission: parsed.permission || '',
+        };
+      });
+      return res.json({ ok: true, projectId, count: denials.length, denials });
+    } catch (err) {
+      return res.json({
+        ok: true,
+        projectId,
+        count: 0,
+        denials: [],
+        note: err?.message || 'Unable to query Cloud Audit Logs for 403 denials.',
+      });
+    }
   });
 }

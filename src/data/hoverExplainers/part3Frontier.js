@@ -4538,6 +4538,16 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  IAM_DEBUGGER_HARVEST_BTN: {
+    badge: 'LIVE 403 AUDIT HARVESTER',
+    title: 'Harvest Real 403 PERMISSION_DENIED Events From 7-Day Cloud Audit Logs',
+    whatItDoes:
+      'Queries Cloud Audit Logs (protoPayload.status.code=7) across the last 7 days so you can click any real failure and trace its exact missing permission and least-privilege fix in 1 click.',
+    enterpriseValue:
+      'Eliminates manual Cloud Logging filtering during live production incidents.',
+    gcpApis: 'GET /api/project/:id/iam-debugger/recent-denials',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',

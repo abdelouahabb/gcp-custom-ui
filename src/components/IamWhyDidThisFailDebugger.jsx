@@ -60,6 +60,59 @@ const REAL_403_PRESETS = [
   },
 ];
 
+const WORKLOAD_BUNDLES = [
+  {
+    id: 'CLOUD_RUN_CICD',
+    label: 'Cloud Run CI/CD',
+    permissions: [
+      'run.services.update',
+      'iam.serviceAccounts.actAs',
+      'artifactregistry.repositories.downloadArtifacts',
+      'storage.objects.get',
+    ],
+  },
+  {
+    id: 'BQ_GCS_ANALYTICS',
+    label: 'BigQuery + GCS',
+    permissions: [
+      'bigquery.jobs.create',
+      'bigquery.tables.getData',
+      'storage.objects.get',
+      'storage.objects.create',
+    ],
+  },
+  {
+    id: 'VERTEX_AI_AGENT',
+    label: 'Vertex AI Agent',
+    permissions: [
+      'aiplatform.endpoints.predict',
+      'secretmanager.versions.access',
+      'logging.logEntries.create',
+      'storage.objects.get',
+    ],
+  },
+  {
+    id: 'TERRAFORM_SOVEREIGN',
+    label: 'Terraform Runner',
+    permissions: [
+      'storage.objects.get',
+      'storage.objects.create',
+      'compute.instances.get',
+      'iam.serviceAccounts.actAs',
+    ],
+  },
+  {
+    id: 'GCE_OPS_SECRETS',
+    label: 'GCE + Secrets',
+    permissions: [
+      'compute.instances.get',
+      'compute.instances.start',
+      'secretmanager.versions.access',
+      'logging.logEntries.list',
+    ],
+  },
+];
+
 function quickExtractPermission(text) {
   const m =
     String(text || '').match(
@@ -104,6 +157,10 @@ export default function IamWhyDidThisFailDebugger({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [showGuide, setShowGuide] = useState(false);
+  const [ttlMinutes, setTtlMinutes] = useState(120);
+  const [activeBundleId, setActiveBundleId] = useState('');
+  const [denialsBusy, setDenialsBusy] = useState(false);
+  const [recentDenials, setRecentDenials] = useState(null);
 
   const loadPrincipals = useCallback(async () => {
     if (!projectId) return;
@@ -131,8 +188,32 @@ export default function IamWhyDidThisFailDebugger({
   useEffect(() => {
     setResult(null);
     setResource('');
+    setRecentDenials(null);
+    setActiveBundleId('');
     loadPrincipals();
   }, [loadPrincipals]);
+
+  const harvestRecentDenials = async () => {
+    if (!projectId) return;
+    setDenialsBusy(true);
+    try {
+      const { data } = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/iam-debugger/recent-denials`
+      );
+      setRecentDenials(data);
+      if (typeof onShowToast === 'function') {
+        onShowToast(
+          `Harvested ${data?.count || 0} real 403 PERMISSION_DENIED audit log events (7d)`
+        );
+      }
+    } catch (err) {
+      if (typeof onShowError === 'function') {
+        onShowError(err?.response?.data?.error || err?.message || 'Failed to harvest 403 denials.');
+      }
+    } finally {
+      setDenialsBusy(false);
+    }
+  };
 
   const runTroubleshoot = async (overrides = {}) => {
     if (!projectId) return;
@@ -145,6 +226,9 @@ export default function IamWhyDidThisFailDebugger({
           permission: overrides.permission !== undefined ? overrides.permission : permission,
           resource: overrides.resource !== undefined ? overrides.resource : resource,
           errorText: overrides.errorText !== undefined ? overrides.errorText : errorText,
+          ttlMinutes: overrides.ttlMinutes !== undefined ? overrides.ttlMinutes : ttlMinutes,
+          batchPermissions:
+            overrides.batchPermissions !== undefined ? overrides.batchPermissions : undefined,
         }
       );
       setResult(data);
@@ -224,6 +308,16 @@ export default function IamWhyDidThisFailDebugger({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={denialsBusy}
+            onClick={harvestRecentDenials}
+            data-feature-id="IAM_DEBUGGER_HARVEST_BTN"
+            className="inline-flex items-center gap-1 rounded-md border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2.5 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${denialsBusy ? 'animate-spin' : ''}`} />
+            <span>{denialsBusy ? 'Harvesting 403s...' : 'Harvest Live 403 Denials (7d)'}</span>
+          </button>
           {result && (
             <button
               type="button"
@@ -281,6 +375,86 @@ export default function IamWhyDidThisFailDebugger({
           </button>
         ))}
       </div>
+
+      {/* 5 Multi-Permission Workload Preflight Bundles */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[10.5px] font-bold text-zinc-500 mr-1">Workload Preflight Bundles:</span>
+        {WORKLOAD_BUNDLES.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            onClick={() => {
+              setActiveBundleId(b.id);
+              setPermission(b.permissions[0]);
+              runTroubleshoot({
+                permission: b.permissions[0],
+                batchPermissions: b.permissions,
+              });
+            }}
+            className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
+              activeBundleId === b.id
+                ? 'border-amber-500 bg-amber-500 text-zinc-950'
+                : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+            }`}
+          >
+            {b.label} ({b.permissions.length} perms)
+          </button>
+        ))}
+      </div>
+
+      {/* Live Harvested 7d 403 PERMISSION_DENIED Audit Events */}
+      {recentDenials && (
+        <div className="rounded-xl border border-amber-500/35 bg-amber-500/[0.05] p-3 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+              Live 7-Day Cloud Audit Log 403 PERMISSION_DENIED Events ({recentDenials.count || 0})
+            </span>
+            <button
+              type="button"
+              onClick={() => setRecentDenials(null)}
+              className="text-[10.5px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+          {(!recentDenials.denials || recentDenials.denials.length === 0) ? (
+            <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
+              Zero 403 PERMISSION_DENIED audit log events recorded in {projectId} over the last 7 days.
+            </div>
+          ) : (
+            <div className="space-y-1.5 max-h-44 overflow-y-auto">
+              {recentDenials.denials.map((d, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => {
+                    const member = d.principal.endsWith('.gserviceaccount.com')
+                      ? `serviceAccount:${d.principal}`
+                      : `user:${d.principal}`;
+                    setSelectedPrincipal(member);
+                    setErrorText(d.message || d.methodName);
+                    if (d.extractedPermission) setPermission(d.extractedPermission);
+                    runTroubleshoot({
+                      principal: member,
+                      errorText: d.message || d.methodName,
+                      permission: d.extractedPermission || permission,
+                    });
+                  }}
+                  className="w-full text-left p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50 cursor-pointer"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <strong className="text-red-600 dark:text-red-400">{d.principal}</strong>
+                    <span className="text-zinc-500">{String(d.timestamp).slice(0, 19).replace('T', ' ')}</span>
+                  </div>
+                  <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400 truncate">
+                    <code className="font-mono">{d.methodName}</code> — {d.message}
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Input Workbench */}
       <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 space-y-3 text-xs">
@@ -361,6 +535,109 @@ export default function IamWhyDidThisFailDebugger({
       {/* Live 3-Engine Trace Result */}
       {result && (
         <div className="space-y-4 text-xs">
+          {/* 4-Stage Visual IAM Evaluation Pipeline */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+            {[
+              {
+                step: '1. Principal Identity',
+                val: String(result.input?.principal || '').replace(/^(serviceAccount:|user:)/, '').slice(0, 28),
+                ok: true,
+              },
+              {
+                step: '2. Project Roles Bound',
+                val: `${result.targetRoles?.length || 0} direct role(s)`,
+                ok: (result.targetRoles?.length || 0) > 0,
+              },
+              {
+                step: '3. Role Expansion Engine',
+                val: result.policyTroubleshooter?.status === 'LIVE_API' ? 'Policy Troubleshooter + IAM' : 'Live IAM Roles Expansion',
+                ok: true,
+              },
+              {
+                step: '4. Access Verdict',
+                val: result.verdict?.access || 'EVALUATED',
+                ok: result.verdict?.access === 'GRANTED' || result.verdict?.access === 'CALLER_GRANTED',
+              },
+            ].map((s) => (
+              <div
+                key={s.step}
+                className={`p-2.5 rounded-xl border ${
+                  s.ok
+                    ? 'border-emerald-500/30 bg-emerald-500/[0.05]'
+                    : 'border-red-500/35 bg-red-500/[0.06]'
+                }`}
+              >
+                <div className="text-[10px] font-bold text-zinc-500">{s.step}</div>
+                <div className="font-extrabold text-zinc-900 dark:text-zinc-100 truncate mt-0.5">
+                  {s.val}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Multi-Permission Workload Preflight Batch Checklist */}
+          {result.batchResults && (
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/[0.05] p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                  Workload Preflight Readiness: {result.batchResults.grantedCount} / {result.batchResults.total} Permissions Granted
+                </div>
+                {result.batchResults.consolidatedMissingRoles?.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 text-[10px] font-extrabold">
+                    Missing {result.batchResults.consolidatedMissingRoles.length} Minimal Role(s)
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                {result.batchResults.checks.map((c) => (
+                  <div
+                    key={c.permission}
+                    className={`flex items-center justify-between gap-2 p-2 rounded-lg border text-[11px] ${
+                      c.granted
+                        ? 'border-emerald-500/35 bg-emerald-500/[0.06]'
+                        : 'border-red-500/35 bg-red-500/[0.05]'
+                    }`}
+                  >
+                    <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{c.permission}</code>
+                    {c.granted ? (
+                      <span className="text-emerald-700 dark:text-emerald-300 font-extrabold text-[10px]">GRANTED</span>
+                    ) : (
+                      <span className="text-red-700 dark:text-red-300 font-extrabold text-[10px]">
+                        MISSING → {c.recommendedRole}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {result.batchResults.consolidatedFixScript && (
+                <div className="pt-1.5 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    Consolidated Least-Privilege Fix ({result.batchResults.consolidatedMissingRoles.join(', ')})
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {typeof onRunInShell === 'function' && (
+                      <button
+                        type="button"
+                        onClick={() => onRunInShell(result.batchResults.consolidatedFixScript)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-[10.5px] font-extrabold cursor-pointer"
+                      >
+                        <Terminal className="w-3 h-3" />
+                        <span>Run Consolidated Fix in Shell</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => copyText(result.batchResults.consolidatedFixScript, 'consolidated fix script')}
+                      className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                    >
+                      Copy Script
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Verdict Banner */}
           <div
             className={`p-3.5 rounded-xl border flex flex-wrap items-start justify-between gap-3 ${
@@ -461,11 +738,41 @@ export default function IamWhyDidThisFailDebugger({
             )}
           </div>
 
-          {/* 3-Option Least-Privilege Remediation Suite */}
+          {/* CEL Expiry TTL Selector + 3-Option Least-Privilege Remediation Suite */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+              Least-Privilege Remediation Options (Zero Owner/Editor)
+            </span>
+            <div className="flex items-center gap-1.5 text-[10.5px]">
+              <span className="text-zinc-500 font-bold">CEL Auto-Expiry TTL:</span>
+              {[
+                { m: 30, label: '30m' },
+                { m: 120, label: '2h' },
+                { m: 480, label: '8h' },
+                { m: 1440, label: '24h' },
+              ].map((opt) => (
+                <button
+                  key={opt.m}
+                  type="button"
+                  onClick={() => {
+                    setTtlMinutes(opt.m);
+                    runTroubleshoot({ ttlMinutes: opt.m });
+                  }}
+                  className={`px-2 py-0.5 rounded border font-bold cursor-pointer ${
+                    ttlMinutes === opt.m
+                      ? 'border-amber-500 bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                      : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
             {[
               {
-                title: '1. Time-Bound 2h Auto-Expiring CEL Grant',
+                title: `1. Time-Bound ${result.remediation?.ttlLabel || '2h'} Auto-Expiring CEL Grant`,
                 subtitle: 'Zero permanent standing privilege (recommended)',
                 icon: Clock,
                 cmd: result.remediation?.tempCelCli || '',

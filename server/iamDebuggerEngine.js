@@ -205,15 +205,71 @@ export function recommendLeastPrivilegeRole(permission = '') {
   };
 }
 
+export const WORKLOAD_PREFLIGHT_BUNDLES = [
+  {
+    id: 'CLOUD_RUN_CICD',
+    label: 'Cloud Run CI/CD Deploy',
+    permissions: [
+      'run.services.update',
+      'iam.serviceAccounts.actAs',
+      'artifactregistry.repositories.downloadArtifacts',
+      'storage.objects.get',
+    ],
+  },
+  {
+    id: 'BQ_GCS_ANALYTICS',
+    label: 'BigQuery + GCS Pipeline',
+    permissions: [
+      'bigquery.jobs.create',
+      'bigquery.tables.getData',
+      'storage.objects.get',
+      'storage.objects.create',
+    ],
+  },
+  {
+    id: 'VERTEX_AI_AGENT',
+    label: 'Vertex AI Gemini Agent',
+    permissions: [
+      'aiplatform.endpoints.predict',
+      'secretmanager.versions.access',
+      'logging.logEntries.create',
+      'storage.objects.get',
+    ],
+  },
+  {
+    id: 'TERRAFORM_SOVEREIGN',
+    label: 'Terraform Sovereign Runner',
+    permissions: [
+      'storage.objects.get',
+      'storage.objects.create',
+      'compute.instances.get',
+      'iam.serviceAccounts.actAs',
+    ],
+  },
+  {
+    id: 'GCE_OPS_SECRETS',
+    label: 'GCE Lifecycle & Secrets',
+    permissions: [
+      'compute.instances.get',
+      'compute.instances.start',
+      'secretmanager.versions.access',
+      'logging.logEntries.list',
+    ],
+  },
+];
+
 export function buildRemediationArtifacts({
   projectId,
   principal,
   permission,
   recommendedRole,
+  ttlMinutes = 120,
 }) {
+  const safeTtl = Math.min(Math.max(Number(ttlMinutes) || 120, 15), 1440);
+  const ttlLabel = safeTtl >= 60 ? `${Math.round(safeTtl / 60)}h` : `${safeTtl}m`;
   const member = principal || `serviceAccount:YOUR_SA@${projectId}.iam.gserviceaccount.com`;
   const role = recommendedRole || 'roles/viewer';
-  const expiryIso = new Date(Date.now() + 2 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const expiryIso = new Date(Date.now() + safeTtl * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
   const safeTfId = `${member}_${role}`
     .replace(/[^a-zA-Z0-9_]/g, '_')
     .replace(/_+/g, '_')
@@ -221,9 +277,9 @@ export function buildRemediationArtifacts({
 
   const permanentCli = `gcloud projects add-iam-policy-binding ${projectId} --member="${member}" --role="${role}" --quiet`;
 
-  const tempCelCli = `gcloud projects add-iam-policy-binding ${projectId} --member="${member}" --role="${role}" --condition="expression=request.time < timestamp('${expiryIso}'),title=cloudpulse-temp-2h-grant,description=Auto-expiring least-privilege grant for ${permission || role}" --quiet`;
+  const tempCelCli = `gcloud projects add-iam-policy-binding ${projectId} --member="${member}" --role="${role}" --condition="expression=request.time < timestamp('${expiryIso}'),title=cloudpulse-temp-${ttlLabel}-grant,description=Auto-expiring least-privilege grant for ${permission || role}" --quiet`;
 
-  const pamJitCli = `gcloud pam grants create --entitlement=YOUR_PAM_ENTITLEMENT --location=global --project=${projectId} --requested-duration=3600s --justification="JIT access for ${permission || role}" --quiet`;
+  const pamJitCli = `gcloud pam grants create --entitlement=YOUR_PAM_ENTITLEMENT --location=global --project=${projectId} --requested-duration=${safeTtl * 60}s --justification="JIT access for ${permission || role}" --quiet`;
 
   const verifyCli = `gcloud projects get-iam-policy ${projectId} --flatten="bindings[].members" --filter="bindings.members:${member}" --format="table(bindings.role,bindings.condition.title)" --quiet`;
 
@@ -234,7 +290,7 @@ export function buildRemediationArtifacts({
     `  role    = "${role}"`,
     `  member  = "${member}"`,
     `  condition {`,
-    `    title       = "temp_2h_debug_grant"`,
+    `    title       = "temp_${ttlLabel}_debug_grant"`,
     `    description = "Auto-expires at ${expiryIso}"`,
     `    expression  = "request.time < timestamp('${expiryIso}')"`,
     `  }`,
@@ -248,5 +304,7 @@ export function buildRemediationArtifacts({
     verifyCli,
     terraformHcl,
     expiryIso,
+    ttlMinutes: safeTtl,
+    ttlLabel,
   };
 }
