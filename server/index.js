@@ -18233,13 +18233,102 @@ gcloud bq ls --project_id=${projectId}`,
   });
 });
 
+function invalidateProjectOverviewCache(projectId) {
+  if (!projectId) return;
+  overviewSwrCache.delete(projectId);
+  overviewInFlight.delete(projectId);
+}
+
+async function handleGkeIncompatibleOperationError({
+  err,
+  projectId,
+  location,
+  clusterName,
+  token,
+}) {
+  const rawMsg = String(
+    err?.response?.data?.error?.message || err?.message || ''
+  );
+  const opMatch = rawMsg.match(/operation-[a-zA-Z0-9_-]+/);
+  const mentionsAlreadyDeleting =
+    /\bSTOPPING\b|already\s+(?:being\s+)?deleted|is\s+being\s+deleted/i.test(
+      rawMsg
+    );
+
+  if (!opMatch && !mentionsAlreadyDeleting) {
+    return null;
+  }
+
+  const opId = opMatch ? opMatch[0] : null;
+  let opType = '';
+  let opStatus = '';
+  let opDetail = '';
+
+  if (opId && token && projectId && location) {
+    try {
+      const opInfo = await gcpFetch(
+        `https://container.googleapis.com/v1/projects/${encodeURIComponent(
+          projectId
+        )}/locations/${encodeURIComponent(
+          location
+        )}/operations/${encodeURIComponent(opId)}`,
+        token,
+        projectId,
+        { method: 'GET', timeout: 5000 }
+      );
+      opType = String(opInfo?.operationType || '');
+      opStatus = String(opInfo?.status || '');
+      opDetail = String(opInfo?.detail || opInfo?.statusMessage || '');
+    } catch {
+      // Best-effort lookup; fall back to parsed opId and error message
+    }
+  }
+
+  if (opType === 'DELETE_CLUSTER' || mentionsAlreadyDeleting) {
+    return {
+      httpStatus: 202,
+      body: {
+        ok: true,
+        alreadyDeleting: true,
+        status: 'STOPPING',
+        asyncLro: true,
+        operationId: opId,
+        operationType: 'DELETE_CLUSTER',
+        clusterName,
+        location,
+        message: opId
+          ? `Cluster "${clusterName}" is already being deleted asynchronously (${opId}).`
+          : `Cluster "${clusterName}" is already being deleted asynchronously.`,
+      },
+    };
+  }
+
+  return {
+    httpStatus: 409,
+    body: {
+      ok: false,
+      error: `Cluster "${clusterName}" is currently running ${
+        opType || 'an incompatible operation'
+      } (${opId}). Wait for it to finish before deleting.`,
+      incompatibleOperation: {
+        id: opId,
+        operationType: opType || 'INCOMPATIBLE_OPERATION',
+        status: opStatus || 'RUNNING',
+        detail: opDetail || '',
+      },
+    },
+  };
+}
+
 // 9a-gke. DELETE /api/project/:projectId/gke/clusters/:location/:clusterName
 app.delete(
   '/api/project/:projectId/gke/clusters/:location/:clusterName',
   async (req, res) => {
     const { projectId, location, clusterName } = req.params;
+    let token = null;
     try {
-      const { token } = await resolveRequestAuth(req);
+      const auth = await resolveRequestAuth(req);
+      token = auth?.token || null;
       if (!token) {
         return res.status(401).json({ error: 'Not authenticated.' });
       }
@@ -18253,6 +18342,7 @@ app.delete(
         projectId,
         { method: 'DELETE', timeout: 8000 }
       );
+      invalidateProjectOverviewCache(projectId);
       recordFlightEvent(projectId, {
         action: 'GKE_CLUSTER_DELETED',
         resourceType: 'GKE_CLUSTER',
@@ -18262,10 +18352,28 @@ app.delete(
       });
       res.json({
         ok: true,
+        status: 'STOPPING',
+        asyncLro: true,
+        operationId: op?.name || null,
+        clusterName,
+        location,
         message: `Dispatched deletion of GKE cluster "${clusterName}" in ${location}.`,
         operation: op,
       });
     } catch (err) {
+      const handled = await handleGkeIncompatibleOperationError({
+        err,
+        projectId,
+        location,
+        clusterName,
+        token,
+      });
+      if (handled) {
+        if (handled.httpStatus === 202) {
+          invalidateProjectOverviewCache(projectId);
+        }
+        return res.status(handled.httpStatus).json(handled.body);
+      }
       res.status(400).json({
         error:
           err.response?.data?.error?.message ||
@@ -18937,22 +19045,44 @@ app.delete('/api/project/:projectId/resource', async (req, res) => {
       resolvedType === 'GKE_CLUSTER'
     ) {
       const loc = region || 'us-central1';
-      const op = await gcpFetch(
-        `https://container.googleapis.com/v1/projects/${encodeURIComponent(
-          projectId
-        )}/locations/${encodeURIComponent(loc)}/clusters/${encodeURIComponent(
-          name
-        )}`,
-        token,
-        projectId,
-        { method: 'DELETE', timeout: 8000 }
-      );
-      invalidateProjectOverviewCache();
-      return res.json({
-        ok: true,
-        operation: op,
-        message: `Dispatched deletion of GKE cluster "${name}" in ${loc}.`,
-      });
+      try {
+        const op = await gcpFetch(
+          `https://container.googleapis.com/v1/projects/${encodeURIComponent(
+            projectId
+          )}/locations/${encodeURIComponent(loc)}/clusters/${encodeURIComponent(
+            name
+          )}`,
+          token,
+          projectId,
+          { method: 'DELETE', timeout: 8000 }
+        );
+        invalidateProjectOverviewCache();
+        return res.json({
+          ok: true,
+          status: 'STOPPING',
+          asyncLro: true,
+          operationId: op?.name || null,
+          clusterName: name,
+          location: loc,
+          operation: op,
+          message: `Dispatched deletion of GKE cluster "${name}" in ${loc}.`,
+        });
+      } catch (gkeErr) {
+        const handled = await handleGkeIncompatibleOperationError({
+          err: gkeErr,
+          projectId,
+          location: loc,
+          clusterName: name,
+          token,
+        });
+        if (handled) {
+          if (handled.httpStatus === 202) {
+            invalidateProjectOverviewCache();
+          }
+          return res.status(handled.httpStatus).json(handled.body);
+        }
+        throw gkeErr;
+      }
     }
 
     res
