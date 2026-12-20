@@ -104,6 +104,39 @@ export default function LogStreamerAndShell({
   onShowError,
 }) {
   const { activeTimeZone, utcOffsetLabel, formatDateTime } = useTimezone();
+  const isPermissionDeniedLog = (text = '', raw = null) => {
+    if (raw?.protoPayload?.status?.code === 7 || Number(raw?.httpStatus) === 403) return true;
+    return /\b(403|PERMISSION_DENIED|Access Denied|Permission\s+['"`]?[a-z0-9._]+['"`]?\s+denied|does not have .* permission|prohibited by organization)/i.test(
+      String(text || '')
+    );
+  };
+
+  const sendLogToIamDebugger = (errorText = '', raw = null) => {
+    const rawPrincipal = raw?.protoPayload?.authenticationInfo?.principalEmail || '';
+    const principal = rawPrincipal
+      ? rawPrincipal.endsWith('.gserviceaccount.com')
+        ? `serviceAccount:${rawPrincipal}`
+        : `user:${rawPrincipal}`
+      : '';
+    const resource = String(raw?.protoPayload?.resourceName || '').trim();
+    try {
+      sessionStorage.setItem(
+        'cloudpulse_iam_debugger_handoff',
+        JSON.stringify({
+          errorText: String(errorText || '').trim(),
+          principal,
+          resource,
+          source: 'CLOUD_LOGS',
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+    if (typeof onSelectTab === 'function') {
+      onSelectTab('SOVEREIGN_STUDIO', 'IAM_DEBUGGER', null, { skipConfirm: true });
+    }
+  };
+
   const [severityFilter, setSeverityFilter] = useState('ALL');
   const [expandedLogId, setExpandedLogId] = useState(null);
   const [activeMapForensicSpec, setActiveMapForensicSpec] = useState(
@@ -5670,20 +5703,38 @@ export default function LogStreamerAndShell({
                                 Drain3 Signature:{' '}
                                 <code className="text-blue-700 dark:text-blue-300">{entry.signaturePattern}</code>
                               </span>
-                              {onAskCopilot && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    onAskCopilot(
-                                      `Diagnose root cause for ${entry.serviceName} (${entry.httpStatus} in ${entry.latencyMs}ms): ${entry.cleanMessage}`
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                                >
-                                  <Sparkles className="w-3 h-3" />
-                                  <span>Ask Gemini SRE Copilot</span>
-                                </button>
-                              )}
+                              <div className="flex flex-wrap items-center gap-3">
+                                {typeof onSelectTab === 'function' &&
+                                  isPermissionDeniedLog(entry.cleanMessage, entry.raw || entry) && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        sendLogToIamDebugger(
+                                          entry.cleanMessage || entry.raw?.protoPayload?.status?.message || '',
+                                          entry.raw || entry
+                                        )
+                                      }
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/45 text-amber-800 dark:text-amber-300 font-bold hover:bg-amber-500/25 cursor-pointer"
+                                    >
+                                      <ShieldAlert className="w-3 h-3" />
+                                      <span>Debug 403 in IAM →</span>
+                                    </button>
+                                  )}
+                                {onAskCopilot && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onAskCopilot(
+                                        `Diagnose root cause for ${entry.serviceName} (${entry.httpStatus} in ${entry.latencyMs}ms): ${entry.cleanMessage}`
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                                  >
+                                    <Sparkles className="w-3 h-3" />
+                                    <span>Ask Gemini SRE Copilot</span>
+                                  </button>
+                                )}
+                              </div>
                             </div>
                             <pre className="text-[10px] text-zinc-700 dark:text-zinc-300 overflow-x-auto max-h-44 p-2 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                               {JSON.stringify(entry.raw || entry, null, 2)}
@@ -7482,6 +7533,20 @@ export default function LogStreamerAndShell({
                         </div>
                       </div>
                     </div>
+                    {typeof onSelectTab === 'function' &&
+                      isPermissionDeniedLog(log.message, log) && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            sendLogToIamDebugger(log.message, log);
+                          }}
+                          className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber-500/15 border border-amber-500/45 text-amber-800 dark:text-amber-300 text-[10.5px] font-extrabold hover:bg-amber-500/25 cursor-pointer"
+                        >
+                          <ShieldAlert className="w-3 h-3" />
+                          <span>Debug 403 in IAM →</span>
+                        </button>
+                      )}
                   </div>
 
                   {isExpanded && (

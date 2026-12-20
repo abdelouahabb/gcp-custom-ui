@@ -166,6 +166,7 @@ export default function IamWhyDidThisFailDebugger({
   const [analysisEngine, setAnalysisEngine] = useState('REGEX'); // REGEX | GEMINI_4
   const [aiModel, setAiModel] = useState('gemini-4-helium');
   const [preferredProvider, setPreferredProvider] = useState('AUTO');
+  const [handoffSource, setHandoffSource] = useState('');
 
   const loadPrincipals = useCallback(async () => {
     if (!projectId) return;
@@ -191,12 +192,45 @@ export default function IamWhyDidThisFailDebugger({
   }, [projectId]);
 
   useEffect(() => {
-    setResult(null);
-    setResource('');
-    setRecentDenials(null);
-    setActiveBundleId('');
     loadPrincipals();
   }, [loadPrincipals]);
+
+  // Consume 1-click 403 log handoff from Cloud Logs & Shell (/logs)
+  useEffect(() => {
+    if (!projectId) return;
+    try {
+      const raw = sessionStorage.getItem('cloudpulse_iam_debugger_handoff');
+      if (!raw) return;
+      const payload = JSON.parse(raw);
+      const errTxt = String(payload?.errorText || '').trim();
+      const extractedPerm = quickExtractPermission(errTxt);
+      if (errTxt) setErrorText(errTxt);
+      if (extractedPerm) setPermission(extractedPerm);
+      if (payload?.resource) setResource(payload.resource);
+      if (payload?.principal) setSelectedPrincipal(payload.principal);
+      setHandoffSource(payload?.source || 'CLOUD_LOGS');
+      const needsLlm = !extractedPerm && Boolean(errTxt);
+      if (needsLlm) setAnalysisEngine('GEMINI_4');
+      // Defer removal by 1 tick so React 18 StrictMode double-mount still sees the handoff payload
+      setTimeout(() => {
+        try {
+          sessionStorage.removeItem('cloudpulse_iam_debugger_handoff');
+        } catch {
+          // ignore
+        }
+      }, 250);
+      runTroubleshoot({
+        errorText: errTxt,
+        permission: extractedPerm || permission,
+        resource: payload?.resource || '',
+        principal: payload?.principal || selectedPrincipal,
+        useAiAnalysis: needsLlm,
+      });
+    } catch {
+      // ignore storage parse errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
 
   const harvestRecentDenials = async () => {
     if (!projectId) return;
@@ -307,6 +341,11 @@ export default function IamWhyDidThisFailDebugger({
           <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
             Live IAM &ldquo;Why Did This Fail?&rdquo; Debugger &amp; Least-Privilege Simulator
           </h3>
+          {handoffSource && (
+            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">
+              Handed Off From Cloud Logs
+            </span>
+          )}
           <button
             type="button"
             data-feature-id="IAM_DEBUGGER_TOGGLE_GUIDE"
