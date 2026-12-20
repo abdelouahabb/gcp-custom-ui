@@ -2562,16 +2562,35 @@ function resolveFeatureExplanation(buttonEl) {
     };
   }
 
-  // Only curated data-feature-id cards, dynamic MCP/KPI resolvers, and explicit
-  // keyword matches render the rich floating card. Never show generic fallback cards.
+  // Universal button & tab semantic explainer fallback (GCE, Cloud Run, GKE, SQL, Storage, etc.)
+  // Uses button label, inner card context, table row subject, nearby CLI/API snippet & action verb.
+  if (buttonEl.tagName === 'BUTTON' || buttonEl.getAttribute('role') === 'tab') {
+    const domCtx = extractButtonDomContext(buttonEl);
+    const cleanLabel = inferIconOrSingleCharButtonLabel(rawText, rawTitle, domCtx);
+    if (!cleanLabel) return null;
+    const isMutating =
+      /\b(delete|destroy|terminate|purge|wipe|revoke|disable|remove|drop|kill|stop|park|reset|patch|apply|deploy|create|provision|upgrade|rotate|quarantine|freeze|shun|lockdown|empty|sweep|eject|reap)\b/i.test(
+        combined
+      );
+    return synthesizeRealUseCaseExplanation(
+      buttonEl,
+      cleanLabel,
+      rawText,
+      rawTitle,
+      combined,
+      isMutating,
+      domCtx
+    );
+  }
+
   return null;
 }
 
 /**
  * Global Hover Explainer mounted once in App.jsx.
- * Listens for mouseover on elements explicitly opted-in via `data-feature-id`,
- * `data-kpi-id`, or `data-hover-explain`, suppressing the delayed native tooltip
- * and displaying the curated Enterprise Feature Explainer Card.
+ * Listens for mouseover on `data-feature-id`, `data-kpi-id`, `data-hover-explain`,
+ * and all interactive `<button>` / `[role="tab"]` elements across every studio
+ * (including GCE, Cloud Run, GKE, Storage, BigQuery, IAM, and SOC).
  */
 export default function GlobalInnovationHoverExplainer() {
   const [hoverState, setHoverState] = useState(null);
@@ -2582,7 +2601,7 @@ export default function GlobalInnovationHoverExplainer() {
 
   useEffect(() => {
     const HOVER_SELECTOR =
-      '[data-feature-id], [data-kpi-id], [data-hover-explain]';
+      '[data-feature-id], [data-kpi-id], [data-hover-explain], button, [role="tab"]';
     // NN/g & Radix UI HoverCard ergonomics:
     // - 650ms initial intent delay prevents accidental popups while passing the mouse over controls
     // - 280ms warm delay when gliding directly from one already-open explainer to an adjacent sibling within 300ms
