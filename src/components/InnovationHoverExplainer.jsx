@@ -2701,13 +2701,24 @@ export default function GlobalInnovationHoverExplainer() {
       }
     };
 
+    const handleScrollDismiss = (e) => {
+      if (
+        !activeTargetRef.current ||
+        e.target === document ||
+        e.target === window ||
+        e.target?.contains?.(activeTargetRef.current)
+      ) {
+        closeHover();
+      }
+    };
+
     const handleDismiss = () => {
       closeHover();
     };
 
     document.addEventListener('mouseover', handleMouseOver, true);
     document.addEventListener('mouseout', handleMouseOut, true);
-    window.addEventListener('scroll', handleDismiss, true);
+    window.addEventListener('scroll', handleScrollDismiss, true);
     window.addEventListener('mousedown', handleDismiss, true);
     window.addEventListener('keydown', handleDismiss, true);
 
@@ -2715,7 +2726,7 @@ export default function GlobalInnovationHoverExplainer() {
       if (timerRef.current) clearTimeout(timerRef.current);
       document.removeEventListener('mouseover', handleMouseOver, true);
       document.removeEventListener('mouseout', handleMouseOut, true);
-      window.removeEventListener('scroll', handleDismiss, true);
+      window.removeEventListener('scroll', handleScrollDismiss, true);
       window.removeEventListener('mousedown', handleDismiss, true);
       window.removeEventListener('keydown', handleDismiss, true);
     };
