@@ -1621,10 +1621,14 @@ app.post('/api/project/:id/workload-manager/action', async (req, res) => {
 
     if (action === 'RUN_EVALUATION') {
       const cleanEvalId = String(rawEvalId || '').trim();
+      if (!cleanEvalId) {
+        return res.status(400).json({ error: 'evaluationId is required to run an evaluation.' });
+      }
+      const executionId = `cp-exec-${Date.now()}`;
       const runRes = await gcpFetch(
         `https://workloadmanager.googleapis.com/v1/${parent}/evaluations/${encodeURIComponent(
           cleanEvalId
-        )}:run`,
+        )}/executions:run`,
         token,
         projectId,
         {
@@ -1634,7 +1638,15 @@ app.post('/api/project/:id/workload-manager/action', async (req, res) => {
             'User-Agent':
               'cloudpulse-2026/3.0 agent-skills/1.0 (skill:workload-manager-basics)',
           },
-          body: {},
+          body: {
+            executionId,
+            execution: {
+              runType: 'ONE_TIME',
+              labels: {
+                'triggered-by': 'cloudpulse',
+              },
+            },
+          },
           timeout: 12000,
         }
       );
@@ -1642,8 +1654,9 @@ app.post('/api/project/:id/workload-manager/action', async (req, res) => {
         status: 'OK',
         action,
         evaluationId: cleanEvalId,
+        executionId,
         operationName: runRes?.name || null,
-        summary: `Triggered live Workload Manager evaluation run on "${cleanEvalId}" in ${location}.`,
+        summary: `Triggered live Workload Manager evaluation execution "${executionId}" on "${cleanEvalId}" in ${location}.`,
       });
     }
 
