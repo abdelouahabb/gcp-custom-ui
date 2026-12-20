@@ -165,15 +165,6 @@ export default function QuotaPreflightGuardian({
               <span>Report .md</span>
             </button>
           )}
-          <button
-            type="button"
-            disabled={simBusy}
-            onClick={() => runPreflight()}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>{simBusy ? 'Simulating Deploy...' : 'Run Pre-Flight Check ($0.00)'}</span>
-          </button>
         </div>
       </div>
 
@@ -226,40 +217,57 @@ export default function QuotaPreflightGuardian({
         ))}
       </div>
 
-      {/* Simulator Inputs */}
-      <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-xs">
-        <div className="col-span-2 sm:col-span-1">
-          <label className="block text-[10px] font-bold text-zinc-500 mb-1">Target Region</label>
-          <select
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-            className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1.5 text-xs"
-          >
-            {(overview?.regions?.length ? overview.regions : ['us-central1', 'us-east1', 'europe-west1']).map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-        </div>
-        {[
-          { key: 'vcpus', label: '+vCPUs' },
-          { key: 'instances', label: '+VMs / Nodes' },
-          { key: 'ips', label: '+IP Addresses' },
-          { key: 'ssdGb', label: '+SSD (GB)' },
-          { key: 'gpus', label: '+GPUs' },
-        ].map((f) => (
-          <div key={f.key}>
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">{f.label}</label>
-            <input
-              type="number"
-              min={0}
-              value={plan[f.key]}
-              onChange={(e) => setPlan((prev) => ({ ...prev, [f.key]: Number(e.target.value) || 0 }))}
-              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1.5 text-xs font-mono"
-            />
+      {/* Simulator Inputs + Bottom Action Bar */}
+      <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 space-y-3 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+          <div className="col-span-2 sm:col-span-1">
+            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Target Region</label>
+            <select
+              value={region}
+              onChange={(e) => setRegion(e.target.value)}
+              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1.5 text-xs"
+            >
+              {(overview?.regions?.length ? overview.regions : ['us-central1', 'us-east1', 'europe-west1']).map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
           </div>
-        ))}
+          {[
+            { key: 'vcpus', label: '+vCPUs' },
+            { key: 'instances', label: '+VMs / Nodes' },
+            { key: 'ips', label: '+IP Addresses' },
+            { key: 'ssdGb', label: '+SSD (GB)' },
+            { key: 'gpus', label: '+GPUs' },
+          ].map((f) => (
+            <div key={f.key}>
+              <label className="block text-[10px] font-bold text-zinc-500 mb-1">{f.label}</label>
+              <input
+                type="number"
+                min={0}
+                value={plan[f.key]}
+                onChange={(e) => setPlan((prev) => ({ ...prev, [f.key]: Number(e.target.value) || 0 }))}
+                className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1.5 text-xs font-mono"
+              />
+            </div>
+          ))}
+        </div>
+        <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
+            Region: <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{region}</code> ·
+            Delta: +{plan.vcpus} vCPU, +{plan.instances} VMs, +{plan.ips} IPs, +{plan.ssdGb}GB SSD, +{plan.gpus} GPUs
+          </div>
+          <button
+            type="button"
+            disabled={simBusy}
+            onClick={() => runPreflight()}
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-xs shrink-0"
+          >
+            <Play className="w-3.5 h-3.5" />
+            <span>{simBusy ? 'Simulating Deploy...' : 'Run Pre-Flight Check ($0.00)'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Simulation Verdict */}

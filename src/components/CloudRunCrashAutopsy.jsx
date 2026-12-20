@@ -191,27 +191,6 @@ export default function CloudRunCrashAutopsy({
               <span>Dossier .md</span>
             </button>
           )}
-          <button
-            type="button"
-            disabled={busy || !selectedKey}
-            onClick={() => runAutopsy()}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
-          >
-            {analysisEngine === 'GEMINI_4' ? (
-              <Sparkles className="w-3.5 h-3.5" />
-            ) : (
-              <Play className="w-3.5 h-3.5" />
-            )}
-            <span>
-              {busy
-                ? analysisEngine === 'GEMINI_4'
-                  ? 'Running Autopsy + Gemini 4...'
-                  : 'Running Live Autopsy...'
-                : analysisEngine === 'GEMINI_4'
-                  ? 'Run Autopsy + Gemini 4'
-                  : 'Run Live Autopsy ($0.00)'}
-            </span>
-          </button>
         </div>
       </div>
 
@@ -320,6 +299,27 @@ export default function CloudRunCrashAutopsy({
             <span>Rollback 100% → {result.lastHealthyRev}</span>
           </button>
         )}
+        <button
+          type="button"
+          disabled={busy || !selectedKey}
+          onClick={() => runAutopsy()}
+          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-xs shrink-0"
+        >
+          {analysisEngine === 'GEMINI_4' ? (
+            <Sparkles className="w-3.5 h-3.5" />
+          ) : (
+            <Play className="w-3.5 h-3.5" />
+          )}
+          <span>
+            {busy
+              ? analysisEngine === 'GEMINI_4'
+                ? 'Running Autopsy + Gemini 4...'
+                : 'Running Live Autopsy...'
+              : analysisEngine === 'GEMINI_4'
+                ? 'Run Autopsy + Gemini 4'
+                : 'Run Live Autopsy ($0.00)'}
+          </span>
+        </button>
       </div>
 
       {/* Results */}
