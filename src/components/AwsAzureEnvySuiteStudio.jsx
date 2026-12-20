@@ -2283,7 +2283,7 @@ export default function AwsAzureEnvySuiteStudio({
           <button
             type="button"
             onClick={() => setImpersonatingBannerPrincipal('')}
-            className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+            className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
           >
             Exit Switch-Role View
           </button>
@@ -2340,10 +2340,10 @@ export default function AwsAzureEnvySuiteStudio({
                   type="button"
                   data-feature-id="PARITY_FAMILY_AWS_AZURE"
                   onClick={() => onSwitchCloudFamily('AWS_AZURE')}
-                  className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md border transition-all cursor-pointer ${
                     !isChinaSuite
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-xs'
+                      : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   AWS / Azure (20)
@@ -2352,10 +2352,10 @@ export default function AwsAzureEnvySuiteStudio({
                   type="button"
                   data-feature-id="PARITY_FAMILY_ALIBABA_HUAWEI"
                   onClick={() => onSwitchCloudFamily('ALIBABA_HUAWEI')}
-                  className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md border transition-all cursor-pointer ${
                     isChinaSuite
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-xs'
+                      : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   Alibaba / Huawei (8)
@@ -2411,7 +2411,7 @@ export default function AwsAzureEnvySuiteStudio({
                   <span className="truncate text-left">{cleanTitle}</span>
                 </div>
                 <span
-                  className={`shrink-0 text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap ${
+                  className={`shrink-0 text-[11px] px-1.5 py-0.5 rounded-full whitespace-nowrap ${
                     active
                       ? 'bg-white/20 text-white'
                       : 'bg-zinc-200/75 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -3126,12 +3126,12 @@ export default function AwsAzureEnvySuiteStudio({
                       </span>
                     </div>
                     {isReadOnlyModule ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>READ-ONLY DIAGNOSTIC TOOL · $0.00/HR</span>
                       </span>
                     ) : isModuleDisabled ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>
                           {moduleDisabledApis.length > 0
@@ -3140,7 +3140,7 @@ export default function AwsAzureEnvySuiteStudio({
                         </span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                         <span>
                           FEATURE ACTIVE ({activeModuleItems.length} Active Resource
                           {activeModuleItems.length === 1 ? '' : 's'})
@@ -3204,7 +3204,7 @@ export default function AwsAzureEnvySuiteStudio({
                       onClick={() =>
                         handleRestoreParityModule(activeSubTab, bp.sourceFeature)
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer disabled:opacity-50"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>
@@ -3244,7 +3244,7 @@ export default function AwsAzureEnvySuiteStudio({
                           : `Disable & Teardown: ${confirmTeardownModal.sourceFeature}?`}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-extrabold">
                       CHOOSE SCOPE &amp; CONFIRM BELOW
                     </span>
                   </div>
@@ -3367,7 +3367,7 @@ export default function AwsAzureEnvySuiteStudio({
                     onClick={() =>
                       handleRestoreParityModule(activeSubTab, bp.sourceFeature)
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer shrink-0"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Restore Default Configuration</span>
@@ -3412,7 +3412,7 @@ export default function AwsAzureEnvySuiteStudio({
                     <span className="text-[11px] font-extrabold text-zinc-500 uppercase">
                       Included GCP Service APIs
                     </span>
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                    <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                       API Toggle = $0.00/hr
                     </span>
                   </div>
@@ -3433,7 +3433,7 @@ export default function AwsAzureEnvySuiteStudio({
                       );
                     })}
                   </div>
-                  <div className="text-[10px] text-zinc-500 leading-snug">
+                  <div className="text-xs text-zinc-500 leading-snug">
                     <strong>Distinction:</strong> Disabling a feature tears down its <em>resources</em> ($0.00/hr) while keeping shared project APIs enabled unless you explicitly opt to disable the APIs too.
                   </div>
                 </div>
@@ -3445,10 +3445,10 @@ export default function AwsAzureEnvySuiteStudio({
                   <div className="text-[11px] text-zinc-700 dark:text-zinc-300">
                     <strong>Console:</strong> {bp.consolePath}
                   </div>
-                  <div className="p-1.5 rounded bg-white dark:bg-zinc-950 text-emerald-700 dark:text-emerald-300 text-[10px] overflow-x-auto whitespace-nowrap">
+                  <div className="p-1.5 rounded bg-white dark:bg-zinc-950 text-emerald-700 dark:text-emerald-300 text-xs overflow-x-auto whitespace-nowrap">
                     $ {bp.manualVerifyCli}
                   </div>
-                  <div className="text-[10px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     <strong>GCP Cost Impact:</strong>{' '}
                     {isModuleDisabled
                       ? '$0.00/hr — Feature resources currently disabled & torn down.'
@@ -3475,7 +3475,7 @@ export default function AwsAzureEnvySuiteStudio({
                     </span>
                     {!teardownReceiptBanner.isRestore && (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                           teardownReceiptBanner.teardownScope === 'FEATURE_AND_APIS'
                             ? 'bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/40'
                             : 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-500/40'
@@ -3492,13 +3492,13 @@ export default function AwsAzureEnvySuiteStudio({
                   </div>
                   {teardownReceiptBanner.tornDownItems?.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="text-[10px] uppercase font-bold opacity-75">
+                      <span className="text-[11px] uppercase font-bold opacity-75">
                         Torn-Down Feature Resources:
                       </span>
                       {teardownReceiptBanner.tornDownItems.map((it) => (
                         <span
                           key={it}
-                          className="px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[10px] font-bold"
+                          className="px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[11px] font-bold"
                         >
                           {it}
                         </span>
@@ -3507,13 +3507,13 @@ export default function AwsAzureEnvySuiteStudio({
                   )}
                   {teardownReceiptBanner.disabledApis?.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="text-[10px] uppercase font-bold text-red-600 dark:text-red-400">
+                      <span className="text-[11px] uppercase font-bold text-red-600 dark:text-red-400">
                         Disabled Project-Wide GCP APIs:
                       </span>
                       {teardownReceiptBanner.disabledApis.map((api) => (
                         <span
                           key={api}
-                          className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30 text-[10px] font-bold"
+                          className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30 text-[11px] font-bold"
                         >
                           {api}
                         </span>
@@ -3542,7 +3542,7 @@ export default function AwsAzureEnvySuiteStudio({
                         <AlertTriangle className="w-5 h-5" />
                       </div>
                       <div className="space-y-1">
-                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-red-600 dark:text-red-400">
+                        <div className="text-xs font-extrabold uppercase tracking-wider text-red-600 dark:text-red-400">
                           DANGEROUS ACTION CONFIRMATION · CHOOSE TEARDOWN SCOPE
                         </div>
                         <h3 className="text-sm sm:text-base font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -3612,7 +3612,7 @@ export default function AwsAzureEnvySuiteStudio({
                             <span className="font-extrabold text-emerald-700 dark:text-emerald-300">
                               [Recommended] Disable Feature Resources Only ($0.00/hr) · Keep GCP APIs Enabled
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">
                               SAFE FOR OTHER WORKLOADS
                             </span>
                           </div>
@@ -3639,7 +3639,7 @@ export default function AwsAzureEnvySuiteStudio({
                             <span className="font-extrabold text-red-700 dark:text-red-300">
                               [Nuclear] Disable Feature Resources + ALSO Disable All Included GCP APIs
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-700 dark:text-red-300 text-[10px] font-extrabold">
+                            <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-700 dark:text-red-300 text-[11px] font-extrabold">
                               PROJECT-WIDE IMPACT
                             </span>
                           </div>
@@ -3648,7 +3648,7 @@ export default function AwsAzureEnvySuiteStudio({
                             <strong>{(confirmTeardownModal.apisEnabled || []).length}</strong> underlying Google Cloud APIs (
                             <code>{(confirmTeardownModal.apisEnabled || []).join(', ')}</code>) across project <code>{pid}</code>. Warning: any other workloads in <code>{pid}</code> that depend on these APIs will also stop working!
                           </p>
-                          <div className="p-2 rounded bg-white dark:bg-zinc-950 text-red-700 dark:text-red-300 text-[10px] overflow-x-auto whitespace-nowrap">
+                          <div className="p-2 rounded bg-white dark:bg-zinc-950 text-red-700 dark:text-red-300 text-xs overflow-x-auto whitespace-nowrap">
                             $ gcloud services disable {(confirmTeardownModal.apisEnabled || []).join(' ')} --project={pid}
                           </div>
                         </div>
@@ -3657,10 +3657,10 @@ export default function AwsAzureEnvySuiteStudio({
 
                     {confirmTeardownModal.manualVerifyCli && (
                       <div className="space-y-1">
-                        <div className="text-[10px] font-bold text-zinc-500 uppercase">
+                        <div className="text-xs font-bold text-zinc-500 uppercase">
                           Google Cloud CLI Verification Command:
                         </div>
-                        <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 text-emerald-700 dark:text-emerald-300 text-[10px] overflow-x-auto whitespace-nowrap">
+                        <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 text-emerald-700 dark:text-emerald-300 text-xs overflow-x-auto whitespace-nowrap">
                           $ {confirmTeardownModal.manualVerifyCli}
                         </div>
                       </div>
@@ -3778,16 +3778,16 @@ export default function AwsAzureEnvySuiteStudio({
                             >
                               {grp.displayName}
                             </span>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                               {grp.environment}
                             </span>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                               {grp.memberCount} resource(s) · $
                               {grp.totalMonthlyUsd.toFixed(2)}/mo ($
                               {Number(grp.totalHourlyUsd || 0).toFixed(3)}/hr)
                             </span>
                             {isDeleting && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-500 border border-amber-500/40 animate-pulse">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-500 border border-amber-500/40 animate-pulse">
                                 <Clock className="w-3 h-3" />
                                 <span>DELETING GROUP...</span>
                               </span>
@@ -3866,11 +3866,11 @@ export default function AwsAzureEnvySuiteStudio({
                       {/* Grouped Resources Inventory */}
                       <div className="mt-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-800">
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                             Grouped Resources in {grp.displayName} (
                             {grp.members?.length || 0})
                           </span>
-                          <span className="text-[10px] text-zinc-400">
+                          <span className="text-[11px] text-zinc-400">
                             GCP Label: <code>resource_group={grp.slug}</code>
                           </span>
                         </div>
@@ -3883,11 +3883,11 @@ export default function AwsAzureEnvySuiteStudio({
                                   isDeleting ? 'line-through opacity-60' : ''
                                 }`}
                               >
-                                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                                   [{m.typeBadge}]
                                 </span>
                                 <span className="font-semibold">{m.name}</span>
-                                <span className="text-[10px] text-zinc-400">
+                                <span className="text-[11px] text-zinc-400">
                                   ({m.location})
                                 </span>
                                 <button
@@ -3935,7 +3935,7 @@ export default function AwsAzureEnvySuiteStudio({
                               <code>{grp.displayName}</code>:
                             </span>
                             {actionBusy === `RG_MEMBER_${grp.slug}` && (
-                              <span className="text-[10px] font-bold text-emerald-500 animate-pulse">
+                              <span className="text-[11px] font-bold text-emerald-500 animate-pulse">
                                 Syncing group membership...
                               </span>
                             )}
@@ -3968,14 +3968,14 @@ export default function AwsAzureEnvySuiteStudio({
                                         }
                                         className="rounded accent-emerald-600"
                                       />
-                                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+                                      <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
                                         {resItem.typeBadge}
                                       </span>
                                       <span className="truncate font-semibold text-zinc-900 dark:text-zinc-100">
                                         {resItem.name}
                                       </span>
                                     </div>
-                                    <span className="text-[10px] text-zinc-500 shrink-0">
+                                    <span className="text-[11px] text-zinc-500 shrink-0">
                                       {resItem.location} · $
                                       {Number(
                                         resItem.estMonthlyUsd || 0
@@ -3993,7 +3993,7 @@ export default function AwsAzureEnvySuiteStudio({
                       {/* RG-Scoped RBAC Assignments */}
                       {(grp.iamAssignments || []).length > 0 && (
                         <div className="mt-2.5 pt-2.5 border-t border-zinc-200/60 dark:border-zinc-800/80 space-y-1.5">
-                          <div className="text-[10px] font-bold uppercase text-zinc-500">
+                          <div className="text-xs font-bold uppercase text-zinc-500">
                             RG-Scoped IAM / RBAC Grants ({grp.iamAssignments.length}):
                           </div>
                           {grp.iamAssignments.map((asg) => (
@@ -4005,7 +4005,7 @@ export default function AwsAzureEnvySuiteStudio({
                                 <span className="font-bold text-zinc-900 dark:text-zinc-100">
                                   {asg.principal}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-bold">
+                                <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
                                   {asg.rgRoleLabel}
                                 </span>
                               </div>
@@ -4017,7 +4017,7 @@ export default function AwsAzureEnvySuiteStudio({
                                     'Copied GCP IAM CEL Condition.'
                                   )
                                 }
-                                className="inline-flex items-center gap-1 text-[10px] font-bold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs font-bold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
                               >
                                 <Copy className="w-3 h-3" />
                                 <span>{asg.celCondition}</span>
@@ -4194,14 +4194,14 @@ export default function AwsAzureEnvySuiteStudio({
                               onChange={() => toggleMemberSelection(resItem.id)}
                               className="rounded accent-emerald-600"
                             />
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+                            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
                               {resItem.typeBadge}
                             </span>
                             <span className="truncate font-semibold text-zinc-900 dark:text-zinc-100">
                               {resItem.name}
                             </span>
                           </div>
-                          <span className="text-[10px] text-zinc-500 shrink-0">
+                          <span className="text-[11px] text-zinc-500 shrink-0">
                             {resItem.location} · $
                             {Number(resItem.estMonthlyUsd || 0).toFixed(2)}/mo
                           </span>
@@ -4215,7 +4215,7 @@ export default function AwsAzureEnvySuiteStudio({
               <button
                 type="submit"
                 disabled={actionBusy === 'UPSERT_RG' || !newRgSlug.trim()}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white shadow-sm cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-xs font-extrabold bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white shadow-sm cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>
@@ -4523,7 +4523,7 @@ export default function AwsAzureEnvySuiteStudio({
 
                 <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 uppercase text-[10px]">
+                    <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 uppercase text-[11px]">
                       <tr>
                         <th className="py-2.5 px-3">GCP Permission</th>
                         <th className="py-2.5 px-3">Service</th>
@@ -4553,12 +4553,12 @@ export default function AwsAzureEnvySuiteStudio({
                             </td>
                             <td className="py-2.5 px-3">
                               {isAllowed ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                                   <CheckCircle2 className="w-3 h-3" />
                                   <span>ALLOWED</span>
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
                                   <AlertTriangle className="w-3 h-3" />
                                   <span>DENIED</span>
                                 </span>
@@ -4581,7 +4581,7 @@ export default function AwsAzureEnvySuiteStudio({
                                     actionBusy ===
                                     `GRANT_${row.recommendedLeastPrivilegeRole}`
                                   }
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 cursor-pointer"
                                 >
                                   <Plus className="w-3 h-3" />
                                   <span>
@@ -4685,7 +4685,7 @@ export default function AwsAzureEnvySuiteStudio({
 
               <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 uppercase text-[10px]">
+                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 uppercase text-[11px]">
                     <tr>
                       <th className="py-2.5 px-3">Object Name</th>
                       <th className="py-2.5 px-3">Size</th>
@@ -4745,7 +4745,7 @@ export default function AwsAzureEnvySuiteStudio({
                                       }
                                     )
                                   }
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-extrabold bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-extrabold bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer"
                                   title="Inspect, edit, or run V4 Signed URLs on this object in GCS Workbench (M02)"
                                 >
                                   <span>Edit in M02 →</span>
@@ -4782,7 +4782,7 @@ export default function AwsAzureEnvySuiteStudio({
                         {generatedSasResult.objectName})
                       </span>
                     </span>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-[11px] text-zinc-500">
                       Expires: {generatedSasResult.expiresAt}
                     </span>
                   </div>
@@ -5037,11 +5037,11 @@ export default function AwsAzureEnvySuiteStudio({
                     {(lbReceipt.stepsReceipt || []).map((s, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs"
+                        className="flex items-center justify-between gap-2 p-4.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs"
                       >
                         <span className="font-bold">{s.step}</span>
                         <span className="text-zinc-500">{s.resource}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">
                           {s.status}
                         </span>
                       </div>
@@ -5060,7 +5060,7 @@ export default function AwsAzureEnvySuiteStudio({
                           'Copied 7-step Global Load Balancer CLI.'
                         )
                       }
-                      className="absolute top-2 right-2 px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-[10px] font-bold cursor-pointer"
+                      className="absolute top-2 right-2 px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-bold cursor-pointer"
                     >
                       Copy CLI
                     </button>
@@ -5119,10 +5119,10 @@ export default function AwsAzureEnvySuiteStudio({
                       key={fmt}
                       type="button"
                       onClick={() => setSelectedIacFormat(fmt)}
-                      className={`px-2.5 py-1 rounded text-[10px] font-bold cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md border text-xs font-bold cursor-pointer ${
                         selectedIacFormat === fmt
-                          ? 'bg-blue-600 text-white'
-                          : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                          : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
                       }`}
                     >
                       {fmt === 'TERRAFORM' ? 'Terraform HCL' : 'Pulumi TS'}
@@ -5148,11 +5148,11 @@ export default function AwsAzureEnvySuiteStudio({
                           <span className="font-extrabold text-sm text-zinc-950 dark:text-zinc-50">
                             {st.stackName}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                             {st.version} · {st.resourceGroup}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                               isDrifted
                                 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/40'
                                 : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
@@ -5186,7 +5186,7 @@ export default function AwsAzureEnvySuiteStudio({
                               onClick={() =>
                                 handleRollbackArmStack(st.stackName)
                               }
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                             >
                               <RotateCcw className="w-3 h-3" />
                               <span>1-Click Rollback Drift</span>
@@ -5235,7 +5235,7 @@ export default function AwsAzureEnvySuiteStudio({
                         </div>
                       )}
 
-                      <pre className="p-3 rounded-xl bg-white dark:bg-zinc-950 text-emerald-400 text-[10.5px] font-mono overflow-x-auto max-h-40">
+                      <pre className="p-3 rounded-xl bg-white dark:bg-zinc-950 text-emerald-400 text-xs font-mono overflow-x-auto max-h-40">
                         {iacCode}
                       </pre>
                     </div>
@@ -5376,7 +5376,7 @@ export default function AwsAzureEnvySuiteStudio({
                   return (
                     <div
                       key={item.service}
-                      className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1"
+                      className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1"
                     >
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-zinc-800 dark:text-zinc-200">
@@ -5403,13 +5403,13 @@ export default function AwsAzureEnvySuiteStudio({
                   14-Day Daily Cost Velocity (Avg $
                   {costExplorer.dailyAverageUsd || 0}/day)
                 </div>
-                <div className="grid grid-cols-7 gap-1.5 text-center text-[10px]">
+                <div className="grid grid-cols-7 gap-1.5 text-center text-xs">
                   {(costExplorer.dailyBurnSeries || [])
                     .slice(-7)
                     .map((day) => (
                       <div
                         key={day.date}
-                        className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
+                        className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
                       >
                         <div className="text-zinc-400">{day.date}</div>
                         <div className="font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
@@ -5441,7 +5441,7 @@ export default function AwsAzureEnvySuiteStudio({
                       <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                         {plan.title}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-extrabold">
                         -{plan.discountPct}% · Save ${plan.estMonthlySavingsUsd}
                         /mo (${plan.annualSavingsUsd}/yr)
                       </span>
@@ -5453,7 +5453,7 @@ export default function AwsAzureEnvySuiteStudio({
                       type="button"
                       disabled={actionBusy === `FINOPS_${plan.id}`}
                       onClick={() => handleApplyFinopsArbitrage(plan.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                     >
                       <Play className="w-3 h-3" />
                       <span>
@@ -5546,7 +5546,7 @@ export default function AwsAzureEnvySuiteStudio({
                     Select Target Compute VMs &amp; Cloud Run Services (
                     {selectedSsmTargets.length} selected)
                   </div>
-                  <div className="max-h-48 overflow-y-auto space-y-1.5 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="max-h-48 overflow-y-auto space-y-1.5 p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     {(ssmFleet.targets || []).length === 0 ? (
                       <div className="text-xs text-zinc-500 p-2">
                         No Compute VMs or Cloud Run services found in project.
@@ -5566,11 +5566,11 @@ export default function AwsAzureEnvySuiteStudio({
                                 onChange={() => toggleSsmTarget(t.id)}
                               />
                               <span className="font-bold">{t.name}</span>
-                              <span className="text-[10px] text-zinc-500">
+                              <span className="text-[11px] text-zinc-500">
                                 ({t.type} · {t.location})
                               </span>
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">
+                            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">
                               {t.status}
                             </span>
                           </label>
@@ -5622,7 +5622,7 @@ export default function AwsAzureEnvySuiteStudio({
                         <span className="font-bold text-blue-400">
                           {exec.documentId} ({exec.executionId})
                         </span>
-                        <span className="text-[10px] text-zinc-400">
+                        <span className="text-[11px] text-zinc-400">
                           {exec.targetCount} target(s)
                         </span>
                       </div>
@@ -5635,7 +5635,7 @@ export default function AwsAzureEnvySuiteStudio({
                             <span className="font-bold text-emerald-400">
                               {r.targetName}
                             </span>
-                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px]">
                               {r.status} (exit={r.exitCode})
                             </span>
                           </div>
@@ -5823,7 +5823,7 @@ export default function AwsAzureEnvySuiteStudio({
                         <span className="font-extrabold text-zinc-950 dark:text-zinc-50">
                           {p.pipeId}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                           {p.status} · {p.eventsRoutedCount || 0} Events Routed
                         </span>
                       </div>
@@ -5832,7 +5832,7 @@ export default function AwsAzureEnvySuiteStudio({
                           type="button"
                           disabled={actionBusy === `TEST_PIPE_${p.pipeId}`}
                           onClick={() => handleTestEventPipe(p.pipeId)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
                         >
                           <Play className="w-3 h-3" />
                           <span>Send Test Event</span>
@@ -5849,7 +5849,7 @@ export default function AwsAzureEnvySuiteStudio({
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                       <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="text-xs text-zinc-400">
                           1. SOURCE
                         </div>
                         <div className="font-bold truncate">
@@ -5857,7 +5857,7 @@ export default function AwsAzureEnvySuiteStudio({
                         </div>
                       </div>
                       <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="text-xs text-zinc-400">
                           2. FILTER &amp; TRANSFORM
                         </div>
                         <div className="truncate text-amber-500">
@@ -5865,7 +5865,7 @@ export default function AwsAzureEnvySuiteStudio({
                         </div>
                       </div>
                       <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="text-xs text-zinc-400">
                           3. TARGET + DLQ
                         </div>
                         <div className="font-bold text-emerald-500 truncate">
@@ -5992,14 +5992,14 @@ export default function AwsAzureEnvySuiteStudio({
                           <span className="font-extrabold text-zinc-950 dark:text-zinc-50">
                             {sec.name}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-300 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-300 text-[11px] font-bold">
                             Every {sec.rotationPeriodDays}d
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                             Envs: {(sec.syncedEnvs || [sec.environment]).join(', ')}
                           </span>
                         </div>
-                        <div className="text-[10.5px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           Replication: {sec.replicationType} · Last Rotated:{' '}
                           {sec.lastRotatedAt
                             ? new Date(sec.lastRotatedAt).toLocaleDateString()
@@ -6068,7 +6068,7 @@ export default function AwsAzureEnvySuiteStudio({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {(trustedAdvisor.pillars || []).map((p) => (
                 <div
                   key={p.id}
@@ -6096,7 +6096,7 @@ export default function AwsAzureEnvySuiteStudio({
                       style={{ width: `${Math.min(100, p.score)}%` }}
                     />
                   </div>
-                  <div className="text-[10px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     {p.openCount === 0
                       ? 'All checks passing'
                       : `${p.openCount} actionable finding(s)`}
@@ -6126,11 +6126,11 @@ export default function AwsAzureEnvySuiteStudio({
                   >
                     <div className="space-y-1 max-w-3xl">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
                           {f.pillar}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                             isFixed
                               ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                               : f.severity === 'HIGH'
@@ -6147,7 +6147,7 @@ export default function AwsAzureEnvySuiteStudio({
                       <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                         Resource: <code>{f.resource}</code> — {f.impact}
                       </p>
-                      <div className="text-[10.5px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         CLI Equivalent: <code>{f.cliCommand}</code>
                       </div>
                     </div>
@@ -6169,7 +6169,7 @@ export default function AwsAzureEnvySuiteStudio({
                           isFixed || actionBusy === `ADVISOR_${f.id}`
                         }
                         onClick={() => handleRemediateAdvisorFinding(f.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>
@@ -6329,11 +6329,11 @@ export default function AwsAzureEnvySuiteStudio({
                         <span className="font-extrabold text-blue-600 dark:text-blue-400">
                           Spoke: {sp.spokeVpc}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                           {sp.peeringState}
                         </span>
                       </div>
-                      <div className="text-[10.5px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Region: {sp.region} · Cloud NAT:{' '}
                         {sp.enableCloudNat ? 'ENABLED' : 'OFF'} · Private Google
                         Access: {sp.enablePrivateGoogleAccess ? 'ON' : 'OFF'}
@@ -6512,7 +6512,7 @@ export default function AwsAzureEnvySuiteStudio({
                       <span className="font-extrabold text-zinc-950 dark:text-zinc-100">
                         {app.appName} ({app.region})
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[11px] font-bold">
                         {(app.containers || []).length} Containers · Shared Vol:{' '}
                         {app.sharedMountPath}
                       </span>
@@ -6521,7 +6521,7 @@ export default function AwsAzureEnvySuiteStudio({
                       {(app.containers || []).map((c) => (
                         <span
                           key={c.name}
-                          className="px-2 py-1 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-[10.5px]"
+                          className="px-2 py-1 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-[11px]"
                         >
                           <strong>{c.role}:</strong> {c.name} ({c.image})
                         </span>
@@ -6604,7 +6604,7 @@ export default function AwsAzureEnvySuiteStudio({
                     <div className="space-y-1 max-w-3xl">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                             isQuarantined
                               ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                               : th.severity === 'CRITICAL'
@@ -6614,7 +6614,7 @@ export default function AwsAzureEnvySuiteStudio({
                         >
                           {isQuarantined ? 'QUARANTINED' : th.severity}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold">
                           {th.detector}
                         </span>
                         <span className="font-extrabold text-zinc-950 dark:text-zinc-100">
@@ -6624,7 +6624,7 @@ export default function AwsAzureEnvySuiteStudio({
                       <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                         Target: <code>{th.resource}</code> — {th.description}
                       </p>
-                      <div className="text-[10.5px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         SOAR Playbook: <code>{th.soarPlaybook}</code> ·{' '}
                         <code>{th.cliCommand}</code>
                       </div>
@@ -6756,7 +6756,7 @@ export default function AwsAzureEnvySuiteStudio({
                 <button
                   type="submit"
                   disabled={actionBusy === 'SFN_DEPLOY'}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-50"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>
@@ -6789,7 +6789,7 @@ export default function AwsAzureEnvySuiteStudio({
                     <button
                       type="button"
                       onClick={() => handleRestoreParityModule('STEP_FUNCTIONS')}
-                      className="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold cursor-pointer"
+                      className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                     >
                       Restore Demo Workflows
                     </button>
@@ -6805,7 +6805,7 @@ export default function AwsAzureEnvySuiteStudio({
                         {wf.workflowName} ({wf.region})
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                           Max Retries: {wf.maxRetries}x · Compensation:{' '}
                           {wf.compensationStep}
                         </span>
@@ -6817,7 +6817,7 @@ export default function AwsAzureEnvySuiteStudio({
                               wf.workflowName
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-extrabold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-extrabold cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Disable / Delete</span>
@@ -7054,7 +7054,7 @@ export default function AwsAzureEnvySuiteStudio({
                     Active Distinct OAuth Brandings in Project {projectId} (
                     {(multiBrandOAuth.brands || []).length})
                   </span>
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
                     Click any brand to preview its OAuth Consent Screen
                   </span>
                 </h4>
@@ -7070,7 +7070,7 @@ export default function AwsAzureEnvySuiteStudio({
                       onClick={() =>
                         handleRestoreParityModule('MULTI_BRAND_OAUTH')
                       }
-                      className="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold cursor-pointer"
+                      className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                     >
                       Restore Demo OAuth Brands
                     </button>
@@ -7104,7 +7104,7 @@ export default function AwsAzureEnvySuiteStudio({
                                 b.brandId
                               );
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-extrabold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-extrabold cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                             <span>Disable / Delete</span>
@@ -7113,10 +7113,10 @@ export default function AwsAzureEnvySuiteStudio({
                         <div className="text-[11px] text-blue-600 dark:text-blue-400 font-bold">
                           Domain: {b.customAuthDomain}
                         </div>
-                        <div className="text-[10px] text-zinc-500 truncate">
+                        <div className="text-xs text-zinc-500 truncate">
                           Tenant ID: {b.identityPlatformTenantId}
                         </div>
-                        <div className="text-[10px] text-zinc-500 truncate">
+                        <div className="text-xs text-zinc-500 truncate">
                           Client ID: {b.oauthClientId}
                         </div>
                       </div>
@@ -7243,7 +7243,7 @@ export default function AwsAzureEnvySuiteStudio({
                     Route 53 Traffic Flow &amp; Azure Front Door DNS Policy Builder
                   </span>
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500">
                   Cloud DNS WRR + Geo
                 </span>
               </div>
@@ -7298,8 +7298,8 @@ export default function AwsAzureEnvySuiteStudio({
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">
+                <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-xs text-zinc-500">
                     US Weight (%)
                   </div>
                   <input
@@ -7314,11 +7314,11 @@ export default function AwsAzureEnvySuiteStudio({
                     type="text"
                     value={dnsUsTarget}
                     onChange={(e) => setDnsUsTarget(e.target.value)}
-                    className="w-full mt-1 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[10px] font-mono"
+                    className="w-full mt-1 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono"
                   />
                 </div>
-                <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">
+                <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-xs text-zinc-500">
                     EU Weight (%)
                   </div>
                   <input
@@ -7333,11 +7333,11 @@ export default function AwsAzureEnvySuiteStudio({
                     type="text"
                     value={dnsEuTarget}
                     onChange={(e) => setDnsEuTarget(e.target.value)}
-                    className="w-full mt-1 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[10px] font-mono"
+                    className="w-full mt-1 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono"
                   />
                 </div>
-                <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">
+                <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-xs text-zinc-500">
                     APAC Weight (%)
                   </div>
                   <div className="mt-1 px-2 py-1 rounded bg-zinc-200/70 dark:bg-zinc-800 text-xs font-bold">
@@ -7347,7 +7347,7 @@ export default function AwsAzureEnvySuiteStudio({
                     type="text"
                     value={dnsApacTarget}
                     onChange={(e) => setDnsApacTarget(e.target.value)}
-                    className="w-full mt-1 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[10px] font-mono"
+                    className="w-full mt-1 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono"
                   />
                 </div>
               </div>
@@ -7394,8 +7394,8 @@ export default function AwsAzureEnvySuiteStudio({
                         onClick={() => handleSimulateDnsFailover(pol.policyId)}
                         className={`px-3 py-1.5 rounded-md text-[11px] font-bold cursor-pointer ${
                           pol.activeFailoverSimulated
-                            ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                            : 'bg-amber-600 hover:bg-amber-500 text-white'
+                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                            : 'bg-blue-600 hover:bg-blue-700 text-white'
                         }`}
                       >
                         {pol.activeFailoverSimulated
@@ -7418,10 +7418,10 @@ export default function AwsAzureEnvySuiteStudio({
                             <span>{ep.region}</span>
                             <span>{ep.weightPct}%</span>
                           </div>
-                          <div className="text-[10px] text-zinc-500 mt-0.5">
+                          <div className="text-xs text-zinc-500 mt-0.5">
                             {ep.geoLabel} · {ep.ipOrTarget}
                           </div>
-                          <div className="text-[10px] font-bold mt-1">
+                          <div className="text-xs font-bold mt-1">
                             {ep.healthStatus} ({ep.latencyMs}ms RTT)
                           </div>
                         </div>
@@ -7510,7 +7510,7 @@ export default function AwsAzureEnvySuiteStudio({
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {pr.label}
                     </div>
-                    <div className="text-[10px] text-zinc-500 truncate mt-0.5">
+                    <div className="text-xs text-zinc-500 truncate mt-0.5">
                       {pr.sql}
                     </div>
                   </button>
@@ -7533,7 +7533,7 @@ export default function AwsAzureEnvySuiteStudio({
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                           ev.status.includes('403') || ev.severity === 'ERROR'
                             ? 'bg-red-500/15 text-red-400 border border-red-500/30'
                             : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
@@ -7558,13 +7558,13 @@ export default function AwsAzureEnvySuiteStudio({
                     on <span className="underline">{ev.resourceName}</span>
                   </div>
 
-                  <div className="text-[11px] font-mono text-zinc-500 bg-white dark:bg-zinc-950 p-2 rounded-lg border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-[11px] font-mono text-zinc-500 bg-white dark:bg-zinc-950 p-4 rounded-lg border border-zinc-200 dark:border-zinc-800">
                     Change Analysis Diff: {ev.diffSummary}
                   </div>
 
                   {ev.undoCli && (
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <code className="text-[10px] font-mono text-emerald-500 truncate">
+                      <code className="text-xs font-mono text-emerald-500 truncate">
                         {ev.undoCli}
                       </code>
                       <button
@@ -7575,7 +7575,7 @@ export default function AwsAzureEnvySuiteStudio({
                             'Copied Rollback / Remediation CLI command.'
                           )
                         }
-                        className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold shrink-0 cursor-pointer"
+                        className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 text-xs font-bold shrink-0 cursor-pointer"
                       >
                         Copy Undo CLI
                       </button>
@@ -7605,7 +7605,7 @@ export default function AwsAzureEnvySuiteStudio({
                     AWS RAM &amp; Azure Lighthouse Cross-Project Share Builder
                   </span>
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">
                   Zero-Copy Delegation
                 </span>
               </div>
@@ -7696,7 +7696,7 @@ export default function AwsAzureEnvySuiteStudio({
               <button
                 type="submit"
                 disabled={actionBusy === 'RAM_CREATE'}
-                className="w-full py-2.5 px-4 rounded-md text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-md text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {actionBusy === 'RAM_CREATE'
                   ? 'Provisioning Cross-Project Share...'
@@ -7737,7 +7737,7 @@ export default function AwsAzureEnvySuiteStudio({
                         Revoke Share
                       </button>
                     </div>
-                    <div className="text-[10px] font-mono text-emerald-400 bg-white dark:bg-zinc-950 p-2 rounded-lg overflow-x-auto">
+                    <div className="text-xs font-mono text-emerald-400 bg-white dark:bg-zinc-950 p-2 rounded-lg overflow-x-auto">
                       {sh.cliCommand}
                     </div>
                   </div>
@@ -7766,7 +7766,7 @@ export default function AwsAzureEnvySuiteStudio({
                     Bedrock Guardrails &amp; Azure AI Foundry Gateway Builder
                   </span>
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400">
                   Vertex AI + Cloud DLP
                 </span>
               </div>
@@ -7802,7 +7802,7 @@ export default function AwsAzureEnvySuiteStudio({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
-                  <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                  <label className="block text-xs font-bold text-zinc-500 mb-1">
                     Primary Model
                   </label>
                   <input
@@ -7813,7 +7813,7 @@ export default function AwsAzureEnvySuiteStudio({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                  <label className="block text-xs font-bold text-zinc-500 mb-1">
                     Fallback #1
                   </label>
                   <input
@@ -7824,7 +7824,7 @@ export default function AwsAzureEnvySuiteStudio({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                  <label className="block text-xs font-bold text-zinc-500 mb-1">
                     Fallback #2 (Partner)
                   </label>
                   <input
@@ -7946,7 +7946,7 @@ export default function AwsAzureEnvySuiteStudio({
                     <button
                       type="button"
                       onClick={() => handleRestoreParityModule('BEDROCK_FOUNDRY_AI_GATEWAY')}
-                      className="px-2.5 py-1 rounded-md bg-emerald-600 text-white font-extrabold cursor-pointer"
+                      className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-extrabold cursor-pointer"
                     >
                       Restore Default Routes
                     </button>
@@ -7966,7 +7966,7 @@ export default function AwsAzureEnvySuiteStudio({
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
                           {rt.status}
                         </span>
                         <button
@@ -7974,7 +7974,7 @@ export default function AwsAzureEnvySuiteStudio({
                           onClick={() =>
                             handleDeleteParityItem('BEDROCK_FOUNDRY_AI_GATEWAY', rt.routeId)
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Disable / Delete</span>
@@ -8134,7 +8134,7 @@ export default function AwsAzureEnvySuiteStudio({
                         {c.campaignName} ({c.targetService} · {c.region})
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
                           {c.status}
                         </span>
                         <button
@@ -8145,7 +8145,7 @@ export default function AwsAzureEnvySuiteStudio({
                               c.campaignId
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Disable / Delete</span>
@@ -8194,7 +8194,7 @@ export default function AwsAzureEnvySuiteStudio({
                         Cold Starts: {d.coldStartsObserved} · p99 Latency: {d.p99LatencyMs}ms
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[11px] font-bold">
                       {d.verdict}
                     </span>
                   </div>
@@ -8297,7 +8297,7 @@ export default function AwsAzureEnvySuiteStudio({
                         {pkg.packageName} ({pkg.totalBandwidthMbps} Mbps · Anycast {pkg.anycastIp})
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
                           {pkg.status}
                         </span>
                         <button
@@ -8308,7 +8308,7 @@ export default function AwsAzureEnvySuiteStudio({
                               pkg.packageId
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Disable / Delete</span>
@@ -8413,7 +8413,7 @@ export default function AwsAzureEnvySuiteStudio({
               <button
                 type="submit"
                 disabled={actionBusy === 'POLAR_GAUSS_CLONE'}
-                className="w-full py-2.5 px-4 rounded-md text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-md text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {actionBusy === 'POLAR_GAUSS_CLONE'
                   ? 'Creating Zero-Copy HTAP Clone...'
@@ -8436,7 +8436,7 @@ export default function AwsAzureEnvySuiteStudio({
                         {cl.clusterName} ({cl.primaryRegion})
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
                           {cl.status}
                         </span>
                         <button
@@ -8447,7 +8447,7 @@ export default function AwsAzureEnvySuiteStudio({
                               cl.clusterId
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Disable / Delete</span>
@@ -8592,7 +8592,7 @@ export default function AwsAzureEnvySuiteStudio({
                         {pool.poolName} ({pool.acceleratorType})
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
                           {pool.status}
                         </span>
                         <button
@@ -8603,7 +8603,7 @@ export default function AwsAzureEnvySuiteStudio({
                               pool.poolId
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Disable / Delete</span>
@@ -8635,7 +8635,7 @@ export default function AwsAzureEnvySuiteStudio({
                       </div>
                     </div>
                     {pool.gcloudCli && (
-                      <div className="p-2.5 rounded-lg bg-zinc-900 text-emerald-300 text-[10px] overflow-x-auto border border-zinc-800">
+                      <div className="p-4.5 rounded-lg bg-zinc-900 text-emerald-300 text-xs overflow-x-auto border border-zinc-800">
                         <div className="text-zinc-400 font-bold mb-1">
                           GKE Node-Pool GPU Time-Sharing Provisioning CLI:
                         </div>
@@ -8643,11 +8643,11 @@ export default function AwsAzureEnvySuiteStudio({
                       </div>
                     )}
                     {pool.gkeTimeSlicingYaml && (
-                      <details className="text-[10px] font-mono bg-zinc-950/90 text-zinc-200 rounded-lg border border-zinc-800 p-2.5">
+                      <details className="text-xs font-mono bg-zinc-950/90 text-zinc-200 rounded-lg border border-zinc-800 p-4.5">
                         <summary className="cursor-pointer font-extrabold text-red-400">
                           View Compiled GKE NVIDIA Time-Slicing ConfigMap + CNCF Volcano PodGroup YAML
                         </summary>
-                        <pre className="mt-2 overflow-x-auto text-[10px] text-blue-300 whitespace-pre">
+                        <pre className="mt-2 overflow-x-auto text-xs text-blue-300 whitespace-pre">
                           {pool.gkeTimeSlicingYaml}
                         </pre>
                       </details>
@@ -8738,7 +8738,7 @@ export default function AwsAzureEnvySuiteStudio({
                         {m.topicName} · {m.payloadSummary}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
                           {m.txState}
                         </span>
                         <button
@@ -8749,7 +8749,7 @@ export default function AwsAzureEnvySuiteStudio({
                               m.messageId
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Disable / Delete</span>
@@ -8867,7 +8867,7 @@ export default function AwsAzureEnvySuiteStudio({
                         {cfg.dataId} ({cfg.namespace})
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
                           {cfg.status} ({cfg.pushLatencyMs}ms)
                         </span>
                         <button
@@ -8878,7 +8878,7 @@ export default function AwsAzureEnvySuiteStudio({
                               cfg.configId
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Disable / Delete</span>
@@ -8981,7 +8981,7 @@ export default function AwsAzureEnvySuiteStudio({
                         {tb.sourceMaxComputeDataset}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
                           {tb.status}
                         </span>
                         <button
@@ -8992,7 +8992,7 @@ export default function AwsAzureEnvySuiteStudio({
                               tb.tableId
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-extrabold bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Disable / Delete</span>
@@ -9053,7 +9053,7 @@ export default function AwsAzureEnvySuiteStudio({
                 <div className="text-xl font-extrabold text-amber-400 mt-1">
                   ${Number(huaweiDataVNoc.globalLiveGmvUsd || 0).toLocaleString()}/yr
                 </div>
-                <div className="text-[10px] text-zinc-500 mt-0.5">
+                <div className="text-xs text-zinc-500 mt-0.5">
                   ${Number(huaweiDataVNoc.monthlyFleetBurnUsd || 0).toLocaleString()}/mo across {huaweiDataVNoc.liveResourceCount ?? unifiedResources.length} live assets
                 </div>
               </div>
@@ -9062,7 +9062,7 @@ export default function AwsAzureEnvySuiteStudio({
                 <div className="text-xl font-extrabold text-emerald-400 mt-1">
                   {Number(huaweiDataVNoc.globalIngressQps || 0).toLocaleString()} Ops
                 </div>
-                <div className="text-[10px] text-zinc-500 mt-0.5">
+                <div className="text-xs text-zinc-500 mt-0.5">
                   {huaweiDataVNoc.liveAuditEventsWindow ?? cloudTrailEvents.length} Cloud Audit logs · {huaweiDataVNoc.liveResourceCount ?? unifiedResources.length} resources
                 </div>
               </div>
@@ -9071,7 +9071,7 @@ export default function AwsAzureEnvySuiteStudio({
                 <div className="text-xl font-extrabold text-blue-400 mt-1">
                   GCS {huaweiDataVNoc.apakToEuFiberRttMs}ms / BQ {huaweiDataVNoc.apakToUsFiberRttMs}ms
                 </div>
-                <div className="text-[10px] text-zinc-500 mt-0.5">
+                <div className="text-xs text-zinc-500 mt-0.5">
                   Full 8-API Discovery Scan: {huaweiDataVNoc.overviewScanLatencyMs || 0}ms
                 </div>
               </div>
@@ -9080,7 +9080,7 @@ export default function AwsAzureEnvySuiteStudio({
                 <div className="text-xl font-extrabold text-blue-400 mt-1">
                   {huaweiDataVNoc.autoMitigatedAnomaliesToday} Healthy / Healed
                 </div>
-                <div className="text-[10px] text-zinc-500 mt-0.5">
+                <div className="text-xs text-zinc-500 mt-0.5">
                   Well-Architected Score: {trustedAdvisor.overallScore || 91}/100
                 </div>
               </div>
@@ -9090,7 +9090,7 @@ export default function AwsAzureEnvySuiteStudio({
               <span>
                 Latest Live GCP Backbone &amp; Failover Probe: <strong>{huaweiDataVNoc.lastDrillScenario}</strong>
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
                 {huaweiDataVNoc.activeRegionsHealthy}
               </span>
             </div>

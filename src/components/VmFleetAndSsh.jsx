@@ -2525,7 +2525,7 @@ export default function VmFleetAndSsh({
                   {(fleetRadarData?.projects || []).map((proj) => (
                     <div
                       key={proj.projectId}
-                      className="p-2.5 rounded-lg bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 flex flex-col gap-1.5"
+                      className="p-4.5 rounded-lg bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 flex flex-col gap-1.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -2533,10 +2533,10 @@ export default function VmFleetAndSsh({
                             {proj.projectId}
                           </span>
                           {proj.projectName && proj.projectName !== proj.projectId && (
-                            <span className="text-[10px] text-zinc-500">({proj.projectName})</span>
+                            <span className="text-[11px] text-zinc-500">({proj.projectName})</span>
                           )}
                         </div>
-                        <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
+                        <div className="flex items-center gap-1.5 flex-wrap text-xs">
                           <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/25 font-bold">
                             VMs: {proj.vmCount} ({proj.runningVmCount} RUN / {proj.stoppedVmCount} STOP)
                           </span>
@@ -2556,7 +2556,7 @@ export default function VmFleetAndSsh({
                             return (
                               <span
                                 key={`${proj.projectId}-${pVm.name}`}
-                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
                               >
                                 <span
                                   className={`w-1.5 h-1.5 rounded-full ${
@@ -2589,7 +2589,7 @@ export default function VmFleetAndSsh({
                                       proj.projectId
                                     )
                                   }
-                                  className="ml-1 px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer disabled:opacity-40"
+                                  className="ml-1 px-1.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer disabled:opacity-40"
                                 >
                                   {scheduleBusyVm ===
                                   `${proj.projectId}:${pVm.name}`
@@ -2617,7 +2617,7 @@ export default function VmFleetAndSsh({
                   </p>
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
                     <div>
-                      <label className="block text-[10px] text-zinc-500 mb-0.5">Policy Name</label>
+                      <label className="block text-xs text-zinc-500 mb-0.5">Policy Name</label>
                       <input
                         type="text"
                         value={scheduleForm.policyName}
@@ -2626,7 +2626,7 @@ export default function VmFleetAndSsh({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-zinc-500 mb-0.5">Timezone</label>
+                      <label className="block text-xs text-zinc-500 mb-0.5">Timezone</label>
                       <input
                         type="text"
                         value={scheduleForm.timeZone}
@@ -2635,7 +2635,7 @@ export default function VmFleetAndSsh({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-zinc-500 mb-0.5">Start Cron (UTC/TZ)</label>
+                      <label className="block text-xs text-zinc-500 mb-0.5">Start Cron (UTC/TZ)</label>
                       <input
                         type="text"
                         value={scheduleForm.startCron}
@@ -2644,7 +2644,7 @@ export default function VmFleetAndSsh({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-zinc-500 mb-0.5">Stop Cron (UTC/TZ)</label>
+                      <label className="block text-xs text-zinc-500 mb-0.5">Stop Cron (UTC/TZ)</label>
                       <input
                         type="text"
                         value={scheduleForm.stopCron}
@@ -2660,7 +2660,7 @@ export default function VmFleetAndSsh({
                         type="button"
                         disabled={Boolean(scheduleBusyVm)}
                         onClick={() => handleAttachGceInstanceSchedule(targetVm)}
-                        className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-50"
                       >
                         {scheduleBusyVm === `${projectId}:${targetVm.name}`
                           ? 'Applying...'
@@ -2688,8 +2688,8 @@ export default function VmFleetAndSsh({
                   onClick={() => setSelectedRegionFilter('ALL')}
                   className={`px-3 py-1 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
                     selectedRegionFilter === 'ALL'
-                      ? 'bg-blue-600 border-blue-600 text-white shadow-xs'
-                      : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-blue-500/50'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-xs'
+                      : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/50'
                   }`}
                 >
                   ALL ({vms.length})
@@ -2707,8 +2707,8 @@ export default function VmFleetAndSsh({
                       onClick={() => setSelectedRegionFilter(reg)}
                       className={`px-3 py-1 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
                         selectedRegionFilter === reg
-                          ? 'bg-blue-600 border-blue-600 text-white shadow-xs'
-                          : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-blue-500/50'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-xs'
+                          : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/50'
                       }`}
                     >
                       {reg} ({countInReg})
@@ -2734,7 +2734,7 @@ export default function VmFleetAndSsh({
             </div>
 
             {/* Row 2: Responsive 6-Column VM Metadata, Search, Status, Machine, GPU/TPU, Disk & Tag/Label Filter Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/70">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800/70">
               <div className="relative w-full min-w-0">
                 <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -2844,7 +2844,7 @@ export default function VmFleetAndSsh({
           <button
             type="button"
             onClick={() => setRawPowerError(null)}
-            className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold cursor-pointer shrink-0"
+            className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold cursor-pointer shrink-0"
           >
             Dismiss
           </button>
@@ -2862,7 +2862,7 @@ export default function VmFleetAndSsh({
                     Active Compute Engine VM(s) Found in Your Other GCP Project!
                   </span>
                 </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-bold">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-bold">
                   Currently viewing: {projectId} (0 VMs)
                 </span>
               </div>
@@ -2875,7 +2875,7 @@ export default function VmFleetAndSsh({
                 {otherProjectsWithVms.map((op) => (
                   <div
                     key={op.projectId}
-                    className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-blue-500/30"
+                    className="flex flex-wrap items-center justify-between gap-2 p-4.5 rounded-lg bg-white dark:bg-zinc-900 border border-blue-500/30"
                   >
                     <div className="text-xs">
                       <span className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -2925,7 +2925,7 @@ export default function VmFleetAndSsh({
               <button
                 type="button"
                 onClick={resetAllVmFilters}
-                className="inline-flex items-center gap-2 bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-[8px] px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer"
               >
                 <span>Reset VM Filters (Show All {vms.length} VMs)</span>
               </button>
@@ -2933,7 +2933,7 @@ export default function VmFleetAndSsh({
             <button
               type="button"
               onClick={onOpenProvisionVm}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-[8px] px-5 py-2.5 text-xs font-bold transition-colors shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-5 py-2.5 text-xs font-bold transition-colors shadow-sm cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Open Compute Engine VM Studio</span>
@@ -2943,7 +2943,7 @@ export default function VmFleetAndSsh({
       ) : (
         <div className="space-y-2.5">
           {/* Asymmetric Master-Detail Workspace Split Switcher + Enterprise VM Accordion / Collapse / Hide Controls */}
-          <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-2 text-[11px]">
+          <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-2 text-[11px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400 flex-wrap">
                 <Server className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -3052,7 +3052,7 @@ export default function VmFleetAndSsh({
             {/* Quick Enterprise VM Jump & Sync Bar (Syncs Left Card Focus + Right SSH/SFTP Target in 1 Click) */}
             {filteredVms.length > 0 && (
               <div className="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-zinc-200/80 dark:border-zinc-800/80">
-                <span className="text-[10px] font-bold uppercase text-zinc-500">
+                <span className="text-[11px] font-bold uppercase text-zinc-500">
                   Quick Focus VM (Left + Right Sync):
                 </span>
                 {filteredVms.map((v, vIdx) => {
@@ -3079,7 +3079,7 @@ export default function VmFleetAndSsh({
                         setScpTargetVmName(v.name);
                       }}
                       title={`Click to set ${v.name} (${v.zone}) as the Ready VM on the Right SSH/SFTP Workbench (double-click or click Expand on its row to open the full card)`}
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
                         isHidden
                           ? 'bg-zinc-200/70 dark:bg-zinc-800/70 text-zinc-400 border border-dashed border-zinc-400 line-through'
                           : isReadyOnRightTab
@@ -3095,7 +3095,7 @@ export default function VmFleetAndSsh({
                         }`}
                       />
                       <span>{v.name}</span>
-                      <span className="text-[9px] opacity-85">
+                      <span className="text-[11px] opacity-85">
                         {isHidden
                           ? '(Hidden)'
                           : isReadyOnRightTab
@@ -3377,7 +3377,7 @@ export default function VmFleetAndSsh({
                           </div>
 
                           {patchJobHistoryError && (
-                            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-700 dark:text-red-300">
+                            <div className="p-4.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-700 dark:text-red-300">
                               {patchJobHistoryError}
                             </div>
                           )}
@@ -3409,7 +3409,7 @@ export default function VmFleetAndSsh({
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                       <div className="flex flex-wrap items-center gap-2 min-w-0">
                                         <span
-                                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide inline-flex items-center gap-1 ${
+                                          className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide inline-flex items-center gap-1 ${
                                             isSucceeded
                                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                               : isRunningJob
@@ -3434,7 +3434,7 @@ export default function VmFleetAndSsh({
                                           {job.createTime ? format(new Date(job.createTime), 'MMM d, HH:mm:ss') : '—'}
                                           {job.durationSec ? ` · ${job.durationSec}s` : ''}
                                         </span>
-                                        <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px]">
+                                        <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px]">
                                           {succeededCnt} ok{failedCnt > 0 ? ` / ${failedCnt} fail` : ''}
                                         </span>
                                         <button
@@ -3491,7 +3491,7 @@ export default function VmFleetAndSsh({
                                                         </div>
                                                       )}
                                                     </div>
-                                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] shrink-0">
+                                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] shrink-0">
                                                       {inst.state} · {inst.attemptCount} try
                                                     </span>
                                                   </div>
@@ -3685,7 +3685,7 @@ export default function VmFleetAndSsh({
                                 {unpackedPkgs.length > 0 ? (
                                   <div className="flex flex-wrap gap-1">
                                     {unpackedPkgs.slice(0, 6).map((p, i) => (
-                                      <span key={i} className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px]">
+                                      <span key={i} className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px]">
                                         {p.name} ({p.version})
                                       </span>
                                     ))}
@@ -3705,7 +3705,7 @@ export default function VmFleetAndSsh({
                                   <>
                                     <div className="flex flex-wrap gap-1">
                                       {alreadyLatest.slice(0, 6).map((p) => (
-                                        <span key={p.name} className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px]">
+                                        <span key={p.name} className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px]">
                                           {p.name} {p.version}
                                         </span>
                                       ))}
@@ -3757,7 +3757,7 @@ export default function VmFleetAndSsh({
                     })()}
 
                     {/* Interactive Severity Filter KPI Strip */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                       {[
                         { id: 'ALL', label: 'All Findings', count: sc.TOTAL, cls: 'text-zinc-900 dark:text-zinc-100' },
                         { id: 'CRITICAL', label: 'Critical', count: sc.CRITICAL, cls: 'text-red-600 dark:text-red-400' },
@@ -3853,7 +3853,7 @@ export default function VmFleetAndSsh({
                                   </td>
                                   <td className="px-4 py-2.5 whitespace-nowrap">
                                     <span
-                                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                                         v.source === 'OSV_DEV'
                                           ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300'
                                           : 'bg-amber-500/15 text-amber-800 dark:text-amber-200'
@@ -3864,7 +3864,7 @@ export default function VmFleetAndSsh({
                                   </td>
                                   <td className="px-4 py-2.5 whitespace-nowrap">
                                     <span
-                                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                                         v.severity === 'CRITICAL'
                                           ? 'bg-red-500/15 text-red-600 dark:text-red-400'
                                           : v.severity === 'HIGH'
@@ -4017,14 +4017,14 @@ export default function VmFleetAndSsh({
                         </span>
                         {(isReadyOnRightTab || isScpActiveForVm || isSshFocusedInTerminal) && (
                           <span
-                            className="inline-flex items-center gap-1 text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white shadow-2xs"
+                            className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white shadow-2xs"
                             title={`${vm.name} is currently selected and ready on the right SSH / SFTP workbench`}
                           >
                             <span>● READY ON RIGHT TAB →</span>
                           </span>
                         )}
                         <span
-                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                          className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${
                             isRunning
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
                               : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -4032,11 +4032,11 @@ export default function VmFleetAndSsh({
                         >
                           {effectiveStatus}
                         </span>
-                        <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                           {vm.zone} · {vm.machineType}
                         </span>
                         <span
-                          className={`inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${
+                          className={`inline-flex items-center gap-1 text-[11px] font-bold px-1.5 py-0.5 rounded-full border ${
                             hasOpsAndOs
                               ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
                               : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border-zinc-300 dark:border-zinc-700'
@@ -4073,7 +4073,7 @@ export default function VmFleetAndSsh({
                               setOpenSshTrigger((n) => n + 1);
                             }
                           }}
-                          className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                          className={`px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                             isSshFocusedInTerminal
                               ? 'bg-blue-600 text-white border-2 border-blue-500 shadow-sm'
                               : 'bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 hover:bg-blue-500/10'
@@ -4111,7 +4111,7 @@ export default function VmFleetAndSsh({
                                 skipConfirm: true,
                               });
                             }}
-                            className="px-2 py-1 rounded-md text-[10px] font-bold bg-amber-500/15 border border-amber-500/45 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                            className="px-2 py-1 rounded-md text-xs font-bold bg-amber-500/15 border border-amber-500/45 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
                             title={`Trace live VPC Firewall, Route & 6-Port reachability to ${vm.name} (${vm.internalIp})`}
                           >
                             VPC Path
@@ -4132,7 +4132,7 @@ export default function VmFleetAndSsh({
                               setOpenScpTrigger((n) => n + 1);
                             }
                           }}
-                          className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                          className={`px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                             isScpActiveForVm
                               ? 'bg-blue-600 text-white border-2 border-blue-500 shadow-sm'
                               : 'bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 hover:bg-blue-500/10'
@@ -4145,7 +4145,7 @@ export default function VmFleetAndSsh({
                         <button
                           type="button"
                           onClick={() => handleToggleVmCollapse(true)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 hover:bg-blue-500/10 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-bold bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 hover:bg-blue-500/10 cursor-pointer"
                           title={`Expand full VM controls & Agent Goldmine for ${vm.name}`}
                         >
                           <span>Expand</span>
@@ -4211,7 +4211,7 @@ export default function VmFleetAndSsh({
                             : `${effectiveStatus} INSTANCE IN ${vm.zone.toUpperCase()}...`}
                         </span>
                       </div>
-                      <span className="text-[10px] opacity-80">
+                      <span className="text-[11px] opacity-80">
                         Auto-syncing GCP Zonal Op (3s)
                       </span>
                     </div>
@@ -4243,14 +4243,14 @@ export default function VmFleetAndSsh({
                           </h4>
                           {(isReadyOnRightTab || isScpActiveForVm || isSshFocusedInTerminal) && (
                             <span
-                              className="inline-flex items-center gap-1 text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white shadow-2xs"
+                              className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white shadow-2xs"
                               title={`${vm.name} is currently selected and ready on the right SSH / SFTP workbench`}
                             >
                               <span>● READY ON RIGHT TAB →</span>
                             </span>
                           )}
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                               isDeleting
                                 ? 'bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30'
                                 : isTransitional
@@ -4264,17 +4264,17 @@ export default function VmFleetAndSsh({
                           </span>
 
                           {vm.spotInstance ? (
-                            <span className="text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded-full">
+                            <span className="text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded-full">
                               SPOT VM
                             </span>
                           ) : (
-                            <span className="text-[10px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 px-1.5 py-0.5 rounded-full">
+                            <span className="text-[11px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 px-1.5 py-0.5 rounded-full">
                               STANDARD VM
                             </span>
                           )}
 
                           {vm.shieldedVm && (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 px-1.5 py-0.5 rounded-full">
+                            <span className="inline-flex items-center gap-0.5 text-[11px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 px-1.5 py-0.5 rounded-full">
                               <ShieldCheck className="w-3 h-3" />
                               <span>SHIELDED</span>
                             </span>
@@ -4288,7 +4288,7 @@ export default function VmFleetAndSsh({
                                   ? `${vm.guestAccelerators[0].count}x ${vm.guestAccelerators[0].type}`
                                   : acc.types[0] || 'NVIDIA GPU';
                               return (
-                                <span className="text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">
+                                <span className="text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">
                                   GPU: {label}
                                 </span>
                               );
@@ -4296,13 +4296,13 @@ export default function VmFleetAndSsh({
                             if (acc.hasTpu) {
                               const label = acc.types[0] || 'Cloud TPU';
                               return (
-                                <span className="text-[10px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded-full">
+                                <span className="text-[11px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded-full">
                                   TPU: {label}
                                 </span>
                               );
                             }
                             return (
-                              <span className="text-[10px] bg-zinc-100 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/80 px-1.5 py-0.5 rounded-full">
+                              <span className="text-[11px] bg-zinc-100 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/80 px-1.5 py-0.5 rounded-full">
                                 CPU-ONLY
                               </span>
                             );
@@ -4318,7 +4318,7 @@ export default function VmFleetAndSsh({
                               })
                             }
                             title="Click to toggle Compute Engine Deletion Protection"
-                            className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded border transition-colors cursor-pointer ${
                               vm.deletionProtection
                                 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
                                 : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border-zinc-200 dark:border-zinc-700'
@@ -4347,7 +4347,7 @@ export default function VmFleetAndSsh({
                                     ? 'Google Cloud Ops Agent v2 + OS Config Agent installed on this VM — Zero-SSH Agent Cockpit is UNLOCKED below!'
                                     : 'Guest Ops Agent not yet installed (GCE only reports hypervisor CPU without Ops Agent) — use the 1-Time Install GCE Agent bar below to unlock Zero-SSH telemetry & ops'
                                 }
-                                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                                   hasOpsAndOs
                                     ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
                                     : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40'
@@ -4375,7 +4375,7 @@ export default function VmFleetAndSsh({
                             type="button"
                             onClick={() => handleToggleVmCollapse(false)}
                             title={`Collapse ${vm.name} into a compact 1-line row to keep left & right panels aligned`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-zinc-900 hover:bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-white dark:bg-zinc-900 hover:bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 cursor-pointer"
                           >
                             <span>Collapse</span>
                             <ChevronUp className="w-3 h-3" />
@@ -4386,7 +4386,7 @@ export default function VmFleetAndSsh({
                               setHiddenVmNames((prev) => [...prev, vm.name])
                             }
                             title={`Hide ${vm.name} from the active workspace view (restore anytime from the top bar)`}
-                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
                           >
                             <EyeOff className="w-3 h-3" />
                             <span>Hide</span>
@@ -4459,7 +4459,7 @@ export default function VmFleetAndSsh({
                           </span>
                         </span>
                         <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
+                          className={`text-xs px-1.5 py-0.5 rounded shrink-0 ${
                             isSshFocusedInTerminal
                               ? 'bg-white/20 text-white'
                               : 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30'
@@ -4499,7 +4499,7 @@ export default function VmFleetAndSsh({
                           <span className="truncate">SCP / SFTP Files</span>
                         </span>
                         <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
+                          className={`text-xs px-1.5 py-0.5 rounded shrink-0 ${
                             isScpActiveForVm
                               ? 'bg-white/20 text-white'
                               : 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30'
@@ -4530,7 +4530,7 @@ export default function VmFleetAndSsh({
                           <span className="truncate">127.0.0.1 IAP Tunnel</span>
                         </span>
                         <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
+                          className={`text-xs px-1.5 py-0.5 rounded shrink-0 ${
                             openTunnelVm === vm.name ||
                             (activeVmTunnels[vm.name] || []).length > 0
                               ? 'bg-white/20 text-white'
@@ -4564,7 +4564,7 @@ export default function VmFleetAndSsh({
                           <span className="truncate">Migrate → Cloud Run</span>
                         </span>
                         <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
+                          className={`text-xs px-1.5 py-0.5 rounded shrink-0 ${
                             openMigrateCloudRunVm === vm.name
                               ? 'bg-white/20 text-white'
                               : 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30'
@@ -4594,7 +4594,7 @@ export default function VmFleetAndSsh({
                           <span className="truncate">Snapshots & Clone</span>
                         </span>
                         <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
+                          className={`text-xs px-1.5 py-0.5 rounded shrink-0 ${
                             openSnapshotVm === vm.name
                               ? 'bg-white/20 text-white'
                               : 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30'
@@ -4624,7 +4624,7 @@ export default function VmFleetAndSsh({
                           <span className="truncate">Cloud Run v2 Bridge</span>
                         </span>
                         <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
+                          className={`text-xs px-1.5 py-0.5 rounded shrink-0 ${
                             openCloudRunBridgeVm === vm.name
                               ? 'bg-white/20 text-white'
                               : 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30'
@@ -4654,7 +4654,7 @@ export default function VmFleetAndSsh({
                           <span className="truncate">CVE Audit &amp; apt fix</span>
                         </span>
                         <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
+                          className={`text-xs px-1.5 py-0.5 rounded shrink-0 ${
                             openCveVm === vm.name
                               ? 'bg-black/15 text-zinc-950'
                               : 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30'
@@ -4685,7 +4685,7 @@ export default function VmFleetAndSsh({
                     <div className="mb-3.5 p-3.5 rounded-xl bg-zinc-50/95 dark:bg-[#131314] border-2 border-blue-500/45 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-600 text-white">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-600 text-white">
                             <HardDrive className="w-3 h-3" />
                             <span>GCE PERSISTENT DISK SNAPSHOT & CLONE TIME-MACHINE</span>
                           </span>
@@ -4705,7 +4705,7 @@ export default function VmFleetAndSsh({
                             type="button"
                             disabled={snapshotBusyVm === vm.name}
                             onClick={() => fetchVmSnapshots(vm)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30 cursor-pointer disabled:opacity-50"
                           >
                             <RefreshCw
                               className={`w-3 h-3 ${
@@ -4718,7 +4718,7 @@ export default function VmFleetAndSsh({
                             type="button"
                             disabled={snapshotBusyVm === vm.name}
                             onClick={() => handleCreateVmSnapshot(vm)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-50"
                           >
                             <PlusCircle className="w-3 h-3" />
                             <span>
@@ -4730,7 +4730,7 @@ export default function VmFleetAndSsh({
                           <button
                             type="button"
                             onClick={() => setOpenSnapshotVm(null)}
-                            className="px-2 py-1 rounded text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                            className="px-2 py-1 rounded text-xs font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                           >
                             Close
                           </button>
@@ -4738,9 +4738,9 @@ export default function VmFleetAndSsh({
                       </div>
 
                       {/* Snapshot Name + Clone VM Name + Target Zone Controls */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] bg-white dark:bg-zinc-900/90 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] bg-white dark:bg-zinc-900/90 p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
                         <div>
-                          <label className="block text-[10px] text-zinc-500 mb-0.5">
+                          <label className="block text-xs text-zinc-500 mb-0.5">
                             New Snapshot Name
                           </label>
                           <input
@@ -4752,7 +4752,7 @@ export default function VmFleetAndSsh({
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] text-zinc-500 mb-0.5">
+                          <label className="block text-xs text-zinc-500 mb-0.5">
                             Clone New VM Name
                           </label>
                           <input
@@ -4764,7 +4764,7 @@ export default function VmFleetAndSsh({
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] text-zinc-500 mb-0.5">
+                          <label className="block text-xs text-zinc-500 mb-0.5">
                             Clone Target GCE Zone
                           </label>
                           <input
@@ -4794,7 +4794,7 @@ export default function VmFleetAndSsh({
                           {(snapshotsByVm[vm.name]?.snapshots || []).map((snap) => (
                             <div
                               key={snap.name}
-                              className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs"
+                              className="p-4.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs"
                             >
                               <div className="space-y-0.5 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
@@ -4802,7 +4802,7 @@ export default function VmFleetAndSsh({
                                     {snap.name}
                                   </span>
                                   <span
-                                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                                    className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                                       snap.status === 'READY'
                                         ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                                         : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
@@ -4811,12 +4811,12 @@ export default function VmFleetAndSsh({
                                     {snap.status}
                                   </span>
                                   {snap.belongsToVm && (
-                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                                       THIS VM ({snap.sourceDisk})
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[10px] text-zinc-500">
+                                <div className="text-xs text-zinc-500">
                                   Disk Size: <strong>{snap.diskSizeGb} GB</strong> · Compressed:{' '}
                                   <strong>{snap.storageGiB} GiB</strong> · Created:{' '}
                                   {snap.creationTimestamp
@@ -4831,7 +4831,7 @@ export default function VmFleetAndSsh({
                                     snapshotBusyVm === vm.name || snap.status !== 'READY'
                                   }
                                   onClick={() => handleCloneVmFromSnapshot(vm, snap.name)}
-                                  className="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-40"
+                                  className="px-2.5 py-1 rounded text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-40"
                                 >
                                   Clone New VM
                                 </button>
@@ -4839,7 +4839,7 @@ export default function VmFleetAndSsh({
                                   type="button"
                                   disabled={snapshotBusyVm === vm.name}
                                   onClick={() => handleDeleteVmSnapshot(vm, snap.name)}
-                                  className="px-2 py-1 rounded text-[10px] font-bold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer disabled:opacity-40"
+                                  className="px-2 py-1 rounded text-xs font-bold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer disabled:opacity-40"
                                 >
                                   Delete
                                 </button>
@@ -4856,7 +4856,7 @@ export default function VmFleetAndSsh({
                     <div className="mb-3.5 p-3.5 rounded-xl bg-zinc-50/95 dark:bg-[#131314] border-2 border-purple-500/45 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-600 text-white">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-purple-600 text-white">
                             <Rocket className="w-3 h-3" />
                             <span>CLOUD RUN V2 &lt;-&gt; {vm.name.toUpperCase()} LIVE BRIDGE</span>
                           </span>
@@ -4874,7 +4874,7 @@ export default function VmFleetAndSsh({
                               setUseIamIdentityTokenForProbe((prev) => !prev)
                             }
                             title="Attach a live Google Cloud IAM Identity Token (gcloud auth print-identity-token) in Authorization: Bearer when probing IAM-protected Cloud Run v2 services from inside the VM"
-                            className={`px-2 py-1 rounded text-[10px] font-bold border cursor-pointer ${
+                            className={`px-2 py-1 rounded text-xs font-bold border cursor-pointer ${
                               useIamIdentityTokenForProbe
                                 ? 'bg-blue-600 text-white border-blue-500'
                                 : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
@@ -4888,7 +4888,7 @@ export default function VmFleetAndSsh({
                             type="button"
                             disabled={cloudRunBridgeBusy === `list:${vm.name}`}
                             onClick={() => fetchCloudRunBridgeForVm(vm)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/30 cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-bold bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/30 cursor-pointer disabled:opacity-50"
                           >
                             <RefreshCw
                               className={`w-3 h-3 ${
@@ -4900,7 +4900,7 @@ export default function VmFleetAndSsh({
                           <button
                             type="button"
                             onClick={() => setOpenCloudRunBridgeVm(null)}
-                            className="px-2 py-1 rounded text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                            className="px-2 py-1 rounded text-xs font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                           >
                             Close
                           </button>
@@ -4929,7 +4929,7 @@ export default function VmFleetAndSsh({
                             return (
                               <div
                                 key={svc.fullName || svc.name}
-                                className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs"
+                                className="p-4.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <div className="space-y-0.5 min-w-0">
@@ -4937,14 +4937,14 @@ export default function VmFleetAndSsh({
                                       <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                                         {svc.name}
                                       </span>
-                                      <span className="px-1.5 py-0.5 rounded text-[9px] bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/25">
+                                      <span className="px-1.5 py-0.5 rounded text-[11px] bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/25">
                                         {svc.region}
                                       </span>
-                                      <span className="px-1.5 py-0.5 rounded text-[9px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                                      <span className="px-1.5 py-0.5 rounded text-[11px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                                         min={svc.minInstanceCount} / max={svc.maxInstanceCount}
                                       </span>
                                     </div>
-                                    <div className="text-[10px] text-zinc-500 truncate">
+                                    <div className="text-xs text-zinc-500 truncate">
                                       URI:{' '}
                                       <a
                                         href={svc.uri}
@@ -4962,7 +4962,7 @@ export default function VmFleetAndSsh({
                                       disabled={isBusy || vm.status !== 'RUNNING'}
                                       onClick={() => handleProbeCloudRunFromVm(vm, svc)}
                                       title="Execute a live HTTP curl probe from inside this VM over SSH2 to measure real VM -> Cloud Run network & TLS latency"
-                                      className="px-2.5 py-1 rounded text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-40"
+                                      className="px-2.5 py-1 rounded text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-40"
                                     >
                                       {cloudRunBridgeBusy === `probe:${svc.name}`
                                         ? 'Probing via SSH2...'
@@ -4979,7 +4979,7 @@ export default function VmFleetAndSsh({
                                         )
                                       }
                                       title="Update real Cloud Run v2 minInstanceCount via PATCH run.googleapis.com/v2"
-                                      className={`px-2.5 py-1 rounded text-[10px] font-bold cursor-pointer disabled:opacity-40 ${
+                                      className={`px-2.5 py-1 rounded text-xs font-bold cursor-pointer disabled:opacity-40 ${
                                         svc.minInstanceCount > 0
                                           ? 'bg-emerald-600 text-white'
                                           : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700'
@@ -4992,7 +4992,7 @@ export default function VmFleetAndSsh({
                                   </div>
                                 </div>
                                 {probeResult && (
-                                  <div className="p-2 rounded bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-[10px] font-mono flex flex-wrap items-center gap-3">
+                                  <div className="p-2 rounded bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono flex flex-wrap items-center gap-3">
                                     <span className="font-bold text-emerald-600 dark:text-emerald-400">
                                       HTTP {probeResult.httpStatus || probeResult.httpCode || 'ERR'}
                                     </span>
@@ -5026,20 +5026,20 @@ export default function VmFleetAndSsh({
                       {/* Header Row: Title + Hover Architecture Tooltip + Public IP Safety Check + Close */}
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-600 text-white">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-600 text-white">
                             <Wifi className="w-3 h-3" />
                             <span>127.0.0.1 IAP PORT SWITCHBOARD</span>
                           </span>
 
                           {/* Hoverable Architecture Info Pill (Zero vertical clutter) */}
                           <div className="group/iaphow relative inline-flex">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 cursor-help">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 cursor-help">
                               <ShieldCheck className="w-3 h-3 text-emerald-500" />
                               <span>
                                 127.0.0.1 → IAP (35.235.240.0/20) → {vm.internalIp}
                               </span>
                             </span>
-                            <div className="pointer-events-none opacity-0 group-hover/iaphow:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-80 p-3 rounded-xl bg-zinc-900/95 text-zinc-100 border border-blue-500/50 shadow-2xl text-[10px] space-y-1.5 backdrop-blur-md">
+                            <div className="pointer-events-none opacity-0 group-hover/iaphow:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-80 p-3 rounded-xl bg-zinc-900/95 text-zinc-100 border border-blue-500/50 shadow-2xl text-xs space-y-1.5 backdrop-blur-md">
                               <div className="font-extrabold text-blue-300 border-b border-zinc-800 pb-1">
                                 How 127.0.0.1 IAP Port Forwarding Works
                               </div>
@@ -5059,7 +5059,7 @@ export default function VmFleetAndSsh({
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleRequestDetachPublicIp(vm)}
-                              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
                                 confirmDetachIpVm === vm.name
                                   ? 'bg-amber-600 text-white border border-amber-500'
                                   : 'bg-white dark:bg-zinc-900 text-amber-700 dark:text-amber-300 border border-amber-500/45 hover:border-amber-500'
@@ -5070,7 +5070,7 @@ export default function VmFleetAndSsh({
                               <span>Public IP Risk &amp; Detach ($3.65/mo)</span>
                             </button>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
                               <Check className="w-3 h-3 shrink-0" />
                               <span>Zero-Public-IP Mode</span>
                             </span>
@@ -5079,7 +5079,7 @@ export default function VmFleetAndSsh({
                           <button
                             type="button"
                             onClick={() => handleToggleIapTunnelForVm(vm)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-white dark:bg-zinc-900 text-red-600 dark:text-red-400 border border-red-500/40 hover:bg-red-500/10 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-red-600 dark:text-red-400 border border-red-500/40 hover:bg-red-500/10 cursor-pointer"
                             title="Stop all local 127.0.0.1 IAP tunnels for this VM and close switchboard"
                           >
                             <Square className="w-3 h-3" />
@@ -5089,7 +5089,7 @@ export default function VmFleetAndSsh({
                       </div>
 
                       {/* 5 Symmetrical Equal-Length 1-Click Port Toggles */}
-                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                         {[
                           {
                             label: 'SSH Terminal',
@@ -5151,7 +5151,7 @@ export default function VmFleetAndSsh({
                               } → ${vm.name}:${preset.remotePort}) · Local client: ${
                                 preset.hint
                               }`}
-                              className={`w-full h-11 px-2.5 rounded-lg text-[10px] font-bold flex flex-col justify-center transition-all cursor-pointer disabled:opacity-50 ${
+                              className={`w-full h-11 px-2.5 rounded-lg text-xs font-bold flex flex-col justify-center transition-all cursor-pointer disabled:opacity-50 ${
                                 isBound
                                   ? 'bg-blue-600 text-white border-2 border-blue-500 shadow-sm'
                                   : 'bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border-2 border-blue-500/45 hover:border-blue-500 hover:bg-blue-500/10'
@@ -5160,7 +5160,7 @@ export default function VmFleetAndSsh({
                               <div className="flex items-center justify-between gap-1 w-full">
                                 <span className="truncate">{preset.label}</span>
                                 <span
-                                  className={`px-1 py-0.2 rounded text-[8px] font-extrabold shrink-0 ${
+                                  className={`px-1 py-0.2 rounded text-xs font-extrabold shrink-0 ${
                                     isBound
                                       ? 'bg-white/25 text-white'
                                       : 'bg-blue-500/10 text-blue-600 dark:text-blue-300'
@@ -5174,7 +5174,7 @@ export default function VmFleetAndSsh({
                                 </span>
                               </div>
                               <div
-                                className={`text-[9px] truncate text-left mt-0.5 ${
+                                className={`text-xs truncate text-left mt-0.5 ${
                                   isBound
                                     ? 'text-blue-100'
                                     : 'text-zinc-500 dark:text-zinc-400'
@@ -5207,7 +5207,7 @@ export default function VmFleetAndSsh({
                             return (
                               <div
                                 key={t.tunnelId}
-                                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-blue-500/35 flex flex-wrap items-center justify-between gap-2 text-[10px]"
+                                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-blue-500/35 flex flex-wrap items-center justify-between gap-2 text-xs"
                               >
                                 <div className="flex items-center gap-2 flex-wrap min-w-0">
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold border border-emerald-500/30">
@@ -5291,7 +5291,7 @@ export default function VmFleetAndSsh({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-600 text-white shadow-sm">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-600 text-white shadow-sm">
                               <AlertTriangle className="w-3 h-3" />
                               <span>CRITICAL NETWORK &amp; DNS REGISTRAR WARNING</span>
                             </span>
@@ -5306,14 +5306,14 @@ export default function VmFleetAndSsh({
                         <button
                           type="button"
                           onClick={() => setConfirmDetachIpVm(null)}
-                          className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 cursor-pointer shrink-0"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 cursor-pointer shrink-0"
                         >
                           Cancel (Keep Public IP)
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
-                        <div className="p-2.5 rounded-lg bg-white/90 dark:bg-[#131314] border border-red-500/35 space-y-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div className="p-4.5 rounded-lg bg-white/90 dark:bg-[#131314] border border-red-500/35 space-y-1">
                           <div className="font-extrabold text-red-600 dark:text-red-400 flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3 shrink-0" />
                             <span>DNS Registrar A-Records Will Break</span>
@@ -5323,7 +5323,7 @@ export default function VmFleetAndSsh({
                           </div>
                         </div>
 
-                        <div className="p-2.5 rounded-lg bg-white/90 dark:bg-[#131314] border border-amber-500/35 space-y-1">
+                        <div className="p-4.5 rounded-lg bg-white/90 dark:bg-[#131314] border border-amber-500/35 space-y-1">
                           <div className="font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1">
                             <Lock className="w-3 h-3 shrink-0" />
                             <span>Ephemeral IPv4 Is Lost Forever</span>
@@ -5333,7 +5333,7 @@ export default function VmFleetAndSsh({
                           </div>
                         </div>
 
-                        <div className="p-2.5 rounded-lg bg-white/90 dark:bg-[#131314] border border-amber-500/35 space-y-1">
+                        <div className="p-4.5 rounded-lg bg-white/90 dark:bg-[#131314] border border-amber-500/35 space-y-1">
                           <div className="font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1">
                             <Globe className="w-3 h-3 shrink-0" />
                             <span>Outbound Internet Needs Cloud NAT</span>
@@ -5343,7 +5343,7 @@ export default function VmFleetAndSsh({
                           </div>
                         </div>
 
-                        <div className="p-2.5 rounded-lg bg-white/90 dark:bg-[#131314] border border-blue-500/35 space-y-1">
+                        <div className="p-4.5 rounded-lg bg-white/90 dark:bg-[#131314] border border-blue-500/35 space-y-1">
                           <div className="font-extrabold text-blue-600 dark:text-blue-300 flex items-center gap-1">
                             <ShieldCheck className="w-3 h-3 shrink-0" />
                             <span>IP Whitelists &amp; Direct SSH</span>
@@ -5407,15 +5407,15 @@ export default function VmFleetAndSsh({
                   >
                     <div
                       title={`Internal VPC IP (${vm.network || 'default'}): ${vm.internalIp} — Private RFC1918 address reachable inside VPC and via 127.0.0.1 IAP Tunnel`}
-                      className="group/spec relative bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 rounded-lg p-2 transition-colors cursor-help"
+                      className="group/spec relative bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 rounded-lg p-4 transition-colors cursor-help"
                     >
-                      <div className="text-[10px] uppercase text-zinc-500 truncate">
+                      <div className="text-xs uppercase text-zinc-500 truncate">
                         Internal VPC IP ({vm.network || 'default'})
                       </div>
                       <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5 truncate">
                         {vm.internalIp}
                       </div>
-                      <div className="pointer-events-none opacity-0 group-hover/spec:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/40 shadow-xl text-[10px] space-y-1">
+                      <div className="pointer-events-none opacity-0 group-hover/spec:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/40 shadow-xl text-xs space-y-1">
                         <div className="font-bold text-blue-300">
                           Internal VPC IP · {vm.network || 'default'}
                         </div>
@@ -5435,10 +5435,10 @@ export default function VmFleetAndSsh({
                           ? `External NAT IP: ${vm.externalIp} (~$3.65/mo ephemeral IPv4 fee). Detach to switch to pure Zero-Trust IAP mode.`
                           : 'No Public IPv4 attached (--no-address). Protected behind Google Cloud IAP (saves $3.65/mo).'
                       }
-                      className="group/spec relative bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 rounded-lg p-2 transition-colors cursor-help"
+                      className="group/spec relative bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 rounded-lg p-4 transition-colors cursor-help"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <div className="text-[10px] uppercase text-zinc-500 truncate">
+                        <div className="text-xs uppercase text-zinc-500 truncate">
                           External NAT IP
                         </div>
                         {vm.externalIp &&
@@ -5449,7 +5449,7 @@ export default function VmFleetAndSsh({
                             disabled={isBusy}
                             onClick={() => handleRequestDetachPublicIp(vm)}
                             title="Review DNS Registrar (A-record), Cloud NAT & IP release risks before detaching External IPv4 (--no-address)"
-                            className={`inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded transition-colors cursor-pointer disabled:opacity-50 shrink-0 ${
+                            className={`inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded transition-colors cursor-pointer disabled:opacity-50 shrink-0 ${
                               confirmDetachIpVm === vm.name
                                 ? 'bg-amber-600 text-white border border-amber-500'
                                 : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40'
@@ -5464,7 +5464,7 @@ export default function VmFleetAndSsh({
                             disabled={isBusy}
                             onClick={() => handlePowerAction(vm, 'ATTACH_PUBLIC_IP')}
                             title="Attach Ephemeral External IPv4 (addAccessConfig ONE_TO_ONE_NAT on nic0)"
-                            className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 cursor-pointer disabled:opacity-50 shrink-0"
+                            className="text-xs font-bold px-1.5 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 cursor-pointer disabled:opacity-50 shrink-0"
                           >
                             + Attach Public IP
                           </button>
@@ -5485,7 +5485,7 @@ export default function VmFleetAndSsh({
                           ? vm.externalIp
                           : 'None (--no-address · IAP)'}
                       </div>
-                      <div className="pointer-events-none opacity-0 group-hover/spec:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/40 shadow-xl text-[10px] space-y-1">
+                      <div className="pointer-events-none opacity-0 group-hover/spec:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/40 shadow-xl text-xs space-y-1">
                         <div className="font-bold text-blue-300">
                           External NAT IPv4 Status
                         </div>
@@ -5507,12 +5507,12 @@ export default function VmFleetAndSsh({
                           ? `Live SFTP Disk Usage: ${vm.liveDiskUsage.diskUsedGb} / ${vm.liveDiskUsage.diskTotalGb} GB (${vm.liveDiskUsage.diskPercent}%) · Raw GCE Disk: ${vm.diskSizeGb} GB (${vm.diskType || 'pd-balanced'}) · Image: ${vm.osImage}`
                           : `Boot Disk (${vm.diskType || 'pd-balanced'}): ${vm.diskSizeGb} GB · Image: ${vm.osImage}`
                       }
-                      className="group/spec relative bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 rounded-lg p-2 transition-colors cursor-help"
+                      className="group/spec relative bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 rounded-lg p-4 transition-colors cursor-help"
                     >
-                      <div className="text-[10px] uppercase text-zinc-500 truncate flex items-center justify-between gap-1">
+                      <div className="text-xs uppercase text-zinc-500 truncate flex items-center justify-between gap-1">
                         <span>Boot Disk ({vm.diskType || 'pd-balanced'})</span>
                         {vm.liveDiskUsage?.diskTotalGb > 0 && (
-                          <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                             {vm.liveDiskUsage.diskPercent}% SFTP
                           </span>
                         )}
@@ -5522,7 +5522,7 @@ export default function VmFleetAndSsh({
                           ? `${vm.liveDiskUsage.diskUsedGb} / ${vm.liveDiskUsage.diskTotalGb} GB (${vm.diskSizeGb} GB PD)`
                           : `${vm.diskSizeGb} GB · ${vm.osImage}`}
                       </div>
-                      <div className="pointer-events-none opacity-0 group-hover/spec:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-1.5 z-50 w-64 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/40 shadow-xl text-[10px] space-y-1">
+                      <div className="pointer-events-none opacity-0 group-hover/spec:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-1.5 z-50 w-64 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/40 shadow-xl text-xs space-y-1">
                         <div className="font-bold text-blue-300">
                           Persistent Boot Disk Details
                         </div>
@@ -5546,9 +5546,9 @@ export default function VmFleetAndSsh({
                       title={`CPU Platform: ${vm.cpuPlatform || 'Standard vCPU'} · Network Tags: ${
                         vm.tags?.length > 0 ? vm.tags.join(', ') : 'None'
                       }`}
-                      className="group/spec relative bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 rounded-lg p-2 transition-colors cursor-help"
+                      className="group/spec relative bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 rounded-lg p-4 transition-colors cursor-help"
                     >
-                      <div className="text-[10px] uppercase text-zinc-500 truncate">
+                      <div className="text-xs uppercase text-zinc-500 truncate">
                         CPU Platform &amp; Tags
                       </div>
                       <div className="text-xs text-zinc-800 dark:text-zinc-200 mt-0.5 truncate">
@@ -5556,7 +5556,7 @@ export default function VmFleetAndSsh({
                           ? vm.tags.join(', ')
                           : vm.cpuPlatform || 'Standard vCPU'}
                       </div>
-                      <div className="pointer-events-none opacity-0 group-hover/spec:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-1.5 z-50 w-64 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/40 shadow-xl text-[10px] space-y-1">
+                      <div className="pointer-events-none opacity-0 group-hover/spec:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-1.5 z-50 w-64 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/40 shadow-xl text-xs space-y-1">
                         <div className="font-bold text-blue-300">
                           CPU Platform &amp; Firewall Tags
                         </div>
@@ -5604,7 +5604,7 @@ export default function VmFleetAndSsh({
                                 [vm.name]: false,
                               }))
                             }
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 cursor-pointer shrink-0"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 cursor-pointer shrink-0"
                           >
                             <span>Show Goldmine</span>
                             <ChevronDown className="w-3 h-3" />
@@ -5849,7 +5849,7 @@ export default function VmFleetAndSsh({
                           <div className="flex flex-wrap items-start justify-between gap-2.5">
                             <div className="space-y-1 flex-1 min-w-[220px]">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-600 text-white shadow-sm">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-600 text-white shadow-sm">
                                   <Lock className="w-2.5 h-2.5" />
                                   <span>AGENT GOLDMINE LOCKED (NO AGENT DATA)</span>
                                 </span>
@@ -5978,9 +5978,9 @@ export default function VmFleetAndSsh({
                               <div
                                 key={g.label}
                                 title={`${g.tooltipTitle}: ${g.tooltipDesc}`}
-                                className="group/lockedgauge relative p-2 rounded-lg bg-white/60 dark:bg-zinc-900/60 border border-zinc-300/80 dark:border-zinc-800 hover:border-violet-500/60 transition-colors cursor-help"
+                                className="group/lockedgauge relative p-4 rounded-lg bg-white/60 dark:bg-zinc-900/60 border border-zinc-300/80 dark:border-zinc-800 hover:border-violet-500/60 transition-colors cursor-help"
                               >
-                                <div className="flex items-center justify-between gap-1 text-[10px] opacity-80">
+                                <div className="flex items-center justify-between gap-1 text-xs opacity-80">
                                   <span className="text-zinc-500 uppercase truncate">
                                     {g.label}
                                   </span>
@@ -5989,10 +5989,10 @@ export default function VmFleetAndSsh({
                                     <span>{g.status}</span>
                                   </span>
                                 </div>
-                                <div className="text-[10px] text-zinc-400 dark:text-zinc-500 truncate mt-1">
+                                <div className="text-xs text-zinc-400 dark:text-zinc-500 truncate mt-1">
                                   {g.sub}
                                 </div>
-                                <div className="pointer-events-none opacity-0 group-hover/lockedgauge:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-violet-500/50 shadow-xl text-[10px] space-y-1">
+                                <div className="pointer-events-none opacity-0 group-hover/lockedgauge:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-violet-500/50 shadow-xl text-xs space-y-1">
                                   <div className="font-bold text-violet-300 flex items-center gap-1">
                                     <Lock className="w-3 h-3 shrink-0" />
                                     <span>{g.tooltipTitle}</span>
@@ -6061,15 +6061,15 @@ export default function VmFleetAndSsh({
                                     </span>
                                     <span className="truncate">{tab.label}</span>
                                   </span>
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500 shrink-0">
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500 shrink-0">
                                     <Lock className="w-2.5 h-2.5" />
                                     <span>Locked</span>
                                   </span>
                                 </button>
-                                <div className="pointer-events-none opacity-0 group-hover/lockedbtn:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-violet-500/50 shadow-xl text-[10px] space-y-1">
+                                <div className="pointer-events-none opacity-0 group-hover/lockedbtn:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-violet-500/50 shadow-xl text-xs space-y-1">
                                   <div className="font-bold text-violet-300 flex items-center justify-between gap-1">
                                     <span>{tab.label}</span>
-                                    <span className="px-1.5 py-0.5 rounded bg-violet-500/20 text-[9px]">
+                                    <span className="px-1.5 py-0.5 rounded bg-violet-500/20 text-[11px]">
                                       Locked
                                     </span>
                                   </div>
@@ -6094,7 +6094,7 @@ export default function VmFleetAndSsh({
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span
                               title={`Agent Goldmine Unlocked on ${vm.name}: Live inside-OS telemetry streaming from Google Cloud Ops Agent v2 + OS Config Agent`}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-sm cursor-help"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white shadow-sm cursor-help"
                             >
                               <Unlock className="w-2.5 h-2.5" />
                               <span>AGENT GOLDMINE UNLOCKED</span>
@@ -6102,7 +6102,7 @@ export default function VmFleetAndSsh({
                             {goldmine.finopsGold.monthlySavingsUsd > 0 && (
                               <span
                                 title={`True-RAM Dollar Miner detected ${goldmine.finopsGold.unusedRamMb} MB of idle RAM on ${vm.name}. Downsizing from ${goldmine.finopsGold.currentMachineType} to ${goldmine.finopsGold.recommendedMachineType} saves $${goldmine.finopsGold.monthlySavingsUsd}/mo ($${goldmine.finopsGold.annualSavingsUsd}/yr).`}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 cursor-help"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 cursor-help"
                               >
                                 <DollarSign className="w-3 h-3 shrink-0" />
                                 <span>
@@ -6186,10 +6186,10 @@ export default function VmFleetAndSsh({
                                       }
                                     }}
                                     title={`${pillar.headline} — ${pillar.liveStat}. ${pillar.detail} (Click to open)`}
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all cursor-pointer ${
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                                       activeCockpitTab === pillar.id
-                                        ? 'bg-blue-600 text-white border border-blue-500 shadow-sm'
-                                        : 'bg-white/85 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-200 border border-emerald-500/35 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-300'
+                                        ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-xs'
+                                        : 'bg-white/85 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 hover:border-amber-500/50'
                                     }`}
                                   >
                                     {pillar.icon}
@@ -6197,10 +6197,10 @@ export default function VmFleetAndSsh({
                                   </button>
 
                                   {/* Instant Rich Hover Intelligence Popover */}
-                                  <div className="pointer-events-none opacity-0 group-hover/pillar:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-72 p-3 rounded-xl bg-zinc-900/95 text-zinc-100 border border-emerald-500/50 shadow-2xl text-[10px] space-y-1.5 backdrop-blur-md">
+                                  <div className="pointer-events-none opacity-0 group-hover/pillar:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-72 p-3 rounded-xl bg-zinc-900/95 text-zinc-100 border border-emerald-500/50 shadow-2xl text-xs space-y-1.5 backdrop-blur-md">
                                     <div className="font-extrabold text-emerald-300 flex items-center justify-between gap-1 border-b border-zinc-800 pb-1">
                                       <span className="truncate">{pillar.headline}</span>
-                                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] shrink-0">
+                                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] shrink-0">
                                         LIVE
                                       </span>
                                     </div>
@@ -6240,7 +6240,7 @@ export default function VmFleetAndSsh({
                                   'INSPECT_COCKPIT'
                                 )
                               }
-                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-50"
                               title="Pull fresh inside-VM RAM %, Disk %, Top Processes, Open Ports & Syslog via the Guest Agent without opening SSH"
                             >
                               <RefreshCw
@@ -6261,7 +6261,7 @@ export default function VmFleetAndSsh({
                                   [vm.name]: true,
                                 }))
                               }
-                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45 hover:border-blue-500 cursor-pointer"
                               title="Collapse this Agent Goldmine section into a compact 1-line bar"
                             >
                               <ChevronUp className="w-3 h-3" />
@@ -6274,9 +6274,9 @@ export default function VmFleetAndSsh({
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                           <div
                             title={`True Guest RAM on ${vm.name}: ${telemetry.ramPercent}% used (${telemetry.ramUsedMb} MB active / ${telemetry.ramTotalMb} MB total, ${goldmine.finopsGold.unusedRamMb} MB idle). Load avg: ${telemetry.loadAvg}`}
-                            className="group/gauge relative p-2 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 hover:border-emerald-500 transition-colors cursor-help"
+                            className="group/gauge relative p-4 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 hover:border-emerald-500 transition-colors cursor-help"
                           >
-                            <div className="flex items-center justify-between gap-1 text-[10px]">
+                            <div className="flex items-center justify-between gap-1 text-xs">
                               <span className="text-zinc-500 uppercase truncate">
                                 True Guest RAM
                               </span>
@@ -6302,7 +6302,7 @@ export default function VmFleetAndSsh({
                                 }}
                               />
                             </div>
-                            <div className="pointer-events-none opacity-0 group-hover/gauge:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-emerald-500/50 shadow-xl text-[10px] space-y-1">
+                            <div className="pointer-events-none opacity-0 group-hover/gauge:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-emerald-500/50 shadow-xl text-xs space-y-1">
                               <div className="font-bold text-emerald-300">
                                 Inside-OS Memory (/proc/meminfo)
                               </div>
@@ -6320,9 +6320,9 @@ export default function VmFleetAndSsh({
 
                           <div
                             title={`Guest Root Disk (df -h /) on ${vm.name}: ${telemetry.diskPercent}% used (${telemetry.diskUsedGb} GB used / ${telemetry.diskTotalGb} GB total, ${goldmine.crashImmunity.freeDiskGb} GB free). Inodes: ${telemetry.inodePercent}%`}
-                            className="group/gauge relative p-2 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 hover:border-blue-500 transition-colors cursor-help"
+                            className="group/gauge relative p-4 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 hover:border-blue-500 transition-colors cursor-help"
                           >
-                            <div className="flex items-center justify-between gap-1 text-[10px]">
+                            <div className="flex items-center justify-between gap-1 text-xs">
                               <span className="text-zinc-500 uppercase truncate">
                                 Guest Disk / (df -h)
                               </span>
@@ -6348,7 +6348,7 @@ export default function VmFleetAndSsh({
                                 }}
                               />
                             </div>
-                            <div className="pointer-events-none opacity-0 group-hover/gauge:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/50 shadow-xl text-[10px] space-y-1">
+                            <div className="pointer-events-none opacity-0 group-hover/gauge:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-64 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-blue-500/50 shadow-xl text-xs space-y-1">
                               <div className="font-bold text-blue-300">
                                 Root Filesystem Capacity (df -B1 /)
                               </div>
@@ -6373,9 +6373,9 @@ export default function VmFleetAndSsh({
                                 ? `True-RAM Gold: ${goldmine.finopsGold.unusedRamMb} MB Idle RAM ($${goldmine.finopsGold.wastedRamMonthlyUsd}/mo waste). Recommended fit: ${goldmine.finopsGold.recommendedMachineType} — Save $${goldmine.finopsGold.monthlySavingsUsd}/mo ($${goldmine.finopsGold.annualSavingsUsd}/yr)`
                                 : `True-RAM Gold: ${goldmine.finopsGold.unusedRamMb} MB Idle RAM. Current machine type (${goldmine.finopsGold.currentMachineType}) is already optimally sized.`
                             }
-                            className="group/gauge relative p-2 rounded-lg bg-amber-500/10 border border-amber-500/35 hover:border-amber-500 flex flex-col justify-between transition-colors cursor-help"
+                            className="group/gauge relative p-4 rounded-lg bg-amber-500/10 border border-amber-500/35 hover:border-amber-500 flex flex-col justify-between transition-colors cursor-help"
                           >
-                            <div className="flex items-center justify-between gap-1 text-[10px]">
+                            <div className="flex items-center justify-between gap-1 text-xs">
                               <span className="inline-flex items-center gap-1 text-amber-800 dark:text-amber-300 font-bold uppercase truncate">
                                 <DollarSign className="w-3 h-3 shrink-0" />
                                 <span className="truncate">True-RAM Gold</span>
@@ -6389,7 +6389,7 @@ export default function VmFleetAndSsh({
                                 ? `Fit: ${goldmine.finopsGold.recommendedMachineType} (Save $${goldmine.finopsGold.monthlySavingsUsd}/mo)`
                                 : `Optimal RAM Size (${goldmine.finopsGold.currentMachineType})`}
                             </div>
-                            <div className="pointer-events-none opacity-0 group-hover/gauge:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-1.5 z-50 w-72 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-amber-500/50 shadow-xl text-[10px] space-y-1">
+                            <div className="pointer-events-none opacity-0 group-hover/gauge:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-1.5 z-50 w-72 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-amber-500/50 shadow-xl text-xs space-y-1">
                               <div className="font-bold text-amber-300">
                                 Inside-OS FinOps Rightsizing Analysis
                               </div>
@@ -6413,9 +6413,9 @@ export default function VmFleetAndSsh({
                                 ? '2GB Linux Swap Shield Armed'
                                 : '0MB Swap (Unbuffered against Kernel OOM-Killer)'
                             } · ~${goldmine.crashImmunity.estimatedDaysUntilDiskFull} days until disk full at current log growth rate`}
-                            className="group/gauge relative p-2 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 hover:border-emerald-500 flex flex-col justify-between transition-colors cursor-help"
+                            className="group/gauge relative p-4 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 hover:border-emerald-500 flex flex-col justify-between transition-colors cursor-help"
                           >
-                            <div className="flex items-center justify-between gap-1 text-[10px]">
+                            <div className="flex items-center justify-between gap-1 text-xs">
                               <span className="text-zinc-500 uppercase truncate">
                                 OOM &amp; Disk Countdown
                               </span>
@@ -6442,7 +6442,7 @@ export default function VmFleetAndSsh({
                             <div className="text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 truncate mt-0.5">
                               ~{goldmine.crashImmunity.estimatedDaysUntilDiskFull}d until disk full
                             </div>
-                            <div className="pointer-events-none opacity-0 group-hover/gauge:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-1.5 z-50 w-72 p-2.5 rounded-xl bg-zinc-900 text-zinc-100 border border-emerald-500/50 shadow-xl text-[10px] space-y-1">
+                            <div className="pointer-events-none opacity-0 group-hover/gauge:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-1.5 z-50 w-72 p-4.5 rounded-xl bg-zinc-900 text-zinc-100 border border-emerald-500/50 shadow-xl text-xs space-y-1">
                               <div className="font-bold text-emerald-300">
                                 OOM Immunity &amp; Disk Exhaustion Forecast
                               </div>
@@ -6553,7 +6553,7 @@ export default function VmFleetAndSsh({
                                     <span className="truncate">{tab.label}</span>
                                   </span>
                                   <span
-                                    className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold shrink-0 ${
+                                    className={`px-1.5 py-0.5 rounded text-xs font-extrabold shrink-0 ${
                                       isTabOpen
                                         ? 'bg-white/25 text-white'
                                         : 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30'
@@ -6562,10 +6562,10 @@ export default function VmFleetAndSsh({
                                     {isTabOpen ? '● ON' : tab.badge}
                                   </span>
                                 </button>
-                                <div className="pointer-events-none opacity-0 group-hover/gmbtn:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-72 p-2.5 rounded-xl bg-zinc-900/95 text-zinc-100 border border-blue-500/50 shadow-2xl text-[10px] space-y-1">
+                                <div className="pointer-events-none opacity-0 group-hover/gmbtn:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-1.5 z-50 w-72 p-4.5 rounded-xl bg-zinc-900/95 text-zinc-100 border border-blue-500/50 shadow-2xl text-xs space-y-1">
                                   <div className="font-bold text-blue-300 flex items-center justify-between gap-1">
                                     <span className="truncate">{tab.hoverTitle}</span>
-                                    <span className="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-200 text-[9px] shrink-0">
+                                    <span className="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-200 text-[11px] shrink-0">
                                       {tab.badge}
                                     </span>
                                   </div>
@@ -6595,7 +6595,7 @@ export default function VmFleetAndSsh({
                                   <span>
                                     True Inside-Linux RAM Rightsizer &amp; Per-Process Dollar Ledger
                                   </span>
-                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-[10px]">
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-[11px]">
                                     Impossible Without Guest Agent
                                   </span>
                                 </div>
@@ -6650,7 +6650,7 @@ export default function VmFleetAndSsh({
                             </div>
 
                             <div className="space-y-1">
-                              <div className="text-[10px] font-bold uppercase text-zinc-500">
+                              <div className="text-xs font-bold uppercase text-zinc-500">
                                 Live Per-Process Monthly Dollar Cost Breakdown ($/PID inside {vm.name}):
                               </div>
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
@@ -6674,10 +6674,10 @@ export default function VmFleetAndSsh({
                                       </span>
                                     </div>
                                     <div className="shrink-0 flex items-center gap-1.5">
-                                      <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-[10px] text-zinc-700 dark:text-zinc-300">
+                                      <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-[11px] text-zinc-700 dark:text-zinc-300">
                                         {proc.rssMb} MB ({proc.memPct}%)
                                       </span>
-                                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 font-extrabold text-[10px]">
+                                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 font-extrabold text-[11px]">
                                         ${proc.monthlyCostUsd}/mo
                                       </span>
                                     </div>
@@ -6699,7 +6699,7 @@ export default function VmFleetAndSsh({
                                     Live Inside-VM Socket (`ss -tulpn`) vs. VPC Firewall Cross-Check
                                   </span>
                                 </div>
-                                <div className="text-[10px] text-zinc-500 font-sans mt-0.5">
+                                <div className="text-xs text-zinc-500 font-sans mt-0.5">
                                   Joins what programs are actually listening inside Linux against your outer Google Cloud VPC Firewall rules and Public IP.
                                 </div>
                               </div>
@@ -6714,7 +6714,7 @@ export default function VmFleetAndSsh({
                                       'PORT_FIREWALL_XRAY'
                                     )
                                   }
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
                                     cockpitBusy === 'LOCK_SOCKET_TO_LOOPBACK'
                                       ? 'bg-blue-600 text-white border-2 border-blue-500 shadow-sm'
                                       : 'bg-white dark:bg-zinc-900 hover:bg-blue-500/10 text-blue-600 dark:text-blue-300 border-2 border-blue-500/45 hover:border-blue-500'
@@ -6727,7 +6727,7 @@ export default function VmFleetAndSsh({
                                 <button
                                   type="button"
                                   onClick={() => handleToggleIapTunnelForVm(vm)}
-                                  className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                                  className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                                     openTunnelVm === vm.name ||
                                     (activeVmTunnels[vm.name] || []).length > 0
                                       ? 'bg-blue-600 text-white border-2 border-blue-500 shadow-sm'
@@ -6751,7 +6751,7 @@ export default function VmFleetAndSsh({
                                   >
                                     <div className="flex items-center gap-2">
                                       <span
-                                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold ${
                                           s.exposureStatus === 'INTERNET_EXPOSED'
                                             ? 'bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30'
                                             : s.exposureStatus === 'VPC_SHIELDED'
@@ -6783,7 +6783,7 @@ export default function VmFleetAndSsh({
                                         ({s.process})
                                       </span>
                                     </div>
-                                    <span className="text-[10px] text-zinc-600 dark:text-zinc-400 font-sans">
+                                    <span className="text-[11px] text-zinc-600 dark:text-zinc-400 font-sans">
                                       {s.recommendation}
                                     </span>
                                   </div>
@@ -6793,7 +6793,7 @@ export default function VmFleetAndSsh({
 
                             {(goldmine.portFirewallXray.ghostFirewallPorts || [])
                               .length > 0 && (
-                              <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
+                              <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
                                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-500" />
                                 <span>
                                   <strong>Ghost Firewall Ports Detected:</strong>{' '}
@@ -6817,7 +6817,7 @@ export default function VmFleetAndSsh({
                                     Live Inside-VM Process &rarr; Auto-Generated Dockerfile &amp; Cloud Run Blueprint
                                   </span>
                                 </div>
-                                <div className="text-[10px] text-zinc-500 mt-0.5">
+                                <div className="text-xs text-zinc-500 mt-0.5">
                                   Reverse-engineered from {vm.name}’s live running processes (
                                   <code className="font-mono">
                                     {goldmine.containerBlueprint.detectedRuntime}
@@ -6833,7 +6833,7 @@ export default function VmFleetAndSsh({
                                       goldmine.containerBlueprint.dockerfile
                                     );
                                   }}
-                                  className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                                  className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                                   title="Copy auto-generated Dockerfile to clipboard"
                                 >
                                   Copy Dockerfile
@@ -6845,7 +6845,7 @@ export default function VmFleetAndSsh({
                                       goldmine.containerBlueprint.composeYaml
                                     );
                                   }}
-                                  className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                                  className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                                   title="Copy Cloud Run Compose YAML (gcloud run compose up) to clipboard"
                                 >
                                   Copy compose.yaml
@@ -6853,7 +6853,7 @@ export default function VmFleetAndSsh({
                                 <button
                                   type="button"
                                   onClick={() => handleOpenMigrationWizard(vm)}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-bold cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                                   title="Launch full 1-Click VM to Cloud Run Migration Wizard using this extracted container blueprint"
                                 >
                                   <Rocket className="w-3 h-3 shrink-0" />
@@ -6869,8 +6869,8 @@ export default function VmFleetAndSsh({
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px]">
-                              <div className="p-2 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 overflow-x-auto">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                              <div className="p-4 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 overflow-x-auto">
                                 <div className="text-zinc-400 font-bold mb-1">
                                   Dockerfile (Auto-Synthesized from Agent PIDs)
                                 </div>
@@ -6878,7 +6878,7 @@ export default function VmFleetAndSsh({
                                   {goldmine.containerBlueprint.dockerfile}
                                 </pre>
                               </div>
-                              <div className="p-2 rounded-lg bg-zinc-950 text-cyan-300 border border-zinc-800 overflow-x-auto">
+                              <div className="p-4 rounded-lg bg-zinc-950 text-cyan-300 border border-zinc-800 overflow-x-auto">
                                 <div className="text-zinc-400 font-bold mb-1">
                                   compose.yaml (gcloud run compose up)
                                 </div>
@@ -6893,10 +6893,10 @@ export default function VmFleetAndSsh({
                         {/* Tab Content 1: Zero-SSH Top Processes & Listening Ports */}
                         {activeCockpitTab === 'PROCESSES_PORTS' && (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 text-[11px]">
-                            <div className="p-2.5 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 space-y-1.5">
+                            <div className="p-4.5 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 space-y-1.5">
                               <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
                                 <span>Top Guest Processes (by Memory %)</span>
-                                <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                                <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
                                   Zero-SSH Agent Feed
                                 </span>
                               </div>
@@ -6930,7 +6930,7 @@ export default function VmFleetAndSsh({
                                       </strong>{' '}
                                       ({p.user}) · {p.command}
                                     </span>
-                                    <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                                    <span className="shrink-0 text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
                                       CPU {p.cpuPct}% · RAM {p.memPct}%
                                     </span>
                                   </div>
@@ -6938,10 +6938,10 @@ export default function VmFleetAndSsh({
                               </div>
                             </div>
 
-                            <div className="p-2.5 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 space-y-1.5">
+                            <div className="p-4.5 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 space-y-1.5">
                               <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
                                 <span>Listening Guest TCP Ports</span>
-                                <span className="text-[10px] text-blue-600 dark:text-blue-400">
+                                <span className="text-[11px] text-blue-600 dark:text-blue-400">
                                   ss -tulpn
                                 </span>
                               </div>
@@ -6970,7 +6970,7 @@ export default function VmFleetAndSsh({
                                       <strong>{lp.localAddress}</strong> (
                                       {lp.proto})
                                     </span>
-                                    <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold">
+                                    <span className="shrink-0 text-[11px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold">
                                       {lp.process}
                                     </span>
                                   </div>
@@ -6982,7 +6982,7 @@ export default function VmFleetAndSsh({
 
                         {/* Tab Content 2: Zero-SSH Live Guest Syslog & Journal Tail */}
                         {activeCockpitTab === 'SYSLOG_TAIL' && (
-                          <div className="p-2.5 rounded-lg bg-zinc-950 border border-emerald-500/30 space-y-1.5 font-mono text-[10px]">
+                          <div className="p-4.5 rounded-lg bg-zinc-950 border border-emerald-500/30 space-y-1.5 font-mono text-xs">
                             <div className="flex items-center justify-between text-emerald-400 font-bold">
                               <span>
                                 Live Guest /var/log/syslog &amp; systemd Journal Stream ({vm.name})
@@ -7002,7 +7002,7 @@ export default function VmFleetAndSsh({
 
                         {/* Tab Content 3: 1-Click OOM Swap Shield, Disk Cleaner & OS Security Patching */}
                         {activeCockpitTab === 'ZERO_SSH_OPS' && (
-                          <div className="p-2.5 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 space-y-2">
+                          <div className="p-4.5 rounded-lg bg-white dark:bg-[#131314] border border-emerald-500/25 space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                               <div className="text-zinc-700 dark:text-zinc-300">
                                 <strong>Pre-Crash Immunity Status:</strong>{' '}
@@ -7052,7 +7052,7 @@ export default function VmFleetAndSsh({
                                     </>
                                   )}
                                 </span>
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/15 shrink-0">
+                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-blue-500/15 shrink-0">
                                   {goldmine.crashImmunity.autoImmunityArmed
                                     ? '● ON'
                                     : '2GB Swap'}
@@ -7082,7 +7082,7 @@ export default function VmFleetAndSsh({
                                       : 'Reclaim Disk Space (apt + journal)'}
                                   </span>
                                 </span>
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/15 shrink-0">
+                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-blue-500/15 shrink-0">
                                   Clean /
                                 </span>
                               </button>
@@ -7110,7 +7110,7 @@ export default function VmFleetAndSsh({
                                       : 'Apply OS Security Patches (Zero-SSH)'}
                                   </span>
                                 </span>
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/15 shrink-0">
+                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-blue-500/15 shrink-0">
                                   CVE Fix
                                 </span>
                               </button>
@@ -7134,7 +7134,7 @@ export default function VmFleetAndSsh({
                                   <RefreshCw className="w-3 h-3 shrink-0" />
                                   <span>Restart Guest Telemetry Agents</span>
                                 </span>
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/15 shrink-0">
+                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-blue-500/15 shrink-0">
                                   systemd
                                 </span>
                               </button>
@@ -7151,7 +7151,7 @@ export default function VmFleetAndSsh({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-600 text-white">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-600 text-white">
                               <Zap className="w-3 h-3" />
                               <span>1-CLICK GCE AGENT INSTALLER</span>
                             </span>
@@ -7218,12 +7218,12 @@ export default function VmFleetAndSsh({
                                 </label>
                                 <div className="flex items-center gap-1 shrink-0">
                                   {isAlreadyInstalled && (
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                                       <Check className="w-2.5 h-2.5" />
                                       <span>INSTALLED</span>
                                     </span>
                                   )}
-                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-violet-500/15 text-violet-700 dark:text-violet-300">
+                                  <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-violet-500/15 text-violet-700 dark:text-violet-300">
                                     {agent.badge}
                                   </span>
                                 </div>
@@ -7234,7 +7234,7 @@ export default function VmFleetAndSsh({
                               </p>
 
                               <div className="mt-1.5 flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-200/60 dark:border-zinc-800/80">
-                                <code className="text-[10px] font-mono text-zinc-500 truncate">
+                                <code className="text-xs font-mono text-zinc-500 truncate">
                                   systemd: {agent.serviceName}
                                 </code>
                                 <div
@@ -7254,10 +7254,10 @@ export default function VmFleetAndSsh({
                                         true
                                       )
                                     }
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold ${
                                       isAlreadyInstalled
                                         ? 'bg-zinc-200 dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 cursor-not-allowed opacity-75'
-                                        : 'bg-violet-600 hover:bg-violet-500 text-white cursor-pointer'
+                                        : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer'
                                     } disabled:opacity-65 disabled:cursor-not-allowed`}
                                     title={
                                       isAlreadyInstalled
@@ -7285,7 +7285,7 @@ export default function VmFleetAndSsh({
                                         agent.cli
                                       )
                                     }
-                                    className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold cursor-pointer"
+                                    className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold cursor-pointer"
                                     title={`Stream ${agent.name} installation live inside the @xterm/xterm Web SSH terminal`}
                                   >
                                     Stream in SSH
@@ -7316,7 +7316,7 @@ export default function VmFleetAndSsh({
                             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold shadow-sm ${
                               isVmAgentInstalled(vm)
                                 ? 'bg-zinc-200 dark:bg-zinc-800 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 cursor-not-allowed opacity-75'
-                                : 'bg-violet-600 hover:bg-violet-500 text-white cursor-pointer'
+                                : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer'
                             } disabled:opacity-70 disabled:cursor-not-allowed`}
                           >
                             {isVmAgentInstalled(vm) ? (
@@ -7346,7 +7346,7 @@ export default function VmFleetAndSsh({
                           <button
                             type="button"
                             onClick={() => handleStreamAgentInstallInSsh(vm)}
-                            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-3 py-2 text-xs font-bold shadow-sm cursor-pointer"
+                            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-3 py-2 text-xs font-bold shadow-sm cursor-pointer"
                             title="Connect the right-hand @xterm/xterm Web SSH terminal to this VM and stream the live Ops Agent + OS Config installation output line-by-line"
                           >
                             <Terminal className="w-3.5 h-3.5" />
@@ -7388,7 +7388,7 @@ export default function VmFleetAndSsh({
                       </div>
 
                       {agentInstallError && (
-                        <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400">
+                        <div className="p-4.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400">
                           {agentInstallError}
                         </div>
                       )}
@@ -7403,7 +7403,7 @@ export default function VmFleetAndSsh({
                                 {agentInstallReceiptByVm[vm.name].message}
                               </span>
                             </div>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[10px]">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[11px]">
                               Engine: {agentInstallReceiptByVm[vm.name].engineUsed} (
                               {agentInstallReceiptByVm[vm.name].durationMs}ms)
                             </span>
@@ -7411,7 +7411,7 @@ export default function VmFleetAndSsh({
 
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
                             <div className="p-2 rounded bg-white/80 dark:bg-zinc-900/80 border border-emerald-500/25">
-                              <div className="text-[10px] text-zinc-500">
+                              <div className="text-xs text-zinc-500">
                                 Ops Agent (RAM/Disk/Logs)
                               </div>
                               <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
@@ -7420,7 +7420,7 @@ export default function VmFleetAndSsh({
                               </div>
                             </div>
                             <div className="p-2 rounded bg-white/80 dark:bg-zinc-900/80 border border-emerald-500/25">
-                              <div className="text-[10px] text-zinc-500">
+                              <div className="text-xs text-zinc-500">
                                 OS Config Patch Agent
                               </div>
                               <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
@@ -7429,7 +7429,7 @@ export default function VmFleetAndSsh({
                               </div>
                             </div>
                             <div className="p-2 rounded bg-white/80 dark:bg-zinc-900/80 border border-emerald-500/25">
-                              <div className="text-[10px] text-zinc-500">
+                              <div className="text-xs text-zinc-500">
                                 Live Guest RAM Snapshot
                               </div>
                               <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
@@ -7438,7 +7438,7 @@ export default function VmFleetAndSsh({
                               </div>
                             </div>
                             <div className="p-2 rounded bg-white/80 dark:bg-zinc-900/80 border border-emerald-500/25">
-                              <div className="text-[10px] text-zinc-500">
+                              <div className="text-xs text-zinc-500">
                                 Live Guest Disk (/)
                               </div>
                               <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
@@ -7453,7 +7453,7 @@ export default function VmFleetAndSsh({
                               <summary className="cursor-pointer text-emerald-700 dark:text-emerald-300 font-semibold">
                                 Inspect Live Guest Agent Bootstrap &amp; GCE Metadata Output
                               </summary>
-                              <pre className="mt-1.5 p-2.5 rounded bg-zinc-950 text-emerald-300 overflow-x-auto max-h-44 text-[10px] leading-relaxed">
+                              <pre className="mt-1.5 p-2.5 rounded bg-zinc-950 text-emerald-300 overflow-x-auto max-h-44 text-xs leading-relaxed">
                                 {agentInstallReceiptByVm[vm.name].output}
                               </pre>
                             </details>
@@ -7515,7 +7515,7 @@ export default function VmFleetAndSsh({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+                            <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
                               LIVE VM FILESYSTEM EXTRACTOR → CLOUD RUN GEN2 MIGRATOR
                             </span>
                             <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
@@ -7545,7 +7545,7 @@ export default function VmFleetAndSsh({
                       <div className="p-3 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
                         <div className="flex flex-wrap items-end justify-between gap-2">
                           <div className="flex-1 min-w-[220px]">
-                            <label className="block text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-1">
+                            <label className="block text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-1">
                               Stage 1 · Source Application / Web Directory Inside VM ({vm.name})
                             </label>
                             <div className="flex items-center gap-2">
@@ -7599,7 +7599,7 @@ export default function VmFleetAndSsh({
                                     }));
                                     handleInspectVmForCloudRun(vm, presetPath);
                                   }}
-                                  className="px-2 py-1 rounded text-[10px] bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-500/15 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
+                                  className="px-2 py-1 rounded text-xs bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-500/15 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
                                 >
                                   {presetPath}
                                 </button>
@@ -7609,7 +7609,7 @@ export default function VmFleetAndSsh({
                         </div>
 
                         {inspectingVmContainers && (
-                          <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-blue-500 flex items-center gap-2">
+                          <div className="p-4.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-blue-500 flex items-center gap-2">
                             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                             <span>
                               Connecting to {vm.name} ({vm.zone}) to extract files from{' '}
@@ -7652,10 +7652,10 @@ export default function VmFleetAndSsh({
                                   onClick={() =>
                                     setActiveExtractPreviewTab('FILES')
                                   }
-                                  className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                                  className={`px-2.5 py-1 rounded-md border text-xs font-bold cursor-pointer ${
                                     activeExtractPreviewTab === 'FILES'
-                                      ? 'bg-emerald-600 text-white'
-                                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
+                                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                                      : 'border-transparent bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
                                   }`}
                                 >
                                   Extracted VM File ({migrateForm.primaryFileName})
@@ -7665,10 +7665,10 @@ export default function VmFleetAndSsh({
                                   onClick={() =>
                                     setActiveExtractPreviewTab('DOCKERFILE')
                                   }
-                                  className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                                  className={`px-2.5 py-1 rounded-md border text-xs font-bold cursor-pointer ${
                                     activeExtractPreviewTab === 'DOCKERFILE'
-                                      ? 'bg-emerald-600 text-white'
-                                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
+                                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                                      : 'border-transparent bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
                                   }`}
                                 >
                                   Dockerfile ({detectedVmRuntimeInfo?.mfitAssessment?.detectedRuntimePlugin || 'm2c'})
@@ -7678,10 +7678,10 @@ export default function VmFleetAndSsh({
                                   onClick={() =>
                                     setActiveExtractPreviewTab('M2C_PLAN')
                                   }
-                                  className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                                  className={`px-2.5 py-1 rounded-md border text-xs font-bold cursor-pointer ${
                                     activeExtractPreviewTab === 'M2C_PLAN'
-                                      ? 'bg-emerald-600 text-white'
-                                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
+                                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                                      : 'border-transparent bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
                                   }`}
                                 >
                                   m2c migration-plan.yaml
@@ -7691,10 +7691,10 @@ export default function VmFleetAndSsh({
                                   onClick={() =>
                                     setActiveExtractPreviewTab('KNATIVE_SKAFFOLD')
                                   }
-                                  className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                                  className={`px-2.5 py-1 rounded-md border text-xs font-bold cursor-pointer ${
                                     activeExtractPreviewTab === 'KNATIVE_SKAFFOLD'
-                                      ? 'bg-emerald-600 text-white'
-                                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
+                                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                                      : 'border-transparent bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
                                   }`}
                                 >
                                   service.knative.yaml + skaffold.yaml
@@ -7704,7 +7704,7 @@ export default function VmFleetAndSsh({
 
                             {activeExtractPreviewTab === 'FILES' ? (
                               <div>
-                                <div className="text-[10px] text-zinc-500 mb-1">
+                                <div className="text-xs text-zinc-500 mb-1">
                                   Live Content of{' '}
                                   <span className="font-bold text-zinc-700 dark:text-zinc-200">
                                     {detectedVmRuntimeInfo.resolvedDir}/
@@ -7722,45 +7722,45 @@ export default function VmFleetAndSsh({
                                       extractedBundleB64: '', // use updated file content
                                     }))
                                   }
-                                  className="w-full rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 p-2.5 text-[11px] font-mono"
+                                  className="w-full rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 p-4.5 text-[11px] font-mono"
                                 />
                               </div>
                             ) : activeExtractPreviewTab === 'M2C_PLAN' ? (
                               <div className="space-y-1.5">
-                                <div className="text-[10px] text-zinc-500">
+                                <div className="text-xs text-zinc-500">
                                   Generated <strong>Migrate to Containers (m2c)</strong> plan at{' '}
                                   <span className="text-zinc-700 dark:text-zinc-200 font-bold">
                                     {detectedVmRuntimeInfo.stagingDir}/migration-plan.yaml
                                   </span>
                                   :
                                 </div>
-                                <pre className="w-full rounded-lg bg-zinc-950 text-amber-300 border border-zinc-800 p-2.5 text-[11px] font-mono overflow-x-auto max-h-48">
+                                <pre className="w-full rounded-lg bg-zinc-950 text-amber-300 border border-zinc-800 p-4.5 text-[11px] font-mono overflow-x-auto max-h-48">
                                   {detectedVmRuntimeInfo?.m2cArtifacts?.migrationPlanYaml}
                                 </pre>
                               </div>
                             ) : activeExtractPreviewTab === 'KNATIVE_SKAFFOLD' ? (
                               <div className="space-y-1.5">
-                                <div className="text-[10px] text-zinc-500">
+                                <div className="text-xs text-zinc-500">
                                   Declarative <strong>Knative v1 + Skaffold CI/CD</strong> manifests at{' '}
                                   <span className="text-zinc-700 dark:text-zinc-200 font-bold">
                                     {detectedVmRuntimeInfo.stagingDir}/service.knative.yaml
                                   </span>
                                   :
                                 </div>
-                                <pre className="w-full rounded-lg bg-zinc-950 text-blue-300 border border-zinc-800 p-2.5 text-[11px] font-mono overflow-x-auto max-h-48">
+                                <pre className="w-full rounded-lg bg-zinc-950 text-blue-300 border border-zinc-800 p-4.5 text-[11px] font-mono overflow-x-auto max-h-48">
                                   {`${detectedVmRuntimeInfo?.m2cArtifacts?.knativeServiceYaml || ''}\n---\n${detectedVmRuntimeInfo?.m2cArtifacts?.skaffoldYaml || ''}`}
                                 </pre>
                               </div>
                             ) : (
                               <div className="space-y-1.5">
-                                <div className="text-[10px] text-zinc-500">
+                                <div className="text-xs text-zinc-500">
                                   Staged on disk at{' '}
                                   <span className="text-zinc-700 dark:text-zinc-200 font-bold">
                                     {detectedVmRuntimeInfo.stagingDir}/Dockerfile
                                   </span>
                                   :
                                 </div>
-                                <pre className="w-full rounded-lg bg-zinc-950 text-blue-300 border border-zinc-800 p-2.5 text-[11px] font-mono overflow-x-auto">
+                                <pre className="w-full rounded-lg bg-zinc-950 text-blue-300 border border-zinc-800 p-4.5 text-[11px] font-mono overflow-x-auto">
                                   {detectedVmRuntimeInfo.generatedDockerfile}
                                 </pre>
                               </div>
@@ -7797,7 +7797,7 @@ export default function VmFleetAndSsh({
                                         <div className="flex items-center justify-between gap-1 font-bold text-zinc-900 dark:text-zinc-100 mb-0.5">
                                           <span>{dim.label}</span>
                                           <span
-                                            className={`px-1.5 py-0.2 rounded-full text-[9px] ${
+                                            className={`px-1.5 py-0.2 rounded-full text-[11px] ${
                                               dim.status === 'PASS'
                                                 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                                                 : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
@@ -7890,9 +7890,9 @@ export default function VmFleetAndSsh({
                       </div>
 
                       {/* Stage 2: Cloud Run Target Configuration & Packaging Mode */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <div>
-                          <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                          <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                             Cloud Run Service Name
                           </label>
                           <input
@@ -7911,7 +7911,7 @@ export default function VmFleetAndSsh({
                         </div>
 
                         <div className="lg:col-span-2">
-                          <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                          <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                             Stage 2 · How to Attach / Package Extracted VM Disk Content
                           </label>
                           <select
@@ -7937,7 +7937,7 @@ export default function VmFleetAndSsh({
                         </div>
 
                         <div>
-                          <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                          <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                             vCPU / Memory (Mapped from {vm.machineType})
                           </label>
                           <div className="flex items-center gap-1.5">
@@ -7978,7 +7978,7 @@ export default function VmFleetAndSsh({
                         </div>
 
                         <div>
-                          <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                          <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                             Target Cloud Run Region &amp; Max Scale
                           </label>
                           <div className="flex items-center gap-1.5">
@@ -8048,7 +8048,7 @@ export default function VmFleetAndSsh({
                           </div>
 
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[10px] uppercase text-zinc-500">
+                            <span className="text-[11px] uppercase text-zinc-500">
                               Test / Override Source Hardware Profile:
                             </span>
                             <select
@@ -8103,7 +8103,7 @@ export default function VmFleetAndSsh({
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
                           {/* Card 1: Accelerator Conversion Matrix */}
                           <div
-                            className={`p-2.5 rounded-lg border ${
+                            className={`p-4.5 rounded-lg border ${
                               migrateForm.simulatedHardwareScenario ===
                                 'HIGH_END_GPU_A100_H100' ||
                               migrateForm.simulatedHardwareScenario ===
@@ -8169,7 +8169,7 @@ export default function VmFleetAndSsh({
                               getNearestGpuCompatibleRegion(migrateForm.region);
                             return (
                               <div
-                                className={`p-2.5 rounded-lg border ${
+                                className={`p-4.5 rounded-lg border ${
                                   migrateForm.enableCloudRunGpu && !isGpuRegionOk
                                     ? 'bg-red-500/15 border-red-500/50 text-red-700 dark:text-red-300'
                                     : 'bg-white/70 dark:bg-zinc-900/70 border-blue-500/25 text-zinc-700 dark:text-zinc-300'
@@ -8208,7 +8208,7 @@ export default function VmFleetAndSsh({
                                             : '16Gi',
                                         }))
                                       }
-                                      className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-[10px] cursor-pointer"
+                                      className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs cursor-pointer"
                                     >
                                       Auto-Switch Region &amp; Disk Bucket → {nearestGpuReg} (4 vCPU / 16Gi)
                                     </button>
@@ -8228,7 +8228,7 @@ export default function VmFleetAndSsh({
 
                           {/* Card 3: vCPU / RAM Vertical Ceiling (8 vCPU / 32 GiB Max) */}
                           <div
-                            className={`p-2.5 rounded-lg border ${
+                            className={`p-4.5 rounded-lg border ${
                               migrateForm.simulatedHardwareScenario ===
                                 'ULTRA_CPU_RAM' ||
                               detectedVmRuntimeInfo
@@ -8313,7 +8313,7 @@ export default function VmFleetAndSsh({
 
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             <div>
-                              <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                              <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                                 Persistent Disk Bucket (Auto-Created in {migrateForm.region})
                               </label>
                               <input
@@ -8332,7 +8332,7 @@ export default function VmFleetAndSsh({
                             </div>
 
                             <div>
-                              <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                              <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                                 Container Volume Mount Path
                               </label>
                               <input
@@ -8349,7 +8349,7 @@ export default function VmFleetAndSsh({
                             </div>
 
                             <div>
-                              <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                              <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                                 Disk Access Mode
                               </label>
                               <select
@@ -8492,7 +8492,7 @@ export default function VmFleetAndSsh({
                                       `gcloud compute ssh ${vm.name} --zone=${vm.zone} --project=${projectId} --command="gcloud storage rsync -r ${migrateForm.targetPath || '/var/www/html'} gs://${migrateForm.diskBucketName} || gsutil -m rsync -r ${migrateForm.targetPath || '/var/www/html'} gs://${migrateForm.diskBucketName}"`
                                     )
                                   }
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                                 >
                                   <Terminal className="w-3 h-3" />
                                   <span>Run Direct 20Gbps VM→GCS Rsync in Shell</span>
@@ -8505,7 +8505,7 @@ export default function VmFleetAndSsh({
 
                       {migrateForm.migrationMode === 'CUSTOM_IMAGE' && (
                         <div>
-                          <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                          <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                             Container Image URI (Artifact Registry / GCR / Docker Hub)
                           </label>
                           <input
@@ -8561,7 +8561,7 @@ export default function VmFleetAndSsh({
                             type="button"
                             disabled={migratingToCloudRun || !migrateForm.serviceName}
                             onClick={() => handleExecuteVmToCloudRunMigration(vm)}
-                            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer disabled:opacity-50"
                           >
                             {migratingToCloudRun ? (
                               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -8578,7 +8578,7 @@ export default function VmFleetAndSsh({
                       </div>
 
                       {migrationError && (
-                        <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-500">
+                        <div className="p-4.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-500">
                           {migrationError}
                         </div>
                       )}
@@ -8625,7 +8625,7 @@ export default function VmFleetAndSsh({
                                 </span>
                               )}
                               {migrationResult.canaryVerification && (
-                                <span className="inline-block ml-1.5 px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[10px]">
+                                <span className="inline-block ml-1.5 px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[11px]">
                                   Canary Probe: HTTP {migrationResult.canaryVerification.httpStatus} ({migrationResult.canaryVerification.latencyMs}ms) Verified
                                 </span>
                               )}
@@ -8654,7 +8654,7 @@ export default function VmFleetAndSsh({
                               <button
                                 type="button"
                                 onClick={() => onSelectTab('CLOUD_STORAGE')}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer"
                               >
                                 <HardDrive className="w-3 h-3" />
                                 <span>Inspect Disk Bucket</span>
@@ -8703,7 +8703,7 @@ export default function VmFleetAndSsh({
                               type="button"
                               disabled={isBusy}
                               onClick={() => handlePowerAction(vm, 'RESUME')}
-                              className="inline-flex items-center gap-1 bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-md text-xs font-semibold transition-colors disabled:opacity-50"
+                              className="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-md text-xs font-semibold transition-colors disabled:opacity-50"
                             >
                               <Play className="w-3 h-3 fill-current" />
                               <span>Resume VM</span>
@@ -8714,7 +8714,7 @@ export default function VmFleetAndSsh({
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => handlePowerAction(vm, 'START')}
-                                className="inline-flex items-center gap-1 bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-md text-xs font-semibold transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-md text-xs font-semibold transition-colors disabled:opacity-50"
                               >
                                 <Play className="w-3 h-3 fill-current" />
                                 <span>

@@ -1421,7 +1421,7 @@ export function LivePricingCatalogControlBar({ projectId = '', selectedRegionId 
           <button
             type="button"
             onClick={() => setStatusBanner('')}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 text-[10px] font-bold cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 text-xs font-bold cursor-pointer shrink-0"
           >
             <X className="w-3 h-3 shrink-0" />
             <span>Dismiss</span>
@@ -4821,13 +4821,13 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3.5">
           <div className="space-y-1 max-w-4xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
                 100% LIVE PROJECT GEO-CONTROL PLANE
               </span>
               <button
                 type="button"
                 onClick={() => focusOnClientOrigin(3.2, { scrollToMap: true })}
-                className="px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 text-[10px] font-extrabold cursor-pointer transition-colors"
+                className="px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 text-xs font-extrabold cursor-pointer transition-colors"
                 title="Click to scroll and zoom the World Map directly to your live client location (IP Hidden for Privacy)"
               >
                 PROBING LIVE FROM: {liveClientOriginNode.city},{' '}
@@ -4843,7 +4843,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       scrollToMap: true,
                     })
                   }
-                  className="px-2.5 py-0.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer transition-colors"
+                  className="px-2.5 py-0.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer transition-colors"
                   title="Click to select and scroll to your fastest live GCP region on the World Map"
                 >
                   FASTEST LIVE REGION: {liveGeoTelemetry.fastestRegion.regionId} ({liveGeoTelemetry.fastestRegion.regionalRttMs || liveGeoTelemetry.fastestRegion.totalRttMs}ms Region RTT · {liveGeoTelemetry.fastestRegion.tcpMs}ms Edge TCP)
@@ -4899,7 +4899,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         </div>
 
         {/* 5-Pillar Equal-Width Navigation Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
           {[
             {
               id: 'LATENCY_PROBES',
@@ -4972,7 +4972,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         {/* TAB 01: LIVE REGIONAL TCP/TLS SOCKET LATENCY MATRIX */}
         {activeGeoTab === 'LATENCY_PROBES' && (
           <div className="space-y-3">
-            <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <strong className="text-zinc-900 dark:text-zinc-100">
                   Why <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">172.217.x.x</code> / <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">172.253.x.x</code> appears across regions:
@@ -4981,7 +4981,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 <code>172.217.0.0/16</code> &amp; <code>172.253.0.0/16</code> are{' '}
                 <strong>Public Google LLC (AS15169) Anycast GFE Edge PoPs</strong>—Google terminates TCP/TLS at your nearest edge PoP and routes over the private <strong>Jupiter Fiber Backbone</strong> to each regional control plane.
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[11px] font-bold shrink-0">
                 AS15169 Google Global Anycast GFE + Jupiter Backbone
               </span>
             </div>
@@ -5026,17 +5026,17 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       </div>
                       <div className="flex items-center gap-1">
                         {isSelected && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold">
                             SELECTED
                           </span>
                         )}
                         {isFastest && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold">
                             FASTEST
                           </span>
                         )}
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                             isSelected
                               ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300'
                               : 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
@@ -5046,13 +5046,13 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         </span>
                       </div>
                     </div>
-                    <div className="text-[10.5px] text-zinc-500 truncate">
+                    <div className="text-xs text-zinc-500 truncate">
                       {probe.city} · CFE: <strong>{probe.cfePct}%</strong>
                       {probe.distanceFromClientKm
                         ? ` · ${probe.distanceFromClientKm.toLocaleString()} km from ${liveClientOriginNode.city}`
                         : ''}
                     </div>
-                    <div className="grid grid-cols-4 gap-1 pt-1 border-t border-zinc-200/80 dark:border-zinc-800 text-[10px]">
+                    <div className="grid grid-cols-4 gap-1 pt-1 border-t border-zinc-200/80 dark:border-zinc-800 text-xs">
                       <div>
                         <span className="text-zinc-400 block">DNS</span>
                         <strong>{probe.dnsMs}ms</strong>
@@ -5072,7 +5072,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         </strong>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between gap-1 pt-1 text-[10px]">
+                    <div className="flex items-center justify-between gap-1 pt-1 text-xs">
                       <span
                         className="text-zinc-400 truncate"
                         title={`Regional SNI Host: ${probe.host || `${probe.regionId}-aiplatform.googleapis.com`} · Resolved Google Front End (GFE) Public Anycast Edge IP: ${probe.resolvedIp || 'Anycast'} (AS15169 Google LLC — outside RFC1918 172.16-31.x.x)`}
@@ -5119,21 +5119,21 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         <span className="font-extrabold text-zinc-900 dark:text-white">
                           {asset.assetType}: {asset.name}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
                           Location: {asset.location} ({asset.locationType})
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
                           {asset.sovereigntyZone}
                         </span>
                       </div>
-                      <div className="text-[10.5px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Storage/Tier: <strong>{asset.storageClass}</strong> · CLI:{' '}
                         <code>{asset.replicationCli}</code>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                           isMulti
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                             : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
@@ -5145,7 +5145,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         <button
                           type="button"
                           onClick={() => onRunInShell(asset.replicationCli)}
-                          className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                         >
                           Run in Cloud Shell
                         </button>
@@ -5184,7 +5184,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 <div className="p-3 rounded-xl bg-amber-500/[0.08] dark:bg-amber-500/[0.10] border border-amber-500/35 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9.5px] font-extrabold uppercase tracking-wider">
+                      <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
                         {pinnedList.length > 0
                           ? `${pinnedList.length} Pinned Override Bottleneck${
                               pinnedList.length > 1 ? 's' : ''
@@ -5196,7 +5196,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       </span>
                     </div>
                     {bestRegions.length > 0 && (
-                      <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
+                      <div className="flex items-center gap-1.5 flex-wrap text-xs">
                         <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
                           <Star className="w-3 h-3 shrink-0" />
                           <span>Unthrottled Full AMD+GPU Regions:</span>
@@ -5217,7 +5217,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
                   {pinnedList.length > 0 && (
                     <div className="space-y-2">
-                      <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/30 text-[10px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                      <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                         <strong className="text-blue-600 dark:text-blue-400">
                           UNDER THE HOOD · HOW QUOTA RESTORE WORKS (OFFICIAL CLOUD QUOTAS API — NO MAGIC BYPASS):
                         </strong>{' '}
@@ -5232,7 +5232,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           return (
                             <div
                               key={po.id}
-                              className="p-2.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-rose-500/40 flex flex-col justify-between gap-2"
+                              className="p-4.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-rose-500/40 flex flex-col justify-between gap-2"
                             >
                               <div className="space-y-1">
                                 <div className="flex items-center justify-between gap-2">
@@ -5241,16 +5241,16 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                                     <span className="underline">{po.effectiveLimit}</span>{' '}
                                     (Native Default is {po.defaultLimit})
                                   </span>
-                                  <span className="px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[9px] font-bold">
+                                  <span className="px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[11px] font-bold">
                                     {po.overrideSource}
                                   </span>
                                 </div>
-                                <p className="text-[10px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                                   {po.explanation}
                                 </p>
                               </div>
                               <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
-                                <span className="text-[9.5px] text-zinc-500 truncate">
+                                <span className="text-[11px] text-zinc-500 truncate">
                                   QuotaId: <code>{po.quotaId}</code>
                                 </span>
                                 <button
@@ -5265,7 +5265,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                                       targetLimit: po.defaultLimit,
                                     })
                                   }
-                                  className="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
+                                  className="px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
                                 >
                                   {isBusy
                                     ? 'Submitting QuotaPreference...'
@@ -5280,7 +5280,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   )}
 
                   {mismatches.length > 0 && (
-                    <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-amber-500/20 text-[10px] text-zinc-700 dark:text-zinc-300">
+                    <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-amber-500/20 text-xs text-zinc-700 dark:text-zinc-300">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-amber-700 dark:text-amber-300">
                           Regional AMD Asymmetries:
@@ -5335,17 +5335,17 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       </span>
                       <div className="flex items-center gap-1">
                         {isSelected && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold">
                             SELECTED
                           </span>
                         )}
                         {hasPinnedN2d && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[8.5px] font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold">
                             PINNED N2D
                           </span>
                         )}
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${
+                          className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                             totalOnDemandGpusLim > 0
                               ? 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border border-violet-500/30'
                               : 'bg-zinc-500/10 text-zinc-500'
@@ -5353,12 +5353,12 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         >
                           GPUs: {rq.totalOnDemandGpusUsed ?? 0}/{totalOnDemandGpusLim}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[9.5px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
                           {rq.status}
                         </span>
                       </div>
                     </div>
-                    <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400 space-y-0.5">
+                    <div className="text-xs text-zinc-600 dark:text-zinc-400 space-y-0.5">
                       <div>
                         vCPUs: <strong>{rq.cpusUsed}</strong> / {rq.cpusLimit}
                         {rq.preemptibleCpusLimit > 0 && (
@@ -5380,7 +5380,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
                       {/* GPU & TPU Accelerator Regional Quota Breakdown */}
                       <div className="mt-1.5 pt-1.5 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
-                        <div className="flex items-center justify-between text-[9.5px] font-extrabold text-violet-600 dark:text-violet-400">
+                        <div className="flex items-center justify-between text-xs font-extrabold text-violet-600 dark:text-violet-400">
                           <span>
                             NVIDIA GPUs (On-Demand / Spot)
                           </span>
@@ -5389,7 +5389,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             {rq.totalSpotGpusUsed ?? 0}/{totalSpotGpusLim} Spot
                           </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-1 text-[9.5px]">
+                        <div className="grid grid-cols-2 gap-1 text-xs">
                           <div className="px-1.5 py-0.5 rounded bg-violet-500/10 border border-violet-500/20 text-zinc-700 dark:text-zinc-300">
                             <span className="text-zinc-400">L4:</span>{' '}
                             <strong>
@@ -5434,7 +5434,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           </div>
                         </div>
                         {(tpuLim > 0 || (rq.a2CpusLimit ?? 0) > 0) && (
-                          <div className="flex items-center justify-between text-[9px] text-zinc-500 pt-0.5">
+                          <div className="flex items-center justify-between text-xs text-zinc-500 pt-0.5">
                             {tpuLim > 0 && (
                               <span>
                                 TPU v5e PodSlice:{' '}
@@ -5457,7 +5457,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           (rq.c2dCpusLimit ?? 0) > 0 ||
                           (rq.t2dCpusLimit ?? 0) > 0) && (
                           <div className="space-y-1 pt-1 border-t border-zinc-200/70 dark:border-zinc-800/70">
-                            <div className="flex items-center justify-between flex-wrap gap-1 text-[9px] text-amber-700 dark:text-amber-300">
+                            <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-amber-700 dark:text-amber-300">
                               <span className="font-bold">AMD EPYC vCPUs:</span>
                               <span>
                                 N2D:{' '}
@@ -5505,7 +5505,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                                     targetLimit: rq.n2dDefaultLimit || 3000,
                                   });
                                 }}
-                                className="w-full px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[9px] font-extrabold cursor-pointer text-center"
+                                className="w-full px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold cursor-pointer text-center"
                               >
                                 Request N2D Quota Restore ({rq.n2dCpusLimit} →{' '}
                                 {rq.n2dDefaultLimit || 3000} via Cloud Quotas API)
@@ -5527,7 +5527,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               scrollToMap: true,
                             });
                           }}
-                          className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[9.5px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                         >
                           Focus on Map →
                         </button>
@@ -5552,14 +5552,14 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     Live VPC Firewall Rules ({firewalls.length} Active in{' '}
                     {projectId})
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
                     compute.v1/global/firewalls · Priority 0 → 65535
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleOpenRuleInVpcStudio('')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-extrabold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                 >
                   <Shield className="w-3.5 h-3.5 shrink-0" />
                   <span>Open Full VPC &amp; Firewalls Studio</span>
@@ -5599,7 +5599,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       return (
                         <div
                           key={fw.id || fw.name}
-                          className={`p-2.5 rounded-xl border space-y-1.5 ${
+                          className={`p-4.5 rounded-xl border space-y-1.5 ${
                             isDeny
                               ? 'bg-red-500/[0.06] border-red-500/35'
                               : 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800'
@@ -5610,11 +5610,11 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               {fw.name}
                             </span>
                             <div className="flex items-center gap-1 shrink-0">
-                              <span className="px-1.5 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-[9.5px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-[11px] font-bold">
                                 P-{fw.priority ?? 1000}
                               </span>
                               <span
-                                className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${
+                                className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                                   isDeny
                                     ? 'bg-red-500/20 text-red-500'
                                     : 'bg-emerald-500/20 text-emerald-500'
@@ -5624,7 +5624,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               </span>
                             </div>
                           </div>
-                          <div className="text-[10px] text-zinc-500 truncate">
+                          <div className="text-xs text-zinc-500 truncate">
                             {fw.direction || 'INGRESS'} ·{' '}
                             <strong className="text-zinc-700 dark:text-zinc-300">
                               {portsLabel}
@@ -5632,13 +5632,13 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             · CIDR: {ranges.join(', ')}
                           </div>
                           <div className="flex items-center justify-between gap-1.5 pt-0.5">
-                            <span className="text-[9.5px] text-zinc-400">
+                            <span className="text-[11px] text-zinc-400">
                               vpc:{fw.network || 'default'}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleOpenRuleInVpcStudio(fw.name)}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 text-[9.5px] font-extrabold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold cursor-pointer"
                             >
                               <span>Inspect in VPC Studio</span>
                               <ArrowUpRight className="w-2.5 h-2.5 shrink-0" />
@@ -5675,19 +5675,19 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       </span>
                       <div className="flex items-center gap-1">
                         {isSelected && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold">
                             SELECTED
                           </span>
                         )}
-                        <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[9.5px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
                           {sn.ipCidrRange}
                         </span>
                       </div>
                     </div>
-                    <div className="text-[10px] text-zinc-500 truncate">
+                    <div className="text-xs text-zinc-500 truncate">
                       VPC: <strong>{sn.network}</strong> · Subnet: {sn.name}
                     </div>
-                    <div className="text-[10px] text-zinc-500 flex items-center justify-between pt-0.5">
+                    <div className="text-xs text-zinc-500 flex items-center justify-between pt-0.5">
                       <span>
                         GW: {sn.gatewayAddress} · PGA:{' '}
                         <strong className="text-emerald-500">
@@ -5700,7 +5700,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           e.stopPropagation();
                           focusOnRegion(sn.region, 3.2, { scrollToMap: true });
                         }}
-                        className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[9.5px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                       >
                         Focus on Map →
                       </button>
@@ -5759,7 +5759,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                         {bp.title}
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
                         {bp.estIdleCost}
                       </span>
                     </div>
@@ -5776,7 +5776,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               className="grid grid-cols-1 sm:grid-cols-12 gap-3"
             >
               <div className="sm:col-span-4">
-                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                   Stack Naming Prefix
                 </label>
                 <input
@@ -5789,7 +5789,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               </div>
 
               <div className="sm:col-span-5">
-                <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                   Target Map Region (Click any region on map or choose below)
                 </label>
                 <select
@@ -5830,7 +5830,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   {(mapStackResult.steps || []).map((st, idx) => (
                     <div
                       key={idx}
-                      className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-[11px]"
+                      className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-[11px]"
                     >
                       <div className="text-zinc-500">{st.step}</div>
                       <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
@@ -5867,7 +5867,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 <h2 className="text-sm sm:text-base font-extrabold text-zinc-950 dark:text-zinc-50">
                   Interactive 40-Region Topology Canvas &amp; Live Firewall / Socket Streamer
                 </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                   40 GCP REGIONS · 121 ZONES · {firewalls.length} LIVE VPC FIREWALL RULES
                 </span>
               </div>
@@ -5933,10 +5933,10 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 type="button"
                 data-feature-id={mode.featureId}
                 onClick={() => handleSelectSimMode(mode.id)}
-                className={`p-2.5 rounded-md border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 ${
+                className={`p-3 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 ${
                   active
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                    : 'bg-zinc-50/90 dark:bg-zinc-900/80 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 text-zinc-900 dark:text-zinc-100'
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-xs'
+                    : 'bg-zinc-50/90 dark:bg-zinc-900/80 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50 text-zinc-900 dark:text-zinc-100'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -5944,8 +5944,8 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     <span
                       className={`p-1 rounded-md shrink-0 ${
                         active
-                          ? 'bg-white/20 text-white'
-                          : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                          : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
                       }`}
                     >
                       <ModeIcon className="w-3.5 h-3.5" />
@@ -5955,7 +5955,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     </span>
                   </div>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${
                       active
                         ? 'bg-white/20 text-white'
                         : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500'
@@ -5965,7 +5965,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   </span>
                 </div>
                 <div
-                  className={`text-[10px] line-clamp-1 ${
+                  className={`text-xs line-clamp-1 ${
                     active ? 'text-blue-100' : 'text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
@@ -6003,9 +6003,9 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             liveGeoTelemetry?.liveNetworkLogEvents?.[0]?.summary || '';
 
           return (
-            <div className="px-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-[#090d16] border border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between gap-2 text-[10.5px] font-mono overflow-hidden">
+            <div className="px-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-[#090d16] border border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between gap-2 text-xs font-mono overflow-hidden">
               {/* Left: Live Telemetry Badge */}
-              <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold uppercase tracking-wide shrink-0">
+              <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold uppercase tracking-wide shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span>LIVE SOCKETS · {firewalls.length} FIREWALLS</span>
               </span>
@@ -6106,14 +6106,14 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
         {/* Left/Center 8 Columns: Full Interactive SVG World Map */}
         <div className="xl:col-span-8 bg-white dark:bg-[#05070e] border border-blue-500/30 rounded-2xl overflow-hidden shadow-2xl relative">
           {/* Structured Instrument Deck Row 1: Playback & Speed Dock | Live Probe & Shield Actions | Zoom & Cadence Dock */}
-          <div className="px-3 py-1.5 bg-zinc-50/90 dark:bg-[#090d16] border-b border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between gap-2 text-[10.5px] font-mono overflow-hidden">
+          <div className="px-3 py-1.5 bg-zinc-50/90 dark:bg-[#090d16] border-b border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between gap-2 text-xs font-mono overflow-hidden">
             {/* Left Dock: Unified Segmented Transport & Speed Controller */}
             <div className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 p-0.5 gap-0.5 shrink-0 shadow-xs">
               <button
                 type="button"
                 data-feature-id="GLOBAL_MAP_PLAY_PAUSE"
                 onClick={() => setIsRunning(!isRunning)}
-                className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md text-[10.5px] font-extrabold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md text-xs font-extrabold transition-colors cursor-pointer ${
                   isRunning
                     ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
                     : 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
@@ -6136,7 +6136,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 type="button"
                 data-feature-id="GLOBAL_MAP_CLEAR"
                 onClick={handleResetSimulation}
-                className="h-6 px-2 rounded-md text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="h-6 px-2 rounded-md text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 Clear
               </button>
@@ -6149,7 +6149,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   type="button"
                   data-feature-id="GLOBAL_MAP_SPEED"
                   onClick={() => setSimSpeed(spd)}
-                  className={`h-6 px-2 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
+                  className={`h-6 px-2 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     simSpeed === spd
                       ? 'bg-blue-600 text-white shadow-xs'
                       : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -6170,7 +6170,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   fetchLiveGeoTelemetry(true);
                   handleSelectSimMode(simMode);
                 }}
-                className="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-60 transition-colors"
+                className="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-60 transition-colors"
               >
                 {geoLoading ? (
                   <RefreshCw className="w-3 h-3 shrink-0 animate-spin" />
@@ -6186,7 +6186,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 disabled={deployingShield}
                 data-feature-id="GLOBAL_MAP_DEPLOY_SHIELD"
                 onClick={handleDeployMapShield}
-                className={`inline-flex items-center gap-1 h-6 px-2 rounded-md text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50 transition-colors ${
+                className={`inline-flex items-center gap-1 h-6 px-2 rounded-md text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 transition-colors ${
                   liveSshPublicEval.verdict === 'ALLOW'
                     ? 'bg-red-600/90 hover:bg-red-500'
                     : 'bg-emerald-600/90 hover:bg-emerald-500'
@@ -6206,7 +6206,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 disabled={deployingHttpsShield}
                 data-feature-id="GLOBAL_MAP_DEPLOY_HTTPS_RULE"
                 onClick={handleDeployMapHttpsRule}
-                className={`inline-flex items-center gap-1 h-6 px-2 rounded-md text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50 transition-colors ${
+                className={`inline-flex items-center gap-1 h-6 px-2 rounded-md text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 transition-colors ${
                   liveHttpsEdgeEval.verdict === 'ALLOW'
                     ? 'bg-amber-600/90 hover:bg-blue-500'
                     : 'bg-teal-600/90 hover:bg-blue-600'
@@ -6234,7 +6234,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 >
                   <ZoomOut className="w-3 h-3" />
                 </button>
-                <span className="px-1.5 text-[10px] font-extrabold text-blue-600 dark:text-blue-400">
+                <span className="px-1.5 text-[11px] font-extrabold text-blue-600 dark:text-blue-400">
                   {zoom.toFixed(1)}x
                 </span>
                 <button
@@ -6249,13 +6249,13 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   type="button"
                   onClick={handleResetMapCamera}
                   title="Reset Camera to Full World View (1x)"
-                  className="h-6 px-1.5 text-[9.5px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-white border-l border-zinc-200 dark:border-zinc-800 cursor-pointer"
+                  className="h-6 px-1.5 text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-white border-l border-zinc-200 dark:border-zinc-800 cursor-pointer"
                 >
                   1x
                 </button>
               </div>
 
-              <div className="inline-flex items-center h-7 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 px-1 gap-1 text-[10px]">
+              <div className="inline-flex items-center h-7 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 px-1 gap-1 text-xs">
                 <select
                   value={tickIntervalMs}
                   onChange={(e) => setTickIntervalMs(Number(e.target.value))}
@@ -6299,7 +6299,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
           </div>
 
           {/* Structured Instrument Deck Row 2: Single-Line Camera Switchboard | Lens Switchboard | Layer Switchboard */}
-          <div className="px-3 py-1.5 bg-white dark:bg-[#060911] border-b border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between gap-2 text-[10px] font-mono overflow-hidden">
+          <div className="px-3 py-1.5 bg-white dark:bg-[#060911] border-b border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between gap-2 text-xs font-mono overflow-hidden">
             {/* Left Switchboard: Segmented Continent Presets + Compact 40-Region Selector */}
             <div className="inline-flex items-center gap-1.5 shrink-0">
               <div className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/90 p-0.5 gap-0.5">
@@ -6335,7 +6335,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               <select
                 value={selectedRegionId}
                 onChange={(e) => focusOnRegion(e.target.value, 3.4)}
-                className="h-7 max-w-[195px] bg-zinc-50 dark:bg-zinc-900/90 border border-blue-500/40 text-blue-700 dark:text-blue-300 rounded-lg px-2 text-[10px] font-bold cursor-pointer truncate"
+                className="h-7 max-w-[195px] bg-zinc-50 dark:bg-zinc-900/90 border border-blue-500/40 text-blue-700 dark:text-blue-300 rounded-lg px-2 text-xs font-bold cursor-pointer truncate"
                 title="Select any of the 40 GCP Regions to zoom directly to it"
               >
                 {[
@@ -6365,7 +6365,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* Center Switchboard: Segmented Map Lens Selector */}
             <div className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/90 p-0.5 gap-0.5 shrink-0">
-              <span className="px-1.5 text-[9px] uppercase tracking-wider text-zinc-400 font-bold">
+              <span className="px-1.5 text-[11px] uppercase tracking-wider text-zinc-400 font-bold">
                 Lens
               </span>
               {[
@@ -6419,7 +6419,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* Right Switchboard: Segmented Topology Layer Toggles */}
             <div className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/90 p-0.5 gap-0.5 shrink-0">
-              <span className="px-1.5 text-[9px] uppercase tracking-wider text-zinc-400 font-bold">
+              <span className="px-1.5 text-[11px] uppercase tracking-wider text-zinc-400 font-bold">
                 Layers
               </span>
               <button
@@ -6513,7 +6513,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
           </div>
 
           {/* Structured Instrument Deck Row 3: Subsea Laser Selectors (Left) | ALLOW/BLOCK/FIBER Telemetry Dock (Center) | Fiber RTT Readout (Right) */}
-          <div className="px-3 py-1.5 bg-amber-500/5 dark:bg-[#080b14] border-b border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between gap-2 text-[10px] font-mono overflow-hidden">
+          <div className="px-3 py-1.5 bg-amber-500/5 dark:bg-[#080b14] border-b border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between gap-2 text-xs font-mono overflow-hidden">
             {/* Left Dock: Point-to-Point Subsea Fiber Laser Toggle + Selectors */}
             <div className="inline-flex items-center gap-1.5 shrink-0">
               <button
@@ -6521,7 +6521,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 data-feature-id="GLOBAL_MAP_FIBER_LASER"
                 onClick={() => setRouteAnalyzerEnabled((prev) => !prev)}
                 title="Click to toggle the Point-to-Point Subsea Fiber Laser trajectory on the World Map"
-                className={`inline-flex items-center gap-1 h-6 px-2 rounded-md border font-extrabold uppercase tracking-wider text-[9px] cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1 h-6 px-2 rounded-md border font-extrabold uppercase tracking-wider text-[11px] cursor-pointer transition-colors ${
                   routeAnalyzerEnabled
                     ? 'bg-amber-500/20 border-amber-500/40 text-amber-700 dark:text-amber-300'
                     : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-800 text-zinc-400'
@@ -6537,7 +6537,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   if (!routeAnalyzerEnabled) setRouteAnalyzerEnabled(true);
                 }}
                 data-feature-id="GLOBAL_MAP_FIBER_LASER"
-                className={`h-6 w-[162px] bg-white dark:bg-zinc-900 border rounded-md px-1.5 text-[10px] font-semibold cursor-pointer truncate transition-opacity ${
+                className={`h-6 w-[162px] bg-white dark:bg-zinc-900 border rounded-md px-1.5 text-xs font-semibold cursor-pointer truncate transition-opacity ${
                   routeAnalyzerEnabled
                     ? 'border-amber-500/40 text-amber-800 dark:text-amber-200'
                     : 'border-zinc-300 dark:border-zinc-800 text-zinc-400 opacity-60'
@@ -6569,7 +6569,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   if (!routeAnalyzerEnabled) setRouteAnalyzerEnabled(true);
                 }}
                 data-feature-id="GLOBAL_MAP_FIBER_LASER"
-                className={`h-6 w-[162px] bg-white dark:bg-zinc-900 border rounded-md px-1.5 text-[10px] font-semibold cursor-pointer truncate transition-opacity ${
+                className={`h-6 w-[162px] bg-white dark:bg-zinc-900 border rounded-md px-1.5 text-xs font-semibold cursor-pointer truncate transition-opacity ${
                   routeAnalyzerEnabled
                     ? 'border-amber-500/40 text-amber-800 dark:text-amber-200'
                     : 'border-zinc-300 dark:border-zinc-800 text-zinc-400 opacity-60'
@@ -6644,7 +6644,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
           >
             {/* Live On-Canvas Probe & Action Status HUD (Immediately Visible While Viewing the Map) */}
             {mapProbeBanner && (
-              <div className="absolute top-2.5 left-3 z-20 pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/90 border border-emerald-500/60 text-emerald-200 text-[10.5px] font-bold shadow-lg backdrop-blur-md">
+              <div className="absolute top-2.5 left-3 z-20 pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/90 border border-emerald-500/60 text-emerald-200 text-xs font-bold shadow-lg backdrop-blur-md">
                 {geoLoading ? (
                   <RefreshCw className="w-3.5 h-3.5 text-emerald-400 animate-spin shrink-0" />
                 ) : (
@@ -6657,7 +6657,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     e.stopPropagation();
                     setMapProbeBanner(null);
                   }}
-                  className="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 text-[9.5px] cursor-pointer"
+                  className="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 text-xs cursor-pointer"
                 >
                   ×
                 </button>
@@ -6674,7 +6674,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       e.stopPropagation();
                       handleReleaseMapSelection();
                     }}
-                    className="px-2.5 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold cursor-pointer backdrop-blur-md"
+                    className="px-2.5 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer backdrop-blur-md"
                   >
                     Unselect {selectedRegion.name}
                   </button>
@@ -6686,7 +6686,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       e.stopPropagation();
                       handleResetMapCamera();
                     }}
-                    className="px-2.5 py-1 rounded-md bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-blue-700 dark:text-blue-300 text-[10px] font-bold cursor-pointer backdrop-blur-md"
+                    className="px-2.5 py-1 rounded-md bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-blue-700 dark:text-blue-300 text-xs font-bold cursor-pointer backdrop-blur-md"
                   >
                     Reset View (1.0x)
                   </button>
@@ -6696,7 +6696,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* Chaos Outage Active Alert Pill */}
             {(severedRegions.length > 0 || severedZones.length > 0) && (
-              <div className="absolute top-11 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-lg bg-red-500/10 dark:bg-red-950/90 border border-red-500 text-red-800 dark:text-red-200 text-[10px] font-bold shadow-lg">
+              <div className="absolute top-11 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-lg bg-red-500/10 dark:bg-red-950/90 border border-red-500 text-red-800 dark:text-red-200 text-xs font-bold shadow-lg">
                 <AlertTriangle className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 animate-bounce" />
                 <span>
                   CHAOS MODE: {severedRegions.length} Region(s), {severedZones.length}{' '}
@@ -8209,7 +8209,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             </svg>
 
             {/* Bottom Map Legend Bar */}
-            <div className="absolute bottom-2.5 left-3 right-3 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-950/85 backdrop-blur-md border border-zinc-200 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-zinc-400">
+            <div className="absolute bottom-2.5 left-3 right-3 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-950/85 backdrop-blur-md border border-zinc-200 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
               <div className="flex items-center gap-3 flex-wrap">
                 <span className="flex items-center gap-1 text-amber-500 dark:text-amber-300 font-bold">
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
@@ -8276,10 +8276,10 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             ).length;
 
             return (
-              <div className="px-3 py-2 bg-emerald-500/[0.06] dark:bg-[#06111a] border-t border-zinc-200 dark:border-zinc-800/90 font-mono text-[10.5px] space-y-1.5">
+              <div className="px-3 py-2 bg-emerald-500/[0.06] dark:bg-[#06111a] border-t border-zinc-200 dark:border-zinc-800/90 font-mono text-xs space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 font-extrabold text-[9.5px]">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 font-extrabold text-[11px]">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                       <Terminal className="w-3 h-3" />
                       <span>
@@ -8315,7 +8315,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       <button
                         type="button"
                         onClick={() => focusOnRegion(primaryVm.region, 3.0)}
-                        className="h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-[9.5px] cursor-pointer"
+                        className="h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs cursor-pointer"
                       >
                         Focus VM Region ({primaryVm.region})
                       </button>
@@ -8330,7 +8330,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           block: 'center',
                         });
                       }}
-                      className="h-6 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[9.5px] cursor-pointer"
+                      className="h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs cursor-pointer"
                     >
                       Inspect All ({sshLogs.length}) SSH Logs
                     </button>
@@ -8338,7 +8338,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       type="button"
                       disabled={geoLoading}
                       onClick={() => fetchLiveGeoTelemetry(true, null, true)}
-                      className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-extrabold text-[9.5px] cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-extrabold text-xs cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`w-3 h-3 ${geoLoading ? 'animate-spin' : ''}`}
@@ -8423,14 +8423,14 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             }
                           }}
                           title={`${ev.summary}\nRaw /var/log/auth.log: ${ev.rawLine}\nClick to fire & inspect this SSH trajectory arc on the World Map`}
-                          className={`shrink-0 inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[9.5px] font-bold cursor-pointer transition-colors ${
+                          className={`shrink-0 inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs font-bold cursor-pointer transition-colors ${
                             isAllow
                               ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
                               : 'bg-red-500/10 border-red-500/35 text-red-700 dark:text-red-300 hover:bg-red-500/20'
                           }`}
                         >
                           <span
-                            className={`px-1 rounded text-[8.5px] font-extrabold ${
+                            className={`px-1 rounded text-xs font-extrabold ${
                               isAllow
                                 ? 'bg-emerald-500/25 text-emerald-600 dark:text-emerald-200'
                                 : 'bg-red-500/25 text-red-600 dark:text-red-200'
@@ -8520,17 +8520,17 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     type="button"
                     data-feature-id={tab.featureId}
                     onClick={() => setActive10xDockTab(tab.id)}
-                    className={`flex items-center justify-between gap-1.5 h-8.5 px-2.5 rounded-md text-[10.5px] font-extrabold transition-all cursor-pointer min-w-0 ${
+                    className={`flex items-center justify-between gap-1.5 h-8.5 px-2.5 rounded-md border text-xs font-extrabold transition-all cursor-pointer min-w-0 ${
                       isActive
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-xs'
+                        : 'border-transparent text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span
                         className={`inline-flex items-center justify-center w-5 h-5 rounded-md shrink-0 ${
                           isActive
-                            ? 'bg-white/20 text-white'
+                            ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
                             : 'bg-zinc-100 dark:bg-zinc-800/90 ' + tab.iconTone
                         }`}
                       >
@@ -8539,7 +8539,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       <span className="truncate">{tab.label}</span>
                     </div>
                     <span
-                      className={`shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${
+                      className={`shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                         isActive ? 'bg-white/20 text-white' : tab.badgeColor
                       }`}
                     >
@@ -8552,13 +8552,13 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* Plain-English Jargon & Badge Decoder Toggle Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 10x Orbital Command Dock · Live VPC Firewall Evaluation, Failover Teleporter &amp; Cloud Audit Time-Machine
               </span>
               <button
                 type="button"
                 onClick={() => setShowJargonGuide((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[10px] font-extrabold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-extrabold transition-colors cursor-pointer ${
                   showJargonGuide
                     ? 'bg-amber-500/20 border-amber-500/50 text-amber-700 dark:text-amber-300'
                     : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-blue-600 dark:text-blue-400 hover:border-blue-500/40'
@@ -8574,7 +8574,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             </div>
 
             {showJargonGuide && (
-              <div className="p-3 rounded-xl bg-amber-500/[0.07] dark:bg-amber-950/25 border border-amber-500/35 space-y-2.5 text-[10px]">
+              <div className="p-3 rounded-xl bg-amber-500/[0.07] dark:bg-amber-950/25 border border-amber-500/35 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2 border-b border-amber-500/20 pb-1.5">
                   <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
                     <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -8591,7 +8591,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  <div className="p-2 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
+                  <div className="p-4 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
                     <div className="inline-flex items-center gap-1 font-extrabold text-emerald-600 dark:text-emerald-400">
                       <Star className="w-3 h-3 shrink-0" />
                       <span>WINNER (1st Matching Rule)</span>
@@ -8601,7 +8601,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     </p>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
+                  <div className="p-4 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
                     <div className="font-extrabold text-amber-600 dark:text-amber-400">
                       SHADOWED (Overridden Rule)
                     </div>
@@ -8610,7 +8610,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     </p>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
+                  <div className="p-4 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
                     <div className="font-extrabold text-zinc-700 dark:text-zinc-200">
                       PORT SKIP &amp; CIDR SKIP
                     </div>
@@ -8619,7 +8619,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     </p>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
+                  <div className="p-4 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
                     <div className="font-extrabold text-blue-600 dark:text-blue-400">
                       P-0 &rarr; P-65535 (Priority Order)
                     </div>
@@ -8628,7 +8628,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     </p>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
+                  <div className="p-4 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
                     <div className="font-extrabold text-violet-600 dark:text-violet-400">
                       IAP (35.235.240.0/20) &amp; GFE
                     </div>
@@ -8637,7 +8637,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     </p>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
+                  <div className="p-4 rounded-lg bg-white/85 dark:bg-zinc-950/85 border border-zinc-200 dark:border-zinc-800">
                     <div className="font-extrabold text-emerald-600 dark:text-emerald-400">
                       % CFE, gCO2eq/kWh &amp; Fiber RTT
                     </div>
@@ -8656,12 +8656,12 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               <div className="space-y-2">
                 <form
                   onSubmit={handleFireCustomPacket}
-                  className="p-2 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2"
+                  className="p-4 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2"
                 >
                   {/* Quick Scenario Presets Row */}
                   <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-zinc-100 dark:border-zinc-800/80">
                     <div className="inline-flex items-center gap-1 flex-wrap">
-                      <span className="text-[9.5px] uppercase font-bold text-zinc-400 mr-1">
+                      <span className="text-[11px] uppercase font-bold text-zinc-400 mr-1">
                         1-Tap Packet Presets:
                       </span>
                       {[
@@ -8698,7 +8698,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             setCustomProtocol(preset.proto);
                             setCustomPort(preset.port);
                           }}
-                          className={`h-6 px-2 rounded-md text-[9.5px] font-bold border transition-colors cursor-pointer ${
+                          className={`h-6 px-2 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
                             customOriginId === preset.orig &&
                             customProtocol === preset.proto &&
                             Number(customPort) === preset.port
@@ -8710,7 +8710,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         </button>
                       ))}
                     </div>
-                    <span className="text-[9.5px] text-zinc-400">
+                    <span className="text-[11px] text-zinc-400">
                       Evaluates every VPC rule in priority order (0 → 65535)
                     </span>
                   </div>
@@ -8721,7 +8721,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     <select
                       value={customOriginId}
                       onChange={(e) => setCustomOriginId(e.target.value)}
-                      className="h-7 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-lg px-2 text-[10.5px] font-bold"
+                      className="h-7 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-lg px-2 text-xs font-bold"
                     >
                       {effectiveClientOrigins.map((o) => (
                         <option key={o.id} value={o.id}>
@@ -8735,7 +8735,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     <select
                       value={customTargetRegionId}
                       onChange={(e) => setCustomTargetRegionId(e.target.value)}
-                      className="h-7 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-lg px-2 text-[10.5px] font-bold"
+                      className="h-7 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-lg px-2 text-xs font-bold"
                     >
                       {GCP_GLOBAL_REGIONS.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -8747,7 +8747,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     <select
                       value={customProtocol}
                       onChange={(e) => setCustomProtocol(e.target.value)}
-                      className="h-7 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-lg px-2 text-[10.5px] font-bold"
+                      className="h-7 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-lg px-2 text-xs font-bold"
                     >
                       <option value="tcp">TCP</option>
                       <option value="udp">UDP</option>
@@ -8759,7 +8759,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       disabled={customProtocol === 'icmp'}
                       value={customPort}
                       onChange={(e) => setCustomPort(Number(e.target.value))}
-                      className="h-7 w-18 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-lg px-2 text-[10.5px] font-bold disabled:opacity-40"
+                      className="h-7 w-18 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-lg px-2 text-xs font-bold disabled:opacity-40"
                       placeholder="Port"
                     />
                   </div>
@@ -8767,7 +8767,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   <div className="flex items-center gap-1.5">
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1 h-7 bg-blue-600 hover:bg-blue-500 text-white font-extrabold px-2.5 rounded-md text-[10.5px] cursor-pointer shadow-xs"
+                      className="inline-flex items-center gap-1 h-7 bg-blue-600 hover:bg-blue-500 text-white font-extrabold px-2.5 rounded-md text-xs cursor-pointer shadow-xs"
                     >
                       <Send className="w-3 h-3" />
                       <span>Fire Packet on Map</span>
@@ -8786,7 +8786,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               customPacketXRay.winningRule.name
                             )
                           }
-                          className="inline-flex items-center gap-1 h-7 bg-amber-600 hover:bg-amber-500 text-white font-extrabold px-2.5 rounded-md text-[10px] cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 h-7 bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-2.5 rounded-md text-xs cursor-pointer disabled:opacity-50"
                         >
                           <Lock className="w-3 h-3" />
                           <span>
@@ -8806,7 +8806,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             : 'ALLOW'
                         )
                       }
-                      className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-white font-extrabold text-[10px] cursor-pointer disabled:opacity-50 ${
+                      className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-white font-extrabold text-xs cursor-pointer disabled:opacity-50 ${
                         customPacketXRay.verdict === 'ALLOW'
                           ? 'bg-red-600 hover:bg-red-500'
                           : 'bg-emerald-600 hover:bg-emerald-500'
@@ -8828,11 +8828,11 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 </form>
 
                 {/* Winning Verdict + Shadowed Rule Warning + Priority 0 -> 65535 Waterfall Strip */}
-                <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2">
+                <div className="p-4.5 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                           customPacketXRay.verdict === 'ALLOW'
                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40'
                             : 'bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/40'
@@ -8864,7 +8864,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             customPacketXRay.winningRule?.name
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-blue-600 dark:text-blue-300 text-[9.5px] font-extrabold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-blue-600 dark:text-blue-300 text-xs font-extrabold cursor-pointer"
                       >
                         <Shield className="w-3 h-3 shrink-0" />
                         <span>Open Rule in VPC &amp; Firewalls Studio</span>
@@ -8873,7 +8873,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     </div>
 
                     {customPacketXRay.shadowedRules.length > 0 && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
                         <Zap className="w-3 h-3 shrink-0" />
                         <span>
                           Shadows {customPacketXRay.shadowedRules.length}{' '}
@@ -8889,7 +8889,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   {/* Step-by-Step Priority 0 -> 65535 Rule Evaluation Vertical Scrollable List */}
                   <div className="pt-1.5 border-t border-zinc-100 dark:border-zinc-800/80 space-y-1.5">
                     {/* Always-Visible Badge Key Strip */}
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800/80 text-[9px] text-zinc-500 dark:text-zinc-400">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800/80 text-xs text-zinc-500 dark:text-zinc-400">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-extrabold uppercase text-zinc-400">
                           Badge Key:
@@ -8927,7 +8927,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           <div
                             key={`${step.name}-${step.priority}-${idx}`}
                             title={step.reason}
-                            className={`w-full px-2.5 py-1.5 rounded-lg border text-[10px] flex items-center justify-between gap-2 ${
+                            className={`w-full px-2.5 py-1.5 rounded-lg border text-xs flex items-center justify-between gap-2 ${
                               isWinner
                                 ? step.action === 'ALLOW'
                                   ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-200 font-extrabold shadow-xs'
@@ -8938,25 +8938,25 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             }`}
                           >
                             <div className="min-w-0 flex items-center gap-2 flex-wrap">
-                              <span className="shrink-0 w-5 text-right text-[9px] opacity-60">
+                              <span className="shrink-0 w-5 text-right text-[11px] opacity-60">
                                 #{idx + 1}
                               </span>
-                              <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-black/15 dark:bg-white/10 font-mono font-extrabold text-[9.5px]">
+                              <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-black/15 dark:bg-white/10 font-mono font-extrabold text-[11px]">
                                 P-{step.priority}
                               </span>
                               <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                                 {step.name}
                               </span>
-                              <span className="opacity-80 text-[9.5px]">
+                              <span className="opacity-80 text-[11px]">
                                 [{step.action} · {step.portsSummary} · CIDR:{' '}
                                 {(step.sourceRanges || []).join(', ')}]
                               </span>
                             </div>
                             <div className="shrink-0 flex items-center gap-2">
-                              <span className="hidden md:inline text-[9px] opacity-75 truncate max-w-64">
+                              <span className="hidden md:inline text-[11px] opacity-75 truncate max-w-64">
                                 {step.reason}
                               </span>
-                              <span className="shrink-0 inline-flex items-center gap-1 uppercase text-[8.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
+                              <span className="shrink-0 inline-flex items-center gap-1 uppercase text-[11px] font-extrabold px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
                                 {isWinner ? (
                                   <>
                                     <Star className="w-2.5 h-2.5 shrink-0" />
@@ -9012,11 +9012,11 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 const runList = overview?.cloudRunServices || [];
 
                 return (
-                  <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2">
+                  <div className="p-4.5 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                             severedRegions.includes(srcReg.id)
                               ? 'bg-red-500/20 text-red-500 border border-red-500/40 animate-pulse'
                               : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40'
@@ -9052,7 +9052,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         <button
                           type="button"
                           onClick={() => toggleSeverRegion(srcReg.id)}
-                          className={`h-7 px-2.5 rounded-md text-[10px] font-extrabold text-white cursor-pointer ${
+                          className={`h-7 px-2.5 rounded-md text-xs font-extrabold text-white cursor-pointer ${
                             severedRegions.includes(srcReg.id)
                               ? 'bg-emerald-600 hover:bg-emerald-500'
                               : 'bg-red-600 hover:bg-red-500'
@@ -9073,7 +9073,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             onChange={(e) =>
                               setSelectedTeleportServiceName(e.target.value)
                             }
-                            className="h-7 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2 text-[10px] font-bold text-zinc-800 dark:text-zinc-200"
+                            className="h-7 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2 text-xs font-bold text-zinc-800 dark:text-zinc-200"
                           >
                             {runList.map((svc) => (
                               <option key={svc.name} value={svc.name}>
@@ -9089,7 +9089,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           onClick={() =>
                             handleTeleportFailoverService(srcReg.id, dstReg.id)
                           }
-                          className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50 shadow-xs"
+                          className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-xs"
                         >
                           <Sparkles className="w-3 h-3" />
                           <span>
@@ -9110,11 +9110,11 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             {/* PILLAR 3: REAL CLOUD AUDIT & NETWORK TIME-MACHINE SCRUBBER      */}
             {/* =============================================================== */}
             {active10xDockTab === 'AUDIT_TIME_MACHINE' && (
-              <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+              <div className="p-4.5 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                   <div className="min-w-0 flex-1 flex items-center gap-2 overflow-hidden">
                     <span
-                      className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-extrabold text-[10px] ${
+                      className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-extrabold text-[11px] ${
                         isLogFeedLocked
                           ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40'
                           : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 animate-pulse'
@@ -9150,7 +9150,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       )}
                     </span>
                     {bufferedLogCount > 0 && (
-                      <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 font-extrabold text-[9px]">
+                      <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 font-extrabold text-[11px]">
                         +{bufferedLogCount} new buffered
                       </span>
                     )}
@@ -9189,7 +9189,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     <button
                       type="button"
                       onClick={() => setLogsPaused((p) => !p)}
-                      className={`shrink-0 inline-flex items-center gap-1 h-6 px-2 rounded font-extrabold text-[10px] cursor-pointer border transition-colors ${
+                      className={`shrink-0 inline-flex items-center gap-1 h-6 px-2 rounded font-extrabold text-xs cursor-pointer border transition-colors ${
                         logsPaused
                           ? 'bg-amber-500/20 border-amber-500/40 text-amber-700 dark:text-amber-300'
                           : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:border-amber-500/40'
@@ -9222,7 +9222,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           );
                         }
                       }}
-                      className="shrink-0 inline-flex items-center gap-0.5 h-6 px-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-bold text-[10px] disabled:opacity-40 cursor-pointer"
+                      className="shrink-0 inline-flex items-center gap-0.5 h-6 px-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-bold text-xs disabled:opacity-40 cursor-pointer"
                     >
                       <ChevronLeft className="w-3 h-3 shrink-0" />
                       <span>Prev</span>
@@ -9264,7 +9264,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           );
                         }
                       }}
-                      className="shrink-0 inline-flex items-center gap-0.5 h-6 px-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-bold text-[10px] disabled:opacity-40 cursor-pointer"
+                      className="shrink-0 inline-flex items-center gap-0.5 h-6 px-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-bold text-xs disabled:opacity-40 cursor-pointer"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-3 h-3 shrink-0" />
@@ -9273,9 +9273,9 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       type="button"
                       disabled={!isLogFeedLocked}
                       onClick={handleResumeLiveStream}
-                      className={`shrink-0 h-6 w-22 rounded font-extrabold text-[10px] text-center transition-colors ${
+                      className={`shrink-0 h-6 w-22 rounded font-extrabold text-xs text-center transition-colors ${
                         isLogFeedLocked
-                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer'
+                          ? 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer'
                           : 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-400 opacity-50 cursor-default'
                       }`}
                     >
@@ -9286,7 +9286,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
                 {/* Forensic Event Inspector Drawer (Opens immediately when clicking any "Inspect ->" row) */}
                 {timeMachineActiveEvent && (
-                  <div className="p-2.5 rounded-xl bg-sky-500/[0.08] dark:bg-sky-950/35 border border-sky-500/40 space-y-2 text-[10px]">
+                  <div className="p-4.5 rounded-xl bg-sky-500/[0.08] dark:bg-sky-950/35 border border-sky-500/40 space-y-2 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-600 dark:text-sky-300 border border-sky-500/40 font-extrabold">
@@ -9326,7 +9326,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               timeMachineActiveEvent
                             )
                           }
-                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[9.5px] cursor-pointer shadow-xs"
+                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs cursor-pointer shadow-xs"
                         >
                           <Rocket className="w-3 h-3 shrink-0" />
                           <span>Open in Cloud Logs Explorer</span>
@@ -9335,7 +9335,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         <button
                           type="button"
                           onClick={() => setShowForensicDeepDiveModal(true)}
-                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-[9.5px] cursor-pointer"
+                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs cursor-pointer"
                         >
                           <FileText className="w-3 h-3 shrink-0" />
                           <span>Full Raw JSON &amp; Rule Trace</span>
@@ -9348,7 +9348,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               'md'
                             )
                           }
-                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-800 dark:text-amber-300 font-extrabold text-[9.5px] cursor-pointer"
+                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-800 dark:text-amber-300 font-extrabold text-xs cursor-pointer"
                         >
                           <Download className="w-3 h-3 shrink-0" />
                           <span>Export Report (.md)</span>
@@ -9365,7 +9365,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               }
                             )
                           }
-                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-[9.5px] cursor-pointer"
+                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs cursor-pointer"
                         >
                           <Shield className="w-3 h-3 shrink-0" />
                           <span>VPC Rule Studio</span>
@@ -9378,7 +9378,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               scrollToMap: true,
                             })
                           }
-                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-[9.5px] cursor-pointer"
+                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs cursor-pointer"
                         >
                           <Target className="w-3 h-3 shrink-0" />
                           <span>Zoom Map to {timeMachineActiveEvent.regionId} (3.4x)</span>
@@ -9395,7 +9395,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             setCustomPort(timeMachineActiveEvent.port || 443);
                             setActive10xDockTab('FIREWALL_XRAY');
                           }}
-                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-violet-600 hover:bg-violet-500 text-white font-extrabold text-[9.5px] cursor-pointer"
+                          className="inline-flex items-center gap-1 h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs cursor-pointer"
                         >
                           <Microscope className="w-3 h-3 shrink-0" />
                           <span>Trace in Firewall X-Ray (Pillar 1)</span>
@@ -9403,7 +9403,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         <button
                           type="button"
                           onClick={handleResumeLiveStream}
-                          className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-extrabold text-[9.5px] cursor-pointer"
+                          className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-extrabold text-xs cursor-pointer"
                         >
                           <X className="w-3 h-3 shrink-0" />
                           <span>Close Inspector</span>
@@ -9412,28 +9412,28 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1 border-t border-sky-500/20">
-                      <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[9px] uppercase text-zinc-400 font-bold">
+                      <div className="p-4 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
+                        <div className="text-xs uppercase text-zinc-400 font-bold">
                           1. Source Origin &amp; IP
                         </div>
                         <div className="font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                           {timeMachineActiveEvent.sourceIp || 'edge'}
                         </div>
-                        <div className="text-[9.5px] text-zinc-500 truncate">
+                        <div className="text-xs text-zinc-500 truncate">
                           {timeMachineActiveEvent.sourceLabel ||
                             liveClientOriginNode.city}
                         </div>
                       </div>
 
-                      <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[9px] uppercase text-zinc-400 font-bold">
+                      <div className="p-4 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
+                        <div className="text-xs uppercase text-zinc-400 font-bold">
                           2. Target Region &amp; Port
                         </div>
                         <div className="font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                           {timeMachineActiveEvent.regionId} (
                           {timeMachineActiveEvent.regionCity || 'GCP Region'})
                         </div>
-                        <div className="text-[9.5px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           Zone:{' '}
                           {timeMachineActiveEvent.targetZone ||
                             `${timeMachineActiveEvent.regionId}-a`}{' '}
@@ -9445,21 +9445,21 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         </div>
                       </div>
 
-                      <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[9px] uppercase text-zinc-400 font-bold">
+                      <div className="p-4 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
+                        <div className="text-xs uppercase text-zinc-400 font-bold">
                           3. Matched Rule / Cipher / Audit
                         </div>
                         <div className="font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5 truncate">
                           {timeMachineActiveEvent.ruleName ||
                             timeMachineActiveEvent.category}
                         </div>
-                        <div className="text-[9.5px] text-zinc-500 truncate">
+                        <div className="text-xs text-zinc-500 truncate">
                           {timeMachineActiveEvent.summary}
                         </div>
                       </div>
 
-                      <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[9px] uppercase text-zinc-400 font-bold">
+                      <div className="p-4 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
+                        <div className="text-xs uppercase text-zinc-400 font-bold">
                           4. Measured Latency &amp; Priority
                         </div>
                         <div className="font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
@@ -9467,7 +9467,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             computeRegionLiveRttMs(selectedRegion)}
                           ms RTT
                         </div>
-                        <div className="text-[9.5px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           Priority: P-
                           {timeMachineActiveEvent.priority ??
                             inspectedForensicBundle?.firewallTrace?.winningRule
@@ -9478,7 +9478,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       </div>
                     </div>
                     {timeMachineActiveEvent.rawLine && (
-                      <div className="p-2 rounded-lg bg-zinc-950 text-emerald-300 border border-emerald-500/30 text-[9.5px] font-mono overflow-x-auto">
+                      <div className="p-4 rounded-lg bg-zinc-950 text-emerald-300 border border-emerald-500/30 text-xs font-mono overflow-x-auto">
                         <span className="text-zinc-400 font-bold mr-2">
                           Raw VM /var/log/auth.log:
                         </span>
@@ -9496,7 +9496,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[9px] font-extrabold uppercase tracking-wider text-zinc-400">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">
                         Chronological Event Stream (
                         {filteredTimeMachineEvents.length} shown):
                       </span>
@@ -9545,9 +9545,9 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           type="button"
                           data-feature-id={`GLOBAL_MAP_TM_FILTER_${f.id}`}
                           onClick={() => setTimeMachineFilter(f.id)}
-                          className={`px-2 py-0.5 rounded text-[9px] font-extrabold cursor-pointer border transition-colors ${
+                          className={`px-2 py-0.5 rounded text-xs font-extrabold cursor-pointer border transition-colors ${
                             timeMachineFilter === f.id
-                              ? 'bg-sky-500/20 border-sky-400 text-sky-600 dark:text-sky-300'
+                              ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                               : 'bg-zinc-100 dark:bg-zinc-800/70 border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
                           }`}
                         >
@@ -9556,7 +9556,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-2 text-[9px] font-extrabold text-zinc-400">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-zinc-400">
                       <span className="inline-flex items-center gap-1">
                         {isHoveringLogList ? (
                           <>
@@ -9600,20 +9600,20 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           key={ev.id}
                           type="button"
                           onClick={() => handleInspectEvent(ev, idx)}
-                          className={`w-full px-2.5 py-1.5 rounded-md border text-[10px] font-bold transition-all cursor-pointer flex items-center justify-between gap-2 text-left ${
+                          className={`w-full px-2.5 py-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer flex items-center justify-between gap-2 text-left ${
                             active
-                              ? 'bg-sky-500/20 border-sky-400 text-sky-700 dark:text-sky-200 shadow-xs ring-1 ring-sky-400/50'
+                              ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-xs'
                               : isLiveHead
                               ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-zinc-50 dark:bg-zinc-950/70 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-sky-500/40'
+                              : 'bg-zinc-50 dark:bg-zinc-950/70 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/40'
                           }`}
                         >
                           <div className="min-w-0 flex items-center gap-2 overflow-hidden">
-                            <span className="shrink-0 w-6 text-right text-[9px] text-zinc-400">
+                            <span className="shrink-0 w-6 text-right text-[11px] text-zinc-400">
                               #{idx + 1}
                             </span>
                             <span
-                              className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-extrabold ${
+                              className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                                 ev.verdict === 'ALLOW'
                                   ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30'
                                   : 'bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/30'
@@ -9631,10 +9631,10 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                                 </>
                               )}
                             </span>
-                            <span className="shrink-0 text-[9.5px] text-zinc-400">
+                            <span className="shrink-0 text-[11px] text-zinc-400">
                               [{ev.timestamp}]
                             </span>
-                            <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[9px]">
+                            <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[11px]">
                               {ev.category}
                             </span>
                             <span className="shrink-0 font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -9647,7 +9647,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           </div>
                           <div className="shrink-0 flex items-center gap-1">
                             <span
-                              className={`inline-flex items-center gap-1 text-[9px] uppercase px-2 py-0.5 rounded-full font-extrabold ${
+                              className={`inline-flex items-center gap-1 text-[11px] uppercase px-2 py-0.5 rounded-full font-extrabold ${
                                 active
                                   ? 'bg-sky-500 text-white'
                                   : isLiveHead
@@ -9687,7 +9687,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                                     handleResumeLiveStream();
                                   }
                                 }}
-                                className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 hover:bg-red-500/20 hover:text-red-500 text-zinc-700 dark:text-zinc-300 text-[9px] font-extrabold"
+                                className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 hover:bg-red-500/20 hover:text-red-500 text-zinc-700 dark:text-zinc-300 text-[11px] font-extrabold"
                               >
                                 <X className="w-2.5 h-2.5 shrink-0" />
                               </span>
@@ -9720,10 +9720,10 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   <h3 className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50">
                     {selectedRegion.name}
                   </h3>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                     {selectedRegion.cfePercent}% CFE Green Grid
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
                     GPS {selectedRegion.gpsLabel}
                   </span>
                 </div>
@@ -9740,7 +9740,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 <button
                   type="button"
                   onClick={() => focusOnRegion(selectedRegion.id, 3.6)}
-                  className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
                   <ZoomIn className="w-3 h-3" />
                   <span>Zoom to Region (3.6x)</span>
@@ -9760,7 +9760,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 (sn) => sn.region === selectedRegion.id
               );
               return (
-                <div className="p-2.5 rounded-xl bg-amber-500/[0.07] dark:bg-amber-500/[0.08] border border-amber-500/30 space-y-2 text-[10px]">
+                <div className="p-4.5 rounded-xl bg-amber-500/[0.07] dark:bg-amber-500/[0.08] border border-amber-500/30 space-y-2 text-xs">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="font-extrabold text-amber-700 dark:text-amber-300">
                       {liveClientOriginNode.city} [{liveClientOriginNode.countryCode}] ⇄{' '}
@@ -9810,7 +9810,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           </strong>
                         </div>
                       </div>
-                      <div className="text-[9.5px] text-zinc-500 dark:text-zinc-400 truncate">
+                      <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
                         GFE Edge: <code>{liveProbe.resolvedIp || 'Anycast'}</code> (Public AS15169) →{' '}
                         <code>{liveProbe.host || `${selectedRegion.id}-aiplatform.googleapis.com`}</code>
                       </div>
@@ -9857,7 +9857,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
                       {liveQuota && (
                         <div className="p-1.5 rounded bg-violet-500/10 border border-violet-500/25">
-                          <div className="flex items-center justify-between text-[9.5px] font-bold text-violet-700 dark:text-violet-300">
+                          <div className="flex items-center justify-between text-xs font-bold text-violet-700 dark:text-violet-300">
                             <span>
                               Live Regional GPU &amp; TPU Quotas ({selectedRegion.id})
                             </span>
@@ -9868,7 +9868,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               {liveQuota.totalSpotGpusLimit ?? 0}
                             </span>
                           </div>
-                          <div className="flex items-center flex-wrap gap-1.5 mt-1 text-[9.5px] text-zinc-700 dark:text-zinc-300">
+                          <div className="flex items-center flex-wrap gap-1.5 mt-1 text-xs text-zinc-700 dark:text-zinc-300">
                             <span className="px-1.5 py-0.5 rounded-full bg-white/70 dark:bg-zinc-950/70 border border-violet-500/20">
                               L4: <strong>{liveQuota.l4GpusUsed ?? 0}/{liveQuota.l4GpusLimit ?? 0}</strong>
                               {(liveQuota.spotL4GpusLimit ?? 0) > 0 && ` (Spot:${liveQuota.spotL4GpusLimit})`}
@@ -9892,7 +9892,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           {((liveQuota.n2dCpusLimit ?? 0) > 0 ||
                             (liveQuota.c2dCpusLimit ?? 0) > 0 ||
                             (liveQuota.t2dCpusLimit ?? 0) > 0) && (
-                            <div className="flex items-center flex-wrap gap-1.5 mt-1 pt-1 border-t border-violet-500/20 text-[9.5px] text-amber-800 dark:text-amber-300">
+                            <div className="flex items-center flex-wrap gap-1.5 mt-1 pt-1 border-t border-violet-500/20 text-xs text-amber-800 dark:text-amber-300">
                               <span className="font-bold">AMD EPYC vCPUs:</span>
                               <span>
                                 N2D: <strong>{liveQuota.n2dCpusUsed ?? 0}/{liveQuota.n2dCpusLimit ?? 0}</strong>
@@ -9915,7 +9915,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* Availability Zones Matrix inside Selected Region + Per-Zone Chaos Outage Toggle */}
             <div className="space-y-1.5">
-              <div className="text-[10px] font-bold uppercase text-zinc-400 flex items-center justify-between">
+              <div className="text-xs font-bold uppercase text-zinc-400 flex items-center justify-between">
                 <span>
                   Availability Zones in {selectedRegion.name} (
                   {selectedRegion.zones.length})
@@ -9960,18 +9960,18 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           {zoneName}
                         </span>
                         {isZoneDown ? (
-                          <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-500 font-extrabold">
+                          <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-500 font-extrabold">
                             OUTAGE
                           </span>
                         ) : (
                           isZoneActive && (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 font-extrabold">
+                            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 font-extrabold">
                               SELECTED
                             </span>
                           )
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 text-[10px]">
+                      <div className="flex items-center gap-1.5 text-xs">
                         {zoneVms.length > 0 ? (
                           <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold">
                             {zoneVms.length} VM{zoneVms.length === 1 ? '' : 's'}
@@ -9989,7 +9989,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             e.stopPropagation();
                             toggleSeverZone(zoneName);
                           }}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border cursor-pointer ${
+                          className={`px-1.5 py-0.5 rounded text-xs font-bold border cursor-pointer ${
                             severedZones.includes(zoneName)
                               ? 'bg-emerald-600 text-white border-emerald-500'
                               : 'bg-red-500/10 text-red-500 border-red-500/30 hover:bg-red-500/20'
@@ -10005,7 +10005,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             </div>
 
             {/* Selected Region Pricing Tier & Hardware / Service SKU Availability Badges */}
-            <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2 text-[10px]">
+            <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold uppercase text-zinc-500">
                   {selectedRegion.name} SKU & Pricing Profile
@@ -10070,7 +10070,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 <button
                   type="button"
                   onClick={() => toggleSeverRegion(selectedRegion.id)}
-                  className={`px-2 py-0.5 rounded text-[10px] font-extrabold cursor-pointer ${
+                  className={`px-2 py-0.5 rounded text-xs font-extrabold cursor-pointer ${
                     severedRegions.includes(selectedRegion.id)
                       ? 'bg-emerald-600 text-white'
                       : 'bg-red-600 hover:bg-red-700 text-white'
@@ -10083,7 +10083,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               </div>
 
               {/* Workload Hardware Requirements Toggles */}
-              <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
                 <span className="text-zinc-500 font-bold">Workload SKU:</span>
                 <button
                   type="button"
@@ -10121,7 +10121,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
               {/* Destination Region Selector */}
               <div className="space-y-1">
-                <label className="block text-[10px] text-zinc-500 uppercase font-bold">
+                <label className="block text-[11px] text-zinc-500 uppercase font-bold">
                   Evaluate Migration Target from {selectedRegion.name}:
                 </label>
                 <select
@@ -10147,7 +10147,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               </div>
 
               {/* Smart 3-Way Recommendation Pills (Greenest SKU-Compatible / Cheapest+Green / Same-Continent) */}
-              <div className="grid grid-cols-3 gap-1 text-[9.5px]">
+              <div className="grid grid-cols-3 gap-1 text-xs">
                 {liveMigrationAnalysis.recommendations.greenestCompatible && (
                   <button
                     type="button"
@@ -10257,7 +10257,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
               {/* Hardware & Service SKU Compatibility Gatekeeper Banner */}
               {!liveMigrationAnalysis.evaluation.isCompatible ? (
-                <div className="p-2.5 rounded-xl bg-red-500/15 border border-red-500/50 space-y-1.5 text-[10px]">
+                <div className="p-4.5 rounded-xl bg-red-500/15 border border-red-500/50 space-y-1.5 text-xs">
                   <div className="font-extrabold text-red-600 dark:text-red-300 flex items-center gap-1">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -10283,7 +10283,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         setMigrationTargetRegionId(bestId);
                         focusOnRegion(bestId, 3.4);
                       }}
-                      className="w-full mt-1 py-1 px-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                      className="w-full mt-1 py-1 px-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
                     >
                       Switch to Greenest GPU-Capable Region:{' '}
                       {
@@ -10300,7 +10300,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   )}
                 </div>
               ) : (
-                <div className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold flex items-center justify-between">
+                <div className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-between">
                   <span>
                     100% SKU Compatible in{' '}
                     {liveMigrationAnalysis.evaluation.dst.name}
@@ -10314,8 +10314,8 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
               )}
 
               {/* 3-Column Financial & Carbon Receipt */}
-              <div className="grid grid-cols-3 gap-1.5 text-[10px]">
-                <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
+              <div className="grid grid-cols-3 gap-1.5 text-xs">
+                <div className="p-4 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
                   <div className="text-zinc-400">Monthly Spend</div>
                   <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                     ${liveMigrationAnalysis.evaluation.sourceMonthlyUsd} → $
@@ -10340,7 +10340,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   </div>
                 </div>
 
-                <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
+                <div className="p-4 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
                   <div className="text-zinc-400">1-Time Egress</div>
                   <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                     ${liveMigrationAnalysis.evaluation.oneTimeTransferUsd.toFixed(2)}
@@ -10352,7 +10352,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   </div>
                 </div>
 
-                <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
+                <div className="p-4 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
                   <div className="text-zinc-400">Carbon Delta</div>
                   <div
                     className={`font-extrabold ${
@@ -10387,7 +10387,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     );
                   }
                 }}
-                className="w-full py-1.5 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[10px] cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Navigation className="w-3 h-3" />
                 <span>
@@ -10399,7 +10399,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* Regional Workloads Breakdown */}
             <div className="space-y-1.5 pt-1">
-              <div className="text-[10px] font-bold uppercase text-zinc-400">
+              <div className="text-xs font-bold uppercase text-zinc-400">
                 Active Workloads Deployed in {selectedRegion.name}
               </div>
               {selectedWorkloads.totalCount === 0 ? (
@@ -10423,7 +10423,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       <span className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                         {res.name}
                       </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
                         {res.type}
                       </span>
                     </div>
@@ -10480,13 +10480,13 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                 />
                 <span>Live Global Packet &amp; Firewall Verdict Stream</span>
                 {isLogFeedLocked && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 text-[9px] font-extrabold">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 text-[11px] font-extrabold">
                     <Pause className="w-2.5 h-2.5 shrink-0" />
                     <span>{isHoveringLogList ? 'HOVER-LOCKED' : 'FROZEN'}</span>
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-[10px]">
+              <div className="flex items-center gap-1.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setLogsPaused((p) => !p)}
@@ -10549,7 +10549,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       <div className="space-y-0.5 min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span
-                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                               ev.verdict === 'ALLOW'
                                 ? 'bg-emerald-500/20 text-emerald-500'
                                 : 'bg-red-500/20 text-red-500'
@@ -10575,11 +10575,11 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                           <span className="text-blue-600 dark:text-blue-400 font-bold">
                             {ev.regionId}
                           </span>
-                          <span className="text-[9.5px] text-zinc-400">
+                          <span className="text-[11px] text-zinc-400">
                             [{ev.timestamp}]
                           </span>
                         </div>
-                        <div className="text-[10px] text-zinc-500 truncate">
+                        <div className="text-xs text-zinc-500 truncate">
                           {ev.sourceIp || 'edge'} ·{' '}
                           <strong className="text-zinc-700 dark:text-zinc-300">
                             {ev.category}
@@ -10588,7 +10588,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
-                        <span className="text-[10px] text-zinc-400">
+                        <span className="text-[11px] text-zinc-400">
                           {ev.latencyMs ?? computeRegionLiveRttMs(selectedRegion)}ms
                         </span>
                         <div className="flex items-center gap-1">
@@ -10598,7 +10598,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               e.stopPropagation();
                               handleInspectEvent(ev, idx);
                             }}
-                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-300 text-[9px] font-extrabold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-300 text-xs font-extrabold cursor-pointer"
                           >
                             <Search className="w-2.5 h-2.5 shrink-0" />
                             <span>Inspect</span>
@@ -10609,7 +10609,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               e.stopPropagation();
                               handleOpenEventInLogsExplorer(ev);
                             }}
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-[9px] font-extrabold cursor-pointer"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-xs font-extrabold cursor-pointer"
                           >
                             <span>Logs</span>
                             <ArrowUpRight className="w-2.5 h-2.5 shrink-0" />
@@ -10643,7 +10643,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     <span>CLOUD LOGGING &amp; PACKET FORENSIC DEEP-DIVE</span>
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-extrabold text-[10px] ${
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-extrabold text-[11px] ${
                       inspectedForensicBundle.verdict === 'ALLOW'
                         ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40'
                         : 'bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/40'
@@ -10687,7 +10687,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   onClick={() =>
                     handleOpenEventInLogsExplorer(inspectedForensicBundle)
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] cursor-pointer shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-[11px] cursor-pointer shadow-sm"
                 >
                   <Rocket className="w-3.5 h-3.5 shrink-0" />
                   <span>Open in Cloud Logs Explorer &amp; Shell Studio</span>
@@ -10706,7 +10706,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       }
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-[11px] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-[11px] cursor-pointer"
                 >
                   <Shield className="w-3.5 h-3.5 shrink-0" />
                   <span>Open in VPC &amp; Firewalls Studio</span>
@@ -10766,27 +10766,27 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
 
             {/* 4-Column Forensic Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11px]">
-              <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[9.5px] uppercase text-zinc-400 font-bold">
+              <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <div className="text-xs uppercase text-zinc-400 font-bold">
                   1. Source Endpoint
                 </div>
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                   {inspectedForensicBundle.sourceIp || 'edge'}
                 </div>
-                <div className="text-[10px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   {inspectedForensicBundle.sourceLabel ||
                     liveClientOriginNode.city}
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[9.5px] uppercase text-zinc-400 font-bold">
+              <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <div className="text-xs uppercase text-zinc-400 font-bold">
                   2. Destination &amp; Port
                 </div>
                 <div className="font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                   {inspectedForensicBundle.regionId} (
                   {inspectedForensicBundle.regionCity || 'GCP'})
                 </div>
-                <div className="text-[10px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   Zone:{' '}
                   {inspectedForensicBundle.targetZone ||
                     `${inspectedForensicBundle.regionId}-a`}{' '}
@@ -10794,15 +10794,15 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                   {inspectedForensicBundle.port || 443}
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[9.5px] uppercase text-zinc-400 font-bold">
+              <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <div className="text-xs uppercase text-zinc-400 font-bold">
                   3. Matched Firewall / Socket
                 </div>
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5 truncate">
                   {inspectedForensicBundle.ruleName ||
                     inspectedForensicBundle.category}
                 </div>
-                <div className="text-[10px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   Priority: P-
                   {inspectedForensicBundle.priority ??
                     inspectedForensicBundle.firewallTrace?.winningRule
@@ -10810,8 +10810,8 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     65535}
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[9.5px] uppercase text-zinc-400 font-bold">
+              <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <div className="text-xs uppercase text-zinc-400 font-bold">
                   4. Measured Network RTT
                 </div>
                 <div className="font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
@@ -10819,7 +10819,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                     computeRegionLiveRttMs(selectedRegion)}
                   ms RTT
                 </div>
-                <div className="text-[10px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   Source Type: {inspectedForensicBundle.sourceType || 'LIVE'}
                 </div>
               </div>
@@ -10828,7 +10828,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             {/* Compiled Cloud Logging LQL & gcloud CLI Command */}
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2 text-[11px]">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-extrabold uppercase text-[10px] text-zinc-500">
+                <span className="font-extrabold uppercase text-[11px] text-zinc-500">
                   Compiled Cloud Logging Query (LQL) &amp; gcloud CLI
                 </span>
                 <button
@@ -10841,7 +10841,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       onShowToast('Copied gcloud logging read command!');
                     }
                   }}
-                  className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold text-[10px] cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold text-xs cursor-pointer"
                 >
                   Copy gcloud Command
                 </button>
@@ -10855,7 +10855,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-extrabold uppercase text-[10px] text-zinc-500">
+                  <span className="font-extrabold uppercase text-[11px] text-zinc-500">
                     Structured Cloud Logging Entry (jsonPayload)
                   </span>
                   <button
@@ -10872,18 +10872,18 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                         onShowToast('Copied structured JSON log entry!');
                       }
                     }}
-                    className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold text-[10px] cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold text-xs cursor-pointer"
                   >
                     Copy JSON
                   </button>
                 </div>
-                <pre className="p-2.5 rounded-lg bg-zinc-900 text-emerald-300 text-[10px] max-h-60 overflow-y-auto whitespace-pre-wrap">
+                <pre className="p-2.5 rounded-lg bg-zinc-900 text-emerald-300 text-xs max-h-60 overflow-y-auto whitespace-pre-wrap">
                   {JSON.stringify(inspectedForensicBundle.rawPayload, null, 2)}
                 </pre>
               </div>
 
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="font-extrabold uppercase text-[10px] text-zinc-500">
+                <div className="font-extrabold uppercase text-xs text-zinc-500">
                   VPC Firewall Priority 0 &rarr; 65535 Evaluation for This Event (
                   {inspectedForensicBundle.firewallTrace?.steps?.length || 0}{' '}
                   rules)
@@ -10896,7 +10896,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                       return (
                         <div
                           key={`${step.name}-${sIdx}`}
-                          className={`p-2 rounded-lg border text-[10px] flex items-center justify-between gap-2 ${
+                          className={`p-4 rounded-lg border text-xs flex items-center justify-between gap-2 ${
                             isWinner
                               ? step.action === 'ALLOW'
                                 ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-200 font-extrabold'
@@ -10917,7 +10917,7 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                               ({step.action} {step.portsSummary})
                             </span>
                           </div>
-                          <span className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[8.5px] font-extrabold uppercase">
+                          <span className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[11px] font-extrabold uppercase">
                             {isWinner ? (
                               <>
                                 <Star className="w-2.5 h-2.5 shrink-0" />
@@ -11008,19 +11008,19 @@ ${JSON.stringify(bundle.rawPayload, null, 2)}
                             {reg.name}
                           </span>
                           {cnt > 0 ? (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-300 font-bold">
+                            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-300 font-bold">
                               {cnt} live
                             </span>
                           ) : (
-                            <span className="text-[9px] text-zinc-400">
+                            <span className="text-[11px] text-zinc-400">
                               {reg.zones.length} zones
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                        <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                           {reg.city}
                         </div>
-                        <div className="text-[9px] text-zinc-400 mt-1 truncate">
+                        <div className="text-xs text-zinc-400 mt-1 truncate">
                           Zones: {reg.zones.map((z) => z.split('-').pop()).join(', ')}
                         </div>
                       </button>

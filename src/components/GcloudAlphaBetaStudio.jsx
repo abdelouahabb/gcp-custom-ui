@@ -36,7 +36,7 @@ export function ReleaseTrackBadge({ track = 'ALPHA' }) {
     return (
       <span
         title="Google Cloud GA Track: Production General Availability command group."
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shrink-0"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shrink-0"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
         <span>[GA · PROMOTED]</span>
@@ -47,7 +47,7 @@ export function ReleaseTrackBadge({ track = 'ALPHA' }) {
     return (
       <span
         title="Google Cloud BETA Track (gcloud beta / v1beta): Public Preview capability undergoing final stabilization before GA."
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 shrink-0"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 shrink-0"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
         <span>[BETA · PUBLIC PREVIEW]</span>
@@ -58,7 +58,7 @@ export function ReleaseTrackBadge({ track = 'ALPHA' }) {
     return (
       <span
         title="Combined Google Cloud GA + BETA + ALPHA Track"
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/40 shrink-0"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/40 shrink-0"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
         <span>[GA + BETA + ALPHA]</span>
@@ -68,7 +68,7 @@ export function ReleaseTrackBadge({ track = 'ALPHA' }) {
   return (
     <span
       title="Google Cloud ALPHA Track (gcloud alpha / v1alpha): Early Access Preview with no SLA; flags and schemas may evolve without notice."
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/40 shrink-0"
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/40 shrink-0"
     >
       <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
       <span>[ALPHA · EARLY ACCESS]</span>
@@ -96,7 +96,7 @@ function renderInlineMarkdownTokens(text) {
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px]"
+          className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs"
         >
           {part.slice(1, -1)}
         </code>
@@ -351,7 +351,7 @@ function GroundedKnowledgeRichRenderer({ grounded }) {
                       </h5>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                         isPrimaryCard
                           ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
                           : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
@@ -365,12 +365,12 @@ function GroundedKnowledgeRichRenderer({ grounded }) {
                     {sec.items.map((item, iIdx) => (
                       <div
                         key={iIdx}
-                        className="p-2.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/90 space-y-1.5"
+                        className="p-4.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/90 space-y-1.5"
                       >
                         <div className="text-[11.5px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
                           {item.keyLabel && (
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 mr-2 rounded-md text-[10px] font-extrabold uppercase tracking-wide ${
+                              className={`inline-flex items-center px-2 py-0.5 mr-2 rounded-md text-[11px] font-extrabold uppercase tracking-wide ${
                                 isPrimaryCard
                                   ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
                                   : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
@@ -421,7 +421,7 @@ function GroundedKnowledgeRichRenderer({ grounded }) {
                   key={idx}
                   className="p-3 rounded-xl bg-blue-500/[0.05] dark:bg-zinc-900/80 border border-blue-500/25 space-y-1.5"
                 >
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[9.5px] font-extrabold">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[11px] font-extrabold">
                     PILLAR #{idx + 1}
                   </span>
                   <p className="text-[11.5px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
@@ -444,7 +444,7 @@ function GroundedKnowledgeRichRenderer({ grounded }) {
       {derivedReferences.length > 0 && (
         <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5" />
               <span>
                 Retrieved Official Documentation Chunks ({derivedReferences.length} Grounded Docs)
@@ -468,7 +468,7 @@ function GroundedKnowledgeRichRenderer({ grounded }) {
                       {ref.title} ↗
                     </a>
                     {ref.updateTime && (
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold shrink-0">
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold shrink-0">
                         Updated {ref.updateTime}
                       </span>
                     )}
@@ -479,7 +479,7 @@ function GroundedKnowledgeRichRenderer({ grounded }) {
                     </p>
                   )}
                 </div>
-                <div className="text-[10px] text-zinc-400 truncate pt-1">
+                <div className="text-xs text-zinc-400 truncate pt-1">
                   {ref.uri}
                 </div>
               </div>
@@ -1105,14 +1105,14 @@ export default function GcloudAlphaBetaStudio({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                 Interactive SDK {overview?.sdk?.coreVersion || '596.0.1'} Command Validator &amp; Live Read-Only Probe Workbench:
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-extrabold">
                 Requires gcloud CLI ≥ 595.0.0 (Installed: {overview?.sdk?.coreVersion || '596.0.1'}) · Online Session Token Bridged
               </span>
               {workbenchHighlightLabel && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold animate-pulse">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold animate-pulse">
                   LOADED &amp; PROBING: {workbenchHighlightLabel}
                 </span>
               )}
@@ -1159,9 +1159,9 @@ export default function GcloudAlphaBetaStudio({
                     handleLoadInWorkbench(preset.cmd, preset.label)
                   }
                   title={`Load & immediately probe: ${preset.cmd}`}
-                  className={`px-2 py-0.5 rounded border text-[10px] font-semibold cursor-pointer transition-colors ${
+                  className={`px-2 py-0.5 rounded border text-xs font-semibold cursor-pointer transition-colors ${
                     workbenchCommand === preset.cmd
-                      ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-xs'
                       : 'bg-white/80 hover:bg-white dark:bg-zinc-900 dark:hover:bg-zinc-800 border-zinc-300/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
                   }`}
                 >
@@ -1213,7 +1213,7 @@ export default function GcloudAlphaBetaStudio({
                   })
                 }
                 title="Execute this read-only gcloud command live against your project (or run a safe pre-flight dry-run for mutating verbs)"
-                className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
+                className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
               >
                 <Play className="w-3 h-3" />
                 <span>
@@ -1272,12 +1272,12 @@ export default function GcloudAlphaBetaStudio({
                       ? `Inspecting SDK ${overview?.sdk?.coreVersion || '596.0.1'} Manpage & Flag Schema...`
                       : `Executing Live SDK ${overview?.sdk?.coreVersion || '596.0.1'} Probe against project "${projectId}"...`}
                   </div>
-                  <div className="text-[10.5px] text-zinc-400 break-all">
+                  <div className="text-xs text-zinc-400 break-all">
                     $ {workbenchCommand}
                   </div>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 text-[10px] font-bold shrink-0">
+              <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 text-[11px] font-bold shrink-0">
                 IN FLIGHT
               </span>
             </div>
@@ -1309,17 +1309,17 @@ export default function GcloudAlphaBetaStudio({
                         : 'Live GCP Read-Only Probe Result'}
                   </span>
                   {workbenchProbeReceipt.releaseTrack && (
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-extrabold">
                       [{workbenchProbeReceipt.releaseTrack} · SDK{' '}
                       {overview?.sdk?.coreVersion || '596.0.1'}]
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-extrabold">
                     <Wrench className="w-3 h-3 shrink-0" />
                     <span>{workbenchProbeReceipt.authBridgeMode || 'GCLOUD_CLI_BRIDGED'}</span>
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold border ${
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-extrabold border ${
                       workbenchProbeReceipt.syntaxValid !== false
                         ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
                         : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
@@ -1334,7 +1334,7 @@ export default function GcloudAlphaBetaStudio({
                       'DIAGNOSTIC'
                     )}
                   </span>
-                  <span className="text-[10px] text-zinc-400">
+                  <span className="text-[11px] text-zinc-400">
                     {workbenchProbeReceipt.durationMs || 0}ms ·{' '}
                     {workbenchProbeReceipt.timestamp}
                   </span>
@@ -1366,9 +1366,9 @@ export default function GcloudAlphaBetaStudio({
                       key={t.id}
                       type="button"
                       onClick={() => setWorkbenchViewTab(t.id)}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors ${
+                      className={`px-2 py-0.5 rounded text-xs font-bold cursor-pointer transition-colors ${
                         workbenchViewTab === t.id
-                          ? 'bg-emerald-600 text-white'
+                          ? 'border border-amber-500 bg-amber-500/20 text-amber-200'
                           : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700'
                       }`}
                     >
@@ -1387,7 +1387,7 @@ export default function GcloudAlphaBetaStudio({
                             .ownerStudioLabel || 'Owning Studio'
                         )
                       }
-                      className="px-2.5 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer"
+                      className="px-2.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                     >
                       Open{' '}
                       {workbenchProbeReceipt.parsedCommandBreakdown
@@ -1405,7 +1405,7 @@ export default function GcloudAlphaBetaStudio({
                           block: 'start',
                         })
                       }
-                      className="px-2.5 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                      className="px-2.5 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                     >
                       ↓ Jump Back to Grounded Pillars
                     </button>
@@ -1414,7 +1414,7 @@ export default function GcloudAlphaBetaStudio({
                   <button
                     type="button"
                     onClick={() => setWorkbenchProbeReceipt(null)}
-                    className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs cursor-pointer"
                   >
                     Dismiss
                   </button>
@@ -1422,7 +1422,7 @@ export default function GcloudAlphaBetaStudio({
               </div>
 
               {/* 2. Executed Command Line & Parsed Command Anatomy Strip */}
-              <div className="p-2.5 rounded-lg bg-zinc-900/90 border border-zinc-800 space-y-2">
+              <div className="p-4.5 rounded-lg bg-zinc-900/90 border border-zinc-800 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-[11px] text-emerald-400 break-all font-bold">
                     $ {workbenchProbeReceipt.executedCommand || workbenchCommand}
@@ -1437,7 +1437,7 @@ export default function GcloudAlphaBetaStudio({
                           'Executed gcloud command'
                         )
                       }
-                      className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs cursor-pointer"
                     >
                       Copy CLI
                     </button>
@@ -1450,7 +1450,7 @@ export default function GcloudAlphaBetaStudio({
                               workbenchCommand
                           )
                         }
-                        className="px-2 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-emerald-700 hover:bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                       >
                         $ Run in Cloud Shell
                       </button>
@@ -1459,7 +1459,7 @@ export default function GcloudAlphaBetaStudio({
                 </div>
 
                 {workbenchProbeReceipt.parsedCommandBreakdown && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-zinc-800/80 text-[10px]">
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-zinc-800/80 text-xs">
                     <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">
                       Group:{' '}
                       <strong className="text-white">
@@ -1585,7 +1585,7 @@ export default function GcloudAlphaBetaStudio({
                                   'Enable Service API command'
                                 )
                               }
-                              className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                             >
                               Copy Enable API CLI
                             </button>
@@ -1598,7 +1598,7 @@ export default function GcloudAlphaBetaStudio({
                                       .enableApiCli
                                   )
                                 }
-                                className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-amber-300 border border-amber-500/40 text-[10px] font-bold cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer"
                               >
                                 $ Enable in Shell
                               </button>
@@ -1624,7 +1624,7 @@ export default function GcloudAlphaBetaStudio({
                     if (rawList.length > 0) {
                       return (
                         <div className="space-y-2">
-                          <div className="flex items-center justify-between text-[10.5px] text-zinc-400">
+                          <div className="flex items-center justify-between text-xs text-zinc-400">
                             <span className="font-bold uppercase tracking-wider text-emerald-300">
                               Live Returned Project Resources ({rawList.length})
                             </span>
@@ -1636,7 +1636,7 @@ export default function GcloudAlphaBetaStudio({
                                 return (
                                   <div
                                     key={idx}
-                                    className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200 break-all"
+                                    className="p-4.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200 break-all"
                                   >
                                     {String(item)}
                                   </div>
@@ -1687,17 +1687,17 @@ export default function GcloudAlphaBetaStudio({
                               return (
                                 <div
                                   key={idx}
-                                  className="p-2.5 rounded-lg bg-zinc-900/90 border border-zinc-800 hover:border-emerald-500/40 space-y-1 transition-colors"
+                                  className="p-4.5 rounded-lg bg-zinc-900/90 border border-zinc-800 hover:border-emerald-500/40 space-y-1 transition-colors"
                                 >
                                   <div className="flex items-center justify-between gap-1.5">
                                     <span className="font-extrabold text-emerald-300 text-[11px] truncate">
                                       {shortTitle}
                                     </span>
-                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[9.5px] font-bold shrink-0">
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold shrink-0">
                                       {String(stateVal)}
                                     </span>
                                   </div>
-                                  <div className="text-[10px] text-zinc-400 truncate">
+                                  <div className="text-xs text-zinc-400 truncate">
                                     {String(subtitleVal)}
                                   </div>
                                   {extraKeys.length > 0 && (
@@ -1705,7 +1705,7 @@ export default function GcloudAlphaBetaStudio({
                                       {extraKeys.map(([k, v]) => (
                                         <span
                                           key={k}
-                                          className="px-1.5 py-0.5 rounded bg-zinc-950 text-zinc-300 text-[9.5px] truncate max-w-full"
+                                          className="px-1.5 py-0.5 rounded bg-zinc-950 text-zinc-300 text-xs truncate max-w-full"
                                         >
                                           {k}: {String(v).slice(0, 36)}
                                         </span>
@@ -1728,10 +1728,10 @@ export default function GcloudAlphaBetaStudio({
                     (workbenchProbeReceipt.stdout &&
                       workbenchProbeReceipt.stdout.trim() !== '[]')) && (
                     <div className="space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                      <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">
                         Live CLI Stream Output (stdout / stderr):
                       </div>
-                      <pre className="max-h-40 overflow-auto p-2.5 rounded-lg bg-black/80 border border-zinc-800 text-[10.5px] text-zinc-200 whitespace-pre-wrap">
+                      <pre className="max-h-40 overflow-auto p-4.5 rounded-lg bg-black/80 border border-zinc-800 text-xs text-zinc-200 whitespace-pre-wrap">
                         {(
                           workbenchProbeReceipt.stdout ||
                           workbenchProbeReceipt.stderr ||
@@ -1747,19 +1747,19 @@ export default function GcloudAlphaBetaStudio({
                       workbenchProbeReceipt.probeData.length === 0) && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-300">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300">
                             Verified SDK {overview?.sdk?.coreVersion || '596.0.1'}{' '}
                             Command Synopsis &amp; Flags (--help):
                           </span>
                           <button
                             type="button"
                             onClick={() => setWorkbenchViewTab('HELP_MANPAGE')}
-                            className="text-[10px] text-blue-400 hover:underline cursor-pointer"
+                            className="text-xs text-blue-400 hover:underline cursor-pointer"
                           >
                             Expand Full Manpage →
                           </button>
                         </div>
-                        <pre className="max-h-36 overflow-auto p-2.5 rounded-lg bg-black/75 border border-zinc-800 text-[10.5px] text-emerald-200 whitespace-pre-wrap">
+                        <pre className="max-h-36 overflow-auto p-4.5 rounded-lg bg-black/75 border border-zinc-800 text-xs text-emerald-200 whitespace-pre-wrap">
                           {workbenchProbeReceipt.helpExcerpt}
                         </pre>
                       </div>
@@ -1769,7 +1769,7 @@ export default function GcloudAlphaBetaStudio({
 
               {workbenchViewTab === 'HELP_MANPAGE' && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[10.5px] text-blue-300">
+                  <div className="flex items-center justify-between text-xs text-blue-300">
                     <span className="font-bold">
                       Installed Google Cloud SDK{' '}
                       {overview?.sdk?.coreVersion || '596.0.1'} Manpage (
@@ -1785,7 +1785,7 @@ export default function GcloudAlphaBetaStudio({
                           'SDK --help manpage'
                         )
                       }
-                      className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs cursor-pointer"
                     >
                       Copy Manpage
                     </button>
@@ -1799,7 +1799,7 @@ export default function GcloudAlphaBetaStudio({
 
               {workbenchViewTab === 'RAW_JSON' && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[10.5px] text-zinc-400">
+                  <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span className="font-bold text-emerald-300">
                       Structured Probe Receipt &amp; Live JSON Payload
                     </span>
@@ -1817,12 +1817,12 @@ export default function GcloudAlphaBetaStudio({
                           'Probe JSON payload'
                         )
                       }
-                      className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs cursor-pointer"
                     >
                       Copy JSON
                     </button>
                   </div>
-                  <pre className="max-h-72 overflow-auto p-3 rounded-lg bg-black/80 border border-zinc-800 text-[10.5px] text-emerald-300 whitespace-pre-wrap">
+                  <pre className="max-h-72 overflow-auto p-3 rounded-lg bg-black/80 border border-zinc-800 text-xs text-emerald-300 whitespace-pre-wrap">
                     {JSON.stringify(
                       {
                         executedCommand: workbenchProbeReceipt.executedCommand,
@@ -1850,7 +1850,7 @@ export default function GcloudAlphaBetaStudio({
 
         {/* Live Installed SDK 592.0.0 Component Matrix Strip */}
         <div className="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mr-1">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mr-1">
             Installed SDK Components:
           </span>
           {[
@@ -1901,7 +1901,7 @@ export default function GcloudAlphaBetaStudio({
           ].map((c) => (
             <span
               key={c.k}
-              className="px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/80 border border-zinc-300/80 dark:border-zinc-700 text-[10px] text-zinc-700 dark:text-zinc-300"
+              className="px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/80 border border-zinc-300/80 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300"
             >
               <strong>{c.k}</strong>={c.v}
             </span>
@@ -1950,7 +1950,7 @@ export default function GcloudAlphaBetaStudio({
                   setWaveFilter('ALL');
                   setTrackFilter('ALL');
                 }}
-                className="h-8 px-2.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                className="h-8 px-2.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 Reset Filter
               </button>
@@ -1971,7 +1971,7 @@ export default function GcloudAlphaBetaStudio({
       </div>
 
       {/* Sub-Tab Switcher with Explicit [GA], [BETA], and [ALPHA] Flags (Uniform h-24 Bento Grid) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {visibleTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.id;
@@ -1991,7 +1991,7 @@ export default function GcloudAlphaBetaStudio({
                 <span className="inline-flex items-center gap-1">
                   <Icon className="w-4 h-4 shrink-0 opacity-80" />
                   <span
-                    className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                    className={`text-[11px] font-extrabold px-1.5 py-0.5 rounded-full ${
                       isActive
                         ? 'bg-zinc-950/15 text-zinc-950 border border-zinc-950/30'
                         : tab.wave === 'WAVE_8'
@@ -2033,7 +2033,7 @@ export default function GcloudAlphaBetaStudio({
                   {tab.shortLabel}
                 </div>
                 <div
-                  className={`text-[10px] mt-0.5 truncate ${
+                  className={`text-xs mt-0.5 truncate ${
                     isActive
                       ? 'text-zinc-900/80'
                       : 'text-zinc-500 dark:text-zinc-400'
@@ -2185,7 +2185,7 @@ spec:
                         setWorkerPoolName(p.name);
                         setWorkerInstances(p.instances);
                       }}
-                      className="px-2 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[10px] font-bold text-amber-700 dark:text-amber-300 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-bold text-amber-700 dark:text-amber-300 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -2241,7 +2241,7 @@ spec:
                         instances: workerInstances,
                       })
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>
@@ -2258,7 +2258,7 @@ spec:
                         'Cloud Run Worker Pools Deploy'
                       )
                     }
-                    className="px-2 py-2 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                    className="px-2 py-2 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                     title="Load in CLI Syntax & Manpage Workbench"
                   >
                     Workbench ↑
@@ -2321,7 +2321,7 @@ spec:
                       key={p.label}
                       type="button"
                       onClick={() => setMultiRegionsInput(p.regions)}
-                      className="px-2 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-[10px] font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -2366,7 +2366,7 @@ spec:
                         }
                       )
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Globe className="w-3.5 h-3.5" />
                     <span>
@@ -2383,7 +2383,7 @@ spec:
                         'Multi-Region Cloud Run Services'
                       )
                     }
-                    className="px-2 py-2 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                    className="px-2 py-2 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                   >
                     Workbench ↑
                   </button>
@@ -2458,7 +2458,7 @@ spec:
                         image: workerImage,
                       })
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Terminal className="w-3.5 h-3.5" />
                     <span>
@@ -2475,7 +2475,7 @@ spec:
                         'Cloud Run Container Instances'
                       )
                     }
-                    className="px-2 py-2 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                    className="px-2 py-2 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                   >
                     Workbench ↑
                   </button>
@@ -2521,7 +2521,7 @@ spec:
                         'Cloud Run Fleet Studio'
                       )
                     }
-                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                   >
                     Open Cloud Run Fleet Studio →
                   </button>
@@ -2558,23 +2558,23 @@ spec:
                         <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                           {bp.title}
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-bold">
                           {bp.badge}
                         </span>
                       </div>
-                      <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] overflow-x-auto max-h-40 whitespace-pre">
+                      <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-40 whitespace-pre">
                         {bp.yaml}
                       </pre>
                     </div>
                     <div className="space-y-1.5 pt-1">
-                      <div className="p-2 rounded bg-zinc-900 text-amber-300 text-[10px] break-all">
+                      <div className="p-2 rounded bg-zinc-900 text-amber-300 text-xs break-all">
                         $ {bp.cli}
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => handleLoadInWorkbench(bp.cli, bp.title)}
-                          className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                         >
                           Load in Workbench ↑
                         </button>
@@ -2582,7 +2582,7 @@ spec:
                           <button
                             type="button"
                             onClick={() => onOpenShellWithCommand(bp.cli)}
-                            className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                           >
                             $ Shell
                           </button>
@@ -2590,7 +2590,7 @@ spec:
                         <button
                           type="button"
                           onClick={() => copyText(bp.yaml, bp.title)}
-                          className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                          className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                         >
                           Copy YAML
                         </button>
@@ -2640,7 +2640,7 @@ spec:
               onClick={() =>
                 executeAlphaBetaAction('SCAN_ALPHA_AGENT_REGISTRY')
               }
-              className="inline-flex items-center gap-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
             >
               <Sparkles className="w-4 h-4" />
               <span>
@@ -2668,7 +2668,7 @@ spec:
                       </span>
                       <div className="flex items-center gap-1">
                         {liveProbe && (
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[9.5px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                             {liveProbe.count ?? 0} found · {liveProbe.durationMs}ms
                           </span>
                         )}
@@ -2678,7 +2678,7 @@ spec:
                     <p className="text-xs text-zinc-600 dark:text-zinc-400">
                       {cap.description}
                     </p>
-                    <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 font-mono text-[10.5px] text-zinc-700 dark:text-zinc-300 break-all">
+                    <div className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 font-mono text-xs text-zinc-700 dark:text-zinc-300 break-all">
                       $ {cap.command}
                     </div>
                   </div>
@@ -2686,7 +2686,7 @@ spec:
                     <button
                       type="button"
                       onClick={() => handleLoadInWorkbench(cap.command, cap.id)}
-                      className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10.5px] font-bold cursor-pointer"
+                      className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                     >
                       Load in Workbench ↑
                     </button>
@@ -2733,17 +2733,17 @@ spec:
                   {lastReceipt.probes.map((probe) => (
                     <div
                       key={probe.name}
-                      className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs"
+                      className="p-4.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs"
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span className="font-bold text-zinc-900 dark:text-zinc-100 text-[11px] truncate">
                           {probe.name}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold shrink-0">
                           {probe.count ?? 0} items · {probe.durationMs}ms
                         </span>
                       </div>
-                      <div className="text-[10px] text-zinc-500 truncate">
+                      <div className="text-xs text-zinc-500 truncate">
                         $ {probe.command}
                       </div>
                     </div>
@@ -2859,7 +2859,7 @@ spec:
                         setTroubleshootPermission(preset.perm);
                         setTroubleshootResource(preset.res);
                       }}
-                      className="px-2 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-xs font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer"
                     >
                       {preset.label}
                     </button>
@@ -2909,7 +2909,7 @@ spec:
                         resourceName: troubleshootResource,
                       })
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>
@@ -2982,7 +2982,7 @@ spec:
                         setPamRole(p.role);
                         setPamDurationSeconds(p.ttl);
                       }}
-                      className="px-2 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-[10px] font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -3056,7 +3056,7 @@ spec:
                         pamJustification,
                       })
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <KeyRound className="w-4 h-4" />
                     <span>
@@ -3092,7 +3092,7 @@ spec:
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold border ${
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${
                       String(effectiveAccessState).includes('GRANTED')
                         ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                         : 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30'
@@ -3108,7 +3108,7 @@ spec:
                         'IAM, PAM & Sovereign KMS Studio'
                       )
                     }
-                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                   >
                     Open IAM &amp; PAM Studio →
                   </button>
@@ -3152,13 +3152,13 @@ spec:
                     key={card.stage}
                     className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 space-y-1"
                   >
-                    <div className="text-[10.5px] font-bold text-zinc-500">
+                    <div className="text-xs font-bold text-zinc-500">
                       {card.stage}
                     </div>
                     <div className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
                       {card.status}
                     </div>
-                    <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400 break-all">
+                    <div className="text-xs text-zinc-600 dark:text-zinc-400 break-all">
                       {card.detail}
                     </div>
                   </div>
@@ -3188,7 +3188,7 @@ spec:
                       <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                         {item.label}
                       </div>
-                      <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+                      <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                         $ {item.cmd}
                       </pre>
                     </div>
@@ -3196,7 +3196,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => handleLoadInWorkbench(item.cmd, item.label)}
-                        className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                       >
                         Load in Workbench ↑
                       </button>
@@ -3204,7 +3204,7 @@ spec:
                         <button
                           type="button"
                           onClick={() => onOpenShellWithCommand(item.cmd)}
-                          className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                         >
                           $ Shell
                         </button>
@@ -3212,7 +3212,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => copyText(item.cmd, item.label)}
-                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         Copy
                       </button>
@@ -3294,7 +3294,7 @@ spec:
                       'SCAN_ALPHA_SERVICE_HEALTH_AND_FAULT_TESTING'
                     )
                   }
-                  className="inline-flex items-center gap-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Activity className="w-4 h-4" />
                   <span>
@@ -3354,7 +3354,7 @@ spec:
                     <p className="text-xs text-zinc-600 dark:text-zinc-400">
                       {pb.desc}
                     </p>
-                    <div className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] break-all">
+                    <div className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs break-all">
                       $ {pb.cmd}
                     </div>
                   </div>
@@ -3362,7 +3362,7 @@ spec:
                     <button
                       type="button"
                       onClick={() => handleLoadInWorkbench(pb.cmd, pb.title)}
-                      className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                     >
                       Load in Workbench ↑
                     </button>
@@ -3370,7 +3370,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => onOpenShellWithCommand(pb.cmd)}
-                        className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                       >
                         $ Shell
                       </button>
@@ -3378,7 +3378,7 @@ spec:
                     <button
                       type="button"
                       onClick={() => copyText(pb.cmd, pb.title)}
-                      className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                      className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                     >
                       Copy
                     </button>
@@ -3542,7 +3542,7 @@ spec:
                       </span>
                       <ReleaseTrackBadge track={pc.track} />
                     </div>
-                    <div className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] break-all">
+                    <div className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs break-all">
                       $ {pc.cmd}
                     </div>
                   </div>
@@ -3551,7 +3551,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => handleLoadInWorkbench(pc.cmd, pc.title)}
-                        className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                       >
                         Workbench ↑
                       </button>
@@ -3559,7 +3559,7 @@ spec:
                         <button
                           type="button"
                           onClick={() => onOpenShellWithCommand(pc.cmd)}
-                          className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                         >
                           $ Shell
                         </button>
@@ -3567,7 +3567,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => copyText(pc.cmd, pc.title)}
-                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         Copy
                       </button>
@@ -3577,7 +3577,7 @@ spec:
                       onClick={() =>
                         handleNavigateOwnerStudio(pc.studioTab, pc.studioLabel)
                       }
-                      className="text-[10.5px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                     >
                       {pc.studioLabel}
                     </button>
@@ -3594,7 +3594,7 @@ spec:
                     Cloud Location Finder — Low-Carbon (CFE %) &amp; Accelerator
                     Region Matrix
                   </span>
-                  <span className="text-[10.5px] text-emerald-600 dark:text-emerald-400 font-bold">
+                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
                     {discoveredLocations.length} Regions Indexed
                   </span>
                 </div>
@@ -3609,17 +3609,17 @@ spec:
                     return (
                       <div
                         key={locName}
-                        className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1"
+                        className="p-4.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1"
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                             {String(locName).split('/').pop()}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold shrink-0">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold shrink-0">
                             {cfe}% CFE
                           </span>
                         </div>
-                        <div className="text-[10px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           {loc.accelerators ||
                             loc.territoryCode ||
                             'Multi-Zone Sovereign Region'}{' '}
@@ -3644,7 +3644,7 @@ spec:
                         'Multi-Cloud & Asset Parity Suite'
                       )
                     }
-                    className="text-[10.5px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                   >
                     Asset Parity →
                   </button>
@@ -3653,7 +3653,7 @@ spec:
                   {discoveredAssetTypes.map((t) => (
                     <span
                       key={t}
-                      className="px-2 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10px] text-zinc-700 dark:text-zinc-300"
+                      className="px-2 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300"
                     >
                       {t}
                     </span>
@@ -3769,7 +3769,7 @@ spec:
                       key={p.label}
                       type="button"
                       onClick={() => setSamplePromptText(p.text)}
-                      className="px-2 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-[10px] font-bold text-rose-700 dark:text-rose-300 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-bold text-rose-700 dark:text-rose-300 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -3803,7 +3803,7 @@ spec:
                         }
                       )
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <ShieldAlert className="w-4 h-4" />
                     <span>
@@ -3866,7 +3866,7 @@ spec:
                   />
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-zinc-950 text-emerald-400 font-mono text-[10.5px] break-all">
+                <div className="p-2.5 rounded-lg bg-zinc-950 text-emerald-400 font-mono text-xs break-all">
                   $ {createTemplateCli}
                 </div>
 
@@ -3884,7 +3884,7 @@ spec:
                         }
                       )
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Play className="w-4 h-4" />
                     <span>
@@ -3909,7 +3909,7 @@ spec:
                     <button
                       type="button"
                       onClick={() => onOpenShellWithCommand(createTemplateCli)}
-                      className="px-2.5 py-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                      className="px-2.5 py-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                     >
                       $ Shell
                     </button>
@@ -3947,7 +3947,7 @@ spec:
                         'Cloud SOC & Model Armor Studio'
                       )
                     }
-                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                   >
                     Open Cloud SOC Studio →
                   </button>
@@ -3955,7 +3955,7 @@ spec:
               </div>
 
               <div className="p-3 rounded-xl bg-zinc-950 text-emerald-300 border border-zinc-800 text-xs font-mono space-y-1">
-                <div className="text-[10px] uppercase text-zinc-400">
+                <div className="text-xs uppercase text-zinc-400">
                   Sanitized Prompt Output (Redacted Safe Payload Forwarded to Vertex AI / Gemini):
                 </div>
                 <div>{liveEval.sanitizedPrompt}</div>
@@ -3968,11 +3968,11 @@ spec:
                     className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10.5px] font-bold text-zinc-700 dark:text-zinc-200 truncate">
+                      <span className="text-[11px] font-bold text-zinc-700 dark:text-zinc-200 truncate">
                         {d.detector}
                       </span>
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold ${
+                        className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                           String(d.status).includes('MATCH')
                             ? 'bg-rose-500/15 text-rose-500'
                             : 'bg-emerald-500/15 text-emerald-500'
@@ -3981,7 +3981,7 @@ spec:
                         {d.status}
                       </span>
                     </div>
-                    <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400">
+                    <div className="text-xs text-zinc-600 dark:text-zinc-400">
                       {d.detail}
                     </div>
                   </div>
@@ -4244,7 +4244,7 @@ spec:
 
               {/* 5 1-Click Architecture Query Presets */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] font-bold uppercase text-zinc-400 mr-1">
+                <span className="text-[11px] font-bold uppercase text-zinc-400 mr-1">
                   1-Click Architecture Presets:
                 </span>
                 {[
@@ -4279,10 +4279,10 @@ spec:
                         { devKnowledgeQuery: preset.q }
                       );
                     }}
-                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                       devKnowledgeQuery === preset.q
-                        ? 'bg-emerald-600 text-white border-emerald-500'
-                        : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/50'
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                        : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50'
                     }`}
                   >
                     {preset.label}
@@ -4315,7 +4315,7 @@ spec:
                       { devKnowledgeQuery }
                     )
                   }
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Globe className="w-4 h-4" />
                   <span>
@@ -4340,7 +4340,7 @@ spec:
                     1. Grounded Architecture Answer, Decision Pillars &amp; Executable CLI Commands
                   </h4>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-[10px] font-bold text-blue-600 dark:text-blue-300">
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-[11px] font-bold text-blue-600 dark:text-blue-300">
                   {activeGrounded.groundingSource}
                 </span>
               </div>
@@ -4356,7 +4356,7 @@ spec:
                       className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 flex flex-col justify-between space-y-2.5"
                     >
                       <div className="space-y-1.5">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[9.5px] font-extrabold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold">
                           {pillar.verdict}
                         </span>
                         <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -4368,7 +4368,7 @@ spec:
                       </div>
 
                       <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
-                        <code className="block text-[10px] font-mono text-emerald-600 dark:text-emerald-400 break-all">
+                        <code className="block text-xs font-mono text-emerald-600 dark:text-emerald-400 break-all">
                           $ {pillar.cliCommand}
                         </code>
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -4381,7 +4381,7 @@ spec:
                               )
                             }
                             title="Scroll to the top Live Probe Workbench, load this command, and run the live read-only probe immediately"
-                            className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                           >
                             Load in Workbench ↑
                           </button>
@@ -4391,7 +4391,7 @@ spec:
                               onClick={() =>
                                 onOpenShellWithCommand(pillar.cliCommand)
                               }
-                              className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                             >
                               $ Shell
                             </button>
@@ -4405,7 +4405,7 @@ spec:
                                   pillar.ownerStudioLabel
                                 )
                               }
-                              className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                             >
                               {pillar.ownerStudioLabel} →
                             </button>
@@ -4421,22 +4421,22 @@ spec:
               {Array.isArray(activeGrounded.extractedCliCommands) &&
                 activeGrounded.extractedCliCommands.length > 0 && (
                   <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] font-extrabold uppercase text-zinc-400">
+                    <div className="text-xs font-extrabold uppercase text-zinc-400">
                       Extracted Executable SDK 591.0.0 CLI Commands ({activeGrounded.extractedCliCommands.length})
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                       {activeGrounded.extractedCliCommands.slice(0, 3).map((item) => (
                         <div
                           key={item.label}
-                          className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
+                          className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10.5px] font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
+                            <span className="text-[11px] font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
                               {item.label}
                             </span>
                             <ReleaseTrackBadge track={item.track || 'GA'} />
                           </div>
-                          <code className="block text-[10px] text-emerald-600 dark:text-emerald-400 break-all">
+                          <code className="block text-xs text-emerald-600 dark:text-emerald-400 break-all">
                             $ {item.command}
                           </code>
                           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -4445,7 +4445,7 @@ spec:
                               onClick={() =>
                                 handleLoadInWorkbench(item.command, item.label)
                               }
-                              className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                             >
                               Load in Workbench ↑
                             </button>
@@ -4453,7 +4453,7 @@ spec:
                               <button
                                 type="button"
                                 onClick={() => onOpenShellWithCommand(item.command)}
-                                className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                               >
                                 $ Shell
                               </button>
@@ -4468,7 +4468,7 @@ spec:
                                       item.ownerStudioLabel
                                     )
                                   }
-                                  className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                                  className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                                 >
                                   {item.ownerStudioLabel} →
                                 </button>
@@ -4484,7 +4484,7 @@ spec:
               {Array.isArray(activeGrounded.citations) &&
                 activeGrounded.citations.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="text-[10px] font-bold uppercase text-zinc-400">
+                    <span className="text-[11px] font-bold uppercase text-zinc-400">
                       Grounded Citations:
                     </span>
                     {activeGrounded.citations.map((cite, idx) => {
@@ -4501,7 +4501,7 @@ spec:
                           href={url}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-2.5 py-1 rounded-md bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-[10.5px] text-blue-600 dark:text-blue-300 underline"
+                          className="px-2.5 py-1 rounded-md bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-xs text-blue-600 dark:text-blue-300 underline"
                         >
                           {url} ↗
                         </a>
@@ -4534,7 +4534,7 @@ spec:
                           `gcloud app-topology resources-graph generate --project=${projectId} --location=${region}`
                         )
                       }
-                      className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
                     >
                       <Terminal className="w-3.5 h-3.5" />
                       <span>$ Generate Graph in Cloud Shell</span>
@@ -4579,23 +4579,23 @@ spec:
                       key={col.layerKey}
                       className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5"
                     >
-                      <div className="text-[10.5px] font-extrabold uppercase text-zinc-500 dark:text-zinc-400">
+                      <div className="text-xs font-extrabold uppercase text-zinc-500 dark:text-zinc-400">
                         {col.title} ({colNodes.length})
                       </div>
                       {colNodes.map((node) => (
                         <div
                           key={node.id}
-                          className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs"
+                          className="p-4.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
                               {node.name}
                             </span>
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[9.5px] font-bold shrink-0">
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold shrink-0">
                               {node.status}
                             </span>
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             {node.type} · {node.region}
                           </div>
                           <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -4608,7 +4608,7 @@ spec:
                                     node.name
                                   )
                                 }
-                                className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                               >
                                 Probe ↑
                               </button>
@@ -4620,7 +4620,7 @@ spec:
                                   onClick={() =>
                                     onOpenShellWithCommand(node.inspectCli)
                                   }
-                                  className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
+                                  className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
                                 >
                                   $ Inspect
                                 </button>
@@ -4634,7 +4634,7 @@ spec:
                                     node.ownerStudioLabel
                                   )
                                 }
-                                className="px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 text-[10px] font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 text-xs font-bold cursor-pointer"
                               >
                                 {node.ownerStudioLabel} →
                               </button>
@@ -4680,7 +4680,7 @@ spec:
                   <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
                     Est. ${activeBlueprint.estimatedMonthlyUsd}/mo
                   </span>
-                  <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 text-[10px]">
+                  <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 text-[11px]">
                     Ed25519: {activeBlueprint.ed25519KeyFingerprint}
                   </span>
                 </div>
@@ -4689,7 +4689,7 @@ spec:
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
                 {/* Left 5 Cols: Component Bill of Materials */}
                 <div className="lg:col-span-5 space-y-2">
-                  <div className="text-[10px] font-bold uppercase text-zinc-400">
+                  <div className="text-xs font-bold uppercase text-zinc-400">
                     Design Center Component Bill of Materials ({activeBlueprint.components?.length || 0})
                   </div>
                   {(activeBlueprint.components || []).map((comp) => (
@@ -4705,10 +4705,10 @@ spec:
                           ${comp.monthlyUsd.toFixed(2)}/mo
                         </span>
                       </div>
-                      <div className="text-[10px] text-blue-600 dark:text-blue-400 font-bold">
+                      <div className="text-xs text-blue-600 dark:text-blue-400 font-bold">
                         {comp.service}
                       </div>
-                      <div className="text-[10px] text-zinc-500">{comp.spec}</div>
+                      <div className="text-xs text-zinc-500">{comp.spec}</div>
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
                         {typeof onOpenShellWithCommand === 'function' && (
                           <button
@@ -4716,7 +4716,7 @@ spec:
                             onClick={() =>
                               onOpenShellWithCommand(comp.provisionCli)
                             }
-                            className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                           >
                             $ Deploy in Cloud Shell
                           </button>
@@ -4730,7 +4730,7 @@ spec:
                                 comp.ownerStudioLabel
                               )
                             }
-                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                           >
                             {comp.ownerStudioLabel} →
                           </button>
@@ -4762,9 +4762,9 @@ spec:
                           key={tab.id}
                           type="button"
                           onClick={() => setDesignCodeTab(tab.id)}
-                          className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold border cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-md text-xs font-bold border cursor-pointer ${
                             designCodeTab === tab.id
-                              ? 'bg-blue-600 text-white border-blue-600'
+                              ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                               : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
                           }`}
                         >
@@ -4784,7 +4784,7 @@ spec:
                                 : activeBlueprint.designCenterDeploySh
                             )
                           }
-                          className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1"
                         >
                           <Terminal className="w-3 h-3" />
                           <span>$ Run in Cloud Shell</span>
@@ -4809,7 +4809,7 @@ spec:
                           a.click();
                           URL.revokeObjectURL(url);
                         }}
-                        className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
                       >
                         <Download className="w-3 h-3" />
                         <span>Download</span>
@@ -4819,7 +4819,7 @@ spec:
                         onClick={() =>
                           copyText(activeCodeText, 'Design Center Blueprint')
                         }
-                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1"
                       >
                         <Copy className="w-3 h-3" />
                         <span>Copy</span>
@@ -4935,7 +4935,7 @@ spec:
                         setQuotaId(p.id);
                         setQuotaPreferredValue(p.val);
                       }}
-                      className="px-2 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[10px] font-bold text-amber-700 dark:text-amber-300 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-bold text-amber-700 dark:text-amber-300 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -5081,7 +5081,7 @@ spec:
                         }
                       )
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Play className="w-4 h-4" />
                     <span>
@@ -5118,7 +5118,7 @@ spec:
                   </h4>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 text-[10.5px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold">
                     Autonomous Adjuster: {adjusterState}
                   </span>
                   <button
@@ -5129,7 +5129,7 @@ spec:
                         'FinOps & Quotas Studio'
                       )
                     }
-                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                   >
                     Open FinOps &amp; Quotas Studio →
                   </button>
@@ -5147,11 +5147,11 @@ spec:
                         <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
                           {qm.metric}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold shrink-0">
                           Limit: {qm.currentLimit}
                         </span>
                       </div>
-                      <div className="text-[10.5px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Service: {qm.service} · {qm.adjusterTrigger}
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
@@ -5160,7 +5160,7 @@ spec:
                           style={{ width: `${qm.utilizationPct}%` }}
                         />
                       </div>
-                      <div className="p-2 rounded bg-zinc-950 text-emerald-300 text-[10px] break-all">
+                      <div className="p-2 rounded bg-zinc-950 text-emerald-300 text-xs break-all">
                         $ {qm.cli}
                       </div>
                     </div>
@@ -5168,7 +5168,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => handleLoadInWorkbench(qm.cli, qm.metric)}
-                        className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                       >
                         Load in Workbench ↑
                       </button>
@@ -5176,7 +5176,7 @@ spec:
                         <button
                           type="button"
                           onClick={() => onOpenShellWithCommand(qm.cli)}
-                          className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                         >
                           $ Shell
                         </button>
@@ -5184,7 +5184,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => copyText(qm.cli, qm.metric)}
-                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         Copy
                       </button>
@@ -5251,7 +5251,7 @@ spec:
                         'SCAN_ALPHA_AUDIT_AND_DELIVERY_TRUST'
                       )
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>
@@ -5317,7 +5317,7 @@ spec:
                         setDeliveryTrustPolicyId(p.id);
                         setCelExpression(p.cel);
                       }}
-                      className="px-2 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-xs font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -5381,7 +5381,7 @@ spec:
                         }
                       )
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Play className="w-4 h-4" />
                     <span>
@@ -5423,7 +5423,7 @@ spec:
                       'Cloud SOC & Compliance Studio'
                     )
                   }
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Open Cloud SOC Studio →
                 </button>
@@ -5452,7 +5452,7 @@ spec:
                       <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                         {item.label}
                       </div>
-                      <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+                      <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                         $ {item.cmd}
                       </pre>
                     </div>
@@ -5460,7 +5460,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => handleLoadInWorkbench(item.cmd, item.label)}
-                        className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                       >
                         Load in Workbench ↑
                       </button>
@@ -5468,7 +5468,7 @@ spec:
                         <button
                           type="button"
                           onClick={() => onOpenShellWithCommand(item.cmd)}
-                          className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                         >
                           $ Shell
                         </button>
@@ -5476,7 +5476,7 @@ spec:
                       <button
                         type="button"
                         onClick={() => copyText(item.cmd, item.label)}
-                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         Copy
                       </button>
@@ -5552,7 +5552,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                         { clusterDirectorId }
                       )
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>
@@ -5643,7 +5643,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                         }
                       )
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Play className="w-4 h-4" />
                     <span>
@@ -5687,7 +5687,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       'Vertex AI & GPU Studio'
                     )
                   }
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Open Vertex AI &amp; GPU Studio →
                 </button>
@@ -5717,7 +5717,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       <div className="text-[11px] font-bold text-blue-600 dark:text-blue-400">
                         {item.label}
                       </div>
-                      <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] overflow-x-auto max-h-36 whitespace-pre-wrap">
+                      <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-36 whitespace-pre-wrap">
                         {item.isScript ? item.cmd : `$ ${item.cmd}`}
                       </pre>
                     </div>
@@ -5728,7 +5728,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           onClick={() =>
                             handleLoadInWorkbench(item.cmd, item.label)
                           }
-                          className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                         >
                           Load in Workbench ↑
                         </button>
@@ -5738,7 +5738,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           <button
                             type="button"
                             onClick={() => onOpenShellWithCommand(item.cmd)}
-                            className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                           >
                             $ Shell
                           </button>
@@ -5746,7 +5746,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       <button
                         type="button"
                         onClick={() => copyText(item.cmd, item.label)}
-                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                        className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         Copy
                       </button>
@@ -5880,14 +5880,14 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-extrabold">
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[11px] font-extrabold">
                           {item.badge}
                         </span>
                         <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                           {item.title}
                         </span>
                         {liveProbe && (
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                             {liveProbe.count ?? 0} found · {liveProbe.durationMs}ms
                           </span>
                         )}
@@ -5898,7 +5898,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           onClick={() =>
                             handleLoadInWorkbench(item.cmd, item.title)
                           }
-                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                         >
                           Load in Workbench ↑
                         </button>
@@ -5960,7 +5960,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
               <code className="font-mono font-bold">gcloud 591.0.0 (2026.10.26)</code>:
             </p>
             <div className="space-y-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+              <div className="p-4.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
                 <div className="font-bold text-emerald-700 dark:text-emerald-300">
                   1. Agent Registry &amp; Agent Identity Promoted to GA (591.0.0)
                 </div>
@@ -5977,7 +5977,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+              <div className="p-4.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
                 <div className="font-bold text-emerald-700 dark:text-emerald-300">
                   2. PAM JIT IAM, Policy Troubleshooter &amp; Service Health GA (591.0.0)
                 </div>
@@ -6002,7 +6002,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+              <div className="p-4.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
                 <div className="font-bold text-emerald-700 dark:text-emerald-300">
                   3. Cluster Director, Dev Knowledge, App Topology &amp; Design Center GA (591.0.0)
                 </div>
@@ -6027,7 +6027,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-1">
+              <div className="p-4.5 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-1">
                 <div className="font-bold text-blue-700 dark:text-blue-300">
                   4. Cloud Observability, Compliance Manager &amp; BigLake Iceberg GA (591.0.0)
                 </div>
@@ -6041,7 +6041,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+              <div className="p-4.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
                 <div className="font-bold text-amber-700 dark:text-amber-300">
                   5. Direct Cloud Run IAP (--iap), Compose &amp; Quotas Hygiene
                 </div>
@@ -6078,7 +6078,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 onClick={() =>
                   executeAlphaBetaAction('SCAN_WAVE4_GCLOUD_591_UPGRADES')
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>
@@ -6177,14 +6177,14 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold">
                           {item.badge}
                         </span>
                         <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                           {item.title}
                         </span>
                         {liveProbe && (
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                             {liveProbe.ok !== false ? 'VERIFIED' : 'PROBED'} ·{' '}
                             {liveProbe.durationMs || 0}ms
                           </span>
@@ -6196,7 +6196,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           onClick={() =>
                             handleLoadInWorkbench(item.cmd, item.title)
                           }
-                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                         >
                           Load in Workbench ↑
                         </button>
@@ -6324,7 +6324,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 onClick={() =>
                   executeAlphaBetaAction('SCAN_WAVE5_GCLOUD_592_UPGRADES')
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>
@@ -6423,14 +6423,14 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold">
                           {item.badge}
                         </span>
                         <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                           {item.title}
                         </span>
                         {liveProbe && (
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                             {liveProbe.ok !== false ? 'VERIFIED' : 'PROBED'} ·{' '}
                             {liveProbe.durationMs || 0}ms
                           </span>
@@ -6442,7 +6442,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           onClick={() =>
                             handleLoadInWorkbench(item.cmd, item.title)
                           }
-                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                         >
                           Load in Workbench ↑
                         </button>
@@ -6663,7 +6663,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 shrink-0">
+                      <span className="px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 shrink-0">
                         {item.badge}
                       </span>
                       <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -6674,7 +6674,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       <button
                         type="button"
                         onClick={() => handleLoadInWorkbench(item.cmd, item.title)}
-                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                       >
                         Load in Workbench
                       </button>
@@ -6682,7 +6682,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                         <button
                           type="button"
                           onClick={() => onSelectStudioTab(item.ownerTab)}
-                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-xs font-bold cursor-pointer"
                         >
                           {item.ownerLabel} →
                         </button>
@@ -6692,7 +6692,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     {item.desc}
                   </p>
-                  <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
+                  <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                     {item.cmd}
                   </pre>
                 </div>
@@ -6867,7 +6867,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 shrink-0">
+                      <span className="px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 shrink-0">
                         {item.badge}
                       </span>
                       <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -6878,7 +6878,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       <button
                         type="button"
                         onClick={() => handleLoadInWorkbench(item.cmd, item.title)}
-                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                       >
                         Load in Workbench
                       </button>
@@ -6886,7 +6886,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                         <button
                           type="button"
                           onClick={() => onSelectStudioTab(item.ownerTab)}
-                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-xs font-bold cursor-pointer"
                         >
                           {item.ownerLabel} →
                         </button>
@@ -6896,7 +6896,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     {item.desc}
                   </p>
-                  <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
+                  <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                     {item.cmd}
                   </pre>
                 </div>
@@ -7058,7 +7058,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 shrink-0">
+                      <span className="px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 shrink-0">
                         {item.badge}
                       </span>
                       <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -7069,7 +7069,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       <button
                         type="button"
                         onClick={() => handleLoadInWorkbench(item.cmd, item.title)}
-                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                       >
                         Load in Workbench
                       </button>
@@ -7077,7 +7077,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                         <button
                           type="button"
                           onClick={() => onSelectStudioTab(item.ownerTab)}
-                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-xs font-bold cursor-pointer"
                         >
                           {item.ownerLabel} →
                         </button>
@@ -7087,7 +7087,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     {item.desc}
                   </p>
-                  <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
+                  <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                     {item.cmd}
                   </pre>
                 </div>
@@ -7147,7 +7147,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
               </span>
               {typeof lastReceipt.syntaxValid === 'boolean' && (
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${
                     lastReceipt.syntaxValid
                       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                       : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
@@ -7228,7 +7228,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
           </div>
 
           {lastReceipt.apiPreFlight && (
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-300 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-4.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-300 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
                 <span className="font-bold">
@@ -7242,14 +7242,14 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                     : ' · All Required APIs Active'}
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-bold">
                 --billing-project={lastReceipt.quotaProjectEnforced || projectId}
               </span>
             </div>
           )}
 
           {lastReceipt.preGaNotice && (
-            <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300">
+            <div className="flex items-start gap-2 p-4.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{lastReceipt.preGaNotice}</span>
             </div>
@@ -7278,12 +7278,12 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       'Cloud Run Fleet Studio'
                     )
                   }
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Open Cloud Run Studio →
                 </button>
               </div>
-              <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 text-[10.5px] overflow-x-auto max-h-44 whitespace-pre">
+              <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 text-xs overflow-x-auto max-h-44 whitespace-pre">
                 {lastReceipt.generatedWorkerPoolYaml ||
                   lastReceipt.generatedMultiRegionYaml ||
                   lastReceipt.generatedComposeYaml}
@@ -7304,7 +7304,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   onClick={() =>
                     handleNavigateOwnerStudio('SRE_WAR_ROOM', 'SRE War-Room')
                   }
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Open SRE War-Room →
                 </button>
@@ -7346,7 +7346,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                     return (
                       <div
                         key={suite.suiteId}
-                        className={`p-2.5 rounded-xl border space-y-1.5 ${
+                        className={`p-4.5 rounded-xl border space-y-1.5 ${
                           isReady
                             ? 'border-emerald-500/30 bg-emerald-500/5'
                             : 'border-amber-500/30 bg-amber-500/5'
@@ -7359,7 +7359,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           <div className="flex items-center gap-1">
                             <ReleaseTrackBadge track={suite.track || 'GA'} />
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                              className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                                 isReady
                                   ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                   : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
@@ -7369,7 +7369,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                             </span>
                           </div>
                         </div>
-                        <div className="text-[10px] text-zinc-500 break-all">
+                        <div className="text-xs text-zinc-500 break-all">
                           API:{' '}
                           {suite.serviceApi ||
                             (suite.requiredApis || []).join(', ')}
@@ -7378,7 +7378,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           <button
                             type="button"
                             onClick={() => setActiveSubTab(suite.suiteId)}
-                            className="text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                            className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                           >
                             Open Suite Tab →
                           </button>
@@ -7391,7 +7391,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                                   onClick={() =>
                                     onOpenShellWithCommand(enableCli)
                                   }
-                                  className="text-[10px] font-bold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                                  className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
                                 >
                                   Enable API ($ Shell)
                                 </button>
@@ -7405,7 +7405,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                                     suite.title || suite.label
                                   )
                                 }
-                                className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                                className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                               >
                                 Studio ↗
                               </button>
@@ -7466,8 +7466,8 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   </span>
                 </div>
                 {se.sanitizedPrompt && (
-                  <div className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-xs font-mono">
-                    <div className="text-[10px] uppercase text-zinc-400 mb-0.5">
+                  <div className="p-4.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 text-xs font-mono">
+                    <div className="text-xs uppercase text-zinc-400 mb-0.5">
                       Sanitized Prompt Output (Redacted Safe Payload):
                     </div>
                     {se.sanitizedPrompt}
@@ -7477,14 +7477,14 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   {detArray.map((d) => (
                     <div
                       key={d.detector}
-                      className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1"
+                      className="p-4.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] text-zinc-500 truncate">
+                        <span className="text-[11px] text-zinc-500 truncate">
                           {d.detector}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold ${
+                          className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                             String(d.status).includes('MATCH')
                               ? 'bg-rose-500/15 text-rose-500'
                               : 'bg-emerald-500/15 text-emerald-500'
@@ -7494,7 +7494,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                         </span>
                       </div>
                       {d.detail && (
-                        <div className="text-[10px] text-zinc-600 dark:text-zinc-400">
+                        <div className="text-xs text-zinc-600 dark:text-zinc-400">
                           {d.detail}
                         </div>
                       )}
@@ -7503,7 +7503,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 </div>
                 {se.cliSanitizeRecipe && (
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <code className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 truncate max-w-2xl">
+                    <code className="text-xs font-mono text-emerald-600 dark:text-emerald-400 truncate max-w-2xl">
                       $ {se.cliSanitizeRecipe}
                     </code>
                     <div className="flex items-center gap-1.5">
@@ -7513,7 +7513,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           onClick={() =>
                             onOpenShellWithCommand(se.cliSanitizeRecipe)
                           }
-                          className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                         >
                           $ Run in Cloud Shell
                         </button>
@@ -7523,7 +7523,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                         onClick={() =>
                           copyText(se.cliSanitizeRecipe, 'Model Armor CLI')
                         }
-                        className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                       >
                         Copy CLI
                       </button>
@@ -7553,7 +7553,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       'IAM & PAM Studio'
                     )
                   }
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Open IAM &amp; PAM Studio →
                 </button>
@@ -7581,12 +7581,12 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                     .map((item) => (
                       <div
                         key={item.label}
-                        className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
+                        className="p-4.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
                       >
-                        <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                           {item.label}
                         </div>
-                        <pre className="text-[10px] text-zinc-700 dark:text-zinc-300 overflow-x-auto whitespace-pre-wrap">
+                        <pre className="text-xs text-zinc-700 dark:text-zinc-300 overflow-x-auto whitespace-pre-wrap">
                           {item.cmd}
                         </pre>
                         <div className="flex items-center gap-1.5">
@@ -7595,7 +7595,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                             onClick={() =>
                               handleLoadInWorkbench(item.cmd, item.label)
                             }
-                            className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                           >
                             Load in Workbench ↑
                           </button>
@@ -7603,7 +7603,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                             <button
                               type="button"
                               onClick={() => onOpenShellWithCommand(item.cmd)}
-                              className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                             >
                               $ Run in Cloud Shell
                             </button>
@@ -7611,7 +7611,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           <button
                             type="button"
                             onClick={() => copyText(item.cmd, item.label)}
-                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                           >
                             Copy
                           </button>
@@ -7633,7 +7633,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 </span>
                 <div className="flex items-center gap-2">
                   {lastReceipt.quotaAdjusterSettings?.enablement && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-bold">
                       Adjuster: {lastReceipt.quotaAdjusterSettings.enablement}
                     </span>
                   )}
@@ -7645,15 +7645,15 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                         'FinOps & Quotas Studio'
                       )
                     }
-                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                   >
                     Open FinOps &amp; Quotas Studio →
                   </button>
                 </div>
               </div>
               {lastReceipt.quotaPreferenceCreateCli && (
-                <div className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-                  <code className="text-[10.5px] break-all">
+                <div className="p-4.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                  <code className="text-xs break-all">
                     $ {lastReceipt.quotaPreferenceCreateCli}
                   </code>
                   <div className="flex items-center gap-1.5">
@@ -7665,7 +7665,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           'QuotaPreference Create'
                         )
                       }
-                      className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                     >
                       Load in Workbench ↑
                     </button>
@@ -7677,7 +7677,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                             lastReceipt.quotaPreferenceCreateCli
                           )
                         }
-                        className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer shrink-0"
+                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer shrink-0"
                       >
                         $ Apply QuotaPreference in Cloud Shell
                       </button>
@@ -7701,14 +7701,14 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   onClick={() =>
                     handleNavigateOwnerStudio('CLOUD_SOC', 'Cloud SOC Studio')
                   }
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Open Cloud SOC Studio →
                 </button>
               </div>
               {lastReceipt.trustPolicyCreateCli && (
-                <div className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-                  <code className="text-[10.5px] break-all">
+                <div className="p-4.5 rounded-lg bg-zinc-950 text-emerald-300 border border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                  <code className="text-xs break-all">
                     $ {lastReceipt.trustPolicyCreateCli}
                   </code>
                   <div className="flex items-center gap-1.5">
@@ -7720,7 +7720,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           'Delivery Trust CEL Policy'
                         )
                       }
-                      className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                     >
                       Load in Workbench ↑
                     </button>
@@ -7732,7 +7732,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                             lastReceipt.trustPolicyCreateCli
                           )
                         }
-                        className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer shrink-0"
+                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer shrink-0"
                       >
                         $ Create CEL Trust Policy in Cloud Shell
                       </button>
@@ -7760,7 +7760,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       'Vertex AI & GPU Studio'
                     )
                   }
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Open Vertex AI &amp; GPU Studio →
                 </button>
@@ -7781,12 +7781,12 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   .map((item) => (
                     <div
                       key={item.label}
-                      className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
+                      className="p-4.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
                     >
-                      <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400">
+                      <div className="text-xs font-bold text-blue-600 dark:text-blue-400">
                         {item.label}
                       </div>
-                      <code className="block text-[10px] text-emerald-600 dark:text-emerald-400 break-all">
+                      <code className="block text-xs text-emerald-600 dark:text-emerald-400 break-all">
                         $ {item.cmd}
                       </code>
                       <div className="flex items-center gap-1.5">
@@ -7795,7 +7795,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           onClick={() =>
                             handleLoadInWorkbench(item.cmd, item.label)
                           }
-                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                         >
                           Load in Workbench ↑
                         </button>
@@ -7803,7 +7803,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           <button
                             type="button"
                             onClick={() => onOpenShellWithCommand(item.cmd)}
-                            className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                           >
                             $ Run in Cloud Shell
                           </button>
@@ -7830,7 +7830,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       '40-Region Global Map'
                     )
                   }
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Open 40-Region Global Map →
                 </button>
@@ -7839,7 +7839,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 {lastReceipt.declarableResourceTypesSample.map((t) => (
                   <span
                     key={t}
-                    className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10px] text-zinc-700 dark:text-zinc-300"
+                    className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300"
                   >
                     {t}
                   </span>
@@ -7858,7 +7858,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                     Developer Knowledge Grounded Answer
                   </span>
                 </div>
-                <span className="text-[10px] text-blue-600 dark:text-blue-400">
+                <span className="text-[11px] text-blue-600 dark:text-blue-400">
                   {lastReceipt.groundedAnswer.groundingSource}
                 </span>
               </div>
@@ -7881,7 +7881,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                         href={url}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-2 py-0.5 rounded-md bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-[10px] text-blue-700 dark:text-blue-300 underline"
+                        className="px-2 py-0.5 rounded-md bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-xs text-blue-700 dark:text-blue-300 underline"
                       >
                         {url} ↗
                       </a>
@@ -7901,7 +7901,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 </span>
                 {Array.isArray(lastReceipt.commandGroupTokens) &&
                   lastReceipt.commandGroupTokens.length > 0 && (
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-[11px] text-zinc-500">
                       Group: gcloud {lastReceipt.commandGroupTokens.join(' ')}
                     </span>
                   )}
@@ -7928,7 +7928,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 {lastReceipt.probes.map((probe, idx) => (
                   <div
                     key={`${probe.name || probe.label || probe.id || idx}`}
-                    className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 space-y-1"
+                    className="p-4.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -7937,7 +7937,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                           {probe.name || probe.label || probe.id || `Probe #${idx + 1}`}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] shrink-0">
+                      <div className="flex items-center gap-2 text-xs shrink-0">
                         {typeof probe.durationMs === 'number' && (
                           <span className="text-zinc-500">{probe.durationMs}ms</span>
                         )}
@@ -7955,13 +7955,13 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                       </div>
                     </div>
                     {probe.diagnostic && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-zinc-600 dark:text-zinc-400">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400">
                         <span>{probe.diagnostic}</span>
                         {probe.enableCommand && (
                           <button
                             type="button"
                             onClick={() => copyText(probe.enableCommand, `${probe.serviceApi} enable CLI`)}
-                            className="px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold cursor-pointer shrink-0"
+                            className="px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold cursor-pointer shrink-0"
                           >
                             Copy Enable API CLI
                           </button>
@@ -7970,7 +7970,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                     )}
                     {probe.command && (
                       <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <code className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 truncate">
+                        <code className="text-xs font-mono text-emerald-600 dark:text-emerald-400 truncate">
                           $ {probe.command}
                         </code>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -7978,7 +7978,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                             <button
                               type="button"
                               onClick={() => onOpenShellWithCommand(probe.command)}
-                              className="text-[10px] text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                              className="text-xs text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
                             >
                               $ Shell
                             </button>
@@ -7988,7 +7988,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                             onClick={() =>
                               copyText(probe.command, probe.name || probe.id)
                             }
-                            className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                            className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                           >
                             Copy
                           </button>

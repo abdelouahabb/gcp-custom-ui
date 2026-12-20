@@ -1443,8 +1443,8 @@ export default function VpcNetworksAndFirewalls({
               }
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold border transition-colors cursor-pointer ${
                 activeSubPanel === 'SIMULATOR'
-                  ? 'bg-blue-600 text-white border-blue-500'
-                  : 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-300 border-blue-500/30'
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                  : 'bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-zinc-700 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
               }`}
             >
               <Activity className="w-3.5 h-3.5" />
@@ -1477,7 +1477,7 @@ export default function VpcNetworksAndFirewalls({
               type="button"
               data-feature-id="VPC_FW_NEW_VPC"
               onClick={onOpenProvisionVpc}
-              className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md px-3.5 py-2 text-xs font-bold transition-colors shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3.5 py-2 text-xs font-bold transition-colors shadow-sm cursor-pointer"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>+ New VPC</span>
@@ -1486,7 +1486,7 @@ export default function VpcNetworksAndFirewalls({
         </div>
 
         {/* Security Posture KPI Strip (Clickable Filter Cards with Hover Explainers) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
           <button
             type="button"
             data-feature-id="VPC_FW_KPI_ALLOW"
@@ -1499,7 +1499,7 @@ export default function VpcNetworksAndFirewalls({
                 : 'border-emerald-500/25'
             }`}
           >
-            <div className="text-[10px] uppercase text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+            <div className="text-xs uppercase text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
               <Check className="w-3 h-3 shrink-0" />
               <span>ALLOW Rules</span>
             </div>
@@ -1520,7 +1520,7 @@ export default function VpcNetworksAndFirewalls({
                 : 'border-red-500/25'
             }`}
           >
-            <div className="text-[10px] uppercase text-red-600 dark:text-red-400 flex items-center gap-1">
+            <div className="text-xs uppercase text-red-600 dark:text-red-400 flex items-center gap-1">
               <X className="w-3 h-3 shrink-0" />
               <span>DENY Rules</span>
             </div>
@@ -1541,7 +1541,7 @@ export default function VpcNetworksAndFirewalls({
                 : 'border-blue-500/25'
             }`}
           >
-            <div className="text-[10px] uppercase text-blue-600 dark:text-blue-400">
+            <div className="text-xs uppercase text-blue-600 dark:text-blue-400">
               ↙ INGRESS (Inbound)
             </div>
             <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400">
@@ -1561,7 +1561,7 @@ export default function VpcNetworksAndFirewalls({
                 : 'border-blue-500/25'
             }`}
           >
-            <div className="text-[10px] uppercase text-blue-600 dark:text-blue-400">
+            <div className="text-xs uppercase text-blue-600 dark:text-blue-400">
               ↗ EGRESS (Outbound)
             </div>
             <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400">
@@ -1581,7 +1581,7 @@ export default function VpcNetworksAndFirewalls({
                 : 'border-zinc-200 dark:border-zinc-800'
             }`}
           >
-            <div className="text-[10px] uppercase text-zinc-500">
+            <div className="text-xs uppercase text-zinc-500">
               Paused / Disabled
             </div>
             <div className="text-lg font-extrabold text-zinc-700 dark:text-zinc-300">
@@ -1614,7 +1614,7 @@ export default function VpcNetworksAndFirewalls({
                 : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30'
             }`}
           >
-            <div className="text-[10px] uppercase text-amber-600 dark:text-amber-400">
+            <div className="text-xs uppercase text-amber-600 dark:text-amber-400">
               0.0.0.0/0 Sensitive
             </div>
             <div
@@ -1634,7 +1634,7 @@ export default function VpcNetworksAndFirewalls({
         {/* Bidirectional VPC <-> Cloud SOC & SOAR Perimeter Bridge Strip */}
         <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/[0.08] via-indigo-500/[0.08] to-emerald-500/[0.08] border border-blue-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-2.5 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider shrink-0">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>VPC &harr; Cloud SOC &amp; SOAR Bridge</span>
             </span>
@@ -1786,7 +1786,7 @@ export default function VpcNetworksAndFirewalls({
         <div className="space-y-2 pt-1">
           <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center justify-between">
             <span>1-Tap Zero-Trust & Hardening Rule Templates (ALLOW & DENY)</span>
-            <span className="text-[10px] text-zinc-500">
+            <span className="text-[11px] text-zinc-500">
               Loads into Firewall Studio for instant review & deployment
             </span>
           </div>
@@ -1824,7 +1824,7 @@ export default function VpcNetworksAndFirewalls({
                       </span>
                     </div>
                     <span
-                      className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
+                      className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
                         tpl.config.action === 'DENY'
                           ? 'bg-red-500/20 text-red-500'
                           : 'bg-emerald-500/20 text-emerald-500'
@@ -1833,7 +1833,7 @@ export default function VpcNetworksAndFirewalls({
                       {tpl.config.action}
                     </span>
                   </div>
-                  <div className="text-[10px] text-zinc-500 line-clamp-1">
+                  <div className="text-xs text-zinc-500 line-clamp-1">
                     {tpl.subtitle}
                   </div>
                 </button>
@@ -1922,7 +1922,7 @@ export default function VpcNetworksAndFirewalls({
                         type="button"
                         data-feature-id="VPC_STUDIO_PRIORITY_PRESET"
                         onClick={() => setRulePriority(p)}
-                        className="text-[9px] px-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-blue-500 cursor-pointer"
+                        className="text-xs px-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-blue-500 cursor-pointer"
                       >
                         {p}
                       </button>
@@ -2183,7 +2183,7 @@ export default function VpcNetworksAndFirewalls({
                           ? setRuleDestinationRanges(p.cidr)
                           : setRuleSourceRanges(p.cidr)
                       }
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-blue-500/20 text-zinc-600 dark:text-zinc-300 cursor-pointer"
+                      className="text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-blue-500/20 text-zinc-600 dark:text-zinc-300 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -2202,7 +2202,7 @@ export default function VpcNetworksAndFirewalls({
                   placeholder="e.g. web-server, https-server, ssh-bastion"
                   className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs"
                 />
-                <p className="text-[10px] text-zinc-400 mt-1">
+                <p className="text-xs text-zinc-400 mt-1">
                   Scopes this rule only to VMs carrying matching network tags.
                 </p>
               </div>
@@ -2283,9 +2283,9 @@ export default function VpcNetworksAndFirewalls({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+              <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                 VPC Network
               </label>
               <select
@@ -2306,7 +2306,7 @@ export default function VpcNetworksAndFirewalls({
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+              <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                 Direction
               </label>
               <select
@@ -2320,7 +2320,7 @@ export default function VpcNetworksAndFirewalls({
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+              <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                 IP Protocol
               </label>
               <select
@@ -2335,7 +2335,7 @@ export default function VpcNetworksAndFirewalls({
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+              <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                 Destination Port
               </label>
               <input
@@ -2348,7 +2348,7 @@ export default function VpcNetworksAndFirewalls({
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+              <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                 {simDirection === 'EGRESS' ? 'Dest IPv4' : 'Source IPv4'}
               </label>
               <input
@@ -2361,7 +2361,7 @@ export default function VpcNetworksAndFirewalls({
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+              <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                 VM Network Tag
               </label>
               <input
@@ -2420,7 +2420,7 @@ export default function VpcNetworksAndFirewalls({
                   setSimPort(22);
                   setSimProtocol('tcp');
                 }}
-                className="px-2.5 py-1 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white text-[10px] font-bold cursor-pointer"
+                className="px-2.5 py-1 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white text-xs font-bold cursor-pointer"
               >
                 Test IAP SSH (35.235.240.12:22)
               </button>
@@ -2432,7 +2432,7 @@ export default function VpcNetworksAndFirewalls({
                   setSimPort(22);
                   setSimProtocol('tcp');
                 }}
-                className="px-2.5 py-1 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white text-[10px] font-bold cursor-pointer"
+                className="px-2.5 py-1 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white text-xs font-bold cursor-pointer"
               >
                 Test Public SSH (:22)
               </button>
@@ -2452,7 +2452,7 @@ export default function VpcNetworksAndFirewalls({
                         : 'my-live-client',
                     })
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                 >
                   <Globe className="w-3 h-3 shrink-0" />
                   <span>Launch &amp; X-Ray on Global Map ↗</span>
@@ -2530,7 +2530,7 @@ export default function VpcNetworksAndFirewalls({
                           >
                             {vpc.name}
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                             {vpc.autoCreateSubnetworks
                               ? 'AUTO SUBNETS'
                               : 'CUSTOM SUBNETS'}
@@ -2550,7 +2550,7 @@ export default function VpcNetworksAndFirewalls({
                                 isSelectedFilter ? 'ALL' : vpc.name
                               )
                             }
-                            className={`px-2 py-0.5 rounded-md border text-[10.5px] font-bold cursor-pointer transition-colors ${
+                            className={`px-2 py-0.5 rounded-md border text-xs font-bold cursor-pointer transition-colors ${
                               isSelectedFilter
                                 ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
                                 : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-blue-600 dark:text-blue-400 hover:border-amber-500/40'
@@ -2566,7 +2566,7 @@ export default function VpcNetworksAndFirewalls({
                                 isSubnetsExpanded ? null : vpc.name
                               )
                             }
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-bold cursor-pointer hover:border-amber-500/40"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer hover:border-amber-500/40"
                           >
                             <Layers className="w-3 h-3 text-zinc-400" />
                             <span>
@@ -2617,8 +2617,8 @@ export default function VpcNetworksAndFirewalls({
                     </div>
 
                     {tracker && (
-                      <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                        <div className="flex justify-between text-[10px] text-red-500">
+                      <div className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1">
+                        <div className="flex justify-between text-xs text-red-500">
                           <span>{tracker.stepLabel}</span>
                           <span>{tracker.progress}%</span>
                         </div>
@@ -2638,7 +2638,7 @@ export default function VpcNetworksAndFirewalls({
                           {(vpc.subnetworks || []).map((sub, i) => (
                             <span
                               key={`${sub.region}-${i}`}
-                              className="text-[10px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 px-2 py-0.5 rounded-full"
+                              className="text-[11px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 px-2 py-0.5 rounded-full"
                             >
                               {sub.region}
                             </span>
@@ -2673,7 +2673,7 @@ export default function VpcNetworksAndFirewalls({
           {focusedSeedRuleName && (
             <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-extrabold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold">
                   {focusedSeedSource === 'CLOUD_SOC' ? (
                     <>
                       <Shield className="w-3 h-3 shrink-0" />
@@ -2714,7 +2714,7 @@ export default function VpcNetworksAndFirewalls({
                         targetPillar: 'TOXIC_GRAPH',
                       })
                     }
-                    className="px-2.5 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer"
+                    className="px-2.5 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                   >
                     &larr; Return to Cloud SOC
                   </button>
@@ -2725,7 +2725,7 @@ export default function VpcNetworksAndFirewalls({
                     setFocusedSeedRuleName(null);
                     setFocusedSeedSource(null);
                   }}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
                 >
                   <X className="w-3 h-3 shrink-0" />
                   <span>Clear Focus</span>
@@ -2890,7 +2890,7 @@ export default function VpcNetworksAndFirewalls({
                         {/* Badges Row */}
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {isFocusedFromMap && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">
                               <Target className="w-3 h-3 shrink-0" />
                               <span>FOCUSED RULE</span>
                             </span>
@@ -2898,7 +2898,7 @@ export default function VpcNetworksAndFirewalls({
                           {/* ALLOW vs DENY Badge */}
                           <span
                             data-feature-id="VPC_FW_BADGE_VERDICT"
-                            className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border cursor-help ${
+                            className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full border cursor-help ${
                               isDeny
                                 ? 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30'
                                 : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
@@ -2915,7 +2915,7 @@ export default function VpcNetworksAndFirewalls({
                           {/* Direction Badge */}
                           <span
                             data-feature-id="VPC_FW_BADGE_DIRECTION"
-                            className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full cursor-help ${
+                            className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full cursor-help ${
                               isEgress
                                 ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
                                 : 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
@@ -2943,20 +2943,20 @@ export default function VpcNetworksAndFirewalls({
                           {/* Priority Pill */}
                           <span
                             data-feature-id="VPC_FW_BADGE_PRIORITY"
-                            className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-bold cursor-help"
+                            className="text-[11px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-bold cursor-help"
                           >
                             Priority: {fw.priority ?? 1000}
                           </span>
 
                           {/* VPC Network Pill */}
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                             vpc:{fw.network}
                           </span>
 
                           {/* Security Posture Pill */}
                           <span
                             data-feature-id="VPC_FW_BADGE_POSTURE"
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full cursor-help ${
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full cursor-help ${
                               fw.risk.level === 'CRITICAL' ||
                               fw.risk.level === 'HIGH'
                                 ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30'
@@ -2975,7 +2975,7 @@ export default function VpcNetworksAndFirewalls({
                               (fw.priority ?? 1000) <= 200) && (
                               <span
                                 data-feature-id="VPC_FW_BADGE_SOAR"
-                                className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-600 text-white cursor-help"
+                                className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-red-600 text-white cursor-help"
                               >
                                 <Lock className="w-2.5 h-2.5" />
                                 <span>SOAR QUARANTINE</span>
@@ -2988,7 +2988,7 @@ export default function VpcNetworksAndFirewalls({
                             data-feature-id="VPC_FW_TOGGLE_LOGGING"
                             disabled={Boolean(tracker)}
                             onClick={() => handleToggleRuleLogging(fw)}
-                            className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border transition-colors cursor-pointer disabled:opacity-50 ${
+                            className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded border transition-colors cursor-pointer disabled:opacity-50 ${
                               fw.logConfig?.enable
                                 ? 'bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border-blue-500/35'
                                 : 'bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800'
@@ -3009,7 +3009,7 @@ export default function VpcNetworksAndFirewalls({
                             {(fw.protocolsFormatted || []).map((p, idx) => (
                               <span
                                 key={idx}
-                                className={`px-1.5 py-0.5 rounded-full font-bold text-[10px] ${
+                                className={`px-1.5 py-0.5 rounded-full font-bold text-[11px] ${
                                   isDeny
                                     ? 'bg-red-500/10 text-red-600 dark:text-red-300'
                                     : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
@@ -3060,7 +3060,7 @@ export default function VpcNetworksAndFirewalls({
                           data-feature-id="VPC_FW_SEND_TO_SOC"
                           onClick={() => handleSendRuleToCloudSoc(fw)}
                           title="Send this firewall rule to the Autonomous Cloud SOC & SOAR War-Room for 3-vector Toxic Attack-Path triage, /32 IP Quarantine, or Gemini SOC Commander briefing"
-                          className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/35 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/35 transition-colors cursor-pointer"
                         >
                           <ShieldCheck className="w-3 h-3 shrink-0" />
                           <span>Cloud SOC ↗</span>
@@ -3071,7 +3071,7 @@ export default function VpcNetworksAndFirewalls({
                           data-feature-id="VPC_FW_XRAY_ON_MAP"
                           onClick={() => handleTestRuleOnMap(fw)}
                           title="Launch a live packet for this rule's protocol/port on the Global World Map and inspect its Priority 0 -> 65535 X-Ray evaluation"
-                          className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-300 border border-sky-500/35 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-300 border border-sky-500/35 transition-colors cursor-pointer"
                         >
                           <Microscope className="w-3 h-3 shrink-0" />
                           <span>X-Ray on Map</span>
@@ -3082,7 +3082,7 @@ export default function VpcNetworksAndFirewalls({
                           data-feature-id="VPC_FW_RULE_LOGS"
                           onClick={() => handleOpenRuleLogs(fw)}
                           title="Open Cloud Logs Explorer & Shell Studio pre-filtered to this firewall rule"
-                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer"
                         >
                           <FileText className="w-3 h-3" />
                           <span>Logs ↗</span>
@@ -3095,7 +3095,7 @@ export default function VpcNetworksAndFirewalls({
                             disabled={Boolean(tracker)}
                             onClick={() => setPendingIapLockdownFw(fw)}
                             title="Replace 0.0.0.0/0 with Google Cloud IAP Zero-Trust CIDR (35.235.240.0/20) — opens impact warning first"
-                            className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 transition-colors cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 transition-colors cursor-pointer disabled:opacity-50"
                           >
                             <Lock className="w-3 h-3" />
                             <span>Lock to IAP</span>
@@ -3109,7 +3109,7 @@ export default function VpcNetworksAndFirewalls({
                             disabled={Boolean(tracker)}
                             onClick={() => handleRestoreFromIap(fw)}
                             title="Restore sourceRanges back to 0.0.0.0/0 so direct gcloud compute ssh / public IP connections work without --tunnel-through-iap"
-                            className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer disabled:opacity-50"
                           >
                             <RefreshCw className="w-3 h-3" />
                             <span>Restore 0.0.0.0/0</span>
@@ -3126,7 +3126,7 @@ export default function VpcNetworksAndFirewalls({
                               ? 'Enable firewall rule on GCP'
                               : 'Pause / disable firewall rule without deleting it'
                           }
-                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-md border transition-colors cursor-pointer disabled:opacity-50 ${
+                          className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md border transition-colors cursor-pointer disabled:opacity-50 ${
                             fw.disabled
                               ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
                               : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
@@ -3141,7 +3141,7 @@ export default function VpcNetworksAndFirewalls({
                           data-feature-id="VPC_FW_EDIT_RULE"
                           disabled={Boolean(tracker)}
                           onClick={() => handleOpenEditStudio(fw)}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/25 transition-colors cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/25 transition-colors cursor-pointer disabled:opacity-50"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>Edit</span>
@@ -3154,7 +3154,7 @@ export default function VpcNetworksAndFirewalls({
                           onClick={() =>
                             handleConfirmDelete('VPC Firewall Rule', fw.name)
                           }
-                          className="inline-flex items-center gap-1 text-[10px] font-bold text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 px-2.5 py-1 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 px-2.5 py-1 rounded-md transition-colors cursor-pointer disabled:opacity-50"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>{tracker ? 'Deleting...' : 'Delete'}</span>
@@ -3164,8 +3164,8 @@ export default function VpcNetworksAndFirewalls({
 
                     {/* Live GCP Global Operation Progress Bar per Firewall Card */}
                     {tracker && (
-                      <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
-                        <div className="flex items-center justify-between text-[10px]">
+                      <div className="p-4.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
                           <span
                             className={`inline-flex items-center gap-1 font-bold ${
                               tracker.status === 'DONE'
@@ -3196,7 +3196,7 @@ export default function VpcNetworksAndFirewalls({
                             }`}
                           />
                         </div>
-                        <div className="text-[10px] text-zinc-400 truncate">
+                        <div className="text-xs text-zinc-400 truncate">
                           {tracker.stepLabel}
                         </div>
                       </div>
@@ -3242,7 +3242,7 @@ export default function VpcNetworksAndFirewalls({
                   <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-amber-400">
                     Zero-Trust IAP Hardening · Important CLI &amp; Network Behavior Warning
                   </div>
                   <h4 className="text-sm font-extrabold text-white">
@@ -3279,7 +3279,7 @@ export default function VpcNetworksAndFirewalls({
                   Replacing <code className="text-red-300">0.0.0.0/0</code> with <code className="text-emerald-300">35.235.240.0/20</code> blocks direct internet packets to your VM&apos;s public IP on port 22. Running plain{' '}
                   <code className="text-amber-300">gcloud compute ssh &lt;vm-name&gt;</code> in your local bash terminal will stall/time out unless you add{' '}
                   <code className="text-emerald-300 font-bold">--tunnel-through-iap</code>:
-                  <div className="mt-1 p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] text-emerald-300 select-all">
+                  <div className="mt-1 p-4 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-emerald-300 select-all">
                     gcloud compute ssh &lt;vm-name&gt; --zone=&lt;zone&gt; --project={projectId} --tunnel-through-iap
                   </div>
                 </li>

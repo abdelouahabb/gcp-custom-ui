@@ -1053,7 +1053,7 @@ export default function FrontierOpsStudio({
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold tracking-wider uppercase">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-xs font-extrabold tracking-wider uppercase">
               <Swords className="w-3 h-3" />
               <span>FRONTIER OPS COMMAND SUITE</span>
             </div>
@@ -1104,7 +1104,7 @@ export default function FrontierOpsStudio({
                     {p.label}
                   </span>
                 </div>
-                <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400 mt-1">{p.subtitle}</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{p.subtitle}</p>
               </button>
             );
           })}
@@ -1120,7 +1120,7 @@ export default function FrontierOpsStudio({
             <span className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
               Baseline Sealed: &quot;{lastSealedBaseline.label}&quot;
             </span>
-            <code className="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-950/70 text-emerald-700 dark:text-emerald-300 shrink-0">
+            <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-950/70 text-emerald-700 dark:text-emerald-300 shrink-0">
               {String(lastSealedBaseline.fingerprint || '').slice(0, 8)}
             </code>
           </div>
@@ -1137,7 +1137,7 @@ export default function FrontierOpsStudio({
                 setDiffBaseId(lastSealedBaseline.id);
                 switchTab('TIME_MACHINE');
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
             >
               <History className="w-3.5 h-3.5" />
               <span>Open in Time-Machine →</span>
@@ -1185,7 +1185,7 @@ export default function FrontierOpsStudio({
                 type="button"
                 data-feature-id="FOPS_TM_TOGGLE_GUIDE"
                 onClick={() => setShowTmExplainer((v) => !v)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
               >
                 <HelpCircle className="w-3 h-3 text-amber-500" />
                 <span>{showTmExplainer ? 'Hide Guide' : 'What is this?'}</span>
@@ -1222,19 +1222,19 @@ export default function FrontierOpsStudio({
                 Whenever someone edits IAM roles, opens a firewall port, enables an API, or modifies a Cloud Run service or bucket outside Terraform, Cloud Time-Machine catches the exact drift, shows <strong>who made the change</strong> in Cloud Audit Logs, and generates the exact <code className="font-mono">gcloud</code> rollback command to undo it.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                <div className="p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
                   <div className="font-extrabold text-zinc-900 dark:text-zinc-100">1. Seal 9-Domain Baseline</div>
                   <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
                     Saves a SHA-256 cryptographic snapshot of IAM, Firewalls, VMs, Cloud Run, GCS, Cloud SQL, APIs, BigQuery &amp; Service Accounts.
                   </p>
                 </div>
-                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                <div className="p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
                   <div className="font-extrabold text-zinc-900 dark:text-zinc-100">2. Diff vs Live &amp; Inspect X-Ray</div>
                   <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
                     Compare any baseline against live GCP to spot exact added/removed/modified resources, or inspect &amp; export full snapshot JSON.
                   </p>
                 </div>
-                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                <div className="p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
                   <div className="font-extrabold text-zinc-900 dark:text-zinc-100">3. Live git blame &amp; 1-Click Rewind</div>
                   <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
                     See which IAM principal mutated your project in the last 24h/7d, inspect their permissions, or run rollback CLIs in Shell.
@@ -1251,11 +1251,11 @@ export default function FrontierOpsStudio({
               className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3 flex flex-col justify-between gap-2"
             >
               <div>
-                <div className="text-[10.5px] font-bold text-zinc-500">Saved Baselines</div>
+                <div className="text-xs font-bold text-zinc-500">Saved Baselines</div>
                 <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                   {snapshots.length} {snapshots.length === 1 ? 'Snapshot' : 'Snapshots'}
                 </div>
-                <div className="text-[10.5px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   {snapshots[0]
                     ? `Latest: ${snapshots[0].label}`
                     : 'No baseline captured yet'}
@@ -1283,7 +1283,7 @@ export default function FrontierOpsStudio({
               }`}
             >
               <div>
-                <div className="text-[10.5px] font-bold text-zinc-500">Live Drift Posture</div>
+                <div className="text-xs font-bold text-zinc-500">Live Drift Posture</div>
                 <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                   {diffData
                     ? diffData.identical
@@ -1291,7 +1291,7 @@ export default function FrontierOpsStudio({
                       : `${diffData.totalChanges} Changes`
                     : 'Not Checked Yet'}
                 </div>
-                <div className="text-[10.5px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   {diffData
                     ? `${diffData.rollbackCommands?.length || 0} rollback CLIs synthesized`
                     : 'Compare latest baseline vs live GCP'}
@@ -1317,8 +1317,8 @@ export default function FrontierOpsStudio({
             >
               <div>
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10.5px] font-bold text-zinc-500">Live Audit git blame</span>
-                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  <span className="text-[11px] font-bold text-zinc-500">Live Audit git blame</span>
+                  <span className="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                     NO SNAPSHOT NEEDED
                   </span>
                 </div>
@@ -1327,7 +1327,7 @@ export default function FrontierOpsStudio({
                     ? `${activeBlameEntries.length} Admin Mutations`
                     : 'Always Live'}
                 </div>
-                <div className="text-[10.5px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   {activeTopPrincipals.length > 0
                     ? `Top: ${activeTopPrincipals[0].email.split('@')[0]}`
                     : 'Reads GCP Admin Activity Logs directly'}
@@ -1353,7 +1353,7 @@ export default function FrontierOpsStudio({
               className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3 flex flex-col justify-between gap-2"
             >
               <div>
-                <div className="text-[10.5px] font-bold text-zinc-500">9-Domain Estate X-Ray</div>
+                <div className="text-xs font-bold text-zinc-500">9-Domain Estate X-Ray</div>
                 <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                   {snapshots[0]
                     ? `${
@@ -1369,7 +1369,7 @@ export default function FrontierOpsStudio({
                       } Tracked Items`
                     : '9 GCP Domains'}
                 </div>
-                <div className="text-[10.5px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   Browse every captured resource &amp; export JSON
                 </div>
               </div>
@@ -1412,11 +1412,11 @@ export default function FrontierOpsStudio({
                   <GitCompare className="w-3.5 h-3.5" />
                   <span>1. State Snapshots, Drift Diff &amp; Rewind</span>
                 </div>
-                <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                <div className="text-xs text-zinc-500 mt-0.5">
                   Requires a saved baseline · Compares before vs. after across 9 GCP domains
                 </div>
               </div>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
                 {snapshots.length} saved
               </span>
             </button>
@@ -1442,11 +1442,11 @@ export default function FrontierOpsStudio({
                   <UserCheck className="w-3.5 h-3.5" />
                   <span>2. Live Cloud Audit Log git blame</span>
                 </div>
-                <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                <div className="text-xs text-zinc-500 mt-0.5">
                   Always live (no snapshot needed) · Reads Google Cloud Admin Activity Logs directly
                 </div>
               </div>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
                 Always Live
               </span>
             </button>
@@ -1457,7 +1457,7 @@ export default function FrontierOpsStudio({
           {/* Diff Controls */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end text-xs p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
             <div className="md:col-span-5">
-              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+              <label className="block text-xs text-zinc-500 font-bold mb-1">
                 Base Snapshot (From)
               </label>
               <select
@@ -1474,7 +1474,7 @@ export default function FrontierOpsStudio({
               </select>
             </div>
             <div className="md:col-span-5">
-              <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+              <label className="block text-xs text-zinc-500 font-bold mb-1">
                 Target State (To)
               </label>
               <select
@@ -1509,7 +1509,7 @@ export default function FrontierOpsStudio({
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-zinc-500">
                 <span>Local Time-Machine Ledger ({snapshots.length} snapshots saved)</span>
-                <span className="text-[10px] font-normal">
+                <span className="text-[11px] font-normal">
                   Use &quot;Diff vs Live&quot; to check drift or &quot;Inspect&quot; to browse all 9 domains &amp; export JSON
                 </span>
               </div>
@@ -1519,7 +1519,7 @@ export default function FrontierOpsStudio({
                   return (
                     <div
                       key={s.id}
-                      className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border text-[11px] transition-colors ${
+                      className={`flex items-center justify-between gap-2 p-4.5 rounded-lg border text-[11px] transition-colors ${
                         isSelectedBase
                           ? 'border-amber-500/50 bg-amber-500/5'
                           : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60'
@@ -1530,11 +1530,11 @@ export default function FrontierOpsStudio({
                           <span className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                             {s.label}
                           </span>
-                          <code className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0">
+                          <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0">
                             {s.fingerprint.slice(0, 8)}
                           </code>
                         </div>
-                        <div className="text-[10px] text-zinc-500 mt-0.5">
+                        <div className="text-xs text-zinc-500 mt-0.5">
                           {String(s.capturedAt || '').slice(0, 19).replace('T', ' ')} UTC · IAM:{s.summary?.iamBindings || 0} · FW:
                           {s.summary?.firewalls || 0} · APIs:{s.summary?.enabledApis || 0} · GCS:
                           {s.summary?.buckets || 0} · SAs:{s.summary?.serviceAccounts || 0}
@@ -1546,7 +1546,7 @@ export default function FrontierOpsStudio({
                           disabled={diffBusy}
                           data-feature-id="FOPS_BTN_QUICK_DIFF"
                           onClick={() => runTimeMachineDiff(s.id, 'LIVE')}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
                           <GitCompare className="w-3 h-3" />
                           <span>Diff vs Live</span>
@@ -1556,7 +1556,7 @@ export default function FrontierOpsStudio({
                           disabled={inspectBusyId === s.id}
                           data-feature-id="FOPS_BTN_INSPECT_SNAPSHOT"
                           onClick={() => inspectSnapshot(s.id)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/40 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/40 text-zinc-700 dark:text-zinc-200 text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
                           <Eye className="w-3 h-3" />
                           <span>Inspect</span>
@@ -1586,11 +1586,11 @@ export default function FrontierOpsStudio({
                   <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                     <Eye className="w-3.5 h-3.5 text-amber-500" />
                     <span>Snapshot X-Ray: {inspectedSnap.label}</span>
-                    <code className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">
+                    <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">
                       {inspectedSnap.fingerprint}
                     </code>
                   </div>
-                  <div className="text-[10.5px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Captured {String(inspectedSnap.capturedAt || '').slice(0, 19).replace('T', ' ')} UTC — Full 9-domain cryptographic state archive
                   </div>
                 </div>
@@ -1681,7 +1681,7 @@ export default function FrontierOpsStudio({
                         ? 'IDENTICAL STATE — Zero Infrastructure Drift Detected'
                         : `DRIFT DETECTED — ${diffData.totalChanges} Semantic Changes Across 9 Domains`}
                     </div>
-                    <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400">
+                    <div className="text-xs text-zinc-600 dark:text-zinc-400">
                       {diffData.base?.label} (<code className="font-mono">{diffData.base?.fingerprint?.slice(0, 8)}</code>) →{' '}
                       {diffData.target?.label} (<code className="font-mono">{diffData.target?.fingerprint?.slice(0, 8)}</code>)
                     </div>
@@ -1716,7 +1716,7 @@ export default function FrontierOpsStudio({
                 <div className="text-[11px] font-bold text-zinc-500">
                   9-Domain Semantic Drift Matrix (Click any card to inspect exact resource deltas)
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2 text-center text-[11px]">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-center text-[11px]">
                   {Object.entries(diffData.diffs || {}).map(([domain, d]) => {
                     const cnt = (d.added?.length || 0) + (d.removed?.length || 0) + (d.modified?.length || 0);
                     const isSelected = selectedDiffDomain === domain;
@@ -1737,7 +1737,7 @@ export default function FrontierOpsStudio({
                         <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                           +{d.added?.length || 0} / -{d.removed?.length || 0} / ~{d.modified?.length || 0}
                         </div>
-                        <div className="text-[9.5px] text-zinc-500 truncate mt-0.5">
+                        <div className="text-xs text-zinc-500 truncate mt-0.5">
                           {TIME_MACHINE_DOMAIN_LABELS[domain] || domain}
                         </div>
                       </button>
@@ -1758,7 +1758,7 @@ export default function FrontierOpsStudio({
                       <button
                         type="button"
                         onClick={() => setSelectedDiffDomain('')}
-                        className="text-[10.5px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
+                        className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
                       >
                         Close
                       </button>
@@ -1777,7 +1777,7 @@ export default function FrontierOpsStudio({
                             key={`add-${i}`}
                             className="flex items-start gap-2 p-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[11px]"
                           >
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-extrabold shrink-0">
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-extrabold shrink-0">
                               ADDED
                             </span>
                             <code className="font-mono text-zinc-900 dark:text-zinc-100 break-all">
@@ -1790,7 +1790,7 @@ export default function FrontierOpsStudio({
                             key={`rem-${i}`}
                             className="flex items-start gap-2 p-2 rounded-md border border-red-500/30 bg-red-500/10 text-[11px]"
                           >
-                            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-extrabold shrink-0">
+                            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[11px] font-extrabold shrink-0">
                               REMOVED
                             </span>
                             <code className="font-mono text-zinc-900 dark:text-zinc-100 break-all">
@@ -1803,7 +1803,7 @@ export default function FrontierOpsStudio({
                             key={`mod-${i}`}
                             className="flex items-start gap-2 p-2 rounded-md border border-amber-500/30 bg-amber-500/10 text-[11px]"
                           >
-                            <span className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[9px] font-extrabold shrink-0">
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-extrabold shrink-0">
                               MODIFIED
                             </span>
                             <div className="space-y-0.5 min-w-0">
@@ -1831,10 +1831,10 @@ export default function FrontierOpsStudio({
                   {diffData.rollbackCommands.map((rb, idx) => (
                     <div
                       key={idx}
-                      className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-[11px]"
+                      className="flex flex-wrap items-center justify-between gap-2 p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-[11px]"
                     >
                       <div className="min-w-0">
-                        <div className="text-zinc-500 text-[10px]">
+                        <div className="text-zinc-500 text-xs">
                           [{rb.domain}] {rb.reason}
                         </div>
                         <code className="font-mono text-zinc-900 dark:text-zinc-100 break-all">{rb.command}</code>
@@ -1845,7 +1845,7 @@ export default function FrontierOpsStudio({
                             type="button"
                             data-feature-id="FOPS_BTN_RUN_SHELL"
                             onClick={() => onRunInShell(rb.command)}
-                            className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-xs font-bold cursor-pointer"
                           >
                             $ Shell
                           </button>
@@ -1854,7 +1854,7 @@ export default function FrontierOpsStudio({
                           type="button"
                           data-feature-id="FOPS_BTN_COPY_CLI"
                           onClick={() => copyText(rb.command, 'rollback CLI')}
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                         >
                           Copy
                         </button>
@@ -1880,7 +1880,7 @@ export default function FrontierOpsStudio({
                     {activeBlameEntries.length} admin mutations)
                   </span>
                 </div>
-                <p className="text-[10.5px] text-zinc-500">
+                <p className="text-xs text-zinc-500">
                   Query Google Cloud Admin Activity logs directly anytime — no diff required — to see who modified IAM, Compute, Run, or Storage.
                 </p>
               </div>
@@ -1951,7 +1951,7 @@ export default function FrontierOpsStudio({
 
             {/* Top Mutators Quick-Filter Chips */}
             {activeTopPrincipals.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
                 <span className="text-zinc-500 font-bold">Top Mutators:</span>
                 <button
                   type="button"
@@ -1986,7 +1986,7 @@ export default function FrontierOpsStudio({
             {filteredAuditBlame.length > 0 ? (
               <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
                 <table className="w-full text-left text-[11px]">
-                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
+                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-xs">
                     <tr>
                       <th className="px-2.5 py-1.5">Timestamp (UTC)</th>
                       <th className="px-2.5 py-1.5">Principal (Who)</th>
@@ -2007,7 +2007,7 @@ export default function FrontierOpsStudio({
                             {e.principalEmail}
                           </td>
                           <td className="px-2.5 py-1.5 text-zinc-900 dark:text-zinc-100">
-                            <code className="font-mono text-[10.5px]">{e.methodName}</code>
+                            <code className="font-mono text-xs">{e.methodName}</code>
                           </td>
                           <td className="px-2.5 py-1.5 text-zinc-500">{e.resourceName}</td>
                           <td className="px-2.5 py-1.5 whitespace-nowrap">
@@ -2016,7 +2016,7 @@ export default function FrontierOpsStudio({
                                 type="button"
                                 data-feature-id="FOPS_BTN_RUN_SHELL"
                                 onClick={() => onRunInShell(inspectIamCli)}
-                                className="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs font-bold cursor-pointer"
                               >
                                 Inspect IAM in Shell
                               </button>
@@ -2025,7 +2025,7 @@ export default function FrontierOpsStudio({
                                 type="button"
                                 data-feature-id="FOPS_BTN_COPY_CLI"
                                 onClick={() => copyText(inspectIamCli, 'IAM inspection CLI')}
-                                className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                               >
                                 Copy IAM CLI
                               </button>
@@ -2066,7 +2066,7 @@ export default function FrontierOpsStudio({
                 type="button"
                 data-feature-id="FOPS_ARENA_TOGGLE_GUIDE"
                 onClick={() => setShowArenaExplainer((v) => !v)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
               >
                 <HelpCircle className="w-3 h-3 text-amber-500" />
                 <span>{showArenaExplainer ? 'Hide Guide' : 'What is this?'}</span>
@@ -2103,19 +2103,19 @@ export default function FrontierOpsStudio({
                 Instead of static checklists, the Arena inspects your live VPC Firewalls, Standing IAM Owner/Editor bindings, GCS legacy ACLs, public Cloud Run services, and Model Armor APIs — then pairs a <strong>Red Team</strong> (real attack chains + read-only verification probes) against a <strong>Blue Team</strong> (exact least-privilege <code className="font-mono">gcloud</code> countermeasures) powered by Gemini 4.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                <div className="p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
                   <div className="font-extrabold text-zinc-900 dark:text-zinc-100">1. Verify Exposure Safely</div>
                   <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
                     Every round includes a read-only Red Probe CLI so you can verify the exact risk before touching anything.
                   </p>
                 </div>
-                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                <div className="p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
                   <div className="font-extrabold text-zinc-900 dark:text-zinc-100">2. Seal Baseline &amp; Apply Fix</div>
                   <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
                     Seal a Time-Machine checkpoint in 1 click, then dispatch Blue-Team countermeasures into Shell or export a `.sh` script.
                   </p>
                 </div>
-                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
+                <div className="p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/60">
                   <div className="font-extrabold text-zinc-900 dark:text-zinc-100">3. Measure Posture Lift</div>
                   <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
                     See projected score improvement (`Before → After /100`) and export an executive Markdown dossier for SOC reviews.
@@ -2146,7 +2146,7 @@ export default function FrontierOpsStudio({
                   Use &quot;Launch Red vs. Blue Duel&quot; above to inspect your real project posture, rank exploit chains, and generate ready-to-run Blue-Team fixes.
                 </p>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-[11px]">
                 {[
                   { title: 'VPC Firewalls', desc: '0.0.0.0/0 open ingress rules' },
                   { title: 'Standing IAM', desc: 'Owner / Editor privilege paths' },
@@ -2156,10 +2156,10 @@ export default function FrontierOpsStudio({
                 ].map((surface) => (
                   <div
                     key={surface.title}
-                    className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                    className="p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
                   >
                     <div className="font-extrabold text-zinc-900 dark:text-zinc-100">{surface.title}</div>
-                    <div className="text-[10px] text-zinc-500 mt-0.5">{surface.desc}</div>
+                    <div className="text-xs text-zinc-500 mt-0.5">{surface.desc}</div>
                   </div>
                 ))}
               </div>
@@ -2175,13 +2175,13 @@ export default function FrontierOpsStudio({
                   className="p-3 rounded-xl border border-red-500/35 bg-red-500/10 flex flex-col justify-between gap-2"
                 >
                   <div>
-                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                       Current Live Posture
                     </div>
                     <div className="text-xl font-extrabold text-red-600 dark:text-red-400 mt-0.5">
                       {arenaData.beforeScore}/100
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-xs text-zinc-500">
                       {(arenaData.rounds || []).length} live exposure{(arenaData.rounds || []).length === 1 ? '' : 's'} detected
                     </div>
                   </div>
@@ -2190,7 +2190,7 @@ export default function FrontierOpsStudio({
                       type="button"
                       data-feature-id="FOPS_BTN_RED_PROBE"
                       onClick={() => onRunInShell(arenaData.rounds[0].redProbeCli)}
-                      className="w-full px-2 py-1 rounded-md border border-red-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-red-500/15 text-red-700 dark:text-red-300 text-[10.5px] font-bold cursor-pointer"
+                      className="w-full px-2 py-1 rounded-md border border-red-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-red-500/15 text-red-700 dark:text-red-300 text-xs font-bold cursor-pointer"
                     >
                       Verify Top Risk in Shell →
                     </button>
@@ -2202,13 +2202,13 @@ export default function FrontierOpsStudio({
                   className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-col justify-between gap-2"
                 >
                   <div>
-                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                       After Blue-Team Fixes
                     </div>
                     <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
                       {arenaData.afterScore}/100
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-xs text-zinc-500">
                       Projected hardened security score
                     </div>
                   </div>
@@ -2217,7 +2217,7 @@ export default function FrontierOpsStudio({
                       type="button"
                       data-feature-id="FOPS_BTN_EXPORT_HARDENING_SH"
                       onClick={exportBlueHardeningScript}
-                      className="w-full px-2 py-1 rounded-md border border-emerald-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-bold cursor-pointer"
+                      className="w-full px-2 py-1 rounded-md border border-emerald-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer"
                     >
                       Download All Fixes (.sh) →
                     </button>
@@ -2229,13 +2229,13 @@ export default function FrontierOpsStudio({
                   className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10 flex flex-col justify-between gap-2"
                 >
                   <div>
-                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                       Projected Risk Reduction
                     </div>
                     <div className="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
                       +{arenaData.scoreDelta} pts
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-xs text-zinc-500">
                       Seal baseline before applying fixes
                     </div>
                   </div>
@@ -2243,7 +2243,7 @@ export default function FrontierOpsStudio({
                     type="button"
                     disabled={snapBusy}
                     onClick={() => captureSnapshot('Pre-Purple-Fix Baseline')}
-                    className="w-full px-2 py-1 rounded-md border border-amber-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
+                    className="w-full px-2 py-1 rounded-md border border-amber-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                   >
                     Seal Time-Machine Baseline →
                   </button>
@@ -2254,11 +2254,11 @@ export default function FrontierOpsStudio({
                   className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex flex-col justify-between gap-2"
                 >
                   <div>
-                    <div className="text-[10.5px] font-bold text-zinc-500">Tactical Reasoning Engine</div>
+                    <div className="text-xs font-bold text-zinc-500">Tactical Reasoning Engine</div>
                     <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 mt-1 truncate">
                       {arenaData.aiModel}
                     </div>
-                    <div className="text-[10px] text-zinc-500 mt-0.5">
+                    <div className="text-xs text-zinc-500 mt-0.5">
                       Audited {String(arenaData.duelAt || '').slice(11, 19)} UTC
                     </div>
                   </div>
@@ -2266,7 +2266,7 @@ export default function FrontierOpsStudio({
                     type="button"
                     data-feature-id="FOPS_BTN_EXPORT_DOSSIER"
                     onClick={exportPurpleDossier}
-                    className="w-full px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 text-[10.5px] font-bold cursor-pointer"
+                    className="w-full px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:border-amber-500/50 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                   >
                     Export Executive Dossier (.md) →
                   </button>
@@ -2295,7 +2295,7 @@ export default function FrontierOpsStudio({
                   Actionable Attack Chains &amp; Blue-Team Countermeasures ({filteredArenaRounds.length} of{' '}
                   {(arenaData.rounds || []).length})
                 </div>
-                <div className="flex items-center gap-1 text-[10.5px]">
+                <div className="flex items-center gap-1 text-xs">
                   {['ALL', 'HIGH', 'MEDIUM', 'LOW'].map((sev) => (
                     <button
                       key={sev}
@@ -2339,7 +2339,7 @@ export default function FrontierOpsStudio({
                         Round {i + 1}: {r.id}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                           r.severity === 'HIGH'
                             ? 'bg-red-500/15 text-red-700 dark:text-red-300'
                             : r.severity === 'MEDIUM'
@@ -2359,12 +2359,12 @@ export default function FrontierOpsStudio({
 
                     {/* Step 1: Read-Only Red Verification Probe */}
                     {r.redProbeCli && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border border-red-500/20 bg-red-500/[0.03]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-lg border border-red-500/20 bg-red-500/[0.03]">
                         <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-red-600 dark:text-red-400">
+                          <div className="text-xs font-bold text-red-600 dark:text-red-400">
                             Step 1 · Verify Exposure (Read-Only Probe)
                           </div>
-                          <code className="font-mono text-[10.5px] text-zinc-700 dark:text-zinc-300 break-all">
+                          <code className="font-mono text-xs text-zinc-700 dark:text-zinc-300 break-all">
                             {r.redProbeCli}
                           </code>
                         </div>
@@ -2374,7 +2374,7 @@ export default function FrontierOpsStudio({
                               type="button"
                               data-feature-id="FOPS_BTN_RED_PROBE"
                               onClick={() => onRunInShell(r.redProbeCli)}
-                              className="px-2 py-0.5 rounded border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 text-xs font-bold cursor-pointer"
                             >
                               Verify in Shell
                             </button>
@@ -2383,7 +2383,7 @@ export default function FrontierOpsStudio({
                             type="button"
                             data-feature-id="FOPS_BTN_COPY_CLI"
                             onClick={() => copyText(r.redProbeCli, `${r.id} probe`)}
-                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                           >
                             Copy
                           </button>
@@ -2392,12 +2392,12 @@ export default function FrontierOpsStudio({
                     )}
 
                     {/* Step 2: Blue-Team Countermeasure CLI */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.04]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.04]">
                       <div className="min-w-0">
-                        <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                        <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
                           Step 2 · Apply Blue-Team Remediation
                         </div>
-                        <code className="font-mono text-[10.5px] text-zinc-800 dark:text-zinc-200 break-all">
+                        <code className="font-mono text-xs text-zinc-800 dark:text-zinc-200 break-all">
                           {r.blueFixCli}
                         </code>
                       </div>
@@ -2407,7 +2407,7 @@ export default function FrontierOpsStudio({
                             type="button"
                             data-feature-id="FOPS_BTN_RUN_SHELL"
                             onClick={() => onRunInShell(r.blueFixCli)}
-                            className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-xs font-bold cursor-pointer"
                           >
                             $ Shell Fix
                           </button>
@@ -2416,7 +2416,7 @@ export default function FrontierOpsStudio({
                           type="button"
                           data-feature-id="FOPS_BTN_COPY_CLI"
                           onClick={() => copyText(r.blueFixCli, r.id)}
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                         >
                           Copy
                         </button>
@@ -2454,7 +2454,7 @@ export default function FrontierOpsStudio({
                 type="button"
                 data-feature-id="FOPS_BR_TOGGLE_GUIDE"
                 onClick={() => setShowBrExplainer((v) => !v)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
               >
                 <HelpCircle className="w-3 h-3 text-amber-500" />
                 <span>{showBrExplainer ? 'Hide Guide' : 'What is this?'}</span>
@@ -2485,7 +2485,7 @@ export default function FrontierOpsStudio({
           )}
 
           {/* Step 1: Simulated Event Mode Segmented Bar (immediately updates Top-5 SPOFs + active simulation) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-4.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
             <span className="text-[11px] font-extrabold text-zinc-700 dark:text-zinc-300">
               Failure Scenario:
             </span>
@@ -2532,11 +2532,11 @@ export default function FrontierOpsStudio({
                             : 'Accidental Deletion'
                       })`}
                 </span>
-                <span className="text-[10.5px] text-zinc-500">
+                <span className="text-[11px] text-zinc-500">
                   Click any card to simulate immediately — or pick another resource below
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {dynamicTopSpofs.map((r) => {
                   const k = `${r.type}::${r.id}`;
                   const active = brSelectedKey === k;
@@ -2553,7 +2553,7 @@ export default function FrontierOpsStudio({
                           : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 hover:border-amber-500/50'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1 text-[10px]">
+                      <div className="flex items-center justify-between gap-1 text-xs">
                         <span className="font-extrabold text-amber-700 dark:text-amber-300 truncate">
                           {r.type}
                         </span>
@@ -2564,7 +2564,7 @@ export default function FrontierOpsStudio({
                       <div className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100 truncate mt-1">
                         {r.id}
                       </div>
-                      <div className="text-[10px] text-zinc-500 truncate mt-0.5">
+                      <div className="text-xs text-zinc-500 truncate mt-0.5">
                         {r.riskTag || 'Live dependency target'}
                       </div>
                     </button>
@@ -2580,7 +2580,7 @@ export default function FrontierOpsStudio({
               <span className="font-bold text-zinc-700 dark:text-zinc-300">
                 Or choose any other live GCP resource manually ({brResources.length} discovered)
               </span>
-              <span className="text-[10px] text-zinc-500">
+              <span className="text-[11px] text-zinc-500">
                 Filter by name/type or pick from all 9 domains
               </span>
             </div>
@@ -2650,13 +2650,13 @@ export default function FrontierOpsStudio({
                   className="p-3 rounded-xl border border-red-500/35 bg-red-500/10 flex flex-col justify-between gap-2"
                 >
                   <div>
-                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                       Blast Severity ({brData.failureMode})
                     </div>
                     <div className="text-lg font-extrabold text-red-600 dark:text-red-400 mt-0.5">
                       {brData.severity}
                     </div>
-                    <div className="text-[10px] text-zinc-500 truncate">
+                    <div className="text-xs text-zinc-500 truncate">
                       {brData.resourceType}: {brData.resourceId}
                     </div>
                   </div>
@@ -2664,7 +2664,7 @@ export default function FrontierOpsStudio({
                     type="button"
                     disabled={snapBusy}
                     onClick={() => captureSnapshot(`Pre-Change: ${brData.resourceId}`)}
-                    className="w-full px-2 py-1 rounded-md border border-red-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-red-500/15 text-red-700 dark:text-red-300 text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
+                    className="w-full px-2 py-1 rounded-md border border-red-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-red-500/15 text-red-700 dark:text-red-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                   >
                     Seal Pre-Change Baseline →
                   </button>
@@ -2675,13 +2675,13 @@ export default function FrontierOpsStudio({
                   className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10 flex flex-col justify-between gap-2"
                 >
                   <div>
-                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                       Tier-1 Direct Impacts
                     </div>
                     <div className="text-lg font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
                       {brData.tier1Count} Immediate Failure{brData.tier1Count === 1 ? '' : 's'}
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-xs text-zinc-500">
                       Inspect live target before any change
                     </div>
                   </div>
@@ -2690,7 +2690,7 @@ export default function FrontierOpsStudio({
                       type="button"
                       data-feature-id="FOPS_BTN_BR_VERIFY_SHELL"
                       onClick={() => onRunInShell(brData.preChangeVerifyCli)}
-                      className="w-full px-2 py-1 rounded-md border border-amber-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold cursor-pointer"
+                      className="w-full px-2 py-1 rounded-md border border-amber-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold cursor-pointer"
                     >
                       Verify Target Live in Shell →
                     </button>
@@ -2702,13 +2702,13 @@ export default function FrontierOpsStudio({
                   className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10 flex flex-col justify-between gap-2"
                 >
                   <div>
-                    <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                    <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                       Tier-2 Cascading Impacts
                     </div>
                     <div className="text-lg font-extrabold text-blue-700 dark:text-blue-300 mt-0.5">
                       {brData.tier2Count} Downstream Ripple{brData.tier2Count === 1 ? '' : 's'}
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-xs text-zinc-500">
                       Export change-review DR runbook
                     </div>
                   </div>
@@ -2716,7 +2716,7 @@ export default function FrontierOpsStudio({
                     type="button"
                     data-feature-id="FOPS_BTN_EXPORT_BR_MD"
                     onClick={exportBlastRunbookMarkdown}
-                    className="w-full px-2 py-1 rounded-md border border-blue-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10.5px] font-bold cursor-pointer"
+                    className="w-full px-2 py-1 rounded-md border border-blue-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-xs font-bold cursor-pointer"
                   >
                     Export DR Runbook (.md) →
                   </button>
@@ -2725,7 +2725,7 @@ export default function FrontierOpsStudio({
 
               {blastGraphOption && (
                 <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-zinc-700 dark:text-zinc-300">
                       Live Cross-Service Dependency Force Graph
                     </span>
@@ -2777,7 +2777,7 @@ export default function FrontierOpsStudio({
                       Safe-Decommission &amp; DR Runbook
                     </span>
                     {brData.reversibility && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold">
                         {brData.reversibility.split('(')[0].trim()}
                       </span>
                     )}
@@ -2790,7 +2790,7 @@ export default function FrontierOpsStudio({
                   {brData.recoveryCli && (
                     <div className="pt-1.5 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                        <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                           Emergency Recovery / Undo CLI:
                         </span>
                         <div className="flex items-center gap-1">
@@ -2799,7 +2799,7 @@ export default function FrontierOpsStudio({
                               type="button"
                               data-feature-id="FOPS_BTN_RUN_SHELL"
                               onClick={() => onRunInShell(brData.recoveryCli)}
-                              className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[9.5px] font-bold cursor-pointer"
+                              className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-xs font-bold cursor-pointer"
                             >
                               $ Shell
                             </button>
@@ -2808,13 +2808,13 @@ export default function FrontierOpsStudio({
                             type="button"
                             data-feature-id="FOPS_BTN_COPY_CLI"
                             onClick={() => copyText(brData.recoveryCli, 'recovery CLI')}
-                            className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[9.5px] font-bold cursor-pointer"
+                            className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                           >
                             Copy
                           </button>
                         </div>
                       </div>
-                      <code className="font-mono text-[10px] text-zinc-800 dark:text-zinc-200 break-all block">
+                      <code className="font-mono text-xs text-zinc-800 dark:text-zinc-200 break-all block">
                         {brData.recoveryCli}
                       </code>
                     </div>
@@ -2840,7 +2840,7 @@ export default function FrontierOpsStudio({
               </div>
               <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
                 <table className="w-full text-left text-[11px]">
-                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
+                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-xs">
                     <tr>
                       <th className="px-2.5 py-1.5">Target Resource</th>
                       <th className="px-2.5 py-1.5">Event</th>
@@ -2885,7 +2885,7 @@ export default function FrontierOpsStudio({
                                 setBrFailureMode(h.failureMode);
                                 setBrData(h);
                               }}
-                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 text-xs font-bold cursor-pointer"
                             >
                               {isCurrent ? 'Viewing' : 'Open Graph'}
                             </button>
@@ -2916,7 +2916,7 @@ export default function FrontierOpsStudio({
                 type="button"
                 data-feature-id="FOPS_FR_TOGGLE_GUIDE"
                 onClick={() => setShowFrExplainer((v) => !v)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
               >
                 <HelpCircle className="w-3 h-3 text-amber-500" />
                 <span>{showFrExplainer ? 'Hide Guide' : 'What is this?'}</span>
@@ -2978,13 +2978,13 @@ export default function FrontierOpsStudio({
 
           {/* Actionable 5-Card Live Telemetry KPIs */}
           {frLatest && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div
                 data-feature-id="FOPS_FR_KPI_LOGGING"
                 className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10 flex flex-col justify-between gap-2"
               >
                 <div>
-                  <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                     Logging Ingest (1h)
                   </div>
                   <div className="text-lg font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
@@ -2999,7 +2999,7 @@ export default function FrontierOpsStudio({
                         `gcloud logging read 'severity>=WARNING' --project=${projectId} --limit=10 --format="table(timestamp,severity,logName,textPayload)" --quiet`
                       )
                     }
-                    className="w-full px-2 py-1 rounded-md border border-amber-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-bold cursor-pointer"
+                    className="w-full px-2 py-1 rounded-md border border-amber-500/40 bg-white/80 dark:bg-zinc-950/70 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold cursor-pointer"
                   >
                     Tail Warnings in Shell →
                   </button>
@@ -3011,7 +3011,7 @@ export default function FrontierOpsStudio({
                 className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10 flex flex-col justify-between gap-2"
               >
                 <div>
-                  <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                     Cloud Run Reqs (1h)
                   </div>
                   <div className="text-lg font-extrabold text-blue-700 dark:text-blue-300 mt-0.5">
@@ -3024,7 +3024,7 @@ export default function FrontierOpsStudio({
                     onClick={() =>
                       onRunInShell(`gcloud run services list --project=${projectId} --quiet`)
                     }
-                    className="w-full px-2 py-1 rounded-md border border-blue-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10px] font-bold cursor-pointer"
+                    className="w-full px-2 py-1 rounded-md border border-blue-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-xs font-bold cursor-pointer"
                   >
                     List Run Fleet in Shell →
                   </button>
@@ -3036,7 +3036,7 @@ export default function FrontierOpsStudio({
                 className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-col justify-between gap-2"
               >
                 <div>
-                  <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                     BQ Scanned ({frLatest.metrics?.bqRecentJobs ?? 0} jobs)
                   </div>
                   <div className="text-lg font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
@@ -3047,7 +3047,7 @@ export default function FrontierOpsStudio({
                   <button
                     type="button"
                     onClick={() => onRunInShell(`bq ls -j -n 10 --project_id=${projectId}`)}
-                    className="w-full px-2 py-1 rounded-md border border-emerald-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold cursor-pointer"
+                    className="w-full px-2 py-1 rounded-md border border-emerald-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer"
                   >
                     Inspect BQ Jobs in Shell →
                   </button>
@@ -3059,7 +3059,7 @@ export default function FrontierOpsStudio({
                 className="p-3 rounded-xl border border-purple-500/35 bg-purple-500/10 flex flex-col justify-between gap-2"
               >
                 <div>
-                  <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
                     Backend RSS ({frLatest.metrics?.backendUptimeSec ?? 0}s)
                   </div>
                   <div className="text-lg font-extrabold text-purple-700 dark:text-purple-300 mt-0.5">
@@ -3071,7 +3071,7 @@ export default function FrontierOpsStudio({
                   disabled={frSamples.length === 0}
                   data-feature-id="FOPS_BTN_EXPORT_TELEMETRY_CSV"
                   onClick={exportTelemetryCsv}
-                  className="w-full px-2 py-1 rounded-md border border-purple-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-purple-500/15 text-purple-700 dark:text-purple-300 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                  className="w-full px-2 py-1 rounded-md border border-purple-500/35 bg-white/80 dark:bg-zinc-950/70 hover:bg-purple-500/15 text-purple-700 dark:text-purple-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   Export Trace CSV ({frSamples.length}) →
                 </button>
@@ -3082,13 +3082,13 @@ export default function FrontierOpsStudio({
                 className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex flex-col justify-between gap-2"
               >
                 <div>
-                  <div className="text-[10.5px] font-bold text-zinc-500">Local Emulators UP</div>
+                  <div className="text-xs font-bold text-zinc-500">Local Emulators UP</div>
                   <div className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                     {(frLatest.emulators || []).filter((e) => e.up).length}/
                     {(frLatest.emulators || []).length}
                   </div>
                 </div>
-                <div className="text-[10px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   Live TCP probes (:8085 :8080 :9010 :5432)
                 </div>
               </div>
@@ -3138,11 +3138,11 @@ export default function FrontierOpsStudio({
                   <Activity className="w-3.5 h-3.5" />
                   <span>1. Live Telemetry Oscilloscope &amp; SLO Guardrails</span>
                 </div>
-                <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                <div className="text-xs text-zinc-500 mt-0.5">
                   Real-time Cloud Monitoring, alert thresholds, Black-Box .md &amp; BQ jobs
                 </div>
               </div>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
                 {frStreaming ? `${frIntervalSec}s Live` : 'Paused'}
               </span>
             </button>
@@ -3168,11 +3168,11 @@ export default function FrontierOpsStudio({
                   <Search className="w-3.5 h-3.5" />
                   <span>2. Live Cloud Monitoring Metric Explorer &amp; Alert Compiler</span>
                 </div>
-                <div className="text-[10.5px] text-zinc-500 mt-0.5">
+                <div className="text-xs text-zinc-500 mt-0.5">
                   Chart any GCP metric (1h–7d) live &amp; compile Cloud Monitoring Alert Policy JSON/CLI
                 </div>
               </div>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 shrink-0">
+              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 shrink-0">
                 {mxData ? `${mxData.pointCount} pts` : '7 Metrics + Custom'}
               </span>
             </button>
@@ -3187,7 +3187,7 @@ export default function FrontierOpsStudio({
                 <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
                 <span>Live Anomaly Alert Guardrails</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold ${
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
                     activeBreaches.length > 0
                       ? 'bg-red-500/15 text-red-700 dark:text-red-300'
                       : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
@@ -3200,7 +3200,7 @@ export default function FrontierOpsStudio({
               </span>
               <div
                 data-feature-id="FOPS_FR_ALERT_THRESHOLDS"
-                className="flex flex-wrap items-center gap-3 text-[10.5px]"
+                className="flex flex-wrap items-center gap-3 text-xs"
               >
                 <label className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-400">
                   <span>Log &gt;</span>
@@ -3211,7 +3211,7 @@ export default function FrontierOpsStudio({
                     onChange={(e) =>
                       setFrThresholds((t) => ({ ...t, logKb: Math.max(10, Number(e.target.value) || 0) }))
                     }
-                    className="w-16 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-[10.5px]"
+                    className="w-16 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-xs"
                   />
                   <span>KB/h</span>
                 </label>
@@ -3224,7 +3224,7 @@ export default function FrontierOpsStudio({
                     onChange={(e) =>
                       setFrThresholds((t) => ({ ...t, bqMb: Math.max(1, Number(e.target.value) || 0) }))
                     }
-                    className="w-16 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-[10.5px]"
+                    className="w-16 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-xs"
                   />
                   <span>MB</span>
                 </label>
@@ -3237,7 +3237,7 @@ export default function FrontierOpsStudio({
                     onChange={(e) =>
                       setFrThresholds((t) => ({ ...t, rssMb: Math.max(64, Number(e.target.value) || 0) }))
                     }
-                    className="w-16 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-[10.5px]"
+                    className="w-16 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-xs"
                   />
                   <span>MB</span>
                 </label>
@@ -3249,7 +3249,7 @@ export default function FrontierOpsStudio({
                 {activeBreaches.map((b) => (
                   <div
                     key={b.id}
-                    className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border border-red-500/40 bg-red-500/10 text-[11px]"
+                    className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-lg border border-red-500/40 bg-red-500/10 text-[11px]"
                   >
                     <span className="font-bold text-red-700 dark:text-red-300">{b.label}</span>
                     {typeof onRunInShell === 'function' && (
@@ -3257,7 +3257,7 @@ export default function FrontierOpsStudio({
                         type="button"
                         data-feature-id="FOPS_BTN_RUN_SHELL"
                         onClick={() => onRunInShell(b.cli)}
-                        className="px-2 py-0.5 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer"
                       >
                         {b.actionLabel} →
                       </button>
@@ -3271,7 +3271,7 @@ export default function FrontierOpsStudio({
           {/* Live Telemetry Oscilloscope with Provenance Badge */}
           {oscilloscopeOption && (
             <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-zinc-700 dark:text-zinc-300">
                   Live {frIntervalSec}-Second Telemetry Oscilloscope ({frSamples.length}/20 ring buffer)
                 </span>
@@ -3283,7 +3283,7 @@ export default function FrontierOpsStudio({
                     <button
                       type="button"
                       onClick={() => setFrSamples((prev) => prev.slice(-1))}
-                      className="text-[10px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
+                      className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
                     >
                       Clear Trace
                     </button>
@@ -3371,7 +3371,7 @@ export default function FrontierOpsStudio({
               </div>
               <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
                 <table className="w-full text-left text-[11px]">
-                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
+                  <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-xs">
                     <tr>
                       <th className="px-2.5 py-1.5">Job ID</th>
                       <th className="px-2.5 py-1.5">Location</th>
@@ -3384,7 +3384,7 @@ export default function FrontierOpsStudio({
                     {frLatest.recentBqJobs.map((j) => (
                       <tr key={j.jobId} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
                         <td className="px-2.5 py-1.5">
-                          <code className="font-mono text-[10.5px] text-zinc-900 dark:text-zinc-100">
+                          <code className="font-mono text-xs text-zinc-900 dark:text-zinc-100">
                             {j.jobId}
                           </code>
                         </td>
@@ -3411,7 +3411,7 @@ export default function FrontierOpsStudio({
                               type="button"
                               data-feature-id="FOPS_BTN_RUN_SHELL"
                               onClick={() => onRunInShell(j.inspectCli)}
-                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold cursor-pointer"
                             >
                               Inspect
                             </button>
@@ -3421,7 +3421,7 @@ export default function FrontierOpsStudio({
                               type="button"
                               data-feature-id="FOPS_BTN_RUN_SHELL"
                               onClick={() => onRunInShell(j.cancelCli)}
-                              className="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-red-600 text-white text-xs font-bold cursor-pointer"
                             >
                               Cancel Job
                             </button>
@@ -3483,7 +3483,7 @@ export default function FrontierOpsStudio({
               {/* Metric Selector + Custom Metric Input */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end text-xs">
                 <div className="md:col-span-5">
-                  <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                  <label className="block text-xs text-zinc-500 font-bold mb-1">
                     Curated GCP Metric
                   </label>
                   <select
@@ -3509,7 +3509,7 @@ export default function FrontierOpsStudio({
                   </select>
                 </div>
                 <div className="md:col-span-4">
-                  <label className="block text-[10px] text-zinc-500 font-bold mb-1">
+                  <label className="block text-xs text-zinc-500 font-bold mb-1">
                     Metric Type (Editable)
                   </label>
                   <input
@@ -3538,7 +3538,7 @@ export default function FrontierOpsStudio({
               {mxData && (
                 <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
                   {mxData.queryError && (
-                    <div className="p-2.5 rounded-lg border border-red-500/35 bg-red-500/10 text-xs text-red-700 dark:text-red-300">
+                    <div className="p-4.5 rounded-lg border border-red-500/35 bg-red-500/10 text-xs text-red-700 dark:text-red-300">
                       {mxData.queryError}
                     </div>
                   )}
@@ -3546,39 +3546,39 @@ export default function FrontierOpsStudio({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                     <div
                       data-feature-id="FOPS_MX_KPI_MAX"
-                      className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                      className="p-4.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
                     >
                       <div className="text-base font-extrabold text-amber-700 dark:text-amber-300">
                         {mxData.stats?.max ?? 0}
                       </div>
-                      <div className="text-[10px] text-zinc-500">Peak (Max)</div>
+                      <div className="text-xs text-zinc-500">Peak (Max)</div>
                     </div>
                     <div
                       data-feature-id="FOPS_MX_KPI_AVG"
-                      className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                      className="p-4.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
                     >
                       <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100">
                         {mxData.stats?.avg ?? 0}
                       </div>
-                      <div className="text-[10px] text-zinc-500">Average ({mxData.aligner})</div>
+                      <div className="text-xs text-zinc-500">Average ({mxData.aligner})</div>
                     </div>
                     <div
                       data-feature-id="FOPS_MX_KPI_LATEST"
-                      className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                      className="p-4.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
                     >
                       <div className="text-base font-extrabold text-emerald-700 dark:text-emerald-300">
                         {mxData.stats?.latest ?? 0}
                       </div>
-                      <div className="text-[10px] text-zinc-500">Latest Bucket</div>
+                      <div className="text-xs text-zinc-500">Latest Bucket</div>
                     </div>
                     <div
                       data-feature-id="FOPS_MX_KPI_COVERAGE"
-                      className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                      className="p-4.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
                     >
                       <div className="text-base font-extrabold text-blue-700 dark:text-blue-300">
                         {mxData.pointCount} pts / {mxData.seriesCount} series
                       </div>
-                      <div className="text-[10px] text-zinc-500">Last {mxData.hours}h ({mxData.alignSec}s step)</div>
+                      <div className="text-xs text-zinc-500">Last {mxData.hours}h ({mxData.alignSec}s step)</div>
                     </div>
                   </div>
 
@@ -3599,7 +3599,7 @@ export default function FrontierOpsStudio({
                         <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                           Compiled Cloud Monitoring Alert Policy (Threshold &gt; {mxData.suggestedThreshold})
                         </div>
-                        <div className="text-[10.5px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           Auto-calibrated at 1.25× observed peak — download JSON or deploy via gcloud.
                         </div>
                       </div>
@@ -3630,7 +3630,7 @@ export default function FrontierOpsStudio({
                         </button>
                       </div>
                     </div>
-                    <code className="font-mono text-[10.5px] text-zinc-800 dark:text-zinc-200 break-all block">
+                    <code className="font-mono text-xs text-zinc-800 dark:text-zinc-200 break-all block">
                       {mxData.alertPolicyCli}
                     </code>
                   </div>
@@ -3663,7 +3663,7 @@ export default function FrontierOpsStudio({
                     Reversible Non-Prod Spend Freeze Plan: {freezePlan.actionCount} Actions (~$
                     {freezePlan.totalMonthlySavingsUsd}/mo est. savings)
                   </div>
-                  <div className="text-[10.5px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Includes matching Wake-Up / Thaw script so you can safely pause overnight and restore in the morning.
                   </div>
                 </div>
@@ -3712,7 +3712,7 @@ export default function FrontierOpsStudio({
                   {freezePlan.actions.map((a, i) => (
                     <div
                       key={i}
-                      className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-[11px]"
+                      className="flex flex-wrap items-center justify-between gap-2 p-4.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-[11px]"
                     >
                       <div className="min-w-0 space-y-0.5">
                         <div className="font-bold text-amber-700 dark:text-amber-300">
@@ -3726,7 +3726,7 @@ export default function FrontierOpsStudio({
                             type="button"
                             data-feature-id="FOPS_BTN_RUN_SHELL"
                             onClick={() => onRunInShell(a.command)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-xs font-bold cursor-pointer"
                           >
                             <Terminal className="w-3 h-3" />
                             <span>$ Freeze</span>
@@ -3737,7 +3737,7 @@ export default function FrontierOpsStudio({
                             type="button"
                             data-feature-id="FOPS_BTN_RUN_SHELL"
                             onClick={() => onRunInShell(a.thawCommand)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer"
                           >
                             <span>$ Thaw</span>
                           </button>
@@ -3746,7 +3746,7 @@ export default function FrontierOpsStudio({
                           type="button"
                           data-feature-id="FOPS_BTN_COPY_CLI"
                           onClick={() => copyText(a.command, a.resource)}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                         >
                           <Copy className="w-3 h-3" />
                           <span>Copy</span>

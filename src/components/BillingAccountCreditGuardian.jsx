@@ -1539,12 +1539,12 @@ ORDER BY
                 Remaining Bonus & Cloud Billing Guardian
               </h2>
               {billingInfo.billingAccountId && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                   {billingInfo.displayName} ({billingInfo.billingAccountId})
                 </span>
               )}
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                   billingInfo.billingEnabled
                     ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                     : 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/20'
@@ -1775,7 +1775,7 @@ ORDER BY
           />
 
           {syncError && (
-            <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-4.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
               <span>{syncError}</span>
               <button
                 type="button"
@@ -1827,7 +1827,7 @@ ORDER BY
               return (
                 <div
                   key={acct.name}
-                  className={`p-2.5 rounded-lg border text-xs flex items-center justify-between gap-2 ${
+                  className={`p-4.5 rounded-lg border text-xs flex items-center justify-between gap-2 ${
                     isLinked
                       ? 'bg-blue-500/10 border-blue-500/30'
                       : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800'
@@ -1837,12 +1837,12 @@ ORDER BY
                     <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                       {acct.displayName}
                     </div>
-                    <div className="text-[10px] text-zinc-500 truncate">
+                    <div className="text-xs text-zinc-500 truncate">
                       {acct.billingAccountId} · {acct.currencyCode}
                     </div>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                       acct.open
                         ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
                         : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'
@@ -2096,7 +2096,7 @@ ORDER BY
                 </code>
                 )
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                 GoogleCloudBillingBudgetsV1SpendCap
               </span>
             </div>
@@ -2214,16 +2214,16 @@ ORDER BY
                         setNewBudgetCreditTreatment('EXCLUDE_ALL_CREDITS');
                       }
                     }}
-                    className={`p-3 rounded-md border text-left transition-all cursor-pointer ${
+                    className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                       active
-                        ? 'bg-blue-600 text-white border-blue-600'
-                        : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                        : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
                     }`}
                   >
                     <div className="font-extrabold text-[11px]">{m.title}</div>
                     <div
-                      className={`text-[10px] mt-0.5 ${
-                        active ? 'text-blue-100' : 'text-zinc-500'
+                      className={`text-xs mt-0.5 ${
+                        active ? 'text-amber-800 dark:text-amber-200/80' : 'text-zinc-500'
                       }`}
                     >
                       {m.sub}
@@ -2236,7 +2236,7 @@ ORDER BY
             {/* Dynamic Live Cloud Billing Service Catalog Selector (`cloudbilling.googleapis.com/v1/services`) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-[10px] font-bold uppercase text-zinc-500">
+                <span className="text-[11px] font-bold uppercase text-zinc-500">
                   1. Select Service from Live Cloud Billing Catalog (
                   {spendCapCatalog?.totalCatalogServicesCount || 0} catalog
                   services discovered · Project:{' '}
@@ -2261,10 +2261,10 @@ ORDER BY
                         key={srv.name}
                         type="button"
                         onClick={() => setSelectedServiceResource(srv.name)}
-                        className={`p-2.5 rounded-md border text-left transition-all cursor-pointer ${
+                        className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                           active
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
+                            ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                            : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
@@ -2272,7 +2272,7 @@ ORDER BY
                             {srv.displayName}
                           </span>
                           <span
-                            className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${
+                            className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                               active
                                 ? 'bg-black/25 text-white'
                                 : srv.enabledInProject
@@ -2284,7 +2284,7 @@ ORDER BY
                           </span>
                         </div>
                         <div
-                          className={`text-[10px] truncate mt-0.5 ${
+                          className={`text-xs truncate mt-0.5 ${
                             active ? 'text-blue-100' : 'text-zinc-500'
                           }`}
                         >
@@ -2338,7 +2338,7 @@ ORDER BY
                       )
                     )
                   }
-                  className="px-2.5 py-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-extrabold cursor-pointer shrink-0"
+                  className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer shrink-0"
                 >
                   Apply Recommended Gross Cap ($
                   {Math.max(
@@ -2355,7 +2355,7 @@ ORDER BY
             {/* Form Inputs Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div>
-                <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                   Monthly Cap Amount ({billingInfo?.currencyCode || 'USD'})
                 </label>
                 <input
@@ -2368,7 +2368,7 @@ ORDER BY
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                   Budget Display Name (Optional)
                 </label>
                 <input
@@ -2382,7 +2382,7 @@ ORDER BY
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                   Credit Treatment
                 </label>
                 <select
@@ -2404,7 +2404,7 @@ ORDER BY
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                   Pub/Sub Kill-Switch Topic (Optional)
                 </label>
                 <select
@@ -2423,7 +2423,7 @@ ORDER BY
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-xs text-zinc-500">
                 4 API Preconditions:{' '}
                 <strong className="text-emerald-600 dark:text-emerald-400">
                   1 Project ({spendCapCatalog?.projectResourceName || `projects/${projectId}`})
@@ -2446,7 +2446,7 @@ ORDER BY
               <button
                 type="submit"
                 disabled={budgetBusyKey === 'CREATE_BUDGET'}
-                className="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer"
+                className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
               >
                 {budgetBusyKey === 'CREATE_BUDGET'
                   ? 'Provisioning in Cloud Billing API...'
@@ -2508,7 +2508,7 @@ ORDER BY
                         {b.displayName} — {fmtCreditUsd(b.amountUsd)}{' '}
                         {b.currencyCode}/{b.calendarPeriod}
                       </div>
-                      <div className="text-[10px] text-zinc-500 truncate mt-0.5">
+                      <div className="text-xs text-zinc-500 truncate mt-0.5">
                         {b.creditTypesTreatment} · Thresholds:{' '}
                         {(b.thresholdPercents || []).map((p) => `${p}%`).join(', ') ||
                           '50%, 80%, 100%'}
@@ -2521,24 +2521,24 @@ ORDER BY
                     </div>
                     <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
                       {isReconciling && (
-                        <span className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                           RECONCILING
                         </span>
                       )}
                       {isEnforced ? (
-                        <span className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
                           ENFORCED · PAUSED
                         </span>
                       ) : isAwaiting ? (
-                        <span className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
                           AWAITING_NEXT_PERIOD (LIFTED)
                         </span>
                       ) : isConfigured ? (
-                        <span className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                           SPEND CAP ARMED
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                           ALERT ONLY
                         </span>
                       )}
@@ -2553,7 +2553,7 @@ ORDER BY
                           type="button"
                           onClick={() => handleSpendCapAction(b.name, 'LIFT_CAP')}
                           disabled={budgetBusyKey === `LIFT_CAP:${b.name}`}
-                          className="px-2 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold cursor-pointer"
+                          className="px-2 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold cursor-pointer"
                           title="PATCH ?updateMask=spendCap.inputState -> AWAITING_NEXT_PERIOD (Lifts cap for rest of month)"
                         >
                           {budgetBusyKey === `LIFT_CAP:${b.name}`
@@ -2566,7 +2566,7 @@ ORDER BY
                           type="button"
                           onClick={() => handleSpendCapAction(b.name, 'ARM_CAP')}
                           disabled={budgetBusyKey === `ARM_CAP:${b.name}`}
-                          className="px-2 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold cursor-pointer"
+                          className="px-2 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-extrabold cursor-pointer"
                           title="PATCH ?updateMask=spendCap.inputState -> CONFIGURED"
                         >
                           {budgetBusyKey === `ARM_CAP:${b.name}`
@@ -2585,7 +2585,7 @@ ORDER BY
                               [b.name]: e.target.value,
                             }))
                           }
-                          className="w-16 px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold"
+                          className="w-16 px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-bold"
                         />
                         <button
                           type="button"
@@ -2600,7 +2600,7 @@ ORDER BY
                             budgetBusyKey ===
                             `RAISE_AMOUNT_AND_UNPAUSE:${b.name}`
                           }
-                          className="px-2 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-extrabold cursor-pointer"
+                          className="px-2 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-xs font-extrabold cursor-pointer"
                           title="Executes atomic 2-step PATCH (lifts ENFORCED lock first if needed to prevent FAILED_PRECONDITION, then updates specifiedAmount)"
                         >
                           {budgetBusyKey ===
@@ -2627,7 +2627,7 @@ ORDER BY
                             );
                           }
                         }}
-                        className="px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
                       >
                         Copy PATCH curl
                       </button>
@@ -2635,7 +2635,7 @@ ORDER BY
                         type="button"
                         onClick={() => handleDeleteBudget(b.name)}
                         disabled={budgetBusyKey === `DELETE:${b.name}`}
-                        className="px-2 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/25 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/25 text-xs font-bold cursor-pointer"
                       >
                         Delete
                       </button>
@@ -2749,7 +2749,7 @@ ORDER BY
                       );
                     }
                   }}
-                  className="h-8 px-3 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                  className="h-8 px-3 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all"
                   title="Downloads a Tampermonkey/Violentmonkey userscript that automatically triggers button[id$='billingtest-download-credits-csv'] whenever you open GCP Billing Credits"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -2961,14 +2961,14 @@ ORDER BY
                             </span>
                           </div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <label className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-800 dark:text-zinc-200">
+                            <label className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-200">
                               <span>Target Co-Located Region:</span>
                               <select
                                 value={targetHarvestRegion}
                                 onChange={(e) =>
                                   setHarvestRegion(e.target.value)
                                 }
-                                className="h-6 px-2 rounded bg-white dark:bg-zinc-900 border border-red-500/40 text-[10.5px] text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                                className="h-6 px-2 rounded bg-white dark:bg-zinc-900 border border-red-500/40 text-xs text-zinc-900 dark:text-zinc-100 cursor-pointer"
                               >
                                 {availableRegionOptions.map((regOpt) => (
                                   <option key={regOpt} value={regOpt}>
@@ -2980,7 +2980,7 @@ ORDER BY
                                 ))}
                               </select>
                             </label>
-                            <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-800 dark:text-red-200 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-800 dark:text-red-200 text-[11px] font-bold">
                               Shut Off All Resources ≥12h Before {expIso}
                             </span>
                           </div>
@@ -3022,10 +3022,10 @@ ORDER BY
                           >
                             <div className="space-y-1.5">
                               <div className="flex items-center justify-between gap-1.5 flex-wrap">
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
                                   {bp.badge}
                                 </span>
-                                <span className="text-[10.5px] font-extrabold text-emerald-700 dark:text-emerald-400">
+                                <span className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400">
                                   {bp.capacityLabel}
                                 </span>
                               </div>
@@ -3039,17 +3039,17 @@ ORDER BY
                               </p>
 
                               {/* Shutdown Time Badge & Decommission Behavior */}
-                              <div className="p-2 rounded-lg bg-zinc-100/90 dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                                <div className="text-[10.5px] font-bold text-blue-700 dark:text-blue-300">
+                              <div className="p-4 rounded-lg bg-zinc-100/90 dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-800 space-y-1">
+                                <div className="text-xs font-bold text-blue-700 dark:text-blue-300">
                                   {bp.shutdownTime}
                                 </div>
-                                <div className="text-[10px] text-zinc-600 dark:text-zinc-400 leading-tight">
+                                <div className="text-xs text-zinc-600 dark:text-zinc-400 leading-tight">
                                   {bp.shutdownNote}
                                 </div>
                               </div>
 
                               {/* Resource-Specific Hidden Cost / Egress Reminder */}
-                              <div className="p-2 rounded-lg bg-red-500/5 border border-red-500/20 text-[10px] text-red-700 dark:text-red-300 leading-tight">
+                              <div className="p-4 rounded-lg bg-red-500/5 border border-red-500/20 text-xs text-red-700 dark:text-red-300 leading-tight">
                                 {bp.hiddenCostWarning}
                               </div>
                             </div>
@@ -3064,7 +3064,7 @@ ORDER BY
                                       targetHarvestRegion
                                     )
                                   }
-                                  className="h-7 px-2.5 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-extrabold cursor-pointer transition-all"
+                                  className="h-7 px-2.5 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold cursor-pointer transition-all"
                                 >
                                   {bp.provisionBtnLabel} ({targetHarvestRegion})
                                 </button>
@@ -3079,7 +3079,7 @@ ORDER BY
                                     bp.cliLabel
                                   )
                                 }
-                                className="h-7 px-2.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold cursor-pointer"
+                                className="h-7 px-2.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
                               >
                                 {copiedId === bp.cliId
                                   ? 'Copied!'
@@ -3092,7 +3092,7 @@ ORDER BY
                                 <button
                                   type="button"
                                   onClick={() => onOpenBigQuerySql(bp.cliCmd)}
-                                  className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                                  className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                                 >
                                   Open in BigQuery
                                 </button>
@@ -3101,7 +3101,7 @@ ORDER BY
                                   <button
                                     type="button"
                                     onClick={() => onRunInShell(bp.cliCmd)}
-                                    className="h-7 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                                    className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                                   >
                                     Run in Shell
                                   </button>
@@ -3135,7 +3135,7 @@ ORDER BY
                                 'Pre-Expiry Auto-Shutdown CLI'
                               )
                             }
-                            className="h-8 px-3 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10.5px] font-bold cursor-pointer"
+                            className="h-8 px-3 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
                           >
                             {copiedId === 'harvester-cutoff'
                               ? 'Copied Guard CLI'
@@ -3145,7 +3145,7 @@ ORDER BY
                             <button
                               type="button"
                               onClick={() => onRunInShell(safeCutoffCmd)}
-                              className="h-8 px-3 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-[10.5px] font-bold cursor-pointer"
+                              className="h-8 px-3 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                             >
                               Arm 12h Cutoff Guard
                             </button>
@@ -3212,8 +3212,8 @@ ORDER BY
                   onClick={() => setStatusFilter(tab.id)}
                   className={`h-7 px-2.5 rounded-md text-[11px] font-bold border transition-all cursor-pointer whitespace-nowrap ${
                     statusFilter === tab.id
-                      ? 'bg-blue-600 text-white border-blue-500'
-                      : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                      : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
                   }`}
                 >
                   {tab.label}
@@ -3298,7 +3298,7 @@ ORDER BY
                       <td className="py-3 px-4 font-medium text-zinc-900 dark:text-zinc-100">
                         <div className="font-semibold">{grant.name}</div>
                         {isUrgent && (
-                          <div className="text-[10px] text-amber-600 dark:text-amber-400 mt-0.5">
+                          <div className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
                             Stranded forecast: {fmtCreditUsd(m.strandedMoneyUsd)}{' '}
                             will expire unused at ${dailyBurnUsd.toFixed(2)}/day
                           </div>
@@ -3502,7 +3502,7 @@ ORDER BY
                         <td className="py-2.5 px-3 text-zinc-700 dark:text-zinc-300">
                           {row.project_display_name || row.project_id}{' '}
                           {row.project_id && (
-                            <span className="text-[10px] text-zinc-500">
+                            <span className="text-[11px] text-zinc-500">
                               ({row.project_id})
                             </span>
                           )}
@@ -3549,7 +3549,7 @@ ORDER BY
               </span>
               {egressRadar && (
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                     (egressRadar.stoppedLeftovers?.length || 0) === 0 &&
                     (egressRadar.egressWarnings?.length || 0) === 0
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
@@ -3624,7 +3624,7 @@ ORDER BY
                           'Leftover Cleanup CLI'
                         )
                       }
-                      className="h-7 px-2.5 rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold cursor-pointer"
+                      className="h-7 px-2.5 rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
                     >
                       {copiedId === item.id ? 'Copied CLI' : 'Copy Cleanup CLI'}
                     </button>
@@ -3632,7 +3632,7 @@ ORDER BY
                       <button
                         type="button"
                         onClick={() => onRunInShell(item.remediationCli)}
-                        className="h-7 px-2.5 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                        className="h-7 px-2.5 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer"
                       >
                         Delete Leftover in Shell
                       </button>
@@ -3672,7 +3672,7 @@ ORDER BY
                 Google Cloud &ldquo;Always Free&rdquo; Tier Auditor & $0.00/Mo Architect
               </span>
               {alwaysFreeAudit?.summary && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   {alwaysFreeAudit.summary.withinFreeCount} /{' '}
                   {alwaysFreeAudit.summary.totalCategories} Services Inside Free Tier
                 </span>
@@ -3681,7 +3681,7 @@ ORDER BY
                 href="https://docs.cloud.google.com/free/docs/free-cloud-features#free-tier-usage-limits"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[10.5px] underline text-blue-600 dark:text-blue-400"
+                className="text-xs underline text-blue-600 dark:text-blue-400"
               >
                 Official Free Tier Usage Limits Docs ↗
               </a>
@@ -3711,10 +3711,10 @@ ORDER BY
                 key={f.id}
                 type="button"
                 onClick={() => setAlwaysFreeFilter(f.id)}
-                className={`h-7 px-2.5 rounded-md text-[10.5px] font-bold border transition-colors cursor-pointer ${
+                className={`h-7 px-2.5 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
                   alwaysFreeFilter === f.id
-                    ? 'bg-emerald-600 text-white border-emerald-500'
-                    : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                    : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40'
                 }`}
               >
                 {f.label}
@@ -3725,7 +3725,7 @@ ORDER BY
               type="button"
               onClick={scanAlwaysFreeAuditor}
               disabled={loadingAlwaysFree}
-              className="h-7 px-2.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[10.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-7 px-2.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw
                 className={`w-3 h-3 ${loadingAlwaysFree ? 'animate-spin' : ''}`}
@@ -3743,18 +3743,18 @@ ORDER BY
             <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
               1-Click &ldquo;$0.00 Free-Tier Micro-Charge Killer&rdquo; Enforcers (Prevent Silent $0.10–$2.50/mo Overages)
             </span>
-            <span className="text-[10px] text-zinc-500">
+            <span className="text-[11px] text-zinc-500">
               Executes live REST API policies against Artifact Registry, Cloud Logging & Secret Manager
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[10.5px]">
-            <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+            <div className="p-4.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2">
               <div>
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   1. Artifact Registry `&lt;0.5 GB` Auto-Purge Policy
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-0.5">
+                <p className="text-xs text-zinc-500 mt-0.5">
                   Every `gcloud run deploy --source` leaves old container layers behind that breach the `0.5 GB` Always Free limit ($0.10/GB/mo after). Attaches `keepCount=2` + `delete untagged &gt;7d`.
                 </p>
               </div>
@@ -3764,7 +3764,7 @@ ORDER BY
                 onClick={() =>
                   handleRunAlwaysFreeEnforcer('ENFORCE_ARTIFACT_REGISTRY_CLEANUP')
                 }
-                className="w-full py-1.5 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[10px] font-bold cursor-pointer"
+                className="w-full py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
               >
                 {enforcerBusy === 'ENFORCE_ARTIFACT_REGISTRY_CLEANUP'
                   ? 'Applying Cleanup Policy...'
@@ -3772,12 +3772,12 @@ ORDER BY
               </button>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2">
+            <div className="p-4.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2">
               <div>
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   2. Cloud Logging `50 GiB/mo` Health-Check Shield
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-0.5">
+                <p className="text-xs text-zinc-500 mt-0.5">
                   Patches the `_Default` log sink to exclude noisy `HTTP 200` `/healthz`, `/readyz`, and `kube-probe` logs so your project stays inside the `50 GiB/mo` Always Free quota.
                 </p>
               </div>
@@ -3789,7 +3789,7 @@ ORDER BY
                     'ENFORCE_LOGGING_HEALTHCHECK_EXCLUSION'
                   )
                 }
-                className="w-full py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-[10px] font-bold cursor-pointer"
+                className="w-full py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
               >
                 {enforcerBusy === 'ENFORCE_LOGGING_HEALTHCHECK_EXCLUSION'
                   ? 'Patching _Default Log Sink...'
@@ -3797,12 +3797,12 @@ ORDER BY
               </button>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2">
+            <div className="p-4.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2">
               <div>
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   3. Secret Manager `≤6 Free Versions` Auto-Trimmer
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-0.5">
+                <p className="text-xs text-zinc-500 mt-0.5">
                   Scans all Secret Manager secrets and auto-disables (`:disable`) older `ENABLED` versions (keeping the newest active version per secret untouched) so old versions cost **$0.00/mo**.
                 </p>
               </div>
@@ -3812,7 +3812,7 @@ ORDER BY
                 onClick={() =>
                   handleRunAlwaysFreeEnforcer('TRIM_EXCESS_SECRET_VERSIONS')
                 }
-                className="w-full py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-[10px] font-bold cursor-pointer"
+                className="w-full py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
               >
                 {enforcerBusy === 'TRIM_EXCESS_SECRET_VERSIONS'
                   ? 'Disabling Redundant Versions...'
@@ -3856,7 +3856,7 @@ ORDER BY
                         {item.product} ↗
                       </a>
                       <span
-                        className={`shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border ${
+                        className={`shrink-0 px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${
                           isFree
                             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                             : 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40'
@@ -3866,18 +3866,18 @@ ORDER BY
                       </span>
                     </div>
 
-                    <div className="p-2 rounded-lg bg-emerald-500/[0.06] border border-emerald-500/20 text-[10.5px] text-zinc-800 dark:text-zinc-200">
+                    <div className="p-4 rounded-lg bg-emerald-500/[0.06] border border-emerald-500/20 text-xs text-zinc-800 dark:text-zinc-200">
                       <span className="font-bold text-emerald-700 dark:text-emerald-400">
                         Monthly Free Limit:{' '}
                       </span>
                       {item.freeAllowance}
                     </div>
 
-                    <div className="text-[10.5px] text-blue-700 dark:text-blue-300">
+                    <div className="text-xs text-blue-700 dark:text-blue-300">
                       <strong>Live Project Status:</strong> {item.liveUsageLabel}
                     </div>
 
-                    <div className="text-[10px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    <div className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                       {item.gotchaWarning}
                     </div>
                   </div>
@@ -3892,7 +3892,7 @@ ORDER BY
                           `${item.product} $0/mo CLI`
                         )
                       }
-                      className="h-7 px-2.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold cursor-pointer"
+                      className="h-7 px-2.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
                     >
                       {copiedId === `free-cli-${item.id}`
                         ? '✓ Copied $0 CLI'
@@ -3903,7 +3903,7 @@ ORDER BY
                       <button
                         type="button"
                         onClick={() => onRunInShell(item.zeroDollarCli)}
-                        className="h-7 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                        className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                       >
                         Run $0 Spec in Shell
                       </button>
@@ -3914,7 +3914,7 @@ ORDER BY
                       <button
                         type="button"
                         onClick={() => onOpenSecretManagerStudio()}
-                        className="h-7 px-2.5 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                        className="h-7 px-2.5 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-xs font-bold cursor-pointer"
                       >
                         Open Secret Studio →
                       </button>
@@ -3927,7 +3927,7 @@ ORDER BY
                           onClick={() =>
                             onOpenProvision(item.provisionServiceType)
                           }
-                          className="h-7 px-2.5 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                          className="h-7 px-2.5 rounded-md bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-xs font-bold cursor-pointer"
                         >
                           Open Studio →
                         </button>
@@ -3946,7 +3946,7 @@ ORDER BY
               <span className="text-xs font-extrabold text-blue-700 dark:text-blue-300">
                 Bonus: Product-Specific Free Trials (Separate from Always Free & $300 Welcome Credit)
               </span>
-              <span className="text-[10px] text-zinc-500">
+              <span className="text-[11px] text-zinc-500">
                 Requires an active Google Cloud Billing Account · Unused Free Tier limits do not roll over month-to-month
               </span>
             </div>
@@ -3957,12 +3957,12 @@ ORDER BY
                   href={trial.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 hover:border-blue-500 border border-zinc-200 dark:border-zinc-800 transition-colors block"
+                  className="p-4.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 hover:border-blue-500 border border-zinc-200 dark:border-zinc-800 transition-colors block"
                 >
                   <div className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
                     {trial.name} ↗
                   </div>
-                  <div className="text-[10px] text-zinc-500 mt-0.5">
+                  <div className="text-xs text-zinc-500 mt-0.5">
                     {trial.allowance}
                   </div>
                 </a>
@@ -4010,7 +4010,7 @@ ORDER BY
               )}
             </div>
           </div>
-          <pre className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono overflow-x-auto max-h-28">
+          <pre className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-mono overflow-x-auto max-h-28">
             {bqCreditExportSql}
           </pre>
         </div>
@@ -4046,14 +4046,14 @@ ORDER BY
                 <button
                   type="button"
                   onClick={() => onRunInShell(budgetAlertCli)}
-                  className="h-7 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Run in Cloud Shell</span>
                 </button>
               )}
             </div>
           </div>
-          <pre className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono overflow-x-auto max-h-28">
+          <pre className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-mono overflow-x-auto max-h-28">
             {budgetAlertCli}
           </pre>
         </div>
