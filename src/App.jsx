@@ -74,40 +74,82 @@ import {
   useTimezone,
   TimezoneSelectorPill,
 } from './context/TimezoneContext';
-import SortableKpiRow from './components/SortableKpiRow';
-import TelemetryCharts from './components/TelemetryCharts';
-import ResourceControlCenter from './components/ResourceControlCenter';
-import PersonaContextualHelper from './components/PersonaContextualHelper';
-import LogStreamerAndShell from './components/LogStreamerAndShell';
-import EmergencyApiKillSwitch from './components/EmergencyApiKillSwitch';
 import AuthOnboardingGate from './components/AuthOnboardingGate';
 import { calculateLiveBurnRate } from './utils/burnRate';
 import OrbitalControlPlaneDrawer, {
   computeOrbitalTelemetry,
 } from './components/OrbitalControlPlaneDrawer';
-import BillingAccountCreditGuardian, {
-  summarizeCreditLedger,
-  syncAndAggregateBillingIndexedDb,
-} from './components/BillingAccountCreditGuardian';
 import GdeStreamerPrivacyShield, {
   loadGdePrivacyConfig,
   redactTextForGdeMode,
 } from './components/GdeStreamerPrivacyShield';
 import LiveSpendingRadarPopover from './components/LiveSpendingRadarPopover';
-import StudioGcpAdvantageBar from './components/StudioGcpAdvantageBar';
-const GlobalInnovationHoverExplainer = lazy(() =>
-  import('./components/InnovationHoverExplainer')
-);
-import EnterpriseStackPipelineBar from './components/EnterpriseStackPipelineBar';
-import DataLakehouseAiPipelineBar from './components/DataLakehouseAiPipelineBar';
-import SecOpsSreForensicsPipelineBar from './components/SecOpsSreForensicsPipelineBar';
-import OltpDatabaseContinuityBar from './components/OltpDatabaseContinuityBar';
-import FinOpsCostKillPipelineBar from './components/FinOpsCostKillPipelineBar';
 import StudioWorkspaceTabs from './components/StudioWorkspaceTabs';
 import SpatialOverviewHero from './components/SpatialOverviewHero';
 import FloatingSpatialDock from './components/FloatingSpatialDock';
-import LocalAuditLogPanel from './components/LocalAuditLogPanel';
 import StudioErrorBoundary from './components/StudioErrorBoundary';
+
+const GlobalInnovationHoverExplainer = lazy(() =>
+  import('./components/InnovationHoverExplainer')
+);
+const ResourceControlCenter = lazy(() =>
+  import('./components/ResourceControlCenter')
+);
+const LogStreamerAndShell = lazy(() =>
+  import('./components/LogStreamerAndShell')
+);
+const EmergencyApiKillSwitch = lazy(() =>
+  import('./components/EmergencyApiKillSwitch')
+);
+const BillingAccountCreditGuardian = lazy(() =>
+  import('./components/BillingAccountCreditGuardian')
+);
+const LocalAuditLogPanel = lazy(() =>
+  import('./components/LocalAuditLogPanel')
+);
+const LazyPersonaContextualHelper = lazy(() =>
+  import('./components/PersonaContextualHelper')
+);
+const LazyStudioGcpAdvantageBar = lazy(() =>
+  import('./components/StudioGcpAdvantageBar')
+);
+const EnterpriseStackPipelineBar = lazy(() =>
+  import('./components/EnterpriseStackPipelineBar')
+);
+const DataLakehouseAiPipelineBar = lazy(() =>
+  import('./components/DataLakehouseAiPipelineBar')
+);
+const SecOpsSreForensicsPipelineBar = lazy(() =>
+  import('./components/SecOpsSreForensicsPipelineBar')
+);
+const OltpDatabaseContinuityBar = lazy(() =>
+  import('./components/OltpDatabaseContinuityBar')
+);
+const FinOpsCostKillPipelineBar = lazy(() =>
+  import('./components/FinOpsCostKillPipelineBar')
+);
+const GitOpsReleaseFactoryPipelineBar = lazy(() =>
+  import('./components/GitOpsReleaseFactoryPipelineBar')
+);
+const MultiCloudGlobalParityPipelineBar = lazy(() =>
+  import('./components/MultiCloudGlobalParityPipelineBar')
+);
+
+function PersonaContextualHelper(props) {
+  return (
+    <Suspense fallback={null}>
+      <LazyPersonaContextualHelper {...props} />
+    </Suspense>
+  );
+}
+
+function StudioGcpAdvantageBar(props) {
+  return (
+    <Suspense fallback={null}>
+      <LazyStudioGcpAdvantageBar {...props} />
+    </Suspense>
+  );
+}
 
 const Revolutionary2026Suite = lazy(() =>
   import('./components/Revolutionary2026Suite')
@@ -282,8 +324,6 @@ import {
   STUDIO_DISPLAY_NAMES,
   SUBTAB_DISPLAY_LABELS,
 } from './data/studioRegistry';
-import GitOpsReleaseFactoryPipelineBar from './components/GitOpsReleaseFactoryPipelineBar';
-import MultiCloudGlobalParityPipelineBar from './components/MultiCloudGlobalParityPipelineBar';
 
 /**
  * Progressive-disclosure wrapper for the 6-Stage Cross-Studio Architecture Pipeline Bars.
@@ -326,7 +366,7 @@ function CollapsibleArchitecturePipelineBar({
       </div>
       {expanded && (
         <div className="pt-3 mt-2 border-t border-zinc-200/70 dark:border-[#1e2433] cp-studio-enter">
-          {children}
+          <Suspense fallback={null}>{children}</Suspense>
         </div>
       )}
     </div>
@@ -2554,9 +2594,21 @@ function CloudPulseCockpit() {
     fetchProjectOverview,
   ]);
 
-  const [gdeSummary, setGdeSummary] = useState(() =>
-    summarizeCreditLedger([], 0)
-  );
+  const [gdeSummary, setGdeSummary] = useState(() => ({
+    hasImportedCredits: false,
+    activeCount: 0,
+    totalInitialUsd: 0,
+    totalRemainingUsd: 0,
+    expiringSoonRemainingUsd: 0,
+    expiringSoonCount: 0,
+    expiredUnusedUsd: 0,
+    expiredCount: 0,
+    monthlyBenefitCount: 0,
+    monthlyBenefitRemainingUsd: 0,
+    nearestExpiryDays: null,
+    nearestExpiryGrant: null,
+    urgentWarningsCount: 0,
+  }));
 
   useEffect(() => {
     if (isAuthenticated && selectedProjectId) {
@@ -2585,6 +2637,9 @@ function CloudPulseCockpit() {
               // ignore
             }
           }
+          const { syncAndAggregateBillingIndexedDb } = await import(
+            './components/BillingAccountCreditGuardian'
+          );
           const aggregated = await syncAndAggregateBillingIndexedDb({
             projectId: selectedProjectId,
             billingInfo: res.data?.billingInfo || {},

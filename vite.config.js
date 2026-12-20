@@ -241,11 +241,29 @@ export default defineConfig(({ mode }) => {
             if (id.includes('src/components/AwsAzureEnvySuiteStudio')) {
               return 'studio-multi-cloud-parity';
             }
+            if (id.includes('vite/preload-helper')) {
+              return 'vendor-core';
+            }
+            if (
+              id.includes('src/context/') ||
+              id.includes('src/utils/burnRate') ||
+              id.includes('src/utils/urlRouter') ||
+              id.includes('src/data/studioRegistry') ||
+              id.includes('src/components/GcpProductIcons') ||
+              id.includes('src/components/OrbitalControlPlaneDrawer') ||
+              id.includes('src/components/GdeStreamerPrivacyShield') ||
+              id.includes('src/components/LiveSpendingRadarPopover') ||
+              id.includes('src/components/StudioWorkspaceTabs') ||
+              id.includes('src/components/StudioErrorBoundary') ||
+              id.includes('src/components/ZeroSniffingWebCryptoEnclaveBar') ||
+              id.includes('src/components/MermaidArchitectureDiagram') ||
+              id.includes('src/components/ui/StudioPrimitives')
+            ) {
+              return 'core-shared-widgets';
+            }
             if (
               id.includes('src/components/GlobalNetworkWorldMap') ||
-              id.includes('src/data/worldMapGeoPaths') ||
-              id.includes('src/components/ZeroSniffingWebCryptoEnclaveBar') ||
-              id.includes('src/components/MermaidArchitectureDiagram')
+              id.includes('src/data/worldMapGeoPaths')
             ) {
               return 'studio-global-map';
             }
