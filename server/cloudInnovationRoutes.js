@@ -1143,6 +1143,114 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
       `          scan_file_ref: tfplan.json`,
     ].join('\n');
 
+    const cloudBuildYaml = [
+      `# Sovereign Google Cloud Build Zero-Trust IaC Pipeline (Zero Third-Party CI)`,
+      `steps:`,
+      `  - name: 'hashicorp/terraform:1.10.5'`,
+      `    id: 'lockfile-verified-plan'`,
+      `    entrypoint: 'sh'`,
+      `    args:`,
+      `      - '-c'`,
+      `      - |`,
+      `        terraform init -lockfile=readonly`,
+      `        terraform plan -out=tfplan.binary`,
+      `        terraform show -json tfplan.binary > tfplan.json`,
+      `  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'`,
+      `    id: 'scc-iac-validation'`,
+      `    entrypoint: 'bash'`,
+      `    args:`,
+      `      - '-c'`,
+      `      - |`,
+      `        gcloud scc iac-validation-reports create \\`,
+      `          --parent="organizations/\${_GCP_ORG_ID}/locations/global" \\`,
+      `          --tf-plan-file=tfplan.json --quiet`,
+      `substitutions:`,
+      `  _GCP_ORG_ID: 'YOUR_ORG_ID'`,
+      `options:`,
+      `  logging: CLOUD_LOGGING_ONLY`,
+    ].join('\n');
+
+    // 6. Optional .terraform.lock.hcl Supply-Chain Lockfile Verifier
+    const lockfileText = String(req.body?.lockfileText || '').trim();
+    const lockfileProviders = [];
+    if (lockfileText) {
+      const blockRegex = /provider\s+"([^"]+)"\s*\{([\s\S]*?)\n\}/g;
+      let match;
+      while ((match = blockRegex.exec(lockfileText)) !== null) {
+        const providerAddr = match[1];
+        const body = match[2];
+        const version = (body.match(/version\s*=\s*"([^"]+)"/) || [])[1] || 'unknown';
+        const constraints = (body.match(/constraints\s*=\s*"([^"]+)"/) || [])[1] || '';
+        const h1Count = (body.match(/"h1:[^"]+"/g) || []).length;
+        const zhCount = (body.match(/"zh:[^"]+"/g) || []).length;
+        const floatingConstraint = /(~>|>=|>)/.test(constraints);
+        const hcsecAdvisoryProvider = /hashicorp\/(google|google-beta|vault|aws|azurerm|kubernetes)$/i.test(
+          providerAddr
+        );
+        const issues = [];
+        if (floatingConstraint) issues.push(`Floating constraint (${constraints}) — pin exact "= ${version}"`);
+        if (h1Count === 0 && zhCount === 0) issues.push('Missing cryptographic h1:/zh: SHA-256 hashes');
+        if (zhCount < 2) issues.push('Single-platform lockfile (<2 zh: hashes) — run terraform providers lock for linux_amd64 + darwin_arm64');
+        lockfileProviders.push({
+          provider: providerAddr,
+          version,
+          constraints,
+          h1Count,
+          zhCount,
+          hcsecAdvisoryProvider,
+          verified: issues.length === 0,
+          issues,
+        });
+      }
+    }
+
+    // 7. Deterministic Auto-Hardened HCL Synthesizer (Zero-Trust Rewrite)
+    let hardenedHcl = hclText;
+    const appliedPatches = [];
+    if (/\bcloud\s*\{[\s\S]*?\n\s*\}/.test(hardenedHcl)) {
+      hardenedHcl = hardenedHcl.replace(
+        /\bcloud\s*\{[\s\S]*?\n\s*\}/g,
+        `backend "gcs" {\n    bucket = "${sovereignBucketName}"\n    prefix = "terraform/state"\n  }`
+      );
+      appliedPatches.push('Replaced hosted HCP cloud {} block with Sovereign GCS backend');
+    }
+    if (/backend\s+"(remote|local)"\s*\{[\s\S]*?\}/.test(hardenedHcl)) {
+      hardenedHcl = hardenedHcl.replace(
+        /backend\s+"(remote|local)"\s*\{[\s\S]*?\}/g,
+        `backend "gcs" {\n    bucket = "${sovereignBucketName}"\n    prefix = "terraform/state"\n  }`
+      );
+      appliedPatches.push('Migrated remote/local backend to Sovereign GCS backend');
+    }
+    if (/version\s*=\s*"\s*(~>|>=|>)\s*[0-9][^"]*"/.test(hardenedHcl)) {
+      hardenedHcl = hardenedHcl.replace(
+        /version\s*=\s*"\s*(~>|>=|>)\s*([0-9]+(?:\.[0-9]+)?)(?:\.[0-9]+)?"/g,
+        (_, _op, majMin) => `version = "= ${majMin.includes('.') ? `${majMin}.0` : `${majMin}.14.0`}"`
+      );
+      appliedPatches.push('Pinned floating provider versions (~>, >=) to exact versions');
+    }
+    if (/^\s*credentials\s*=\s*(file\(|"[^"]*\.json").*$/im.test(hardenedHcl)) {
+      hardenedHcl = hardenedHcl.replace(
+        /^\s*credentials\s*=\s*(file\(|"[^"]*\.json").*$/gim,
+        '  # Removed static JSON key file — authenticate via keyless Workload Identity Federation (WIF)'
+      );
+      appliedPatches.push('Removed static credentials = file(...) JSON key reference');
+    }
+    if (/uniform_bucket_level_access\s*=\s*false/.test(hardenedHcl)) {
+      hardenedHcl = hardenedHcl.replace(
+        /uniform_bucket_level_access\s*=\s*false/g,
+        'uniform_bucket_level_access = true\n  public_access_prevention    = "enforced"'
+      );
+      appliedPatches.push('Enabled uniform_bucket_level_access = true + public_access_prevention = "enforced"');
+    }
+    if (/google_compute_firewall/.test(hardenedHcl) && /"0\.0\.0\.0\/0"/.test(hardenedHcl)) {
+      hardenedHcl = hardenedHcl.replace(/"0\.0\.0\.0\/0"/g, '"35.235.240.0/20"');
+      appliedPatches.push('Restricted 0.0.0.0/0 firewall ingress to Identity-Aware Proxy (35.235.240.0/20)');
+    }
+    if (/roles\/(owner|editor)/.test(hardenedHcl)) {
+      hardenedHcl = hardenedHcl.replace(/roles\/(owner|editor)/g, 'roles/viewer');
+      appliedPatches.push('Downgraded standing roles/owner|editor to least-privilege roles/viewer (use PAM JIT for elevation)');
+    }
+
     return res.json({
       ok: true,
       projectId,
@@ -1158,6 +1266,8 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         terraformRunners30d: terraformRunners.length,
         hclFindingsCount: hclFindings.length,
         hclCriticalCount: hclFindings.filter((f) => f.severity === 'CRITICAL').length,
+        lockfileProvidersCount: lockfileProviders.length,
+        appliedPatchesCount: appliedPatches.length,
       },
       buckets,
       staticSaKeys,
@@ -1166,10 +1276,14 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
       hclSource,
       hclAnalyzed: hclText,
       hclFindings,
+      hardenedHcl,
+      appliedPatches,
+      lockfileProviders,
       artifacts: {
         sovereignBackendTf,
         hardeningScriptSh,
         githubActionsYaml,
+        cloudBuildYaml,
       },
     });
   });

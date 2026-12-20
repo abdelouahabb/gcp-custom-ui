@@ -4478,6 +4478,16 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  INNOV_TF_SHIELD_AUTOHARDEN_BTN: {
+    badge: 'DETERMINISTIC HCL PATCH',
+    title: 'Auto-Harden Terraform HCL for Zero-Trust Compliance',
+    whatItDoes:
+      'Deterministically replaces hosted HCP cloud{} blocks with Sovereign GCS backend, pins floating provider versions, strips static credentials=file() keys, enables UBLA+PAP, and restricts 0.0.0.0/0 firewalls to IAP.',
+    enterpriseValue:
+      'Turns security findings into an immediately verified, re-scannable hardened .tf file in 1 click.',
+    gcpApis: 'POST /api/project/:id/innovation/terraform-zero-trust',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',
