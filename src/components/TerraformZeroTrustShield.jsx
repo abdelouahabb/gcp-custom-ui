@@ -88,11 +88,13 @@ export default function TerraformZeroTrustShield({
   }, [projectId]);
 
   useEffect(() => {
-    if (initialHclText) {
+    if (initialHclText && projectId) {
       setHclInput(initialHclText);
       setActiveView('HCL_SCANNER');
+      runScan(initialHclText, '');
     }
-  }, [initialHclText]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialHclText, projectId]);
 
   const runScan = async (overrideHcl = null, overrideLock = null) => {
     if (!projectId) return;

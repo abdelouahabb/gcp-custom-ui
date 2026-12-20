@@ -542,6 +542,7 @@ export default function CloudFlightDeckNexusStudio({
   // Reset on project change
   useEffect(() => {
     setTf(null);
+    setHandoffHcl('');
     setGraph(null);
     setVertex(null);
     setRecorder(null);
