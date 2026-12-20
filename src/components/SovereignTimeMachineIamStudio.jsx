@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import axios from 'axios';
 import { WifKeylessPanel } from './OpsFrontierPanels';
 import { AiSemanticGovernancePanel } from './Sdk596FrontierPanels';
@@ -102,6 +102,8 @@ function parseSecretDisplayMeta(secretObj) {
   };
 }
 
+const FrontierOpsStudio = lazy(() => import('./FrontierOpsStudio'));
+
 export default function SovereignTimeMachineIamStudio({
   projectId,
   initialSubTab = 'IAM_SURGEON',
@@ -114,6 +116,7 @@ export default function SovereignTimeMachineIamStudio({
   const VALID_SOVEREIGN_INNER_TABS = new Set([
     'IAM_SURGEON',
     'TIME_MACHINE',
+    'CLOUD_TIME_MACHINE',
     'WIF_KEYLESS',
     'SECRETS_KMS_WAF',
     'PAM_JIT_STUDIO',
@@ -1435,6 +1438,13 @@ export default function SovereignTimeMachineIamStudio({
                     : `${tmData.drifts?.length || 0} DRIFTS`
                   : 'Merkle Diff',
                 tip: 'Seal SHA-256 Merkle-signed snapshots of VMs, Cloud Run, Storage, BigQuery, Firewalls & IAM, detect out-of-band console tampering, and heal drift in 1 tap',
+              },
+              {
+                id: 'CLOUD_TIME_MACHINE',
+                icon: History,
+                label: '9-Domain Time-Machine & git blame',
+                badge: 'Audit Blame',
+                tip: '9-domain SHA-256 Estate X-Ray, Semantic Drift Inspector, Rollback .sh & Always-Live 24h/7d/30d Cloud Audit Log git blame',
               },
               {
                 id: 'WIF_KEYLESS',
@@ -5487,6 +5497,25 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
             </div>
           </div>
         </div>
+      )}
+
+      {activeSubTab === 'CLOUD_TIME_MACHINE' && (
+        <Suspense
+          fallback={
+            <div className="p-6 text-xs text-zinc-500 animate-pulse">
+              Loading 9-Domain Cloud Time-Machine &amp; Live Audit git blame...
+            </div>
+          }
+        >
+          <FrontierOpsStudio
+            projectId={projectId}
+            singlePillar="TIME_MACHINE"
+            onRunInShell={onRunInShell}
+            onToast={(msg) =>
+              typeof onTriggerToast === 'function' && onTriggerToast(msg)
+            }
+          />
+        </Suspense>
       )}
     </div>
   );

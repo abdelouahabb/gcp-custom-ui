@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import axios from 'axios';
 import {
   Cpu,
@@ -844,6 +844,8 @@ function McpStructuredPayloadView({
     </div>
   );
 }
+
+const Horizon2027Studio = lazy(() => import('./Horizon2027Studio'));
 
 export default function GoogleCloudRemoteMcpStudio({
   projectId,
@@ -2798,7 +2800,7 @@ export default function GoogleCloudRemoteMcpStudio({
         {/* 4 Equal-Width Warm-Amber Architectural Pillar Tabs */}
         <div
           role="tablist"
-          className="cp-segmented-menu grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"
+          className="cp-segmented-menu grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"
         >
           {[
             {
@@ -2824,6 +2826,12 @@ export default function GoogleCloudRemoteMcpStudio({
               featureId: 'MCP_ARCH_TAB_CUSTOM_CLOUDRUN_MCP',
               label: '4. Custom Cloud Run MCP Deployer',
               icon: Layers,
+            },
+            {
+              id: 'AGENTIC_MESH',
+              featureId: 'MCP_ARCH_TAB_AGENTIC_MESH',
+              label: '5. Agentic Identity & Zero-Trust Mesh',
+              icon: ShieldCheck,
             },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -3472,6 +3480,25 @@ export default function GoogleCloudRemoteMcpStudio({
               </div>
             )}
           </div>
+        )}
+
+        {/* PILLAR 5: AGENTIC IDENTITY & MCP ZERO-TRUST MESH (Welded from 2027 Horizon) */}
+        {architectTab === 'AGENTIC_MESH' && (
+          <Suspense
+            fallback={
+              <div className="p-6 text-xs text-zinc-500 animate-pulse">
+                Loading Agentic Identity &amp; MCP Zero-Trust Mesh...
+              </div>
+            }
+          >
+            <Horizon2027Studio
+              projectId={projectId}
+              singlePillar="AGENTIC_MESH"
+              onRunInShell={onRunInShell}
+              onShowToast={onShowToast}
+              onShowError={onShowError}
+            />
+          </Suspense>
         )}
       </div>
 

@@ -77,6 +77,7 @@ function downloadTextFile(filename, content, mime = 'text/plain') {
 export default function Horizon2027Studio({
   projectId,
   initialSubTab = 'AUTOPILOT',
+  singlePillar = null,
   subTabNonce = 0,
   onSubTabChange,
   onRunInShell,
@@ -85,8 +86,18 @@ export default function Horizon2027Studio({
   onShowError,
 }) {
   const [activeTab, setActiveTab] = useState(() =>
-    PILLARS.some((p) => p.id === initialSubTab) ? initialSubTab : 'AUTOPILOT'
+    singlePillar && PILLARS.some((p) => p.id === singlePillar)
+      ? singlePillar
+      : PILLARS.some((p) => p.id === initialSubTab)
+        ? initialSubTab
+        : 'AUTOPILOT'
   );
+
+  useEffect(() => {
+    if (singlePillar && PILLARS.some((p) => p.id === singlePillar) && singlePillar !== activeTab) {
+      setActiveTab(singlePillar);
+    }
+  }, [singlePillar, activeTab]);
   const [region, setRegion] = useState('us-central1');
   const [aiModel, setAiModel] = useState('gemini-4-carbon');
   const [aiPreferredProvider, setAiPreferredProvider] = useState('AUTO'); // AUTO | VERTEX_AI_OAUTH | AI_STUDIO_KEY
@@ -1305,7 +1316,9 @@ export default function Horizon2027Studio({
 
   return (
     <div className="space-y-4">
-      {/* Top 2027 Horizon Banner */}
+      {/* Top 2027 Horizon Banner & 5-Pillar Switcher (omitted when embedded natively via singlePillar) */}
+      {!singlePillar && (
+      <>
       <div className="rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-blue-500/10 to-emerald-500/10 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 max-w-4xl">
@@ -1376,6 +1389,8 @@ export default function Horizon2027Studio({
           );
         })}
       </div>
+      </>
+      )}
 
       {/* ==================================================================== */}
       {/* PILLAR 1: 10X AUTONOMOUS MULTI-AGENT CLOUD AUTOPILOT                 */}

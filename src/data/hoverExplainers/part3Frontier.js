@@ -4308,6 +4308,16 @@ export const part3Frontier = {
     gcpApis: 'monitoring.googleapis.com/v3/projects/:id/timeSeries',
     safetyMode: 'READ_ONLY',
   },
+  MCP_ARCH_TAB_AGENTIC_MESH: {
+    badge: 'AGENTIC ZERO-TRUST',
+    title: 'Agentic Identity & MCP Zero-Trust Mesh Auditor',
+    whatItDoes:
+      'Audits Agent Identity GA, Interactive Semantic Governance Policies, Model Armor Data Residency, and over-privileged non-human service accounts right inside MCP Servers.',
+    enterpriseValue:
+      'Welds AI agent zero-trust governance directly beside your 48 Google Cloud Remote MCP endpoints.',
+    gcpApis: 'POST /api/project/:id/horizon2027/agentic-mesh',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',

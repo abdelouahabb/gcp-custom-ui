@@ -593,6 +593,11 @@ function CloudPulseCockpit() {
       ? initialUrlNav.tab
       : 'SLI_SLO_ATTAINMENT'
   );
+  const [cloudSocSubTab, setCloudSocSubTab] = useState(() =>
+    initialCanonicalStudio === 'CLOUD_SOC' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'KILL_CHAINS'
+  );
   const [finopsSubTab, setFinopsSubTab] = useState(() =>
     initialCanonicalStudio === 'FINOPS' && initialUrlNav.tab
       ? initialUrlNav.tab
@@ -766,6 +771,7 @@ function CloudPulseCockpit() {
     SOVEREIGN_STUDIO: sovereignSubTab,
     INNOVATION_LAB: innovationSubTab,
     SRE_WAR_ROOM: sreSubTab,
+    CLOUD_SOC: cloudSocSubTab,
     FINOPS: finopsSubTab,
     LOGS_SHELL: logsShellSubTab,
     GKE_STUDIO: gkeSubTab,
@@ -1721,6 +1727,7 @@ function CloudPulseCockpit() {
     else if (studioId === 'ALLOYDB_STUDIO') setAlloyDbSubTab(subId);
     else if (studioId === 'BIGQUERY_STUDIO') setBigQuerySubTab(subId);
     else if (studioId === 'SRE_WAR_ROOM') setSreSubTab(subId);
+    else if (studioId === 'CLOUD_SOC') setCloudSocSubTab(subId);
     else if (studioId === 'FINOPS') setFinopsSubTab(subId);
     else if (studioId === 'WAVE9_STUDIO') setWave9SubTab(subId);
     else if (studioId === 'GKE_STUDIO') setGkeSubTab(subId);
@@ -1804,6 +1811,8 @@ function CloudPulseCockpit() {
       ? innovationSubTab
       : activeTab === 'SRE_WAR_ROOM'
       ? sreSubTab
+      : activeTab === 'CLOUD_SOC'
+      ? cloudSocSubTab
       : activeTab === 'FINOPS'
       ? finopsSubTab
       : activeTab === 'LOGS_SHELL'
@@ -3060,16 +3069,8 @@ function CloudPulseCockpit() {
       group: 'COMMAND',
       label: '2027 Horizon Studio',
       isStar: true,
-      tip: 'CloudPulse 2027 Horizon Studio: Autonomous Intent Autopilot (Gemini 4), Live 2027 Deprecation Radar, Carbon-Zero & Sovereign FinOps Arbiter, and Agentic Identity Zero-Trust Mesh',
+      tip: 'CloudPulse 2027 Horizon Studio: Autonomous Intent Autopilot (Gemini 4), Live 2027 Deprecation Radar & Scientific A/B Telemetry Lab (Carbon FinOps welded into FinOps; Agentic MCP Mesh welded into MCP Servers)',
       icon: Sparkles,
-    },
-    {
-      id: 'FRONTIER_OPS',
-      group: 'COMMAND',
-      label: 'Frontier Ops Suite',
-      isStar: true,
-      tip: 'CloudPulse Frontier Ops Suite (4-in-1): Cloud Time-Machine & Audit git blame, Autonomous Red vs. Blue Purple Arena, What-If Blast-Radius Simulator, and Live Flight Recorder Telemetry HUD',
-      icon: Swords,
     },
     {
       id: 'GLOBAL_MAP',
@@ -3146,6 +3147,13 @@ function CloudPulseCockpit() {
       icon: GcpAlloyDbIcon,
     },
     {
+      id: 'WAVE10_FRONTIER',
+      group: 'DATA_AI',
+      label: 'Spanner',
+      tip: 'Cloud Spanner Unified Database Studio: Granular 100-PU Sizer ($65.70/mo), Spanner Graph (ISO GQL) & Interleaved Schema Architect, ScaNN Vector Search & Hybrid GraphRAG, and 99.999% TrueTime Change Streams CDC',
+      icon: GcpSpannerIcon,
+    },
+    {
       id: 'DATA_ENGINEER_STUDIO',
       group: 'DATA_AI',
       label: 'Data Engineer',
@@ -3173,58 +3181,44 @@ function CloudPulseCockpit() {
       tip: 'BigLake & Apache Iceberg Open Lakehouse Studio: Metastore REST Catalogs (/biglake/metastore/catalogs), 1-Click CLOUD_RESOURCE Connection & Zero-Trust Bucket IAM, Iceberg Small-File Compaction Doctor & Cross-Cloud Omni (AWS S3 / Azure)',
       icon: Layers,
     },
-    {
-      id: 'WAVE10_FRONTIER',
-      group: 'DATA_AI',
-      label: 'Spanner',
-      tip: 'Cloud Spanner Unified Database Studio: Granular 100-PU Sizer ($65.70/mo), Spanner Graph (ISO GQL) & Interleaved Schema Architect, ScaNN Vector Search & Hybrid GraphRAG, and 99.999% TrueTime Change Streams CDC',
-      icon: GcpSpannerIcon,
-    },
 
-    // IV. Security, Incident SRE, FinOps, Logs & Docs
+    // IV. Security, Incident SRE & Recovery (All Defense, Forensics, Time-Machine & Recovery Sisters)
     {
       id: 'CLOUD_SOC',
       group: 'SECURITY_SRE',
       label: 'Cloud SOC',
       isStar: true,
-      tip: 'Autonomous Google Cloud SOC & SOAR War-Room ($0/mo SIEM Tax): Live cloudaudit MITRE ATT&CK Kill-Chains, 3-Vector Toxic Combinations Graph, @sha256 Supply-Chain & .json Key Disabler, $0/mo Active Canary Deception Grid, and Gemini 4 Incident Commander + Ed25519 Ledger',
+      tip: 'Autonomous Google Cloud SOC & SOAR War-Room ($0/mo SIEM Tax): MITRE ATT&CK Kill-Chains, Red vs. Blue Purple-Team Arena, Toxic Combinations Graph, Canary Deception Grid & Gemini 4 Commander',
       icon: GcpSecurityIcon,
     },
     {
       id: 'SOVEREIGN_STUDIO',
       group: 'SECURITY_SRE',
       label: 'IAM',
-      tip: 'Autonomous IAM Least-Privilege Surgeon (24h JIT CEL + Service Account Key & OAuth2 Token Kill-Switch), SHA-256 Merkle Drift Radar & Secret/KMS/WAF Vault',
+      tip: 'Autonomous IAM Least-Privilege Surgeon, 9-Domain Cloud Time-Machine & Live Audit git blame, SHA-256 Merkle Drift Radar, PAM JIT & Secret/KMS/WAF Vault',
       icon: GcpSecurityIcon,
-    },
-    {
-      id: 'AWS_AZURE_PARITY',
-      group: 'SECURITY_SRE',
-      label: 'AWS & Azure Parity',
-      isStar: true,
-      tip: '20-in-1 AWS & Azure Enterprise Parity Suite for GCP: Azure Resource Groups + RBAC + 1-Click Teardown, Hard-Spend Fuse, AWS IAM Policy Simulator, S3/SAS Presigned URLs, 1-Screen Global LB + WAF, CloudFormation/ARM Drift, SSM Fleet Command, Multi-Brand OAuth, Route 53/Front Door DNS, CloudTrail Lake, AWS RAM/Lighthouse & Bedrock/AI Foundry Gateway',
-      icon: Layers,
-    },
-    {
-      id: 'ALIBABA_HUAWEI_PARITY',
-      group: 'SECURITY_SRE',
-      label: 'Alibaba & Huawei Parity',
-      isStar: true,
-      tip: '8-in-1 Alibaba Cloud (Aliyun) & Huawei Cloud Hyperscale Parity Suite for GCP: 11.11 Singles-Day PTS + MSE Sentinel Surge Engine, CEN + Global Accelerator QoS Slicer, PolarDB / GaussDB Serverless HTAP & 1.6s Clone, Huawei CCE Volcano + PAI Fractional vGPU Pool, RocketMQ 5.0 2PC Half-Messages, Nacos + Higress Zero-Restart Config Mesh, Hologres + MaxCompute Sub-Second OLAP, and DataV / Astro War-Room NOC Wall',
-      icon: Globe,
     },
     {
       id: 'SRE_WAR_ROOM',
       group: 'SECURITY_SRE',
       label: 'SRE War-room',
-      tip: 'Autonomous SRE Incident War-Room, Cloud Logging Root-Cause Correlator, 14.4x SLO Burn Radar, VPC Service Controls (VPC-SC) & Pub/Sub DLQ Studio',
+      tip: 'Autonomous SRE Incident War-Room, What-If Blast-Radius Simulator, Live Flight Recorder & Cloud Monitoring Metric Explorer, 14.4x SLO Burn Radar, VPC-SC & Pub/Sub DLQ Studio',
       icon: Flame,
     },
+    {
+      id: 'RECYCLE_BIN',
+      group: 'SECURITY_SRE',
+      label: 'Recycle Bin',
+      tip: '30-Day Cloud Recycle Bin: Inspect what resources were deleted and which Google Cloud APIs were disabled over the last 30 days (cloudaudit.googleapis.com/activity + Soft-Delete Vaults) with 1-Click Restore / Re-Enable',
+      icon: Trash2,
+    },
+
+    // V. FinOps, Logs, Multi-Cloud Parity & Docs
     {
       id: 'FINOPS',
       group: 'OPS_DOCS',
       label: 'Finops',
-      tip: 'Real-Time Cloud Monitoring Metrics, CPU/Memory/Network Telemetry Charts & FinOps Footprint',
+      tip: 'Real-Time Billing & Credits, FinOps Autopilot, Logging FinOps, Idle-Zombie Executor & Carbon-Zero Sovereign FinOps Arbiter',
       icon: GcpBillingIcon,
     },
     {
@@ -3235,11 +3229,20 @@ function CloudPulseCockpit() {
       icon: GcpLoggingIcon,
     },
     {
-      id: 'RECYCLE_BIN',
+      id: 'AWS_AZURE_PARITY',
       group: 'OPS_DOCS',
-      label: 'Recycle Bin',
-      tip: '30-Day Cloud Recycle Bin: Inspect what resources were deleted and which Google Cloud APIs were disabled over the last 30 days (cloudaudit.googleapis.com/activity + Soft-Delete Vaults) with 1-Click Restore / Re-Enable',
-      icon: Trash2,
+      label: 'AWS & Azure Parity',
+      isStar: true,
+      tip: '20-in-1 AWS & Azure Enterprise Parity Suite for GCP: Azure Resource Groups + RBAC + 1-Click Teardown, Hard-Spend Fuse, AWS IAM Policy Simulator, S3/SAS Presigned URLs, 1-Screen Global LB + WAF, CloudFormation/ARM Drift, SSM Fleet Command, Multi-Brand OAuth, Route 53/Front Door DNS, CloudTrail Lake, AWS RAM/Lighthouse & Bedrock/AI Foundry Gateway',
+      icon: Layers,
+    },
+    {
+      id: 'ALIBABA_HUAWEI_PARITY',
+      group: 'OPS_DOCS',
+      label: 'Alibaba & Huawei Parity',
+      isStar: true,
+      tip: '8-in-1 Alibaba Cloud (Aliyun) & Huawei Cloud Hyperscale Parity Suite for GCP: 11.11 Singles-Day PTS + MSE Sentinel Surge Engine, CEN + Global Accelerator QoS Slicer, PolarDB / GaussDB Serverless HTAP & 1.6s Clone, Huawei CCE Volcano + PAI Fractional vGPU Pool, RocketMQ 5.0 2PC Half-Messages, Nacos + Higress Zero-Restart Config Mesh, Hologres + MaxCompute Sub-Second OLAP, and DataV / Astro War-Room NOC Wall',
+      icon: Globe,
     },
     {
       id: 'DOCS_GUIDE',
@@ -3273,7 +3276,7 @@ function CloudPulseCockpit() {
       return 48;
     }
     if (tabId === 'LOCAL_EMULATORS') {
-      return 5;
+      return 6;
     }
     if (tabId === 'CLOUD_NEXUS') {
       return '2-IN-1';
@@ -6360,7 +6363,7 @@ function CloudPulseCockpit() {
                   studioSubtitle="One focused workspace at a time — billing & credits, autonomous cost autopilot, logging spend, and idle-zombie cleanup."
                   defaultTabId="BILLING_CREDITS"
                   externalTabId={
-                    ['BILLING_CREDITS', 'FINOPS_AUTOPILOT', 'LOGGING_FINOPS', 'ZOMBIE_EXECUTOR'].includes(finopsSubTab)
+                    ['BILLING_CREDITS', 'FINOPS_AUTOPILOT', 'LOGGING_FINOPS', 'ZOMBIE_EXECUTOR', 'CARBON_SOVEREIGN'].includes(finopsSubTab)
                       ? finopsSubTab
                       : finopsSubTab === 'FINOPS_BILLING_RADAR'
                       ? 'BILLING_CREDITS'
@@ -6443,6 +6446,21 @@ function CloudPulseCockpit() {
                             onShowError={setErrorBanner}
                           />
                         </div>
+                      ),
+                    },
+                    {
+                      id: 'CARBON_SOVEREIGN',
+                      label: 'Carbon & Sovereign FinOps',
+                      icon: Globe,
+                      render: () => (
+                        <Horizon2027Studio
+                          projectId={selectedProjectId}
+                          singlePillar="CARBON_SOVEREIGN"
+                          onRunInShell={handleRunInShell}
+                          onNavigateTab={handleNavigateStudioTab}
+                          onShowToast={showToast}
+                          onShowError={setErrorBanner}
+                        />
                       ),
                     },
                   ]}
@@ -6712,6 +6730,8 @@ function CloudPulseCockpit() {
                   </CollapsibleArchitecturePipelineBar>
                   <AutonomousCloudSocStudio
                     projectId={selectedProjectId}
+                    initialSubTab={cloudSocSubTab}
+                    onSubTabChange={setCloudSocSubTab}
                     initialSocSeed={cloudSocSeed}
                     onClearSocSeed={() => setCloudSocSeed(null)}
                     onOpenVpcFirewallStudio={handleOpenInVpcFirewallStudio}

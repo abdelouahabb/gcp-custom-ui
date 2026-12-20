@@ -151,19 +151,29 @@ function downloadTextFile(filename, content, mime = 'text/plain') {
 export default function FrontierOpsStudio({
   projectId,
   initialSubTab = 'TIME_MACHINE',
+  singlePillar = null,
   onSubTabChange,
   onRunInShell,
+  onOpenTimeMachine,
   onToast,
 }) {
   const [activeTab, setActiveTab] = useState(
-    PILLARS.some((p) => p.id === initialSubTab) ? initialSubTab : 'TIME_MACHINE'
+    singlePillar && PILLARS.some((p) => p.id === singlePillar)
+      ? singlePillar
+      : PILLARS.some((p) => p.id === initialSubTab)
+        ? initialSubTab
+        : 'TIME_MACHINE'
   );
 
   useEffect(() => {
+    if (singlePillar && PILLARS.some((p) => p.id === singlePillar)) {
+      if (singlePillar !== activeTab) setActiveTab(singlePillar);
+      return;
+    }
     if (initialSubTab && PILLARS.some((p) => p.id === initialSubTab) && initialSubTab !== activeTab) {
       setActiveTab(initialSubTab);
     }
-  }, [initialSubTab]);
+  }, [initialSubTab, singlePillar]);
 
   const switchTab = (id) => {
     setActiveTab(id);
@@ -1019,7 +1029,8 @@ export default function FrontierOpsStudio({
 
   return (
     <div className="space-y-4">
-      {/* Studio Hero Header */}
+      {/* Studio Hero Header (omitted when embedded natively inside a sister studio via singlePillar) */}
+      {!singlePillar && (
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
@@ -1080,6 +1091,7 @@ export default function FrontierOpsStudio({
           })}
         </div>
       </div>
+      )}
 
       {/* Cross-Pillar Handoff Banner: jumps straight to Time-Machine after sealing a baseline from Pillars 2/3/4 */}
       {lastSealedBaseline && activeTab !== 'TIME_MACHINE' && (
@@ -1098,6 +1110,10 @@ export default function FrontierOpsStudio({
               type="button"
               data-feature-id="FOPS_BTN_OPEN_TIME_MACHINE"
               onClick={() => {
+                if (singlePillar && typeof onOpenTimeMachine === 'function') {
+                  onOpenTimeMachine();
+                  return;
+                }
                 setTmMode('SNAPSHOTS');
                 setDiffBaseId(lastSealedBaseline.id);
                 switchTab('TIME_MACHINE');
@@ -1107,6 +1123,7 @@ export default function FrontierOpsStudio({
               <History className="w-3.5 h-3.5" />
               <span>Open in Time-Machine →</span>
             </button>
+            {!singlePillar && (
             <button
               type="button"
               data-feature-id="FOPS_BTN_INSPECT_SNAPSHOT"
@@ -1121,6 +1138,7 @@ export default function FrontierOpsStudio({
               <Eye className="w-3.5 h-3.5" />
               <span>Inspect X-Ray</span>
             </button>
+            )}
             <button
               type="button"
               onClick={() => setLastSealedBaseline(null)}

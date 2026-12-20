@@ -202,9 +202,14 @@ const SUBTAB_SHORT_SLUGS = {
     BLAST_RADIUS: 'blast-radius',
     FLIGHT_RECORDER: 'flight-recorder',
   },
+  CLOUD_SOC: {
+    KILL_CHAINS: '',
+    PURPLE_ARENA: 'purple-arena',
+  },
   SOVEREIGN_STUDIO: {
     IAM_SURGEON: '',
     TIME_MACHINE: 'time-machine',
+    CLOUD_TIME_MACHINE: 'cloud-time-machine',
     SECRETS_KMS_WAF: 'secrets',
     WIF_KEYLESS: 'wif',
     DORA_BLUEPRINT: 'dora-blueprint',
@@ -216,6 +221,8 @@ const SUBTAB_SHORT_SLUGS = {
     AGENTIC_COMMANDER: 'commander',
     GPU_QUOTA_RADAR: 'quotas',
     CAUSAL_FLIGHT_RECORDER: 'flight-recorder',
+    WHAT_IF_BLAST_RADIUS: 'blast-radius',
+    LIVE_FLIGHT_RECORDER: 'live-flight-recorder',
     SLO_BURN_AND_RCA: 'slo-burn',
     TOXIC_GRAPH: 'attack-graph',
   },
@@ -224,6 +231,7 @@ const SUBTAB_SHORT_SLUGS = {
     LOGGING_FINOPS: 'logging',
     ZOMBIE_EXECUTOR: 'zombies',
     AUTOPILOT_MATRIX: 'autopilot',
+    CARBON_SOVEREIGN: 'carbon',
   },
   LOGS_SHELL: {
     CLOUD_LOGS_SHELL: '',

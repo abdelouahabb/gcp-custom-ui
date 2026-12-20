@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import axios from 'axios';
 import {
   Shield,
@@ -29,6 +29,8 @@ import {
 } from 'lucide-react';
 import { useSharedGeminiModels } from './ZeroSniffingWebCryptoEnclaveBar';
 
+const FrontierOpsStudio = lazy(() => import('./FrontierOpsStudio'));
+
 const SOC_PILLARS = [
   {
     id: 'KILL_CHAINS',
@@ -36,6 +38,13 @@ const SOC_PILLARS = [
     title: 'MITRE Kill-Chains & SOAR',
     subtitle: 'cloudaudit Behavioral Correlator & /32 IP Quarantine',
     icon: Crosshair,
+  },
+  {
+    id: 'PURPLE_ARENA',
+    step: '02',
+    title: 'Red vs. Blue Purple Arena',
+    subtitle: 'Live Posture Duel, Read-Only Probes & Hardening .sh',
+    icon: ShieldAlert,
   },
   {
     id: 'TOXIC_GRAPH',
@@ -181,6 +190,8 @@ const SOC_PILLARS = [
 
 export default function AutonomousCloudSocStudio({
   projectId,
+  initialSubTab,
+  onSubTabChange,
   initialSocSeed,
   onClearSocSeed,
   onOpenVpcFirewallStudio,
@@ -192,7 +203,19 @@ export default function AutonomousCloudSocStudio({
   onShowToast,
   onShowError,
 }) {
-  const [activePillar, setActivePillar] = useState('KILL_CHAINS');
+  const [activePillar, setActivePillar] = useState(() =>
+    initialSubTab && SOC_PILLARS.some((p) => p.id === initialSubTab)
+      ? initialSubTab
+      : 'KILL_CHAINS'
+  );
+  useEffect(() => {
+    if (initialSubTab && SOC_PILLARS.some((p) => p.id === initialSubTab) && initialSubTab !== activePillar) {
+      setActivePillar(initialSubTab);
+    }
+  }, [initialSubTab]);
+  useEffect(() => {
+    if (typeof onSubTabChange === 'function') onSubTabChange(activePillar);
+  }, [activePillar, onSubTabChange]);
   const [lookbackHours, setLookbackHours] = useState(72);
   const [socData, setSocData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -6925,6 +6948,30 @@ Format your response with clear Markdown headings:${
             </div>
           </div>
         </div>
+      )}
+      {activePillar === 'PURPLE_ARENA' && (
+        <Suspense
+          fallback={
+            <div className="p-6 text-xs text-zinc-500 animate-pulse">
+              Loading Red vs. Blue Purple-Team Arena...
+            </div>
+          }
+        >
+          <FrontierOpsStudio
+            projectId={projectId}
+            singlePillar="PURPLE_ARENA"
+            onRunInShell={onRunInShell}
+            onOpenTimeMachine={() =>
+              typeof onNavigateTab === 'function' &&
+              onNavigateTab('SOVEREIGN_STUDIO', 'CLOUD_TIME_MACHINE')
+            }
+            onToast={(msg, type) =>
+              type === 'error'
+                ? typeof onShowError === 'function' && onShowError(msg)
+                : typeof onShowToast === 'function' && onShowToast(msg)
+            }
+          />
+        </Suspense>
       )}
       </div>
     </div>
