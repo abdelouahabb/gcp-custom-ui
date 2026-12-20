@@ -739,7 +739,7 @@ export default function IamWhyDidThisFailDebugger({
           )}
 
           {/* Engine 2: Dual-Engine Gemini 4 Deep Stack-Trace & Hidden-Blocker Analysis */}
-          {result.aiAnalysis && (
+          {analysisEngine === 'GEMINI_4' && result.aiAnalysis && (
             <div className="rounded-xl border border-amber-500/45 bg-amber-500/[0.06] p-3.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 font-extrabold text-zinc-900 dark:text-zinc-100">
