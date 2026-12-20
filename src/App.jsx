@@ -497,7 +497,7 @@ function CloudPulseCockpit() {
   const [innovationSubTab, setInnovationSubTab] = useState(() =>
     initialCanonicalStudio === 'INNOVATION_LAB' && initialUrlNav.tab
       ? initialUrlNav.tab
-      : 'HORIZON_SUITE'
+      : 'WAVE11_MOONSHOT'
   );
   const [sovereignSubTab, setSovereignSubTab] = useState(() =>
     initialCanonicalStudio === 'SOVEREIGN_STUDIO' && initialUrlNav.tab

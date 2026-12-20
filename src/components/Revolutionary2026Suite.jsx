@@ -89,7 +89,7 @@ export default function Revolutionary2026Suite({
     'TERRAFORM',
   ]);
   const normalizeSubTabId = (id) => {
-    if (!id) return 'HORIZON_SUITE';
+    if (!id) return 'WAVE11_MOONSHOT';
     if (id === 'HORIZON_SUITE' || id === 'LIVE_CANVAS') return id;
     if (id === 'REVERSE_TERRAFORM') return 'TERRAFORM';
     if (id === 'ZOMBIE_HUNTER' || id === 'ZOMBIES') return 'FINOPS_SLEEP';
@@ -105,10 +105,10 @@ export default function Revolutionary2026Suite({
     }
     if (String(id).startsWith('FIVE_PERSONA_')) return id;
     if (VALID_LAB_SUBTABS.has(id)) return id;
-    return 'HORIZON_SUITE';
+    return 'WAVE11_MOONSHOT';
   };
   const [subTab, setSubTab] = useState(
-    normalizeSubTabId(initialSubTab) || 'HORIZON_SUITE'
+    normalizeSubTabId(initialSubTab) || 'WAVE11_MOONSHOT'
   );
   const [innovationTrack, setInnovationTrack] = useState(() => {
     const n = normalizeSubTabId(initialSubTab);
@@ -1057,76 +1057,8 @@ export default function Revolutionary2026Suite({
         </div>
       </div>
 
-      {/* Unified Cloud Innovation 3-Track Switcher (Autonomous Cloud + Live Canvas + 15 Moonshots) */}
+      {/* Unified Cloud Innovation 3-Track Switcher (15 Moonshots + Autonomous Cloud + Live Canvas) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
-        <button
-          type="button"
-          data-feature-id="CLOUD_INNOVATION_TRACK_HORIZON"
-          onClick={() => {
-            setInnovationTrack('HORIZON');
-            setSubTab('HORIZON_SUITE');
-            onSubTabChange?.('HORIZON_SUITE');
-          }}
-          className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
-            innovationTrack === 'HORIZON'
-              ? 'border-amber-500 bg-amber-500/10 shadow-xs'
-              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] hover:border-amber-500/40'
-          }`}
-        >
-          <div>
-            <div
-              className={`text-xs font-extrabold flex items-center gap-1.5 ${
-                innovationTrack === 'HORIZON'
-                  ? 'text-amber-800 dark:text-amber-300'
-                  : 'text-zinc-900 dark:text-zinc-100'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>1. Autonomous Cloud &amp; Scientific Lab</span>
-            </div>
-            <div className="text-[10.5px] text-zinc-500 mt-0.5">
-              Intent Autopilot, 2027 Cutoff Radar, Carbon, Agentic Mesh &amp; A/B Lab
-            </div>
-          </div>
-          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 shrink-0">
-            5 Pillars
-          </span>
-        </button>
-
-        <button
-          type="button"
-          data-feature-id="CLOUD_INNOVATION_TRACK_CANVAS"
-          onClick={() => {
-            setInnovationTrack('CANVAS');
-            setSubTab('LIVE_CANVAS');
-            onSubTabChange?.('LIVE_CANVAS');
-          }}
-          className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
-            innovationTrack === 'CANVAS'
-              ? 'border-amber-500 bg-amber-500/10 shadow-xs'
-              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] hover:border-amber-500/40'
-          }`}
-        >
-          <div>
-            <div
-              className={`text-xs font-extrabold flex items-center gap-1.5 ${
-                innovationTrack === 'CANVAS'
-                  ? 'text-amber-800 dark:text-amber-300'
-                  : 'text-zinc-900 dark:text-zinc-100'
-              }`}
-            >
-              <Share2 className="w-3.5 h-3.5 text-amber-500" />
-              <span>2. Interactive Live Estate Canvas</span>
-            </div>
-            <div className="text-[10.5px] text-zinc-500 mt-0.5">
-              Click any live GCP node → Real Config, Terraform HCL &amp; Shell Inspect
-            </div>
-          </div>
-          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
-            9-API Map
-          </span>
-        </button>
-
         <button
           type="button"
           data-feature-id="CLOUD_INNOVATION_TRACK_MOONSHOTS"
@@ -1154,14 +1086,82 @@ export default function Revolutionary2026Suite({
               }`}
             >
               <Rocket className="w-3.5 h-3.5 text-amber-500" />
-              <span>3. SDK 596 CLI Lab &amp; Moonshots</span>
+              <span>1. SDK 596 CLI Lab &amp; Moonshots</span>
             </div>
             <div className="text-[10.5px] text-zinc-500 mt-0.5">
               Migration Doctor, 5-Persona Council, PQC Vault, DR GameDay &amp; Load Test
             </div>
           </div>
-          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 shrink-0">
             15 Studios
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-feature-id="CLOUD_INNOVATION_TRACK_HORIZON"
+          onClick={() => {
+            setInnovationTrack('HORIZON');
+            setSubTab('HORIZON_SUITE');
+            onSubTabChange?.('HORIZON_SUITE');
+          }}
+          className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
+            innovationTrack === 'HORIZON'
+              ? 'border-amber-500 bg-amber-500/10 shadow-xs'
+              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] hover:border-amber-500/40'
+          }`}
+        >
+          <div>
+            <div
+              className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                innovationTrack === 'HORIZON'
+                  ? 'text-amber-800 dark:text-amber-300'
+                  : 'text-zinc-900 dark:text-zinc-100'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <span>2. Autonomous Cloud &amp; Scientific Lab</span>
+            </div>
+            <div className="text-[10.5px] text-zinc-500 mt-0.5">
+              Intent Autopilot, 2027 Cutoff Radar, Carbon, Agentic Mesh &amp; A/B Lab
+            </div>
+          </div>
+          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+            5 Pillars
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-feature-id="CLOUD_INNOVATION_TRACK_CANVAS"
+          onClick={() => {
+            setInnovationTrack('CANVAS');
+            setSubTab('LIVE_CANVAS');
+            onSubTabChange?.('LIVE_CANVAS');
+          }}
+          className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
+            innovationTrack === 'CANVAS'
+              ? 'border-amber-500 bg-amber-500/10 shadow-xs'
+              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] hover:border-amber-500/40'
+          }`}
+        >
+          <div>
+            <div
+              className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                innovationTrack === 'CANVAS'
+                  ? 'text-amber-800 dark:text-amber-300'
+                  : 'text-zinc-900 dark:text-zinc-100'
+              }`}
+            >
+              <Share2 className="w-3.5 h-3.5 text-amber-500" />
+              <span>3. Interactive Live Estate Canvas</span>
+            </div>
+            <div className="text-[10.5px] text-zinc-500 mt-0.5">
+              Click any live GCP node → Real Config, Terraform HCL &amp; Shell Inspect
+            </div>
+          </div>
+          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+            9-API Map
           </span>
         </button>
       </div>
