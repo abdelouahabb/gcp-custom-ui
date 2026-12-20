@@ -587,7 +587,27 @@ export default function FrontierOpsStudio({
       const spofs = Array.isArray(data?.topSpofs) ? data.topSpofs : list.slice(0, 5);
       setBrResources(list);
       setBrTopSpofs(spofs);
-      if (list.length > 0 && !brSelectedKey) {
+      let matchedHandoff = null;
+      try {
+        const raw = sessionStorage.getItem('cloudpulse_blast_handoff_target');
+        if (raw) {
+          sessionStorage.removeItem('cloudpulse_blast_handoff_target');
+          const needle = raw.trim().toLowerCase();
+          matchedHandoff = list.find(
+            (r) =>
+              String(r.id || '').toLowerCase() === needle ||
+              String(r.name || '').toLowerCase() === needle ||
+              String(r.id || '').toLowerCase().includes(needle) ||
+              needle.includes(String(r.id || '').toLowerCase())
+          );
+        }
+      } catch {
+        // ignore storage errors
+      }
+      if (matchedHandoff) {
+        setBrSelectedKey(`${matchedHandoff.type}::${matchedHandoff.id}`);
+        setBrSearch(matchedHandoff.name || matchedHandoff.id);
+      } else if (list.length > 0 && !brSelectedKey) {
         const firstPick = spofs[0] || list[0];
         setBrSelectedKey(`${firstPick.type}::${firstPick.id}`);
       }

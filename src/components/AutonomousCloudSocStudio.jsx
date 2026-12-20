@@ -227,6 +227,56 @@ export default function AutonomousCloudSocStudio({
       ? initialSubTab
       : 'KILL_CHAINS'
   );
+  const [socLens, setSocLens] = useState('ALL'); // ALL | DETECT | IAC_SUPPLY | IAM_PERIMETER | RESPONSE
+  const [socPillarSearch, setSocPillarSearch] = useState('');
+
+  const SOC_LENS_MAP = {
+    DETECT: new Set([
+      'KILL_CHAINS',
+      'CUSTOM_DETECTORS',
+      'TOXIC_GRAPH',
+      'CANARY_GRID',
+      'EXFILTRATION_RADAR',
+      'TLS_HEADER_DEEP_PROBE',
+      'CLOUD_IDS_IPS_WAF',
+    ]),
+    IAC_SUPPLY: new Set([
+      'TERRAFORM_ZERO_TRUST',
+      'SUPPLY_CHAIN',
+      'ARTIFACT_VULN_ATTESTOR',
+      'DATA_DLP_SECRET_HYGIENE',
+      'API_SURFACE_MINIMIZER',
+    ]),
+    IAM_PERIMETER: new Set([
+      'IAM_TIME_MACHINE',
+      'WIF_IDENTITY_FREEZE',
+      'IAM_ESCALATION_SOLVER',
+      'VM_METADATA_SHIELDED',
+      'DNS_EGRESS_KMS_FORENSICS',
+      'FLEET_SOC_MATRIX',
+    ]),
+    RESPONSE: new Set([
+      'PURPLE_ARENA',
+      'AI_COMMANDER',
+      'DEFCON1_LOCKDOWN',
+      'PURPLE_TEAM_BAS_ARENA',
+      'AI_RED_TEAM_FIREWALL',
+      'AUTONOMOUS_SELF_HEALING_GUARDIAN',
+    ]),
+  };
+
+  const visibleSocPillars = SOC_PILLARS.filter((p) => {
+    if (socLens !== 'ALL' && !SOC_LENS_MAP[socLens]?.has(p.id) && p.id !== activePillar) {
+      return false;
+    }
+    const q = socPillarSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      p.title.toLowerCase().includes(q) ||
+      p.subtitle.toLowerCase().includes(q) ||
+      p.id.toLowerCase().includes(q)
+    );
+  });
   useEffect(() => {
     if (initialSubTab && SOC_PILLARS.some((p) => p.id === initialSubTab) && initialSubTab !== activePillar) {
       setActivePillar(initialSubTab);
@@ -1693,13 +1743,45 @@ Format your response with clear Markdown headings:${
           </div>
         </div>
 
-        {/* 5-Pillar Segmented Navigation Bar */}
+        {/* 4-Lens SOC Pillar Filter & Quick Search */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'ALL', label: `All (${SOC_PILLARS.length})` },
+              { id: 'DETECT', label: 'Detect & Hunt' },
+              { id: 'IAC_SUPPLY', label: 'IaC & Supply Chain' },
+              { id: 'IAM_PERIMETER', label: 'IAM & Perimeter' },
+              { id: 'RESPONSE', label: 'Response & Lockdown' },
+            ].map((lens) => (
+              <button
+                key={lens.id}
+                type="button"
+                onClick={() => setSocLens(lens.id)}
+                className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
+                  socLens === lens.id
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                    : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+                }`}
+              >
+                {lens.label}
+              </button>
+            ))}
+          </div>
+          <input
+            value={socPillarSearch}
+            onChange={(e) => setSocPillarSearch(e.target.value)}
+            placeholder="Filter 24 SOC pillars..."
+            className="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1 text-xs w-48"
+          />
+        </div>
+
+        {/* Segmented Pillar Navigation Bar */}
         <div
           role="tablist"
           aria-label="Autonomous Cloud SOC Modules"
           className="cp-segmented-menu grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1 p-1 rounded-[10px]"
         >
-          {SOC_PILLARS.map((p) => {
+          {visibleSocPillars.map((p) => {
             const Icon = p.icon;
             const isActive = activePillar === p.id;
             return (
@@ -1711,15 +1793,15 @@ Format your response with clear Markdown headings:${
                 data-soc-pillar={p.id}
                 data-feature-id={`SOC_PILLAR_${p.id}`}
                 onClick={() => setActivePillar(p.id)}
-                className={`w-full h-9 px-2.5 rounded-[7px] text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                className={`w-full h-9 px-2.5 rounded-[7px] text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border ${
                   isActive
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300 shadow-xs'
+                    : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
               >
                 <Icon
                   className={`w-3.5 h-3.5 shrink-0 ${
-                    isActive ? 'text-white' : 'text-blue-500 dark:text-blue-400'
+                    isActive ? 'text-amber-500' : 'text-zinc-400 dark:text-zinc-500'
                   }`}
                 />
                 <span className="truncate">{p.title}</span>

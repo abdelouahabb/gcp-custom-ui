@@ -337,7 +337,17 @@ export default function LiveEstateArchitectureCanvas({
                   {typeof onNavigateTab === 'function' && (
                     <button
                       type="button"
-                      onClick={() => onNavigateTab('SRE_WAR_ROOM', 'WHAT_IF_BLAST_RADIUS')}
+                      onClick={() => {
+                        try {
+                          sessionStorage.setItem(
+                            'cloudpulse_blast_handoff_target',
+                            String(selectedNode.fullName || selectedNode.name || '')
+                          );
+                        } catch {
+                          // ignore storage errors
+                        }
+                        onNavigateTab('SRE_WAR_ROOM', 'WHAT_IF_BLAST_RADIUS');
+                      }}
                       className="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
                     >
                       <ShieldAlert className="w-3 h-3" />

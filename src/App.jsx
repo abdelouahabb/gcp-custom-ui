@@ -197,6 +197,9 @@ const FrontierOpsStudio = lazy(() =>
 const MultiProjectFleetMatrix = lazy(() =>
   import('./components/MultiProjectFleetMatrix')
 );
+const OverviewActionInbox = lazy(() =>
+  import('./components/OverviewActionInbox')
+);
 const AutonomousCloudSocStudio = lazy(() =>
   import('./components/AutonomousCloudSocStudio')
 );
@@ -4587,6 +4590,14 @@ function CloudPulseCockpit() {
                             }
                             onToggleZenMode={() => setZenMode((v) => !v)}
                           />
+                          <Suspense fallback={null}>
+                            <OverviewActionInbox
+                              projectId={selectedProjectId}
+                              overview={overview}
+                              liveBurn={liveBurn}
+                              onNavigateTab={handleNavigateStudioTab}
+                            />
+                          </Suspense>
                           <ResourceControlCenter
                             resources={overview?.resources || []}
                             projectId={selectedProjectId}
