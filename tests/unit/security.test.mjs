@@ -47,6 +47,26 @@ describe('Security Guards — isAllowedOrigin', () => {
       else process.env.ALLOWED_ORIGINS = prev;
     }
   });
+
+  it('allows same-origin requests matching reqHost while still rejecting null and mismatched hosts', () => {
+    assert.equal(
+      isAllowedOrigin('https://cloudpulse-abc123-uc.a.run.app', 'cloudpulse-abc123-uc.a.run.app'),
+      true
+    );
+    assert.equal(
+      isAllowedOrigin('https://CloudPulse.Example.com:8443', 'cloudpulse.example.com:8443'),
+      true
+    );
+    assert.equal(isAllowedOrigin('null', 'cloudpulse-abc123-uc.a.run.app'), false);
+    assert.equal(
+      isAllowedOrigin('https://evil.example.com', 'cloudpulse-abc123-uc.a.run.app'),
+      false
+    );
+    assert.equal(
+      isAllowedOrigin('https://cloudpulse-abc123-uc.a.run.app.evil.com', 'cloudpulse-abc123-uc.a.run.app'),
+      false
+    );
+  });
 });
 
 describe('Security Guards — isPrivateOrBlockedIp', () => {
@@ -68,6 +88,14 @@ describe('Security Guards — isPrivateOrBlockedIp', () => {
       '::ffff:127.0.0.1',
       '::ffff:169.254.169.254',
       '::ffff:10.0.0.5',
+      '::127.0.0.1',
+      '::169.254.169.254',
+      '::10.0.0.1',
+      '::7f00:1',
+      '64:ff9b::169.254.169.254',
+      '64:ff9b::127.0.0.1',
+      '64:ff9b::7f00:1',
+      '64:ff9b:1::1',
     ];
     for (const ip of blocked) {
       assert.equal(isPrivateOrBlockedIp(ip), true, `Expected ${ip} to be blocked`);
@@ -144,9 +172,15 @@ describe('Security Guards — assertSafeOutboundUrl', () => {
     );
   });
 
-  it('identifies trusted GCP OAuth hosts accurately', () => {
+  it('identifies trusted GCP OAuth hosts accurately and rejects bare suffix forms', () => {
     assert.equal(isTrustedGcpOAuthHost('compute.googleapis.com'), true);
+    assert.equal(isTrustedGcpOAuthHost('COMPUTE.GOOGLEAPIS.COM.'), true);
     assert.equal(isTrustedGcpOAuthHost('my-mcp-abc123-uc.a.run.app'), true);
+    assert.equal(isTrustedGcpOAuthHost('.googleapis.com'), false);
+    assert.equal(isTrustedGcpOAuthHost('.run.app'), false);
+    assert.equal(isTrustedGcpOAuthHost('googleapis.com'), false);
+    assert.equal(isTrustedGcpOAuthHost('run.app'), false);
+    assert.equal(isTrustedGcpOAuthHost('foo..googleapis.com'), false);
     assert.equal(isTrustedGcpOAuthHost('evil-googleapis.com'), false);
     assert.equal(isTrustedGcpOAuthHost('attacker.example.com'), false);
   });
@@ -242,5 +276,37 @@ describe('Security Guards — redactSecretsDeep', () => {
       cursor = cursor.child;
     }
     assert.equal(cursor, '[REDACTED_MAX_DEPTH]');
+  });
+
+  it('preserves Date, Error, Buffer safely and guards against circular references', () => {
+    const ts = new Date('2026-12-20T18:00:00.000Z');
+    const err = new TypeError('Failed with Bearer ya29.secret-token');
+    const buf = Buffer.from('super-secret-binary-payload');
+    const cyclic = { name: 'root' };
+    cyclic.self = cyclic;
+
+    const mutualA = { label: 'A' };
+    const mutualB = { label: 'B', a: mutualA };
+    mutualA.b = mutualB;
+
+    const out = redactSecretsDeep({
+      createdAt: ts,
+      failure: err,
+      rawBytes: buf,
+      cyclic,
+      mutualA,
+    });
+
+    assert.equal(out.createdAt, '2026-12-20T18:00:00.000Z');
+    assert.deepEqual(out.failure, {
+      name: 'TypeError',
+      message: 'Failed with Bearer ya29.secret-token',
+    });
+    assert.equal(out.rawBytes, '[BUFFER_REDACTED]');
+    assert.equal(out.cyclic.name, 'root');
+    assert.equal(out.cyclic.self, '[CIRCULAR]');
+    assert.equal(out.mutualA.label, 'A');
+    assert.equal(out.mutualA.b.label, 'B');
+    assert.equal(out.mutualA.b.a, '[CIRCULAR]');
   });
 });

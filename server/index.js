@@ -71053,6 +71053,7 @@ async function invokeGoogleRemoteMcpJsonRpc({
     requestBody,
     {
       timeout: timeoutMs,
+      maxRedirects: 0,
       validateStatus: () => true,
       headers,
     }
@@ -100234,7 +100235,7 @@ const sshWss = new WebSocketServer({ noServer: true });
 
 httpServer.on('upgrade', (request, socket, head) => {
   try {
-    if (!isAllowedOrigin(request.headers.origin)) {
+    if (!isAllowedOrigin(request.headers.origin, request.headers.host)) {
       socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
       socket.destroy();
       return;

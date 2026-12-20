@@ -12,10 +12,11 @@ const BEARER_VALUE_RE = /^Bearer\s+\S+/i;
  * Checks whether an HTTP/WebSocket Origin header is allowed.
  * - Allows empty/absent Origin (CLI, curl, non-browser clients).
  * - Allows localhost, 127.0.0.1, and [::1] on any port (http/https).
+ * - Allows same-origin requests when `reqHost` matches `new URL(origin).host`.
  * - Allows any origin listed in comma-separated process.env.ALLOWED_ORIGINS.
  * - Rejects all other origins (including "null").
  */
-export function isAllowedOrigin(origin) {
+export function isAllowedOrigin(origin, reqHost) {
   if (origin === undefined || origin === null) return true;
   const raw = String(origin).trim();
   if (!raw) return true;
@@ -34,6 +35,11 @@ export function isAllowedOrigin(origin) {
 
   const host = parsed.hostname.toLowerCase();
   if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1') {
+    return true;
+  }
+
+  const expectedHost = String(reqHost || '').trim().toLowerCase();
+  if (expectedHost && parsed.host.toLowerCase() === expectedHost) {
     return true;
   }
 
@@ -120,6 +126,10 @@ export function isPrivateOrBlockedIp(rawIp) {
     if (isAllZero) return true; // ::
     const isLoopback = groups.slice(0, 7).every((g) => g === 0) && groups[7] === 1;
     if (isLoopback) return true; // ::1
+    // Deprecated IPv4-compatible ::/96 (e.g. ::127.0.0.1, ::169.254.169.254)
+    if (groups.slice(0, 6).every((g) => g === 0)) {
+      return true;
+    }
     // IPv4-mapped ::ffff:0:0/96
     if (groups.slice(0, 5).every((g) => g === 0) && groups[5] === 0xffff) {
       const a = (groups[6] >> 8) & 0xff;
@@ -127,6 +137,15 @@ export function isPrivateOrBlockedIp(rawIp) {
       const c = (groups[7] >> 8) & 0xff;
       const d = groups[7] & 0xff;
       return isPrivateOrBlockedIp(`${a}.${b}.${c}.${d}`);
+    }
+    // NAT64 well-known prefix 64:ff9b::/96 (RFC 6052) and local-use 64:ff9b:1::/48 (RFC 8215)
+    if (
+      groups[0] === 0x0064 &&
+      groups[1] === 0xff9b &&
+      ((groups[2] === 0 && groups[3] === 0 && groups[4] === 0 && groups[5] === 0) ||
+        groups[2] === 0x0001)
+    ) {
+      return true;
     }
     const g0 = groups[0];
     if ((g0 & 0xfe00) === 0xfc00) return true; // fc00::/7 (ULA)
@@ -281,17 +300,27 @@ export async function assertSafeTcpHost(
 
 /**
  * Returns true if the hostname is eligible to receive a GCP OAuth2 Bearer token.
+ * Requires a non-empty subdomain label before .googleapis.com or .run.app.
  */
 export function isTrustedGcpOAuthHost(hostname) {
   const clean = String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
-  return clean.endsWith('.googleapis.com') || clean.endsWith('.run.app');
+  if (!clean || clean.startsWith('.')) return false;
+  if (clean.endsWith('.googleapis.com')) {
+    const prefix = clean.slice(0, -'.googleapis.com'.length);
+    return prefix.length > 0 && !prefix.endsWith('.');
+  }
+  if (clean.endsWith('.run.app')) {
+    const prefix = clean.slice(0, -'.run.app'.length);
+    return prefix.length > 0 && !prefix.endsWith('.');
+  }
+  return false;
 }
 
 /**
  * Recursively redacts secret keys and inline secret values (PEM keys, JWTs, Bearer tokens)
- * up to depth 8.
+ * up to depth 8, preserving Date/Error/Buffer safely and guarding against circular references.
  */
-export function redactSecretsDeep(value, depth = 0) {
+export function redactSecretsDeep(value, depth = 0, seen = new WeakSet()) {
   if (value === null || value === undefined) return value;
 
   if (typeof value === 'string') {
@@ -303,21 +332,45 @@ export function redactSecretsDeep(value, depth = 0) {
 
   if (typeof value !== 'object') return value;
 
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString();
+  }
+
+  if (Buffer.isBuffer(value)) {
+    return '[BUFFER_REDACTED]';
+  }
+
+  if (value instanceof Error) {
+    return {
+      name: String(value.name || 'Error'),
+      message: redactSecretsDeep(String(value.message || ''), depth + 1, seen),
+    };
+  }
+
+  if (seen.has(value)) {
+    return '[CIRCULAR]';
+  }
+
   if (depth >= 8) {
     return '[REDACTED_MAX_DEPTH]';
   }
 
-  if (Array.isArray(value)) {
-    return value.map((item) => redactSecretsDeep(item, depth + 1));
-  }
-
-  const out = {};
-  for (const [k, v] of Object.entries(value)) {
-    if (SECRET_KEY_RE.test(k)) {
-      out[k] = '[REDACTED]';
-    } else {
-      out[k] = redactSecretsDeep(v, depth + 1);
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) {
+      return value.map((item) => redactSecretsDeep(item, depth + 1, seen));
     }
+
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (SECRET_KEY_RE.test(k)) {
+        out[k] = '[REDACTED]';
+      } else {
+        out[k] = redactSecretsDeep(v, depth + 1, seen);
+      }
+    }
+    return out;
+  } finally {
+    seen.delete(value);
   }
-  return out;
 }
