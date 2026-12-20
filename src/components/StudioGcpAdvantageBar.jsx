@@ -517,10 +517,10 @@ export default function StudioGcpAdvantageBar({
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+              <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                 {meta.badge}
               </span>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Direct REST API + gcloud {liveSdkVer} Live Probe (Online Token Bridged)
               </span>
               <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
@@ -570,7 +570,7 @@ export default function StudioGcpAdvantageBar({
                   window.dispatchEvent(new CustomEvent('cloudpulse:navigate-mcp-server', { detail }));
                 }}
                 title={`Jump directly to Official Remote MCP Studio with ${targetMcpId}.googleapis.com/mcp pre-selected`}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer"
               >
                 <Zap className="w-3 h-3 shrink-0" />
                 <span>Inspect via {targetMcpId} MCP</span>
@@ -581,7 +581,7 @@ export default function StudioGcpAdvantageBar({
             type="button"
             disabled={loading}
             onClick={fetchAudit}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
           >
             <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
             <span>Sync Live API</span>
@@ -589,7 +589,7 @@ export default function StudioGcpAdvantageBar({
           <button
             type="button"
             onClick={() => setExpanded((p) => !p)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
           >
             <span>{expanded ? 'Hide Tools' : 'Open Tools'}</span>
             {expanded ? (
@@ -644,14 +644,14 @@ export default function StudioGcpAdvantageBar({
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveVpcTool(tab.id)}
-                      className={`w-full text-left px-3 py-2 rounded-md text-xs font-bold border transition-all cursor-pointer flex items-center gap-2 ${
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer flex items-center gap-2 ${
                         active
                           ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                           : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
                       }`}
                     >
                       <span
-                        className={`p-1 rounded-md shrink-0 ${
+                        className={`p-1 rounded-lg shrink-0 ${
                           active
                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
                             : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
@@ -669,10 +669,10 @@ export default function StudioGcpAdvantageBar({
                 <div className="space-y-2.5">
                   <form
                     onSubmit={handleProveReachability}
-                    className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
+                    className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
                   >
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Source IP / CIDR
                       </label>
                       <input
@@ -683,7 +683,7 @@ export default function StudioGcpAdvantageBar({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Destination IP
                       </label>
                       <input
@@ -694,7 +694,7 @@ export default function StudioGcpAdvantageBar({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Protocol
                       </label>
                       <select
@@ -708,7 +708,7 @@ export default function StudioGcpAdvantageBar({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Port
                       </label>
                       <input
@@ -721,7 +721,7 @@ export default function StudioGcpAdvantageBar({
                     <button
                       type="submit"
                       disabled={provingReachability}
-                      className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer disabled:opacity-50"
                     >
                       {provingReachability
                         ? 'Verifying...'
@@ -764,10 +764,10 @@ export default function StudioGcpAdvantageBar({
               {activeVpcTool === 'GLOBAL_SUBNET' && (
                 <form
                   onSubmit={handleCreateGlobalSubnet}
-                  className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
+                  className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
                 >
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       Global VPC Network
                     </label>
                     <input
@@ -778,7 +778,7 @@ export default function StudioGcpAdvantageBar({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       Target Region (Any of 43)
                     </label>
                     <select
@@ -799,7 +799,7 @@ export default function StudioGcpAdvantageBar({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       New Subnet Name
                     </label>
                     <input
@@ -810,7 +810,7 @@ export default function StudioGcpAdvantageBar({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       IPv4 CIDR Range
                     </label>
                     <input
@@ -823,7 +823,7 @@ export default function StudioGcpAdvantageBar({
                   <button
                     type="submit"
                     disabled={creatingSubnet}
-                    className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer disabled:opacity-50"
                   >
                     {creatingSubnet
                       ? 'Spanning...'
@@ -838,7 +838,7 @@ export default function StudioGcpAdvantageBar({
                   className="flex flex-wrap items-end gap-3 text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
                 >
                   <div className="flex-1 min-w-[240px]">
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       Global Anycast IPv4 Name (compute.v1/projects/{projectId}
                       /global/addresses)
                     </label>
@@ -852,7 +852,7 @@ export default function StudioGcpAdvantageBar({
                   <button
                     type="submit"
                     disabled={reservingIp}
-                    className="px-4 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer disabled:opacity-50"
+                    className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer disabled:opacity-50"
                   >
                     {reservingIp
                       ? 'Reserving Anycast IPv4...'
@@ -865,10 +865,10 @@ export default function StudioGcpAdvantageBar({
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-extrabold">
                         GA 591.0.0
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold">
                         gcloud CLI {liveSdkVer} · Online Token Bridged
                       </span>
                       <span className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -876,9 +876,9 @@ export default function StudioGcpAdvantageBar({
                       </span>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Backend Service
                       </label>
                       <input
@@ -889,7 +889,7 @@ export default function StudioGcpAdvantageBar({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Max Connections
                       </label>
                       <input
@@ -900,7 +900,7 @@ export default function StudioGcpAdvantageBar({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Max Pending Reqs
                       </label>
                       <input
@@ -911,7 +911,7 @@ export default function StudioGcpAdvantageBar({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Max Requests
                       </label>
                       <input
@@ -922,7 +922,7 @@ export default function StudioGcpAdvantageBar({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Max Retries
                       </label>
                       <input
@@ -943,7 +943,7 @@ export default function StudioGcpAdvantageBar({
                           'VPC Backend Circuit Breakers (gcloud 591.0.0)'
                         )
                       }
-                      className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${
@@ -961,7 +961,7 @@ export default function StudioGcpAdvantageBar({
                           'Network Security Server TLS Policies (gcloud 591.0.0)'
                         )
                       }
-                      className="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${
@@ -978,7 +978,7 @@ export default function StudioGcpAdvantageBar({
                             `gcloud compute backend-services update "${cbBackendName}" --global --circuit-breakers-max-connections=${cbMaxConnections} --circuit-breakers-max-pending-requests=${cbMaxPendingRequests} --circuit-breakers-max-requests=${cbMaxRequests} --circuit-breakers-max-retries=${cbMaxRetries} --project="${projectId}"`
                           )
                         }
-                        className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5"
+                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5"
                       >
                         <Terminal className="w-3.5 h-3.5" />
                         <span>Apply Circuit Breakers in Cloud Shell</span>
@@ -992,7 +992,7 @@ export default function StudioGcpAdvantageBar({
                           'vpc-cb-591'
                         )
                       }
-                      className="px-2.5 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-lg bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                     >
                       <Copy className="w-3 h-3" />
                       <span>
@@ -1019,7 +1019,7 @@ export default function StudioGcpAdvantageBar({
                     Services · {runData?.scaleToZeroCount || 0} at minInstances: 0
                     ($0.00 Idle)
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold">
                     gcloud CLI {liveSdkVer} GPU Flag Verification
                   </span>
                 </div>
@@ -1039,7 +1039,7 @@ export default function StudioGcpAdvantageBar({
                       'Cloud Run Gen2 NVIDIA L4 GPU Flag Probe (gcloud 591.0.0)'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${
@@ -1056,7 +1056,7 @@ export default function StudioGcpAdvantageBar({
                         `gcloud beta run deploy llm-l4-serverless --image=us-docker.pkg.dev/cloudrun/container/hello --region=us-central1 --gpu=1 --gpu-type=nvidia-l4 --cpu=4 --memory=16Gi --no-gpu-zonal-redundancy --min-instances=0 --max-instances=3 --execution-environment=gen2 --project=${projectId}`
                       )
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
                   >
                     <Terminal className="w-3.5 h-3.5" />
                     <span>Deploy Scale-to-$0 NVIDIA L4 GPU Service in Shell</span>
@@ -1076,7 +1076,7 @@ export default function StudioGcpAdvantageBar({
                 className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end text-xs bg-zinc-50 dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
               >
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                     Live Dataset ({bqData?.datasetsCount || 0} in {projectId})
                   </label>
                   <input
@@ -1088,7 +1088,7 @@ export default function StudioGcpAdvantageBar({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                     Table Name
                   </label>
                   <input
@@ -1100,7 +1100,7 @@ export default function StudioGcpAdvantageBar({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                     Time-Travel Offset: {timeTravelMinutesAgo} mins ago
                   </label>
                   <input
@@ -1116,7 +1116,7 @@ export default function StudioGcpAdvantageBar({
                 <button
                   type="submit"
                   disabled={runningTimeTravel}
-                  className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer disabled:opacity-50"
                 >
                   {runningTimeTravel
                     ? 'Dry-Running...'
@@ -1128,7 +1128,7 @@ export default function StudioGcpAdvantageBar({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
                   <div className="p-3 rounded-xl bg-zinc-950 text-emerald-400 border border-zinc-800 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase text-zinc-400">
+                      <span className="text-[11px] font-bold uppercase text-zinc-400">
                         7-Day Capacitor Time-Travel SQL
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -1138,7 +1138,7 @@ export default function StudioGcpAdvantageBar({
                             onClick={() =>
                               onLoadBigQuerySql(timeTravelResult.timeTravelSql)
                             }
-                            className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                           >
                             Load into SQL Editor
                           </button>
@@ -1148,7 +1148,7 @@ export default function StudioGcpAdvantageBar({
                           onClick={() =>
                             handleCopy(timeTravelResult.timeTravelSql, 'bq-tt')
                           }
-                          className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 text-[10px] cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 text-xs cursor-pointer"
                         >
                           {copiedKey === 'bq-tt' ? 'Copied!' : 'Copy'}
                         </button>
@@ -1161,7 +1161,7 @@ export default function StudioGcpAdvantageBar({
 
                   <div className="p-3 rounded-xl bg-zinc-950 text-blue-400 border border-zinc-800 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase text-zinc-400">
+                      <span className="text-[11px] font-bold uppercase text-zinc-400">
                         $0.00 Zero-Copy Table Clone SQL
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -1173,7 +1173,7 @@ export default function StudioGcpAdvantageBar({
                                 timeTravelResult.zeroCopyCloneSql
                               )
                             }
-                            className="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-bold cursor-pointer"
                           >
                             Load into SQL Editor
                           </button>
@@ -1186,7 +1186,7 @@ export default function StudioGcpAdvantageBar({
                               'bq-clone'
                             )
                           }
-                          className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 text-[10px] cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 text-xs cursor-pointer"
                         >
                           {copiedKey === 'bq-clone' ? 'Copied!' : 'Copy'}
                         </button>
@@ -1231,7 +1231,7 @@ export default function StudioGcpAdvantageBar({
                     type="button"
                     disabled={updatingVmName === v.name}
                     onClick={() => handleEnforceVmLiveMigration(v)}
-                    className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                    className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                   >
                     {updatingVmName === v.name
                       ? `Updating ${v.name}...`
@@ -1244,10 +1244,10 @@ export default function StudioGcpAdvantageBar({
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-extrabold">
                       GA 591.0.0
                     </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold">
                       <Wrench className="w-3 h-3 shrink-0" />
                       <span>gcloud CLI {liveSdkVer} · Online Token Bridged</span>
                     </span>
@@ -1266,7 +1266,7 @@ export default function StudioGcpAdvantageBar({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       Target VM Instance
                     </label>
                     <input
@@ -1277,7 +1277,7 @@ export default function StudioGcpAdvantageBar({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       Zone
                     </label>
                     <input
@@ -1288,7 +1288,7 @@ export default function StudioGcpAdvantageBar({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       Identity Type (591.0.0 GA)
                     </label>
                     <select
@@ -1301,7 +1301,7 @@ export default function StudioGcpAdvantageBar({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       MIG Autohealing Group
                     </label>
                     <input
@@ -1322,7 +1322,7 @@ export default function StudioGcpAdvantageBar({
                         `VM --identity-type=${vmIdentityType} Flag Probe (gcloud 591.0.0)`
                       )
                     }
-                    className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${
@@ -1340,7 +1340,7 @@ export default function StudioGcpAdvantageBar({
                         'MIG --allowed-actions=restart-in-place Probe (gcloud 591.0.0)'
                       )
                     }
-                    className="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${
@@ -1357,7 +1357,7 @@ export default function StudioGcpAdvantageBar({
                           `gcloud compute instances update "${vmIdentityTarget}" --zone="${vmIdentityZone}" --identity-type=${vmIdentityType} --project="${projectId}"`
                         )
                       }
-                      className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5"
                     >
                       <Terminal className="w-3.5 h-3.5" />
                       <span>Bind --identity-type={vmIdentityType} in Shell</span>
@@ -1371,7 +1371,7 @@ export default function StudioGcpAdvantageBar({
                         'vm-id-591'
                       )
                     }
-                    className="px-2.5 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                   >
                     <Copy className="w-3 h-3" />
                     <span>
@@ -1394,7 +1394,7 @@ export default function StudioGcpAdvantageBar({
                 <button
                   type="button"
                   onClick={() => setActiveIamTool('IAM_SURGEON')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-bold border cursor-pointer inline-flex items-center gap-2 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer inline-flex items-center gap-2 ${
                     activeIamTool === 'IAM_SURGEON'
                       ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300'
                       : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -1409,7 +1409,7 @@ export default function StudioGcpAdvantageBar({
                 <button
                   type="button"
                   onClick={() => setActiveIamTool('OIDC_FEDERATION')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-bold border cursor-pointer inline-flex items-center gap-2 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer inline-flex items-center gap-2 ${
                     activeIamTool === 'OIDC_FEDERATION'
                       ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300'
                       : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -1427,7 +1427,7 @@ export default function StudioGcpAdvantageBar({
                 <button
                   type="button"
                   onClick={() => setActiveIamTool('WORKSPACE_KEY_ACCESS_591')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-bold border cursor-pointer inline-flex items-center gap-2 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer inline-flex items-center gap-2 ${
                     activeIamTool === 'WORKSPACE_KEY_ACCESS_591'
                       ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300'
                       : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -1449,7 +1449,7 @@ export default function StudioGcpAdvantageBar({
                   {(iamData?.bindings || []).slice(0, 6).map((b, idx) => (
                     <div
                       key={`${b.member}-${idx}`}
-                      className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2"
+                      className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2"
                     >
                       <div>
                         <div className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -1462,7 +1462,7 @@ export default function StudioGcpAdvantageBar({
                             {b.recommendedLeastPrivilegeRole}
                           </span>
                         </div>
-                        <div className="text-[10.5px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           90-Day Audit Logs Observed:{' '}
                           {(b.observedMethodsInAuditLogs || []).join(', ')}
                         </div>
@@ -1471,7 +1471,7 @@ export default function StudioGcpAdvantageBar({
                         <button
                           type="button"
                           onClick={() => onRunInShell(b.remediationCli)}
-                          className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                         >
                           Apply Least-Privilege in Shell
                         </button>
@@ -1483,7 +1483,7 @@ export default function StudioGcpAdvantageBar({
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         Workload Identity Pool ID
                       </label>
                       <input
@@ -1494,7 +1494,7 @@ export default function StudioGcpAdvantageBar({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         GitHub Org / Repository
                       </label>
                       <input
@@ -1505,7 +1505,7 @@ export default function StudioGcpAdvantageBar({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         [GA 591.0.0]{' '}
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">
                           --discovery-uri
@@ -1519,7 +1519,7 @@ export default function StudioGcpAdvantageBar({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                      <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                         [GA 591.0.0]{' '}
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">
                           --actor-providers
@@ -1536,7 +1536,7 @@ export default function StudioGcpAdvantageBar({
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold">
                       <Wrench className="w-3 h-3 shrink-0" />
                       <span>gcloud CLI {liveSdkVer} · Online Token Bridged</span>
                     </span>
@@ -1553,7 +1553,7 @@ export default function StudioGcpAdvantageBar({
                           'IAM Workload Identity OIDC + Actor Delegation Probe (gcloud 591.0.0)'
                         )
                       }
-                      className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${
@@ -1574,7 +1574,7 @@ export default function StudioGcpAdvantageBar({
                             } --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" --attribute-condition="assertion.repository=='${wifRepo}'" --project="${projectId}"`
                           )
                         }
-                        className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
                       >
                         Provision Keyless OIDC Pool in Cloud Shell
                       </button>
@@ -1591,7 +1591,7 @@ export default function StudioGcpAdvantageBar({
                           'iam-oidc-591'
                         )
                       }
-                      className="px-2.5 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold cursor-pointer inline-flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-lg bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold cursor-pointer inline-flex items-center gap-1"
                     >
                       <Copy className="w-3 h-3" />
                       <span>
@@ -1605,10 +1605,10 @@ export default function StudioGcpAdvantageBar({
               ) : (
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-extrabold mr-1.5">
+                    <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-xs font-extrabold mr-1.5">
                       BETA 591.0.0
                     </span>
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold mr-1.5">
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold mr-1.5">
                       gcloud CLI {liveSdkVer}
                     </span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -1632,7 +1632,7 @@ export default function StudioGcpAdvantageBar({
                           'Workspace Client-Side Encryption Key Access Probe (gcloud 591.0.0)'
                         )
                       }
-                      className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${
@@ -1647,7 +1647,7 @@ export default function StudioGcpAdvantageBar({
                         onClick={() =>
                           onRunInShell(`gcloud beta workspace-key-access --help`)
                         }
-                        className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
                       >
                         Inspect workspace-key-access in Shell
                       </button>
@@ -1660,7 +1660,7 @@ export default function StudioGcpAdvantageBar({
                           'iam-wka-591'
                         )
                       }
-                      className="px-2.5 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-bold cursor-pointer inline-flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-lg bg-zinc-200/70 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-bold cursor-pointer inline-flex items-center gap-1"
                     >
                       <Copy className="w-3 h-3" />
                       <span>
@@ -1695,10 +1695,10 @@ export default function StudioGcpAdvantageBar({
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold shrink-0">
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-extrabold shrink-0">
                     GA 591.0.0
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold shrink-0">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold shrink-0">
                     gcloud CLI {liveSdkVer}
                   </span>
                   <span className="font-bold text-zinc-900 dark:text-zinc-100 shrink-0">
@@ -1725,7 +1725,7 @@ export default function StudioGcpAdvantageBar({
                         'Cloud Storage Buckets --labels Probe (gcloud 591.0.0)'
                       )
                     }
-                    className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${
@@ -1742,7 +1742,7 @@ export default function StudioGcpAdvantageBar({
                         'gcs-labels-591'
                       )
                     }
-                    className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                   >
                     <Copy className="w-3 h-3" />
                     <span>
@@ -1763,20 +1763,20 @@ export default function StudioGcpAdvantageBar({
             <div className="space-y-2.5">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-bold uppercase text-zinc-500">
+                  <div className="text-[11px] font-bold uppercase text-zinc-500">
                     Automatic Sustained-Use Discount (0 Lock-In)
                   </div>
                   <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
                     -${finopsData?.estimatedMonthlySudSavingsUsd || '0.00'}/mo
                     Saved
                   </div>
-                  <div className="text-[10.5px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Applied automatically by GCP Billing without 1-3yr AWS Savings
                     Plan lock-in.
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-bold uppercase text-zinc-500">
+                  <div className="text-[11px] font-bold uppercase text-zinc-500">
                     Spot VM Conversion Potential (-60% to -91%)
                   </div>
                   <div className="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
@@ -1785,19 +1785,19 @@ export default function StudioGcpAdvantageBar({
                       '0.00'}
                     /mo Available
                   </div>
-                  <div className="text-[10.5px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Convert non-production VMs to Spot instances with 1 click.
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-bold uppercase text-zinc-500">
+                  <div className="text-[11px] font-bold uppercase text-zinc-500">
                     GKE Autopilot Clusters ({finopsData?.gkeClustersCount || 0}{' '}
                     Total)
                   </div>
                   <div className="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                     {finopsData?.autopilotClustersCount || 0} Autopilot Active
                   </div>
-                  <div className="text-[10.5px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Zero node-tax &amp; free control-plane tier vs. AWS EKS
                     $73/mo/cluster fee.
                   </div>
@@ -1808,10 +1808,10 @@ export default function StudioGcpAdvantageBar({
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-extrabold">
                       GA 592.0.0
                     </span>
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold">
                       gcloud CLI {liveSdkVer} · Online Token Bridged
                     </span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -1833,7 +1833,7 @@ export default function StudioGcpAdvantageBar({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       GKE Cluster
                     </label>
                     <input
@@ -1844,7 +1844,7 @@ export default function StudioGcpAdvantageBar({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       Node Pool
                     </label>
                     <input
@@ -1855,7 +1855,7 @@ export default function StudioGcpAdvantageBar({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
                       Location / Region
                     </label>
                     <input
@@ -1876,7 +1876,7 @@ export default function StudioGcpAdvantageBar({
                         'GKE Ambient Mesh & Dataplane V2 Probe (gcloud 592.0.0)'
                       )
                     }
-                    className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${
@@ -1894,7 +1894,7 @@ export default function StudioGcpAdvantageBar({
                         'GKE LIVE_UPDATE_WITHOUT_DRAIN Probe (gcloud 592.0.0)'
                       )
                     }
-                    className="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${
@@ -1911,7 +1911,7 @@ export default function StudioGcpAdvantageBar({
                           `gcloud container clusters update "${gkeClusterTarget}" --location="${gkeUpdateLocation}" --enable-ambient-networking --enable-dataplane-v2 --project="${projectId}"`
                         )
                       }
-                      className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5"
                     >
                       <Terminal className="w-3.5 h-3.5" />
                       <span>Run Ambient Mesh + Dataplane V2 in Cloud Shell</span>
@@ -1925,7 +1925,7 @@ export default function StudioGcpAdvantageBar({
                         'gke-ambient-592'
                       )
                     }
-                    className="px-2.5 py-1.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                   >
                     <Copy className="w-3 h-3" />
                     <span>
@@ -1944,23 +1944,23 @@ export default function StudioGcpAdvantageBar({
             <div className="p-3 rounded-xl bg-zinc-950 text-zinc-100 border border-blue-500/40 space-y-2.5 font-mono text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 text-[10px] font-extrabold">
+                  <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 text-[11px] font-extrabold">
                     GCLOUD CLI 592.0.0 LIVE PROBE RECEIPT
                   </span>
                   {liveGcloudProbeResult?.probeMode && (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-extrabold">
                       {liveGcloudProbeResult.probeMode}
                     </span>
                   )}
                   {liveGcloudProbeResult?.authBridgeMode && (
-                    <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[11px] font-bold">
                       {liveGcloudProbeResult.authBridgeMode === 'OAUTH_ACCESS_TOKEN_HEADER'
                         ? 'Online Session OAuth Bridge'
                         : 'Local ADC / gcloud Auth'}
                     </span>
                   )}
                   {typeof liveGcloudProbeResult?.durationMs === 'number' && (
-                    <span className="px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 text-[10px]">
+                    <span className="px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 text-[11px]">
                       {liveGcloudProbeResult.durationMs} ms
                     </span>
                   )}
@@ -1971,7 +1971,7 @@ export default function StudioGcpAdvantageBar({
                 <button
                   type="button"
                   onClick={() => setLiveGcloudProbeResult(null)}
-                  className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -2015,8 +2015,8 @@ export default function StudioGcpAdvantageBar({
                         </code>
                       </div>
                       {Array.isArray(rows) && (
-                        <div className="rounded-lg border border-zinc-800 bg-zinc-900/80 p-2.5 space-y-1.5">
-                          <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                        <div className="rounded-lg border border-zinc-800 bg-zinc-900/80 p-4 space-y-1.5">
+                          <div className="flex items-center justify-between text-xs text-zinc-400">
                             <span className="font-bold uppercase text-blue-300">
                               Structured Live Inventory Breakdown
                             </span>
@@ -2062,11 +2062,11 @@ export default function StudioGcpAdvantageBar({
                                       <div className="font-bold text-white truncate">
                                         {String(itemName).split('/').pop()}
                                       </div>
-                                      <div className="text-[10px] text-zinc-400 truncate">
+                                      <div className="text-xs text-zinc-400 truncate">
                                         {String(itemLoc).split('/').pop()} · {Object.keys(item || {}).slice(0, 4).join(', ')}
                                       </div>
                                     </div>
-                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9.5px] font-bold shrink-0">
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-xs font-bold shrink-0">
                                       {String(itemState)}
                                     </span>
                                   </div>
@@ -2078,10 +2078,10 @@ export default function StudioGcpAdvantageBar({
                       )}
                       {liveGcloudProbeResult?.output !== undefined && (
                         <details className="rounded-lg bg-black/60 border border-zinc-800">
-                          <summary className="px-2.5 py-1.5 cursor-pointer text-[10px] font-bold text-zinc-300 hover:text-white select-none">
+                          <summary className="px-2.5 py-1.5 cursor-pointer text-xs font-bold text-zinc-300 hover:text-white select-none">
                             Inspect CLI Output / Manpage Verification ({typeof liveGcloudProbeResult.output === 'string' ? `${liveGcloudProbeResult.output.length} chars` : 'JSON'})
                           </summary>
-                          <pre className="p-2.5 border-t border-zinc-800 text-emerald-400 max-h-44 overflow-auto whitespace-pre-wrap text-[10.5px]">
+                          <pre className="p-2.5 border-t border-zinc-800 text-emerald-400 max-h-44 overflow-auto whitespace-pre-wrap text-xs">
                             {typeof liveGcloudProbeResult.output === 'string'
                               ? liveGcloudProbeResult.output
                               : JSON.stringify(liveGcloudProbeResult.output, null, 2)}

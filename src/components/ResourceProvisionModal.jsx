@@ -2860,7 +2860,7 @@ export default function ResourceProvisionModal({
             type="button"
             aria-label="Close Provisioning Studio"
             onClick={onClose}
-            className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -2868,7 +2868,7 @@ export default function ResourceProvisionModal({
 
         <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-5 space-y-5">
           {/* Service Type Selector Grid (8 Services: 4x2 on tablet/laptop, 8x1 on wide desktop) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-4 gap-2.5">
             {SERVICE_TABS.map((t) => {
               const Icon = t.icon;
               const active = serviceType === t.id;
@@ -2886,7 +2886,7 @@ export default function ResourceProvisionModal({
                 >
                   <Icon className="w-4 h-4 mb-1.5" />
                   <div className="text-xs font-bold truncate whitespace-nowrap">{t.label}</div>
-                  <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate whitespace-nowrap">
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate whitespace-nowrap">
                     {t.desc}
                   </div>
                 </button>
@@ -2910,7 +2910,7 @@ export default function ResourceProvisionModal({
                   href="https://docs.cloud.google.com/free/docs/free-cloud-features#free-tier-usage-limits"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[10px] underline text-blue-600 dark:text-blue-400"
+                  className="text-xs underline text-blue-600 dark:text-blue-400"
                 >
                   Official Free Tier Limits ↗
                 </a>
@@ -2974,7 +2974,7 @@ export default function ResourceProvisionModal({
                     setGkeGpuAcceleratorType('NONE');
                   }
                 }}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shadow-sm cursor-pointer transition-colors"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold shadow-sm cursor-pointer transition-colors"
               >
                 {liveCostEstimate.monthly === 0 && liveCostEstimate.hourly === 0 ? (
                   <>
@@ -3087,7 +3087,7 @@ export default function ResourceProvisionModal({
                           key={vName}
                           type="button"
                           onClick={() => setFirewallNetwork(vName)}
-                          className={`px-1.5 py-0.5 rounded text-[9.5px] border cursor-pointer ${
+                          className={`px-1.5 py-0.5 rounded text-xs border cursor-pointer ${
                             firewallNetwork === vName
                               ? 'bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-300 font-bold'
                               : 'border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:border-zinc-400'
@@ -3141,7 +3141,7 @@ export default function ResourceProvisionModal({
                   <span className="truncate font-bold text-blue-600 dark:text-blue-400">
                     {gkeMode} · {gkeLocation} ({gkeReleaseChannel})
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
+                  <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
                     {gkeEnableWorkloadIdentity ? 'WI + ' : ''}
                     {gkeEnablePrivateNodes ? 'PRIVATE' : 'PUBLIC'}
                   </span>
@@ -3154,7 +3154,7 @@ export default function ResourceProvisionModal({
                 <label className="block text-xs font-medium text-zinc-500 mb-1.5 flex items-center justify-between">
                   <span>Location Topology & Geo-Redundancy</span>
                   {gcsComplianceRegime !== 'custom' && (
-                    <span className="text-[10px] text-amber-600 dark:text-amber-400">
+                    <span className="text-xs text-amber-600 dark:text-amber-400">
                       Enforced by {gcsComplianceRegime.toUpperCase()}
                     </span>
                   )}
@@ -3210,7 +3210,7 @@ export default function ResourceProvisionModal({
               <div>
                 <label className="block text-xs font-medium text-zinc-500 mb-1.5 flex items-center justify-between">
                   <span>Active Compliance & Residency Guardrail</span>
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                  <span className="text-xs text-emerald-600 dark:text-emerald-400">
                     --location={bqLocation} · {bqStorageBillingModel}
                   </span>
                 </label>
@@ -3225,7 +3225,7 @@ export default function ResourceProvisionModal({
                       type="button"
                       onClick={() => applyBqCompliancePreset('standard')}
                       title="Switch back to Custom / GCP Console Standard to unlock all controls"
-                      className="text-[10px] text-blue-500 hover:underline cursor-pointer"
+                      className="text-xs text-blue-500 hover:underline cursor-pointer"
                     >
                       Unlock Custom
                     </button>
@@ -3245,7 +3245,7 @@ export default function ResourceProvisionModal({
                     Runtime Service Account (iam.serviceAccounts.actAs)
                   </span>
                   {defaultComputeSaMissing && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                       Default Compute SA Deleted · Auto-Bound Custom SA
                     </span>
                   )}
@@ -3336,7 +3336,7 @@ export default function ResourceProvisionModal({
               </div>
 
               {preflightData && Array.isArray(preflightData.checks) && (
-                <div className="mt-2 p-2.5 rounded-lg bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-1.5">
+                <div className="mt-2 p-4 rounded-lg bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-1.5">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">
                       Live Pre-Provision Simulation (
@@ -3350,7 +3350,7 @@ export default function ResourceProvisionModal({
                       + Egress)
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                         preflightData.ready
                           ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                           : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
@@ -3365,7 +3365,7 @@ export default function ResourceProvisionModal({
                     {preflightData.checks.map((chk) => (
                       <div
                         key={chk.id}
-                        className={`p-2 rounded border text-[10.5px] flex items-start justify-between gap-2 ${
+                        className={`p-2 rounded border text-xs flex items-start justify-between gap-2 ${
                           chk.passed
                             ? 'bg-emerald-500/5 border-emerald-500/25 text-zinc-800 dark:text-zinc-200'
                             : chk.isAdvisory
@@ -3382,7 +3382,7 @@ export default function ResourceProvisionModal({
                             )}
                             <span className="truncate">{chk.label}</span>
                           </div>
-                          <div className="text-[10px] opacity-85 leading-snug">
+                          <div className="text-xs opacity-85 leading-snug">
                             {chk.detail}
                           </div>
                         </div>
@@ -3395,7 +3395,7 @@ export default function ResourceProvisionModal({
                                 chk.serviceAccountEmail
                               )
                             }
-                            className="shrink-0 px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                            className="shrink-0 px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold cursor-pointer"
                           >
                             {grantingActAs
                               ? 'Granting...'
@@ -3421,11 +3421,11 @@ export default function ResourceProvisionModal({
                       1-Tap Production VPC Architecture Blueprints (Andromeda SDN)
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                     $0.00/MO CONTROL PLANE · ZERO IDLE CHARGE
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                   {[
                     {
                       id: 'always-free-auto',
@@ -3484,11 +3484,11 @@ export default function ResourceProvisionModal({
                               <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                             )}
                           </div>
-                          <div className="text-[9px] font-extrabold text-blue-600 dark:text-blue-400 mb-1">
+                          <div className="text-xs font-extrabold text-blue-600 dark:text-blue-400 mb-1">
                             {bp.badge}
                           </div>
                         </div>
-                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-snug">
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-snug">
                           {bp.desc}
                         </p>
                       </button>
@@ -3503,7 +3503,7 @@ export default function ResourceProvisionModal({
                   <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
                     1. Andromeda Global Fabric · MTU · Internal IPv6 & Firewall Order
                   </span>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-xs text-zinc-500">
                     compute.v1.networks
                   </span>
                 </div>
@@ -3564,7 +3564,7 @@ export default function ResourceProvisionModal({
                           ? 'ENABLED (--enable-ula-internal-ipv6)'
                           : 'DISABLED (IPv4 Only Fabric)'}
                       </span>
-                      <span className="text-[10px] font-bold">
+                      <span className="text-xs font-bold">
                         {vpcEnableUlaInternalIpv6 ? 'DUAL-STACK' : 'IPV4'}
                       </span>
                     </button>
@@ -3595,7 +3595,7 @@ export default function ResourceProvisionModal({
                     <button
                       type="button"
                       onClick={() => setAutoCreateSubnetworks(true)}
-                      className={`py-1.5 px-3 rounded-md border text-[11px] font-bold transition-colors cursor-pointer ${
+                      className={`py-1.5 px-3 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
                         autoCreateSubnetworks
                           ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                           : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -3606,7 +3606,7 @@ export default function ResourceProvisionModal({
                     <button
                       type="button"
                       onClick={() => setAutoCreateSubnetworks(false)}
-                      className={`py-1.5 px-3 rounded-md border text-[11px] font-bold transition-colors cursor-pointer ${
+                      className={`py-1.5 px-3 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
                         !autoCreateSubnetworks
                           ? 'bg-blue-500/15 border-blue-500 text-blue-700 dark:text-blue-300'
                           : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -3618,7 +3618,7 @@ export default function ResourceProvisionModal({
                 </div>
 
                 {autoCreateSubnetworks ? (
-                  <div className="p-2.5 rounded-md bg-emerald-500/5 border border-emerald-500/20 text-[11px] text-zinc-600 dark:text-zinc-300 flex items-start gap-2">
+                  <div className="p-2.5 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-[11px] text-zinc-600 dark:text-zinc-300 flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold text-emerald-700 dark:text-emerald-300">
@@ -3701,7 +3701,7 @@ export default function ResourceProvisionModal({
                           <label className="text-[11px] font-medium text-zinc-500">
                             Primary IPv4 CIDR Range
                           </label>
-                          <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400">
+                          <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
                             {(() => {
                               const prefix = Number(
                                 String(vpcPrimarySubnetCidr).split('/')[1]
@@ -3725,7 +3725,7 @@ export default function ResourceProvisionModal({
 
                     {/* 1-Click RFC-1918 CIDR Presets */}
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-xs text-zinc-500">
                         1-Tap RFC-1918 CIDR Presets:
                       </span>
                       {[
@@ -3738,7 +3738,7 @@ export default function ResourceProvisionModal({
                           key={preset.cidr}
                           type="button"
                           onClick={() => setVpcPrimarySubnetCidr(preset.cidr)}
-                          className={`px-2 py-0.5 rounded border text-[10px] transition-colors cursor-pointer ${
+                          className={`px-2 py-0.5 rounded border text-xs transition-colors cursor-pointer ${
                             vpcPrimarySubnetCidr === preset.cidr
                               ? 'bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-300 font-bold'
                               : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400'
@@ -3751,12 +3751,12 @@ export default function ResourceProvisionModal({
 
                     {/* Private Google Access, Stack Type & VPC Flow Logs */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                      <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/60 flex items-center justify-between gap-2">
+                      <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/60 flex items-center justify-between gap-2">
                         <div>
                           <div className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
                             Private Google Access (PGA)
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             Reach GCS/BigQuery/APIs from{' '}
                             <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                               --no-address
@@ -3767,7 +3767,7 @@ export default function ResourceProvisionModal({
                         <button
                           type="button"
                           onClick={() => setVpcEnablePrivateGoogleAccess((v) => !v)}
-                          className={`px-2.5 py-1 rounded text-[10px] font-bold border cursor-pointer ${
+                          className={`px-2.5 py-1 rounded text-xs font-bold border cursor-pointer ${
                             vpcEnablePrivateGoogleAccess
                               ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                               : 'border-zinc-300 dark:border-zinc-700 text-zinc-500'
@@ -3777,31 +3777,31 @@ export default function ResourceProvisionModal({
                         </button>
                       </div>
 
-                      <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/60 flex items-center justify-between gap-2">
+                      <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/60 flex items-center justify-between gap-2">
                         <div>
                           <div className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
                             Subnet IP Stack Type
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             IPv4-only or Dual-Stack IPv4 + IPv6
                           </div>
                         </div>
                         <select
                           value={vpcSubnetStackType}
                           onChange={(e) => setVpcSubnetStackType(e.target.value)}
-                          className="bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded px-2 py-1 text-[10px] text-zinc-900 dark:text-zinc-100"
+                          className="bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded px-2 py-1 text-xs text-zinc-900 dark:text-zinc-100"
                         >
                           <option value="IPV4_ONLY">IPV4_ONLY</option>
                           <option value="IPV4_IPV6">IPV4_IPV6 (Dual-Stack)</option>
                         </select>
                       </div>
 
-                      <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/60 flex items-center justify-between gap-2">
+                      <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/60 flex items-center justify-between gap-2">
                         <div>
                           <div className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
                             VPC Flow Logs Telemetry
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             {vpcEnableFlowLogs
                               ? `${vpcFlowLogsInterval} · ${Math.round(vpcFlowLogsSampling * 100)}% sample`
                               : 'Disabled ($0.00 log ingestion)'}
@@ -3810,7 +3810,7 @@ export default function ResourceProvisionModal({
                         <button
                           type="button"
                           onClick={() => setVpcEnableFlowLogs((v) => !v)}
-                          className={`px-2.5 py-1 rounded text-[10px] font-bold border cursor-pointer ${
+                          className={`px-2.5 py-1 rounded text-xs font-bold border cursor-pointer ${
                             vpcEnableFlowLogs
                               ? 'bg-blue-500/15 border-blue-500 text-blue-700 dark:text-blue-300'
                               : 'border-zinc-300 dark:border-zinc-700 text-zinc-500'
@@ -3822,9 +3822,9 @@ export default function ResourceProvisionModal({
                     </div>
 
                     {vpcEnableFlowLogs && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-2.5 rounded-md bg-blue-500/5 border border-blue-500/20">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-2.5 rounded-lg bg-blue-500/5 border border-blue-500/20">
                         <div>
-                          <label className="block text-[10px] text-zinc-500 mb-1">
+                          <label className="block text-xs text-zinc-500 mb-1">
                             Flow Log Aggregation Interval
                           </label>
                           <select
@@ -3838,7 +3838,7 @@ export default function ResourceProvisionModal({
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[10px] text-zinc-500 mb-1">
+                          <label className="block text-xs text-zinc-500 mb-1">
                             Flow Log Sampling Rate
                           </label>
                           <select
@@ -3865,7 +3865,7 @@ export default function ResourceProvisionModal({
                             </code>
                             )
                           </span>
-                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400">
                             Pre-allocate dedicated Pod (
                             <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                               /14
@@ -3880,7 +3880,7 @@ export default function ResourceProvisionModal({
                         <button
                           type="button"
                           onClick={() => setVpcEnableSecondaryRanges((v) => !v)}
-                          className={`shrink-0 px-3 py-1 rounded text-[10px] font-bold border cursor-pointer ${
+                          className={`shrink-0 px-3 py-1 rounded text-xs font-bold border cursor-pointer ${
                             vpcEnableSecondaryRanges
                               ? 'bg-indigo-500/20 border-indigo-500 text-indigo-700 dark:text-indigo-300'
                               : 'border-zinc-300 dark:border-zinc-700 text-zinc-500'
@@ -3893,7 +3893,7 @@ export default function ResourceProvisionModal({
                       {vpcEnableSecondaryRanges && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1">
                           <div>
-                            <label className="block text-[10px] text-zinc-500 mb-0.5">
+                            <label className="block text-xs text-zinc-500 mb-0.5">
                               Pod Secondary Range Name
                             </label>
                             <input
@@ -3904,7 +3904,7 @@ export default function ResourceProvisionModal({
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] text-zinc-500 mb-0.5">
+                            <label className="block text-xs text-zinc-500 mb-0.5">
                               Pod Secondary CIDR (
                               <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                                 /14
@@ -3919,7 +3919,7 @@ export default function ResourceProvisionModal({
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] text-zinc-500 mb-0.5">
+                            <label className="block text-xs text-zinc-500 mb-0.5">
                               Service Secondary Range Name
                             </label>
                             <input
@@ -3930,7 +3930,7 @@ export default function ResourceProvisionModal({
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] text-zinc-500 mb-0.5">
+                            <label className="block text-xs text-zinc-500 mb-0.5">
                               Service Secondary CIDR (
                               <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                                 /20
@@ -3960,7 +3960,7 @@ export default function ResourceProvisionModal({
                       4. Zero-Trust Perimeter Firewall &amp; Cloud NAT Outbound Suite
                     </span>
                   </div>
-                  <span className="text-[10px] text-emerald-700 dark:text-emerald-300">
+                  <span className="text-xs text-emerald-700 dark:text-emerald-300">
                     New GCP VPCs have 0 ingress rules by default — auto-provision hardened baseline rules &amp; Cloud NAT
                   </span>
                 </div>
@@ -4019,11 +4019,11 @@ export default function ResourceProvisionModal({
                           <span className="text-[11px] font-bold truncate">
                             {fw.title}
                           </span>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-900/10 dark:bg-white/10 shrink-0">
+                          <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-zinc-900/10 dark:bg-white/10 shrink-0">
                             {fw.badge}
                           </span>
                         </div>
-                        <p className="text-[10px] opacity-80 leading-snug mt-0.5">
+                        <p className="text-xs opacity-80 leading-snug mt-0.5">
                           {fw.sub}
                         </p>
                       </div>
@@ -4056,13 +4056,13 @@ export default function ResourceProvisionModal({
                         </code>{' '}
                         Private VMs)
                       </span>
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 shrink-0">
+                      <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 shrink-0">
                         {vpcBootstrapCloudNat
                           ? `ACTIVE IN ${vpcPrimarySubnetRegion.toUpperCase()} (~$32.12/MO)`
                           : 'OPTIONAL · OUTBOUND INTERNET NAT'}
                       </span>
                     </div>
-                    <p className="text-[10px] opacity-85 leading-snug mt-0.5">
+                    <p className="text-xs opacity-85 leading-snug mt-0.5">
                       Automatically creates{' '}
                       <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                         {name || 'vpc'}-nat-router
@@ -4107,7 +4107,7 @@ export default function ResourceProvisionModal({
                 <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-zinc-800 bg-zinc-900/80">
                   <div className="flex items-center gap-2">
                     <Terminal className="w-3.5 h-3.5 text-blue-400" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-300">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-300">
                       Live Andromeda VPC Infrastructure-as-Code Synthesizer
                     </span>
                   </div>
@@ -4121,7 +4121,7 @@ export default function ResourceProvisionModal({
                         key={t.id}
                         type="button"
                         onClick={() => setVpcBlueprintCodeTab(t.id)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors ${
+                        className={`px-2 py-0.5 rounded text-xs font-bold cursor-pointer transition-colors ${
                           vpcBlueprintCodeTab === t.id
                             ? 'bg-blue-600 text-white'
                             : 'text-zinc-400 hover:text-zinc-200'
@@ -4132,7 +4132,7 @@ export default function ResourceProvisionModal({
                     ))}
                   </div>
                 </div>
-                <pre className="p-3 text-[10.5px] font-mono text-emerald-300 overflow-x-auto leading-relaxed max-h-48">
+                <pre className="p-3 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed max-h-48">
                   {vpcBlueprintCodeTab === 'GCLOUD_CLI'
                     ? gcloudPreview
                     : vpcBlueprintCodeTab === 'REST_JSON'
@@ -4268,7 +4268,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <button
                       type="button"
                       onClick={() => setFirewallAction('ALLOW')}
-                      className={`inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-md border text-xs font-bold transition-colors cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
                         firewallAction === 'ALLOW'
                           ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400'
                           : 'border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -4280,7 +4280,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <button
                       type="button"
                       onClick={() => setFirewallAction('DENY')}
-                      className={`inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-md border text-xs font-bold transition-colors cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
                         firewallAction === 'DENY'
                           ? 'bg-red-500/15 border-red-500 text-red-600 dark:text-red-400'
                           : 'border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -4300,7 +4300,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <button
                       type="button"
                       onClick={() => setFirewallDirection('INGRESS')}
-                      className={`py-2 px-2.5 rounded-md border text-xs font-bold transition-colors cursor-pointer ${
+                      className={`py-2 px-2.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
                         firewallDirection === 'INGRESS'
                           ? 'bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-400'
                           : 'border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -4311,7 +4311,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <button
                       type="button"
                       onClick={() => setFirewallDirection('EGRESS')}
-                      className={`py-2 px-2.5 rounded-md border text-xs font-bold transition-colors cursor-pointer ${
+                      className={`py-2 px-2.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
                         firewallDirection === 'EGRESS'
                           ? 'bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-400'
                           : 'border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -4387,7 +4387,7 @@ resource "google_compute_router_nat" "cloud_nat" {
 
               {/* 1-Tap Zero-Trust CIDR Presets */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] text-zinc-400">
+                <span className="text-xs text-zinc-400">
                   CIDR Presets:
                 </span>
                 {[
@@ -4400,7 +4400,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     key={preset.label}
                     type="button"
                     onClick={() => setFirewallSourceRanges(preset.cidr)}
-                    className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 hover:bg-blue-500/15 text-[10px] text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 hover:bg-blue-500/15 text-xs text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 cursor-pointer"
                   >
                     {preset.label}
                   </button>
@@ -4643,7 +4643,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                         1. Machine Configuration, Silicon Architecture &amp; Custom vCPU/Memory Sizer
                       </div>
-                      <div className="text-[10.5px] text-blue-600 dark:text-blue-400">
+                      <div className="text-xs text-blue-600 dark:text-blue-400">
                         {VM_MACHINE_FAMILIES[machineFamily]?.badge}
                       </div>
                     </div>
@@ -4651,7 +4651,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <button
                         type="button"
                         onClick={() => setVmCustomSizingMode(false)}
-                        className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold border cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
                           !vmCustomSizingMode
                             ? 'bg-blue-600 border-blue-600 text-white'
                             : 'bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
@@ -4662,7 +4662,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <button
                         type="button"
                         onClick={() => setVmCustomSizingMode(true)}
-                        className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold border cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
                           vmCustomSizingMode
                             ? 'bg-blue-600 border-blue-600 text-white'
                             : 'bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
@@ -4679,7 +4679,7 @@ resource "google_compute_router_nat" "cloud_nat" {
 
                   {!vmCustomSizingMode ? (
                     <>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5">
                         {[
                           { id: 'E2', label: 'E2 Series', sub: '1 GB – 128 GB RAM' },
                           { id: 'N2', label: 'N2 / N2D', sub: '8 GB – 896 GB RAM' },
@@ -4694,14 +4694,14 @@ resource "google_compute_router_nat" "cloud_nat" {
                               key={f.id}
                               type="button"
                               onClick={() => handleSelectMachineFamily(f.id)}
-                              className={`p-2 rounded-md border text-left transition-all cursor-pointer ${
+                              className={`p-2 rounded-lg border text-left transition-all cursor-pointer ${
                                 active
                                   ? 'bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-400 shadow-sm'
                                   : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400'
                               }`}
                             >
                               <div className="text-xs font-bold">{f.label}</div>
-                              <div className="text-[10px] text-zinc-500">{f.sub}</div>
+                              <div className="text-xs text-zinc-500">{f.sub}</div>
                             </button>
                           );
                         })}
@@ -4709,7 +4709,7 @@ resource "google_compute_router_nat" "cloud_nat" {
 
                       {/* 1-Click RAM Scale Quick-Jump Bar (From 1 GB Micro up to 32 TB Monster RAM) */}
                       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        <span className="text-[10px] font-bold uppercase text-zinc-500 mr-1">
+                        <span className="text-[11px] font-bold uppercase text-zinc-500 mr-1">
                           1-Click RAM Sizer:
                         </span>
                         {[
@@ -4737,7 +4737,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                                 setMachineFamily(preset.fam);
                                 setMachineType(preset.type);
                               }}
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors cursor-pointer ${
+                              className={`px-2 py-0.5 rounded text-xs font-bold border transition-colors cursor-pointer ${
                                 isSelected
                                   ? 'bg-blue-600 border-blue-600 text-white'
                                   : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-blue-500/50'
@@ -4804,7 +4804,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             <button
                               type="button"
                               onClick={() => setEnableNestedVirtualization((v) => !v)}
-                              className={`inline-flex items-center justify-center gap-1 px-2 py-[7px] rounded-[8px] border text-[10.5px] font-bold cursor-pointer ${
+                              className={`inline-flex items-center justify-center gap-1 px-2 py-[7px] rounded-[8px] border text-xs font-bold cursor-pointer ${
                                 enableNestedVirtualization
                                   ? 'bg-purple-500/15 border-purple-500/40 text-purple-600 dark:text-purple-300'
                                   : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -4822,7 +4822,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             <button
                               type="button"
                               onClick={() => setEnableDisplayDevice((v) => !v)}
-                              className={`inline-flex items-center justify-center gap-1 px-2 py-[7px] rounded-[8px] border text-[10.5px] font-bold cursor-pointer ${
+                              className={`inline-flex items-center justify-center gap-1 px-2 py-[7px] rounded-[8px] border text-xs font-bold cursor-pointer ${
                                 enableDisplayDevice
                                   ? 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-300'
                                   : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -4873,7 +4873,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             onChange={(e) => handleChangeCustomVcpus(Number(e.target.value))}
                             className="w-full accent-blue-600 cursor-pointer"
                           />
-                          <div className="flex justify-between text-[10px] text-zinc-400 mt-0.5">
+                          <div className="flex justify-between text-xs text-zinc-400 mt-0.5">
                             <span>Min: 2 vCPU</span>
                             <span>Max ({vmCustomSeries.toUpperCase()}): {currentCustomSeriesSpec.maxVcpus} vCPU</span>
                           </div>
@@ -4891,7 +4891,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             onChange={(e) => setVmCustomMemoryGb(Number(e.target.value))}
                             className="w-full accent-blue-600 cursor-pointer"
                           />
-                          <div className="flex justify-between text-[10px] text-zinc-400 mt-0.5">
+                          <div className="flex justify-between text-xs text-zinc-400 mt-0.5">
                             <span>Min (1GB/vCPU): {customMinRamGb} GB</span>
                             <span>Max ({customMaxPerVcpu}GB/vCPU): {customMaxRamGb} GB</span>
                           </div>
@@ -4926,7 +4926,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-zinc-200 dark:border-zinc-800">
-                        <span className="text-[10px] text-zinc-500">
+                        <span className="text-xs text-zinc-500">
                           Hardware-Validated Custom Presets (Auto-Scales vCPU + RAM):
                         </span>
                         {[
@@ -4947,7 +4947,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                               setVmCustomVcpus(p.vcpu);
                               setVmCustomMemoryGb(p.ram);
                             }}
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition-colors ${
+                            className={`px-2 py-0.5 rounded text-xs font-bold border cursor-pointer transition-colors ${
                               vmCustomVcpus === p.vcpu && clampedCustomMemoryGb === p.ram
                                 ? 'bg-blue-600 text-white border-blue-600'
                                 : 'bg-zinc-100 dark:bg-zinc-900 hover:bg-blue-500/15 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
@@ -4967,7 +4967,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       2. Boot OS Image, Hyperdisk IOPS/Throughput, Secondary Data Disk &amp; Local NVMe Scratch SSDs
                     </div>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       {isArmArch
                         ? 'Auto-selecting Arm64 (aarch64) image family'
                         : 'Auto-selecting x86_64 (amd64) image family'}
@@ -5071,7 +5071,7 @@ resource "google_compute_router_nat" "cloud_nat" {
 
                   {/* Programmable Hyperdisk IOPS & Throughput Sliders */}
                   {isHyperdisk && (
-                    <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/30 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/30 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div>
                         <div className="flex justify-between text-[11px] mb-1">
                           <span className="text-blue-700 dark:text-blue-300 font-bold">
@@ -5242,7 +5242,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       </code>
                       ), gVNIC &amp; Firewall Rules
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
                       {!externalIpEnabled || externalIpMode === 'NONE' ? (
                         <>
                           <Lock className="w-3 h-3 shrink-0" />
@@ -5278,7 +5278,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         </code>{' '}
                         Access Configuration)
                       </span>
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-xs text-zinc-500">
                         {!externalIpEnabled || externalIpMode === 'NONE'
                           ? 'accessConfigs: [] (--no-address · $0.00/mo IP fee)'
                           : externalIpMode === 'STATIC'
@@ -5334,12 +5334,12 @@ resource "google_compute_router_nat" "cloud_nat" {
                                 <span>{ipOpt.title}</span>
                               </span>
                               {active && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10 uppercase">
+                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10 uppercase">
                                   Active
                                 </span>
                               )}
                             </div>
-                            <div className="text-[9.5px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
+                            <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
                               {ipOpt.sub}
                             </div>
                           </button>
@@ -5349,7 +5349,7 @@ resource "google_compute_router_nat" "cloud_nat" {
 
                     {externalIpEnabled && externalIpMode === 'STATIC' && (
                       <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-2">
-                        <label className="text-[10.5px] text-violet-600 dark:text-violet-400 shrink-0">
+                        <label className="text-xs text-violet-600 dark:text-violet-400 shrink-0">
                           Reserved Static IPv4 or Address Name (
                           <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                             --address
@@ -5370,7 +5370,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                   {/* Live Project VPC & Regional Subnet Selector + 1-Click "+ Architect New VPC" Bridge */}
                   <div className="p-2.5 rounded-[8px] border border-blue-500/20 bg-blue-500/5 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                         Live Project VPCs ({projectVpcs.length}):
                       </span>
                       {(projectVpcs.length > 0 ? projectVpcs : ['default']).map(
@@ -5388,7 +5388,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                               key={vName}
                               type="button"
                               onClick={() => handleSelectVmVpc(vName, vmRegion)}
-                              className={`px-2 py-1 rounded-md border text-[10px] transition-all cursor-pointer flex items-center gap-1.5 ${
+                              className={`px-2 py-1 rounded-lg border text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
                                 active
                                   ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-sm'
                                   : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-blue-400'
@@ -5396,7 +5396,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             >
                               <span>{vName}</span>
                               <span
-                                className={`text-[8.5px] px-1 py-0.2 rounded ${
+                                className={`text-xs px-1 py-0.5 rounded ${
                                   active
                                     ? 'bg-white/20 text-white'
                                     : isCustom
@@ -5421,7 +5421,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         setVpcPrimarySubnetRegion(vmRegion);
                         handleTabSwitch('VPC_NETWORK');
                       }}
-                      className="px-2.5 py-1 rounded-md bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold cursor-pointer shrink-0"
                     >
                       + Architect Custom VPC in {vmRegion} →
                     </button>
@@ -5494,7 +5494,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           onClick={() =>
                             setStackType((s) => (s === 'IPV4_ONLY' ? 'IPV4_IPV6' : 'IPV4_ONLY'))
                           }
-                          className={`rounded-[8px] px-1.5 py-[8px] text-[10.5px] font-bold border cursor-pointer ${
+                          className={`rounded-[8px] px-1.5 py-[8px] text-xs font-bold border cursor-pointer ${
                             stackType === 'IPV4_IPV6'
                               ? 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -5505,7 +5505,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <button
                           type="button"
                           onClick={() => setCanIpForward((v) => !v)}
-                          className={`rounded-[8px] px-1.5 py-[8px] text-[10.5px] font-bold border cursor-pointer ${
+                          className={`rounded-[8px] px-1.5 py-[8px] text-xs font-bold border cursor-pointer ${
                             canIpForward
                               ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5518,11 +5518,11 @@ resource "google_compute_router_nat" "cloud_nat" {
                   </div>
 
                   {/* Firewall Tag Toggles + Custom Tags Input */}
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 items-center">
                     <button
                       type="button"
                       onClick={() => setAllowHttp((v) => !v)}
-                      className={`inline-flex items-center gap-1 p-2 rounded-md border text-[11px] text-left transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1 p-2 rounded-lg border text-[11px] text-left transition-colors cursor-pointer ${
                         allowHttp
                           ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-bold'
                           : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5541,7 +5541,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <button
                       type="button"
                       onClick={() => setAllowHttps((v) => !v)}
-                      className={`inline-flex items-center gap-1 p-2 rounded-md border text-[11px] text-left transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1 p-2 rounded-lg border text-[11px] text-left transition-colors cursor-pointer ${
                         allowHttps
                           ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-bold'
                           : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5560,7 +5560,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <button
                       type="button"
                       onClick={() => setAllowIapSsh((v) => !v)}
-                      className={`inline-flex items-center gap-1 p-2 rounded-md border text-[11px] text-left transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1 p-2 rounded-lg border text-[11px] text-left transition-colors cursor-pointer ${
                         allowIapSsh
                           ? 'bg-blue-500/10 border-blue-500/40 text-blue-600 dark:text-blue-400 font-bold'
                           : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5579,7 +5579,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <button
                       type="button"
                       onClick={() => setAllowLbHealthCheck((v) => !v)}
-                      className={`inline-flex items-center gap-1 p-2 rounded-md border text-[11px] text-left transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1 p-2 rounded-lg border text-[11px] text-left transition-colors cursor-pointer ${
                         allowLbHealthCheck
                           ? 'bg-indigo-500/10 border-indigo-500/40 text-indigo-600 dark:text-indigo-400 font-bold'
                           : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5600,7 +5600,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       value={vmCustomTags}
                       onChange={(e) => setVmCustomTags(e.target.value)}
                       placeholder="Extra tags: k8s-node, wireguard"
-                      className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-md px-2.5 py-2 text-[11px] text-zinc-950 dark:text-zinc-100"
+                      className="w-full bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-[11px] text-zinc-950 dark:text-zinc-100"
                     />
                   </div>
                 </div>
@@ -5619,7 +5619,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       </code>
                       ), Shielded VM, IAM OS Login &amp; SSH Key Governance
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-purple-600 dark:text-purple-400">
+                    <span className="inline-flex items-center gap-1 text-xs text-purple-600 dark:text-purple-400">
                       {confidentialComputeType !== 'NONE' ? (
                         <>
                           <Lock className="w-3 h-3 shrink-0" />
@@ -5658,11 +5658,11 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <label className="block text-[11px] font-medium text-zinc-500 mb-1">
                         Shielded VM, OS Login, 2FA &amp; Deletion Safeguards
                       </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                         <button
                           type="button"
                           onClick={() => setShieldedSecureBoot((v) => !v)}
-                          className={`inline-flex items-center gap-1 p-2 rounded-md border text-[10.5px] font-bold cursor-pointer ${
+                          className={`inline-flex items-center gap-1 p-2 rounded-lg border text-xs font-bold cursor-pointer ${
                             shieldedSecureBoot
                               ? 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5680,7 +5680,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <button
                           type="button"
                           onClick={() => setShieldedVtpm((v) => !v)}
-                          className={`inline-flex items-center gap-1 p-2 rounded-md border text-[10.5px] font-bold cursor-pointer ${
+                          className={`inline-flex items-center gap-1 p-2 rounded-lg border text-xs font-bold cursor-pointer ${
                             shieldedVtpm
                               ? 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5698,7 +5698,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <button
                           type="button"
                           onClick={() => setEnableOsLogin((v) => !v)}
-                          className={`inline-flex items-center gap-1 p-2 rounded-md border text-[10.5px] font-bold cursor-pointer ${
+                          className={`inline-flex items-center gap-1 p-2 rounded-lg border text-xs font-bold cursor-pointer ${
                             enableOsLogin
                               ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5716,7 +5716,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <button
                           type="button"
                           onClick={() => setEnableOsLogin2fa((v) => !v)}
-                          className={`inline-flex items-center gap-1 p-2 rounded-md border text-[10.5px] font-bold cursor-pointer ${
+                          className={`inline-flex items-center gap-1 p-2 rounded-lg border text-xs font-bold cursor-pointer ${
                             enableOsLogin2fa
                               ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5734,7 +5734,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <button
                           type="button"
                           onClick={() => setBlockProjectSshKeys((v) => !v)}
-                          className={`inline-flex items-center gap-1 p-2 rounded-md border text-[10.5px] font-bold cursor-pointer ${
+                          className={`inline-flex items-center gap-1 p-2 rounded-lg border text-xs font-bold cursor-pointer ${
                             blockProjectSshKeys
                               ? 'bg-purple-500/15 border-purple-500/40 text-purple-600 dark:text-purple-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5752,7 +5752,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <button
                           type="button"
                           onClick={() => setDeletionProtection((v) => !v)}
-                          className={`inline-flex items-center gap-1 p-2 rounded-md border text-[10.5px] font-bold cursor-pointer ${
+                          className={`inline-flex items-center gap-1 p-2 rounded-lg border text-xs font-bold cursor-pointer ${
                             deletionProtection
                               ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5826,7 +5826,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       </code>
                       ) &amp; Cloud-Init Automation
                     </div>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs text-emerald-600 dark:text-emerald-400">
                       {spotInstance
                         ? `Spot VM (-68% to -91% Discount · On Preemption: ${terminationAction})`
                         : maxRunDurationHours > 0
@@ -5835,7 +5835,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <div>
                       <label className="block text-[11px] font-medium text-zinc-500 mb-1">
                         Provisioning Model
@@ -5916,7 +5916,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <button
                           type="button"
                           onClick={() => setInstallOpsAgent((v) => !v)}
-                          className={`inline-flex items-center justify-center gap-1 rounded-[8px] px-1.5 py-[8px] text-[10px] font-bold border cursor-pointer ${
+                          className={`inline-flex items-center justify-center gap-1 rounded-[8px] px-1.5 py-[8px] text-xs font-bold border cursor-pointer ${
                             installOpsAgent
                               ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5934,7 +5934,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <button
                           type="button"
                           onClick={() => setEnableSerialPort((v) => !v)}
-                          className={`inline-flex items-center justify-center gap-1 rounded-[8px] px-1.5 py-[8px] text-[10px] font-bold border cursor-pointer ${
+                          className={`inline-flex items-center justify-center gap-1 rounded-[8px] px-1.5 py-[8px] text-xs font-bold border cursor-pointer ${
                             enableSerialPort
                               ? 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-300'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -5995,7 +5995,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             key={preset.label}
                             type="button"
                             onClick={() => setStartupScript(preset.script)}
-                            className="px-2 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-bold cursor-pointer"
                           >
                             {preset.label}
                           </button>
@@ -6049,7 +6049,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           key={tab.id}
                           type="button"
                           onClick={() => setVmBlueprintCodeTab(tab.id)}
-                          className={`px-2.5 py-1 rounded text-[10px] font-bold cursor-pointer ${
+                          className={`px-2.5 py-1 rounded text-xs font-bold cursor-pointer ${
                             vmBlueprintCodeTab === tab.id
                               ? 'bg-blue-600 text-white'
                               : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
@@ -6060,7 +6060,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       ))}
                     </div>
                   </div>
-                  <pre className="p-2.5 rounded-lg bg-black/70 border border-zinc-800 text-emerald-400 max-h-44 overflow-auto whitespace-pre-wrap text-[10.5px] leading-relaxed">
+                  <pre className="p-2.5 rounded-lg bg-black/70 border border-zinc-800 text-emerald-400 max-h-44 overflow-auto whitespace-pre-wrap text-xs leading-relaxed">
                     {vmBlueprintCodeTab === 'GCLOUD_CLI'
                       ? gcloudPreview
                       : vmBlueprintCodeTab === 'REST_JSON'
@@ -6081,12 +6081,12 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                         1-Tap Production GCE Blueprints (Instant Architecture Presets)
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                         Active Spec: {effectiveMachineType} · {zone} ·{' '}
                         {isArmArch ? 'Arm64' : 'x86_64'}
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-300 border border-blue-500/45">
                       <span>
                         {showVmBlueprintsBottom
                           ? 'Collapse Blueprints'
@@ -6102,7 +6102,7 @@ resource "google_compute_router_nat" "cloud_nat" {
 
                   {showVmBlueprintsBottom && (
                     <div className="p-3 pt-2 border-t border-blue-500/20 space-y-2.5">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-1.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
                         {[
                           {
                             id: 'always-free-micro',
@@ -6150,12 +6150,12 @@ resource "google_compute_router_nat" "cloud_nat" {
                               <div className="text-[11px] font-bold flex items-center justify-between gap-1">
                                 <span className="truncate">{bp.title}</span>
                                 {active && (
-                                  <span className="text-[9px] px-1 rounded bg-blue-500/20 text-blue-600 dark:text-blue-300 shrink-0">
+                                  <span className="text-xs px-1 rounded bg-blue-500/20 text-blue-600 dark:text-blue-300 shrink-0">
                                     ACTIVE
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[9.5px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-tight">
+                              <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-tight">
                                 {bp.desc}
                               </div>
                             </button>
@@ -6165,10 +6165,10 @@ resource "google_compute_router_nat" "cloud_nat" {
 
                       <div className="pt-2 border-t border-blue-500/20 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10.5px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                             External IPv4 Address Policy:
                           </span>
-                          <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                          <span className="text-xs text-zinc-500 dark:text-zinc-400">
                             {externalIpMode === 'NONE' || !externalIpEnabled
                               ? 'Zero Public IP (--no-address · Private VPC + Cloud IAP SSH · Saves $3.65/mo)'
                               : externalIpMode === 'STATIC'
@@ -6185,21 +6185,21 @@ resource "google_compute_router_nat" "cloud_nat" {
                               label: 'None (--no-address · $0 IP)',
                               icon: <Lock className="w-2.5 h-2.5" />,
                               activeCls:
-                                'bg-emerald-600 border-emerald-600 text-white shadow-sm',
+                                'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm',
                             },
                             {
                               mode: 'EPHEMERAL',
                               label: 'Ephemeral Public IPv4',
                               icon: <Globe className="w-2.5 h-2.5" />,
                               activeCls:
-                                'bg-blue-600 border-blue-600 text-white shadow-sm',
+                                'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm',
                             },
                             {
                               mode: 'STATIC',
                               label: 'Static Reserved IPv4',
                               icon: <ShieldCheck className="w-2.5 h-2.5" />,
                               activeCls:
-                                'bg-violet-600 border-violet-600 text-white shadow-sm',
+                                'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm',
                             },
                           ].map((opt) => {
                             const isSelected =
@@ -6216,7 +6216,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                                 onClick={() =>
                                   handleSelectExternalIpMode(opt.mode)
                                 }
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-[10.5px] font-bold border transition-all cursor-pointer ${
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-xs font-bold border transition-all cursor-pointer ${
                                   isSelected
                                     ? opt.activeCls
                                     : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400'
@@ -6257,13 +6257,13 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                       1-Tap Cloud Storage Regulatory Blueprints (Strict Guardrail Enforcement)
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
                       {isGcsCustom
                         ? 'Custom Mode: All Options Unlocked'
                         : `Enforcing ${gcsComplianceRegime.toUpperCase()} · ${gcsDataClassification.toUpperCase()}`}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
                     {[
                       {
                         id: 'custom',
@@ -6307,12 +6307,12 @@ resource "google_compute_router_nat" "cloud_nat" {
                           <div className="text-[11px] font-bold flex items-center justify-between">
                             <span>{bp.title}</span>
                             {active && bp.id !== 'custom' && (
-                              <span className="text-[9px] px-1 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                              <span className="text-[11px] px-1 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300">
                                 LOCKED
                               </span>
                             )}
                           </div>
-                          <div className="text-[9.5px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-tight">
+                          <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-tight">
                             {bp.desc}
                           </div>
                         </button>
@@ -6321,7 +6321,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                   </div>
 
                   {!isGcsCustom && (
-                    <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-amber-800 dark:text-amber-300">
+                    <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-amber-800 dark:text-amber-300">
                       <div>
                         <strong>Active Regulatory Lock ({gcsComplianceRegime.toUpperCase()}):</strong>{' '}
                         {isGcsSec &&
@@ -6337,7 +6337,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         type="button"
                         onClick={() => applyGcsCompliancePreset('custom')}
                         title="Switch to GCP Console Standard mode to unlock all options"
-                        className="shrink-0 px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[10px] font-bold cursor-pointer"
+                        className="shrink-0 px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-bold cursor-pointer"
                       >
                         Switch to Custom Mode to Unlock
                       </button>
@@ -6351,7 +6351,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       1. Choose where to store your data (Location type)
                     </div>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       {!isGcsCustom
                         ? `Restricted by ${gcsComplianceRegime.toUpperCase()}`
                         : 'Permanent after bucket creation'}
@@ -6427,10 +6427,10 @@ resource "google_compute_router_nat" "cloud_nat" {
                               {locCard.disabled ? '[LOCKED] ' : ''}
                               {locCard.title}
                             </div>
-                            <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
+                            <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
                               {locCard.subtitle}
                             </div>
-                            <div className="text-[9.5px] text-blue-600 dark:text-blue-400 mt-1">
+                            <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">
                               {locCard.sla}
                             </div>
                           </div>
@@ -6548,7 +6548,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       {gcsDualPreset === 'CUSTOM' && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-[10.5px] text-zinc-500 mb-1">
+                            <label className="block text-xs text-zinc-500 mb-1">
                               Region 1 (Primary Placement)
                             </label>
                             <select
@@ -6575,7 +6575,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             </select>
                           </div>
                           <div>
-                            <label className="block text-[10.5px] text-zinc-500 mb-1">
+                            <label className="block text-xs text-zinc-500 mb-1">
                               Region 2 (Secondary Sovereign Placement)
                             </label>
                             <select
@@ -6627,7 +6627,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                               Enable Turbo Replication (15-minute RPO SLA)
                               {isGcsGdpr ? ' — Enforced by GDPR Blueprint' : ''}
                             </div>
-                            <div className="text-[10px] text-zinc-500">
+                            <div className="text-xs text-zinc-500">
                               Replicates 100% of newly written objects across both regions within 15 minutes (
                               <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                                 rpo: ASYNC_TURBO
@@ -6636,7 +6636,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             </div>
                           </div>
                         </label>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                           RPO: {gcsRpo}
                         </span>
                       </div>
@@ -6690,7 +6690,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                                 {mr.disabled ? '[LOCKED] ' : ''}
                                 {mr.label}
                               </div>
-                              <div className="text-[10px] text-zinc-500 mt-0.5">
+                              <div className="text-xs text-zinc-500 mt-0.5">
                                 {mr.desc}
                               </div>
                             </button>
@@ -6734,7 +6734,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <div className="text-xs font-bold">
                           {isGcsSec || isGcsAiHns ? '[LOCKED] ' : ''}Autoclass (Automatic Tiering)
                         </div>
-                        <div className="text-[10px] text-zinc-500 mt-0.5">
+                        <div className="text-xs text-zinc-500 mt-0.5">
                           Automatically transitions each object to hotter or colder classes based on access patterns
                         </div>
                       </div>
@@ -6760,7 +6760,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <div className="text-xs font-bold">
                           Set a default class (Manual Selection)
                         </div>
-                        <div className="text-[10px] text-zinc-500 mt-0.5">
+                        <div className="text-xs text-zinc-500 mt-0.5">
                           Choose Standard, Nearline, Coldline, or Archive as the default class for new objects
                         </div>
                       </div>
@@ -6819,12 +6819,12 @@ resource "google_compute_router_nat" "cloud_nat" {
                               {sc.disabled ? '[LOCKED] ' : ''}
                               {sc.id}
                             </span>
-                            <span className="text-[10px] opacity-85">{sc.rate}</span>
+                            <span className="text-xs opacity-85">{sc.rate}</span>
                           </div>
-                          <div className="text-[9.5px] text-amber-600 dark:text-amber-400 mt-0.5">
+                          <div className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
                             {sc.minDur}
                           </div>
-                          <div className="text-[9.5px] opacity-75 mt-1 leading-tight">
+                          <div className="text-xs opacity-75 mt-1 leading-tight">
                             {sc.desc}
                           </div>
                         </button>
@@ -6836,7 +6836,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         Objects enter as <strong>STANDARD</strong> and transition to colder tiers automatically with <strong>$0 retrieval fees</strong>.
                       </div>
                       <div>
-                        <label className="block text-[10.5px] text-zinc-500 mb-1">
+                        <label className="block text-xs text-zinc-500 mb-1">
                           Terminal Storage Class (Coldest Tier)
                         </label>
                         <select
@@ -6878,7 +6878,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         Enable Hierarchical Namespace (HNS) on this bucket
                         {isGcsAiHns ? ' — Enforced by AI/Spark HNS Blueprint' : ''}
                       </div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Organizes objects into a true file-system folder tree for atomic directory renames and 8× faster listing on Spark, Hadoop, Dataflow, and AI workloads (Requires Uniform access).
                       </div>
                     </div>
@@ -6892,7 +6892,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       3. Choose how to control access to objects
                     </div>
                     {lockGcsPapAndUniform && (
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                      <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold">
                         Enforced by {gcsComplianceRegime.toUpperCase()}: Zero-Trust PAP + Uniform IAM
                       </span>
                     )}
@@ -6921,12 +6921,12 @@ resource "google_compute_router_nat" "cloud_nat" {
                           Prevent public access — Enforce public access prevention on this bucket
                           {lockGcsPapAndUniform ? ' (Locked ON)' : ''}
                         </div>
-                        <div className="text-[10px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           Blocks allUsers & allAuthenticatedUsers IAM bindings (Zero-Trust Mandatory under Compliance Blueprints)
                         </div>
                       </div>
                     </label>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
                       PAP: {gcsPublicAccessPrevention.toUpperCase()}
                     </span>
                   </div>
@@ -6961,7 +6961,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           <div className="text-xs font-bold">
                             Uniform (Recommended)
                           </div>
-                          <div className="text-[10px] text-zinc-500 mt-0.5">
+                          <div className="text-xs text-zinc-500 mt-0.5">
                             Ensure uniform access to all objects in the bucket by using only bucket-level permissions (IAM).
                           </div>
                         </div>
@@ -7003,7 +7003,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           <div className="text-xs font-bold">
                             {lockGcsPapAndUniform ? '[LOCKED] ' : ''}Fine-grained (Legacy Object ACLs)
                           </div>
-                          <div className="text-[10px] text-zinc-500 mt-0.5">
+                          <div className="text-xs text-zinc-500 mt-0.5">
                             Disabled under Zero-Trust Compliance Blueprints.
                           </div>
                         </div>
@@ -7044,7 +7044,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         Soft delete policy (For data recovery)
                         {!isGcsCustom ? ` — Min ${minGcsSoftDeleteDays}d Enforced` : ''}
                       </label>
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-xs text-zinc-500">
                         Retains deleted objects so they can be restored
                       </span>
                     </div>
@@ -7081,7 +7081,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                                 onClick={() => {
                                   if (!disabledDay) setGcsSoftDeleteDays(d);
                                 }}
-                                className={`px-2 py-0.5 rounded text-[10px] border ${
+                                className={`px-2 py-0.5 rounded text-xs border ${
                                   disabledDay
                                     ? 'opacity-35 cursor-not-allowed border-zinc-200 dark:border-zinc-800 text-zinc-400'
                                     : gcsSoftDeleteDays === d
@@ -7124,7 +7124,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         Object versioning (For version control)
                         {isGcsGdpr || isGcsHipaa ? ' — Enforced ON' : ''}
                       </label>
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-xs text-zinc-500">
                         {gcsRetentionEnabled
                           ? 'Cannot be combined with Retention Policy'
                           : 'Keeps noncurrent versions when objects are overwritten or deleted'}
@@ -7134,7 +7134,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     {gcsVersioning && !gcsRetentionEnabled && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 pl-6">
                         <div>
-                          <label className="block text-[10.5px] text-zinc-500 mb-1">
+                          <label className="block text-xs text-zinc-500 mb-1">
                             Max number of versions per object (0 = Unlimited)
                           </label>
                           <input
@@ -7151,7 +7151,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           />
                         </div>
                         <div>
-                          <label className="block text-[10.5px] text-zinc-500 mb-1">
+                          <label className="block text-xs text-zinc-500 mb-1">
                             Expire noncurrent versions after (Days, 0 = Never)
                           </label>
                           <input
@@ -7200,7 +7200,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           ? ' — Locked ON by SEC Rule 17a-4 (Min 1 Year)'
                           : ''}
                       </label>
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-xs text-zinc-500">
                         Prevents deletion or modification of objects until retention duration expires
                       </span>
                     </div>
@@ -7239,7 +7239,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           </option>
                           <option value="years">Years (365d)</option>
                         </select>
-                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs text-emerald-600 dark:text-emerald-400">
                           (= {gcsRetentionDays} days /{' '}
                           {gcsRetentionSeconds.toLocaleString()}s)
                         </span>
@@ -7277,7 +7277,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <div className="text-xs font-bold">
                           Google-managed encryption key
                         </div>
-                        <div className="text-[10px] text-zinc-500 mt-0.5">
+                        <div className="text-xs text-zinc-500 mt-0.5">
                           Default AES-256 server-side encryption — no configuration required
                         </div>
                       </div>
@@ -7307,7 +7307,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <div className="text-xs font-bold">
                           Customer-managed encryption key (CMEK)
                         </div>
-                        <div className="text-[10px] text-zinc-500 mt-0.5">
+                        <div className="text-xs text-zinc-500 mt-0.5">
                           Manage encryption & key rotation through Google Cloud KMS
                         </div>
                       </div>
@@ -7316,7 +7316,7 @@ resource "google_compute_router_nat" "cloud_nat" {
 
                   {gcsEncryptionType === 'CMEK' && (
                     <div className="pt-1">
-                      <label className="block text-[10.5px] text-zinc-500 mb-1">
+                      <label className="block text-xs text-zinc-500 mb-1">
                         Cloud KMS Key Resource Name (
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                           projects/.../locations/.../keyRings/.../cryptoKeys/...
@@ -7365,7 +7365,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                 {gcsEnableSmartLifecycle && !gcsAutoclass && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-2.5 rounded-[8px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314]">
                     <div>
-                      <label className="block text-[10px] text-zinc-500 mb-1">
+                      <label className="block text-xs text-zinc-500 mb-1">
                         → Nearline after (Days)
                       </label>
                       <input
@@ -7379,7 +7379,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-zinc-500 mb-1">
+                      <label className="block text-xs text-zinc-500 mb-1">
                         → Coldline after (Days)
                       </label>
                       <input
@@ -7393,7 +7393,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-zinc-500 mb-1">
+                      <label className="block text-xs text-zinc-500 mb-1">
                         → Archive after (Days)
                       </label>
                       <input
@@ -7407,7 +7407,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-zinc-500 mb-1">
+                      <label className="block text-xs text-zinc-500 mb-1">
                         Delete objects after{' '}
                         {isGcsSec || isGcsHipaa
                           ? '(0 = WORM Protected)'
@@ -7488,7 +7488,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         </code>
                         )
                       </div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Requesters pay for data access & network egress costs
                       </div>
                     </div>
@@ -7513,7 +7513,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         Browser Direct Upload CORS Policy
                         {isGcsSec || isGcsGdpr || isGcsHipaa ? ' [LOCKED]' : ''}
                       </div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         {isGcsSec || isGcsGdpr || isGcsHipaa
                           ? 'Disabled for regulated SEC/GDPR/HIPAA compliance vaults'
                           : 'Allow signed URL / browser PUT & POST uploads'}
@@ -7534,7 +7534,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                   <label className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                     Cloud Run v2 Workload Kind (HTTP Service vs. Parallel Batch Job)
                   </label>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-xs text-zinc-500">
                     {runWorkloadKind === 'JOB'
                       ? 'run.googleapis.com/v2/.../jobs · Up to 24h Timeout'
                       : 'run.googleapis.com/v2/.../services · Scale 0→1000'}
@@ -7583,7 +7583,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       >
                         <div className="text-[11px] font-bold">{wk.label}</div>
                         <div
-                          className={`text-[10px] mt-0.5 ${
+                          className={`text-xs mt-0.5 ${
                             active ? 'text-blue-100' : 'text-zinc-500'
                           }`}
                         >
@@ -7598,7 +7598,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                   <div className="pt-2 border-t border-blue-500/20 space-y-2.5">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <div>
-                        <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                        <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                           Parallel Task Shards
                         </label>
                         <select
@@ -7618,7 +7618,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       </div>
 
                       <div>
-                        <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                        <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                           Max Batch Timeout
                         </label>
                         <select
@@ -7637,7 +7637,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       </div>
 
                       <div>
-                        <label className="block text-[10px] uppercase text-zinc-500 mb-1">
+                        <label className="block text-[11px] uppercase text-zinc-500 mb-1">
                           Max Task Retries
                         </label>
                         <select
@@ -7702,7 +7702,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                   <label className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                     Container Source (Artifact Registry · GitHub Repo · Custom URI)
                   </label>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-xs text-zinc-500">
                     {arImages.length} Image(s) in{' '}
                     <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                       {projectId}
@@ -7743,7 +7743,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       >
                         <div className="text-[11px] font-bold">{m.label}</div>
                         <div
-                          className={`text-[9.5px] mt-0.5 ${
+                          className={`text-xs mt-0.5 ${
                             active ? 'text-blue-100' : 'text-zinc-500'
                           }`}
                         >
@@ -7758,7 +7758,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                   <div className="space-y-2">
                     {arImages.length > 0 ? (
                       <div>
-                        <label className="block text-[10.5px] text-zinc-500 mb-1">
+                        <label className="block text-xs text-zinc-500 mb-1">
                           Select Container from{' '}
                           <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                             {projectId}
@@ -7793,7 +7793,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <button
                           type="button"
                           onClick={() => setRunSourceMode('GITHUB_REPO')}
-                          className="px-2.5 py-1 rounded bg-blue-600 text-white text-[10px] font-bold cursor-pointer shrink-0"
+                          className="px-2.5 py-1 rounded bg-blue-600 text-white text-xs font-bold cursor-pointer shrink-0"
                         >
                           Build from GitHub →
                         </button>
@@ -7808,7 +7808,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <div className="sm:col-span-2 min-w-0">
                         <label
                           title="GitHub Repository HTTPS URL"
-                          className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                          className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                         >
                           GitHub Repository HTTPS URL
                         </label>
@@ -7823,7 +7823,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <div className="min-w-0">
                         <label
                           title="Git Branch & Context Directory"
-                          className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                          className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                         >
                           Branch & Context Dir
                         </label>
@@ -7850,7 +7850,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <div className="min-w-0">
                         <label
                           title="Cloud Build Containerization Method"
-                          className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                          className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                         >
                           Cloud Build Method
                         </label>
@@ -7870,7 +7870,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <div className="min-w-0">
                         <label
                           title="Target Artifact Registry Repository (Auto-Created)"
-                          className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                          className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                         >
                           Artifact Registry Repo (Auto-Created)
                         </label>
@@ -7980,7 +7980,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       2026 Cloud Run Billing Mode (Request-based vs Instance-based)
                     </span>
                   </label>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-xs text-zinc-500">
                     {runGpuAccelerator !== 'NONE'
                       ? 'GPU requires Instance-based Billing'
                       : runBillingMode === 'REQUEST_BASED'
@@ -7994,7 +7994,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     type="button"
                     disabled={runGpuAccelerator !== 'NONE'}
                     onClick={() => setRunBillingMode('REQUEST_BASED')}
-                    className={`p-2.5 rounded-md border text-left transition-all ${
+                    className={`p-2.5 rounded-lg border text-left transition-all ${
                       runBillingMode === 'REQUEST_BASED' &&
                       runGpuAccelerator === 'NONE'
                         ? 'bg-emerald-500/10 border-emerald-500 text-emerald-700 dark:text-emerald-300'
@@ -8003,11 +8003,11 @@ resource "google_compute_router_nat" "cloud_nat" {
                   >
                     <div className="text-xs font-bold flex items-center justify-between">
                       <span>Request-based Billing</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                         $0 Idle
                       </span>
                     </div>
-                    <p className="text-[10px] text-zinc-500 mt-0.5">
+                    <p className="text-xs text-zinc-500 mt-0.5">
                       CPU allocated only while processing requests + per-request
                       fee. Ideal for web APIs & bursty webhooks.
                     </p>
@@ -8016,7 +8016,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                   <button
                     type="button"
                     onClick={() => setRunBillingMode('INSTANCE_BASED')}
-                    className={`p-2.5 rounded-md border text-left transition-all ${
+                    className={`p-2.5 rounded-lg border text-left transition-all ${
                       runBillingMode === 'INSTANCE_BASED' ||
                       runGpuAccelerator !== 'NONE'
                         ? 'bg-blue-500/10 border-blue-500 text-blue-700 dark:text-blue-300'
@@ -8025,11 +8025,11 @@ resource "google_compute_router_nat" "cloud_nat" {
                   >
                     <div className="text-xs font-bold flex items-center justify-between">
                       <span>Instance-based Billing</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-400">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-400">
                         Always-On CPU/GPU
                       </span>
                     </div>
-                    <p className="text-[10px] text-zinc-500 mt-0.5">
+                    <p className="text-xs text-zinc-500 mt-0.5">
                       Billed for entire instance lifetime, no per-request fee.
                       Required for GPUs, background workers & async tasks.
                     </p>
@@ -8045,7 +8045,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <span>2026 Serverless GPU Accelerator (Gen2 AI Inference)</span>
                   </label>
                   {runGpuAccelerator !== 'NONE' && (
-                    <span className="text-[10px] bg-blue-500/15 text-blue-600 dark:text-blue-300 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] bg-blue-500/15 text-blue-600 dark:text-blue-300 px-2 py-0.5 rounded-full">
                       Auto-enforced: ≥4 vCPU · ≥16Gi RAM · Instance Billing
                     </span>
                   )}
@@ -8075,7 +8075,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         key={g.id}
                         type="button"
                         onClick={() => handleSelectGpuAccelerator(g.id)}
-                        className={`p-2 rounded-md border text-left transition-all ${
+                        className={`p-2 rounded-lg border text-left transition-all ${
                           active
                             ? 'bg-blue-500/15 border-blue-500 text-blue-700 dark:text-blue-300 shadow-sm'
                             : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-blue-500/40'
@@ -8084,7 +8084,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <div className="text-xs font-bold">
                           {g.title}
                         </div>
-                        <div className="text-[10px] text-zinc-500 mt-0.5">
+                        <div className="text-xs text-zinc-500 mt-0.5">
                           {g.sub}
                         </div>
                       </button>
@@ -8101,7 +8101,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <button
                       type="button"
                       onClick={() => setRunGpuZonalRedundancy((v) => !v)}
-                      className={`px-3 py-1 rounded-md text-[11px] font-semibold border transition-colors ${
+                      className={`px-3 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
                         runGpuZonalRedundancy
                           ? 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-300'
                           : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -8116,7 +8116,7 @@ resource "google_compute_router_nat" "cloud_nat" {
               </div>
 
               {/* CPU, Memory, Min/Max Instances, Concurrency */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
                 <div className="min-w-0">
                   <label
                     title="vCPU Allocation per Container Instance"
@@ -8348,7 +8348,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       </code>
                       )
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-500/20 text-blue-600 dark:text-blue-300">
+                    <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-600 dark:text-blue-300">
                       $0.00 Connector Tax
                     </span>
                   </div>
@@ -8356,7 +8356,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                   <button
                     type="button"
                     onClick={() => setRunEnableDirectVpc((v) => !v)}
-                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-md text-[11px] font-bold border transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                       runEnableDirectVpc
                         ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
                         : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -8373,7 +8373,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                   </button>
                 </div>
 
-                <p className="text-[10.5px] text-zinc-500">
+                <p className="text-xs text-zinc-500">
                   Sends outbound traffic directly into your VPC subnetwork without legacy Serverless VPC Access Connector VMs — ideal for Private-IP Cloud SQL, AlloyDB, Memorystore Redis & NFS Filestore.
                 </p>
 
@@ -8382,7 +8382,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="VPC Network (--network)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         VPC Network
                       </label>
@@ -8402,7 +8402,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="Subnetwork (--subnet)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Subnetwork
                       </label>
@@ -8418,7 +8418,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="VPC Egress Routing (--vpc-egress)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Egress Routing
                       </label>
@@ -8439,7 +8439,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="Firewall Network Tags (--network-tags)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Network Tags
                       </label>
@@ -8463,11 +8463,11 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                       2026 Cloud Run Attached Storage Volume Mounts
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                    <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-300">
                       BETA · Gen2 FUSE / RAM / NFS
                     </span>
                   </div>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-xs text-zinc-500">
                     {runStorageVolumeType === 'NONE'
                       ? 'Stateless Container Filesystem'
                       : `Mounted at ${runStorageMountPath}`}
@@ -8512,7 +8512,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <div className="text-[11px] font-bold truncate">
                           {volOpt.title}
                         </div>
-                        <div className="text-[9.5px] text-zinc-500 mt-0.5 truncate">
+                        <div className="text-xs text-zinc-500 mt-0.5 truncate">
                           {volOpt.sub}
                         </div>
                       </button>
@@ -8525,7 +8525,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="sm:col-span-2 min-w-0">
                       <label
                         title="Target Cloud Storage Bucket (gcs.bucket)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Cloud Storage Bucket (
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
@@ -8563,7 +8563,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="Container Mount Path (volumeMounts[].mountPath)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Mount Path
                       </label>
@@ -8579,7 +8579,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="Mount Mode (gcs.readOnly)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Access Mode
                       </label>
@@ -8605,7 +8605,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="Volume Name (volumes[].name)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Volume Name
                       </label>
@@ -8622,7 +8622,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="RAM Disk Size Limit (emptyDir.sizeLimit)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         RAM Size Limit
                       </label>
@@ -8645,7 +8645,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="Container Mount Path (volumeMounts[].mountPath)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Mount Path
                       </label>
@@ -8665,7 +8665,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="NFS / Filestore Server IP (nfs.server)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         NFS Server IP
                       </label>
@@ -8681,7 +8681,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="Export Path (nfs.path)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Export Path
                       </label>
@@ -8697,7 +8697,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="Container Mount Path (volumeMounts[].mountPath)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Mount Path
                       </label>
@@ -8713,7 +8713,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <div className="min-w-0">
                       <label
                         title="Mount Mode (nfs.readOnly)"
-                        className="block text-[10.5px] text-zinc-500 mb-1 truncate whitespace-nowrap"
+                        className="block text-xs text-zinc-500 mb-1 truncate whitespace-nowrap"
                       >
                         Access Mode
                       </label>
@@ -8782,14 +8782,14 @@ resource "google_compute_router_nat" "cloud_nat" {
                         1-Tap BigQuery Regulatory, FinOps & Lakehouse Blueprints (Strict Guardrail Enforcement)
                       </span>
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                       {isBqCustom
                         ? 'Custom Mode: All Controls Unlocked'
                         : `Strict Enforcement Active: ${bqComplianceRegime.toUpperCase()}`}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     {[
                       {
                         id: 'standard',
@@ -8824,7 +8824,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           type="button"
                           onClick={() => applyBqCompliancePreset(bp.id)}
                           title={`Select ${bp.title} (${bp.sub})`}
-                          className={`p-2 rounded-md border text-left transition-all cursor-pointer ${
+                          className={`p-2 rounded-lg border text-left transition-all cursor-pointer ${
                             active
                               ? 'bg-blue-500/15 border-blue-500 text-blue-700 dark:text-blue-300 shadow-sm'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-blue-500/40'
@@ -8833,12 +8833,12 @@ resource "google_compute_router_nat" "cloud_nat" {
                           <div className="text-[11px] font-bold flex items-center justify-between">
                             <span>{bp.title}</span>
                             {active && bp.id !== 'standard' && (
-                              <span className="text-[9px] px-1 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                              <span className="text-[11px] px-1 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300">
                                 LOCKED
                               </span>
                             )}
                           </div>
-                          <div className="text-[10px] text-zinc-500 mt-0.5 line-clamp-2">
+                          <div className="text-xs text-zinc-500 mt-0.5 line-clamp-2">
                             {bp.sub}
                           </div>
                         </button>
@@ -8848,7 +8848,7 @@ resource "google_compute_router_nat" "cloud_nat" {
 
                   {/* Active Compliance Guardrail Summary Banner */}
                   {!isBqCustom && (
-                    <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-amber-800 dark:text-amber-300">
+                    <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-amber-800 dark:text-amber-300">
                       <div>
                         <strong>Active Regulatory Lock ({bqComplianceRegime.toUpperCase()}):</strong>{' '}
                         {isSecFinra &&
@@ -8864,7 +8864,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         type="button"
                         onClick={() => applyBqCompliancePreset('standard')}
                         title="Switch to GCP Console Standard mode to unlock all options"
-                        className="shrink-0 px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[10px] font-bold cursor-pointer"
+                        className="shrink-0 px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-bold cursor-pointer"
                       >
                         Switch to Custom Mode to Unlock
                       </button>
@@ -8876,12 +8876,12 @@ resource "google_compute_router_nat" "cloud_nat" {
                 <div className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px]">
                         STEP 1
                       </span>
                       <span>Dataset Residency & Geo-Redundancy Topology</span>
                     </div>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       {isGdprEu
                         ? 'GDPR Lock: Only EU Multi-Region or europe-* Single Regions permitted'
                         : isSecFinra
@@ -8917,7 +8917,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                               ? 'Disabled: AI Vector & Iceberg blueprint requires Single Region placement for low-latency GPU co-location'
                               : 'Multi-Region Continental Geo-Redundancy (US or EU)'
                           }
-                          className={`p-2 rounded-md border text-left text-xs transition-all ${
+                          className={`p-2 rounded-lg border text-left text-xs transition-all ${
                             isAiVector
                               ? 'opacity-40 cursor-not-allowed border-zinc-200 dark:border-zinc-800 text-zinc-400'
                               : bqLocationType === 'MULTI_REGION'
@@ -8944,7 +8944,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             }
                           }}
                           title="Single Region Low-Latency Co-Location with Cloud Run & Compute VMs"
-                          className={`p-2 rounded-md border text-left text-xs transition-all cursor-pointer ${
+                          className={`p-2 rounded-lg border text-left text-xs transition-all cursor-pointer ${
                             bqLocationType === 'REGIONAL'
                               ? 'bg-blue-500/15 border-blue-500 text-blue-700 dark:text-blue-300 font-bold'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -9026,7 +9026,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                 <div className="p-3.5 rounded-xl bg-emerald-500/[0.04] dark:bg-emerald-950/15 border border-emerald-500/25 space-y-2.5">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px]">
                         STEP 2
                       </span>
                       <span>
@@ -9037,7 +9037,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         )
                       </span>
                     </div>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
                       {lockPhysicalBilling
                         ? `Enforced by ${bqComplianceRegime.toUpperCase()}: PHYSICAL Compressed Billing Required`
                         : 'Physical Billing shrinks high-compression analytical & JSON tables by 50%–75%'}
@@ -9049,7 +9049,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       type="button"
                       onClick={() => setBqStorageBillingModel('PHYSICAL')}
                       title="Bill on compressed Capacitor bytes stored on disk ($0.04/GB active, $0.02/GB long-term) — saves 50%-75% on analytical tables with >2:1 compression ratio"
-                      className={`p-3 rounded-md border text-left transition-all cursor-pointer ${
+                      className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                         bqStorageBillingModel === 'PHYSICAL'
                           ? 'bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300 shadow-sm'
                           : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -9059,13 +9059,13 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <span className="text-xs font-bold">
                           PHYSICAL (Compressed Bytes)
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-bold">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-bold">
                           {lockPhysicalBilling
                             ? 'Enforced by Blueprint'
                             : 'Recommended (-54% Cost)'}
                         </span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 mt-1">
+                      <p className="text-xs text-zinc-500 mt-1">
                         Billed on actual <strong>Capacitor compressed bytes</strong> on disk (
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                           $0.04/GB
@@ -9097,7 +9097,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           ? `Disabled: ${bqComplianceRegime.toUpperCase()} enforces PHYSICAL compressed storage billing. Switch to GCP Console Standard to unlock Logical billing.`
                           : 'Bill on uncompressed logical bytes ($0.02/GB active, $0.01/GB long-term)'
                       }
-                      className={`p-3 rounded-md border text-left transition-all ${
+                      className={`p-3 rounded-lg border text-left transition-all ${
                         lockPhysicalBilling
                           ? 'opacity-40 cursor-not-allowed bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-400'
                           : bqStorageBillingModel === 'LOGICAL'
@@ -9109,13 +9109,13 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <span className="text-xs font-bold">
                           {lockPhysicalBilling ? '[LOCKED] ' : ''}LOGICAL (Uncompressed Bytes)
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-500/15 text-zinc-500">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-zinc-500/15 text-zinc-500">
                           {lockPhysicalBilling
                             ? 'Blocked by Compliance'
                             : 'Free Time-Travel Bytes'}
                         </span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 mt-1">
+                      <p className="text-xs text-zinc-500 mt-1">
                         Billed on uncompressed logical table size (
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                           $0.02/GB
@@ -9134,7 +9134,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                 <div className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px]">
                         STEP 3
                       </span>
                       <span>
@@ -9145,7 +9145,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         ) &amp; Lifecycle Expiration
                       </span>
                     </div>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       {lockTimeTravel168
                         ? 'Enforced: 168h (7-Day) Full Audit Time-Travel Window'
                         : lockTimeTravelMax72
@@ -9264,7 +9264,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                 <div className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px]">
                         STEP 4
                       </span>
                       <span>
@@ -9272,7 +9272,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       </span>
                     </div>
                     {lockBankerRounding && (
-                      <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold">
+                      <span className="text-xs text-amber-600 dark:text-amber-400 font-bold">
                         SEC/FINRA Lock: ROUND_HALF_EVEN (Banker&apos;s Rounding) Enforced
                       </span>
                     )}
@@ -9442,14 +9442,14 @@ resource "google_compute_router_nat" "cloud_nat" {
                         Step 0 · 2026 GKE Sovereign & AI Cluster Compliance Blueprints
                       </span>
                     </div>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 font-bold">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 font-bold">
                       {gkeComplianceRegime === 'custom'
                         ? 'UNLOCKED CUSTOM ARCHITECTURE'
                         : `ENFORCING ${gkeComplianceRegime.toUpperCase()}`}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     {[
                       {
                         id: 'sec-fedramp-gke',
@@ -9484,7 +9484,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           type="button"
                           onClick={() => applyGkeCompliancePreset(preset.id)}
                           title={`Activate ${preset.title}: ${preset.sub}`}
-                          className={`p-2.5 rounded-md border text-left transition-all cursor-pointer ${
+                          className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
                             active
                               ? 'bg-blue-600 text-white border-blue-500 shadow-md'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-blue-500/50'
@@ -9495,7 +9495,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                             {active && <Check className="w-3.5 h-3.5 shrink-0" />}
                           </div>
                           <div
-                            className={`text-[10px] mt-0.5 line-clamp-2 ${
+                            className={`text-xs mt-0.5 line-clamp-2 ${
                               active
                                 ? 'text-blue-100'
                                 : 'text-zinc-500 dark:text-zinc-400'
@@ -9519,7 +9519,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       </code>
                       )
                     </span>
-                    <span className="text-[10px] text-emerald-500 font-bold">
+                    <span className="text-xs text-emerald-500 font-bold">
                       $74.40/mo GKE Free Tier Credit Included
                     </span>
                   </div>
@@ -9534,7 +9534,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           ? 'Locked by AI / Spot GPU Blueprint: Direct GPU node pool tuning requires GKE Standard mode'
                           : 'Google manages all nodes, security hardening, and auto-provisioning. Billed strictly per running Pod vCPU/GiB.'
                       }
-                      className={`p-3 rounded-md border text-left transition-all ${
+                      className={`p-3 rounded-lg border text-left transition-all ${
                         lockModeStandard
                           ? 'opacity-45 cursor-not-allowed border-zinc-200 dark:border-zinc-800'
                           : gkeMode === 'AUTOPILOT'
@@ -9548,7 +9548,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         </span>
                         {lockModeStandard && <span>[LOCKED]</span>}
                       </div>
-                      <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                         $0.00/hr empty cluster · Google manages nodes, Seccomp, Shielded VMs & Workload Identity automatically.
                       </p>
                     </button>
@@ -9562,7 +9562,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           ? `Locked by ${gkeComplianceRegime.toUpperCase()}: Zero-Trust Enclaves require GKE Autopilot immutable node hardening`
                           : 'Full control over GCE machine types, Spot VM discounts (-68%), and dedicated NVIDIA L4 / T4 / A100 GPUs.'
                       }
-                      className={`p-3 rounded-md border text-left transition-all ${
+                      className={`p-3 rounded-lg border text-left transition-all ${
                         lockModeAutopilot
                           ? 'opacity-45 cursor-not-allowed border-zinc-200 dark:border-zinc-800'
                           : gkeMode === 'STANDARD'
@@ -9576,7 +9576,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                         </span>
                         {lockModeAutopilot && <span>[LOCKED]</span>}
                       </div>
-                      <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                         Direct control over{' '}
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                           initialNodeCount
@@ -9672,7 +9672,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <span className="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-300">
                         Step 3 · Standard Node Pool Sizing, Spot VMs & NVIDIA GPUs
                       </span>
-                      <span className="text-[10px] text-emerald-500 font-bold">
+                      <span className="text-xs text-emerald-500 font-bold">
                         {gkeSpotNodes ? 'SPOT PREEMPTIBLE (-68% OFF)' : 'STANDARD ON-DEMAND'}
                       </span>
                     </div>
@@ -9770,7 +9770,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           ? `Enforced by ${gkeComplianceRegime.toUpperCase()}: Workload Identity OIDC federation is mandatory to eliminate static JSON service account keys.`
                           : 'Bind Kubernetes ServiceAccounts directly to Google Cloud IAM roles via OIDC.'
                       }
-                      className={`flex items-start gap-2.5 p-2.5 rounded-xl border ${
+                      className={`flex items-start gap-2.5 p-4 rounded-xl border ${
                         lockWorkloadIdentityOn
                           ? 'bg-emerald-500/5 border-emerald-500/30 cursor-not-allowed'
                           : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 cursor-pointer'
@@ -9797,7 +9797,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           </span>
                           {lockWorkloadIdentityOn && <span>[LOCKED]</span>}
                         </div>
-                        <p className="text-[10px] text-zinc-500">
+                        <p className="text-xs text-zinc-500">
                           Eliminates static SA keys; Pods authenticate via short-lived OIDC tokens.
                         </p>
                       </div>
@@ -9809,7 +9809,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           ? `Enforced by ${gkeComplianceRegime.toUpperCase()}: Worker nodes must not have public RFC-1918 external IPv4 addresses.`
                           : 'Provision worker nodes with internal RFC-1918 IPs only (no public internet exposure).'
                       }
-                      className={`flex items-start gap-2.5 p-2.5 rounded-xl border ${
+                      className={`flex items-start gap-2.5 p-4 rounded-xl border ${
                         lockPrivateNodesOn
                           ? 'bg-emerald-500/5 border-emerald-500/30 cursor-not-allowed'
                           : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 cursor-pointer'
@@ -9836,7 +9836,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           </span>
                           {lockPrivateNodesOn && <span>[LOCKED]</span>}
                         </div>
-                        <p className="text-[10px] text-zinc-500">
+                        <p className="text-xs text-zinc-500">
                           Isolates worker nodes from public internet ingress (RFC-1918 only).
                         </p>
                       </div>
@@ -9848,7 +9848,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           ? `Enforced by ${gkeComplianceRegime.toUpperCase()}: Only cryptographically attested container images may run.`
                           : 'Require cryptographic Binary Authorization attestations before Pod admission.'
                       }
-                      className={`flex items-start gap-2.5 p-2.5 rounded-xl border ${
+                      className={`flex items-start gap-2.5 p-4 rounded-xl border ${
                         lockBinaryAuthOn
                           ? 'bg-emerald-500/5 border-emerald-500/30 cursor-not-allowed'
                           : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 cursor-pointer'
@@ -9874,7 +9874,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           </span>
                           {lockBinaryAuthOn && <span>[LOCKED]</span>}
                         </div>
-                        <p className="text-[10px] text-zinc-500">
+                        <p className="text-xs text-zinc-500">
                           Blocks unsigned or unverified container images at admission time.
                         </p>
                       </div>
@@ -9882,7 +9882,7 @@ resource "google_compute_router_nat" "cloud_nat" {
 
                     <label
                       title="Enforces vTPM Secure Boot and kernel integrity monitoring across all GKE worker nodes."
-                      className="flex items-start gap-2.5 p-2.5 rounded-xl border bg-emerald-500/5 border-emerald-500/30 cursor-pointer"
+                      className="flex items-start gap-2.5 p-4 rounded-xl border bg-emerald-500/5 border-emerald-500/30 cursor-pointer"
                     >
                       <input
                         type="checkbox"
@@ -9909,7 +9909,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           </span>
                           {isZeroTrustEnclave && <span>[LOCKED]</span>}
                         </div>
-                        <p className="text-[10px] text-zinc-500">
+                        <p className="text-xs text-zinc-500">
                           Cryptographically verifies boot loader & kernel integrity against rootkits.
                         </p>
                       </div>
@@ -9943,12 +9943,12 @@ resource "google_compute_router_nat" "cloud_nat" {
                       <Sparkles className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                       Step 0 · Database Compliance Blueprint (MySQL 8.4 · PostgreSQL 16 · AlloyDB)
                     </span>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       Enforces strict compliance locks () on Engine, Architecture, Region & PITR
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     {[
                       {
                         id: 'pci-sec-ledger',
@@ -9987,7 +9987,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           key={preset.id}
                           type="button"
                           onClick={() => applySqlCompliancePreset(preset.id)}
-                          className={`text-left p-2.5 rounded-md border transition-all cursor-pointer ${
+                          className={`text-left p-2.5 rounded-lg border transition-all cursor-pointer ${
                             active
                               ? 'bg-blue-600/15 border-blue-500 shadow-sm'
                               : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 hover:border-blue-500/40'
@@ -9997,11 +9997,11 @@ resource "google_compute_router_nat" "cloud_nat" {
                             <span className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
                               {preset.title}
                             </span>
-                            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/20 text-blue-600 dark:text-blue-300">
+                            <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-600 dark:text-blue-300">
                               {preset.badge}
                             </span>
                           </div>
-                          <p className="text-[10px] text-zinc-500 leading-snug">
+                          <p className="text-xs text-zinc-500 leading-snug">
                             {preset.sub}
                           </p>
                         </button>
@@ -10020,7 +10020,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                     <button
                       type="button"
                       onClick={() => handleSelectModalSqlEngine('POSTGRES')}
-                      className={`p-3 rounded-md border text-left transition-all cursor-pointer ${
+                      className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                         sqlEngineFamily === 'POSTGRES'
                           ? 'bg-blue-600/15 border-blue-500 text-zinc-900 dark:text-zinc-100'
                           : 'bg-white dark:bg-[#131314] border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -10028,11 +10028,11 @@ resource "google_compute_router_nat" "cloud_nat" {
                     >
                       <div className="text-xs font-extrabold flex items-center justify-between">
                         <span>PostgreSQL (16 / 17 / 15)</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400">
                           Unlocks Cloud SQL + AlloyDB
                         </span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 mt-1">
+                      <p className="text-xs text-zinc-500 mt-1">
                         Choose between Classic / Enterprise Plus Cloud SQL or Google Cloud AlloyDB (4x faster OLTP + 100x Analytical Columnar Engine).
                       </p>
                     </button>
@@ -10046,7 +10046,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           ? 'AI Vector AlloyDB blueprint requires PostgreSQL 16 (`alloydb_scann`). Switch to Custom Mode to select MySQL.'
                           : 'Select MySQL 8.4 LTS or 8.0 on Cloud SQL'
                       }
-                      className={`p-3 rounded-md border text-left transition-all ${
+                      className={`p-3 rounded-lg border text-left transition-all ${
                         lockAlloyDbOnly
                           ? 'opacity-45 cursor-not-allowed bg-zinc-100 dark:bg-zinc-900/40 border-zinc-300 dark:border-zinc-800'
                           : sqlEngineFamily === 'MYSQL'
@@ -10056,11 +10056,11 @@ resource "google_compute_router_nat" "cloud_nat" {
                     >
                       <div className="text-xs font-extrabold flex items-center justify-between">
                         <span>MySQL (8.4 LTS / 8.0) {lockAlloyDbOnly ? '[LOCKED]' : ''}</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400">
                           Cloud SQL Dedicated
                         </span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 mt-1">
+                      <p className="text-xs text-zinc-500 mt-1">
                         Managed Cloud SQL for MySQL with InnoDB Group Replication, 128 GB Data Cache, and MySQL 8.4 native{' '}
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                           VECTOR
@@ -10076,7 +10076,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                       type="button"
                       disabled={lockAlloyDbOnly}
                       onClick={() => handleSelectModalSqlArchitecture('CLOUD_SQL')}
-                      className={`p-3 rounded-md border text-left transition-all ${
+                      className={`p-3 rounded-lg border text-left transition-all ${
                         lockAlloyDbOnly
                           ? 'opacity-45 cursor-not-allowed bg-zinc-100 dark:bg-zinc-900/40 border-zinc-300 dark:border-zinc-800'
                           : sqlArchitecture === 'CLOUD_SQL'
@@ -10086,9 +10086,9 @@ resource "google_compute_router_nat" "cloud_nat" {
                     >
                       <div className="text-xs font-extrabold flex items-center justify-between">
                         <span>Classic / Enterprise Plus Cloud SQL {lockAlloyDbOnly ? '[LOCKED]' : ''}</span>
-                        <span className="text-[10px] text-blue-400">sqladmin.googleapis.com</span>
+                        <span className="text-xs text-blue-400">sqladmin.googleapis.com</span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 mt-1">
+                      <p className="text-xs text-zinc-500 mt-1">
                         Traditional VM + Regional Persistent Disk architecture for both PostgreSQL and MySQL workloads.
                       </p>
                     </button>
@@ -10102,7 +10102,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                           ? 'Google Cloud AlloyDB is a 100% PostgreSQL-compatible engine. Switch Engine Family to PostgreSQL to unlock AlloyDB.'
                           : 'Select Google Cloud AlloyDB Disaggregated Colossus + Columnar + ScaNN Architecture'
                       }
-                      className={`p-3 rounded-md border text-left transition-all ${
+                      className={`p-3 rounded-lg border text-left transition-all ${
                         sqlEngineFamily === 'MYSQL'
                           ? 'opacity-45 cursor-not-allowed bg-zinc-100 dark:bg-zinc-900/40 border-zinc-300 dark:border-zinc-800'
                           : sqlArchitecture === 'ALLOYDB'
@@ -10114,9 +10114,9 @@ resource "google_compute_router_nat" "cloud_nat" {
                         <span>
                           Google Cloud AlloyDB (PostgreSQL) {sqlEngineFamily === 'MYSQL' ? '[LOCKED]' : ''}
                         </span>
-                        <span className="text-[10px] text-blue-400">alloydb.googleapis.com</span>
+                        <span className="text-xs text-blue-400">alloydb.googleapis.com</span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 mt-1">
+                      <p className="text-xs text-zinc-500 mt-1">
                         {sqlEngineFamily === 'MYSQL'
                           ? 'Disabled because MySQL is selected. Switch to PostgreSQL to unlock AlloyDB.'
                           : 'Disaggregated Colossus log-structured storage, 4x faster OLTP, 100x Columnar Engine & ScaNN Vector Index.'}
@@ -10273,7 +10273,7 @@ resource "google_compute_router_nat" "cloud_nat" {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                   Live Pre-Deploy FinOps Cost Calculator
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
                   {liveCostEstimate.badge}
                 </span>
               </div>
@@ -10284,21 +10284,21 @@ resource "google_compute_router_nat" "cloud_nat" {
 
             <div className="flex items-center gap-4 shrink-0">
               <div className="text-right">
-                <div className="text-[10px] uppercase text-zinc-500">
+                <div className="text-[11px] uppercase text-zinc-500">
                   Est. Hourly Burn
                 </div>
                 <div className="text-sm font-black text-zinc-900 dark:text-white">
                   ${liveCostEstimate.hourly.toFixed(4)}
-                  <span className="text-[10px] font-normal text-zinc-500">/hr</span>
+                  <span className="text-xs font-normal text-zinc-500">/hr</span>
                 </div>
               </div>
               <div className="text-right pl-3 border-l border-zinc-300 dark:border-zinc-800">
-                <div className="text-[10px] uppercase text-zinc-500">
+                <div className="text-[11px] uppercase text-zinc-500">
                   Est. Monthly (730h)
                 </div>
                 <div className="text-base font-black text-emerald-600 dark:text-emerald-400">
                   ${liveCostEstimate.monthly.toFixed(2)}
-                  <span className="text-[10px] font-normal text-zinc-500">/mo</span>
+                  <span className="text-xs font-normal text-zinc-500">/mo</span>
                 </div>
               </div>
             </div>

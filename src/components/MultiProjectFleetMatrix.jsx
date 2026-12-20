@@ -192,9 +192,9 @@ export default function MultiProjectFleetMatrix({
             type="button"
             data-feature-id="INNOV_FLEET_TOGGLE_GUIDE"
             onClick={() => setShowGuide((v) => !v)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
           >
-            <HelpCircle className="w-3 h-3 text-amber-500" />
+            <HelpCircle className="w-3.5 h-3.5 text-amber-500" />
             <span>{showGuide ? 'Hide Guide' : 'What is this?'}</span>
           </button>
         </div>
@@ -205,7 +205,7 @@ export default function MultiProjectFleetMatrix({
                 type="button"
                 data-feature-id="INNOV_FLEET_EXPORT_MD"
                 onClick={exportMarkdown}
-                className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5 text-amber-500" />
                 <span>Report .md</span>
@@ -214,7 +214,7 @@ export default function MultiProjectFleetMatrix({
                 type="button"
                 data-feature-id="INNOV_FLEET_EXPORT_CSV"
                 onClick={exportCsv}
-                className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 text-emerald-500" />
                 <span>CSV</span>
@@ -226,7 +226,7 @@ export default function MultiProjectFleetMatrix({
             disabled={busy}
             onClick={scanFleet}
             data-feature-id="INNOV_FLEET_SCAN_BTN"
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
             <span>
@@ -241,7 +241,7 @@ export default function MultiProjectFleetMatrix({
       </div>
 
       {showGuide && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 text-[11.5px] text-zinc-600 dark:text-zinc-400 space-y-1.5">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5">
           <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
             What is the Multi-Project Fleet Matrix? One single glass pane across all your GCP projects simultaneously.
           </div>
@@ -259,80 +259,80 @@ export default function MultiProjectFleetMatrix({
 
       {data && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <button
               type="button"
               onClick={() => setKpiFilter('ALL')}
-              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                 kpiFilter === 'ALL'
                   ? 'border-amber-500 bg-amber-500/10'
                   : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 hover:border-amber-500/40'
               }`}
             >
-              <div className="text-[10.5px] font-bold text-zinc-500">Projects Scanned</div>
-              <div className="text-xl font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
+              <div className="text-[11px] font-bold text-zinc-500">Projects Scanned</div>
+              <div className="text-xl font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5 tabular-nums">
                 {data.fleetSummary?.scannedCount || 0}
               </div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400">
+              <div className="text-[11px] text-emerald-600 dark:text-emerald-400">
                 Click to show all projects
               </div>
             </button>
             <button
               type="button"
               onClick={() => setKpiFilter((v) => (v === 'HEALTHY' ? 'ALL' : 'HEALTHY'))}
-              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                 kpiFilter === 'HEALTHY'
                   ? 'border-amber-500 bg-amber-500/15'
                   : 'border-emerald-500/35 bg-emerald-500/10 hover:border-amber-500/50'
               }`}
             >
-              <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">Avg Fleet Posture</div>
-              <div className="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
+              <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">Avg Fleet Posture</div>
+              <div className="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">
                 {data.fleetSummary?.avgPostureScore || 0}/100
               </div>
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-[11px] text-zinc-500">
                 {data.fleetSummary?.healthyCount || 0} healthy (&ge;85) · Click to filter
               </div>
             </button>
             <button
               type="button"
               onClick={() => setKpiFilter((v) => (v === 'AT_RISK' ? 'ALL' : 'AT_RISK'))}
-              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                 kpiFilter === 'AT_RISK'
                   ? 'border-amber-500 bg-amber-500/15'
                   : 'border-red-500/35 bg-red-500/10 hover:border-amber-500/50'
               }`}
             >
-              <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">Standing Owner/Editor</div>
-              <div className="text-xl font-extrabold text-red-600 dark:text-red-400 mt-0.5">
+              <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">Standing Owner/Editor</div>
+              <div className="text-xl font-extrabold text-red-600 dark:text-red-400 mt-0.5 tabular-nums">
                 {data.fleetSummary?.totalBroadIam || 0}
               </div>
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-[11px] text-zinc-500">
                 {data.fleetSummary?.totalOpenFirewalls || 0} open 0.0.0.0/0 FW · Click to isolate risk
               </div>
             </button>
             <button
               type="button"
               onClick={() => setKpiFilter((v) => (v === 'ACTIVE_COMPUTE' ? 'ALL' : 'ACTIVE_COMPUTE'))}
-              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                 kpiFilter === 'ACTIVE_COMPUTE'
                   ? 'border-amber-500 bg-amber-500/15'
                   : 'border-blue-500/35 bg-blue-500/10 hover:border-amber-500/50'
               }`}
             >
-              <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">Active Fleet Compute</div>
-              <div className="text-xl font-extrabold text-blue-700 dark:text-blue-300 mt-0.5">
+              <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">Active Fleet Compute</div>
+              <div className="text-xl font-extrabold text-blue-700 dark:text-blue-300 mt-0.5 tabular-nums">
                 {data.fleetSummary?.totalRunningVms || 0} VMs · {data.fleetSummary?.totalCloudRun || 0} Run
               </div>
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-[11px] text-zinc-500">
                 {data.fleetSummary?.totalBuckets || 0} GCS · {data.fleetSummary?.totalSql || 0} SQL · Click to filter
               </div>
             </button>
           </div>
 
           {postureChartOption && (
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3">
-              <div className="flex items-center justify-between text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-4">
+              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
                 <span>Live Cross-Project Posture Comparison (0–100)</span>
                 {kpiFilter !== 'ALL' && (
                   <button
@@ -358,13 +358,13 @@ export default function MultiProjectFleetMatrix({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter project ID..."
-                className="pl-8 pr-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs w-56"
+                className="pl-8 pr-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs w-56"
               />
             </div>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1 text-xs font-semibold"
+              className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold"
             >
               <option value="POSTURE_ASC">Sort: Riskiest First</option>
               <option value="POSTURE_DESC">Sort: Healthiest First</option>
@@ -373,8 +373,8 @@ export default function MultiProjectFleetMatrix({
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
-            <table className="w-full text-left text-[11px]">
-              <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[10px]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 text-[11px]">
                 <tr>
                   <th className="px-3 py-2">Project ID</th>
                   <th className="px-3 py-2">Posture</th>
@@ -419,18 +419,18 @@ export default function MultiProjectFleetMatrix({
                         <div className="flex items-center gap-1.5">
                           <span>{p.projectId}</span>
                           {isActive && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[9px] font-extrabold">
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-extrabold">
                               ACTIVE
                             </span>
                           )}
                           {p.ok && p.latencyMs > 0 && (
-                            <span className="text-[9.5px] font-normal text-zinc-400">
+                            <span className="text-[11px] font-normal text-zinc-400">
                               {p.latencyMs}ms
                             </span>
                           )}
                         </div>
                         {!p.ok && p.error && (
-                          <div className="text-[10px] font-normal text-red-500 mt-0.5">
+                          <div className="text-[11px] font-normal text-red-500 mt-0.5">
                             {p.error}
                           </div>
                         )}
@@ -468,7 +468,7 @@ export default function MultiProjectFleetMatrix({
                             <button
                               type="button"
                               onClick={() => onSelectProject(p.projectId)}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[11px] font-bold cursor-pointer"
                             >
                               <span>Switch</span>
                               <ArrowRight className="w-3 h-3" />
@@ -482,7 +482,7 @@ export default function MultiProjectFleetMatrix({
                                   `gcloud projects get-iam-policy ${p.projectId} --flatten="bindings[].members" --filter="bindings.role:(roles/owner OR roles/editor)" --format="table(bindings.role,bindings.members)" --quiet`
                                 )
                               }
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-bold cursor-pointer"
                             >
                               <Terminal className="w-3 h-3" />
                               <span>IAM</span>

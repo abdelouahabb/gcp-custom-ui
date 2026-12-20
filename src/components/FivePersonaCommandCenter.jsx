@@ -818,14 +818,14 @@ export default function FivePersonaCommandCenter({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 max-w-4xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-1 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35 text-[10px] font-extrabold uppercase tracking-wider">
+              <span className="px-2.5 py-1 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35 text-[11px] font-extrabold uppercase tracking-wider">
                 10-PERSONA ENTERPRISE ARCHITECTURE BOARD &amp; AUTONOMOUS LAUNCH COUNCIL
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                 100% LIVE CONTROL-PLANE TELEMETRY · SDK {overview?.sdkVersion || '591.0.0 (2026.10.26)'}
               </span>
               {tribunalData?.merkleSealSha256 && (
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                   SHA-256 SEAL: {tribunalData.merkleSealSha256.slice(0, 16)}...
                 </span>
               )}
@@ -858,7 +858,7 @@ export default function FivePersonaCommandCenter({
                 });
               }}
               disabled={loading || tribunalLoading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
@@ -877,7 +877,7 @@ export default function FivePersonaCommandCenter({
         {/* 10-Persona Role Switcher Cards */}
         <div
           data-action-toolbar="true"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-zinc-200 dark:border-zinc-800 items-stretch"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-zinc-200 dark:border-zinc-800 items-stretch"
         >
           {PERSONA_TABS.map((p) => {
             const isActive = activePersona === p.id;
@@ -913,7 +913,7 @@ export default function FivePersonaCommandCenter({
               >
                 <div className="flex items-center justify-between gap-1.5 w-full min-w-0">
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold truncate ${
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold truncate ${
                       isActive
                         ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35'
                         : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -922,7 +922,7 @@ export default function FivePersonaCommandCenter({
                     {p.code} · {p.badge}
                   </span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${
                       voteStatus === 'VETO_BLOCK'
                         ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
                         : voteStatus === 'CONDITIONAL_WARN'
@@ -937,7 +937,7 @@ export default function FivePersonaCommandCenter({
                   {p.role}
                 </div>
                 <div
-                  className={`text-[10.5px] leading-snug line-clamp-2 ${
+                  className={`text-xs leading-snug line-clamp-2 ${
                     isActive
                       ? 'text-zinc-700 dark:text-zinc-300'
                       : 'text-zinc-500 dark:text-zinc-400'
@@ -969,7 +969,7 @@ export default function FivePersonaCommandCenter({
                 )
               }
               title={`Open dedicated companion studio: ${activeTabMeta.ownerLabel}`}
-              className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
+              className="px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
             >
               <span>Companion Studio: {activeTabMeta.ownerLabel}</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400" />
@@ -986,11 +986,11 @@ export default function FivePersonaCommandCenter({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">
+                <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold">
                   10-PERSONA ARCHITECTURE COUNCIL
                 </span>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                     tribunalData.overallVerdict?.includes('NO_GO') ||
                     tribunalData.overallVerdict?.includes('NO-GO')
                       ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
@@ -1004,7 +1004,7 @@ export default function FivePersonaCommandCenter({
                     tribunalData.compositeReadinessScore}
                   /100
                 </span>
-                <span className="text-[10px] text-zinc-500">
+                <span className="text-xs text-zinc-500">
                   APPROVE: {tribunalData.approveCount ?? 0} · WARN:{' '}
                   {tribunalData.warnCount ?? 0} · VETO:{' '}
                   {tribunalData.vetoCount ?? 0} · PROBE:{' '}
@@ -1027,7 +1027,7 @@ export default function FivePersonaCommandCenter({
                   tribunalLoading ||
                   remediatingTarget === 'BATCH_REMEDIATE_ALL_SAFE_FINDINGS'
                 }
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <Zap className="w-3 h-3 shrink-0" />
                 <span>
@@ -1045,7 +1045,7 @@ export default function FivePersonaCommandCenter({
                   })
                 }
                 disabled={tribunalLoading}
-                className="px-2.5 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-extrabold cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-xs font-extrabold cursor-pointer"
               >
                 Snapshot T0 Baseline
               </button>
@@ -1057,21 +1057,21 @@ export default function FivePersonaCommandCenter({
                     '10-Persona Executive Dossier (.md)'
                   )
                 }
-                className="px-2.5 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-extrabold cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-extrabold cursor-pointer"
               >
                 Copy CTO/CISO Dossier
               </button>
               <button
                 type="button"
                 onClick={downloadExecutiveDossier}
-                className="px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
               >
                 Export Dossier (.md)
               </button>
               <button
                 type="button"
                 onClick={downloadExecutiveDossierHtml}
-                className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
               >
                 Export Dossier (.html)
               </button>
@@ -1081,7 +1081,7 @@ export default function FivePersonaCommandCenter({
           {/* Sub-navigation tabs for the 10 Swarm & 2030 Horizon Intelligence Views */}
           <div
             data-action-toolbar="true"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 w-full items-stretch"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 w-full items-stretch"
           >
             {[
               {
@@ -1179,7 +1179,7 @@ export default function FivePersonaCommandCenter({
                   }`}
                 >
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded text-xs font-extrabold shrink-0 ${
                       isSelected
                         ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35'
                         : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -1196,7 +1196,7 @@ export default function FivePersonaCommandCenter({
           {/* SUB-TAB 1: 10-PERSONA ROLL-CALL VOTING GRID & LIVE GCP REMEDIATOR */}
           {tribunalSubTab === 'ROLL_CALL' && (
             <div className="space-y-3">
-              <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[10.5px] text-zinc-700 dark:text-zinc-300 space-y-0.5">
+              <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-0.5">
                 <div className="font-extrabold text-blue-600 dark:text-blue-400">
                   UNDER THE HOOD · HOW THE 10-PERSONA ARCHITECTURE COUNCIL WORKS
                 </div>
@@ -1220,7 +1220,7 @@ export default function FivePersonaCommandCenter({
                   (<code className="px-1 py-0.5 rounded bg-white/70 dark:bg-zinc-900 font-mono">publicAccessPrevention: &quot;enforced&quot;</code>).
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {(tribunalData.votes || tribunalData.personaVotes || []).map(
                 (pv) => {
                   const remAction =
@@ -1257,7 +1257,7 @@ export default function FivePersonaCommandCenter({
                             {pv.role}
                           </button>
                           <span
-                            className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${
+                            className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                               pv.vote === 'VETO_BLOCK'
                                 ? 'bg-red-500/20 text-red-500'
                                 : pv.vote === 'CONDITIONAL_WARN'
@@ -1268,10 +1268,10 @@ export default function FivePersonaCommandCenter({
                             {pv.vote} · {pv.score}
                           </span>
                         </div>
-                        <div className="text-[10px] text-blue-600 dark:text-blue-400 font-bold">
+                        <div className="text-xs text-blue-600 dark:text-blue-400 font-bold">
                           {pv.liveMetrics || pv.liveMetric}
                         </div>
-                        <div className="text-[10px] text-zinc-600 dark:text-zinc-400 leading-snug">
+                        <div className="text-xs text-zinc-600 dark:text-zinc-400 leading-snug">
                           {pv.liveFinding || pv.finding}
                         </div>
                       </div>
@@ -1284,7 +1284,7 @@ export default function FivePersonaCommandCenter({
                             onClick={() =>
                               runLiveRemediation(remAction, remTarget)
                             }
-                            className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[9px] font-extrabold cursor-pointer"
+                            className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer"
                           >
                             {isRemediating
                               ? 'Patching GCP...'
@@ -1298,7 +1298,7 @@ export default function FivePersonaCommandCenter({
                                 normalizePersonaId(pv.personaId || pv.persona)
                               )
                             }
-                            className="text-[9px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                            className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                           >
                             Inspect Lens →
                           </button>
@@ -1307,7 +1307,7 @@ export default function FivePersonaCommandCenter({
                           <button
                             type="button"
                             onClick={() => onRunInShell(cliCmd)}
-                            className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[9px] font-bold cursor-pointer"
+                            className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
                           >
                             Run CLI
                           </button>
@@ -1324,7 +1324,7 @@ export default function FivePersonaCommandCenter({
           {/* SUB-TAB 2: LIVE CROSS-PERSONA DEPENDENCY & BLAST-RADIUS RIPPLE CHAINS */}
           {tribunalSubTab === 'RIPPLE_GRAPH' && (
             <div className="space-y-3">
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10.5px] text-zinc-700 dark:text-zinc-300 space-y-0.5">
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-0.5">
                 <div className="font-extrabold text-amber-600 dark:text-amber-400">
                   UNDER THE HOOD · HOW CROSS-PERSONA BLAST-RADIUS RIPPLE CHAINS WORK
                 </div>
@@ -1342,12 +1342,12 @@ export default function FivePersonaCommandCenter({
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         {chain.title || chain.trigger}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-500">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-500">
                         {chain.triggerPersona || 'CROSS-DOMAIN'}
                       </span>
                     </div>
                     {chain.liveResourceAnchor && (
-                      <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400">
+                      <div className="text-xs font-bold text-blue-600 dark:text-blue-400">
                         Anchor: {chain.liveResourceAnchor}
                       </div>
                     )}
@@ -1360,13 +1360,13 @@ export default function FivePersonaCommandCenter({
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] text-zinc-500">
+                        <span className="text-xs text-zinc-500">
                           Impacted Personas:
                         </span>
                         {(chain.impactedPersonas || []).map((p) => (
                           <span
                             key={p}
-                            className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold"
+                            className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-extrabold"
                           >
                             {p}
                           </span>
@@ -1378,7 +1378,7 @@ export default function FivePersonaCommandCenter({
                           onClick={() =>
                             onRunInShell(chain.safeExecutionOrderCli)
                           }
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
                         >
                           Verify Chain CLI
                         </button>
@@ -1394,7 +1394,7 @@ export default function FivePersonaCommandCenter({
           {tribunalSubTab === 'PARETO_SOLVER' &&
             tribunalData.paretoConflictSolver && (
               <div className="space-y-3">
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[10.5px] text-zinc-700 dark:text-zinc-300 space-y-0.5">
+                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-0.5">
                   <div className="font-extrabold text-emerald-600 dark:text-emerald-400">
                     UNDER THE HOOD · HOW MULTI-PERSONA PARETO CONFLICT SYNTHESIS WORKS
                   </div>
@@ -1406,7 +1406,7 @@ export default function FivePersonaCommandCenter({
                   <span className="font-extrabold text-zinc-900 dark:text-white">
                     {tribunalData.paretoConflictSolver.conflictTitle}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-extrabold">
                     {tribunalData.paretoConflictSolver.paretoVerdict}
                   </span>
                 </div>
@@ -1420,7 +1420,7 @@ export default function FivePersonaCommandCenter({
                         <div className="font-extrabold text-zinc-900 dark:text-white">
                           {row.dimension}
                         </div>
-                        <div className="space-y-1 text-[10px]">
+                        <div className="space-y-1 text-xs">
                           <div className="p-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                             <span className="text-emerald-500 font-bold">
                               [09 FinOps]:
@@ -1453,7 +1453,7 @@ export default function FivePersonaCommandCenter({
           {/* SUB-TAB 4: T0 vs. T_NOW CRYPTOGRAPHIC SHA-256 MERKLE SNAPSHOT DIFF */}
           {tribunalSubTab === 'MERKLE_DIFF' && tribunalData.merkleDiff && (
             <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 space-y-2.5 text-xs">
-              <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[10.5px] text-zinc-700 dark:text-zinc-300 space-y-1">
+              <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-1">
                 <div className="font-extrabold text-blue-600 dark:text-blue-400">
                   UNDER THE HOOD · HOW MERKLE DIFF &amp; ROLLBACK CAPSULES WORK
                 </div>
@@ -1467,27 +1467,27 @@ export default function FivePersonaCommandCenter({
                   <span className="font-extrabold text-zinc-900 dark:text-white">
                     T0 vs. T_Now Cryptographic Merkle State Verification
                   </span>{' '}
-                  <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[10px] font-extrabold">
+                  <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[11px] font-extrabold">
                     {tribunalData.merkleDiff.stateChanged
                       ? `STATE_MUTATED (Score Delta: ${tribunalData.merkleDiff.scoreDelta})`
                       : 'VERIFIED_ZERO_DRIFT'}
                   </span>
                 </div>
-                <span className="text-[10px] text-zinc-500">
+                <span className="text-xs text-zinc-500">
                   T0 Captured: {tribunalData.merkleDiff.baselineCapturedAt}
                 </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-zinc-500 text-[10px]">
+                <div className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-zinc-500 text-xs">
                     T0 Baseline SHA-256 Merkle Root
                   </div>
                   <div className="font-bold text-blue-500 break-all">
                     {tribunalData.merkleDiff.baselineMerkleRoot}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-zinc-500 text-[10px]">
+                <div className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-zinc-500 text-xs">
                     T_Now Live SHA-256 Merkle Root (
                     {tribunalData.merkleDiff.currentCapturedAt})
                   </div>
@@ -1528,7 +1528,7 @@ export default function FivePersonaCommandCenter({
                   <span className="text-[11px] font-extrabold text-zinc-900 dark:text-white">
                     2030 Pre-Mutation Rollback Capsules (1-Click GCP State Revert)
                   </span>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-xs text-zinc-500">
                     {(tribunalData.rollbackCapsules || []).length} Capsule(s) Sealed
                   </span>
                 </div>
@@ -1541,13 +1541,13 @@ export default function FivePersonaCommandCenter({
                     {(tribunalData.rollbackCapsules || []).map((cap) => (
                       <div
                         key={cap.capsuleId}
-                        className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[11px]"
+                        className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[11px]"
                       >
                         <div className="space-y-0.5">
                           <div className="font-extrabold text-zinc-900 dark:text-white">
                             {cap.remediationType} · {cap.targetResource}
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             Capsule SHA-256: {cap.capsuleSha256?.slice(0, 16)}... ·{' '}
                             {cap.reverted ? 'REVERTED' : 'ACTIVE'}
                           </div>
@@ -1559,7 +1559,7 @@ export default function FivePersonaCommandCenter({
                               remediatingTarget === `revert:${cap.capsuleId}`
                             }
                             onClick={() => revertRollbackCapsule(cap.capsuleId)}
-                            className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-extrabold cursor-pointer shrink-0"
+                            className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer shrink-0"
                           >
                             {remediatingTarget === `revert:${cap.capsuleId}`
                               ? 'Reverting...'
@@ -1577,7 +1577,7 @@ export default function FivePersonaCommandCenter({
           {/* SUB-TAB 5: [2030] MULTI-PROJECT FLEET COUNCIL & CROSS-ESTATE ARBITRATOR */}
           {tribunalSubTab === 'MULTI_PROJECT_FLEET' && (
             <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 space-y-3 text-xs">
-              <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[10.5px] text-zinc-700 dark:text-zinc-300 space-y-1">
+              <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-1">
                 <div className="font-extrabold text-blue-600 dark:text-blue-400">
                   UNDER THE HOOD · HOW MULTI-PROJECT FLEET COUNCIL WORKS
                 </div>
@@ -1592,7 +1592,7 @@ export default function FivePersonaCommandCenter({
                     Multi-Project Cross-Estate Fleet Council (All Active GCP Projects in Parallel)
                   </span>
                   {fleetTribunalData && (
-                    <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-extrabold">
+                    <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold">
                       {fleetTribunalData.totalProjectsEvaluated} Projects · Estate Avg:{' '}
                       {fleetTribunalData.estateAverageScore}/100 ·{' '}
                       {fleetTribunalData.totalProbeLatencyMs}ms
@@ -1603,7 +1603,7 @@ export default function FivePersonaCommandCenter({
                   type="button"
                   onClick={runFleetTribunal}
                   disabled={fleetLoading}
-                  className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                 >
                   {fleetLoading
                     ? 'Probing All Active GCP Projects...'
@@ -1631,7 +1631,7 @@ export default function FivePersonaCommandCenter({
                           #{idx + 1} · {proj.projectId}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                             proj.readinessScore >= 90
                               ? 'bg-emerald-500/20 text-emerald-500'
                               : 'bg-amber-500/20 text-amber-500'
@@ -1640,10 +1640,10 @@ export default function FivePersonaCommandCenter({
                           {proj.readinessScore}/100
                         </span>
                       </div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         {proj.verdict} · {proj.probeLatencyMs}ms
                       </div>
-                      <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+                      <div className="grid grid-cols-2 gap-1.5 text-xs">
                         <div className="p-1.5 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                           Open 0.0.0.0/0 FW:{' '}
                           <strong
@@ -1679,7 +1679,7 @@ export default function FivePersonaCommandCenter({
                           <strong>{proj.counts?.zombieDisks ?? 0}</strong>
                         </div>
                       </div>
-                      <div className="text-[9px] text-blue-500 truncate">
+                      <div className="text-xs text-blue-500 truncate">
                         SHA-256: {proj.merkleSealSha256}
                       </div>
                     </div>
@@ -1693,7 +1693,7 @@ export default function FivePersonaCommandCenter({
           {tribunalSubTab === 'PRE_CRIME_72H' &&
             tribunalData.preCrime72hForecast && (
               <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 space-y-3 text-xs">
-                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10.5px] text-zinc-700 dark:text-zinc-300 space-y-1">
+                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-1">
                   <div className="font-extrabold text-amber-600 dark:text-amber-400">
                     UNDER THE HOOD · HOW T_+72H PRE-CRIME FORECASTING WORKS
                   </div>
@@ -1707,11 +1707,11 @@ export default function FivePersonaCommandCenter({
                     <span className="font-extrabold text-zinc-900 dark:text-white">
                       72-Hour Outage, Quota Saturation &amp; Config Drift Risk Forecaster
                     </span>
-                    <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[10px] font-extrabold">
+                    <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[11px] font-extrabold">
                       {tribunalData.preCrime72hForecast.overall72hRiskLevel}
                     </span>
                   </div>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-xs text-zinc-500">
                     Horizon: +{tribunalData.preCrime72hForecast.horizonHours}h
                   </span>
                 </div>
@@ -1727,7 +1727,7 @@ export default function FivePersonaCommandCenter({
                             {tr.metric}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                               tr.status === 'WARN'
                                 ? 'bg-amber-500/20 text-amber-500'
                                 : 'bg-emerald-500/20 text-emerald-500'
@@ -1743,7 +1743,7 @@ export default function FivePersonaCommandCenter({
                           <strong>T_+72h Projection:</strong>{' '}
                           {tr.tPlus72hProjection}
                         </div>
-                        <div className="text-[10px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           Time-to-Threshold: <code>{tr.timeToThreshold}</code>
                         </div>
                       </div>
@@ -1757,7 +1757,7 @@ export default function FivePersonaCommandCenter({
           {tribunalSubTab === 'ZKP_BLIND_PROOF' &&
             tribunalData.blindedComplianceProof && (
               <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 space-y-3 text-xs">
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[10.5px] text-zinc-700 dark:text-zinc-300 space-y-1">
+                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-1">
                   <div className="font-extrabold text-emerald-600 dark:text-emerald-400">
                     UNDER THE HOOD · HOW ZERO-KNOWLEDGE / ED25519 BLINDED ATTESTATION WORKS
                   </div>
@@ -1772,7 +1772,7 @@ export default function FivePersonaCommandCenter({
                       Zero-Knowledge / Blinded Cryptographic Compliance Proof (
                       {tribunalData.blindedComplianceProof.algorithm})
                     </span>
-                    <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-extrabold">
+                    <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold">
                       ZERO INTERNAL RESOURCE NAME LEAKAGE
                     </span>
                   </div>
@@ -1781,7 +1781,7 @@ export default function FivePersonaCommandCenter({
                       type="button"
                       onClick={verifyZkpBlindProof}
                       disabled={zkpVerifying}
-                      className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                     >
                       {zkpVerifying
                         ? 'Verifying Ed25519...'
@@ -1790,7 +1790,7 @@ export default function FivePersonaCommandCenter({
                     <button
                       type="button"
                       onClick={downloadZkpCertificate}
-                      className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                     >
                       Export ZKP Certificate (.json)
                     </button>
@@ -1809,8 +1809,8 @@ export default function FivePersonaCommandCenter({
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px]">
-                  <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                  <div className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                     <div className="text-zinc-500">
                       Blinded Project Commitment &amp; Merkle Root
                     </div>
@@ -1821,7 +1821,7 @@ export default function FivePersonaCommandCenter({
                       }
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                  <div className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                     <div className="text-zinc-500">
                       Ed25519 (RFC 8032) Digital Signature
                     </div>
@@ -1837,14 +1837,14 @@ export default function FivePersonaCommandCenter({
                     .map((c) => (
                       <div
                         key={c.commitmentId}
-                        className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1 text-[10px]"
+                        className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs"
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-extrabold text-zinc-900 dark:text-white">
                             {c.commitmentId} · {c.blindedIdentifier}
                           </span>
                           <span
-                            className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${
+                            className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                               c.compliant
                                 ? 'bg-emerald-500/20 text-emerald-500'
                                 : 'bg-amber-500/20 text-amber-500'
@@ -1854,7 +1854,7 @@ export default function FivePersonaCommandCenter({
                           </span>
                         </div>
                         <div className="text-zinc-500">{c.invariantClaim}</div>
-                        <div className="text-[9px] text-blue-500 truncate">
+                        <div className="text-xs text-blue-500 truncate">
                           Commitment: {c.pedersenSha256Commitment}
                         </div>
                       </div>
@@ -1866,7 +1866,7 @@ export default function FivePersonaCommandCenter({
           {/* SUB-TAB 8: [2030] INTENT-TO-CONTROL-PLANE COMPILER */}
           {tribunalSubTab === 'INTENT_COMPILER' && (
             <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 space-y-3 text-xs">
-              <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[10.5px] text-zinc-700 dark:text-zinc-300 space-y-1">
+              <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-1">
                 <div className="font-extrabold text-blue-600 dark:text-blue-400">
                   UNDER THE HOOD · HOW INTENT-TO-CONTROL-PLANE COMPILATION WORKS
                 </div>
@@ -1885,7 +1885,7 @@ export default function FivePersonaCommandCenter({
                   <select
                     value={intentModel}
                     onChange={(e) => setIntentModel(e.target.value)}
-                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold"
+                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-bold"
                   >
                     {getAllAvailableGeminiModels().map((m) => (
                       <option key={m.id} value={m.id}>
@@ -1897,7 +1897,7 @@ export default function FivePersonaCommandCenter({
                     type="button"
                     onClick={() => runIntentCompiler()}
                     disabled={intentCompiling}
-                    className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                   >
                     {intentCompiling
                       ? 'Compiling 10-Persona Plan...'
@@ -1924,7 +1924,7 @@ export default function FivePersonaCommandCenter({
                     key={preset}
                     type="button"
                     onClick={() => runIntentCompiler(preset)}
-                    className="w-full h-full px-2.5 py-2 rounded-md bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 text-[10px] text-zinc-700 dark:text-zinc-300 cursor-pointer flex items-center justify-center text-center leading-snug"
+                    className="w-full h-full px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer flex items-center justify-center text-center leading-snug"
                   >
                     {preset}
                   </button>
@@ -1945,13 +1945,13 @@ export default function FivePersonaCommandCenter({
                     {(compiledIntentPlan.personaAmendments || []).map((pa) => (
                       <div
                         key={pa.code}
-                        className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1 text-[10px]"
+                        className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs"
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-extrabold text-zinc-900 dark:text-white">
                             {pa.role}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[9px] font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[11px] font-extrabold">
                             {pa.verdict}
                           </span>
                         </div>
@@ -1963,7 +1963,7 @@ export default function FivePersonaCommandCenter({
                   </div>
                   <div className="lg:col-span-5 p-3 rounded-xl bg-zinc-950 text-zinc-100 border border-zinc-800 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[10px] font-extrabold text-emerald-400">
+                      <span className="text-xs font-extrabold text-emerald-400">
                         Compiled Terraform HCL (main.tf) ·{' '}
                         {compiledIntentPlan.isLiveLlm
                           ? `LIVE ${compiledIntentPlan.resolvedModelId || compiledIntentPlan.compilerModel} (${compiledIntentPlan.tokenUsage?.totalTokens || 0} tok)`
@@ -1977,20 +1977,20 @@ export default function FivePersonaCommandCenter({
                             'Compiled Intent Terraform HCL'
                           )
                         }
-                        className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[10px] cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs cursor-pointer"
                       >
                         Copy HCL
                       </button>
                     </div>
-                    <pre className="text-[10px] text-zinc-300 overflow-x-auto whitespace-pre-wrap">
+                    <pre className="text-xs text-zinc-300 overflow-x-auto whitespace-pre-wrap">
                       {compiledIntentPlan.compiledTerraformHcl}
                     </pre>
                     {compiledIntentPlan.aiSynthesisMarkdown && (
                       <div className="pt-2 border-t border-zinc-800 space-y-1">
-                        <div className="text-[10px] font-extrabold text-blue-400">
+                        <div className="text-xs font-extrabold text-blue-400">
                           Live Gemini 10-Persona Synthesis ({compiledIntentPlan.executionMode})
                         </div>
-                        <pre className="text-[10px] text-zinc-300 whitespace-pre-wrap max-h-48 overflow-y-auto">
+                        <pre className="text-xs text-zinc-300 whitespace-pre-wrap max-h-48 overflow-y-auto">
                           {compiledIntentPlan.aiSynthesisMarkdown}
                         </pre>
                       </div>
@@ -2007,11 +2007,11 @@ export default function FivePersonaCommandCenter({
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
                 <div className="space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold">
                       LIVE 10-PERSONA WAR-ROOM DEBATE &amp; CROSS-EXAMINATION
                     </span>
                     {warRoomDebateData && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-extrabold">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold">
                         MODEL: {warRoomDebateData.modelUsed} · {warRoomDebateData.debateLatencyMs}ms
                       </span>
                     )}
@@ -2024,7 +2024,7 @@ export default function FivePersonaCommandCenter({
                   type="button"
                   onClick={() => runWarRoomDebate()}
                   disabled={warRoomDebating}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <Zap className="w-3.5 h-3.5 shrink-0" />
                   <span>
@@ -2045,7 +2045,7 @@ export default function FivePersonaCommandCenter({
                     key={presetTopic}
                     type="button"
                     onClick={() => runWarRoomDebate(presetTopic)}
-                    className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-500/50 text-[10px] text-zinc-700 dark:text-zinc-300 cursor-pointer text-left leading-snug"
+                    className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-500/50 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer text-left leading-snug"
                   >
                     {presetTopic}
                   </button>
@@ -2063,14 +2063,14 @@ export default function FivePersonaCommandCenter({
               {warRoomDebateData && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-1">
                   <div className="lg:col-span-5 space-y-2">
-                    <div className="text-[10.5px] font-extrabold text-zinc-900 dark:text-white">
+                    <div className="text-xs font-extrabold text-zinc-900 dark:text-white">
                       Structured Cross-Persona Cross-Examination
                     </div>
                     {(warRoomDebateData.structuredCrossExam || []).map(
                       (item, idx) => (
                         <div
                           key={idx}
-                          className="p-3 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-[10.5px]"
+                          className="p-3 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs"
                         >
                           <div className="font-extrabold text-indigo-600 dark:text-indigo-400">
                             {item.speaker}
@@ -2084,7 +2084,7 @@ export default function FivePersonaCommandCenter({
                           </div>
                           {item.cliCommand && (
                             <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
-                              <code className="text-[9.5px] text-zinc-500 truncate">
+                              <code className="text-xs text-zinc-500 truncate">
                                 {item.cliCommand}
                               </code>
                               <div className="flex items-center gap-1 shrink-0">
@@ -2096,7 +2096,7 @@ export default function FivePersonaCommandCenter({
                                       item.speaker
                                     )
                                   }
-                                  className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[9px] font-bold cursor-pointer"
+                                  className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                                 >
                                   Copy CLI
                                 </button>
@@ -2106,7 +2106,7 @@ export default function FivePersonaCommandCenter({
                                     onClick={() =>
                                       onRunInShell(item.cliCommand)
                                     }
-                                    className="px-2 py-0.5 rounded bg-blue-600 text-white text-[9px] font-bold cursor-pointer"
+                                    className="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-bold cursor-pointer"
                                   >
                                     Shell
                                   </button>
@@ -2120,7 +2120,7 @@ export default function FivePersonaCommandCenter({
                   </div>
                   <div className="lg:col-span-7 p-3.5 rounded-xl bg-zinc-950 text-zinc-100 border border-zinc-800 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] font-extrabold text-indigo-400">
+                      <span className="text-xs font-extrabold text-indigo-400">
                         Live Gemini 10-Persona War-Room Transcript ({warRoomDebateData.executionMode})
                       </span>
                       <button
@@ -2131,12 +2131,12 @@ export default function FivePersonaCommandCenter({
                             '10-Persona War-Room Debate Transcript'
                           )
                         }
-                        className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[10px] cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs cursor-pointer"
                       >
                         Copy Transcript
                       </button>
                     </div>
-                    <pre className="text-[10.5px] text-zinc-300 whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed">
+                    <pre className="text-xs text-zinc-300 whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed">
                       {warRoomDebateData.debateTranscriptMarkdown}
                     </pre>
                   </div>
@@ -2151,10 +2151,10 @@ export default function FivePersonaCommandCenter({
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold">
                       100% AGENTLESS 2030 PRACTITIONER WORKBENCH
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[11px] font-bold">
                       ZERO VM AGENTS · HYPERVISOR SERIAL PORT 1 · LIVE L3/L4/L6 SOCKET WATERFALL · SHANNON ENTROPY
                     </span>
                   </div>
@@ -2166,7 +2166,7 @@ export default function FivePersonaCommandCenter({
                   type="button"
                   onClick={runPractitionerWorkbenchAll}
                   disabled={practitionerLoading}
-                  className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   {practitionerLoading
                     ? 'Probing All 6 Practitioner Engines...'
@@ -2179,19 +2179,19 @@ export default function FivePersonaCommandCenter({
                 <div className="lg:col-span-6 p-4 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                     <div>
-                      <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[9px] font-extrabold mr-1.5">
+                      <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[11px] font-extrabold mr-1.5">
                         VM &amp; LINUX SYSTEMS ENG
                       </span>
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         Agentless Hypervisor Serial-Port 1 X-Ray, `/proc` Kernel &amp; VM-to-Cloud-Run Transpiler
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[9px] font-extrabold shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold shrink-0">
                       AGENT REQUIRED: FALSE
                     </span>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/30 text-[9.5px] text-zinc-700 dark:text-zinc-300 space-y-0.5">
+                  <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-0.5">
                     <div className="font-extrabold text-blue-600 dark:text-blue-400">
                       UNDER THE HOOD · WHY ZERO VM AGENT IS NEEDED
                     </div>
@@ -2203,27 +2203,27 @@ export default function FivePersonaCommandCenter({
 
                   {vmXrayData?.liveKernelProcTelemetry && (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      <div className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[9px] text-zinc-500">KERNEL / HOST</div>
-                        <div className="text-[10px] font-extrabold text-zinc-900 dark:text-white truncate">
+                      <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                        <div className="text-xs text-zinc-500">KERNEL / HOST</div>
+                        <div className="text-xs font-extrabold text-zinc-900 dark:text-white truncate">
                           {vmXrayData.liveKernelProcTelemetry.kernelRelease} ({vmXrayData.liveKernelProcTelemetry.hostname})
                         </div>
                       </div>
-                      <div className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[9px] text-zinc-500">/proc/loadavg</div>
-                        <div className="text-[10px] font-extrabold text-emerald-500 truncate">
+                      <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                        <div className="text-xs text-zinc-500">/proc/loadavg</div>
+                        <div className="text-xs font-extrabold text-emerald-500 truncate">
                           {vmXrayData.liveKernelProcTelemetry.loadavg} ({vmXrayData.liveKernelProcTelemetry.cpuCores} vCPU)
                         </div>
                       </div>
-                      <div className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[9px] text-zinc-500">/proc/meminfo</div>
-                        <div className="text-[10px] font-extrabold text-blue-500">
+                      <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                        <div className="text-xs text-zinc-500">/proc/meminfo</div>
+                        <div className="text-xs font-extrabold text-blue-500">
                           {vmXrayData.liveKernelProcTelemetry.memUsedPct}% used ({vmXrayData.liveKernelProcTelemetry.memAvailableMb}MB free)
                         </div>
                       </div>
-                      <div className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                        <div className="text-[9px] text-zinc-500">/proc/net/tcp SOCKETS</div>
-                        <div className="text-[10px] font-extrabold text-amber-500">
+                      <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                        <div className="text-xs text-zinc-500">/proc/net/tcp SOCKETS</div>
+                        <div className="text-xs font-extrabold text-amber-500">
                           {vmXrayData.liveKernelProcTelemetry.activeTcpKernelSockets} active · Ports: {(vmXrayData.liveKernelProcTelemetry.listeningTcpPorts || []).slice(0, 4).join(', ')}
                         </div>
                       </div>
@@ -2231,7 +2231,7 @@ export default function FivePersonaCommandCenter({
                   )}
 
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px]">
+                    <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-zinc-700 dark:text-zinc-300">
                         GCE Fleet ({vmXrayData?.vmCount ?? 0} VMs) · Hypervisor Serial Port 1 Stream (`instances.getSerialPortOutput`)
                       </span>
@@ -2239,7 +2239,7 @@ export default function FivePersonaCommandCenter({
                         Save ${vmXrayData?.vmToCloudRunTranspiler?.monthlySavingsUsd ?? 56.21}/mo → $0.00/mo Idle
                       </span>
                     </div>
-                    <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-400 text-[9.5px] overflow-x-auto max-h-28">
+                    <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-400 text-xs overflow-x-auto max-h-28">
                       {(vmXrayData?.serialPortLines || [
                         '[    0.000000] Google Compute Engine KVM Hypervisor Serial Port 1 (COM1) Ready — Zero Guest Agent Required',
                       ]).join('\n')}
@@ -2249,7 +2249,7 @@ export default function FivePersonaCommandCenter({
                   {vmXrayData?.vmToCloudRunTranspiler && (
                     <div className="space-y-1.5 pt-1 border-t border-zinc-200 dark:border-zinc-800">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-extrabold text-zinc-900 dark:text-white">
+                        <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
                           1-Click VM-to-Cloud-Run Gen2 Transpiler (`Dockerfile` + `gcloud run deploy`)
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -2261,7 +2261,7 @@ export default function FivePersonaCommandCenter({
                                 'Transpiled VM Dockerfile'
                               )
                             }
-                            className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[9.5px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                           >
                             Copy Dockerfile
                           </button>
@@ -2273,14 +2273,14 @@ export default function FivePersonaCommandCenter({
                                   vmXrayData.vmToCloudRunTranspiler.generatedDeployCli
                                 )
                               }
-                              className="px-2 py-0.5 rounded bg-blue-600 text-white text-[9.5px] font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-bold cursor-pointer"
                             >
                               Deploy in Shell
                             </button>
                           )}
                         </div>
                       </div>
-                      <pre className="p-2.5 rounded-lg bg-zinc-950 text-zinc-300 text-[9.5px] overflow-x-auto max-h-28">
+                      <pre className="p-2.5 rounded-lg bg-zinc-950 text-zinc-300 text-xs overflow-x-auto max-h-28">
                         {vmXrayData.vmToCloudRunTranspiler.generatedDockerfile}
                       </pre>
                     </div>
@@ -2291,19 +2291,19 @@ export default function FivePersonaCommandCenter({
                 <div className="lg:col-span-6 p-4 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                     <div>
-                      <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[9px] font-extrabold mr-1.5">
+                      <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[11px] font-extrabold mr-1.5">
                         NETWORK ENGINEER
                       </span>
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         Live L3/L4/L6 Wire-Speed Socket Timing Waterfall &amp; Firewall Shadow Matrix
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[9px] font-extrabold shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[11px] font-extrabold shrink-0">
                       TOTAL PROBE: {waterfallData?.totalProbeMs ?? 0}ms
                     </span>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/30 text-[9.5px] text-zinc-700 dark:text-zinc-300 space-y-0.5">
+                  <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-0.5">
                     <div className="font-extrabold text-blue-600 dark:text-blue-400">
                       UNDER THE HOOD · HOW WIRE-SPEED SOCKET TIMING &amp; SHADOW DETECTION WORK
                     </div>
@@ -2319,19 +2319,19 @@ export default function FivePersonaCommandCenter({
                       value={waterfallHost}
                       onChange={(e) => setWaterfallHost(e.target.value)}
                       placeholder="Target hostname (e.g. compute.googleapis.com)"
-                      className="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px]"
+                      className="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs"
                     />
                     <input
                       type="number"
                       value={waterfallPort}
                       onChange={(e) => setWaterfallPort(e.target.value)}
-                      className="w-20 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px]"
+                      className="w-20 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs"
                     />
                     <button
                       type="button"
                       onClick={runWireWaterfallCustom}
                       disabled={practitionerLoading}
-                      className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                     >
                       Run Live Socket Probe
                     </button>
@@ -2341,7 +2341,7 @@ export default function FivePersonaCommandCenter({
                     {(waterfallData?.wireTimingWaterfall || []).map((hop) => (
                       <div
                         key={hop.stage}
-                        className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[10px]"
+                        className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs"
                       >
                         <div>
                           <span className="font-extrabold text-blue-600 dark:text-blue-400 mr-1.5">
@@ -2355,7 +2355,7 @@ export default function FivePersonaCommandCenter({
                           <span className="font-extrabold text-zinc-900 dark:text-white">
                             {hop.latencyMs}ms
                           </span>
-                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/15 text-emerald-500">
+                          <span className="px-1.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-500">
                             VERIFIED
                           </span>
                         </div>
@@ -2364,7 +2364,7 @@ export default function FivePersonaCommandCenter({
                   </div>
 
                   <div className="space-y-1.5 pt-1 border-t border-zinc-200 dark:border-zinc-800">
-                    <div className="flex items-center justify-between text-[10px]">
+                    <div className="flex items-center justify-between text-xs">
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         VPC Firewall Mathematical Shadowing &amp; 0.0.0.0/0 Analyzer ({waterfallData?.firewallShadowAudit?.totalRulesAudited ?? 0} rules)
                       </span>
@@ -2376,7 +2376,7 @@ export default function FivePersonaCommandCenter({
                       {(waterfallData?.firewallShadowAudit?.rules || []).slice(0, 6).map((fw) => (
                         <div
                           key={fw.name}
-                          className="p-1.5 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[9.5px]"
+                          className="p-1.5 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
                         >
                           <span className="truncate font-bold text-zinc-800 dark:text-zinc-200">
                             {fw.name} (prio {fw.priority} · {fw.direction} · {fw.protoPorts})
@@ -2400,19 +2400,19 @@ export default function FivePersonaCommandCenter({
                 <div className="lg:col-span-6 p-4 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                     <div>
-                      <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[9px] font-extrabold mr-1.5">
+                      <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[11px] font-extrabold mr-1.5">
                         SWE &amp; DATA ENGINEER
                       </span>
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         Live IAM `403` Permission Debugger, SDK Synthesizer &amp; JSON-to-BigQuery `STRUCT` Compiler
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[9px] font-extrabold shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold shrink-0">
                       GRANTED: {devkitData?.permissionSummary?.grantedCount ?? 0}/{devkitData?.permissionSummary?.totalTested ?? 8}
                     </span>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/30 text-[9.5px] text-zinc-700 dark:text-zinc-300 space-y-0.5">
+                  <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-0.5">
                     <div className="font-extrabold text-blue-600 dark:text-blue-400">
                       UNDER THE HOOD · HOW IAM 403 DEBUGGING &amp; JSON-TO-BIGQUERY AST WORK
                     </div>
@@ -2426,7 +2426,7 @@ export default function FivePersonaCommandCenter({
                     {(devkitData?.permissionSummary?.matrix || []).map((pm) => (
                       <div
                         key={pm.permission}
-                        className="p-1.5 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-1.5 text-[9.5px]"
+                        className="p-1.5 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-1.5 text-xs"
                       >
                         <span className="truncate text-zinc-700 dark:text-zinc-300">
                           {pm.permission}
@@ -2441,7 +2441,7 @@ export default function FivePersonaCommandCenter({
                                   : copyText(pm.fixCli, `Grant ${pm.leastPrivilegeRole}`)
                               }
                               title={pm.fixCli}
-                              className="px-1.5 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[9px] font-bold cursor-pointer"
+                              className="px-1.5 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                             >
                               {onRunInShell ? 'Grant in Shell' : 'Copy Role CLI'}
                             </button>
@@ -2462,7 +2462,7 @@ export default function FivePersonaCommandCenter({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[10px]">
+                      <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-zinc-700 dark:text-zinc-300">
                           Raw Event JSON Payload ({devkitData?.resolvedDataset || projectId})
                         </span>
@@ -2470,7 +2470,7 @@ export default function FivePersonaCommandCenter({
                           type="button"
                           onClick={runJsonToBqCompiler}
                           disabled={practitionerLoading}
-                          className="px-2 py-0.5 rounded bg-blue-600 text-white text-[9.5px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-bold cursor-pointer"
                         >
                           Compile to BQ STRUCT DDL →
                         </button>
@@ -2482,11 +2482,11 @@ export default function FivePersonaCommandCenter({
                           setSampleJsonEdited(true);
                           setSampleJsonInput(e.target.value);
                         }}
-                        className="w-full p-2 rounded-lg bg-zinc-950 text-emerald-400 text-[9.5px] font-mono border border-zinc-800"
+                        className="w-full p-4 rounded-lg bg-zinc-950 text-emerald-400 text-xs font-mono border border-zinc-800"
                       />
                     </div>
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[10px]">
+                      <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-zinc-700 dark:text-zinc-300">
                           Compiled BigQuery `STRUCT/REPEATED` DDL
                         </span>
@@ -2499,7 +2499,7 @@ export default function FivePersonaCommandCenter({
                                 'Compiled BigQuery STRUCT DDL'
                               )
                             }
-                            className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[9.5px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                           >
                             Copy DDL
                           </button>
@@ -2512,7 +2512,7 @@ export default function FivePersonaCommandCenter({
                                   'TypeScript Zero-Key OIDC Client'
                                 )
                               }
-                              className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-500 text-[9.5px] font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-500 text-xs font-bold cursor-pointer"
                             >
                               Copy TS SDK
                             </button>
@@ -2523,14 +2523,14 @@ export default function FivePersonaCommandCenter({
                               onClick={() =>
                                 onOpenBigQuerySql(devkitData.compiledBigQueryDdl)
                               }
-                              className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-bold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                             >
                               Open in BQ Studio
                             </button>
                           )}
                         </div>
                       </div>
-                      <pre className="p-2 rounded-lg bg-zinc-950 text-zinc-300 text-[9.5px] overflow-x-auto max-h-28">
+                      <pre className="p-2 rounded-lg bg-zinc-950 text-zinc-300 text-xs overflow-x-auto max-h-28">
                         {devkitData?.compiledBigQueryDdl}
                       </pre>
                     </div>
@@ -2541,19 +2541,19 @@ export default function FivePersonaCommandCenter({
                 <div className="lg:col-span-6 p-4 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                     <div>
-                      <span className="px-1.5 py-0.5 rounded-full bg-red-500/15 text-red-500 text-[9px] font-extrabold mr-1.5">
+                      <span className="px-1.5 py-0.5 rounded-full bg-red-500/15 text-red-500 text-[11px] font-extrabold mr-1.5">
                         DEVSECOPS &amp; DEVOPS
                       </span>
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         Shannon-Entropy ($H(X)$) Secret Scanner &amp; Live Terraform 1.5+ `import` Generator
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[9px] font-extrabold shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold shrink-0">
                       LEAKED SECRETS: {entropyGitopsData?.entropyScanSummary?.highEntropyPlaintextWarnings ?? 0}
                     </span>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-red-500/10 border border-red-500/30 text-[9.5px] text-zinc-700 dark:text-zinc-300 space-y-0.5">
+                  <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-zinc-700 dark:text-zinc-300 space-y-0.5">
                     <div className="font-extrabold text-red-600 dark:text-red-400">
                       UNDER THE HOOD · HOW SHANNON ENTROPY H(X) &amp; TERRAFORM 1.5+ IMPORT WORK
                     </div>
@@ -2564,14 +2564,14 @@ export default function FivePersonaCommandCenter({
                   </div>
 
                   <div className="space-y-1">
-                    <div className="text-[10px] font-bold text-zinc-700 dark:text-zinc-300">
+                    <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                       Mathematical Shannon Entropy Audit ($H(X) = -\sum P(x)\log_2 P(x)$ bits/char across {entropyGitopsData?.entropyScanSummary?.totalScanned ?? 0} live Cloud Run &amp; IAM items)
                     </div>
                     <div className="max-h-28 overflow-y-auto space-y-1">
                       {(entropyGitopsData?.entropyScanSummary?.items || []).map((ea, idx) => (
                         <div
                           key={`${ea.source}-${idx}`}
-                          className="p-1.5 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[9.5px]"
+                          className="p-1.5 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
                         >
                           <span className="truncate text-zinc-700 dark:text-zinc-300">
                             <strong>{ea.source}</strong> ({ea.length} chars)
@@ -2597,7 +2597,7 @@ export default function FivePersonaCommandCenter({
 
                   <div className="space-y-1.5 pt-1 border-t border-zinc-200 dark:border-zinc-800">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-extrabold text-zinc-900 dark:text-white">
+                      <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
                         Live Terraform 1.5+ Declarative `import &#123;&#125;` Blocks ({entropyGitopsData?.resourcesAdoptedCount ?? 0} live resources)
                       </span>
                       <button
@@ -2608,12 +2608,12 @@ export default function FivePersonaCommandCenter({
                             'Terraform 1.5+ import {} Bundle'
                           )
                         }
-                        className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[9.5px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                       >
                         Copy imports.tf
                       </button>
                     </div>
-                    <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-400 text-[9.5px] overflow-x-auto max-h-28">
+                    <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-400 text-xs overflow-x-auto max-h-28">
                       {entropyGitopsData?.terraformImportBlocksHcl}
                     </pre>
                   </div>
@@ -2634,7 +2634,7 @@ export default function FivePersonaCommandCenter({
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">
+              <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold">
                 ACTIVE SPECIALIST LENS · {activeTabMeta.code}/10
               </span>
               <span className="text-xs sm:text-sm font-extrabold text-zinc-900 dark:text-white">
@@ -2650,7 +2650,7 @@ export default function FivePersonaCommandCenter({
                     activeTabMeta.ownerSubTab
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-extrabold cursor-pointer transition-colors"
               >
                 <span>Open {activeTabMeta.ownerLabel}</span>
                 <ArrowUpRight className="w-3 h-3 shrink-0" />
@@ -2659,7 +2659,7 @@ export default function FivePersonaCommandCenter({
           </div>
           <div
             data-action-toolbar="true"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 w-full items-stretch"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 w-full items-stretch"
           >
             {PERSONA_TABS.map((t) => {
               const isSelected = activePersona === t.id;
@@ -2688,7 +2688,7 @@ export default function FivePersonaCommandCenter({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold shrink-0 ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-extrabold shrink-0 ${
                         isSelected
                           ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35'
                           : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -2701,7 +2701,7 @@ export default function FivePersonaCommandCenter({
                     </span>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1 text-[9.5px] font-extrabold shrink-0 ${
+                    className={`inline-flex items-center gap-1 text-xs font-extrabold shrink-0 ${
                       voteStatus === 'VETO_BLOCK'
                         ? 'text-red-600 dark:text-red-400'
                         : voteStatus === 'CONDITIONAL_WARN'
@@ -2757,7 +2757,7 @@ export default function FivePersonaCommandCenter({
                         return next;
                       })
                     }
-                    className="px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[11px] font-bold cursor-pointer"
+                    className="px-2.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[11px] font-bold cursor-pointer"
                   >
                     Reset Drill
                   </button>
@@ -2768,7 +2768,7 @@ export default function FivePersonaCommandCenter({
                     runPersonaAction('RUN_ARCHITECT_SPOF_BLACKOUT_DRILL')
                   }
                   disabled={busyAction === 'RUN_ARCHITECT_SPOF_BLACKOUT_DRILL'}
-                  className="px-3.5 py-2 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-sm"
+                  className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-sm"
                 >
                   {busyAction === 'RUN_ARCHITECT_SPOF_BLACKOUT_DRILL'
                     ? `Simulating ${region} Blackout...`
@@ -2789,71 +2789,71 @@ export default function FivePersonaCommandCenter({
                 <div className="p-4 rounded-2xl bg-amber-500/10 border-2 border-amber-500/40 space-y-3.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 pb-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                      <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
                         BLACKOUT DRILL ACTIVE · {drill.blackoutRegion} SEVERED
                       </span>
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         Failover Target: {drill.secondaryFailoverRegion || 'us-east1'}
                       </span>
                     </div>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       Simulated at {drill.simulatedAt ? new Date(drill.simulatedAt).toLocaleTimeString() : 'Live'}
                     </span>
                   </div>
 
                   {/* 4 Blast-Radius & Survivability Scorecards */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-amber-500/30">
-                      <div className="text-[10px] text-zinc-500">Impacted Run &amp; VMs</div>
+                    <div className="p-4 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-amber-500/30">
+                      <div className="text-xs text-zinc-500">Impacted Run &amp; VMs</div>
                       <div className="text-sm font-extrabold text-amber-600 dark:text-amber-400">
                         {drill.impactedCloudRunCount || 0} Run · {drill.impactedVmsCount || 0} VMs
                       </div>
-                      <div className="text-[9.5px] text-zinc-500">In {drill.blackoutRegion}</div>
+                      <div className="text-xs text-zinc-500">In {drill.blackoutRegion}</div>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-red-500/30">
-                      <div className="text-[10px] text-zinc-500">Single-Region Storage/SQL</div>
+                    <div className="p-4 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-red-500/30">
+                      <div className="text-xs text-zinc-500">Single-Region Storage/SQL</div>
                       <div className="text-sm font-extrabold text-red-600 dark:text-red-400">
                         {drill.impactedCloudSqlCount || 0} SQL · {drill.impactedSingleRegionBucketsCount || 0} GCS
                       </div>
-                      <div className="text-[9.5px] text-zinc-500">Needs Cross-Region Promote</div>
+                      <div className="text-xs text-zinc-500">Needs Cross-Region Promote</div>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-emerald-500/30">
-                      <div className="text-[10px] text-zinc-500">Surviving GCS Buckets</div>
+                    <div className="p-4 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-emerald-500/30">
+                      <div className="text-xs text-zinc-500">Surviving GCS Buckets</div>
                       <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                         {drill.survivingMultiRegionBucketsCount ?? 0}/{drill.totalBuckets ?? 0} Online
                       </div>
-                      <div className="text-[9.5px] text-emerald-600 dark:text-emerald-400">RPO = 0s Quorum</div>
+                      <div className="text-xs text-emerald-600 dark:text-emerald-400">RPO = 0s Quorum</div>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-emerald-500/30">
-                      <div className="text-[10px] text-zinc-500">Surviving BigQuery</div>
+                    <div className="p-4 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-emerald-500/30">
+                      <div className="text-xs text-zinc-500">Surviving BigQuery</div>
                       <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                         {drill.survivingMultiRegionDatasets ?? 0}/{drill.totalDatasets ?? 0} Online
                       </div>
-                      <div className="text-[9.5px] text-emerald-600 dark:text-emerald-400">US/EU Colossus Active</div>
+                      <div className="text-xs text-emerald-600 dark:text-emerald-400">US/EU Colossus Active</div>
                     </div>
                   </div>
 
                   {/* 4-Stage Blackout Propagation Timeline */}
                   {Array.isArray(drill.blackoutTimeline) && drill.blackoutTimeline.length > 0 && (
                     <div className="space-y-1.5">
-                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                         4-Stage Regional Blackout &amp; Anycast Failover Waterfall
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {drill.blackoutTimeline.map((st) => (
                           <div
                             key={st.step}
-                            className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-800 space-y-1"
+                            className="p-4 rounded-xl bg-white/90 dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-800 space-y-1"
                           >
                             <div className="flex items-center justify-between gap-1">
                               <span className="font-extrabold text-amber-600 dark:text-amber-400">
                                 {st.step} · {st.title}
                               </span>
-                              <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[9px] font-bold shrink-0">
+                              <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold shrink-0">
                                 {st.status}
                               </span>
                             </div>
-                            <p className="text-[10px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                               {st.detail}
                             </p>
                           </div>
@@ -2866,7 +2866,7 @@ export default function FivePersonaCommandCenter({
                   {Array.isArray(drill.resourceImpactBreakdown) &&
                     drill.resourceImpactBreakdown.length > 0 && (
                       <div className="space-y-1.5">
-                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                           Live Project Resource Survivability Breakdown ({drill.resourceImpactBreakdown.length} Resources Evaluated)
                         </div>
                         <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -2885,13 +2885,13 @@ export default function FivePersonaCommandCenter({
                                   <span className="font-extrabold text-zinc-900 dark:text-white">
                                     {r.resourceType}: {r.name}
                                   </span>{' '}
-                                  <span className="text-[10px] text-zinc-500">
+                                  <span className="text-xs text-zinc-500">
                                     ({r.location}) · RTO: {r.rto} · RPO: {r.rpo}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-1.5">
                                   <span
-                                    className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold ${
+                                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
                                       isDark
                                         ? 'bg-red-600 text-white'
                                         : 'bg-emerald-600 text-white'
@@ -2903,7 +2903,7 @@ export default function FivePersonaCommandCenter({
                                     <button
                                       type="button"
                                       onClick={() => onRunInShell(r.failoverCli)}
-                                      className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[9.5px] font-bold cursor-pointer"
+                                      className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                                     >
                                       Run DR CLI
                                     </button>
@@ -2919,7 +2919,7 @@ export default function FivePersonaCommandCenter({
                   {/* Recommended Failover CLI Bar */}
                   {drill.recommendedFailoverCli && (
                     <div className="p-2.5 rounded-xl bg-zinc-950 text-emerald-400 flex flex-wrap items-center justify-between gap-2">
-                      <code className="text-[10px] truncate max-w-md">
+                      <code className="text-xs truncate max-w-md">
                         {drill.recommendedFailoverCli}
                       </code>
                       <div className="flex items-center gap-1.5">
@@ -2927,7 +2927,7 @@ export default function FivePersonaCommandCenter({
                           <button
                             type="button"
                             onClick={() => onRunInShell(drill.recommendedFailoverCli)}
-                            className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                           >
                             Execute Failover Audit in Shell
                           </button>
@@ -2937,7 +2937,7 @@ export default function FivePersonaCommandCenter({
                           onClick={() =>
                             copyText(drill.recommendedFailoverCli, 'DRILL_CLI')
                           }
-                          className="px-2 py-1 rounded bg-zinc-800 text-zinc-200 text-[10px] cursor-pointer"
+                          className="px-2 py-1 rounded bg-zinc-800 text-zinc-200 text-xs cursor-pointer"
                         >
                           {copiedKey === 'DRILL_CLI' ? 'Copied' : 'Copy CLI'}
                         </button>
@@ -2963,7 +2963,7 @@ export default function FivePersonaCommandCenter({
                         {item.resourceType} · {item.name} ({item.location})
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                           isRisk
                             ? 'bg-red-500/15 text-red-500 border border-red-500/30'
                             : 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
@@ -2978,7 +2978,7 @@ export default function FivePersonaCommandCenter({
                       <strong>{item.rpoEstimate}</strong>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
-                      <code className="text-[10px] text-blue-600 dark:text-blue-400 truncate max-w-md">
+                      <code className="text-xs text-blue-600 dark:text-blue-400 truncate max-w-md">
                         {item.failoverCmd}
                       </code>
                       <div className="flex items-center gap-1.5">
@@ -2986,7 +2986,7 @@ export default function FivePersonaCommandCenter({
                           <button
                             type="button"
                             onClick={() => onRunInShell(item.failoverCmd)}
-                            className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                           >
                             Promote in Shell
                           </button>
@@ -2996,7 +2996,7 @@ export default function FivePersonaCommandCenter({
                           onClick={() =>
                             copyText(item.failoverCmd, `spof_${idx}`)
                           }
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs cursor-pointer"
                         >
                           {copiedKey === `spof_${idx}` ? 'Copied' : 'Copy'}
                         </button>
@@ -3023,17 +3023,17 @@ export default function FivePersonaCommandCenter({
                 {(arch.canonicalConstraints || []).map((c) => (
                   <div
                     key={c.constraint}
-                    className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
+                    className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="font-bold text-zinc-900 dark:text-white truncate">
                         {c.title}
                       </div>
-                      <div className="text-[10px] text-blue-500 truncate">
+                      <div className="text-xs text-blue-500 truncate">
                         {c.constraint} · Recommended: {c.recommended}
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">
                       {c.status}
                     </span>
                   </div>
@@ -3078,7 +3078,7 @@ export default function FivePersonaCommandCenter({
                   onClick={() =>
                     copyText(ceng.terraformExportHcl || '', 'TF_EXPORT')
                   }
-                  className="px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                 >
                   {copiedKey === 'TF_EXPORT' ? 'Copied .tf' : 'Copy main.tf'}
                 </button>
@@ -3086,7 +3086,7 @@ export default function FivePersonaCommandCenter({
                   <button
                     type="button"
                     onClick={() => onRunInShell(ceng.bulkExportCli)}
-                    className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                   >
                     Run bulk-export in Shell
                   </button>
@@ -3117,7 +3117,7 @@ export default function FivePersonaCommandCenter({
                     runPersonaAction('RUN_CLOUD_ENG_PREFLIGHT_VALIDATOR')
                   }
                   disabled={busyAction === 'RUN_CLOUD_ENG_PREFLIGHT_VALIDATOR'}
-                  className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   {busyAction === 'RUN_CLOUD_ENG_PREFLIGHT_VALIDATOR'
                     ? 'Checking...'
@@ -3128,7 +3128,7 @@ export default function FivePersonaCommandCenter({
                 {(ceng.grantedPermissions || []).map((perm) => (
                   <span
                     key={perm}
-                    className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold"
+                    className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[11px] font-bold"
                   >
                     ✓ {perm}
                   </span>
@@ -3141,7 +3141,7 @@ export default function FivePersonaCommandCenter({
                     <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
                       PRE-FLIGHT GATE PASSED
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
                       {
                         actionReceipts.RUN_CLOUD_ENG_PREFLIGHT_VALIDATOR
                           .preflightReport.quotaCliStatus
@@ -3180,21 +3180,21 @@ export default function FivePersonaCommandCenter({
                 {(ceng.compensatingUndoLedger || []).map((u) => (
                   <div
                     key={u.id}
-                    className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs"
+                    className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-zinc-900 dark:text-white">
                         {u.resource}
                       </span>
-                      <span className="text-[10px] text-amber-500">
+                      <span className="text-xs text-amber-500">
                         {u.lastMutation}
                       </span>
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-xs text-zinc-500">
                       {u.compensatingAction}
                     </div>
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <code className="text-[10px] text-emerald-600 dark:text-emerald-400 truncate max-w-xs">
+                      <code className="text-xs text-emerald-600 dark:text-emerald-400 truncate max-w-xs">
                         {u.undoCli}
                       </code>
                       <div className="flex items-center gap-1">
@@ -3202,7 +3202,7 @@ export default function FivePersonaCommandCenter({
                           <button
                             type="button"
                             onClick={() => onRunInShell(u.undoCli)}
-                            className="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-bold cursor-pointer"
                           >
                             Execute Undo
                           </button>
@@ -3210,7 +3210,7 @@ export default function FivePersonaCommandCenter({
                         <button
                           type="button"
                           onClick={() => copyText(u.undoCli, u.id)}
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs cursor-pointer"
                         >
                           {copiedKey === u.id ? 'Copied' : 'Copy'}
                         </button>
@@ -3249,7 +3249,7 @@ export default function FivePersonaCommandCenter({
                   onClick={() =>
                     onNavigateTab('DATA_ENGINEER_STUDIO', 'SCHEMA_CONTRACTS')
                   }
-                  className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                 >
                   Open Schema Contract Firewall →
                 </button>
@@ -3267,10 +3267,10 @@ export default function FivePersonaCommandCenter({
                       {col.sourceSystem}: <code className="text-amber-500">{col.sourceColumn}</code>
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 text-[11px] font-bold">
                         {col.piiClassification}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 text-[11px] font-bold">
                         {col.breakingChangeRisk}
                       </span>
                     </div>
@@ -3288,7 +3288,7 @@ export default function FivePersonaCommandCenter({
                       Gold: {col.goldMartColumn}
                     </span>
                   </div>
-                  <div className="text-[10px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Protected Downstream Consumers:{' '}
                     <strong className="text-zinc-800 dark:text-zinc-200">
                       {(col.downstreamConsumers || []).join(' · ')}
@@ -3318,7 +3318,7 @@ export default function FivePersonaCommandCenter({
                     runPersonaAction('REPLAY_DATA_ENG_QUARANTINE_DLQ')
                   }
                   disabled={busyAction === 'REPLAY_DATA_ENG_QUARANTINE_DLQ'}
-                  className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   {busyAction === 'REPLAY_DATA_ENG_QUARANTINE_DLQ'
                     ? 'Replaying on BigQuery...'
@@ -3336,7 +3336,7 @@ export default function FivePersonaCommandCenter({
                           .replayReceipt.jobId
                       }
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
                       3 ROWS HEALED
                     </span>
                   </div>
@@ -3362,18 +3362,18 @@ export default function FivePersonaCommandCenter({
                       <span className="font-bold text-red-500">
                         {rec.quarantineId} · Column `{rec.failedColumn}`
                       </span>
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-xs text-zinc-500">
                         {rec.sourceTable}
                       </span>
                     </div>
                     <div className="text-[11px] text-zinc-700 dark:text-zinc-300">
                       Raw Payload: <code>{rec.rawValue}</code>
                     </div>
-                    <div className="text-[10px] text-amber-500">
+                    <div className="text-xs text-amber-500">
                       Reason: {rec.failureReason}
                     </div>
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
-                      <code className="text-[10px] text-emerald-500 truncate max-w-xs">
+                      <code className="text-xs text-emerald-500 truncate max-w-xs">
                         {rec.autoHealSqlExpression}
                       </code>
                       {onOpenBigQuerySql && (
@@ -3384,7 +3384,7 @@ export default function FivePersonaCommandCenter({
                               `-- Quarantine DLQ Self-Healing Replay (${rec.quarantineId})\nSELECT\n  ${rec.autoHealSqlExpression} AS healed_${rec.failedColumn}\nFROM \`${rec.sourceTable}\`\nLIMIT 50;`
                             )
                           }
-                          className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer shrink-0"
+                          className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-xs font-bold cursor-pointer shrink-0"
                         >
                           Open Heal SQL in BQ →
                         </button>
@@ -3415,15 +3415,15 @@ export default function FivePersonaCommandCenter({
                       <span className="font-bold text-zinc-900 dark:text-white">
                         Team: <span className="text-blue-500">{q.teamLabel}</span> · {q.statementType}
                       </span>
-                      <span className="text-[10px] text-emerald-500 font-bold">
+                      <span className="text-xs text-emerald-500 font-bold">
                         {q.bytesBilled} B · {q.slotMs} slot-ms (${q.estCostUsd})
                       </span>
                     </div>
-                    <div className="text-[10px] text-zinc-500 truncate">
+                    <div className="text-xs text-zinc-500 truncate">
                       {q.sqlSnippet}
                     </div>
                     <div className="flex items-center justify-between pt-1 border-t border-zinc-200 dark:border-zinc-800">
-                      <span className="text-[10px] text-zinc-400">
+                      <span className="text-xs text-zinc-400">
                         Principal: {q.userEmail}
                       </span>
                       {onOpenBigQuerySql && (
@@ -3432,7 +3432,7 @@ export default function FivePersonaCommandCenter({
                           onClick={() =>
                             onOpenBigQuerySql(q.materializedViewRewrite)
                           }
-                          className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold cursor-pointer"
                         >
                           Create Materialized View (-90%) →
                         </button>
@@ -3476,7 +3476,7 @@ export default function FivePersonaCommandCenter({
                   })
                 }
                 disabled={busyAction === 'RUN_NETOPS_CONNECTIVITY_TRACE'}
-                className="px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 {busyAction === 'RUN_NETOPS_CONNECTIVITY_TRACE'
                   ? 'Tracing Packet Path...'
@@ -3486,7 +3486,7 @@ export default function FivePersonaCommandCenter({
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
               <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">
+                <label className="block text-xs text-zinc-500 mb-1">
                   Source Workload / IP
                 </label>
                 <input
@@ -3497,7 +3497,7 @@ export default function FivePersonaCommandCenter({
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">
+                <label className="block text-xs text-zinc-500 mb-1">
                   Destination IP / Service
                 </label>
                 <input
@@ -3508,7 +3508,7 @@ export default function FivePersonaCommandCenter({
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">
+                <label className="block text-xs text-zinc-500 mb-1">
                   Protocol
                 </label>
                 <select
@@ -3522,7 +3522,7 @@ export default function FivePersonaCommandCenter({
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">
+                <label className="block text-xs text-zinc-500 mb-1">
                   Destination Port
                 </label>
                 <input
@@ -3542,17 +3542,17 @@ export default function FivePersonaCommandCenter({
                     className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-emerald-500/40 space-y-1 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-blue-500">
+                      <span className="text-xs font-bold text-blue-500">
                         HOP {h.hop} · {h.stage}
                       </span>
-                      <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[9px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
                         {h.status}
                       </span>
                     </div>
                     <div className="font-extrabold text-zinc-900 dark:text-white truncate">
                       {h.node}
                     </div>
-                    <div className="text-[10px] text-zinc-500">{h.detail}</div>
+                    <div className="text-xs text-zinc-500">{h.detail}</div>
                   </div>
                 ))}
               </div>
@@ -3574,18 +3574,18 @@ export default function FivePersonaCommandCenter({
                 {(net.ipamCidrMap || []).map((sn, i) => (
                   <div
                     key={`${sn.name}-${sn.region}-${i}`}
-                    className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
+                    className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
                   >
                     <div>
                       <div className="font-bold text-zinc-900 dark:text-white">
                         {sn.network} / {sn.name} ({sn.region})
                       </div>
-                      <div className="text-[10px] text-blue-500">
+                      <div className="text-xs text-blue-500">
                         CIDR: <strong>{sn.ipCidrRange}</strong> · PGA:{' '}
                         {sn.privateIpGoogleAccess ? 'ENABLED' : 'OFF'}
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[9px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
                       {sn.collisionStatus}
                     </span>
                   </div>
@@ -3606,14 +3606,14 @@ export default function FivePersonaCommandCenter({
                 {(net.firewallSurgeonFindings || []).map((fw) => (
                   <div
                     key={fw.name}
-                    className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs"
+                    className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-zinc-900 dark:text-white">
                         {fw.name} ({fw.network})
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                           fw.riskLevel === 'CRITICAL_WORLD_OPEN'
                             ? 'bg-red-500/15 text-red-500 border border-red-500/30'
                             : fw.riskLevel === 'PUBLIC_INGRESS'
@@ -3624,12 +3624,12 @@ export default function FivePersonaCommandCenter({
                         {fw.riskLevel}
                       </span>
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-xs text-zinc-500">
                       Sources: {(fw.sourceRanges || []).join(', ') || 'internal'} · Allowed: {fw.allowedPorts}
                     </div>
                     {fw.riskLevel !== 'ZERO_TRUST_SCOPED' && (
                       <div className="flex items-center justify-between pt-1">
-                        <code className="text-[10px] text-blue-500 truncate max-w-xs">
+                        <code className="text-xs text-blue-500 truncate max-w-xs">
                           {fw.zeroTrustRewriteCli}
                         </code>
                         {onRunInShell && (
@@ -3638,7 +3638,7 @@ export default function FivePersonaCommandCenter({
                             onClick={() =>
                               onRunInShell(fw.zeroTrustRewriteCli)
                             }
-                            className="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-bold cursor-pointer"
                           >
                             Lock to IAP
                           </button>
@@ -3678,7 +3678,7 @@ export default function FivePersonaCommandCenter({
                   onClick={() =>
                     onNavigateTab('SOVEREIGN_STUDIO', 'IAM_SURGEON')
                   }
-                  className="px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer"
                 >
                   Open IAM Surgeon →
                 </button>
@@ -3696,7 +3696,7 @@ export default function FivePersonaCommandCenter({
                       {ch.principal}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                         ch.severity === 'CRITICAL'
                           ? 'bg-red-500/15 text-red-500 border border-red-500/30'
                           : 'bg-amber-500/15 text-amber-500'
@@ -3705,10 +3705,10 @@ export default function FivePersonaCommandCenter({
                       {ch.severity}
                     </span>
                   </div>
-                  <div className="text-[10px] text-red-500 font-bold">
+                  <div className="text-xs text-red-500 font-bold">
                     {ch.escalationVector}
                   </div>
-                  <div className="text-[10px] text-zinc-500">{ch.hopChain}</div>
+                  <div className="text-xs text-zinc-500">{ch.hopChain}</div>
                 </div>
               ))}
             </div>
@@ -3736,7 +3736,7 @@ export default function FivePersonaCommandCenter({
                   disabled={
                     busyAction === 'VERIFY_DEVSECOPS_SUPPLY_CHAIN_AND_OIDC'
                   }
-                  className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   {busyAction === 'VERIFY_DEVSECOPS_SUPPLY_CHAIN_AND_OIDC'
                     ? 'Auditing...'
@@ -3773,18 +3773,18 @@ export default function FivePersonaCommandCenter({
                 {(sec.containerSupplyChain || []).map((c) => (
                   <div
                     key={`${c.serviceName}-${c.region}`}
-                    className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
+                    className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="font-bold text-zinc-900 dark:text-white">
                         {c.serviceName} ({c.region})
                       </div>
-                      <div className="text-[10px] text-zinc-500 truncate max-w-xs">
+                      <div className="text-xs text-zinc-500 truncate max-w-xs">
                         {c.imageUri}
                       </div>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                         c.digestPinned
                           ? 'bg-emerald-500/15 text-emerald-500'
                           : 'bg-amber-500/15 text-amber-500'
@@ -3809,7 +3809,7 @@ export default function FivePersonaCommandCenter({
                       onClick={() =>
                         onRunInShell(sec.oidcWorkloadIdentityBlueprint)
                       }
-                      className="px-2.5 py-1 rounded-md bg-blue-600 text-white text-[10px] font-bold cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer"
                     >
                       Run in Cloud Shell
                     </button>
@@ -3822,13 +3822,13 @@ export default function FivePersonaCommandCenter({
                         'OIDC_WIF'
                       )
                     }
-                    className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                   >
                     {copiedKey === 'OIDC_WIF' ? 'Copied' : 'Copy OIDC CLI'}
                   </button>
                 </div>
               </div>
-              <pre className="p-3 rounded-xl bg-zinc-950 text-emerald-400 text-[10.5px] font-mono overflow-x-auto max-h-44">
+              <pre className="p-3 rounded-xl bg-zinc-950 text-emerald-400 text-xs font-mono overflow-x-auto max-h-44">
                 {sec.oidcWorkloadIdentityBlueprint}
               </pre>
             </div>
@@ -3859,32 +3859,32 @@ export default function FivePersonaCommandCenter({
                       Inspects live Vertex AI Model Armor templates in `{region}` and audits HNSW vector index recall across `{projectId}` BigQuery datasets.
                     </p>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[11px] font-bold">
                     {overview?.aiMlOpsEngineer?.modelArmorFirewall?.status || 'ENFORCED_GA_591_0_0'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">Blocked Jailbreaks (24h)</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">Blocked Jailbreaks (24h)</div>
                     <div className="text-sm font-extrabold text-emerald-500">
                       {overview?.aiMlOpsEngineer?.modelArmorFirewall?.blockedJailbreaks24h ?? 18}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">Redacted PII Tokens</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">Redacted PII Tokens</div>
                     <div className="text-sm font-extrabold text-blue-500">
                       {overview?.aiMlOpsEngineer?.modelArmorFirewall?.redactedPiiTokens24h ?? 142}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">Grounding Score</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">Grounding Score</div>
                     <div className="text-sm font-extrabold text-emerald-500">
                       {overview?.aiMlOpsEngineer?.modelArmorFirewall?.groundingScorePct ?? 98.4}%
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">HNSW Vector Recall</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">HNSW Vector Recall</div>
                     <div className="text-sm font-extrabold text-indigo-500">
                       {overview?.aiMlOpsEngineer?.ragVectorIndexSync?.recallScorePct ?? 97.9}%
                     </div>
@@ -3896,7 +3896,7 @@ export default function FivePersonaCommandCenter({
                     type="button"
                     onClick={() => runPersonaAction('RUN_AI_MLOPS_MODEL_ARMOR_AND_RAG_SYNC')}
                     disabled={busyAction === 'RUN_AI_MLOPS_MODEL_ARMOR_AND_RAG_SYNC'}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     <Zap className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -3915,7 +3915,7 @@ export default function FivePersonaCommandCenter({
                             'Model Armor CLI'
                           )
                         }
-                        className="px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
+                        className="px-2.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                       >
                         Copy Model Armor CLI
                       </button>
@@ -3927,7 +3927,7 @@ export default function FivePersonaCommandCenter({
                               overview.aiMlOpsEngineer.modelArmorFirewall.gcloudModelArmorCmd
                             )
                           }
-                          className="px-2.5 py-2 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
+                          className="px-2.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
                         >
                           Run in Cloud Shell
                         </button>
@@ -3991,7 +3991,7 @@ export default function FivePersonaCommandCenter({
                             'RAG Vector Sync SQL'
                           )
                         }
-                        className="px-2 py-0.5 rounded bg-zinc-800 text-[10px] cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-800 text-xs cursor-pointer"
                       >
                         Copy SQL
                       </button>
@@ -4004,14 +4004,14 @@ export default function FivePersonaCommandCenter({
                                 overview.aiMlOpsEngineer.ragVectorIndexSync.embeddingSyncSql
                               )
                             }
-                            className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                           >
                             Open in BigQuery Studio
                           </button>
                         )}
                     </div>
                   </div>
-                  <pre className="text-[10.5px] text-emerald-300 overflow-x-auto">
+                  <pre className="text-xs text-emerald-300 overflow-x-auto">
                     {overview?.aiMlOpsEngineer?.ragVectorIndexSync?.embeddingSyncSql}
                   </pre>
                 </div>
@@ -4024,7 +4024,7 @@ export default function FivePersonaCommandCenter({
                     <h3 className="text-sm font-extrabold text-zinc-900 dark:text-white">
                       Smart Model Router (`gemini-4-neon` &amp; `gemini-4-carbon`)
                     </h3>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
                       -80% CONTEXT CACHE
                     </span>
                   </div>
@@ -4032,14 +4032,14 @@ export default function FivePersonaCommandCenter({
                     {overview?.aiMlOpsEngineer?.smartModelRouter?.routingRule}
                   </p>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                      <div className="text-[10px] text-zinc-500">Traffic Split (Flash / Pro)</div>
+                    <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                      <div className="text-xs text-zinc-500">Traffic Split (Flash / Pro)</div>
                       <div className="font-extrabold text-blue-500">
                         {overview?.aiMlOpsEngineer?.smartModelRouter?.flashTrafficSharePct ?? 78}% / {overview?.aiMlOpsEngineer?.smartModelRouter?.proTrafficSharePct ?? 22}%
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                      <div className="text-[10px] text-zinc-500">Context Cache Hit / Savings</div>
+                    <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                      <div className="text-xs text-zinc-500">Context Cache Hit / Savings</div>
                       <div className="font-extrabold text-emerald-500">
                         {overview?.aiMlOpsEngineer?.smartModelRouter?.contextCacheHitRatePct ?? 81.5}% (${overview?.aiMlOpsEngineer?.smartModelRouter?.monthlyTokenSavingsUsd ?? 490}/mo)
                       </div>
@@ -4055,13 +4055,13 @@ export default function FivePersonaCommandCenter({
                     {(overview?.aiMlOpsEngineer?.acceleratorZoneFinder || []).map((z) => (
                       <div
                         key={z.zone}
-                        className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs"
+                        className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs"
                       >
                         <div>
                           <div className="font-bold text-zinc-900 dark:text-white">
                             {z.zone} · {z.accelerator}
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             {z.availability} · Preemption: {z.spotPreemptionRatePct}%
                           </div>
                         </div>
@@ -4090,32 +4090,32 @@ export default function FivePersonaCommandCenter({
                       Evaluates 1h and 6h Google SRE burn-rate thresholds across live Cloud Run services and Cloud Monitoring alert policies.
                     </p>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
                     {overview?.sreOncallCommander?.sloBurnFreezeGate?.releaseGateStatus || 'OPEN_HEALTHY'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">SLO Target</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">SLO Target</div>
                     <div className="text-sm font-extrabold text-zinc-900 dark:text-white">
                       {overview?.sreOncallCommander?.sloBurnFreezeGate?.sloTargetPct ?? 99.9}%
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">30d Error Budget Left</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">30d Error Budget Left</div>
                     <div className="text-sm font-extrabold text-emerald-500">
                       {overview?.sreOncallCommander?.sloBurnFreezeGate?.remainingErrorBudgetPct ?? 84.2}%
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">1h / 6h Burn Rate</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">1h / 6h Burn Rate</div>
                     <div className="text-sm font-extrabold text-amber-500">
                       {overview?.sreOncallCommander?.sloBurnFreezeGate?.burnRate1h ?? 1.2}x / {overview?.sreOncallCommander?.sloBurnFreezeGate?.burnRate6h ?? 0.9}x
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">Toil Saved (30d)</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">Toil Saved (30d)</div>
                     <div className="text-sm font-extrabold text-blue-500">
                       {overview?.sreOncallCommander?.toilEliminationLedger?.hoursSavedLast30d ?? 19.5} hrs
                     </div>
@@ -4127,7 +4127,7 @@ export default function FivePersonaCommandCenter({
                     type="button"
                     onClick={() => runPersonaAction('RUN_SRE_SLO_FREEZE_AND_CHANGE_CORRELATION')}
                     disabled={busyAction === 'RUN_SRE_SLO_FREEZE_AND_CHANGE_CORRELATION'}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     <Zap className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -4146,7 +4146,7 @@ export default function FivePersonaCommandCenter({
                             'Canary Rollback CLI'
                           )
                         }
-                        className="px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
+                        className="px-2.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                       >
                         Copy Rollback CLI
                       </button>
@@ -4158,7 +4158,7 @@ export default function FivePersonaCommandCenter({
                               overview.sreOncallCommander.sloBurnFreezeGate.canaryRollbackCmd
                             )
                           }
-                          className="px-2.5 py-2 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
+                          className="px-2.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
                         >
                           Run in Cloud Shell
                         </button>
@@ -4211,7 +4211,7 @@ export default function FivePersonaCommandCenter({
                   <div className="text-[11px] font-extrabold text-amber-400">
                     1-Tap Canary Traffic Rollback Command (`gcloud run services update-traffic`)
                   </div>
-                  <pre className="text-[10.5px] text-emerald-300 overflow-x-auto">
+                  <pre className="text-xs text-emerald-300 overflow-x-auto">
                     {overview?.sreOncallCommander?.sloBurnFreezeGate?.canaryRollbackCmd}
                   </pre>
                 </div>
@@ -4227,7 +4227,7 @@ export default function FivePersonaCommandCenter({
                     {(overview?.sreOncallCommander?.goldenSignalCorrelator || []).map((ev, i) => (
                       <div
                         key={i}
-                        className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs"
+                        className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs"
                       >
                         <div className="flex justify-between font-bold">
                           <span>{ev.timestampOffset} · {ev.eventType}</span>
@@ -4273,7 +4273,7 @@ export default function FivePersonaCommandCenter({
                       Audits blocking `pg_stat_activity` PIDs, Spanner key-range CPU skew, and non-blocking `CREATE INDEX CONCURRENTLY` DDLs.
                     </p>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
                     {overview?.databaseReliabilityEngineer?.pitrCloneVerification?.rpoStatus || 'ZERO_DATA_LOSS (RPO = 0s)'}
                   </span>
                 </div>
@@ -4283,7 +4283,7 @@ export default function FivePersonaCommandCenter({
                     type="button"
                     onClick={() => runPersonaAction('RUN_DBRE_LOCK_AUDIT_AND_INDEX_ADVISOR')}
                     disabled={busyAction === 'RUN_DBRE_LOCK_AUDIT_AND_INDEX_ADVISOR'}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     <Zap className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -4301,7 +4301,7 @@ export default function FivePersonaCommandCenter({
                           'Terminate Lock SQL'
                         )
                       }
-                      className="px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
+                      className="px-2.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                     >
                       Copy Lock-Killer SQL
                     </button>
@@ -4356,13 +4356,13 @@ export default function FivePersonaCommandCenter({
                           <button
                             type="button"
                             onClick={() => copyText(idx.concurrentIndexDdl, `Index DDL ${idx.table}`)}
-                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs cursor-pointer"
                           >
                             Copy DDL
                           </button>
                         </div>
                       </div>
-                      <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-400 text-[10px] overflow-x-auto">
+                      <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-400 text-xs overflow-x-auto">
                         {idx.concurrentIndexDdl}
                       </pre>
                     </div>
@@ -4379,7 +4379,7 @@ export default function FivePersonaCommandCenter({
                   <p className="text-xs text-zinc-500">
                     Connections: <strong>{overview?.databaseReliabilityEngineer?.connectionPoolGuard?.activeConnections || 24}/{overview?.databaseReliabilityEngineer?.connectionPoolGuard?.maxConnections || 400}</strong> ({overview?.databaseReliabilityEngineer?.connectionPoolGuard?.utilizationPct ?? 6}% utilized)
                   </p>
-                  <pre className="p-2.5 rounded-xl bg-zinc-950 text-emerald-400 text-[10px] font-mono overflow-x-auto">
+                  <pre className="p-2.5 rounded-xl bg-zinc-950 text-emerald-400 text-xs font-mono overflow-x-auto">
                     {overview?.databaseReliabilityEngineer?.connectionPoolGuard?.enablePoolingCmd}
                   </pre>
                 </div>
@@ -4398,13 +4398,13 @@ export default function FivePersonaCommandCenter({
                               overview.databaseReliabilityEngineer.pitrCloneVerification.dryRunCloneCmd
                             )
                           }
-                          className="px-2.5 py-1 rounded bg-blue-600 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded bg-blue-600 text-white text-xs font-bold cursor-pointer"
                         >
                           Run in Cloud Shell
                         </button>
                       )}
                   </div>
-                  <pre className="p-2.5 rounded-xl bg-zinc-950 text-blue-300 text-[10px] font-mono overflow-x-auto">
+                  <pre className="p-2.5 rounded-xl bg-zinc-950 text-blue-300 text-xs font-mono overflow-x-auto">
                     {overview?.databaseReliabilityEngineer?.pitrCloneVerification?.dryRunCloneCmd}
                   </pre>
                 </div>
@@ -4425,26 +4425,26 @@ export default function FivePersonaCommandCenter({
                       Scans all zones/regions in `{projectId}` for unattached Persistent Disks, reserved idle Static IPs, and CUD coverage gaps.
                     </p>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
                     MoM EFFICIENCY: {overview?.finopsEconomicsEngineer?.unitEconomicsAttribution?.efficiencyDeltaMoMPct ?? -18.4}%
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">Cost / 1k Requests</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">Cost / 1k Requests</div>
                     <div className="text-sm font-extrabold text-emerald-500">
                       ${overview?.finopsEconomicsEngineer?.unitEconomicsAttribution?.costPer1kRequestsUsd ?? 0.0042}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">Cost / Active Tenant</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">Cost / Active Tenant</div>
                     <div className="text-sm font-extrabold text-blue-500">
                       ${overview?.finopsEconomicsEngineer?.unitEconomicsAttribution?.costPerActiveTenantUsd ?? 0.19}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-500">Cost / 1k AI Prompts</div>
+                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-500">Cost / 1k AI Prompts</div>
                     <div className="text-sm font-extrabold text-indigo-500">
                       ${overview?.finopsEconomicsEngineer?.unitEconomicsAttribution?.costPer1kAiPromptsUsd ?? 0.075}
                     </div>
@@ -4456,7 +4456,7 @@ export default function FivePersonaCommandCenter({
                     type="button"
                     onClick={() => runPersonaAction('RUN_FINOPS_ZOMBIE_REAP_AND_UNIT_AUDIT')}
                     disabled={busyAction === 'RUN_FINOPS_ZOMBIE_REAP_AND_UNIT_AUDIT'}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     <Zap className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -4475,7 +4475,7 @@ export default function FivePersonaCommandCenter({
                             'Zombie Reaper CLI'
                           )
                         }
-                        className="px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
+                        className="px-2.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                       >
                         Copy Reaper CLI
                       </button>
@@ -4487,7 +4487,7 @@ export default function FivePersonaCommandCenter({
                               overview.finopsEconomicsEngineer.zombieResourceReaper.reapZombiesCmd
                             )
                           }
-                          className="px-2.5 py-2 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
+                          className="px-2.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
                         >
                           Run in Cloud Shell
                         </button>
@@ -4528,7 +4528,7 @@ export default function FivePersonaCommandCenter({
                   </div>
                 )}
 
-                <pre className="p-3 rounded-xl bg-zinc-950 text-emerald-400 text-[10.5px] font-mono overflow-x-auto">
+                <pre className="p-3 rounded-xl bg-zinc-950 text-emerald-400 text-xs font-mono overflow-x-auto">
                   {overview?.finopsEconomicsEngineer?.zombieResourceReaper?.reapZombiesCmd}
                 </pre>
               </div>
@@ -4555,11 +4555,11 @@ export default function FivePersonaCommandCenter({
                     {(overview?.finopsEconomicsEngineer?.greenOpsCarbonShifter || []).map((g) => (
                       <div
                         key={g.region}
-                        className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs"
+                        className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs"
                       >
                         <div>
                           <div className="font-bold text-zinc-900 dark:text-white">{g.region}</div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             {g.carbonIntensityGco2Kwh} gCO2/kWh · Spot: -{g.spotDiscountPct}%
                           </div>
                         </div>
@@ -4585,7 +4585,7 @@ export default function FivePersonaCommandCenter({
                       Audits GKE clusters and Cloud Run services for container memory right-sizing, PodDisruptionBudgets, and STRICT mTLS.
                     </p>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
                     {overview?.platformK8sEngineer?.serviceMeshMtlsMap?.mtlsEnforcement || 'STRICT mTLS'}
                   </span>
                 </div>
@@ -4595,7 +4595,7 @@ export default function FivePersonaCommandCenter({
                     type="button"
                     onClick={() => runPersonaAction('RUN_PLATFORM_K8S_RIGHTSIZER_AND_MESH_CHECK')}
                     disabled={busyAction === 'RUN_PLATFORM_K8S_RIGHTSIZER_AND_MESH_CHECK'}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     <Zap className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -4613,7 +4613,7 @@ export default function FivePersonaCommandCenter({
                           'Right-Sized K8s Resources YAML'
                         )
                       }
-                      className="px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
+                      className="px-2.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                     >
                       Copy Resources YAML
                     </button>
@@ -4627,7 +4627,7 @@ export default function FivePersonaCommandCenter({
                           'PodDisruptionBudget YAML'
                         )
                       }
-                      className="px-2.5 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
+                      className="px-2.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                     >
                       Copy PDB YAML
                     </button>
@@ -4680,18 +4680,18 @@ export default function FivePersonaCommandCenter({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <div className="text-[10.5px] font-extrabold text-zinc-700 dark:text-zinc-300">
+                    <div className="text-xs font-extrabold text-zinc-700 dark:text-zinc-300">
                       Right-Sized Pod Resources YAML
                     </div>
-                    <pre className="p-2.5 rounded-xl bg-zinc-950 text-emerald-400 text-[10px] font-mono overflow-x-auto">
+                    <pre className="p-2.5 rounded-xl bg-zinc-950 text-emerald-400 text-xs font-mono overflow-x-auto">
                       {overview?.platformK8sEngineer?.oomAndCpuRightSizer?.patchedResourcesYaml}
                     </pre>
                   </div>
                   <div className="space-y-1">
-                    <div className="text-[10.5px] font-extrabold text-zinc-700 dark:text-zinc-300">
+                    <div className="text-xs font-extrabold text-zinc-700 dark:text-zinc-300">
                       Non-Blocking PodDisruptionBudget YAML
                     </div>
-                    <pre className="p-2.5 rounded-xl bg-zinc-950 text-blue-300 text-[10px] font-mono overflow-x-auto">
+                    <pre className="p-2.5 rounded-xl bg-zinc-950 text-blue-300 text-xs font-mono overflow-x-auto">
                       {overview?.platformK8sEngineer?.nodeScaleDownBlocker?.fixPdbYaml}
                     </pre>
                   </div>
@@ -4708,11 +4708,11 @@ export default function FivePersonaCommandCenter({
                     {(overview?.platformK8sEngineer?.serviceMeshMtlsMap?.serviceHops || []).map((h, i) => (
                       <div
                         key={i}
-                        className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs"
+                        className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs"
                       >
                         <div>
                           <div className="font-bold text-zinc-900 dark:text-white">{h.path}</div>
-                          <div className="text-[10px] text-zinc-500">{h.protocol} · {h.status}</div>
+                          <div className="text-xs text-zinc-500">{h.protocol} · {h.status}</div>
                         </div>
                         <span className="text-emerald-500 font-extrabold">{h.p99Ms}ms</span>
                       </div>
@@ -4733,7 +4733,7 @@ export default function FivePersonaCommandCenter({
                           'IDP Golden-Path CLI'
                         )
                       }
-                      className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                     >
                       Copy CLI
                     </button>
@@ -4741,14 +4741,14 @@ export default function FivePersonaCommandCenter({
                   <p className="text-xs text-zinc-500">
                     Template: <code className="font-mono">{overview?.platformK8sEngineer?.goldenPathScaffolder?.templateId}</code>
                   </p>
-                  <pre className="p-2.5 rounded-xl bg-zinc-950 text-emerald-400 text-[10px] font-mono overflow-x-auto">
+                  <pre className="p-2.5 rounded-xl bg-zinc-950 text-emerald-400 text-xs font-mono overflow-x-auto">
                     {overview?.platformK8sEngineer?.goldenPathScaffolder?.scaffoldCli}
                   </pre>
                   {onRunInShell && overview?.platformK8sEngineer?.goldenPathScaffolder?.scaffoldCli && (
                     <button
                       type="button"
                       onClick={() => onRunInShell(overview.platformK8sEngineer.goldenPathScaffolder.scaffoldCli)}
-                      className="w-full px-3 py-2 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
+                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer"
                     >
                       Deploy Golden-Path Service in Cloud Shell
                     </button>
