@@ -324,7 +324,7 @@ export function buildCiPreflightGateScript({
     ...new Set(
       (Array.isArray(permissions) ? permissions : [])
         .map((p) => String(p || '').trim())
-        .filter(Boolean)
+        .filter((p) => /^[a-zA-Z0-9._-]+$/.test(p))
     ),
   ].slice(0, 12);
   const permsJson = JSON.stringify(cleanPerms);

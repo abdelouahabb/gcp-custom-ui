@@ -642,9 +642,13 @@ export function registerIamDebuggerRoutes(
     ]);
 
     const saRoleMap = new Map();
+    const saMetaMap = new Map();
     if (saRes.status === 'fulfilled' && Array.isArray(saRes.value?.accounts)) {
       for (const sa of saRes.value.accounts) {
-        if (sa?.email) saRoleMap.set(`serviceAccount:${sa.email}`, new Set());
+        if (!sa?.email) continue;
+        const memberKey = `serviceAccount:${sa.email}`;
+        saRoleMap.set(memberKey, new Set());
+        saMetaMap.set(memberKey, { disabled: Boolean(sa.disabled), conditionalRoleCount: 0 });
       }
     }
     if (iamRes.status === 'fulfilled' && Array.isArray(iamRes.value?.bindings)) {
@@ -652,7 +656,9 @@ export function registerIamDebuggerRoutes(
         for (const m of Array.isArray(b.members) ? b.members : []) {
           if (!m.startsWith('serviceAccount:')) continue;
           if (!saRoleMap.has(m)) saRoleMap.set(m, new Set());
+          if (!saMetaMap.has(m)) saMetaMap.set(m, { disabled: false, conditionalRoleCount: 0 });
           saRoleMap.get(m).add(b.role);
+          if (b.condition) saMetaMap.get(m).conditionalRoleCount += 1;
         }
       }
     }
@@ -677,6 +683,7 @@ export function registerIamDebuggerRoutes(
     const matrix = [...saRoleMap.entries()]
       .map(([member, roleSet]) => {
         const roles = [...roleSet];
+        const meta = saMetaMap.get(member) || { disabled: false, conditionalRoleCount: 0 };
         const hasOwner = roles.includes('roles/owner');
         const permSet = new Set();
         for (const role of roles) {
@@ -691,16 +698,19 @@ export function registerIamDebuggerRoutes(
         return {
           member,
           email: member.replace(/^serviceAccount:/, ''),
+          disabled: meta.disabled,
+          conditionalRoleCount: meta.conditionalRoleCount,
           roleCount: roles.length,
           grantedCount: granted.length,
           total: permissions.length,
           readinessPct: Math.round((granted.length / permissions.length) * 100),
-          ready: missing.length === 0,
+          ready: !meta.disabled && missing.length === 0,
           missingPermissions: missing,
           missingRoles,
         };
       })
       .sort((a, b) => {
+        if (a.disabled !== b.disabled) return a.disabled ? 1 : -1;
         if (b.readinessPct !== a.readinessPct) return b.readinessPct - a.readinessPct;
         return a.roleCount - b.roleCount; // prefer narrower / fewer roles on tie
       });

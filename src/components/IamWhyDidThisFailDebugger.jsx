@@ -196,6 +196,19 @@ export default function IamWhyDidThisFailDebugger({
   }, [projectId]);
 
   useEffect(() => {
+    // Reset project-scoped results when switching GCP projects (unless a Cloud Logs handoff is pending)
+    let hasPendingHandoff = false;
+    try {
+      hasPendingHandoff = Boolean(sessionStorage.getItem('cloudpulse_iam_debugger_handoff'));
+    } catch {
+      // ignore
+    }
+    if (!hasPendingHandoff) {
+      setResult(null);
+      setSaMatrix(null);
+      setRecentDenials(null);
+      setSelectedPrincipal('');
+    }
     loadPrincipals();
   }, [loadPrincipals]);
 
@@ -1056,9 +1069,19 @@ export default function IamWhyDidThisFailDebugger({
                     : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50'
                 }`}
               >
-                <div className="truncate">
+                <div className="truncate flex items-center gap-1.5">
                   <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{row.email}</code>
-                  <span className="ml-2 text-[10px] text-zinc-500">({row.roleCount} roles)</span>
+                  <span className="text-[10px] text-zinc-500">({row.roleCount} roles)</span>
+                  {row.disabled && (
+                    <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-300 text-[9.5px] font-extrabold">
+                      DISABLED SA
+                    </span>
+                  )}
+                  {row.conditionalRoleCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold">
+                      {row.conditionalRoleCount} conditional
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {row.missingRoles?.length > 0 && (
