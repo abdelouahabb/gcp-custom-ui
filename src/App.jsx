@@ -4775,7 +4775,7 @@ function CloudPulseCockpit() {
                                   'border-zinc-200 dark:border-[#1e2433] bg-zinc-50/50 dark:bg-[#151a25]/60',
                                 items: [
                                   { id: 'STARTUP_10X', label: 'Startup 10X', meta: 'Scale & Credit Radar' },
-                                  { id: 'INNOVATION_LAB', label: '2026 Innovation', meta: 'Beyond-Console Studios' },
+                                  { id: 'INNOVATION_LAB', label: 'Cloud Innovation', meta: 'Horizon, Live Canvas & 15 Studios' },
                                   { id: 'MCP_HUB', label: 'MCP Servers', meta: 'Official MCP Hub' },
                                   { id: 'LOCAL_EMULATORS', label: 'Local Emulators', meta: '6 Local $0/hr Emulators' },
                                   { id: 'CLOUD_NEXUS', label: 'Terraform & Vertex', meta: 'Drift & Multi-Model Arena' },

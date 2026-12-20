@@ -1065,6 +1065,7 @@ export default function Revolutionary2026Suite({
           onClick={() => {
             setInnovationTrack('HORIZON');
             setSubTab('HORIZON_SUITE');
+            onSubTabChange?.('HORIZON_SUITE');
           }}
           className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
             innovationTrack === 'HORIZON'
@@ -1098,6 +1099,7 @@ export default function Revolutionary2026Suite({
           onClick={() => {
             setInnovationTrack('CANVAS');
             setSubTab('LIVE_CANVAS');
+            onSubTabChange?.('LIVE_CANVAS');
           }}
           className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
             innovationTrack === 'CANVAS'
@@ -1130,7 +1132,12 @@ export default function Revolutionary2026Suite({
           data-feature-id="CLOUD_INNOVATION_TRACK_MOONSHOTS"
           onClick={() => {
             setInnovationTrack('MOONSHOTS');
-            if (subTab === 'HORIZON_SUITE' || subTab === 'LIVE_CANVAS') setSubTab('WAVE11_MOONSHOT');
+            const nextSub =
+              subTab === 'HORIZON_SUITE' || subTab === 'LIVE_CANVAS'
+                ? 'WAVE11_MOONSHOT'
+                : subTab;
+            setSubTab(nextSub);
+            onSubTabChange?.(nextSub);
           }}
           className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
             innovationTrack === 'MOONSHOTS'
