@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import {
+  ArrowRight,
   CheckCircle2,
   Clock,
   Copy,
@@ -173,6 +174,7 @@ export default function IamWhyDidThisFailDebugger({
   const [aiModel, setAiModel] = useState('gemini-4-helium');
   const [preferredProvider, setPreferredProvider] = useState('AUTO');
   const [handoffSource, setHandoffSource] = useState('');
+  const [activePipelineStage, setActivePipelineStage] = useState(null);
 
   const loadPrincipals = useCallback(async () => {
     if (!projectId) return;
@@ -841,45 +843,228 @@ export default function IamWhyDidThisFailDebugger({
       {/* Live 3-Engine Trace Result */}
       {result && (
         <div className="space-y-4 text-xs">
-          {/* 4-Stage Visual IAM Evaluation Pipeline */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
-            {[
+          {/* 4-Stage Interactive Visual IAM Evaluation Pipeline */}
+          {(() => {
+            const rawPrincipal = String(result.input?.principal || '');
+            const isActiveCaller = rawPrincipal.includes('active session caller');
+            const isSa = rawPrincipal.startsWith('serviceAccount:');
+            const cleanPrincipal = rawPrincipal.replace(/^(serviceAccount:|user:|group:)/, '');
+            const roles = Array.isArray(result.targetRoles) ? result.targetRoles : [];
+            const conditionalCount = roles.filter((r) => Boolean(r.condition)).length;
+            const verifiedCount = roles.filter((r) => r.expansionStatus === 'VERIFIED').length;
+            const unexpandedCount = roles.filter((r) => r.expansionStatus === 'UNEXPANDED').length;
+            const totalPermsScanned = roles.reduce(
+              (acc, r) => acc + (Number(r.totalPermissions) || 0),
+              0
+            );
+            const ptLive = result.policyTroubleshooter?.status === 'LIVE_API';
+            const granted =
+              result.verdict?.access === 'GRANTED' ||
+              result.verdict?.access === 'CALLER_GRANTED';
+
+            const stages = [
               {
+                id: 'PRINCIPAL',
                 step: '1. Principal Identity',
-                val: String(result.input?.principal || '').replace(/^(serviceAccount:|user:)/, '').slice(0, 28),
-                ok: true,
+                val: cleanPrincipal || '(active session)',
+                sub: isActiveCaller
+                  ? 'Active gcloud session'
+                  : isSa
+                    ? 'Service Account'
+                    : 'User / Group',
+                tone: 'ok',
+                badge: isActiveCaller ? 'SESSION' : 'RESOLVED',
               },
               {
+                id: 'ROLES',
                 step: '2. Project Roles Bound',
-                val: `${result.targetRoles?.length || 0} direct role(s)`,
-                ok: (result.targetRoles?.length || 0) > 0,
+                val: isActiveCaller
+                  ? 'Session testIamPermissions'
+                  : `${roles.length} direct role${roles.length === 1 ? '' : 's'}`,
+                sub: isActiveCaller
+                  ? 'Evaluated directly via live token'
+                  : conditionalCount > 0
+                    ? `${conditionalCount} conditional CEL binding${conditionalCount === 1 ? '' : 's'}`
+                    : roles.length > 0
+                      ? 'Unconditional project bindings'
+                      : 'No direct project IAM roles',
+                tone: isActiveCaller ? 'warn' : roles.length > 0 ? 'ok' : 'fail',
+                badge: isActiveCaller ? 'LIVE TOKEN' : roles.length > 0 ? 'BOUND' : '0 ROLES',
               },
               {
+                id: 'EXPANSION',
                 step: '3. Role Expansion Engine',
-                val: result.policyTroubleshooter?.status === 'LIVE_API' ? 'Policy Troubleshooter + IAM' : 'Live IAM Roles Expansion',
-                ok: true,
+                val: ptLive
+                  ? 'Policy Troubleshooter + IAM'
+                  : isActiveCaller
+                    ? 'Live testIamPermissions'
+                    : `${verifiedCount}/${roles.length} roles expanded`,
+                sub:
+                  totalPermsScanned > 0
+                    ? `${totalPermsScanned.toLocaleString()} permissions inspected`
+                    : unexpandedCount > 0
+                      ? `${unexpandedCount} role(s) unexpanded`
+                      : 'Zero permissions to expand',
+                tone: unexpandedCount > 0 ? 'warn' : 'ok',
+                badge: ptLive ? 'PT API' : unexpandedCount > 0 ? 'PARTIAL' : 'VERIFIED',
               },
               {
+                id: 'VERDICT',
                 step: '4. Access Verdict',
                 val: result.verdict?.access || 'EVALUATED',
-                ok: result.verdict?.access === 'GRANTED' || result.verdict?.access === 'CALLER_GRANTED',
+                sub: granted
+                  ? result.verdict?.grantedByRole
+                    ? `Via ${result.verdict.grantedByRole}`
+                    : 'Allowed by live IAM'
+                  : `Fix: ${result.recommendation?.role || 'least-privilege role'}`,
+                tone: granted ? 'ok' : 'fail',
+                badge: granted ? 'ALLOWED' : 'DENIED',
               },
-            ].map((s) => (
-              <div
-                key={s.step}
-                className={`p-2.5 rounded-xl border ${
-                  s.ok
-                    ? 'border-emerald-500/30 bg-emerald-500/[0.05]'
-                    : 'border-red-500/35 bg-red-500/[0.06]'
-                }`}
-              >
-                <div className="text-[10px] font-bold text-zinc-500">{s.step}</div>
-                <div className="font-extrabold text-zinc-900 dark:text-zinc-100 truncate mt-0.5">
-                  {s.val}
+            ];
+
+            return (
+              <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+                  {stages.map((s, idx) => {
+                    const isSelected = activePipelineStage === s.id;
+                    const borderTone = isSelected
+                      ? 'border-amber-500 ring-1 ring-amber-500/40 bg-amber-500/[0.08]'
+                      : s.tone === 'ok'
+                        ? 'border-emerald-500/30 bg-emerald-500/[0.05] hover:border-emerald-500/60'
+                        : s.tone === 'warn'
+                          ? 'border-amber-500/40 bg-amber-500/[0.05] hover:border-amber-500/70'
+                          : 'border-red-500/35 bg-red-500/[0.06] hover:border-red-500/60';
+                    const badgeTone =
+                      s.tone === 'ok'
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : s.tone === 'warn'
+                          ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          : 'bg-red-500/15 text-red-700 dark:text-red-300';
+                    return (
+                      <div key={s.id} className="relative flex items-stretch">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActivePipelineStage((prev) => (prev === s.id ? null : s.id))
+                          }
+                          title={`${s.step}: ${s.val} — Click to inspect live evidence`}
+                          className={`w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer ${borderTone}`}
+                        >
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-[10px] font-bold text-zinc-500">{s.step}</span>
+                            <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${badgeTone}`}>
+                              {s.badge}
+                            </span>
+                          </div>
+                          <div className="font-extrabold text-zinc-900 dark:text-zinc-100 truncate mt-1">
+                            {s.val}
+                          </div>
+                          <div className="text-[10px] text-zinc-500 truncate mt-0.5">{s.sub}</div>
+                        </button>
+                        {idx < stages.length - 1 && (
+                          <ArrowRight className="hidden lg:block w-3.5 h-3.5 text-zinc-400 shrink-0 self-center -mx-1 z-10 pointer-events-none" />
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
+
+                {/* Inline Stage X-Ray Evidence Drawer */}
+                {activePipelineStage && (
+                  <div className="p-3 rounded-xl border border-amber-500/35 bg-zinc-50/80 dark:bg-zinc-900/60 text-[11px] space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                        Stage X-Ray Evidence ·{' '}
+                        {stages.find((x) => x.id === activePipelineStage)?.step}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActivePipelineStage(null)}
+                        className="text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    {activePipelineStage === 'PRINCIPAL' && (
+                      <div className="space-y-1 text-zinc-700 dark:text-zinc-300">
+                        <div>
+                          <strong>Identity:</strong>{' '}
+                          <code className="font-mono">{rawPrincipal}</code>
+                        </div>
+                        <div>
+                          <strong>Target Permission:</strong>{' '}
+                          <code className="font-mono">{result.input?.permission || '(inferred via LLM)'}</code>
+                        </div>
+                        <div className="break-all">
+                          <strong>Target Resource:</strong>{' '}
+                          <code className="font-mono">{result.input?.fullResourceName}</code>
+                        </div>
+                      </div>
+                    )}
+                    {activePipelineStage === 'ROLES' && (
+                      <div className="space-y-1 text-zinc-700 dark:text-zinc-300">
+                        {roles.length === 0 ? (
+                          <div>
+                            No direct project-level IAM bindings found in <strong>{projectId}</strong>.
+                            {isActiveCaller &&
+                              ' Select a specific Service Account above to inspect its direct project roles.'}
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5">
+                            {roles.map((r, i) => (
+                              <span
+                                key={`${r.role}-${i}`}
+                                className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-mono text-[10px]"
+                              >
+                                {r.role}
+                                {r.condition ? ` [CEL: ${r.condition.title || 'cond'}]` : ''}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {activePipelineStage === 'EXPANSION' && (
+                      <div className="space-y-1 text-zinc-700 dark:text-zinc-300">
+                        <div>
+                          <strong>Policy Troubleshooter API:</strong>{' '}
+                          <code className="font-mono">{result.policyTroubleshooter?.status}</code>
+                          {result.policyTroubleshooter?.note && (
+                            <span className="ml-1.5 text-zinc-500">
+                              ({result.policyTroubleshooter.note})
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <strong>IAM Role Expansion:</strong> {verifiedCount} verified, {unexpandedCount} unexpanded ·{' '}
+                          <strong>{totalPermsScanned.toLocaleString()}</strong> total permissions scanned.
+                        </div>
+                      </div>
+                    )}
+                    {activePipelineStage === 'VERDICT' && (
+                      <div className="space-y-1.5 text-zinc-700 dark:text-zinc-300">
+                        <div>{result.verdict?.summary}</div>
+                        {result.remediation?.verifyCli && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
+                            <code className="font-mono text-[10px] break-all">
+                              {result.remediation.verifyCli}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={() => copyText(result.remediation.verifyCli, 'verify IAM CLI')}
+                              className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer shrink-0"
+                            >
+                              Copy Verify CLI
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
+            );
+          })()}
 
           {/* Multi-Permission Workload Preflight Batch Checklist */}
           {result.batchResults && (
