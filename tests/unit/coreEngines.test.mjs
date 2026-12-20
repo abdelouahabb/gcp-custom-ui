@@ -2,9 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  VALID_TOP_LEVEL_STUDIOS,
+  STUDIO_DEFAULT_SUBTAB,
   buildCleanStudioPath,
   readUrlNavigationParams,
 } from '../../src/utils/urlRouter.js';
+import {
+  STUDIO_DISPLAY_NAMES,
+  SUBTAB_DISPLAY_LABELS,
+} from '../../src/data/studioRegistry.js';
 import { calculateLiveBurnRate } from '../../src/utils/burnRate.js';
 import { classifyDestructiveAxiosConfig } from '../../src/utils/destructiveGatekeeper.js';
 import { analyzeTerraformHclAndLockfile } from '../../server/terraformZeroTrustEngine.js';
@@ -53,9 +59,36 @@ test('urlRouter: parses clean paths, /p/:project prefix, and legacy query params
     withMockLocation('/p/demo-proj/bigquery/lineage', '', () => readUrlNavigationParams()),
     { project: 'demo-proj', studio: 'BIGQUERY_STUDIO', tab: 'DATA_LINEAGE' }
   );
+  assert.deepEqual(
+    withMockLocation('/', '?studio=CLOUD_SOC&tab=TERRAFORM_ZERO_TRUST&project=p1', () =>
+      readUrlNavigationParams()
+    ),
+    { project: 'p1', studio: 'CLOUD_SOC', tab: 'TERRAFORM_ZERO_TRUST' }
+  );
 });
 
-test('burnRate: accurately computes running, Spot, stopped residual disk & scale-to-zero Cloud Run', () => {
+test('studioRegistry: every canonical studio has a display name and clean default URL', () => {
+  for (const studioId of VALID_TOP_LEVEL_STUDIOS) {
+    assert.ok(
+      typeof STUDIO_DISPLAY_NAMES[studioId] === 'string' &&
+        STUDIO_DISPLAY_NAMES[studioId].length > 2,
+      `Missing STUDIO_DISPLAY_NAMES entry for ${studioId}`
+    );
+    const defaultSub = STUDIO_DEFAULT_SUBTAB[studioId] || '';
+    const path = buildCleanStudioPath(studioId, defaultSub);
+    assert.ok(path.startsWith('/'), `Expected leading slash for ${studioId}: ${path}`);
+  }
+  assert.ok(Object.keys(SUBTAB_DISPLAY_LABELS).length >= 80);
+});
+
+test('burnRate: empty project returns $0.00/hr and empty breakdown', () => {
+  const result = calculateLiveBurnRate({ resources: [], cloudRunServices: [] }, []);
+  assert.equal(result.hourly, 0);
+  assert.equal(result.monthly, 0);
+  assert.equal(result.breakdown.length, 0);
+});
+
+test('burnRate: accurately computes running, Spot (-68%), stopped residual disk & scale-to-zero Cloud Run', () => {
   const result = calculateLiveBurnRate(
     {
       resources: [],
@@ -66,13 +99,17 @@ test('burnRate: accurately computes running, Spot, stopped residual disk & scale
     },
     [
       { name: 'vm-run', status: 'RUNNING', machineType: 'e2-medium', diskSizeGb: 20 },
+      { name: 'vm-spot', status: 'RUNNING', machineType: 'e2-medium', diskSizeGb: 20, spotInstance: true },
       { name: 'vm-stop', status: 'TERMINATED', machineType: 'e2-medium', diskSizeGb: 20, staticExternalIp: true },
     ]
   );
-  assert.equal(result.breakdown.length, 4);
+  assert.equal(result.breakdown.length, 5);
   const idleRun = result.breakdown.find((b) => b.name === 'idle-api');
+  const onDemandVm = result.breakdown.find((b) => b.name === 'vm-run');
+  const spotVm = result.breakdown.find((b) => b.name === 'vm-spot');
   const stoppedVm = result.breakdown.find((b) => b.name === 'vm-stop');
   assert.equal(idleRun.hourly, 0);
+  assert.ok(spotVm.hourly < onDemandVm.hourly * 0.5, 'Spot VM should be significantly cheaper than on-demand');
   assert.ok(stoppedVm.hourly > 0.01, 'Stopped VM with static IP should incur residual cost');
   assert.ok(result.hourly > 0.05);
 });
@@ -92,11 +129,16 @@ test('destructiveGatekeeper: exempts read-only /innovation/ POSTs and guards des
     }),
     null
   );
-  const guarded = classifyDestructiveAxiosConfig({
+  const bucketDel = classifyDestructiveAxiosConfig({
     method: 'delete',
     url: '/api/project/demo/storage/buckets/my-bucket',
   });
-  assert.ok(guarded && typeof guarded.title === 'string' && guarded.title.length > 0);
+  assert.ok(bucketDel && typeof bucketDel.title === 'string' && bucketDel.title.length > 0);
+  const vmDel = classifyDestructiveAxiosConfig({
+    method: 'delete',
+    url: '/api/project/demo/vms/us-central1-a/my-vm',
+  });
+  assert.ok(vmDel && typeof vmDel.title === 'string' && vmDel.title.length > 0);
 });
 
 test('terraformZeroTrustEngine: detects HCSEC-2026-64 risks, verifies lockfile, and auto-hardens to 0 findings', () => {
@@ -162,10 +204,81 @@ resource "google_project_iam_member" "priv" {
   assert.equal(scan1.lockfileProviders[0].verified, false);
   assert.ok(scan1.appliedPatches.length >= 5);
 
-  // Re-scan the auto-hardened HCL and verify 0 remaining findings!
+  // Re-scan the auto-hardened HCL and verify 0 remaining findings
   const scan2 = analyzeTerraformHclAndLockfile({
     projectId: 'demo-proj',
     hclText: scan1.hardenedHcl,
   });
-  assert.equal(scan2.hclFindings.length, 0, `Expected 0 findings after auto-harden, got: ${scan2.hclFindings.map((f) => f.id).join(', ')}`);
+  assert.equal(
+    scan2.hclFindings.length,
+    0,
+    `Expected 0 findings after auto-harden, got: ${scan2.hclFindings.map((f) => f.id).join(', ')}`
+  );
+});
+
+test('terraformZeroTrustEngine: detects local backend, hardcoded secrets, allUsers, public SQL & public Cloud Run', () => {
+  const hcl = `terraform {
+  backend "local" {}
+}
+resource "google_sql_database_instance" "db" {
+  settings { ip_configuration { ipv4_enabled = true } }
+}
+resource "google_project_iam_member" "pub" {
+  member = "allUsers"
+}
+resource "google_cloud_run_v2_service" "svc" {
+  ingress = "INGRESS_TRAFFIC_ALL"
+  env { value = "AIzaSyDummyHardcodedApiKey1234567890" }
+}`;
+  const res = analyzeTerraformHclAndLockfile({ projectId: 'demo', hclText: hcl });
+  const ids = res.hclFindings.map((f) => f.id);
+  for (const expected of [
+    'HCSEC_LOCAL_STATE_BACKEND',
+    'HCSEC_HARDCODED_SECRET',
+    'GCP_SQL_PUBLIC_IP',
+    'GCP_PUBLIC_ALLUSERS_IAM',
+    'GCP_CLOUD_RUN_PUBLIC_INGRESS',
+  ]) {
+    assert.ok(ids.includes(expected), `Expected finding ${expected}`);
+  }
+});
+
+test('terraformZeroTrustEngine: clean Sovereign HCL + multi-platform lockfile passes with 0 findings', () => {
+  const cleanHcl = `terraform {
+  required_version = "= 1.10.5"
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "= 6.14.0"
+    }
+  }
+  backend "gcs" {
+    bucket = "demo-tfstate-sovereign"
+    prefix = "terraform/state"
+  }
+}
+resource "google_storage_bucket" "state" {
+  name                        = "demo-tfstate-sovereign"
+  location                    = "US"
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+}`;
+  const cleanLock = `provider "registry.terraform.io/hashicorp/google" {
+  version     = "6.14.0"
+  constraints = "= 6.14.0"
+  hashes = [
+    "h1:abc123=",
+    "zh:1111111111111111",
+    "zh:2222222222222222",
+  ]
+}`;
+  const res = analyzeTerraformHclAndLockfile({
+    projectId: 'demo',
+    hclText: cleanHcl,
+    lockfileText: cleanLock,
+  });
+  assert.equal(res.hclFindings.length, 0);
+  assert.equal(res.lockfileProviders.length, 1);
+  assert.equal(res.lockfileProviders[0].verified, true);
+  assert.equal(res.lockfileProviders[0].issues.length, 0);
 });

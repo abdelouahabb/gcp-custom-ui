@@ -147,7 +147,15 @@ export default function OverviewActionInbox({
       </div>
 
       {!collapsed && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
+        <div
+          className={`grid grid-cols-1 gap-2.5 ${
+            actions.length <= 2
+              ? 'md:grid-cols-2'
+              : actions.length === 3
+                ? 'md:grid-cols-3'
+                : 'md:grid-cols-2 xl:grid-cols-4'
+          }`}
+        >
           {actions.map((item) => {
             const Icon = item.icon;
             return (

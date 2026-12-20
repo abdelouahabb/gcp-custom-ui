@@ -606,7 +606,6 @@ export default function FrontierOpsStudio({
       }
       if (matchedHandoff) {
         setBrSelectedKey(`${matchedHandoff.type}::${matchedHandoff.id}`);
-        setBrSearch(matchedHandoff.name || matchedHandoff.id);
       } else if (list.length > 0 && !brSelectedKey) {
         const firstPick = spofs[0] || list[0];
         setBrSelectedKey(`${firstPick.type}::${firstPick.id}`);
