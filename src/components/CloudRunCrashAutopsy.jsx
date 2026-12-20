@@ -50,6 +50,10 @@ export default function CloudRunCrashAutopsy({
   const [result, setResult] = useState(null);
   const [showGuide, setShowGuide] = useState(false);
   const [logFilter, setLogFilter] = useState('ALL'); // ALL | ERROR | HTTP_ERR
+  const [fleetBusy, setFleetBusy] = useState(false);
+  const [fleetRadar, setFleetRadar] = useState(null);
+  const [probeBusy, setProbeBusy] = useState(false);
+  const [probeResult, setProbeResult] = useState(null);
   const [tuningOpts, setTuningOpts] = useState({
     cpuBoost: true,
     minInstances1: false,
@@ -80,9 +84,54 @@ export default function CloudRunCrashAutopsy({
 
   useEffect(() => {
     setResult(null);
+    setFleetRadar(null);
+    setProbeResult(null);
     setSelectedKey('');
     loadServices();
   }, [loadServices]);
+
+  const scanFleetRadar = async () => {
+    if (!projectId) return;
+    setFleetBusy(true);
+    try {
+      const { data } = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/cloudrun-autopsy/fleet-radar`
+      );
+      setFleetRadar(data);
+      if (typeof onShowToast === 'function') {
+        onShowToast(
+          `Scanned ${data?.totalServices || 0} Cloud Run service(s) (${data?.bleedingCount || 0} with 72h errors)`
+        );
+      }
+    } catch (err) {
+      if (typeof onShowError === 'function') {
+        onShowError(err?.response?.data?.error || err?.message || 'Fleet Crash Radar scan failed.');
+      }
+    } finally {
+      setFleetBusy(false);
+    }
+  };
+
+  const runLiveUrlProbe = async (uri) => {
+    if (!projectId || !uri) return;
+    setProbeBusy(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/cloudrun-autopsy/probe`,
+        { uri }
+      );
+      setProbeResult(data);
+      if (typeof onShowToast === 'function') {
+        onShowToast(`Live Probe: HTTP ${data?.httpStatus} in ${data?.latencyMs}ms (${data?.classification})`);
+      }
+    } catch (err) {
+      if (typeof onShowError === 'function') {
+        onShowError(err?.response?.data?.error || err?.message || 'Live URL probe failed.');
+      }
+    } finally {
+      setProbeBusy(false);
+    }
+  };
 
   const runAutopsy = async (overrideKey = null) => {
     if (!projectId) return;
@@ -184,6 +233,15 @@ export default function CloudRunCrashAutopsy({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={fleetBusy}
+            onClick={scanFleetRadar}
+            className="inline-flex items-center gap-1 rounded-md border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2.5 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${fleetBusy ? 'animate-spin' : ''}`} />
+            <span>{fleetBusy ? 'Scanning Fleet...' : 'Scan Entire Fleet (72h Errors)'}</span>
+          </button>
+          <button
+            type="button"
             onClick={loadServices}
             className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
           >
@@ -277,6 +335,68 @@ export default function CloudRunCrashAutopsy({
         )}
       </div>
 
+      {/* All-Services Fleet Crash Radar */}
+      {fleetRadar && (
+        <div className="rounded-xl border border-amber-500/35 bg-amber-500/[0.05] p-3 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+              Cloud Run Fleet Crash Radar ({fleetRadar.bleedingCount} / {fleetRadar.totalServices} Services with 72h Errors)
+            </span>
+            <button
+              type="button"
+              onClick={() => setFleetRadar(null)}
+              className="text-[10.5px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+          {(!fleetRadar.services || fleetRadar.services.length === 0) ? (
+            <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
+              No Cloud Run services deployed in {projectId}.
+            </div>
+          ) : (
+            <div className="space-y-1.5 max-h-48 overflow-y-auto">
+              {fleetRadar.services.map((svc) => (
+                <button
+                  key={`${svc.region}::${svc.name}`}
+                  type="button"
+                  onClick={() => {
+                    const key = `${svc.region}::${svc.name}`;
+                    setSelectedKey(key);
+                    setProbeResult(null);
+                    runAutopsy(key);
+                  }}
+                  className={`w-full text-left flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+                    svc.errorCount72h > 0
+                      ? 'border-red-500/40 bg-red-500/[0.06] hover:border-red-500/70'
+                      : 'border-emerald-500/30 bg-white dark:bg-zinc-950 hover:border-amber-500/50'
+                  }`}
+                >
+                  <div className="truncate">
+                    <strong className="text-zinc-900 dark:text-zinc-100">{svc.name}</strong>
+                    <span className="ml-1.5 text-[10px] text-zinc-500">({svc.region})</span>
+                    {svc.lastErrorSample && (
+                      <div className="text-[10px] font-mono text-zinc-500 truncate mt-0.5">
+                        {svc.lastErrorSample}
+                      </div>
+                    )}
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
+                      svc.errorCount72h > 0
+                        ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+                        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    }`}
+                  >
+                    {svc.errorCount72h} errors (72h)
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Live Service Selector */}
       <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 flex flex-wrap items-end gap-3 text-xs">
         <div className="flex-1 min-w-[240px]">
@@ -354,6 +474,56 @@ export default function CloudRunCrashAutopsy({
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Live URL Health & Cold-Start Latency Probe + Runtime Dependency X-Ray */}
+          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                  Runtime Dependency X-Ray:
+                </span>
+                <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-bold text-[10px]">
+                  Secrets: {result.dependencies?.secrets?.length || 0}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-bold text-[10px]">
+                  Cloud SQL: {result.dependencies?.cloudSqlInstances?.length || 0}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-bold text-[10px]">
+                  VPC: {result.dependencies?.vpcMode || 'Public Egress'}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-bold text-[10px]">
+                  Ingress: {String(result.dependencies?.ingressPolicy || 'ALL').replace('INGRESS_TRAFFIC_', '')}
+                </span>
+              </div>
+              {result.specSummary?.uri && (
+                <button
+                  type="button"
+                  disabled={probeBusy}
+                  onClick={() => runLiveUrlProbe(result.specSummary.uri)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/45 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[10.5px] font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  <Activity className={`w-3 h-3 ${probeBusy ? 'animate-spin' : ''}`} />
+                  <span>{probeBusy ? 'Probing Live URL...' : 'Probe Live URL (Latency & Status)'}</span>
+                </button>
+              )}
+            </div>
+            {probeResult && (
+              <div
+                className={`p-2 rounded-lg border flex flex-wrap items-center justify-between gap-2 text-[11px] ${
+                  probeResult.classification === 'WARM' || probeResult.classification === 'IAM_PROTECTED'
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                    : probeResult.classification === 'COLD_START' || probeResult.classification === 'MODERATE'
+                      ? 'border-amber-500/45 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : 'border-red-500/45 bg-red-500/10 text-red-800 dark:text-red-300'
+                }`}
+              >
+                <span className="font-mono font-bold truncate">{probeResult.uri}</span>
+                <span className="font-extrabold shrink-0">
+                  HTTP {probeResult.httpStatus || 'ERR'} · {probeResult.latencyMs}ms · {probeResult.classification}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Engine 2 Gemini 4 Summary */}
@@ -617,6 +787,46 @@ export default function CloudRunCrashAutopsy({
                       className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
                     >
                       Copy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const s = result.specSummary;
+                        const tfName = `run_${String(s.serviceName || 'svc').replace(/[^a-zA-Z0-9_]/g, '_')}`;
+                        const tfHcl = [
+                          `# Tuned Cloud Run v2 Service (Generated by CloudPulse Autopsy)`,
+                          `resource "google_cloud_run_v2_service" "${tfName}" {`,
+                          `  project  = "${projectId}"`,
+                          `  name     = "${s.serviceName}"`,
+                          `  location = "${s.region}"`,
+                          `  template {`,
+                          `    max_instance_request_concurrency = ${tuningOpts.lowerConcurrency ? 40 : s.concurrency}`,
+                          `    scaling {`,
+                          `      min_instance_count = ${tuningOpts.minInstances1 ? 1 : s.minInstances}`,
+                          `      max_instance_count = ${s.maxInstances}`,
+                          `    }`,
+                          `    containers {`,
+                          `      image = "${s.image || 'REGION-docker.pkg.dev/PROJECT/REPO/IMAGE:TAG'}"`,
+                          `      resources {`,
+                          `        startup_cpu_boost = ${tuningOpts.cpuBoost ? 'true' : 'false'}`,
+                          `        limits = {`,
+                          `          cpu    = "${s.cpu}"`,
+                          `          memory = "${tuningOpts.memoryUpgrade || s.memory}"`,
+                          `        }`,
+                          `      }`,
+                          `    }`,
+                          `  }`,
+                          `}`,
+                        ].join('\n');
+                        downloadText(`cloudrun-tuned-${s.serviceName}.tf`, tfHcl);
+                        if (typeof onShowToast === 'function') {
+                          onShowToast(`Exported cloudrun-tuned-${s.serviceName}.tf`);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10px] font-bold cursor-pointer"
+                    >
+                      <Download className="w-3 h-3 text-amber-500" />
+                      <span>Export .tf</span>
                     </button>
                   </div>
                 </div>

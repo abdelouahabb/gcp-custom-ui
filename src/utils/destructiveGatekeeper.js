@@ -2312,6 +2312,7 @@ export function classifyDestructiveAxiosConfig(config) {
       (rawUrl.includes('/iam-debugger/compare-sas') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/vpc-debugger/trace') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/cloudrun-autopsy/analyze') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/cloudrun-autopsy/probe') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/quota-guardian/preflight') && String(method || '').toUpperCase() === 'POST') ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&

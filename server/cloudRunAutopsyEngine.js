@@ -251,6 +251,29 @@ export function analyzeCloudRunAutopsy({
     ? `gcloud run services update-traffic ${serviceName} --project=${projectId} --region=${region} --to-revisions=${lastHealthyRev}=100 --quiet`
     : null;
 
+  // Extract live Runtime Dependency X-Ray (Secrets, Cloud SQL sockets, VPC Egress, Ingress)
+  const secretRefs = new Set();
+  for (const e of Array.isArray(container.env) ? container.env : []) {
+    if (e?.valueSource?.secretKeyRef?.secret) {
+      secretRefs.add(String(e.valueSource.secretKeyRef.secret));
+    }
+  }
+  const cloudSqlInstances = [];
+  for (const v of Array.isArray(tpl.volumes) ? tpl.volumes : []) {
+    if (v?.secret?.secret) secretRefs.add(String(v.secret.secret));
+    if (Array.isArray(v?.cloudSqlInstance?.instances)) {
+      for (const inst of v.cloudSqlInstance.instances) cloudSqlInstances.push(String(inst));
+    }
+  }
+  const vpcAccess = tpl.vpcAccess || {};
+  const vpcMode = vpcAccess.connector
+    ? `VPC Connector (${String(vpcAccess.connector).split('/').pop()})`
+    : Array.isArray(vpcAccess.networkInterfaces) && vpcAccess.networkInterfaces.length > 0
+      ? `Direct VPC Egress (${vpcAccess.networkInterfaces[0]?.network || 'default'})`
+      : 'None (Public Egress)';
+  const vpcEgressPolicy = vpcAccess.egress || 'PRIVATE_RANGES_ONLY';
+  const ingressPolicy = serviceSpec?.ingress || 'INGRESS_TRAFFIC_ALL';
+
   const overallStatus = findings.some((f) => f.severity === 'CRITICAL')
     ? 'CRITICAL_CRASH'
     : findings.some((f) => f.severity === 'HIGH')
@@ -273,6 +296,14 @@ export function analyzeCloudRunAutopsy({
       cpuIdle,
       serviceAccount: serviceAccount || '(default Compute Engine SA)',
       uri: serviceSpec?.uri || '',
+      image: container.image || '',
+    },
+    dependencies: {
+      secrets: [...secretRefs],
+      cloudSqlInstances,
+      vpcMode,
+      vpcEgressPolicy,
+      ingressPolicy,
     },
     findings,
     readyRevisions: readyRevisions.slice(0, 6),

@@ -259,4 +259,137 @@ export function registerCloudRunAutopsyRoutes(
       aiAnalysis,
     });
   });
+
+  // 3. Live Cloud Run URL Health & Cold-Start Latency Probe (SSRF-safe: strictly *.run.app)
+  app.post('/api/project/:projectId/cloudrun-autopsy/probe', async (req, res) => {
+    const rawUri = String(req.body?.uri || '').trim();
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(rawUri);
+    } catch {
+      return res.status(400).json({ ok: false, error: 'Invalid Cloud Run URL.' });
+    }
+    if (
+      parsedUrl.protocol !== 'https:' ||
+      !parsedUrl.hostname.endsWith('.run.app')
+    ) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Live probe only accepts official https://*.run.app Cloud Run endpoints.',
+      });
+    }
+
+    const startedAt = Date.now();
+    try {
+      const resp = await fetch(parsedUrl.toString(), {
+        method: 'GET',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(10000),
+      });
+      const latencyMs = Date.now() - startedAt;
+      const status = resp.status;
+      const classification =
+        status >= 500
+          ? 'CRASHING_5XX'
+          : status === 401 || status === 403
+            ? 'IAM_PROTECTED'
+            : latencyMs > 1200
+              ? 'COLD_START'
+              : latencyMs > 350
+                ? 'MODERATE'
+                : 'WARM';
+      return res.json({
+        ok: true,
+        uri: parsedUrl.toString(),
+        httpStatus: status,
+        latencyMs,
+        classification,
+        probedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      return res.json({
+        ok: true,
+        uri: parsedUrl.toString(),
+        httpStatus: 0,
+        latencyMs: Date.now() - startedAt,
+        classification: 'TIMEOUT_OR_UNREACHABLE',
+        error: err?.message || 'Request timed out',
+        probedAt: new Date().toISOString(),
+      });
+    }
+  });
+
+  // 4. All-Services Fleet Crash Radar (72h Cloud Logging Error Ranking Across Every Cloud Run Service)
+  app.get('/api/project/:projectId/cloudrun-autopsy/fleet-radar', async (req, res) => {
+    const { projectId } = req.params;
+    const { token } = await resolveRequestAuth(req);
+    if (!token) {
+      return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
+    }
+    const enc = encodeURIComponent(projectId);
+    const start72h = new Date(Date.now() - 72 * 3600 * 1000).toISOString();
+
+    const [svcRes, logRes] = await Promise.allSettled([
+      gcpFetch(`https://run.googleapis.com/v2/projects/${enc}/locations/-/services`, token, projectId, { timeout: 8000 }),
+      gcpFetch('https://logging.googleapis.com/v2/entries:list', token, projectId, {
+        method: 'POST',
+        timeout: 8000,
+        body: {
+          resourceNames: [`projects/${projectId}`],
+          filter: `resource.type="cloud_run_revision" AND (severity>=ERROR OR httpRequest.status>=500) AND timestamp>="${start72h}"`,
+          orderBy: 'timestamp desc',
+          pageSize: 100,
+        },
+      }),
+    ]);
+
+    const errorCounts = new Map();
+    const lastErrorMsg = new Map();
+    if (logRes.status === 'fulfilled' && Array.isArray(logRes.value?.entries)) {
+      for (const e of logRes.value.entries) {
+        const svc = e.resource?.labels?.service_name || 'unknown';
+        errorCounts.set(svc, (errorCounts.get(svc) || 0) + 1);
+        if (!lastErrorMsg.has(svc)) {
+          lastErrorMsg.set(
+            svc,
+            String(
+              e.textPayload ||
+                e.jsonPayload?.message ||
+                e.protoPayload?.status?.message ||
+                (e.httpRequest?.status ? `HTTP ${e.httpRequest.status}` : 'Error logged')
+            ).slice(0, 140)
+          );
+        }
+      }
+    }
+
+    const services = (
+      svcRes.status === 'fulfilled' && Array.isArray(svcRes.value?.services)
+        ? svcRes.value.services
+        : []
+    ).map((s) => {
+      const parts = String(s.name || '').split('/');
+      const region = parts[3] || 'us-central1';
+      const name = parts[5] || s.name;
+      const errCount = errorCounts.get(name) || 0;
+      return {
+        name,
+        region,
+        uri: s.uri || '',
+        errorCount72h: errCount,
+        lastErrorSample: lastErrorMsg.get(name) || '',
+        status: errCount >= 5 ? 'BLEEDING_ERRORS' : errCount > 0 ? 'WARNINGS' : 'HEALTHY',
+      };
+    });
+
+    services.sort((a, b) => b.errorCount72h - a.errorCount72h || a.name.localeCompare(b.name));
+
+    return res.json({
+      ok: true,
+      projectId,
+      totalServices: services.length,
+      bleedingCount: services.filter((s) => s.errorCount72h > 0).length,
+      services,
+    });
+  });
 }
