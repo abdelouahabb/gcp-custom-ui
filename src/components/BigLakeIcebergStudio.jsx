@@ -1217,10 +1217,10 @@ OPTIONS (
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
                 BIGLAKE &amp; APACHE ICEBERG OPEN LAKEHOUSE STUDIO
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[11px] bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                 Open Parquet in gs:// · Zero Data Duplication · Multi-Engine ACID
               </span>
             </div>
@@ -1287,13 +1287,13 @@ OPTIONS (
         {/* 4 KPI Summary Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] uppercase text-zinc-500">
+            <div className="text-[11px] uppercase text-zinc-500">
               BigLake Metastore Catalogs
             </div>
             <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
               {bigLakeCatalogs.length} Active
             </div>
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               REST Catalog (
               <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                 biglake.googleapis.com/v1
@@ -1303,7 +1303,7 @@ OPTIONS (
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] uppercase text-zinc-500">
+            <div className="text-[11px] uppercase text-zinc-500">
               Cloud Storage Buckets (
               <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">
                 gs://
@@ -1313,31 +1313,31 @@ OPTIONS (
             <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
               {gcsBuckets.length} Ready
             </div>
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               $0.020/GB-mo Open Parquet + Iceberg
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] uppercase text-zinc-500">
+            <div className="text-[11px] uppercase text-zinc-500">
               Small-File Compaction Gain
             </div>
             <div className="text-lg font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">
               -{compactionArtifacts.fileReductionPct}% Files
             </div>
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               {compactionArtifacts.estScanSpeedup} via Z-Order/Sort
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] uppercase text-zinc-500">
+            <div className="text-[11px] uppercase text-zinc-500">
               Zero-Copy Engine Access
             </div>
             <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
               4 Engines · 1 Copy
             </div>
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               BigQuery + Spark + Trino + Vertex AI
             </div>
           </div>
@@ -1346,7 +1346,7 @@ OPTIONS (
         {/* 6 Symmetrical In-Studio BigLake Sub-Tabs (2x3 Equal-Sized Bento Grid — Stays Inside BigLake Studio) */}
         <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>BigLake &amp; Apache Iceberg Cockpit Modules (Select Module Below):</span>
             </div>
@@ -1387,7 +1387,7 @@ OPTIONS (
                   <span className="truncate">{tab.label}</span>
                 </div>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${
                     isActive
                       ? 'bg-white/20 text-white'
                       : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'
@@ -1420,7 +1420,7 @@ OPTIONS (
                     </code>
                     )
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                     biglake.googleapis.com/v1
                   </span>
                 </div>
@@ -1456,7 +1456,7 @@ OPTIONS (
               className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end bg-zinc-50 dark:bg-zinc-900/90 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800"
             >
               <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">
+                <label className="block text-xs text-zinc-500 mb-1">
                   BigLake Catalog ID
                 </label>
                 <input
@@ -1468,7 +1468,7 @@ OPTIONS (
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">
+                <label className="block text-xs text-zinc-500 mb-1">
                   Metastore Location
                 </label>
                 <select
@@ -1483,7 +1483,7 @@ OPTIONS (
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] text-zinc-500 mb-1">
+                <label className="block text-xs text-zinc-500 mb-1">
                   Initial Database Namespace
                 </label>
                 <input
@@ -1525,7 +1525,7 @@ OPTIONS (
                         <span className="text-xs font-extrabold text-zinc-950 dark:text-zinc-100">
                           {cat.id}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[11px] font-bold">
                           {cat.location}
                         </span>
                       </div>
@@ -1556,7 +1556,7 @@ OPTIONS (
                   <h3 className="text-sm sm:text-base font-extrabold text-zinc-950 dark:text-zinc-50">
                     BigLake Open Iceberg vs. Legacy External Table vs. Native BigQuery Capacitor
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                     LIVE TCO SIMULATOR &amp; 1-CLICK ACTION MATRIX
                   </span>
                 </div>
@@ -1571,7 +1571,7 @@ OPTIONS (
               {/* Interactive Workload Sliders */}
               <div className="flex flex-wrap items-center gap-3 bg-zinc-50 dark:bg-[#131314] px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs">
                 <div>
-                  <div className="text-[10px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Lakehouse Storage: <strong>{archStorageTb} TB</strong>
                   </div>
                   <input
@@ -1585,7 +1585,7 @@ OPTIONS (
                   />
                 </div>
                 <div>
-                  <div className="text-[10px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Spark / AI Direct Reads: <strong>{archSparkReadTbMo} TB/mo</strong>
                   </div>
                   <input
@@ -1600,7 +1600,7 @@ OPTIONS (
                     className="w-28 mt-0.5"
                   />
                 </div>
-                <div className="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[10.5px] font-bold">
+                <div className="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-xs font-bold">
                   Best Fit:{' '}
                   {archMatrixMetrics.winnerId === 'BIGLAKE_ICEBERG'
                     ? `BigLake Iceberg (Saves $${archMatrixMetrics.capacitorSparkReadApiFeeUsd}/mo in Read API fees)`
@@ -1624,22 +1624,22 @@ OPTIONS (
                     <span className="text-xs font-extrabold text-red-500">
                       1. Legacy External Table (Old Way)
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-red-500/20 text-red-500 font-bold shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] bg-red-500/20 text-red-500 font-bold shrink-0">
                       AVOID IN PROD
                     </span>
                   </div>
 
                   {/* Live Simulated TCO Strip */}
-                  <div className="p-2.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-red-500/20 flex items-center justify-between text-xs font-mono">
+                  <div className="p-3.5.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-red-500/20 flex items-center justify-between text-xs font-mono">
                     <div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Est. Monthly Cost ({archStorageTb} TB)
                       </div>
                       <div className="text-sm font-black text-red-600 dark:text-red-400">
                         ${archMatrixMetrics.legacyMonthlyUsd.toLocaleString()}/mo
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-500 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-500 text-[11px] font-bold">
                       Uncached List Penalty
                     </span>
                   </div>
@@ -1713,7 +1713,7 @@ OPTIONS (
                           archMatrixMetrics.blueprints.LEGACY_EXTERNAL.cli
                         );
                       }}
-                      className="py-1 px-2 rounded bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-red-500/30 text-red-600 dark:text-red-400 text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      className="py-1 px-2 rounded bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Terminal className="w-3 h-3" />
                       <span>Audit Bucket IAM</span>
@@ -1726,7 +1726,7 @@ OPTIONS (
                           archMatrixMetrics.blueprints.LEGACY_EXTERNAL.xrayQuery
                         );
                       }}
-                      className="py-1 px-2 rounded bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-red-500/30 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      className="py-1 px-2 rounded bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-red-500/30 text-zinc-700 dark:text-zinc-200 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3 text-blue-500" />
                       <span>Dry-Run in X-Ray</span>
@@ -1749,22 +1749,22 @@ OPTIONS (
                     <span className="text-xs font-extrabold text-blue-600 dark:text-blue-400">
                       2. BigLake + Apache Iceberg (Open Lakehouse)
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-blue-500/20 text-blue-600 dark:text-blue-300 font-bold shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] bg-blue-500/20 text-blue-600 dark:text-blue-300 font-bold shrink-0">
                       MULTI-ENGINE WINNER
                     </span>
                   </div>
 
                   {/* Live Simulated TCO Strip */}
-                  <div className="p-2.5 rounded-lg bg-white/90 dark:bg-zinc-950/90 border border-blue-500/30 flex items-center justify-between text-xs font-mono">
+                  <div className="p-3.5.5 rounded-lg bg-white/90 dark:bg-zinc-950/90 border border-blue-500/30 flex items-center justify-between text-xs font-mono">
                     <div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Est. Monthly Cost ({archStorageTb} TB + {archSparkReadTbMo} TB Spark)
                       </div>
                       <div className="text-sm font-black text-emerald-600 dark:text-emerald-400">
                         ${archMatrixMetrics.icebergMonthlyUsd.toLocaleString()}/mo
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                       $0 Spark Read API Fee
                     </span>
                   </div>
@@ -1842,7 +1842,7 @@ OPTIONS (
                           archMatrixMetrics.blueprints.BIGLAKE_ICEBERG.xrayQuery
                         )
                       }
-                      className="py-1 px-2 rounded bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      className="py-1 px-2 rounded bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3" />
                       <span>Query in SQL X-Ray →</span>
@@ -1855,7 +1855,7 @@ OPTIONS (
                           'Opened Row-Level Security & Column Masking Studio for BigLake Iceberg!'
                         );
                       }}
-                      className="py-1 px-2 rounded bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-blue-500/30 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      className="py-1 px-2 rounded bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-blue-500/30 text-zinc-700 dark:text-zinc-200 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Lock className="w-3 h-3 text-emerald-500" />
                       <span>Row/Col Security →</span>
@@ -1882,22 +1882,22 @@ OPTIONS (
                       </code>
                       )
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
                       PURE SQL WAREHOUSE
                     </span>
                   </div>
 
                   {/* Live Simulated TCO Strip */}
-                  <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs font-mono">
+                  <div className="p-3.5.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs font-mono">
                     <div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Est. Monthly Cost (5.2:1 Physical + Read API)
                       </div>
                       <div className="text-sm font-black text-zinc-900 dark:text-white">
                         ${archMatrixMetrics.capacitorMonthlyUsd.toLocaleString()}/mo
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold">
                       +${archMatrixMetrics.capacitorSparkReadApiFeeUsd}/mo Spark API
                     </span>
                   </div>
@@ -1934,7 +1934,7 @@ OPTIONS (
                     onClick={() =>
                       handleProvisionArchitectureLive('NATIVE_CAPACITOR')
                     }
-                    className="w-full py-1.5 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Zap className="w-3.5 h-3.5 shrink-0" />
                     <span>
@@ -1952,7 +1952,7 @@ OPTIONS (
                           archMatrixMetrics.blueprints.NATIVE_CAPACITOR.xrayQuery
                         )
                       }
-                      className="py-1 px-2 rounded bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-emerald-600 dark:text-emerald-400 text-[10px] font-mono font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      className="py-1 px-2 rounded bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3" />
                       <span>Dry-Run in X-Ray →</span>
@@ -1962,7 +1962,7 @@ OPTIONS (
                       onClick={() =>
                         onNavigateTab?.('BIGQUERY_STUDIO', 'FINOPS_CRYSTAL')
                       }
-                      className="py-1 px-2 rounded bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-mono font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      className="py-1 px-2 rounded bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-mono font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Sliders className="w-3 h-3 text-blue-500" />
                       <span>Slot Crystal →</span>
@@ -1985,7 +1985,7 @@ OPTIONS (
                             .title
                         }
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
                         {
                           archMatrixMetrics.blueprints[selectedArchBlueprint]
                             .badge
@@ -2003,7 +2003,7 @@ OPTIONS (
                             `arch-ddl-${selectedArchBlueprint}`
                           )
                         }
-                        className="px-2.5 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
                       >
                         {copiedId === `arch-ddl-${selectedArchBlueprint}` ? (
                           <>
@@ -2025,7 +2025,7 @@ OPTIONS (
                               .cli
                           )
                         }
-                        className="px-2.5 py-1 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Terminal className="w-3 h-3 text-emerald-400" />
                         <span>Run CLI in Cloud Shell</span>
@@ -2038,7 +2038,7 @@ OPTIONS (
                               .xrayQuery
                           )
                         }
-                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Play className="w-3 h-3" />
                         <span>Dry-Run &amp; Optimize in BigQuery X-Ray →</span>
@@ -2091,7 +2091,7 @@ OPTIONS (
                   onClick={() => setBigLakeUseCase(m.id)}
                   className={`px-3 py-1.5 rounded-md text-xs font-bold border cursor-pointer ${
                     bigLakeUseCase === m.id
-                      ? 'bg-blue-600 text-white border-blue-600'
+                      ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
                       : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
                   }`}
                 >
@@ -2102,7 +2102,7 @@ OPTIONS (
           </div>
 
           {/* Configuration Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="lg:col-span-2">
               <label className="block text-[11px] text-zinc-500 mb-1">
                 1. Cloud Storage Bucket (
@@ -2276,7 +2276,7 @@ OPTIONS (
                     {copiedId === 'bl-step1' ? 'Copied' : 'Copy CLI'}
                   </button>
                 </div>
-                <pre className="text-[10.5px] font-mono text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-black/50 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 whitespace-pre-wrap break-all">
+                <pre className="text-xs font-mono text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-black/50 p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 whitespace-pre-wrap break-all">
                   {bigLakeArtifacts.step1ConnectionCli}
                 </pre>
               </div>
@@ -2311,7 +2311,7 @@ OPTIONS (
                     {copiedId === 'bl-step2' ? 'Copied' : 'Copy CLI'}
                   </button>
                 </div>
-                <pre className="text-[10.5px] font-mono text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-black/50 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 whitespace-pre-wrap break-all">
+                <pre className="text-xs font-mono text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-black/50 p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 whitespace-pre-wrap break-all">
                   {bigLakeArtifacts.step2BucketIamCli}
                 </pre>
               </div>
@@ -2345,7 +2345,7 @@ OPTIONS (
                     {copiedId === 'bl-step3' ? 'Copied' : 'Copy SQL'}
                   </button>
                 </div>
-                <pre className="text-[10.5px] font-mono text-blue-100 bg-zinc-100 dark:bg-black/50 p-2.5 rounded-lg border border-blue-500/30 whitespace-pre-wrap break-all">
+                <pre className="text-xs font-mono text-blue-100 bg-zinc-100 dark:bg-black/50 p-3.5.5 rounded-lg border border-blue-500/30 whitespace-pre-wrap break-all">
                   {bigLakeArtifacts.primaryDdl}
                 </pre>
               </div>
@@ -2381,7 +2381,7 @@ OPTIONS (
                 {copiedId === 'bl-spark' ? 'Copied' : 'Copy PySpark'}
               </button>
             </div>
-            <pre className="text-[10.5px] font-mono text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-black/50 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
+            <pre className="text-xs font-mono text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-black/50 p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
               {bigLakeArtifacts.sparkReadSnippet}
             </pre>
           </div>
@@ -2405,7 +2405,7 @@ OPTIONS (
                     Streaming ingestion into Iceberg creates thousands of tiny Parquet files and manifest snapshots that slow down BigQuery &amp; Spark scans.
                   </p>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                   FILE COMPACTION
                 </span>
               </div>
@@ -2448,7 +2448,7 @@ OPTIONS (
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-[10px] uppercase text-zinc-500 font-bold">
+                    <label className="text-[11px] uppercase text-zinc-500 font-bold">
                       Target File Size
                     </label>
                     <select
@@ -2462,7 +2462,7 @@ OPTIONS (
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] uppercase text-zinc-500 font-bold">
+                    <label className="text-[11px] uppercase text-zinc-500 font-bold">
                       Compaction Strategy
                     </label>
                     <select
@@ -2478,7 +2478,7 @@ OPTIONS (
 
                 {compactionStrategy === 'SORT_ZORDER' && (
                   <div>
-                    <label className="text-[10px] uppercase text-zinc-500 font-bold">
+                    <label className="text-[11px] uppercase text-zinc-500 font-bold">
                       Sort / Clustering Columns (
                       <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">
                         sort_order
@@ -2525,7 +2525,7 @@ OPTIONS (
                   onClick={() =>
                     copyText(compactionArtifacts.bqExportMetadataSql, 'EXP_META')
                   }
-                  className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-xs bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                 >
                   {copiedId === 'EXP_META' ? 'Copied' : 'Copy SQL'}
                 </button>
@@ -2556,7 +2556,7 @@ OPTIONS (
                   onClick={() =>
                     copyText(compactionArtifacts.sparkCompactionSql, 'COMPACT_SQL')
                   }
-                  className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-xs bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                 >
                   {copiedId === 'COMPACT_SQL' ? 'Copied' : 'Copy Maintenance SQL'}
                 </button>
@@ -2586,7 +2586,7 @@ OPTIONS (
               </div>
               <div className="space-y-2">
                 <div>
-                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
+                  <label className="text-[11px] uppercase text-zinc-500 font-bold">
                     Row Access Policy Name
                   </label>
                   <input
@@ -2597,7 +2597,7 @@ OPTIONS (
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
+                  <label className="text-[11px] uppercase text-zinc-500 font-bold">
                     IAM Grantee (
                     <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                       GRANT TO
@@ -2612,7 +2612,7 @@ OPTIONS (
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
+                  <label className="text-[11px] uppercase text-zinc-500 font-bold">
                     Row Predicate (
                     <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                       FILTER USING
@@ -2634,7 +2634,7 @@ OPTIONS (
                 <div className="text-xs font-extrabold uppercase text-emerald-600 dark:text-emerald-400">
                   BigLake Omni Cross-Cloud Lakehouse ($0 Egress)
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   AWS S3 &amp; AZURE
                 </span>
               </div>
@@ -2663,7 +2663,7 @@ OPTIONS (
                     }}
                     className={`py-1.5 px-2.5 rounded-md text-xs font-bold border cursor-pointer ${
                       omniCloud === c.id
-                        ? 'bg-blue-600 text-white border-blue-600'
+                        ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
                         : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
                     }`}
                   >
@@ -2672,7 +2672,7 @@ OPTIONS (
                 ))}
               </div>
               <div>
-                <label className="text-[10px] uppercase text-zinc-500 font-bold">
+                <label className="text-[11px] uppercase text-zinc-500 font-bold">
                   External Cloud Bucket URI (
                   <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">
                     s3://
@@ -2692,7 +2692,7 @@ OPTIONS (
               </div>
               {omniCloud === 'AWS_S3' && (
                 <div>
-                  <label className="text-[10px] uppercase text-zinc-500 font-bold">
+                  <label className="text-[11px] uppercase text-zinc-500 font-bold">
                     Delegated AWS IAM Role ARN
                   </label>
                   <input
@@ -2718,7 +2718,7 @@ OPTIONS (
                   onClick={() =>
                     copyText(omniAndGovernanceArtifacts.rlsDdl, 'RLS_DDL')
                   }
-                  className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-xs bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                 >
                   {copiedId === 'RLS_DDL' ? 'Copied' : 'Copy Governance SQL'}
                 </button>
@@ -2742,7 +2742,7 @@ OPTIONS (
                   onClick={() =>
                     copyText(omniAndGovernanceArtifacts.omniCliAndDdl, 'OMNI_DDL')
                   }
-                  className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-xs bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                 >
                   {copiedId === 'OMNI_DDL' ? 'Copied' : 'Copy Omni Blueprint'}
                 </button>
@@ -2781,7 +2781,7 @@ OPTIONS (
                 Databricks Unity Catalog &amp; AWS Glue Federation + 100% Native Google Cloud Replacement Studio
               </strong>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 text-[10px] font-extrabold">
+                <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 text-[11px] font-extrabold">
                   gcloud alpha biglake iceberg catalogs · $0.00 DBU Tax
                 </span>
                 <button
@@ -2849,9 +2849,9 @@ OPTIONS (
                       setFedFlowType('unity');
                       setFedCatalogName('databricks_unity_fed');
                     }}
-                    className={`px-2.5 py-1 text-[10px] font-bold cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-bold cursor-pointer ${
                       fedFlowType === 'unity'
-                        ? 'bg-blue-600 text-white'
+                        ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -2863,9 +2863,9 @@ OPTIONS (
                       setFedFlowType('glue');
                       setFedCatalogName('aws_glue_fed');
                     }}
-                    className={`px-2.5 py-1 text-[10px] font-bold cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-bold cursor-pointer ${
                       fedFlowType === 'glue'
-                        ? 'bg-blue-600 text-white'
+                        ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -2875,7 +2875,7 @@ OPTIONS (
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                   1. Low-Latency Cross-Cloud Interconnect (CCI) Region Pairing:
                 </label>
                 <select
@@ -2889,7 +2889,7 @@ OPTIONS (
                     </option>
                   ))}
                 </select>
-                <div className="mt-1 text-[10px] text-amber-600 dark:text-amber-400">
+                <div className="mt-1 text-xs text-amber-600 dark:text-amber-400">
                   Regional Isolation Rule: Your Secret Manager secret, BigLake Federated Catalog, and BigQuery{' '}
                   <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">
                     --location
@@ -2900,7 +2900,7 @@ OPTIONS (
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                  <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                     BigLake Catalog ID:
                   </label>
                   <input
@@ -2912,7 +2912,7 @@ OPTIONS (
                 </div>
                 {fedFlowType === 'unity' ? (
                   <div>
-                    <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                    <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                       Unity Catalog Name:
                     </label>
                     <input
@@ -2924,7 +2924,7 @@ OPTIONS (
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                    <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                       12-Digit AWS Account ID (
                       <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">
                         --glue-warehouse
@@ -2947,7 +2947,7 @@ OPTIONS (
               {fedFlowType === 'unity' ? (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                    <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                       Databricks Workspace Instance Host (
                       <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">
                         --unity-instance-name
@@ -2963,7 +2963,7 @@ OPTIONS (
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
-                      <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                      <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                         Regional Secret ID:
                       </label>
                       <input
@@ -2974,7 +2974,7 @@ OPTIONS (
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                      <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                         OAuth{' '}
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">
                           client_id
@@ -2990,7 +2990,7 @@ OPTIONS (
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                      <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                         OAuth{' '}
                         <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em] normal-case">
                           client_secret
@@ -3010,7 +3010,7 @@ OPTIONS (
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                    <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                       AWS IAM Role Name:
                     </label>
                     <input
@@ -3021,7 +3021,7 @@ OPTIONS (
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                    <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                       Scoped Glue Database:
                     </label>
                     <input
@@ -3032,7 +3032,7 @@ OPTIONS (
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase text-zinc-500 font-bold">
+                    <label className="block text-[11px] uppercase text-zinc-500 font-bold">
                       Scoped S3 Bucket:
                     </label>
                     <input
@@ -3071,27 +3071,27 @@ OPTIONS (
 
               {fedCatalogsList.length > 0 && (
                 <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5">
-                  <div className="text-[10px] uppercase text-zinc-400 font-bold">
+                  <div className="text-[11px] uppercase text-zinc-400 font-bold">
                     Provisioned Cross-Cloud Federated Catalogs ({fedCatalogsList.length}):
                   </div>
                   {fedCatalogsList.map((fc) => (
                     <div
                       key={fc.id}
-                      className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[11px]"
+                      className="p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[11px]"
                     >
                       <div>
                         <span className="font-bold text-blue-500">{fc.id}</span>{' '}
                         <span className="text-zinc-500">
                           ({fc.federatedCatalogType?.toUpperCase()} · {fc.gcpRegion} ↔ {fc.awsRegion})
                         </span>
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="text-xs text-zinc-400">
                           Service Agent: {fc.biglakeServiceAccountId}
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => onOpenBigQuerySql?.(fc.sampleQuerySql)}
-                        className="px-2 py-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer shrink-0"
+                        className="px-2 py-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-xs font-bold cursor-pointer shrink-0"
                       >
                         Run SQL →
                       </button>
@@ -3115,7 +3115,7 @@ OPTIONS (
                         'FED_RUNBOOK'
                       )
                     }
-                    className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md text-xs bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                   >
                     {copiedId === 'FED_RUNBOOK' ? 'Copied!' : 'Copy Runbook'}
                   </button>
@@ -3127,7 +3127,7 @@ OPTIONS (
                           `bq ls --location="${activeRegionPair.gcpRegion}" ${projectId}.${fedCatalogName}`
                         )
                       }
-                      className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-600 text-white cursor-pointer"
+                      className="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 text-white cursor-pointer"
                     >
                       Validate in Cloud Shell
                     </button>
@@ -3156,9 +3156,9 @@ OPTIONS (
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                <div className="flex justify-between text-[10px] text-zinc-500">
+                <div className="flex justify-between text-xs text-zinc-500">
                   <span>All-Purpose Nodes:</span>
                   <strong className="text-zinc-900 dark:text-zinc-100">{dbxInteractiveNodes} nodes</strong>
                 </div>
@@ -3172,7 +3172,7 @@ OPTIONS (
                 />
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                <div className="flex justify-between text-[10px] text-zinc-500">
+                <div className="flex justify-between text-xs text-zinc-500">
                   <span>Cluster Uptime/Day:</span>
                   <strong className="text-zinc-900 dark:text-zinc-100">{dbxInteractiveHoursDay}h/day</strong>
                 </div>
@@ -3186,7 +3186,7 @@ OPTIONS (
                 />
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                <div className="flex justify-between text-[10px] text-zinc-500">
+                <div className="flex justify-between text-xs text-zinc-500">
                   <span>Idle Notebook Time:</span>
                   <strong className="text-red-500">{dbxIdlePct}% idle</strong>
                 </div>
@@ -3200,7 +3200,7 @@ OPTIONS (
                 />
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                <div className="flex justify-between text-[10px] text-zinc-500">
+                <div className="flex justify-between text-xs text-zinc-500">
                   <span>Batch Jobs Hrs/Day:</span>
                   <strong className="text-zinc-900 dark:text-zinc-100">{dbxJobsHoursDay}h/day</strong>
                 </div>
@@ -3214,7 +3214,7 @@ OPTIONS (
                 />
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                <div className="flex justify-between text-[10px] text-zinc-500">
+                <div className="flex justify-between text-xs text-zinc-500">
                   <span>SQL Warehouse Hrs/d:</span>
                   <strong className="text-zinc-900 dark:text-zinc-100">{dbxSqlDbuHoursDay}h/day</strong>
                 </div>
@@ -3231,46 +3231,46 @@ OPTIONS (
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30">
-                <div className="text-[10px] uppercase text-red-500 font-bold">
+                <div className="text-[11px] uppercase text-red-500 font-bold">
                   Databricks Total Monthly Bill
                 </div>
                 <div className="text-lg font-extrabold text-red-500 mt-0.5">
                   ${databricksTcoComparison.totalDatabricksMonthlyUsd.toLocaleString()}/mo
                 </div>
-                <div className="text-[10px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   Includes ${databricksTcoComparison.totalDbuTaxOnlyUsd.toLocaleString()}/mo in pure DBU surcharge
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                <div className="text-[10px] uppercase text-amber-600 dark:text-amber-400 font-bold">
+                <div className="text-[11px] uppercase text-amber-600 dark:text-amber-400 font-bold">
                   Idle Warm Cluster Waste
                 </div>
                 <div className="text-lg font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">
                   ${databricksTcoComparison.dbxIdleWasteUsd.toLocaleString()}/mo
                 </div>
-                <div className="text-[10px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   Burned while waiting between notebook cells
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30">
-                <div className="text-[10px] uppercase text-blue-600 dark:text-blue-400 font-bold">
+                <div className="text-[11px] uppercase text-blue-600 dark:text-blue-400 font-bold">
                   Native GCP (BigQuery + Serverless Spark)
                 </div>
                 <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                   ${databricksTcoComparison.totalNativeGcpMonthlyUsd.toLocaleString()}/mo
                 </div>
-                <div className="text-[10px] text-zinc-500">
+                <div className="text-xs text-zinc-500">
                   $0.00 DBU tax · $0.00 idle warm cluster waste
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                <div className="text-[10px] uppercase text-emerald-600 dark:text-emerald-400 font-bold">
+                <div className="text-[11px] uppercase text-emerald-600 dark:text-emerald-400 font-bold">
                   Net Annual Savings on Native GCP
                 </div>
                 <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   ${databricksTcoComparison.annualSavingsUsd.toLocaleString()}/yr
                 </div>
-                <div className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80">
+                <div className="text-xs text-emerald-600/80 dark:text-emerald-400/80">
                   -{databricksTcoComparison.savingsPercent}% lower TCO with BigLake Iceberg
                 </div>
               </div>
@@ -3331,9 +3331,9 @@ df.write.format("delta").mode("overwrite").save("dbfs:/mnt/gold/clickstream_agg"
                         setDbxSourceTemplate(tpl.id);
                         setDbxCustomCode(tpl.code);
                       }}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                      className={`px-2 py-0.5 rounded text-xs font-bold border cursor-pointer ${
                         dbxSourceTemplate === tpl.id
-                          ? 'bg-blue-600 text-white border-blue-600'
+                          ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
                           : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-300 dark:border-zinc-700'
                       }`}
                     >
@@ -3351,7 +3351,7 @@ df.write.format("delta").mode("overwrite").save("dbfs:/mnt/gold/clickstream_agg"
               />
 
               <div className="space-y-1">
-                <div className="text-[10px] uppercase text-zinc-400 font-bold">
+                <div className="text-[11px] uppercase text-zinc-400 font-bold">
                   Auto-Detected Databricks → Native GCP API Replacements ({transpiledDatabricksBundle.conversions.length}):
                 </div>
                 {transpiledDatabricksBundle.conversions.map((conv, i) => (
@@ -3381,7 +3381,7 @@ df.write.format("delta").mode("overwrite").save("dbfs:/mnt/gold/clickstream_agg"
                           'TRANSPILED_PYSPARK'
                         )
                       }
-                      className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                      className="px-2.5 py-1 rounded-md text-xs bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                     >
                       {copiedId === 'TRANSPILED_PYSPARK' ? 'Copied!' : 'Copy PySpark'}
                     </button>
@@ -3389,7 +3389,7 @@ df.write.format("delta").mode("overwrite").save("dbfs:/mnt/gold/clickstream_agg"
                       type="button"
                       onClick={handleSubmitTranspiledSparkLive}
                       disabled={submittingNativeSpark}
-                      className="px-3 py-1 rounded-md text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                      className="px-3 py-1 rounded-md text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                     >
                       {submittingNativeSpark
                         ? 'Submitting to Dataproc Serverless...'
@@ -3416,7 +3416,7 @@ df.write.format("delta").mode("overwrite").save("dbfs:/mnt/gold/clickstream_agg"
                           'TRANSPILED_BQ_SQL'
                         )
                       }
-                      className="px-2.5 py-1 rounded-md text-[10px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
+                      className="px-2.5 py-1 rounded-md text-xs bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 cursor-pointer"
                     >
                       {copiedId === 'TRANSPILED_BQ_SQL' ? 'Copied!' : 'Copy SQL'}
                     </button>
@@ -3427,7 +3427,7 @@ df.write.format("delta").mode("overwrite").save("dbfs:/mnt/gold/clickstream_agg"
                           transpiledDatabricksBundle.nativeBigQuerySql
                         )
                       }
-                      className="px-3 py-1 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                      className="px-3 py-1 rounded-md text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                     >
                       Open in BigQuery SQL Studio →
                     </button>

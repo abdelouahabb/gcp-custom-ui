@@ -1909,7 +1909,7 @@ export default function GcsObjectWorkbench({
       };base64,${inspectedObject.base64Data}`;
       return (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-4.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px]">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold">
                 IMAGE PREVIEW
@@ -1925,30 +1925,30 @@ export default function GcsObjectWorkbench({
             </div>
 
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] text-zinc-500">Zoom:</span>
+              <span className="text-[11px] text-zinc-500">Zoom:</span>
               {[50, 100, 150, 200].map((z) => (
                 <button
                   key={z}
                   type="button"
                   onClick={() => setImageZoom(z)}
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                  className={`px-2 py-0.5 rounded text-xs font-bold border cursor-pointer ${
                     imageZoom === z
-                      ? 'bg-blue-600 text-white border-blue-500'
+                      ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
                       : 'bg-white dark:bg-zinc-950 text-zinc-500 border-zinc-300 dark:border-zinc-800'
                   }`}
                 >
                   {z}%
                 </button>
               ))}
-              <span className="text-[10px] text-zinc-500 ml-1">Canvas:</span>
+              <span className="text-[11px] text-zinc-500 ml-1">Canvas:</span>
               {['CHECKER', 'DARK', 'LIGHT'].map((bg) => (
                 <button
                   key={bg}
                   type="button"
                   onClick={() => setImageBg(bg)}
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                  className={`px-2 py-0.5 rounded text-xs font-bold border cursor-pointer ${
                     imageBg === bg
-                      ? 'bg-emerald-600 text-white border-emerald-500'
+                      ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
                       : 'bg-white dark:bg-zinc-950 text-zinc-500 border-zinc-300 dark:border-zinc-800'
                   }`}
                 >
@@ -2025,7 +2025,7 @@ export default function GcsObjectWorkbench({
       const { columns, colTypes, rows } = previewAnalysis.tableData;
       return (
         <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px]">
             <div className="flex items-center gap-2 flex-wrap">
               <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
               <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -2048,7 +2048,7 @@ export default function GcsObjectWorkbench({
                 <button
                   type="button"
                   onClick={() => setTableSortCol(null)}
-                  className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                  className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                 >
                   Reset Sort
                 </button>
@@ -2060,7 +2060,7 @@ export default function GcsObjectWorkbench({
             <table className="w-full text-left border-collapse text-[11px]">
               <thead className="bg-zinc-100 dark:bg-zinc-900 sticky top-0 z-10 border-b border-zinc-200 dark:border-zinc-800">
                 <tr>
-                  <th className="py-2 px-2.5 text-[10px] text-zinc-400 font-bold w-10 border-r border-zinc-200 dark:border-zinc-800">
+                  <th className="py-2 px-2.5 text-xs text-zinc-400 font-bold w-10 border-r border-zinc-200 dark:border-zinc-800">
                     #
                   </th>
                   {columns.map((col, cIdx) => (
@@ -2078,7 +2078,7 @@ export default function GcsObjectWorkbench({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span>{col}</span>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold">
                           {colTypes[cIdx]}
                           {tableSortCol === cIdx ? (tableSortAsc ? ' ↑' : ' ↓') : ''}
                         </span>
@@ -2093,7 +2093,7 @@ export default function GcsObjectWorkbench({
                     key={rIdx}
                     className="hover:bg-blue-500/[0.06] transition-colors"
                   >
-                    <td className="py-1.5 px-2.5 text-[10px] text-zinc-400 border-r border-zinc-200/60 dark:border-zinc-800/60">
+                    <td className="py-1.5 px-2.5 text-xs text-zinc-400 border-r border-zinc-200/60 dark:border-zinc-800/60">
                       {rIdx + 1}
                     </td>
                     {columns.map((_, cIdx) => {
@@ -2107,7 +2107,7 @@ export default function GcsObjectWorkbench({
                           title={String(val ?? '')}
                         >
                           {isEmpty ? (
-                            <span className="text-zinc-400 italic text-[10px]">
+                            <span className="text-zinc-400 italic text-[11px]">
                               null
                             </span>
                           ) : (
@@ -2134,7 +2134,7 @@ export default function GcsObjectWorkbench({
         <div className="space-y-3 max-h-[450px] overflow-y-auto pr-1">
           <div className="text-[11px] font-extrabold text-blue-500 flex items-center justify-between">
             <span>Jupyter Notebook Preview ({cells.length} cells)</span>
-            <span className="text-[10px] text-zinc-500">
+            <span className="text-[11px] text-zinc-500">
               Kernel:{' '}
               {previewAnalysis.parsedJson?.metadata?.kernelspec?.display_name ||
                 'Python 3'}
@@ -2149,7 +2149,7 @@ export default function GcsObjectWorkbench({
                 key={idx}
                 className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
               >
-                <div className="text-[10px] font-bold text-zinc-400 uppercase">
+                <div className="text-[11px] font-bold text-zinc-400 uppercase">
                   Cell [{idx + 1}] · {cell.cell_type}
                 </div>
                 <pre className="text-xs font-mono whitespace-pre-wrap text-zinc-800 dark:text-zinc-200">
@@ -2200,11 +2200,11 @@ export default function GcsObjectWorkbench({
 
       return (
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between text-[11px] p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex items-center justify-between text-[11px] p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <span className="font-extrabold text-zinc-800 dark:text-zinc-200">
               JSON Schema & Path Tree ({entries.length} nodes)
             </span>
-            <span className="text-[10px] text-zinc-500">
+            <span className="text-[11px] text-zinc-500">
               Click any row to copy its JSONPath
             </span>
           </div>
@@ -2227,12 +2227,12 @@ export default function GcsObjectWorkbench({
                       {item.preview}
                     </span>
                   ) : (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500">
+                    <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500">
                       {item.valType}
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] text-zinc-400 shrink-0">
+                <span className="text-[11px] text-zinc-400 shrink-0">
                   {copiedKey === item.path ? 'Copied!' : item.path}
                 </span>
               </div>
@@ -2263,7 +2263,7 @@ export default function GcsObjectWorkbench({
       const mdLines = String(editedTextContent || '').split('\n');
       return (
         <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 space-y-2 max-h-[430px] overflow-y-auto font-sans text-xs">
-          <div className="text-[10px] font-extrabold uppercase text-blue-500 pb-1 border-b border-zinc-200 dark:border-zinc-800">
+          <div className="text-[11px] font-extrabold uppercase text-blue-500 pb-1 border-b border-zinc-200 dark:border-zinc-800">
             Rendered Document Preview ({inspectedObject.objectName})
           </div>
           {mdLines.map((line, idx) => {
@@ -2348,20 +2348,20 @@ export default function GcsObjectWorkbench({
     return (
       <div className="space-y-3">
         <div className="grid grid-cols-3 gap-2 text-[11px]">
-          <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] text-zinc-400 uppercase">Total Lines</div>
+          <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+            <div className="text-[11px] text-zinc-400 uppercase">Total Lines</div>
             <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
               {previewAnalysis.lineCount}
             </div>
           </div>
-          <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] text-zinc-400 uppercase">Active Statements</div>
+          <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+            <div className="text-[11px] text-zinc-400 uppercase">Active Statements</div>
             <div className="text-sm font-extrabold text-blue-500">
               {nonEmptyLines.length - commentLines.length}
             </div>
           </div>
-          <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <div className="text-[10px] text-zinc-400 uppercase">UTF-8 Size</div>
+          <div className="p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+            <div className="text-[11px] text-zinc-400 uppercase">UTF-8 Size</div>
             <div className="text-sm font-extrabold text-emerald-500">
               {formatBytes(previewAnalysis.byteSize)}
             </div>
@@ -2386,7 +2386,7 @@ export default function GcsObjectWorkbench({
     return (
       <div className="space-y-2">
         {/* Editor Action & Formatting Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px]">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span
               className={`px-2 py-0.5 rounded-full font-extrabold border ${
@@ -2435,7 +2435,7 @@ export default function GcsObjectWorkbench({
               onClick={() => setShowFindBar((v) => !v)}
               className={`px-2 py-0.5 rounded border font-bold cursor-pointer inline-flex items-center gap-1 ${
                 showFindBar
-                  ? 'bg-blue-600 text-white border-blue-500'
+                  ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
                   : 'bg-white dark:bg-zinc-950 border-zinc-300 dark:border-zinc-800'
               }`}
             >
@@ -2448,7 +2448,7 @@ export default function GcsObjectWorkbench({
             <button
               type="button"
               onClick={() => setWordWrap((w) => !w)}
-              className={`px-2 py-0.5 rounded border text-[10px] font-bold cursor-pointer inline-flex items-center gap-1 ${
+              className={`px-2 py-0.5 rounded border text-xs font-bold cursor-pointer inline-flex items-center gap-1 ${
                 wordWrap
                   ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30'
                   : 'bg-white dark:bg-zinc-950 text-zinc-500 border-zinc-300 dark:border-zinc-800'
@@ -2461,7 +2461,7 @@ export default function GcsObjectWorkbench({
             <select
               value={editorFontSize}
               onChange={(e) => setEditorFontSize(e.target.value)}
-              className="bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded px-1.5 py-0.5 text-[10px] font-bold"
+              className="bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded px-1.5 py-0.5 text-xs font-bold"
               title="Editor Font Size"
             >
               <option value="text-[11px]">11px</option>
@@ -2500,7 +2500,7 @@ export default function GcsObjectWorkbench({
 
         {/* Optional In-Editor Find & Replace Bar */}
         {showFindBar && (
-          <div className="p-2 rounded-xl bg-blue-500/[0.07] border border-blue-500/30 flex flex-wrap items-center gap-2 text-xs">
+          <div className="p-4 rounded-xl bg-blue-500/[0.07] border border-blue-500/30 flex flex-wrap items-center gap-2 text-xs">
             <input
               type="text"
               value={findTerm}
@@ -2525,7 +2525,7 @@ export default function GcsObjectWorkbench({
             <button
               type="button"
               onClick={() => handleReplaceInEditor(true)}
-              className="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[11px] font-bold cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
             >
               Replace All
             </button>
@@ -2578,7 +2578,7 @@ export default function GcsObjectWorkbench({
         </div>
 
         {/* Editor Telemetry Status Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-zinc-100/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 text-[10px] text-zinc-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-zinc-100/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
           <div className="flex items-center gap-3 flex-wrap">
             <span>
               Ln <strong className="text-zinc-800 dark:text-zinc-200">{cursorPos.line}</strong>, Col{' '}
@@ -2634,7 +2634,7 @@ export default function GcsObjectWorkbench({
               <button
                 type="button"
                 onClick={() => setCurrentFolderPrefix('')}
-                className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
+                className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
                 title="Return to bucket root"
               >
                 /root
@@ -2663,7 +2663,7 @@ export default function GcsObjectWorkbench({
               </>
             )}
 
-            <span className="ml-1 px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10px] font-semibold text-zinc-500">
+            <span className="ml-1 px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-semibold text-zinc-500">
               {objects.length} object(s)
             </span>
           </div>
@@ -2726,7 +2726,7 @@ export default function GcsObjectWorkbench({
                     onClick={() => setLayoutRatio(r.id)}
                     className={`h-7 px-2 rounded-md font-semibold cursor-pointer transition-all ${
                       active
-                        ? 'bg-blue-600 text-white shadow-2xs'
+                        ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-2xs'
                         : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
                     }`}
                   >
@@ -2741,10 +2741,10 @@ export default function GcsObjectWorkbench({
         {/* Connected 6-Studio Pipeline Strip (Balanced 6-Column Single-Row Grid) */}
         {selectedBucket && (
           <div className="pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80 flex flex-col xl:flex-row xl:items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">
               Open Target In:
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 w-full">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 w-full">
               {[
                 {
                   key: 'QUERY_BQ',
@@ -2863,7 +2863,7 @@ export default function GcsObjectWorkbench({
                       <ItemIcon className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 shrink-0" />
                       <span className="truncate">{item.label}</span>
                     </div>
-                    <span className="text-zinc-400 dark:text-zinc-500 text-[10px] shrink-0">
+                    <span className="text-zinc-400 dark:text-zinc-500 text-[11px] shrink-0">
                       →
                     </span>
                   </button>
@@ -2892,7 +2892,7 @@ export default function GcsObjectWorkbench({
               </span>
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] text-zinc-500 font-semibold">
+              <span className="text-[11px] text-zinc-500 font-semibold">
                 Templates:
               </span>
               {OBJECT_TEMPLATES.map((tpl) => (
@@ -2904,7 +2904,7 @@ export default function GcsObjectWorkbench({
                     setComposerContentType(tpl.contentType);
                     setComposerBody(tpl.body);
                   }}
-                  className="px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500/60 text-[10.5px] font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  className="px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500/60 text-xs font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
                   {tpl.label}
                 </button>
@@ -2912,7 +2912,7 @@ export default function GcsObjectWorkbench({
               <button
                 type="button"
                 onClick={() => setShowComposerBar(false)}
-                className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-semibold cursor-pointer ml-1"
+                className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 text-xs font-semibold cursor-pointer ml-1"
               >
                 Close
               </button>
@@ -3046,7 +3046,7 @@ export default function GcsObjectWorkbench({
                   onClick={() => setExplorerMode('FOLDER')}
                   className={`h-6 px-2 rounded-md font-semibold cursor-pointer ${
                     explorerMode === 'FOLDER'
-                      ? 'bg-blue-600 text-white'
+                      ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                       : 'text-zinc-500'
                   }`}
                 >
@@ -3059,7 +3059,7 @@ export default function GcsObjectWorkbench({
                   onClick={() => setExplorerMode('FLAT')}
                   className={`h-6 px-2 rounded-md font-semibold cursor-pointer ${
                     explorerMode === 'FLAT'
-                      ? 'bg-blue-600 text-white'
+                      ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                       : 'text-zinc-500'
                   }`}
                 >
@@ -3071,7 +3071,7 @@ export default function GcsObjectWorkbench({
                 type="button"
                 aria-pressed={showAllVersions}
                 onClick={() => setShowAllVersions((v) => !v)}
-                className={`h-7 px-2 rounded-md text-[10.5px] font-semibold border cursor-pointer ${
+                className={`h-7 px-2 rounded-md text-xs font-semibold border cursor-pointer ${
                   showAllVersions
                     ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/50'
                     : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-500 border-zinc-200 dark:border-zinc-800'
@@ -3108,7 +3108,7 @@ export default function GcsObjectWorkbench({
                       allInView.every((n) => selectedObjectNames.includes(n));
                     setSelectedObjectNames(allSelected ? [] : allInView);
                   }}
-                  className="h-7 px-2 rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-semibold cursor-pointer inline-flex items-center gap-1 hover:border-amber-500/50"
+                  className="h-7 px-2 rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold cursor-pointer inline-flex items-center gap-1 hover:border-amber-500/50"
                 >
                   <CheckSquare className="w-3 h-3 text-amber-500" />
                   <span>
@@ -3135,7 +3135,7 @@ export default function GcsObjectWorkbench({
                       ? `Sweep and delete all objects inside folder /${currentFolderPrefix}`
                       : `Sweep and empty all ${objects.length} object(s) in gs://${selectedBucket?.name} while keeping the bucket intact`
                   }
-                  className="h-7 px-2 rounded-md bg-amber-500/10 hover:bg-amber-600 hover:text-white text-amber-600 dark:text-amber-300 border border-amber-500/35 text-[10.5px] font-semibold cursor-pointer inline-flex items-center gap-1 disabled:opacity-40 transition-colors"
+                  className="h-7 px-2 rounded-md bg-amber-500/10 hover:bg-amber-600 hover:text-white text-amber-600 dark:text-amber-300 border border-amber-500/35 text-xs font-semibold cursor-pointer inline-flex items-center gap-1 disabled:opacity-40 transition-colors"
                 >
                   <RefreshCw
                     className={`w-3 h-3 ${
@@ -3157,7 +3157,7 @@ export default function GcsObjectWorkbench({
 
           {/* Contextual Multi-Object Selection Action Bar (Appears when 1+ objects are checked) */}
           {selectedObjectNames.length > 0 && (
-            <div className="p-2 rounded-lg bg-amber-500/[0.08] border border-amber-500/40 space-y-1.5 text-[11px]">
+            <div className="p-3.5 rounded-lg bg-amber-500/[0.08] border border-amber-500/40 space-y-1.5 text-[11px]">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-amber-700 dark:text-amber-300">
                   {selectedObjectNames.length} object(s) selected
@@ -3165,7 +3165,7 @@ export default function GcsObjectWorkbench({
                 <button
                   type="button"
                   onClick={() => setSelectedObjectNames([])}
-                  className="text-[10.5px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 font-semibold cursor-pointer"
+                  className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 font-semibold cursor-pointer"
                 >
                   Clear Selection
                 </button>
@@ -3286,7 +3286,7 @@ export default function GcsObjectWorkbench({
                       className="flex items-center gap-1.5 shrink-0"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-[11px] text-zinc-500">
                         {folder.count} · {formatBytes(folder.totalBytes)}
                       </span>
                       <button
@@ -3356,7 +3356,7 @@ export default function GcsObjectWorkbench({
                             {displayName}
                           </span>
                         </div>
-                        <div className="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                        <div className="text-xs text-zinc-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
                           <span className="px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-semibold">
                             {fmt}
                           </span>
@@ -3439,7 +3439,7 @@ export default function GcsObjectWorkbench({
           )}
 
           {/* Subtle Drag & Drop Upload Footer */}
-          <div className="px-2.5 py-1.5 rounded-lg border border-dashed border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/40 text-[10px] text-zinc-500 flex items-center justify-between">
+          <div className="px-2.5 py-1.5 rounded-lg border border-dashed border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/40 text-xs text-zinc-500 flex items-center justify-between">
             <span className="truncate">
               Drag &amp; drop files here to upload into{' '}
               <code className="font-mono text-amber-600 dark:text-amber-400">
@@ -3524,14 +3524,14 @@ export default function GcsObjectWorkbench({
                         <Copy className="w-3 h-3" />
                       )}
                     </button>
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold">
+                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold">
                       {activeFormat}
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowAccessDrawer((v) => !v)}
                       title="Click to configure Public/Private IAM & ACL Access or copy HTTPS URIs"
-                      className={`text-[10px] px-2 py-0.5 rounded-md border font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                      className={`text-xs px-2 py-0.5 rounded-md border font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                         inspectedObject.isPublic
                           ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/40'
                           : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60'
@@ -3550,7 +3550,7 @@ export default function GcsObjectWorkbench({
                       )}
                     </button>
                     {previewAnalysis.hasUnsavedChanges && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-500 font-bold border border-amber-500/40">
+                      <span className="text-[11px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-500 font-bold border border-amber-500/40">
                         UNSAVED EDITS
                       </span>
                     )}
@@ -3661,7 +3661,7 @@ export default function GcsObjectWorkbench({
               <div
                 role="tablist"
                 aria-label="Object Workbench Studio Modes"
-                className="cp-segmented-menu grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-1.5 p-1 rounded-[10px] text-xs"
+                className="cp-segmented-menu grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 p-1 rounded-xl text-xs"
               >
                 {inspectedObject.isTextLike && (
                   <button
@@ -3669,9 +3669,9 @@ export default function GcsObjectWorkbench({
                     role="tab"
                     aria-selected={studioMode === 'SPLIT'}
                     onClick={() => setStudioMode('SPLIT')}
-                    className={`w-full h-8 px-2.5 rounded-[7px] font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
+                    className={`w-full h-8 px-2.5 rounded-lg font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
                       studioMode === 'SPLIT'
-                        ? 'bg-blue-600 text-white shadow-2xs'
+                        ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-2xs'
                         : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                     }`}
                   >
@@ -3685,9 +3685,9 @@ export default function GcsObjectWorkbench({
                   role="tab"
                   aria-selected={studioMode === 'PREVIEW'}
                   onClick={() => setStudioMode('PREVIEW')}
-                  className={`w-full h-8 px-2.5 rounded-[7px] font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
+                  className={`w-full h-8 px-2.5 rounded-lg font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
                     studioMode === 'PREVIEW'
-                      ? 'bg-blue-600 text-white shadow-2xs'
+                      ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-2xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
@@ -3702,9 +3702,9 @@ export default function GcsObjectWorkbench({
                       role="tab"
                       aria-selected={studioMode === 'EDITOR'}
                       onClick={() => setStudioMode('EDITOR')}
-                      className={`w-full h-8 px-2.5 rounded-[7px] font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
+                      className={`w-full h-8 px-2.5 rounded-lg font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
                         studioMode === 'EDITOR'
-                          ? 'bg-blue-600 text-white shadow-2xs'
+                          ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-2xs'
                           : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                       }`}
                     >
@@ -3717,9 +3717,9 @@ export default function GcsObjectWorkbench({
                       role="tab"
                       aria-selected={studioMode === 'DIFF'}
                       onClick={() => setStudioMode('DIFF')}
-                      className={`w-full h-8 px-2.5 rounded-[7px] font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
+                      className={`w-full h-8 px-2.5 rounded-lg font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
                         studioMode === 'DIFF'
-                          ? 'bg-blue-600 text-white shadow-2xs'
+                          ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-2xs'
                           : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                       }`}
                     >
@@ -3737,9 +3737,9 @@ export default function GcsObjectWorkbench({
                   role="tab"
                   aria-selected={studioMode === 'VERSIONS'}
                   onClick={() => setStudioMode('VERSIONS')}
-                  className={`w-full h-8 px-2.5 rounded-[7px] font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
+                  className={`w-full h-8 px-2.5 rounded-lg font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
                     studioMode === 'VERSIONS'
-                      ? 'bg-blue-600 text-white shadow-2xs'
+                      ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-2xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
@@ -3752,9 +3752,9 @@ export default function GcsObjectWorkbench({
                   role="tab"
                   aria-selected={studioMode === 'METADATA'}
                   onClick={() => setStudioMode('METADATA')}
-                  className={`w-full h-8 px-2.5 rounded-[7px] font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
+                  className={`w-full h-8 px-2.5 rounded-lg font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 truncate transition-all ${
                     studioMode === 'METADATA'
-                      ? 'bg-blue-600 text-white shadow-2xs'
+                      ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200 shadow-2xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
@@ -3776,14 +3776,14 @@ export default function GcsObjectWorkbench({
                     <button
                       type="button"
                       onClick={() => setShowRenameBar(false)}
-                      className="text-[10.5px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 font-semibold cursor-pointer"
+                      className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 font-semibold cursor-pointer"
                     >
                       Close
                     </button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                      <label className="text-[10px] text-zinc-500 font-semibold block mb-1">
+                      <label className="text-xs text-zinc-500 font-semibold block mb-1">
                         Destination Bucket
                       </label>
                       <select
@@ -3801,7 +3801,7 @@ export default function GcsObjectWorkbench({
                       </select>
                     </div>
                     <div>
-                      <label className="text-[10px] text-zinc-500 font-semibold block mb-1">
+                      <label className="text-xs text-zinc-500 font-semibold block mb-1">
                         Destination Object Key / Path
                       </label>
                       <input
@@ -3864,7 +3864,7 @@ export default function GcsObjectWorkbench({
                             'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/40',
                           boxClass:
                             'bg-emerald-500/[0.06] border-emerald-500/30 text-emerald-800 dark:text-emerald-200',
-                          btnClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+                          btnClass: 'bg-blue-600 hover:bg-blue-700 text-white',
                           btnLabel: 'Expose Single Object Only (Object ACL)',
                           summary: `Grants Fine-Grained ACL (entity: allUsers, role: READER) ONLY on ${inspectedObject.objectName}. Other objects in gs://${inspectedObject.bucketName} stay private.`,
                           cli: `gcloud storage objects update ${gsUri} --add-acl-grant=entity=allUsers,role=READER`,
@@ -3876,7 +3876,7 @@ export default function GcsObjectWorkbench({
                             'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/40',
                           boxClass:
                             'bg-amber-500/[0.07] border-amber-500/35 text-amber-800 dark:text-amber-200',
-                          btnClass: 'bg-amber-600 hover:bg-amber-700 text-white',
+                          btnClass: 'bg-blue-600 hover:bg-blue-700 text-white',
                           btnLabel: 'Expose Bucket via Uniform IAM (allUsers)',
                           summary: `Keeps Uniform Bucket-Level Access (UBLA) enabled and binds allUsers -> roles/storage.objectViewer on gs://${inspectedObject.bucketName} (makes all objects in this bucket publicly readable).`,
                           cli: `gcloud storage buckets add-iam-policy-binding gs://${inspectedObject.bucketName} --member=allUsers --role=roles/storage.objectViewer`,
@@ -3904,7 +3904,7 @@ export default function GcsObjectWorkbench({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           {isPub ? (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold inline-flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40 text-[11px] font-extrabold inline-flex items-center gap-1">
                               <Globe className="w-3 h-3" />
                               <span>
                                 PUBLIC ON INTERNET (
@@ -3912,13 +3912,13 @@ export default function GcsObjectWorkbench({
                               </span>
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[10px] font-extrabold inline-flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[11px] font-extrabold inline-flex items-center gap-1">
                               <Lock className="w-3 h-3" />
                               <span>PRIVATE (Zero-Trust Protected)</span>
                             </span>
                           )}
                           <span
-                            className={`px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${scopeDetails.badgeClass}`}
+                            className={`px-2 py-0.5 rounded-full border text-[11px] font-extrabold ${scopeDetails.badgeClass}`}
                           >
                             {scopeDetails.badge}
                           </span>
@@ -3931,7 +3931,7 @@ export default function GcsObjectWorkbench({
                               const nextMode = e.target.value;
                               setPublicScopeMode(nextMode);
                             }}
-                            className="bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-[10.5px] font-semibold cursor-pointer"
+                            className="bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer"
                             title="Choose how public access is granted in GCS"
                           >
                             <option value="AUTO">
@@ -3952,7 +3952,7 @@ export default function GcsObjectWorkbench({
                                 busyKey === `pub-${inspectedObject.objectName}`
                               }
                               onClick={() => handleTogglePublicAccess(false)}
-                              className="px-3 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                              className="px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                             >
                               <Lock className="w-3 h-3" />
                               <span>
@@ -3983,7 +3983,7 @@ export default function GcsObjectWorkbench({
                             <button
                               type="button"
                               onClick={() => setShowAccessDrawer(false)}
-                              className="px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-semibold cursor-pointer"
+                              className="px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 text-xs font-semibold cursor-pointer"
                             >
                               Hide
                             </button>
@@ -3993,11 +3993,11 @@ export default function GcsObjectWorkbench({
 
                       {/* Visual Policy Blast-Radius & CLI Preview Box */}
                       <div
-                        className={`p-2.5 rounded-lg border text-[11px] flex flex-wrap items-center justify-between gap-2 transition-all ${scopeDetails.boxClass}`}
+                        className={`p-3.5.5 rounded-lg border text-[11px] flex flex-wrap items-center justify-between gap-2 transition-all ${scopeDetails.boxClass}`}
                       >
                         <div className="space-y-0.5 flex-1 min-w-[240px]">
                           <div className="font-semibold">{scopeDetails.summary}</div>
-                          <div className="text-[10px] opacity-80 truncate">
+                          <div className="text-xs opacity-80 truncate">
                             Equivalent CLI: <code>{scopeDetails.cli}</code>
                           </div>
                         </div>
@@ -4006,7 +4006,7 @@ export default function GcsObjectWorkbench({
                           onClick={() =>
                             handleCopyText(scopeDetails.cli, 'pub-mode-cli')
                           }
-                          className="px-2 py-1 rounded bg-white/80 dark:bg-zinc-950/80 border border-zinc-300 dark:border-zinc-800 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer shrink-0 inline-flex items-center gap-1"
+                          className="px-2 py-1 rounded bg-white/80 dark:bg-zinc-950/80 border border-zinc-300 dark:border-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer shrink-0 inline-flex items-center gap-1"
                         >
                           {copiedKey === 'pub-mode-cli' ? (
                             <Check className="w-3 h-3 text-emerald-500" />
@@ -4028,9 +4028,9 @@ export default function GcsObjectWorkbench({
                         } gap-2 text-[11px]`}
                       >
                         {isPub && (
-                          <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-emerald-500/40 flex items-center justify-between gap-1.5">
+                          <div className="p-3.5 rounded-lg bg-white dark:bg-zinc-950 border border-emerald-500/40 flex items-center justify-between gap-1.5">
                             <div className="min-w-0">
-                              <div className="text-[9px] uppercase font-sans font-bold text-emerald-600 dark:text-emerald-400">
+                              <div className="text-[11px] uppercase font-sans font-bold text-emerald-600 dark:text-emerald-400">
                                 Public HTTPS URL (storage.googleapis.com)
                               </div>
                               <code
@@ -4068,9 +4068,9 @@ export default function GcsObjectWorkbench({
                           </div>
                         )}
 
-                        <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-1.5">
+                        <div className="p-3.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-1.5">
                           <div className="min-w-0">
-                            <div className="text-[9px] uppercase font-sans font-bold text-blue-500">
+                            <div className="text-[11px] uppercase font-sans font-bold text-blue-500">
                               Authenticated URL (storage.cloud.google.com)
                             </div>
                             <code
@@ -4107,9 +4107,9 @@ export default function GcsObjectWorkbench({
                           </div>
                         </div>
 
-                        <div className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-1.5">
+                        <div className="p-3.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-1.5">
                           <div className="min-w-0">
-                            <div className="text-[9px] uppercase font-sans font-bold text-zinc-400">
+                            <div className="text-[11px] uppercase font-sans font-bold text-zinc-400">
                               Cloud Storage URI (gs://)
                             </div>
                             <code
@@ -4164,7 +4164,7 @@ export default function GcsObjectWorkbench({
                                 onClick={() =>
                                   setShowRedactionArchitecture((v) => !v)
                                 }
-                                className="px-2 py-0.5 rounded bg-zinc-900 text-zinc-100 text-[10px] font-bold cursor-pointer hover:bg-zinc-800"
+                                className="px-2 py-0.5 rounded bg-zinc-900 text-zinc-100 text-xs font-bold cursor-pointer hover:bg-zinc-800"
                               >
                                 {showRedactionArchitecture
                                   ? 'Hide Glass-Box Architecture'
@@ -4175,7 +4175,7 @@ export default function GcsObjectWorkbench({
                               {secretFindings.map((f) => (
                                 <span
                                   key={f.id}
-                                  className="px-2 py-0.5 rounded-full bg-white/90 dark:bg-zinc-900 border border-amber-500/30 text-[10px] font-bold"
+                                  className="px-2 py-0.5 rounded-full bg-white/90 dark:bg-zinc-900 border border-amber-500/30 text-[11px] font-bold"
                                 >
                                   [{f.severity}] {f.label} ({f.count}x · Line{' '}
                                   {(f.lineNumbers || []).join(', ')} · H(X)={f.shannonEntropyBits}b
@@ -4204,7 +4204,7 @@ export default function GcsObjectWorkbench({
                                   )
                                 }
                                 title="RECOMMENDED ZERO-LOSS REMEDIATION: Vaults every credential into Google Cloud Secret Manager (secretmanager.googleapis.com/v1), rewrites the file value to sm://projects/<projectId>/secrets/<secretId>/versions/<ver>, and masks regulated PII so zero keys are ever lost!"
-                                className="h-8 px-3.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                                className="h-8 px-3.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50"
                               >
                                 <Key className="w-3.5 h-3.5" />
                                 <span>
@@ -4245,7 +4245,7 @@ export default function GcsObjectWorkbench({
                       String(editedTextContent || '')
                     ) &&
                       !lastRedactionAuditReceipt && (
-                        <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2">
+                        <div className="p-3.5.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2">
                           <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                             This file contains live Google Cloud Secret Manager
                             (<code>sm://projects/.../secrets/...</code>) URI
@@ -4259,10 +4259,10 @@ export default function GcsObjectWorkbench({
                               onClick={() =>
                                 setShowSecretManagerExplorer((v) => !v)
                               }
-                              className={`px-2.5 py-1 rounded text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1 ${
+                              className={`px-2.5 py-1 rounded text-xs font-bold cursor-pointer inline-flex items-center gap-1 ${
                                 showSecretManagerExplorer
-                                  ? 'bg-blue-600 text-white'
-                                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                  ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                                  : 'bg-blue-600 hover:bg-blue-700 text-white'
                               }`}
                             >
                               <Key className="w-3 h-3" />
@@ -4277,7 +4277,7 @@ export default function GcsObjectWorkbench({
                               data-feature-id="WORKBENCH_REHYDRATE_SM_BTN"
                               disabled={committingRedactionGcs}
                               onClick={handleRehydrateWorkbenchFromSecretManager}
-                              className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+                              className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
                             >
                               <RefreshCw className="w-3 h-3" />
                               <span>
@@ -4297,30 +4297,30 @@ export default function GcsObjectWorkbench({
                           <span className="font-extrabold text-blue-400">
                             Glass-Box DevSecOps Architecture: Where Your Secrets Go &amp; How Zero-Loss Migration Works
                           </span>
-                          <span className="text-[10px] text-zinc-400">
+                          <span className="text-[11px] text-zinc-400">
                             Zero Black-Box · 4-Stage Secret Manager Vault + GCS Pipeline
                           </span>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 text-[10.5px] leading-relaxed">
-                          <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs leading-relaxed">
+                          <div className="p-3.5.5 rounded-lg bg-zinc-900 border border-zinc-800">
                             <div className="font-bold text-amber-400 mb-1">
                               Stage 1: 11-Rule AST + Luhn + H(X)
                             </div>
                             Scans UTF-8 lines in memory using 11 compiled regex AST signatures (`AIza...`, `AKIA...`, `ghp_...`, `sk-proj-...`, RSA PEM, JWT, `.env`/JSON passwords, SSN, IBAN, Email), verifies 16-digit PANs via Luhn Mod-10 checksum, and computes Shannon Entropy `H(X)` (`bits/char`).
                           </div>
-                          <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
+                          <div className="p-3.5.5 rounded-lg bg-zinc-900 border border-zinc-800">
                             <div className="font-bold text-emerald-400 mb-1">
                               Stage 2: Secret Manager Vault (`sm://`)
                             </div>
                             <strong>Never Loses a Key:</strong> Application credentials (`CREDENTIAL_LEAK`) are vaulted into `secretmanager.googleapis.com/v1/projects/:id/secrets/:secretId:addVersion` and rewritten in the file as `sm://projects/:id/secrets/:secretId/versions/:ver`. Customer PII is masked in-place.
                           </div>
-                          <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
+                          <div className="p-3.5.5 rounded-lg bg-zinc-900 border border-zinc-800">
                             <div className="font-bold text-blue-400 mb-1">
                               Stage 3: Atomic GCS Generation Commit
                             </div>
                             Streams the sanitized UTF-8 buffer to `POST https://storage.googleapis.com/upload/storage/v1/b/:b/o?uploadType=media&name=:o`, creating a new immutable GCS Object Generation (`Gen #new`) with a verified CRC32C &amp; MD5 digest.
                           </div>
-                          <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
+                          <div className="p-3.5.5 rounded-lg bg-zinc-900 border border-zinc-800">
                             <div className="font-bold text-red-400 mb-1">
                               Stage 4: Cloud Run Mount / 1-Click Rehydrate
                             </div>
@@ -4335,7 +4335,7 @@ export default function GcsObjectWorkbench({
                       <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-500/40 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">
+                            <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-extrabold">
                               {lastRedactionAuditReceipt.committedToGcs
                                 ? lastRedactionAuditReceipt.vaultedSecretsCount >
                                   0
@@ -4380,7 +4380,7 @@ export default function GcsObjectWorkbench({
                                       'VAULT_TO_SECRET_MANAGER'
                                     )
                                   }
-                                  className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                                  className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                                 >
                                   <Key className="w-3.5 h-3.5" />
                                   <span>
@@ -4440,8 +4440,8 @@ export default function GcsObjectWorkbench({
                                   }
                                   className={`px-3 py-1.5 rounded-md text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 ${
                                     showSecretManagerExplorer
-                                      ? 'bg-blue-600 text-white'
-                                      : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                      ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                                      : 'bg-blue-600 hover:bg-blue-700 text-white'
                                   }`}
                                 >
                                   <Key className="w-3.5 h-3.5" />
@@ -4508,7 +4508,7 @@ export default function GcsObjectWorkbench({
                                         );
                                       }
                                     }}
-                                    className="px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                                    className="px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
                                   >
                                     <Copy className="w-2.5 h-2.5" />
                                     <span>Copy Cloud Run --set-secrets CLI</span>
@@ -4516,7 +4516,7 @@ export default function GcsObjectWorkbench({
                                 )}
                               </div>
                               <div className="overflow-x-auto rounded border border-emerald-500/20">
-                                <table className="w-full text-left text-[10px]">
+                                <table className="w-full text-left text-xs">
                                   <thead className="bg-emerald-950/20 text-zinc-500 uppercase">
                                     <tr>
                                       <th className="px-2 py-1">Line / Key</th>
@@ -4553,7 +4553,7 @@ export default function GcsObjectWorkbench({
 
                         {/* Line-by-Line Before -> After Transformation Table */}
                         <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
-                          <table className="w-full text-left text-[10.5px]">
+                          <table className="w-full text-left text-xs">
                             <thead className="bg-zinc-100 dark:bg-zinc-950 text-zinc-500 uppercase">
                               <tr>
                                 <th className="px-2.5 py-1.5">Line #</th>
@@ -4577,7 +4577,7 @@ export default function GcsObjectWorkbench({
                                       <span className="font-bold text-zinc-900 dark:text-zinc-100">
                                         {tr.detectorId}
                                       </span>{' '}
-                                      <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-red-500/15 text-red-500 font-bold">
+                                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-red-500/15 text-red-500 font-bold">
                                         {tr.severity}
                                       </span>
                                     </td>
@@ -4609,7 +4609,7 @@ export default function GcsObjectWorkbench({
 
                         {Array.isArray(lastRedactionAuditReceipt.restApiTrace) &&
                           lastRedactionAuditReceipt.restApiTrace.length > 0 && (
-                            <div className="p-2.5 rounded-lg bg-zinc-950 text-emerald-400 border border-zinc-800 space-y-1 text-[10px]">
+                            <div className="p-3.5.5 rounded-lg bg-zinc-950 text-emerald-400 border border-zinc-800 space-y-1 text-xs">
                               <div className="font-bold text-zinc-300">
                                 Verified Google Cloud Storage REST API Execution Trace:
                               </div>
@@ -4680,7 +4680,7 @@ export default function GcsObjectWorkbench({
                     );
                     return (
                       <>
-                        <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 p-4.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs">
                           <div className="flex items-center gap-3">
                             <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                               Live Generation vs Unsaved Editor Buffer
@@ -4719,10 +4719,10 @@ export default function GcsObjectWorkbench({
                                   : 'text-zinc-600 dark:text-zinc-400'
                               }`}
                             >
-                              <span className="w-8 text-[10px] text-zinc-400 select-none shrink-0">
+                              <span className="w-8 text-[11px] text-zinc-400 select-none shrink-0">
                                 {r.lineOld ?? ''}
                               </span>
-                              <span className="w-8 text-[10px] text-zinc-400 select-none shrink-0">
+                              <span className="w-8 text-[11px] text-zinc-400 select-none shrink-0">
                                 {r.lineNew ?? ''}
                               </span>
                               <span className="w-4 font-extrabold select-none shrink-0">
@@ -4789,7 +4789,7 @@ export default function GcsObjectWorkbench({
                                 Generation #{ver.generation}
                               </span>
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                                   ver.isLive
                                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                                     : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800'
@@ -4797,11 +4797,11 @@ export default function GcsObjectWorkbench({
                               >
                                 {ver.isLive ? 'LIVE CURRENT VERSION' : 'NONCURRENT / ARCHIVED'}
                               </span>
-                              <span className="text-[10px] text-zinc-500">
+                              <span className="text-[11px] text-zinc-500">
                                 {formatBytes(ver.size)} · {ver.storageClass}
                               </span>
                             </div>
-                            <div className="text-[10px] text-zinc-500">
+                            <div className="text-xs text-zinc-500">
                               Updated: {ver.updated ? new Date(ver.updated).toLocaleString() : 'n/a'} · MD5: {ver.md5Hash || 'n/a'} · CRC32C: {ver.crc32c || 'n/a'}
                             </div>
                           </div>
@@ -4811,7 +4811,7 @@ export default function GcsObjectWorkbench({
                               type="button"
                               disabled={loadingCompareGen}
                               onClick={() => handleCompareGeneration(ver)}
-                              className="w-full h-8 px-2.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:border-blue-500/60 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-[10px] font-bold cursor-pointer inline-flex items-center justify-center gap-1"
+                              className="w-full h-8 px-2.5 rounded-md bg-zinc-100 dark:bg-zinc-900 hover:border-blue-500/60 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1"
                             >
                               <GitCompare className="w-3 h-3 shrink-0" />
                               <span>Diff vs Live</span>
@@ -4824,7 +4824,7 @@ export default function GcsObjectWorkbench({
                                 busyKey === `restore-gen-${ver.generation}`
                               }
                               onClick={() => handleRestoreGeneration(ver)}
-                              className="w-full h-8 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 disabled:opacity-40"
+                              className="w-full h-8 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 disabled:opacity-40"
                             >
                               <RotateCcw className="w-3 h-3 shrink-0" />
                               <span>
@@ -4850,7 +4850,7 @@ export default function GcsObjectWorkbench({
                         <button
                           type="button"
                           onClick={() => setComparedGenerationData(null)}
-                          className="text-[10px] text-zinc-500 font-bold cursor-pointer"
+                          className="text-xs text-zinc-500 font-bold cursor-pointer"
                         >
                           Close Diff
                         </button>
@@ -4873,10 +4873,10 @@ export default function GcsObjectWorkbench({
                                     : 'text-zinc-600 dark:text-zinc-400'
                                 }`}
                               >
-                                <span className="w-8 text-[10px] text-zinc-400 select-none shrink-0">
+                                <span className="w-8 text-[11px] text-zinc-400 select-none shrink-0">
                                   {r.lineOld ?? ''}
                                 </span>
-                                <span className="w-8 text-[10px] text-zinc-400 select-none shrink-0">
+                                <span className="w-8 text-[11px] text-zinc-400 select-none shrink-0">
                                   {r.lineNew ?? ''}
                                 </span>
                                 <span className="w-4 font-extrabold select-none shrink-0">
@@ -4927,7 +4927,7 @@ export default function GcsObjectWorkbench({
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                       {[
                         { label: '15 Min', ttl: 900 },
                         { label: '1 Hour', ttl: 3600 },
@@ -4943,7 +4943,7 @@ export default function GcsObjectWorkbench({
                           }}
                           className={`w-full h-8 rounded-md font-bold border text-[11px] cursor-pointer ${
                             signedUrlTtl === opt.ttl
-                              ? 'bg-blue-600 text-white border-blue-600'
+                              ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
                               : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
                           }`}
                         >
@@ -4971,9 +4971,9 @@ export default function GcsObjectWorkbench({
 
                     {signedUrlData && (
                       <div className="space-y-2 pt-1">
-                        <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                        <div className="p-3.5.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                            <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                               Live Temporary Share Link ({signedUrlData.durationLabel} · {signedUrlData.httpMethod} · Expires {new Date(signedUrlData.expiresAtIso).toLocaleString()})
                             </div>
                             <code className="text-[11px] text-zinc-800 dark:text-zinc-200 truncate block">
@@ -4989,7 +4989,7 @@ export default function GcsObjectWorkbench({
                                   'signed-temp-url'
                                 )
                               }
-                              className="h-7 px-2 rounded bg-zinc-100 dark:bg-zinc-900 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                              className="h-7 px-2 rounded bg-zinc-100 dark:bg-zinc-900 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
                             >
                               {copiedKey === 'signed-temp-url' ? (
                                 <Check className="w-3 h-3 text-emerald-500" />
@@ -5002,7 +5002,7 @@ export default function GcsObjectWorkbench({
                               href={signedUrlData.temporaryShareUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="h-7 px-2 rounded bg-blue-600 text-white text-[10px] font-bold inline-flex items-center gap-1"
+                              className="h-7 px-2 rounded bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1"
                             >
                               <ExternalLink className="w-3 h-3" />
                               <span>Open</span>
@@ -5010,9 +5010,9 @@ export default function GcsObjectWorkbench({
                           </div>
                         </div>
 
-                        <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                        <div className="p-3.5.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-[10px] font-bold text-zinc-500">
+                            <div className="text-xs font-bold text-zinc-500">
                               V4 Canonical Request URI (X-Goog-Algorithm=GOOG4-RSA-SHA256)
                             </div>
                             <code className="text-[11px] text-zinc-600 dark:text-zinc-400 truncate block">
@@ -5027,7 +5027,7 @@ export default function GcsObjectWorkbench({
                                 'signed-v4-url'
                               )
                             }
-                            className="h-7 px-2 rounded bg-zinc-100 dark:bg-zinc-900 text-[10px] font-bold cursor-pointer shrink-0 inline-flex items-center gap-1"
+                            className="h-7 px-2 rounded bg-zinc-100 dark:bg-zinc-900 text-xs font-bold cursor-pointer shrink-0 inline-flex items-center gap-1"
                           >
                             {copiedKey === 'signed-v4-url' ? (
                               <Check className="w-3 h-3 text-emerald-500" />
@@ -5053,7 +5053,7 @@ export default function GcsObjectWorkbench({
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">
                             Temporary Hold (temporaryHold)
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             Blocks object deletion or lifecycle purge while investigation is active
                           </div>
                         </div>
@@ -5071,7 +5071,7 @@ export default function GcsObjectWorkbench({
                           }
                           className={`h-8 px-3 rounded-md font-bold text-[11px] cursor-pointer shrink-0 ${
                             inspectedObject.metadata?.temporaryHold
-                              ? 'bg-amber-600 text-white'
+                              ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                               : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
                           }`}
                         >
@@ -5086,7 +5086,7 @@ export default function GcsObjectWorkbench({
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">
                             Event-Based Hold (eventBasedHold)
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             Resets retention clock until event hold is explicitly released
                           </div>
                         </div>
@@ -5104,7 +5104,7 @@ export default function GcsObjectWorkbench({
                           }
                           className={`h-8 px-3 rounded-md font-bold text-[11px] cursor-pointer shrink-0 ${
                             inspectedObject.metadata?.eventBasedHold
-                              ? 'bg-amber-600 text-white'
+                              ? 'border border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                               : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
                           }`}
                         >
@@ -5133,7 +5133,7 @@ export default function GcsObjectWorkbench({
                               }
                               className={`w-full h-8 rounded-md font-bold border text-[11px] cursor-pointer ${
                                 isCurrent
-                                  ? 'bg-blue-600 text-white border-blue-600'
+                                  ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
                                   : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-blue-500/50'
                               }`}
                             >
@@ -5165,7 +5165,7 @@ export default function GcsObjectWorkbench({
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div>
-                        <label className="text-[10px] text-zinc-500 font-bold block mb-1">
+                        <label className="text-xs text-zinc-500 font-bold block mb-1">
                           Content-Type
                         </label>
                         <input
@@ -5177,7 +5177,7 @@ export default function GcsObjectWorkbench({
                       </div>
 
                       <div>
-                        <label className="text-[10px] text-zinc-500 font-bold block mb-1">
+                        <label className="text-xs text-zinc-500 font-bold block mb-1">
                           Cache-Control Header
                         </label>
                         <input
@@ -5190,7 +5190,7 @@ export default function GcsObjectWorkbench({
                       </div>
 
                       <div>
-                        <label className="text-[10px] text-zinc-500 font-bold block mb-1">
+                        <label className="text-xs text-zinc-500 font-bold block mb-1">
                           Object Storage Class
                         </label>
                         <select
@@ -5219,7 +5219,7 @@ export default function GcsObjectWorkbench({
                     {/* Custom key-value metadata editor */}
                     <div className="space-y-2 pt-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] text-zinc-500 font-bold">
+                        <span className="text-[11px] text-zinc-500 font-bold">
                           Custom Object Metadata Key-Value Pairs:
                         </span>
                         <button
@@ -5230,7 +5230,7 @@ export default function GcsObjectWorkbench({
                               { key: '', value: '' },
                             ])
                           }
-                          className="text-[10px] text-blue-500 font-bold cursor-pointer"
+                          className="text-xs text-blue-500 font-bold cursor-pointer"
                         >
                           + Add Metadata Key
                         </button>
@@ -5283,7 +5283,7 @@ export default function GcsObjectWorkbench({
 
                   {/* Copy-Ready gcloud storage CLI Commands */}
                   <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 text-[11px]">
-                    <div className="text-zinc-500 font-extrabold uppercase text-[10px]">
+                    <div className="text-zinc-500 font-extrabold uppercase text-[11px]">
                       Zero-Trust Signed URL & gcloud storage CLI Snippets
                     </div>
                     {[
@@ -5302,7 +5302,7 @@ export default function GcsObjectWorkbench({
                     ].map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between gap-2 bg-white dark:bg-zinc-950 p-2 rounded-lg border border-zinc-200 dark:border-zinc-800"
+                        className="flex items-center justify-between gap-2 bg-white dark:bg-zinc-950 p-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800"
                       >
                         <code className="text-blue-600 dark:text-blue-300 truncate">
                           {item.cmd}

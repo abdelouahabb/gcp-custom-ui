@@ -1796,20 +1796,20 @@ GROUP BY 1 ORDER BY turns DESC;`;
         <div className="space-y-3">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
                 <Database className="w-3 h-3" />
                 ALLOYDB FOR POSTGRESQL · EXPRESS &amp; ENTERPRISE STUDIO
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
                 PG 18 Express · SCaNN · pglogical · Columnar HTAP
               </span>
               {overview?.apiEnabled ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   <CheckCircle2 className="w-3 h-3" />
                   alloydb.googleapis.com ENABLED
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                   <AlertTriangle className="w-3 h-3" />
                   API Not Enabled Yet
                 </span>
@@ -1928,7 +1928,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
           <div className="p-4 rounded-xl border-2 border-amber-500/60 bg-gradient-to-br from-amber-500/10 via-white to-blue-500/5 dark:from-amber-500/15 dark:via-[#111622] dark:to-blue-500/10 space-y-3 shadow-md">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/25 pb-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/40">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/40">
                   <Presentation className="w-3 h-3" />
                   LIVE DEMO DIRECTOR
                 </span>
@@ -1950,7 +1950,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     </option>
                   ))}
                 </select>
-                <span className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Audience: {activeDemoTrack.audience}
                 </span>
               </div>
@@ -1964,7 +1964,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 <button
                   type="button"
                   onClick={() => setDemoTimerRunning((r) => !r)}
-                  className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   {demoTimerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                   {demoTimerRunning ? 'Pause' : 'Resume'}
@@ -1980,7 +1980,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 <button
                   type="button"
                   onClick={exportPresenterRunbook}
-                  className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Download className="w-3 h-3" />
                   Export Script (.md)
@@ -1989,13 +1989,13 @@ GROUP BY 1 ORDER BY turns DESC;`;
             </div>
 
             {/* Clickable Beat Stepper (Spacious Multi-Line Cards, Zero Clipping) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {activeDemoTrack.beats.map((b, idx) => (
                 <button
                   key={b.id}
                   type="button"
                   onClick={() => goToDemoBeat(activeDemoTrack, idx)}
-                  className={`flex flex-col items-start justify-center p-2.5 rounded-lg border text-left text-[11px] leading-snug whitespace-normal transition-all cursor-pointer ${
+                  className={`flex flex-col items-start justify-center p-3.5.5 rounded-lg border text-left text-[11px] leading-snug whitespace-normal transition-all cursor-pointer ${
                     idx === demoBeatIdx
                       ? 'border-amber-500 bg-amber-500/20 text-amber-900 dark:text-amber-100 font-extrabold'
                       : idx < demoBeatIdx
@@ -2011,7 +2011,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
             {/* Active Beat Teleprompter + Q&A Objection Killer + 1-Click Live Execution */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
               <div className="lg:col-span-6 p-3 rounded-lg bg-white dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                   <MessageSquare className="w-3 h-3" />
                   Say This Out Loud ({activeDemoBeat.title})
                 </div>
@@ -2020,7 +2020,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 </p>
               </div>
               <div className="lg:col-span-6 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 space-y-1">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                   Audience Q&amp;A Objection Killer
                 </div>
                 <p className="text-xs text-emerald-950 dark:text-emerald-100 leading-relaxed">
@@ -2063,7 +2063,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
         )}
 
         {/* 6-Pillar Navigation Selector (Warm Amber Selection Language) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 gap-3">
           {ALLOYDB_PILLARS.map((p) => {
             const Icon = p.icon;
             const isActive = activePillar === p.id;
@@ -2089,7 +2089,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     <Icon className="w-3.5 h-3.5" />
                   </span>
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold ${
+                    className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                       isActive
                         ? 'bg-amber-500/25 text-amber-800 dark:text-amber-200'
                         : 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
@@ -2099,7 +2099,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   </span>
                 </div>
                 <div className="font-bold text-xs leading-tight">{p.label}</div>
-                <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
                   {p.subtitle}
                 </div>
               </button>
@@ -2108,7 +2108,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
         </div>
 
         {/* Subordinate Recessed Live Telemetry Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
           {[
             { label: 'Live Clusters', value: overview?.summary?.totalClusters ?? '—' },
             { label: 'Express Clusters', value: overview?.summary?.expressClusters ?? '—' },
@@ -2121,7 +2121,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
               key={stat.label}
               className="px-3 py-2 rounded-lg bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800/80"
             >
-              <div className="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <div className="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {stat.label}
               </div>
               <div className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
@@ -2140,14 +2140,14 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                   Live 6-Gate AlloyDB &amp; Vertex AI Production Readiness X-Ray
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   {readinessXray.passedCount}/{readinessXray.totalGates} Gates ({readinessXray.score}/100)
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setReadinessXray(null)}
-                className="text-[10.5px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
               >
                 Dismiss
               </button>
@@ -2156,7 +2156,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
               {(readinessXray.gates || []).map((g) => (
                 <div
                   key={g.id}
-                  className={`p-2.5 rounded-lg border text-xs flex flex-col justify-between gap-1.5 ${
+                  className={`p-3.5.5 rounded-lg border text-xs flex flex-col justify-between gap-1.5 ${
                     g.pass
                       ? 'border-emerald-500/30 bg-emerald-500/5'
                       : 'border-amber-500/40 bg-amber-500/10'
@@ -2165,7 +2165,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">{g.label}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-extrabold shrink-0 ${
                         g.pass
                           ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                           : 'bg-amber-500/25 text-amber-800 dark:text-amber-200'
@@ -2174,7 +2174,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       {g.pass ? 'PASS' : 'ACTION'}
                     </span>
                   </div>
-                  <div className="text-[10.5px] text-zinc-600 dark:text-zinc-300 break-all">
+                  <div className="text-xs text-zinc-600 dark:text-zinc-300 break-all">
                     {g.detail}
                   </div>
                   {g.fixAction === 'GRANT_ALLOYDB_VERTEX_AI_ROLE' && (
@@ -2185,7 +2185,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         await executeAlloyAction({ action: 'GRANT_ALLOYDB_VERTEX_AI_ROLE' }, 'GRANT_VERTEX_IAM');
                         runReadinessXray();
                       }}
-                      className="mt-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold self-start cursor-pointer disabled:opacity-60"
+                      className="mt-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold self-start cursor-pointer disabled:opacity-60"
                     >
                       {busyKey === 'GRANT_VERTEX_IAM' ? 'Granting...' : '1-Click Grant roles/aiplatform.user'}
                     </button>
@@ -2215,7 +2215,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
               <span className="truncate">{lastReceipt.message}</span>
             </div>
             {lastReceipt.operation && (
-              <code className="px-2 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono text-[10px]">
+              <code className="px-2 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono text-xs">
                 LRO: {lastReceipt.operation.split('/').slice(-1)[0]}
               </code>
             )}
@@ -2281,7 +2281,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   Create New AlloyDB Express Cluster (PostgreSQL 18 · Scale-to-Zero)
                 </h4>
               </div>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 1 vCPU · 4 GB RAM · Auto-Storage up to 20 GB
               </span>
             </div>
@@ -2342,7 +2342,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5.5 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-xs">
               <div className="flex flex-wrap items-center gap-4">
                 <label className="inline-flex items-center gap-2 cursor-pointer text-zinc-700 dark:text-zinc-300">
                   <input
@@ -2364,7 +2364,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 </label>
               </div>
               {selectedExpressRegionMeta?.c4aReady && (
-                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                   C4A 1-vCPU Upgrade Ready
                 </span>
               )}
@@ -2392,7 +2392,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
               return (
                 <>
                   {existingMatch && (
-                    <div className="p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-2">
+                    <div className="p-3.5.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
                         <span>
@@ -2513,7 +2513,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       {c.clusterId}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                         c.isExpress
                           ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35"
                           : "bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/35"
@@ -2521,13 +2521,13 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     >
                       {c.isExpress ? "EXPRESS" : "ENTERPRISE"}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                    <span className="px-1.5 py-0.5 rounded text-[11px] bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                       {c.databaseVersion} · {c.location}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold inline-flex items-center gap-1 ${
+                      className={`px-2 py-0.5 rounded text-xs font-bold inline-flex items-center gap-1 ${
                         isDeletingCluster
                           ? "bg-rose-500/20 text-rose-700 dark:text-rose-300"
                           : activeLro
@@ -2546,7 +2546,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       href={`https://console.cloud.google.com/alloydb/locations/${encodeURIComponent(c.location)}/clusters/${encodeURIComponent(c.clusterId)}/overview?project=${encodeURIComponent(projectId)}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-2 py-0.5 rounded border border-blue-500/30 bg-blue-500/10 text-[10.5px] font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-500/20 inline-flex items-center gap-0.5"
+                      className="px-2 py-0.5 rounded border border-blue-500/30 bg-blue-500/10 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-500/20 inline-flex items-center gap-0.5"
                     >
                       <span>Console</span>
                       <ArrowUpRight className="w-3 h-3" />
@@ -2557,7 +2557,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 {/* Live Inline LRO Progress Bar (Deleting / Creating Primary / Upgrading / Scaling) */}
                 {(activeLro || isDeletingCluster) && (
                   <div
-                    className={`p-2.5 rounded-lg border space-y-1.5 text-xs ${
+                    className={`p-3.5.5 rounded-lg border space-y-1.5 text-xs ${
                       isDeletingCluster
                         ? "border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-200"
                         : "border-blue-500/40 bg-blue-500/10 text-blue-800 dark:text-blue-200"
@@ -2591,7 +2591,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
 
                 {/* Clear 2-Step Cluster -> Primary Instance Readiness Indicator */}
                 {isDeletingCluster ? null : c.instanceCount === 0 ? (
-                  <div className="p-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="p-3.5.5 rounded-lg border border-amber-500/35 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="text-amber-800 dark:text-amber-200 font-medium">
                       <strong>0 instances attached</strong> — Cluster is ready; add a 1-vCPU Primary Instance to connect via SQL.
                     </span>
@@ -2642,8 +2642,8 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   }`}
                 >
                   {/* Category 1: Connect & Query */}
-                  <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/50 p-2.5 space-y-1.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/50 p-3.5.5 space-y-1.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       Connect &amp; Query
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">
@@ -2676,8 +2676,8 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   </div>
 
                   {/* Category 2: Compute & Tuning */}
-                  <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/50 p-2.5 space-y-1.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/50 p-3.5.5 space-y-1.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       Compute &amp; Tuning
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">
@@ -2746,8 +2746,8 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   </div>
 
                   {/* Category 3: Access, Backup & Lifecycle */}
-                  <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/50 p-2.5 space-y-1.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/50 p-3.5.5 space-y-1.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       Access &amp; Lifecycle
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">
@@ -2817,14 +2817,14 @@ GROUP BY 1 ORDER BY turns DESC;`;
                           <button
                             type="button"
                             onClick={() => copyText(dsnStr, `dsn_${c.clusterId}`, "DATABASE_URL")}
-                            className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                           >
                             {copiedKey === `dsn_${c.clusterId}` ? "Copied!" : "Copy DATABASE_URL"}
                           </button>
                           <button
                             type="button"
                             onClick={() => copyText(psqlCmd, `psql_${c.clusterId}`, "psql command")}
-                            className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                           >
                             {copiedKey === `psql_${c.clusterId}` ? "Copied!" : "Copy psql"}
                           </button>
@@ -2832,14 +2832,14 @@ GROUP BY 1 ORDER BY turns DESC;`;
                             <button
                               type="button"
                               onClick={() => onRunInShell(psqlCmd)}
-                              className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                             >
                               Run in Shell
                             </button>
                           )}
                         </div>
                       </div>
-                      <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+                      <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                         {`# Direct PostgreSQL 18 CLI (psql)\n${psqlCmd}\n\n# App .env\nDATABASE_URL="${dsnStr}"`}
                       </pre>
                     </div>
@@ -2953,12 +2953,12 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     Live Cloud AlloyDB SQL Console — <code className="font-mono">{sqlConsoleClusterId}</code>
                   </span>
                   {targetCluster && (
-                    <span className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-[10px] text-zinc-700 dark:text-zinc-300">
+                    <span className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-[11px] text-zinc-700 dark:text-zinc-300">
                       {targetCluster.databaseVersion} · {targetCluster.location}
                     </span>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   <span
                     className={`px-2 py-0.5 rounded-full font-bold ${
                       step1Connected
@@ -3013,7 +3013,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         <span className="font-bold text-zinc-900 dark:text-zinc-100">
                           Option A: AlloyDB Auth Proxy (Recommended · Zero Firewall)
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
                           mTLS + IAM
                         </span>
                       </div>
@@ -3086,7 +3086,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                               Option B: Direct Public DNS + /32 IP (No Local Proxy)
                             </span>
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                              className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                                 authProxyState.running
                                   ? "bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500"
                                   : isDirectSelected
@@ -3107,7 +3107,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                               : <>Connects directly to <code className="font-mono">{directHost || "*.alloydb.s.cloud.goog"}:5432</code> over TLS. Requires authorizing your current <code className="font-mono">/32</code> IPv4.</>}
                           </p>
                           {hasAuthorizedIp && (
-                            <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs">
                               <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
                                 ✓ Authorized: {authorizedCidrs.join(", ")}
                               </span>
@@ -3186,7 +3186,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   <span>
                     Select <strong>Option A (Start Auth Proxy Tunnel)</strong> or <strong>Option B (Authorize My /32 IP)</strong> above to unlock Authentication, SQL Editor, and the DBaaS Workbench.
                   </span>
-                  <span className="text-[10.5px] text-amber-700 dark:text-amber-300 shrink-0">
+                  <span className="text-[11px] text-amber-700 dark:text-amber-300 shrink-0">
                     Step 1 required
                   </span>
                 </div>
@@ -3261,7 +3261,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     <>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2">
                         <div className={cloudSqlAuthMode === "IAM_TOKEN" ? "lg:col-span-3" : "lg:col-span-5"}>
-                          <label className="block text-[10.5px] text-zinc-500 dark:text-zinc-400 mb-0.5">
+                          <label className="block text-xs text-zinc-500 dark:text-zinc-400 mb-0.5">
                             Host (Public DNS / Auth Proxy)
                           </label>
                           <input
@@ -3272,7 +3272,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                           />
                         </div>
                         <div className="lg:col-span-1">
-                          <label className="block text-[10.5px] text-zinc-500 dark:text-zinc-400 mb-0.5">
+                          <label className="block text-xs text-zinc-500 dark:text-zinc-400 mb-0.5">
                             Port
                           </label>
                           <input
@@ -3283,7 +3283,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                           />
                         </div>
                         <div className="lg:col-span-2">
-                          <label className="block text-[10.5px] text-zinc-500 dark:text-zinc-400 mb-0.5">
+                          <label className="block text-xs text-zinc-500 dark:text-zinc-400 mb-0.5">
                             Database
                           </label>
                           <input
@@ -3295,12 +3295,12 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         </div>
                         <div className={cloudSqlAuthMode === "IAM_TOKEN" ? "lg:col-span-4" : "lg:col-span-2"}>
                           <div className="flex items-center justify-between gap-1 mb-0.5">
-                            <label className="block text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                            <label className="block text-xs text-zinc-500 dark:text-zinc-400">
                               {cloudSqlAuthMode === "IAM_TOKEN" ? "IAM Identity (Google Account or SA)" : "User"}
                             </label>
                             {cloudSqlAuthMode === "IAM_TOKEN" && cloudSqlUser.trim() && (
                               <span
-                                className={`text-[10px] font-semibold ${
+                                className={`text-xs font-semibold ${
                                   isSelectedIamRegistered
                                     ? "text-emerald-600 dark:text-emerald-400"
                                     : "text-amber-600 dark:text-amber-400"
@@ -3353,7 +3353,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         </div>
                         <div className="lg:col-span-2">
                           <div className="flex items-center justify-between gap-1 mb-0.5">
-                            <label className="block text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                            <label className="block text-xs text-zinc-500 dark:text-zinc-400">
                               {cloudSqlAuthMode === "IAM_TOKEN" ? "IAM Status" : "Password"}
                             </label>
                             {cloudSqlAuthMode === "PASSWORD" && targetCluster && (
@@ -3373,7 +3373,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                                   )
                                 }
                                 title="Don't know the password? Click to set/reset it via AlloyDB Users API and auto-fill here"
-                                className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer disabled:opacity-50"
+                                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer disabled:opacity-50"
                               >
                                 {busyKey === `RSTPW_${targetCluster.clusterId}` ? "Setting…" : "Reset / Set"}
                               </button>
@@ -3463,7 +3463,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
 
                 {/* Clickable Live Tables Explorer Strip */}
                 {cloudSqlTables.length > 0 && (
-                  <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-wrap items-center gap-1.5">
+                  <div className="p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-wrap items-center gap-1.5">
                     <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mr-1">
                       Tables ({cloudSqlTables.length}):
                     </span>
@@ -3689,12 +3689,12 @@ GROUP BY 1 ORDER BY turns DESC;`;
               <span className="inline-flex items-center gap-2">
                 <span>Recent AlloyDB Operations ({overview.operations.length})</span>
                 {overview.operations.some((o) => o.status === "RUNNING") && (
-                  <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[10px]">
+                  <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[11px]">
                     RUNNING
                   </span>
                 )}
                 {overview.operations[0]?.status === "FAILED" && (
-                  <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-300 text-[10px]">
+                  <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-300 text-[11px]">
                     Latest Failed
                   </span>
                 )}
@@ -3708,7 +3708,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 {overview.operations.slice(0, 8).map((op) => (
                   <div
                     key={op.name}
-                    className={`p-2.5 rounded-lg border text-[11px] space-y-1 ${
+                    className={`p-3.5.5 rounded-lg border text-[11px] space-y-1 ${
                       op.status === "FAILED"
                         ? "border-red-500/35 bg-red-500/[0.06]"
                         : op.status === "RUNNING"
@@ -3719,7 +3719,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold ${
+                          className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                             op.status === "FAILED"
                               ? "bg-red-500/20 text-red-700 dark:text-red-300"
                               : op.status === "RUNNING"
@@ -3732,11 +3732,11 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         <span className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                           {op.verb} {op.targetName}
                         </span>
-                        <span className="text-[10px] text-zinc-500">
+                        <span className="text-[11px] text-zinc-500">
                           ({op.location})
                         </span>
                       </div>
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-[11px] text-zinc-500">
                         {op.createTime ? new Date(op.createTime).toLocaleTimeString() : "—"}
                       </span>
                     </div>
@@ -3788,7 +3788,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       <button
                         type="button"
                         onClick={() => onRunInShell(expressGcloudSnippet.split("\n\n")[0])}
-                        className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Terminal className="w-3 h-3" />
                         Run in Shell
@@ -3797,14 +3797,14 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     <button
                       type="button"
                       onClick={() => copyText(expressGcloudSnippet, "express-cli", "AlloyDB Express CLI")}
-                      className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       {copiedKey === "express-cli" ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
                       Copy
                     </button>
                   </div>
                 </div>
-                <pre className="p-3 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+                <pre className="p-3 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                   {expressGcloudSnippet}
                 </pre>
               </div>
@@ -3820,7 +3820,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       <button
                         type="button"
                         onClick={() => onNavigateTab("CLOUD_RUN")}
-                        className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         Cloud Run Fleet
                         <ArrowUpRight className="w-3 h-3" />
@@ -3835,7 +3835,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         key={s.id}
                         type="button"
                         onClick={() => setStarterStack(s.id)}
-                        className={`px-2 py-1 rounded text-[10px] font-bold border cursor-pointer ${
+                        className={`px-2 py-1 rounded text-xs font-bold border cursor-pointer ${
                           starterStack === s.id
                             ? "border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200"
                             : "border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400"
@@ -3850,12 +3850,12 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   <button
                     type="button"
                     onClick={() => copyText(starterKitCode, "starter-code", `${starterStack} Starter`)}
-                    className="absolute top-2 right-2 px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="absolute top-2 right-2 px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     {copiedKey === "starter-code" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                     Copy
                   </button>
-                  <pre className="p-3 rounded-lg bg-zinc-950 text-sky-300 font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+                  <pre className="p-3 rounded-lg bg-zinc-950 text-sky-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                     {starterKitCode}
                   </pre>
                 </div>
@@ -3941,7 +3941,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   }`}
                 >
                   <div className="text-xs font-extrabold">{lab.title}</div>
-                  <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                     {lab.sub}
                   </div>
                 </button>
@@ -3962,7 +3962,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
-                <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-300">
+                <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-300">
                   Required AlloyDB flags:{' '}
                   <code className="px-1 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 font-mono">alloydb.logical_decoding=on</code>{' '}
                   &amp;{' '}
@@ -4029,7 +4029,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     onChange={(e) => setTargetExitHost(e.target.value)}
                     className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100"
                   />
-                  <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-800 dark:text-emerald-200">
+                  <div className="p-3.5.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-800 dark:text-emerald-200">
                     Complete Exit Guarantee: Because AlloyDB speaks standard PostgreSQL WAL logical decoding, you can continuously replicate OUT to stock open-source PostgreSQL anywhere.
                   </div>
                 </div>
@@ -4045,7 +4045,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 <button
                   type="button"
                   onClick={() => sendSqlToLiveRunner(lockInSnippet, `Zero-Lock-in (${lockInLab})`)}
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Terminal className="w-3 h-3" />
                   Open in Live SQL Runner →
@@ -4053,13 +4053,13 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 <button
                   type="button"
                   onClick={() => copyText(lockInSnippet, 'lockin-sql', 'Zero-Lock-in Runbook')}
-                  className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   {copiedKey === 'lockin-sql' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                   Copy Runbook
                 </button>
               </div>
-              <pre className="p-3.5 pt-10 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+              <pre className="p-3.5 pt-10 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                 {lockInSnippet}
               </pre>
             </div>
@@ -4122,14 +4122,14 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-1.5 text-[10.5px]">
-                      <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                    <div className="grid grid-cols-3 gap-1.5 text-xs">
+                      <div className="p-3.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                         Tables: <strong>{compatReport.summary.tablesScanned}</strong> ({compatReport.summary.missingPrimaryKeyTables} no PK)
                       </div>
-                      <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                      <div className="p-3.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                         Extensions: <strong>{compatReport.summary.extensionsScanned}</strong> ({compatReport.summary.auroraLockInExtensions} Aurora)
                       </div>
-                      <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                      <div className="p-3.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                         Vector Tables: <strong>{compatReport.summary.vectorTablesDetected}</strong>
                       </div>
                     </div>
@@ -4153,18 +4153,18 @@ GROUP BY 1 ORDER BY turns DESC;`;
 
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase text-zinc-500">
+                        <span className="text-[11px] font-bold uppercase text-zinc-500">
                           Auto-Generated Remediation &amp; SCaNN SQL
                         </span>
                         <button
                           type="button"
                           onClick={() => copyText(compatReport.remediationSql, 'compat-fix', 'Remediation SQL')}
-                          className="text-[10px] font-bold text-blue-600 dark:text-blue-400 cursor-pointer"
+                          className="text-xs font-bold text-blue-600 dark:text-blue-400 cursor-pointer"
                         >
                           {copiedKey === 'compat-fix' ? 'Copied' : 'Copy Fix SQL'}
                         </button>
                       </div>
-                      <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">
+                      <pre className="p-2 rounded bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                         {compatReport.remediationSql}
                       </pre>
                     </div>
@@ -4303,7 +4303,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   <span className="text-xs font-extrabold text-emerald-800 dark:text-emerald-200">
                     AlloyDB SCaNN Index
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-[9.5px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold">
                     -{scannSizing.ramSavingsPct}% Index RAM
                   </span>
                 </div>
@@ -4313,7 +4313,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 <div className="text-xs text-zinc-800 dark:text-zinc-200">
                   Est. p95 Recall@95: <strong>~{scannSizing.scannP95Ms} ms</strong> · <strong>{scannSizing.scannQps} QPS</strong>
                 </div>
-                <div className="text-[10.5px] text-emerald-700 dark:text-emerald-300">
+                <div className="text-xs text-emerald-700 dark:text-emerald-300">
                   Google Research tree-based anisotropic quantization; keeps filtered hybrid RAG inside PostgreSQL ACID transactions.
                 </div>
               </div>
@@ -4323,7 +4323,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   <span className="text-xs font-extrabold text-zinc-800 dark:text-zinc-200">
                     Standard pgvector HNSW
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-[9.5px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-[11px] font-bold">
                     Graph-Heavy
                   </span>
                 </div>
@@ -4333,7 +4333,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 <div className="text-xs text-zinc-700 dark:text-zinc-300">
                   Est. p95 Recall@95: <strong>~{scannSizing.hnswP95Ms} ms</strong> · <strong>{scannSizing.hnswQps} QPS</strong>
                 </div>
-                <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                <div className="text-xs text-zinc-500 dark:text-zinc-400">
                   Slower index builds &amp; higher memory pressure at 10M+ vectors; degrades sharply on selective `WHERE` filters.
                 </div>
               </div>
@@ -4341,7 +4341,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
 
             {/* Live ECharts Index RAM Scaling Curve (1M -> 100M Vectors) */}
             <div className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60">
-              <div className="text-[10.5px] font-bold uppercase text-zinc-500 dark:text-zinc-400 mb-1">
+              <div className="text-[11px] font-bold uppercase text-zinc-500 dark:text-zinc-400 mb-1">
                 Index RAM Footprint Scaling ({scannDims}-d Vectors: SCaNN vs. pgvector HNSW)
               </div>
               <ReactECharts option={scannChartOption} style={{ height: 190, width: '100%' }} />
@@ -4373,7 +4373,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 </button>
               </div>
             </div>
-            <pre className="p-3.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+            <pre className="p-3.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
               {scannSqlCode}
             </pre>
           </div>
@@ -4508,7 +4508,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   </button>
                 </div>
               </div>
-              <pre className="p-3.5 rounded-lg bg-zinc-950 text-sky-300 font-mono text-[10.5px] overflow-x-auto whitespace-pre-wrap">
+              <pre className="p-3.5 rounded-lg bg-zinc-950 text-sky-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                 {agentSqlCode}
               </pre>
             </div>
@@ -4517,7 +4517,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
               <div className="flex flex-wrap items-end justify-between gap-3 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60">
                 <div className="flex flex-wrap items-end gap-3">
                   <div>
-                    <label className="block text-[10.5px] text-zinc-500 mb-1">
+                    <label className="block text-xs text-zinc-500 mb-1">
                       Sovereign Data Residency Region
                     </label>
                     <select
@@ -4534,7 +4534,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10.5px] text-zinc-500 mb-1">
+                    <label className="block text-xs text-zinc-500 mb-1">
                       Regulatory Framework
                     </label>
                     <select
@@ -4621,7 +4621,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold text-zinc-900 dark:text-zinc-100">{ctrl.pillar}</span>
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${
+                            className={`px-1.5 py-0.5 rounded text-xs font-extrabold shrink-0 ${
                               ctrl.pass
                                 ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                 : 'bg-amber-500/25 text-amber-800 dark:text-amber-200'
@@ -4641,7 +4641,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                               await executeAlloyAction({ action: 'GRANT_ALLOYDB_KMS_ROLE' }, 'GRANT_KMS_IAM');
                               runSovereignAudit();
                             }}
-                            className="mt-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold self-start cursor-pointer"
+                            className="mt-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold self-start cursor-pointer"
                           >
                             {busyKey === 'GRANT_KMS_IAM' ? 'Granting...' : '1-Click Grant Sovereign KMS Role'}
                           </button>
@@ -4684,7 +4684,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[10.5px] text-zinc-500 mb-1">
+                        <label className="block text-xs text-zinc-500 mb-1">
                           Sovereign Cluster ID
                         </label>
                         <input
@@ -4695,7 +4695,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                         />
                       </div>
                       <div>
-                        <label className="block text-[10.5px] text-zinc-500 mb-1">
+                        <label className="block text-xs text-zinc-500 mb-1">
                           Cloud KMS CryptoKey ({sovereignAudit.kmsKeys?.length || 0} discovered in {sovereignRegion})
                         </label>
                         {sovereignAudit.kmsKeys?.length > 0 ? (
@@ -4814,7 +4814,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   )}
                 </div>
               </div>
-              <pre className="p-3.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] max-h-[420px] overflow-auto whitespace-pre-wrap">
+              <pre className="p-3.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs max-h-[420px] overflow-auto whitespace-pre-wrap">
                 {tfResult?.hcl || '# Click "Recompile Live Terraform HCL" to generate production Terraform resources bound to your live GCP projectNumber & KMS key.'}
               </pre>
             </div>
@@ -4822,7 +4822,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[10.5px] uppercase text-zinc-500">
+                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[11px] uppercase text-zinc-500">
                     <th className="py-2 pr-3">Architectural Dimension</th>
                     <th className="py-2 px-3 text-emerald-700 dark:text-emerald-300">Google Cloud AlloyDB</th>
                     <th className="py-2 pl-3 text-zinc-600 dark:text-zinc-400">AWS Aurora PostgreSQL</th>
@@ -4907,7 +4907,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-[11px]">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 text-[11px]">
                   <label className="space-y-1">
                     <span className="text-zinc-500">Primary vCPUs: <strong>{execVcpu}</strong></span>
                     <input type="range" min={2} max={64} step={2} value={execVcpu} onChange={(e) => setExecVcpu(Number(e.target.value))} className="w-full" />
@@ -4932,19 +4932,19 @@ GROUP BY 1 ORDER BY turns DESC;`;
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] uppercase text-zinc-500">Legacy 3-System Spend</div>
+                    <div className="text-[11px] uppercase text-zinc-500">Legacy 3-System Spend</div>
                     <div className="text-lg font-extrabold text-zinc-700 dark:text-zinc-300">
                       ${executiveTco.legacyTotalMonthly.toLocaleString()}/mo
                     </div>
                   </div>
                   <div className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-emerald-500/40">
-                    <div className="text-[10px] uppercase text-emerald-600 dark:text-emerald-400">Unified AlloyDB Spend</div>
+                    <div className="text-[11px] uppercase text-emerald-600 dark:text-emerald-400">Unified AlloyDB Spend</div>
                     <div className="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">
                       ${executiveTco.alloyTotalMonthly.toLocaleString()}/mo
                     </div>
                   </div>
                   <div className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40">
-                    <div className="text-[10px] uppercase text-emerald-800 dark:text-emerald-200">Projected Annual Savings</div>
+                    <div className="text-[11px] uppercase text-emerald-800 dark:text-emerald-200">Projected Annual Savings</div>
                     <div className="text-lg font-extrabold text-emerald-800 dark:text-emerald-200">
                       ${executiveTco.annualSavings.toLocaleString()}/yr ({executiveTco.savingsPct}%)
                     </div>
@@ -4953,7 +4953,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
 
                 {/* Live 36-Month Cumulative TCO Savings Curve (ECharts) */}
                 <div className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/70">
-                  <div className="text-[10.5px] font-bold uppercase text-zinc-500 dark:text-zinc-400 mb-1">
+                  <div className="text-[11px] font-bold uppercase text-zinc-500 dark:text-zinc-400 mb-1">
                     36-Month Cumulative Spend Trajectory: Legacy 3-System Stack vs. Unified AlloyDB
                   </div>
                   <ReactECharts option={tcoChartOption} style={{ height: 210, width: '100%' }} />
@@ -4981,7 +4981,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
               <button
                 type="button"
                 onClick={fetchOmniStatus}
-                className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 Refresh Docker
               </button>
@@ -5001,7 +5001,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-zinc-500">Local Container Status</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                         omniStatus?.running
                           ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                           : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -5023,17 +5023,17 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       Image <code className="px-1 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">{targetImage}</code>
                     </span>
                     {cachedMatch ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
                         CACHED LOCALLY ({cachedMatch.size})
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/35">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/35">
                         NOT CACHED — WILL PULL ON START
                       </span>
                     )}
                   </div>
                   {cachedList.length > 0 && !cachedMatch && (
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-zinc-500">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
                       <span>Cached tags:</span>
                       {cachedList.map((img) => {
                         const tagOnly = String(img.image || '').split(':')[1] || 'latest';
@@ -5066,7 +5066,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-[10.5px] text-zinc-500 mb-1">Image Tag</label>
+                <label className="block text-xs text-zinc-500 mb-1">Image Tag</label>
                 <select
                   value={omniPgVersion}
                   onChange={(e) => setOmniPgVersion(e.target.value)}
@@ -5080,7 +5080,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 </select>
               </div>
               <div>
-                <label className="block text-[10.5px] text-zinc-500 mb-1">Local Port</label>
+                <label className="block text-xs text-zinc-500 mb-1">Local Port</label>
                 <input
                   type="number"
                   value={omniPort}
@@ -5089,7 +5089,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                 />
               </div>
               <div>
-                <label className="block text-[10.5px] text-zinc-500 mb-1">Dev Password</label>
+                <label className="block text-xs text-zinc-500 mb-1">Dev Password</label>
                 <input
                   type="text"
                   value={omniPassword}
@@ -5146,7 +5146,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
             {/* Live 4-Step Docker Pull & Startup Progress Stepper + Real-Time Log Console */}
             {omniStatus?.job && (
               <div className="p-3 rounded-xl border border-amber-500/35 bg-zinc-950/95 text-zinc-100 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 text-[10.5px]">
+                <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-amber-300 flex items-center gap-1.5">
                     {omniStatus.job.active ? (
                       <RefreshCw className="w-3 h-3 animate-spin text-amber-400" />
@@ -5165,14 +5165,14 @@ GROUP BY 1 ORDER BY turns DESC;`;
                       <button
                         type="button"
                         onClick={() => runOmniAction('CANCEL_OMNI_JOB')}
-                        className="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 text-xs font-bold cursor-pointer"
                       >
                         Cancel Pull
                       </button>
                     )}
                   </div>
                 </div>
-                <div className="grid grid-cols-4 gap-1 text-[9.5px]">
+                <div className="grid grid-cols-4 gap-1 text-xs">
                   {[
                     { id: 'CHECKING', label: '1. Cache' },
                     { id: 'PULLING_IMAGE', label: '2. Pull' },
@@ -5199,7 +5199,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                     );
                   })}
                 </div>
-                <pre className="p-2 rounded bg-black/70 text-[10px] font-mono text-emerald-300 max-h-36 overflow-y-auto whitespace-pre-wrap leading-relaxed">
+                <pre className="p-2 rounded bg-black/70 text-xs font-mono text-emerald-300 max-h-36 overflow-y-auto whitespace-pre-wrap leading-relaxed">
                   {(omniStatus.job.logs || []).join('\n')}
                 </pre>
               </div>
@@ -5281,7 +5281,7 @@ LIMIT 10;`)
             </div>
 
             <div>
-              <label className="block text-[10.5px] text-zinc-500 mb-1">
+              <label className="block text-xs text-zinc-500 mb-1">
                 Target PostgreSQL / AlloyDB Connection URI (Express Public DNS, Auth Proxy, or Local Omni)
               </label>
               <input
@@ -5300,7 +5300,7 @@ LIMIT 10;`)
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10.5px] text-zinc-500">
+              <span className="text-[11px] text-zinc-500">
                 Runs real <code className="px-1 rounded bg-zinc-100 dark:bg-zinc-800">/usr/bin/psql</code> with 12s statement_timeout · Mutating DDL/DML gated by confirmation modal
               </span>
               <button
@@ -5374,20 +5374,20 @@ LIMIT 10;`)
                             'SQL Output'
                           )
                         }
-                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
                       >
                         {copiedKey === 'psql-out' ? 'Copied' : 'Copy'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setLiveSqlResult(null)}
-                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-bold cursor-pointer"
                       >
                         Clear
                       </button>
                     </div>
                   </div>
-                  <pre className="p-3 rounded-lg bg-zinc-950 text-zinc-200 font-mono text-[10.5px] max-h-56 overflow-auto whitespace-pre-wrap">
+                  <pre className="p-3 rounded-lg bg-zinc-950 text-zinc-200 font-mono text-xs max-h-56 overflow-auto whitespace-pre-wrap">
                     {liveSqlResult.ok ? liveSqlResult.stdout : liveSqlResult.error}
                   </pre>
                 </>
@@ -5403,7 +5403,7 @@ LIMIT 10;`)
                 <span>Dual-Engine Gemini 4 Natural-Language → AlloyDB SQL Copilot</span>
               </div>
               {nlResult?.engine && (
-                <span className="text-[10.5px] text-zinc-500">{nlResult.engine}</span>
+                <span className="text-[11px] text-zinc-500">{nlResult.engine}</span>
               )}
             </div>
             <ZeroSniffingWebCryptoEnclaveBar
@@ -5436,7 +5436,7 @@ LIMIT 10;`)
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1">
                     {(nlResult.featuresUsed || []).map((f) => (
-                      <code key={f} className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]">
+                      <code key={f} className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-xs">
                         {f}
                       </code>
                     ))}
@@ -5447,7 +5447,7 @@ LIMIT 10;`)
                       setLiveSqlInput(nlResult.sql);
                       notify('Loaded synthesized SQL into Live psql Runner above');
                     }}
-                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                   >
                     Load into SQL Runner Above ↑
                   </button>
@@ -5485,7 +5485,7 @@ LIMIT 10;`)
                   key={t}
                   type="button"
                   onClick={() => setTopicFilter(t)}
-                  className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold border cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
                     topicFilter === t
                       ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
                       : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
@@ -5505,10 +5505,10 @@ LIMIT 10;`)
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="px-2 py-0.5 rounded text-[9.5px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30">
                       {sc.topicArea}
                     </span>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-[11px] text-zinc-500">
                       #{String(idx + 1).padStart(2, '0')} · {sc.persona}
                     </span>
                   </div>
@@ -5522,7 +5522,7 @@ LIMIT 10;`)
                     {sc.stack.map((tag) => (
                       <code
                         key={tag}
-                        className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px]"
+                        className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs"
                       >
                         {tag}
                       </code>
