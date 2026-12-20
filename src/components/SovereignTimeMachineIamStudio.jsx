@@ -1298,7 +1298,7 @@ export default function SovereignTimeMachineIamStudio({
             {
               id: 'SECRETS_KMS_WAF',
               icon: Lock,
-              label: 'Secrets, KMS & WAF',
+              label: 'Secret Manager, KMS & WAF',
               badge: vaultData
                 ? `${vaultData.secrets?.length || 0} Secrets`
                 : 'Vault',
