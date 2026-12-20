@@ -19,6 +19,15 @@ function sanitizeId(v) {
   return String(v || '').replace(/[^a-zA-Z0-9._:@/-]/g, '_');
 }
 
+function sanitizeTfId(v) {
+  const cleaned = String(v || '')
+    .replace(/[^a-zA-Z0-9_]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  if (!cleaned) return 'resource_item';
+  return /^[0-9]/.test(cleaned) ? `r_${cleaned}` : cleaned;
+}
+
 async function fetchProjectPostureSnapshot(projectId, token, gcpFetch) {
   const enc = encodeURIComponent(projectId);
   const t0 = Date.now();
@@ -430,21 +439,26 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
       const methodPattern = String(customRule.methodPattern || '').trim();
       const resourceKeyword = String(customRule.resourceKeyword || '').trim().toLowerCase();
       let regex = null;
-      try {
-        if (methodPattern) regex = new RegExp(methodPattern, 'i');
-      } catch {
-        regex = null;
+      let regexError = null;
+      if (methodPattern) {
+        try {
+          regex = new RegExp(methodPattern, 'i');
+        } catch (err) {
+          regexError = err?.message || 'Invalid regular expression';
+        }
       }
 
-      const matchedAudit = auditEntries.filter((e) => {
-        const mOk = regex ? regex.test(e.methodName) : true;
-        const rOk = resourceKeyword
-          ? e.resourceName.toLowerCase().includes(resourceKeyword) ||
-            e.principal.toLowerCase().includes(resourceKeyword) ||
-            e.methodName.toLowerCase().includes(resourceKeyword)
-          : true;
-        return mOk && rOk;
-      });
+      const matchedAudit = regexError
+        ? []
+        : auditEntries.filter((e) => {
+            const mOk = regex ? regex.test(e.methodName) : true;
+            const rOk = resourceKeyword
+              ? e.resourceName.toLowerCase().includes(resourceKeyword) ||
+                e.principal.toLowerCase().includes(resourceKeyword) ||
+                e.methodName.toLowerCase().includes(resourceKeyword)
+              : true;
+            return mOk && rOk;
+          });
 
       const liveTextPool = [
         ...st.enabledApis.map((a) => `API: ${a}`),
@@ -454,12 +468,13 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         ...st.vms.map((v) => `VM: ${v.name}`),
         ...st.firewalls.map((f) => `Firewall: ${f.name}`),
       ];
-      const matchedLive = resourceKeyword
-        ? liveTextPool.filter((line) => line.toLowerCase().includes(resourceKeyword)).slice(0, 12)
-        : [];
+      const matchedLive =
+        regexError || !resourceKeyword
+          ? []
+          : liveTextPool.filter((line) => line.toLowerCase().includes(resourceKeyword)).slice(0, 12);
 
       const safeFilter = `logName="projects/${projectId}/logs/cloudaudit.googleapis.com%2Factivity"${
-        methodPattern ? ` AND protoPayload.methodName=~"${methodPattern.replace(/"/g, '')}"` : ''
+        methodPattern && !regexError ? ` AND protoPayload.methodName=~"${methodPattern.replace(/"/g, '')}"` : ''
       }`;
 
       customResult = {
@@ -468,6 +483,7 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         severity: String(customRule.severity || 'HIGH').toUpperCase(),
         methodPattern,
         resourceKeyword,
+        regexError,
         liveMatchCount: matchedLive.length,
         liveMatches: matchedLive,
         auditMatchCount: matchedAudit.length,
@@ -548,14 +564,15 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         symbolSize: roles.some((r) => r === 'roles/owner' || r === 'roles/editor') ? 32 : 24,
         metadata: { member, roles, privileged: roles.some((r) => r === 'roles/owner' || r === 'roles/editor') },
         inspectCli: `gcloud projects get-iam-policy ${projectId} --flatten="bindings[].members" --filter="bindings.members:${member}" --format="table(bindings.role,bindings.members)" --quiet`,
-        terraformHcl: `resource "google_project_iam_member" "binding_${sanitizeId(member).slice(0, 14)}" {\n  project = "${projectId}"\n  role    = "${roles[0] || 'roles/viewer'}"\n  member  = "${member}"\n}`,
+        terraformHcl: `resource "google_project_iam_member" "binding_${sanitizeTfId(member).slice(0, 24)}" {\n  project = "${projectId}"\n  role    = "${roles[0] || 'roles/viewer'}"\n  member  = "${member}"\n}`,
       });
     }
 
     // Category 2: Compute & Serverless (VMs, Cloud Run, Firewalls)
     for (const vm of st.vms.slice(0, 8)) {
+      const vmNodeId = `VM::${vm.zone}/${vm.name}`;
       pushNode({
-        id: `VM::${vm.zone}/${vm.name}`,
+        id: vmNodeId,
         name: vm.name,
         fullName: `${vm.zone}/${vm.name}`,
         type: 'GCE_VM',
@@ -563,12 +580,20 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         symbolSize: 28,
         metadata: vm,
         inspectCli: `gcloud compute instances describe ${vm.name} --zone=${vm.zone} --project=${projectId} --quiet`,
-        terraformHcl: `resource "google_compute_instance" "${sanitizeId(vm.name)}" {\n  name         = "${vm.name}"\n  machine_type = "${vm.machineType || 'e2-medium'}"\n  zone         = "${vm.zone}"\n}`,
+        terraformHcl: `resource "google_compute_instance" "${sanitizeTfId(vm.name)}" {\n  name         = "${vm.name}"\n  machine_type = "${vm.machineType || 'e2-medium'}"\n  zone         = "${vm.zone}"\n}`,
       });
+      // Wire real runtime SA dependency edge if present on canvas
+      for (const saEmail of vm.serviceAccounts || []) {
+        const iamId = `IAM::${sanitizeId(`serviceAccount:${saEmail}`)}`;
+        if (nodes.some((n) => n.id === iamId)) {
+          links.push({ source: vmNodeId, target: iamId });
+        }
+      }
     }
     for (const svc of st.cloudRunServices.slice(0, 8)) {
+      const runNodeId = `RUN::${svc.region}/${svc.name}`;
       pushNode({
-        id: `RUN::${svc.region}/${svc.name}`,
+        id: runNodeId,
         name: svc.name,
         fullName: `${svc.region}/${svc.name}`,
         type: 'CLOUD_RUN',
@@ -576,12 +601,19 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         symbolSize: 28,
         metadata: svc,
         inspectCli: `gcloud run services describe ${svc.name} --region=${svc.region} --project=${projectId} --quiet`,
-        terraformHcl: `resource "google_cloud_run_v2_service" "${sanitizeId(svc.name)}" {\n  name     = "${svc.name}"\n  location = "${svc.region}"\n  ingress  = "${svc.ingress}"\n}`,
+        terraformHcl: `resource "google_cloud_run_v2_service" "${sanitizeTfId(svc.name)}" {\n  name     = "${svc.name}"\n  location = "${svc.region}"\n  ingress  = "${svc.ingress}"\n}`,
       });
+      if (svc.serviceAccount) {
+        const iamId = `IAM::${sanitizeId(`serviceAccount:${svc.serviceAccount}`)}`;
+        if (nodes.some((n) => n.id === iamId)) {
+          links.push({ source: runNodeId, target: iamId });
+        }
+      }
     }
     for (const fw of st.firewalls.slice(0, 6)) {
+      const fwNodeId = `FW::${fw.name}`;
       pushNode({
-        id: `FW::${fw.name}`,
+        id: fwNodeId,
         name: fw.name.slice(0, 26),
         fullName: fw.name,
         type: 'VPC_FIREWALL',
@@ -589,8 +621,14 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         symbolSize: 22,
         metadata: fw,
         inspectCli: `gcloud compute firewall-rules describe ${fw.name} --project=${projectId} --quiet`,
-        terraformHcl: `resource "google_compute_firewall" "${sanitizeId(fw.name)}" {\n  name      = "${fw.name}"\n  network   = "${fw.network || 'default'}"\n  direction = "${fw.direction}"\n}`,
+        terraformHcl: `resource "google_compute_firewall" "${sanitizeTfId(fw.name)}" {\n  name      = "${fw.name}"\n  network   = "${fw.network || 'default'}"\n  direction = "${fw.direction}"\n}`,
       });
+      // Wire real VPC network link from firewall to VMs on the same network
+      for (const vm of st.vms.slice(0, 8)) {
+        if (vm.network && fw.network && vm.network === fw.network) {
+          links.push({ source: fwNodeId, target: `VM::${vm.zone}/${vm.name}` });
+        }
+      }
     }
 
     // Category 3: Data & Storage (GCS, BigQuery, Cloud SQL)
@@ -604,7 +642,7 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         symbolSize: 26,
         metadata: b,
         inspectCli: `gcloud storage buckets describe gs://${b.name} --project=${projectId} --quiet`,
-        terraformHcl: `resource "google_storage_bucket" "${sanitizeId(b.name)}" {\n  name                        = "${b.name}"\n  location                    = "${b.location}"\n  uniform_bucket_level_access = ${b.ubla ? 'true' : 'false'}\n}`,
+        terraformHcl: `resource "google_storage_bucket" "${sanitizeTfId(b.name)}" {\n  name                        = "${b.name}"\n  location                    = "${b.location}"\n  uniform_bucket_level_access = ${b.ubla ? 'true' : 'false'}\n}`,
       });
     }
     for (const d of st.datasets.slice(0, 8)) {
@@ -617,7 +655,7 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         symbolSize: 26,
         metadata: d,
         inspectCli: `bq show --format=prettyjson ${projectId}:${d.id}`,
-        terraformHcl: `resource "google_bigquery_dataset" "${sanitizeId(d.id)}" {\n  dataset_id = "${d.id}"\n  location   = "${d.location}"\n}`,
+        terraformHcl: `resource "google_bigquery_dataset" "${sanitizeTfId(d.id)}" {\n  dataset_id = "${d.id}"\n  location   = "${d.location}"\n}`,
       });
     }
     for (const sq of st.sqlInstances.slice(0, 6)) {
@@ -630,7 +668,7 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         symbolSize: 30,
         metadata: sq,
         inspectCli: `gcloud sql instances describe ${sq.name} --project=${projectId} --quiet`,
-        terraformHcl: `resource "google_sql_database_instance" "${sanitizeId(sq.name)}" {\n  name             = "${sq.name}"\n  database_version = "${sq.databaseVersion || 'POSTGRES_16'}"\n  region           = "${sq.region || 'us-central1'}"\n}`,
+        terraformHcl: `resource "google_sql_database_instance" "${sanitizeTfId(sq.name)}" {\n  name             = "${sq.name}"\n  database_version = "${sq.databaseVersion || 'POSTGRES_16'}"\n  region           = "${sq.region || 'us-central1'}"\n}`,
       });
     }
 
@@ -653,7 +691,7 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
         symbolSize: 20,
         metadata: { serviceName: api, state: 'ENABLED' },
         inspectCli: `gcloud services list --enabled --filter="config.name:${api}" --project=${projectId} --quiet`,
-        terraformHcl: `resource "google_project_service" "${sanitizeId(api.replace(/\.googleapis\.com$/, ''))}" {\n  project = "${projectId}"\n  service = "${api}"\n}`,
+        terraformHcl: `resource "google_project_service" "${sanitizeTfId(api.replace(/\.googleapis\.com$/, ''))}" {\n  project = "${projectId}"\n  service = "${api}"\n}`,
       });
     }
 

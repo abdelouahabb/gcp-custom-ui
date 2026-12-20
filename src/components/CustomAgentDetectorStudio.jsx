@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import {
   CheckCircle2,
@@ -26,6 +26,11 @@ export default function CustomAgentDetectorStudio({
   const [ruleSeverity, setRuleSeverity] = useState('HIGH');
   const [methodPattern, setMethodPattern] = useState('SetIamPolicy|CreateServiceAccountKey|EnableService');
   const [resourceKeyword, setResourceKeyword] = useState('');
+
+  // Clear stale results when active project changes
+  useEffect(() => {
+    setData(null);
+  }, [projectId]);
 
   const runBacktest = async (includeCustom = true) => {
     if (!projectId) return;
@@ -198,6 +203,20 @@ export default function CustomAgentDetectorStudio({
                   {data.customResult.auditMatchCount} Audit Hits · {data.customResult.liveMatchCount} Live Matches
                 </span>
               </div>
+              {data.customResult.regexError && (
+                <div className="p-2 rounded-lg border border-red-500/40 bg-red-500/10 text-[11px] text-red-700 dark:text-red-300 font-semibold">
+                  Invalid regex pattern: {data.customResult.regexError}
+                </div>
+              )}
+              {data.customResult.liveMatches?.length > 0 && (
+                <div className="space-y-1 max-h-28 overflow-y-auto">
+                  {data.customResult.liveMatches.slice(0, 6).map((m, i) => (
+                    <div key={i} className="text-[11px] text-amber-800 dark:text-amber-200">
+                      • {m}
+                    </div>
+                  ))}
+                </div>
+              )}
               {data.customResult.auditMatches?.length > 0 && (
                 <div className="space-y-1 max-h-36 overflow-y-auto">
                   {data.customResult.auditMatches.slice(0, 6).map((m, i) => (
@@ -277,6 +296,20 @@ export default function CustomAgentDetectorStudio({
                   <div className="space-y-1 pl-6 text-[11px] text-red-700 dark:text-red-300">
                     {d.liveMatches.slice(0, 5).map((m, idx) => (
                       <div key={idx}>• {m}</div>
+                    ))}
+                  </div>
+                )}
+
+                {d.auditSamples?.length > 0 && (
+                  <div className="space-y-1 pl-6 text-[11px] text-zinc-700 dark:text-zinc-300">
+                    {d.auditSamples.slice(0, 4).map((m, idx) => (
+                      <div key={idx}>
+                        <span className="text-zinc-500">
+                          {String(m.timestamp || '').slice(0, 19).replace('T', ' ')}
+                        </span>{' '}
+                        · <strong className="text-amber-700 dark:text-amber-300">{m.principal}</strong> ·{' '}
+                        <code className="font-mono">{m.methodName}</code>
+                      </div>
                     ))}
                   </div>
                 )}

@@ -273,6 +273,20 @@ export default function MultiProjectFleetMatrix({
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                {rows.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="px-3 py-6 text-center text-zinc-500">
+                      No projects match &ldquo;{search}&rdquo;.{' '}
+                      <button
+                        type="button"
+                        onClick={() => setSearch('')}
+                        className="text-amber-600 dark:text-amber-400 font-bold hover:underline cursor-pointer"
+                      >
+                        Reset filter
+                      </button>
+                    </td>
+                  </tr>
+                )}
                 {rows.map((p) => {
                   const isActive = p.projectId === activeProjectId;
                   return (
@@ -292,7 +306,17 @@ export default function MultiProjectFleetMatrix({
                               ACTIVE
                             </span>
                           )}
+                          {p.ok && p.latencyMs > 0 && (
+                            <span className="text-[9.5px] font-normal text-zinc-400">
+                              {p.latencyMs}ms
+                            </span>
+                          )}
                         </div>
+                        {!p.ok && p.error && (
+                          <div className="text-[10px] font-normal text-red-500 mt-0.5">
+                            {p.error}
+                          </div>
+                        )}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
                         <span

@@ -64,6 +64,9 @@ export default function LiveEstateArchitectureCanvas({
   }, [projectId, onShowError]);
 
   useEffect(() => {
+    setSelectedNode(null);
+    setSearch('');
+    setCategoryFilter('ALL');
     loadCanvas();
   }, [loadCanvas]);
 
@@ -111,7 +114,7 @@ export default function LiveEstateArchitectureCanvas({
           layout: 'force',
           roam: true,
           draggable: true,
-          label: { show: true, position: 'bottom', color: '#cbd5e1', fontSize: 10 },
+          label: { show: true, position: 'bottom', color: '#64748b', fontSize: 10 },
           force: { repulsion: 260, edgeLength: 100 },
           categories: CATEGORY_META.map((c) => ({ name: c.name, itemStyle: { color: c.color } })),
           data: filteredGraph.nodes,

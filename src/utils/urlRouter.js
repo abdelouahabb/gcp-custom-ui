@@ -392,12 +392,19 @@ export function readUrlNavigationParams() {
     const first = segments[0].toLowerCase();
     const second = (segments[1] || '').toLowerCase();
 
-    // Overview root sub-routes (`/apis`, `/studios`)
+    // Overview root sub-routes (`/apis`, `/fleet`, `/studios`)
     if (first === 'apis') {
       return {
         project: pathProject || queryProject,
         studio: 'OVERVIEW',
         tab: 'APIS_KILLSWITCH',
+      };
+    }
+    if (first === 'fleet') {
+      return {
+        project: pathProject || queryProject,
+        studio: 'OVERVIEW',
+        tab: 'FLEET_MATRIX',
       };
     }
     if (first === 'studios') {
