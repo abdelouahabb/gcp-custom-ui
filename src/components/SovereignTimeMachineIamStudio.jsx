@@ -6,8 +6,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   KeyRound,
-  History,
-  GitCompare,
   Lock,
   Unlock,
   Clock,
@@ -17,7 +15,6 @@ import {
   Check,
   CheckCircle2,
   AlertTriangle,
-  Sparkles,
   UserCheck,
   FileCode2,
   Trash2,
@@ -32,6 +29,7 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  ArrowUpRight,
 } from 'lucide-react';
 
 // Helper: Decompose long Secret Manager IDs (e.g., cloudpulse-dlp-leaked-staging-secrets-env-aws_backup_access_key)
@@ -109,21 +107,31 @@ export default function SovereignTimeMachineIamStudio({
   onTriggerToast,
   onRefreshOverview,
   onNavigateTab,
+  onNavigate,
   onOpenHealthAndDrift,
 }) {
   const VALID_SOVEREIGN_INNER_TABS = new Set([
     'IAM_SURGEON',
-    'TIME_MACHINE',
     'WIF_KEYLESS',
     'SECRETS_KMS_WAF',
     'PAM_JIT_STUDIO',
     'WORKLOAD_MANAGER_SAIF',
   ]);
   const normalizeSovereignSubTab = (sub) => {
-    if (sub === 'MERKLE_DRIFT') return 'TIME_MACHINE';
     if (sub === 'IAM_SURGEON_SA_VAULT') return 'IAM_SURGEON';
     if (sub && VALID_SOVEREIGN_INNER_TABS.has(sub)) return sub;
     return 'IAM_SURGEON';
+  };
+
+  const navigateToStudio = onNavigateTab || onNavigate;
+  const handleOpenCanonicalPam = () => {
+    if (typeof navigateToStudio === 'function') {
+      navigateToStudio('SRE_WAR_ROOM', 'IAM_PAM_JIT', null, {
+        skipConfirm: true,
+      });
+    } else {
+      setActiveSubTab('PAM_JIT_STUDIO');
+    }
   };
 
   const [activeSubTab, setActiveSubTab] = useState(
@@ -165,35 +173,12 @@ export default function SovereignTimeMachineIamStudio({
   const [iamSectionView, setIamSectionView] = useState('SPLIT'); // 'SPLIT' | 'SA_VAULT' | 'ROLES'
   const [expandAllIamRoles, setExpandAllIamRoles] = useState(false);
 
-  // --- Tab 2: Cryptographic State Time-Machine & Drift Radar State ---
-  const [tmData, setTmData] = useState(null);
-  const [loadingTm, setLoadingTm] = useState(false);
-  const [selectedBaselineId, setSelectedBaselineId] = useState('');
-  const [newSnapshotLabel, setNewSnapshotLabel] = useState('');
-  const [tmActionBusy, setTmActionBusy] = useState(false);
-
-  // --- Tab 3: Secret Manager, KMS & Cloud Armor WAF State ---
+  // --- Tab 2: Secret Manager, KMS & Cloud Armor WAF State ---
   const [vaultData, setVaultData] = useState(null);
   const [loadingVault, setLoadingVault] = useState(false);
   const [secretId, setSecretId] = useState('');
 
-  // --- Tab 4: Privileged Access Manager (PAM) Zero-Standing-Privilege State (@skill:iam-helper-for-privileged-access-management) ---
-  const [pamData, setPamData] = useState(null);
-  const [loadingPam, setLoadingPam] = useState(false);
-  const [pamActionBusy, setPamActionBusy] = useState(false);
-  const [newPamEntitlementId, setNewPamEntitlementId] = useState('compute-admin-jit');
-  const [newPamRole, setNewPamRole] = useState('roles/compute.admin');
-  const [newPamMaxDurationSec, setNewPamMaxDurationSec] = useState('14400s'); // Default 4 hours per skill
-  const [newPamEligiblePrincipal, setNewPamEligiblePrincipal] = useState('');
-  const [newPamRequireApproval, setNewPamRequireApproval] = useState(false);
-  const [newPamApproverPrincipal, setNewPamApproverPrincipal] = useState('');
-  const [pamGrantDurationSec, setPamGrantDurationSec] = useState('3600s');
-  const [pamGrantJustification, setPamGrantJustification] = useState(
-    'On-demand production debugging and incident response via CloudPulse PAM Studio'
-  );
-  const [pamForceRevokeOnDelete, setPamForceRevokeOnDelete] = useState(false);
-
-  // --- Tab 5: Workload Manager & SAIF Security Posture State (@skill:workload-manager-basics + @skill:gcs-security-assessment) ---
+  // --- Tab 3: Workload Manager & SAIF Security Posture State (@skill:workload-manager-basics + @skill:gcs-security-assessment) ---
   const [wlmData, setWlmData] = useState(null);
   const [loadingWlm, setLoadingWlm] = useState(false);
   const [wlmActionBusy, setWlmActionBusy] = useState(false);
@@ -333,29 +318,6 @@ export default function SovereignTimeMachineIamStudio({
     []
   );
 
-  const fetchPamOverview = useCallback(async () => {
-    if (!projectId) return;
-    setLoadingPam(true);
-    try {
-      const res = await axios.get(
-        `/api/project/${encodeURIComponent(projectId)}/pam/overview`
-      );
-      setPamData(res.data || null);
-      if (
-        !newPamEligiblePrincipal &&
-        res.data?.standingCandidates?.[0]?.member
-      ) {
-        setNewPamEligiblePrincipal(res.data.standingCandidates[0].member);
-      }
-    } catch (err) {
-      onTriggerToast?.(
-        err.response?.data?.error || 'Failed to load PAM overview.'
-      );
-    } finally {
-      setLoadingPam(false);
-    }
-  }, [projectId, newPamEligiblePrincipal, onTriggerToast]);
-
   const fetchWlmOverview = useCallback(
     async (locOverride) => {
       if (!projectId) return;
@@ -381,32 +343,10 @@ export default function SovereignTimeMachineIamStudio({
   );
 
   useEffect(() => {
-    if (activeSubTab === 'PAM_JIT_STUDIO') {
-      fetchPamOverview();
-    } else if (activeSubTab === 'WORKLOAD_MANAGER_SAIF') {
+    if (activeSubTab === 'WORKLOAD_MANAGER_SAIF') {
       fetchWlmOverview(wlmLocation);
     }
   }, [activeSubTab, projectId, wlmLocation]);
-
-  const handlePamAction = async (payload) => {
-    if (!projectId) return;
-    setPamActionBusy(true);
-    try {
-      const res = await axios.post(
-        `/api/project/${encodeURIComponent(projectId)}/pam/action`,
-        payload
-      );
-      onTriggerToast?.(res.data?.summary || 'PAM operation completed.');
-      await fetchPamOverview();
-    } catch (err) {
-      if (err?.message === 'USER_CANCELLED_DESTRUCTIVE_ACTION') return;
-      onTriggerToast?.(
-        err.response?.data?.error || 'PAM operation failed.'
-      );
-    } finally {
-      setPamActionBusy(false);
-    }
-  };
 
   const handleWlmAction = async (payload) => {
     if (!projectId) return;
@@ -500,39 +440,6 @@ export default function SovereignTimeMachineIamStudio({
     }
   }, [projectId, onTriggerToast]);
 
-  const fetchTimeMachine = useCallback(
-    async (baselineIdOverride) => {
-      if (!projectId) return;
-      setLoadingTm(true);
-      try {
-        const targetBase =
-          baselineIdOverride !== undefined
-            ? baselineIdOverride
-            : selectedBaselineId;
-        const res = await axios.get(
-          `/api/project/${encodeURIComponent(projectId)}/sovereign/time-machine`,
-          {
-            params: targetBase ? { baselineSnapshotId: targetBase } : {},
-          }
-        );
-        setTmData(res.data);
-        if (!selectedBaselineId && res.data?.baselineSnapshot?.snapshotId) {
-          setSelectedBaselineId(res.data.baselineSnapshot.snapshotId);
-        }
-      } catch (err) {
-        if (onTriggerToast) {
-          onTriggerToast(
-            err.response?.data?.error ||
-              'Failed to compute Cryptographic State Time-Machine'
-          );
-        }
-      } finally {
-        setLoadingTm(false);
-      }
-    },
-    [projectId, selectedBaselineId, onTriggerToast]
-  );
-
   const fetchVaultStudio = useCallback(
     async (silent = false) => {
       if (!projectId) return;
@@ -558,9 +465,8 @@ export default function SovereignTimeMachineIamStudio({
 
   useEffect(() => {
     if (activeSubTab === 'IAM_SURGEON') fetchIamSurgeon();
-    if (activeSubTab === 'TIME_MACHINE') fetchTimeMachine();
     if (activeSubTab === 'SECRETS_KMS_WAF') fetchVaultStudio();
-  }, [activeSubTab, fetchIamSurgeon, fetchTimeMachine, fetchVaultStudio]);
+  }, [activeSubTab, fetchIamSurgeon, fetchVaultStudio]);
 
   // Step 1: Open the Approval & Impact Review Modal before mutating any IAM policy
   const requestIamApproval = (payload, findingId, meta = {}) => {
@@ -802,34 +708,6 @@ export default function SovereignTimeMachineIamStudio({
       }
     } finally {
       setSaActionBusy(false);
-    }
-  };
-
-  const handleTimeMachineAction = async (action, label = '') => {
-    setTmActionBusy(true);
-    try {
-      const res = await axios.post(
-        `/api/project/${encodeURIComponent(
-          projectId
-        )}/sovereign/time-machine/snapshot`,
-        { action, label }
-      );
-      if (onTriggerToast) {
-        onTriggerToast(
-          res.data?.message ||
-            `Sealed SHA-256 snapshot ${res.data?.snapshot?.merkleRootShort || ''}`
-        );
-      }
-      setNewSnapshotLabel('');
-      await fetchTimeMachine();
-    } catch (err) {
-      if (onTriggerToast) {
-        onTriggerToast(
-          err.response?.data?.error || 'Time-Machine operation failed'
-        );
-      }
-    } finally {
-      setTmActionBusy(false);
     }
   };
 
@@ -1332,37 +1210,41 @@ export default function SovereignTimeMachineIamStudio({
 
   return (
     <div className="space-y-5">
-      {/* Top Hero Banner */}
-      <div className="rounded-[12px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-4 sm:p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px]">
-              <Sparkles className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-              <span>WAVE-7 SOVEREIGN ZERO-TRUST & MERKLE TIME-MACHINE STUDIO</span>
-            </div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
-              Sovereign Cloud Time-Machine, IAM Least-Privilege Surgeon & GitOps Drift Radar
-            </h2>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-3xl">
-              Live project IAM privilege-escalation surgery (`:getIamPolicy` / `:setIamPolicy` v3 with 24h auto-expiring JIT leases), SHA-256 Merkle-tree configuration drift detection across 6 GCP planes, and strict sovereign Secret Manager / KMS / Cloud Armor WAF provisioning.
-            </p>
-          </div>
-
+      {/* Compact Module Switcher & Live Sync Bar (StudioWorkspaceTabs renders the studio header) */}
+      <div className="rounded-lg border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#10141d] p-3.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            IAM, Secrets &amp; Posture Modules
+          </span>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-feature-id="SOVEREIGN_TAB_PAM_JIT_STUDIO"
+              onClick={handleOpenCanonicalPam}
+              title="Open canonical Privileged Access Manager (PAM) JIT Governance in SRE War-Room"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold cursor-pointer transition-colors"
+            >
+              <Clock className="w-3.5 h-3.5 text-amber-500" />
+              <span>PAM JIT Governance</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400" />
+            </button>
             <button
               type="button"
               data-feature-id="SOVEREIGN_SYNC_LIVE_STATE"
               onClick={() => {
                 if (activeSubTab === 'IAM_SURGEON') fetchIamSurgeon();
-                if (activeSubTab === 'TIME_MACHINE') fetchTimeMachine();
                 if (activeSubTab === 'SECRETS_KMS_WAF') fetchVaultStudio();
+                if (activeSubTab === 'WORKLOAD_MANAGER_SAIF')
+                  fetchWlmOverview(wlmLocation);
               }}
-              title="Refresh live Wave-7 Sovereign telemetry from Google Cloud REST APIs"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 text-xs font-bold cursor-pointer transition-colors"
+              title="Refresh live IAM, Secrets, and Posture telemetry from Google Cloud REST APIs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold cursor-pointer transition-colors"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
-                  loadingIam || loadingTm || loadingVault ? 'animate-spin text-zinc-500 dark:text-zinc-400' : ''
+                  loadingIam || loadingVault || loadingWlm
+                    ? 'animate-spin text-zinc-500 dark:text-zinc-400'
+                    : ''
                 }`}
               />
               <span>Sync Live State</span>
@@ -1370,140 +1252,109 @@ export default function SovereignTimeMachineIamStudio({
           </div>
         </div>
 
-        {/* In-Studio Sovereign IAM & Time-Machine Segmented Navigation Bar */}
-        <div className="pt-3 mt-4 border-t border-zinc-200 dark:border-zinc-800">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Studio Workspace Module Switcher
-            </span>
-            <span className="text-[11px] text-zinc-500">
-              Select a module below to switch views
-            </span>
-          </div>
-          <div
-            role="tablist"
-            aria-label="Sovereign Studio Modules"
-            className="cp-segmented-menu grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 p-1 rounded-[10px]"
-          >
-            {[
-              {
-                id: 'IAM_SURGEON',
-                icon: ShieldCheck,
-                section: 'SPLIT',
-                label: 'Autonomous IAM Surgeon',
-                badge: iamData
-                  ? `${iamData.summary?.criticalCount || 0} Critical`
-                  : 'Live IAM v3',
-                tip: 'Scan project IAM bindings for primitive Owner/Editor superuser roles, attach 24h auto-expiring JIT IAM Conditions, and manage Service Account keys',
-              },
-              {
-                id: 'IAM_SURGEON_SA_VAULT',
-                icon: KeyRound,
-                targetTab: 'IAM_SURGEON',
-                section: 'SA_VAULT',
-                label: 'SA Keys, Tokens & Kill-Switch',
-                badge: iamData
-                  ? `${iamData.userManagedKeys?.length || 0} Keys · ${iamData.serviceAccounts?.length || 0} SAs`
-                  : 'JSON & OAuth2',
-                tip: 'Direct access to create, download, rotate, or revoke Service Account .json keys, mint 1h OAuth2 tokens, or freeze a compromised Service Account',
-              },
-              {
-                id: 'PAM_JIT_STUDIO',
-                icon: Clock,
-                label: 'PAM JIT Entitlements & Grants',
-                badge: pamData
-                  ? `${pamData.counts?.entitlements || 0} Entitlements`
-                  : 'Zero Standing',
-                tip: 'Privileged Access Manager (@skill:iam-helper-for-privileged-access-management): Replace standing Owner/Editor roles with time-bound PAM Entitlements & Grants',
-              },
-              {
-                id: 'WORKLOAD_MANAGER_SAIF',
-                icon: ShieldAlert,
-                label: 'Workload Manager & SAIF Posture',
-                badge: wlmData
-                  ? `${wlmData.counts?.toxicComboCount || 0} Toxic Combos`
-                  : 'SAIF + WLM',
-                tip: 'Google Cloud Workload Manager (@skill:workload-manager-basics) + SAIF Toxic Combination Assessment (@skill:gcs-security-assessment)',
-              },
-              {
-                id: 'TIME_MACHINE',
-                icon: History,
-                label: 'SHA-256 Time-Machine & Drift',
-                badge: tmData
-                  ? tmData.inSync
-                    ? 'SYNCED '
-                    : `${tmData.drifts?.length || 0} DRIFTS`
-                  : 'Merkle Diff',
-                tip: 'Seal SHA-256 Merkle-signed snapshots of VMs, Cloud Run, Storage, BigQuery, Firewalls & IAM, detect out-of-band console tampering, and heal drift in 1 tap',
-              },
-              {
-                id: 'WIF_KEYLESS',
-                icon: KeyRound,
-                label: 'Keyless Workload Identity (WIF)',
-                badge: 'OIDC + Pools',
-                tip: 'Provision Workload Identity Pools and export keyless GitHub Actions / GitLab CI OIDC workflows so no long-lived Service Account JSON keys are needed',
-              },
-              {
-                id: 'SECRETS_KMS_WAF',
-                icon: Lock,
-                label: 'Secret Manager, KMS & WAF',
-                badge: vaultData
-                  ? `${vaultData.secrets?.length || 0} Secrets`
-                  : 'Zero-Trust Vault',
-                tip: 'Provision regionally-pinned GDPR/SEC/HIPAA secrets in Secret Manager, audit Cloud KMS rotation, and synthesize Cloud Armor OWASP Top-10 WAF policies',
-              },
-            ].map((tab) => {
-              const Icon = tab.icon || ShieldCheck;
-              const active =
-                tab.id === 'IAM_SURGEON_SA_VAULT'
-                  ? activeSubTab === 'IAM_SURGEON' && iamSectionView === 'SA_VAULT'
-                  : tab.id === 'IAM_SURGEON'
-                  ? activeSubTab === 'IAM_SURGEON' && iamSectionView !== 'SA_VAULT'
-                  : activeSubTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  data-feature-id={`SOVEREIGN_TAB_${tab.id}`}
-                  title={tab.tip}
-                  onClick={() => {
-                    if (tab.targetTab) {
-                      setActiveSubTab(tab.targetTab);
-                      setIamSectionView(tab.section);
-                    } else {
-                      setActiveSubTab(tab.id);
-                      if (tab.section) setIamSectionView(tab.section);
-                    }
-                  }}
-                  className={`w-full h-9 px-2.5 rounded-[7px] text-xs font-bold transition-all cursor-pointer flex items-center justify-between gap-2 ${
+        <div
+          role="tablist"
+          aria-label="Sovereign Studio Modules"
+          className="cp-segmented-menu grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1 p-1 rounded-lg"
+        >
+          {[
+            {
+              id: 'IAM_SURGEON',
+              icon: ShieldCheck,
+              section: 'SPLIT',
+              label: 'IAM Surgeon',
+              badge: iamData
+                ? `${iamData.summary?.criticalCount || 0} Critical`
+                : 'IAM v3',
+              tip: 'Scan project IAM bindings for primitive Owner/Editor superuser roles, attach 24h auto-expiring JIT IAM Conditions, and manage Service Account keys',
+            },
+            {
+              id: 'IAM_SURGEON_SA_VAULT',
+              icon: KeyRound,
+              targetTab: 'IAM_SURGEON',
+              section: 'SA_VAULT',
+              label: 'SA Keys & Kill-Switch',
+              badge: iamData
+                ? `${iamData.userManagedKeys?.length || 0} Keys · ${iamData.serviceAccounts?.length || 0} SAs`
+                : 'JSON & OAuth2',
+              tip: 'Direct access to create, download, rotate, or revoke Service Account .json keys, mint 1h OAuth2 tokens, or freeze a compromised Service Account',
+            },
+            {
+              id: 'WORKLOAD_MANAGER_SAIF',
+              icon: ShieldAlert,
+              label: 'Workload Manager & SAIF',
+              badge: wlmData
+                ? `${wlmData.counts?.toxicComboCount || 0} Toxic`
+                : 'SAIF + WLM',
+              tip: 'Google Cloud Workload Manager (@skill:workload-manager-basics) + SAIF Toxic Combination Assessment (@skill:gcs-security-assessment)',
+            },
+            {
+              id: 'WIF_KEYLESS',
+              icon: KeyRound,
+              label: 'Keyless WIF (OIDC)',
+              badge: 'OIDC + Pools',
+              tip: 'Provision Workload Identity Pools and export keyless GitHub Actions / GitLab CI OIDC workflows so no long-lived Service Account JSON keys are needed',
+            },
+            {
+              id: 'SECRETS_KMS_WAF',
+              icon: Lock,
+              label: 'Secrets, KMS & WAF',
+              badge: vaultData
+                ? `${vaultData.secrets?.length || 0} Secrets`
+                : 'Vault',
+              tip: 'Provision regionally-pinned GDPR/SEC/HIPAA secrets in Secret Manager, audit Cloud KMS rotation, and synthesize Cloud Armor OWASP Top-10 WAF policies',
+            },
+          ].map((tab) => {
+            const Icon = tab.icon || ShieldCheck;
+            const active =
+              tab.id === 'IAM_SURGEON_SA_VAULT'
+                ? activeSubTab === 'IAM_SURGEON' && iamSectionView === 'SA_VAULT'
+                : tab.id === 'IAM_SURGEON'
+                ? activeSubTab === 'IAM_SURGEON' && iamSectionView !== 'SA_VAULT'
+                : activeSubTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-feature-id={`SOVEREIGN_TAB_${tab.id}`}
+                title={tab.tip}
+                onClick={() => {
+                  if (tab.targetTab) {
+                    setActiveSubTab(tab.targetTab);
+                    setIamSectionView(tab.section);
+                  } else {
+                    setActiveSubTab(tab.id);
+                    if (tab.section) setIamSectionView(tab.section);
+                  }
+                }}
+                className={`w-full h-9 px-2.5 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                  active
+                    ? 'bg-amber-500 text-zinc-950 shadow-sm'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                }`}
+              >
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Icon
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      active ? 'text-zinc-950' : 'text-blue-500 dark:text-blue-400'
+                    }`}
+                  />
+                  <span className="truncate">{tab.label}</span>
+                </div>
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[11px] font-semibold shrink-0 ${
                     active
-                      ? 'bg-amber-500 text-zinc-950 shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                      ? 'bg-black/15 text-zinc-950'
+                      : 'bg-zinc-200/70 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Icon
-                      className={`w-3.5 h-3.5 shrink-0 ${
-                        active ? 'text-zinc-950' : 'text-blue-500 dark:text-blue-400'
-                      }`}
-                    />
-                    <span className="truncate">{tab.label}</span>
-                  </div>
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[11px] shrink-0 ${
-                      active
-                        ? 'bg-black/15 text-zinc-950'
-                        : 'bg-zinc-200/70 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400'
-                    }`}
-                  >
-                    {tab.badge}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  {tab.badge}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -3047,218 +2898,6 @@ export default function SovereignTimeMachineIamStudio({
       )}
 
       {/* =====================================================================
-          TAB 2: CRYPTOGRAPHIC CLOUD STATE TIME-MACHINE & GITOPS DRIFT RADAR
-         ===================================================================== */}
-      {activeSubTab === 'TIME_MACHINE' && (
-        <div className="space-y-4">
-          {/* Merkle Root Comparison Header */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-            <div className="p-4 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314] space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-zinc-500">
-                  SIGNED BASELINE SNAPSHOT MERKLE ROOT
-                </span>
-                <Lock className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-              </div>
-              <div className="text-sm font-black text-blue-500 dark:text-blue-400 truncate">
-                {tmData?.baselineSnapshot?.merkleRootShort || '0x...'}
-              </div>
-              <div className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
-                {tmData?.baselineSnapshot?.label || 'Genesis Baseline'}
-              </div>
-              <div className="text-xs text-zinc-500">
-                SHA-256: {tmData?.baselineSnapshot?.sha256?.slice(0, 28)}...
-              </div>
-            </div>
-
-            <div className="p-4 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314] space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-zinc-500">
-                  LIVE GCP INFRASTRUCTURE MERKLE ROOT
-                </span>
-                <Fingerprint className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-              </div>
-              <div
-                className={`text-sm font-black truncate ${
-                  tmData?.inSync ? 'text-emerald-500' : 'text-red-500'
-                }`}
-              >
-                {tmData?.liveState?.merkleRootShort || '0x...'}
-              </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                    tmData?.inSync
-                      ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-red-500/15 text-red-400 border border-red-500/30'
-                  }`}
-                >
-                  {tmData?.inSync
-                    ? 'ZERO OUT-OF-BAND DRIFT (100% MERKLE MATCH)'
-                    : `${tmData?.drifts?.length || 0} CONFIGURATION DRIFTS DETECTED`}
-                </span>
-              </div>
-              <div className="text-xs text-zinc-500">
-                6 Planes: VMs ({tmData?.liveState?.counts?.vms || 0}) · Run (
-                {tmData?.liveState?.counts?.cloudRun || 0}) · GCS (
-                {tmData?.liveState?.counts?.buckets || 0}) · BQ (
-                {tmData?.liveState?.counts?.datasets || 0}) · FW (
-                {tmData?.liveState?.counts?.firewalls || 0})
-              </div>
-            </div>
-
-            {/* Seal New Checkpoint or Trigger Drift Drill */}
-            <div className="p-4 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314] space-y-2.5">
-              <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
-                Seal Immutable SHA-256 Checkpoint & Chaos Drift Drill
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={newSnapshotLabel}
-                  onChange={(e) => setNewSnapshotLabel(e.target.value)}
-                  placeholder="Checkpoint name (e.g. Prod v3.2 Anchor)..."
-                  className="flex-1 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-[8px] px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
-                />
-                <button
-                  type="button"
-                  disabled={tmActionBusy}
-                  onClick={() =>
-                    handleTimeMachineAction('SEAL_SNAPSHOT', newSnapshotLabel)
-                  }
-                  title="Capture and sign a new SHA-256 Merkle snapshot of your entire live GCP project"
-                  className="px-3 py-1.5 rounded-[8px] bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
-                >
-                  Seal Snapshot
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={tmActionBusy}
-                  onClick={() =>
-                    handleTimeMachineAction('SIMULATE_DRIFT_DRILL')
-                  }
-                  title="Simulate an out-of-band console tampering event (rogue 0.0.0.0/0 SSH firewall + bucket Soft-Delete tampering + BigQuery LOGICAL billing regression) to test the Drift Radar"
-                  className="flex-1 px-2.5 py-1.5 rounded-[8px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 text-[11px] font-bold cursor-pointer"
-                >
-                  Inject Out-of-Band Drift Drill
-                </button>
-                {!tmData?.inSync && (
-                  <button
-                    type="button"
-                    disabled={tmActionBusy}
-                    onClick={() => handleTimeMachineAction('HEAL_DRIFT')}
-                    title="Reconcile and heal all detected configuration drift back to the signed SHA-256 baseline snapshot"
-                    className="flex-1 px-2.5 py-1.5 rounded-[8px] bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
-                  >
-                    1-Tap Heal Drift to Baseline
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Snapshot Timeline Selector */}
-          {tmData?.snapshots?.length > 0 && (
-            <div className="p-3 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131314] flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-zinc-500 flex items-center gap-1.5">
-                <History className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-                <span>Compare Live State Against Snapshot:</span>
-              </span>
-              {tmData.snapshots.map((snap) => {
-                const active =
-                  (selectedBaselineId ||
-                    tmData.baselineSnapshot?.snapshotId) === snap.snapshotId;
-                return (
-                  <button
-                    key={snap.snapshotId}
-                    type="button"
-                    onClick={() => {
-                      setSelectedBaselineId(snap.snapshotId);
-                      fetchTimeMachine(snap.snapshotId);
-                    }}
-                    className={`px-2.5 py-1 rounded-[8px] text-xs border cursor-pointer transition-all ${
-                      active
-                        ? 'bg-blue-600 text-white border-blue-400 font-bold'
-                        : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800'
-                    }`}
-                  >
-                    {snap.merkleRootShort} · {snap.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Side-by-Side Drift Diff Cards */}
-          {tmData?.drifts?.length > 0 ? (
-            <div className="space-y-2.5">
-              {tmData.drifts.map((d) => (
-                <div
-                  key={d.driftId}
-                  className="p-3.5 rounded-[10px] border border-red-500/35 bg-red-500/10 dark:bg-red-950/10 space-y-2"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-[11px] font-bold">
-                        {d.type} · {d.severity}
-                      </span>
-                      <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
-                        {d.planeLabel}: {d.resourceId}
-                      </span>
-                      <span className="text-xs text-zinc-500">
-                        (Field: `{d.field}`)
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(d.healCli, 'Drift rollback CLI')}
-                      title="Copy exact gcloud/bq command to roll this drifted property back to the signed baseline snapshot"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-[11px] cursor-pointer hover:bg-zinc-200 dark:hover:bg-zinc-800"
-                    >
-                      {copiedText === d.healCli ? (
-                        <Check className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-                      ) : (
-                        <Terminal className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-                      )}
-                      <span>Copy Rollback CLI</span>
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <div className="p-2.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
-                      <div className="text-xs text-emerald-400 font-bold mb-0.5">
-                        SIGNED SNAPSHOT BASELINE (EXPECTED)
-                      </div>
-                      <div className="break-all">{d.beforeValue}</div>
-                    </div>
-                    <div className="p-2.5 rounded bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300">
-                      <div className="text-xs text-red-400 font-bold mb-0.5">
-                        CURRENT LIVE GCP STATE (DRIFTED)
-                      </div>
-                      <div className="break-all">{d.afterValue}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="p-6 rounded-[10px] border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-950/10 text-center space-y-2">
-              <ShieldCheck className="w-8 h-8 text-zinc-500 dark:text-zinc-400 mx-auto" />
-              <div className="text-sm font-extrabold text-emerald-400">
-                100% Cryptographic Merkle State Integrity Verified
-              </div>
-              <p className="text-xs text-zinc-400 max-w-xl mx-auto">
-                Every Compute VM, Cloud Run service, Cloud Storage bucket, BigQuery dataset, VPC Firewall rule, and IAM binding matches the signed SHA-256 baseline snapshot (`{tmData?.baselineSnapshot?.merkleRootShort}`). Click **"Inject Out-of-Band Drift Drill"** above to test live drift detection and rollback!
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* =====================================================================
           TAB 3: SOVEREIGN SECRET MANAGER, KMS & CLOUD ARMOR WAF STUDIO
          ===================================================================== */}
       {activeSubTab === 'SECRETS_KMS_WAF' && (
@@ -4686,478 +4325,56 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
       )}
 
       {/* =====================================================================
-          TAB 4: PRIVILEGED ACCESS MANAGER (PAM) ZERO-STANDING-PRIVILEGE STUDIO
-          (@skill:iam-helper-for-privileged-access-management)
+          CANONICAL PAM JIT HANDOFF (CONSOLIDATED INTO SRE_WAR_ROOM / IAM_PAM_JIT)
          ===================================================================== */}
       {activeSubTab === 'PAM_JIT_STUDIO' && (
-        <div className="space-y-4">
-          <div className="p-4 rounded-[12px] bg-white dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 space-y-4">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
-              <div>
+        <div className="rounded-lg border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#10141d] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-md bg-amber-500/10 border border-amber-500/30 flex items-center justify-center shrink-0">
+                <Clock className="w-4 h-4 text-amber-500" />
+              </div>
+              <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Clock className="w-4 h-4 text-amber-500" />
-                  <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-                    Privileged Access Manager (PAM) Zero-Standing-Privilege Studio (`@skill:iam-helper-for-privileged-access-management`)
+                  <h3 className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+                    Privileged Access Manager (PAM) JIT Governance
                   </h3>
-                  <span
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
-                      pamData?.pamApiEnabled
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
-                        : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30'
-                    }`}
-                  >
-                    {pamData?.pamApiEnabled
-                      ? 'privilegedaccessmanager.googleapis.com: ENABLED'
-                      : 'PAM API Not Enabled Yet'}
+                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                    Canonical Workspace
                   </span>
                 </div>
-                <p className="text-xs text-zinc-500 mt-1">
-                  Replaces permanent IAM role assignments (`roles/owner` → `roles/basic.owner`, `roles/editor` → `roles/basic.editor`) with on-demand, time-bound PAM Entitlements (`maxRequestDuration` default `"14400s"` / 4h) and audited Grants.
+                <p className="text-xs sm:text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400 max-w-2xl">
+                  Standing Owner/Editor audits, IAM Recommender findings, stale &gt;90d service account keys, and time-bound PAM JIT grants are consolidated in the canonical IAM &amp; PAM Governance panel inside SRE War-Room.
                 </p>
               </div>
+            </div>
+          </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {!pamData?.pamApiEnabled && (
-                  <button
-                    type="button"
-                    data-feature-id="PAM_ENABLE_API_BTN"
-                    disabled={pamActionBusy}
-                    onClick={() => handlePamAction({ action: 'ENABLE_PAM_API' })}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold cursor-pointer"
-                  >
-                    Enable PAM API (`privilegedaccessmanager.googleapis.com`)
-                  </button>
-                )}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-zinc-200 dark:border-zinc-800">
+            <div className="text-xs text-zinc-500 dark:text-zinc-400">
+              {typeof navigateToStudio === 'function'
+                ? 'Route: SRE War-Room → IAM & PAM JIT Governance'
+                : 'Open SRE War-Room from the left navigation rail and select the IAM & PAM JIT tab.'}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveSubTab('IAM_SURGEON')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-zinc-50 dark:bg-[#1a2130] dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Back to IAM Surgeon</span>
+              </button>
+              {typeof navigateToStudio === 'function' && (
                 <button
                   type="button"
-                  data-feature-id="PAM_REFRESH_BTN"
-                  disabled={loadingPam}
-                  onClick={fetchPamOverview}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
+                  onClick={handleOpenCanonicalPam}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition-colors"
                 >
-                  <RefreshCw
-                    className={`w-3.5 h-3.5 ${
-                      loadingPam ? 'animate-spin' : ''
-                    }`}
-                  />
-                  <span>Sync PAM Entitlements &amp; Grants</span>
+                  <span>Open PAM JIT Governance</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
-              </div>
-            </div>
-
-            {/* 4 PAM KPI Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[11px] text-zinc-500 uppercase">
-                  PAM Entitlements (`global`)
-                </div>
-                <div className="text-base font-black text-zinc-900 dark:text-zinc-100">
-                  {pamData?.counts?.entitlements || 0}
-                </div>
-              </div>
-              <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[11px] text-zinc-500 uppercase">
-                  Active / Scheduled Grants
-                </div>
-                <div className="text-base font-black text-emerald-600 dark:text-emerald-400">
-                  {pamData?.counts?.activeGrants || 0}
-                </div>
-              </div>
-              <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[11px] text-zinc-500 uppercase">
-                  Awaiting Approval (`Mode 3`)
-                </div>
-                <div className="text-base font-black text-amber-600 dark:text-amber-400">
-                  {pamData?.counts?.pendingApprovalGrants || 0}
-                </div>
-              </div>
-              <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[11px] text-zinc-500 uppercase">
-                  Standing Humans to Convert
-                </div>
-                <div className="text-base font-black text-red-600 dark:text-red-400">
-                  {pamData?.counts?.standingPrivilegedHumans || 0}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-              {/* Left (5 cols): Mode 2 Entitlement Architect & Standing-to-PAM Converter */}
-              <div className="xl:col-span-5 p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3">
-                <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
-                  1. Mode 2: PAM Entitlement Architect (`entitlement.yaml` + REST API)
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <label className="block text-xs text-zinc-500 mb-1">
-                      Entitlement ID (lowercase-hyphen)
-                    </label>
-                    <input
-                      type="text"
-                      value={newPamEntitlementId}
-                      onChange={(e) => setNewPamEntitlementId(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-zinc-500 mb-1">
-                      IAM Role (`roles/basic.*` auto-mapped)
-                    </label>
-                    <select
-                      value={newPamRole}
-                      onChange={(e) => {
-                        const r = e.target.value;
-                        setNewPamRole(r);
-                        const slug =
-                          r
-                            .replace(/^roles\//, '')
-                            .replace(/[^a-z0-9]+/gi, '-')
-                            .toLowerCase() + '-jit';
-                        setNewPamEntitlementId(slug);
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono"
-                    >
-                      <option value="roles/compute.admin">
-                        roles/compute.admin
-                      </option>
-                      <option value="roles/storage.admin">
-                        roles/storage.admin
-                      </option>
-                      <option value="roles/bigquery.admin">
-                        roles/bigquery.admin
-                      </option>
-                      <option value="roles/container.admin">
-                        roles/container.admin
-                      </option>
-                      <option value="roles/secretmanager.admin">
-                        roles/secretmanager.admin
-                      </option>
-                      <option value="roles/basic.editor">
-                        roles/basic.editor (v2 equivalent of roles/editor)
-                      </option>
-                      <option value="roles/basic.owner">
-                        roles/basic.owner (v2 equivalent of roles/owner)
-                      </option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <label className="block text-xs text-zinc-500 mb-1">
-                      Eligible Requester (`user:` / `group:`)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="user:engineer@example.com"
-                      value={newPamEligiblePrincipal}
-                      onChange={(e) =>
-                        setNewPamEligiblePrincipal(e.target.value)
-                      }
-                      className="w-full px-2.5 py-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-zinc-500 mb-1">
-                      `maxRequestDuration` (Default 4h = `"14400s"`)
-                    </label>
-                    <select
-                      value={newPamMaxDurationSec}
-                      onChange={(e) => setNewPamMaxDurationSec(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono"
-                    >
-                      <option value="3600s">1 Hour (&quot;3600s&quot;)</option>
-                      <option value="14400s">
-                        4 Hours (&quot;14400s&quot; · Skill Default)
-                      </option>
-                      <option value="28800s">8 Hours (&quot;28800s&quot;)</option>
-                      <option value="86400s">24 Hours (&quot;86400s&quot;)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={newPamRequireApproval}
-                    onChange={(e) => setNewPamRequireApproval(e.target.checked)}
-                    className="accent-blue-600"
-                  />
-                  <span>
-                    Require Manual Approver Workflow (`approvalWorkflow.manualApprovals`)
-                  </span>
-                </label>
-
-                {newPamRequireApproval && (
-                  <div>
-                    <label className="block text-xs text-zinc-500 mb-1">
-                      Approver Principal (`user:` or `group:`)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="user:security-lead@example.com"
-                      value={newPamApproverPrincipal}
-                      onChange={(e) =>
-                        setNewPamApproverPrincipal(e.target.value)
-                      }
-                      className="w-full px-2.5 py-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-mono"
-                    />
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  data-feature-id="PAM_CREATE_ENTITLEMENT_BTN"
-                  disabled={pamActionBusy}
-                  onClick={() =>
-                    handlePamAction({
-                      action: 'CREATE_ENTITLEMENT',
-                      entitlementId: newPamEntitlementId,
-                      role: newPamRole,
-                      maxRequestDuration: newPamMaxDurationSec,
-                      eligiblePrincipals: newPamEligiblePrincipal
-                        ? [newPamEligiblePrincipal.trim()]
-                        : [],
-                      requireManualApproval: newPamRequireApproval,
-                      approverPrincipals: newPamApproverPrincipal
-                        ? [newPamApproverPrincipal.trim()]
-                        : [],
-                    })
-                  }
-                  className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
-                >
-                  {pamActionBusy
-                    ? 'Executing PAM Operation...'
-                    : `Create PAM Entitlement "${newPamEntitlementId}"`}
-                </button>
-
-                {/* Standing Principals Ready for PAM Conversion */}
-                {(pamData?.standingCandidates || []).length > 0 && (
-                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                    <div className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                      Standing 24/7 Privileged Principals Found in `{projectId}`:
-                    </div>
-                    <div className="space-y-1.5 max-h-52 overflow-y-auto">
-                      {(pamData.standingCandidates || []).map((cand, idx) => (
-                        <div
-                          key={`${cand.member}-${cand.standingRole}-${idx}`}
-                          className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs font-mono"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                              {cand.member}
-                            </div>
-                            <div className="text-zinc-500 truncate">
-                              {cand.standingRole}{' '}
-                              {cand.translatedBasicRole
-                                ? `→ ${cand.pamCompatibleRole}`
-                                : ''}
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setNewPamEligiblePrincipal(cand.member);
-                              setNewPamRole(cand.pamCompatibleRole);
-                              setNewPamEntitlementId(cand.suggestedEntitlementId);
-                            }}
-                            className="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold shrink-0 cursor-pointer"
-                          >
-                            Load in PAM →
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Right (7 cols): Live Entitlements Inventory + Mode 1 Grant Elevation + Mode 3 Approver Queue */}
-              <div className="xl:col-span-7 p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
-                    2. Live PAM Entitlements &amp; Mode 1 / Mode 3 Grant Lifecycle
-                  </div>
-                  <label className="flex items-center gap-1.5 text-xs text-zinc-500 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={pamForceRevokeOnDelete}
-                      onChange={(e) =>
-                        setPamForceRevokeOnDelete(e.target.checked)
-                      }
-                      className="accent-red-600"
-                    />
-                    <span>Revoke Open Grants First on Delete</span>
-                  </label>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <select
-                    value={pamGrantDurationSec}
-                    onChange={(e) => setPamGrantDurationSec(e.target.value)}
-                    className="px-2.5 py-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700"
-                  >
-                    <option value="1800s">Grant Duration: 30m (&quot;1800s&quot;)</option>
-                    <option value="3600s">Grant Duration: 1h (&quot;3600s&quot;)</option>
-                    <option value="14400s">Grant Duration: 4h (&quot;14400s&quot;)</option>
-                  </select>
-                  <input
-                    type="text"
-                    value={pamGrantJustification}
-                    onChange={(e) => setPamGrantJustification(e.target.value)}
-                    placeholder="Unstructured justification for audit log..."
-                    className="sm:col-span-2 px-2.5 py-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700"
-                  />
-                </div>
-
-                {(pamData?.entitlements || []).length === 0 ? (
-                  <div className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500">
-                    No PAM Entitlements found at `projects/{projectId}/locations/global/entitlements` yet. Select a standing principal on the left and click **Create PAM Entitlement** to provision your first Zero-Standing-Privilege policy.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {(pamData.entitlements || []).map((ent) => (
-                      <div
-                        key={ent.entitlementId}
-                        className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2 font-mono text-xs"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
-                              {ent.entitlementId}
-                            </span>{' '}
-                            <span className="text-[11px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">
-                              Max: {ent.maxRequestDuration}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              disabled={pamActionBusy}
-                              onClick={() =>
-                                handlePamAction({
-                                  action: 'REQUEST_GRANT',
-                                  entitlementId: ent.entitlementId,
-                                  requestedDuration: pamGrantDurationSec,
-                                  justification: pamGrantJustification,
-                                })
-                              }
-                              className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
-                            >
-                              Request JIT Grant →
-                            </button>
-                            <button
-                              type="button"
-                              disabled={pamActionBusy}
-                              onClick={() =>
-                                handlePamAction({
-                                  action: 'DELETE_ENTITLEMENT',
-                                  entitlementId: ent.entitlementId,
-                                  forceRevokeActiveGrants:
-                                    pamForceRevokeOnDelete,
-                                })
-                              }
-                              className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-bold cursor-pointer"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                        <div className="text-xs text-zinc-500">
-                          Roles:{' '}
-                          {(ent.roles || []).map((r) => r.role).join(', ')} ·
-                          Eligible:{' '}
-                          {(ent.eligiblePrincipals || []).join(', ') || 'None'}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Active / Pending Grants Table */}
-                {(pamData?.grants || []).length > 0 && (
-                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                    <div className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
-                      Active &amp; Pending PAM Grants ({pamData.grants.length}):
-                    </div>
-                    <div className="space-y-1.5 max-h-56 overflow-y-auto">
-                      {(pamData.grants || []).map((g) => (
-                        <div
-                          key={g.name || g.grantId}
-                          className="p-2.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
-                        >
-                          <div>
-                            <div className="font-bold text-zinc-900 dark:text-zinc-100">
-                              {g.entitlementId} / {g.grantId}{' '}
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                                {g.state}
-                              </span>
-                            </div>
-                            <div className="text-zinc-500">
-                              Requester: {g.requester || 'current-user'} ·
-                              Duration: {g.requestedDuration} · &quot;
-                              {g.justification}&quot;
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            {g.state === 'APPROVAL_AWAITED' && (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handlePamAction({
-                                      action: 'APPROVE_GRANT',
-                                      entitlementId: g.entitlementId,
-                                      grantId: g.grantId,
-                                      justification: pamGrantJustification,
-                                    })
-                                  }
-                                  className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
-                                >
-                                  Approve
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handlePamAction({
-                                      action: 'DENY_GRANT',
-                                      entitlementId: g.entitlementId,
-                                      grantId: g.grantId,
-                                      justification: pamGrantJustification,
-                                    })
-                                  }
-                                  className="px-2 py-1 rounded bg-amber-500/20 text-amber-400 font-bold cursor-pointer"
-                                >
-                                  Deny
-                                </button>
-                              </>
-                            )}
-                            {['ACTIVE', 'SCHEDULED', 'ACTIVATING'].includes(
-                              g.state
-                            ) && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handlePamAction({
-                                    action: 'REVOKE_GRANT',
-                                    entitlementId: g.entitlementId,
-                                    grantId: g.grantId,
-                                    justification: pamGrantJustification,
-                                  })
-                                }
-                                className="px-2 py-1 rounded bg-red-500/20 text-red-400 border border-red-500/30 font-bold cursor-pointer"
-                              >
-                                Revoke Grant
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </div>
