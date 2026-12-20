@@ -155,6 +155,7 @@ export default function QuotaPreflightGuardian({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            data-feature-id="QUOTA_GUARDIAN_REFRESH_BTN"
             onClick={loadOverview}
             className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
           >
@@ -266,6 +267,7 @@ export default function QuotaPreflightGuardian({
           </div>
           <button
             type="button"
+            data-feature-id="QUOTA_GUARDIAN_RUN_PREFLIGHT_BTN"
             disabled={simBusy}
             onClick={() => runPreflight()}
             className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-xs shrink-0"
@@ -312,6 +314,7 @@ export default function QuotaPreflightGuardian({
                 <>
                   <button
                     type="button"
+                    data-feature-id="QUOTA_GUARDIAN_CI_GATE_BTN"
                     onClick={() => copyText(simResult.ciQuotaGateScript, 'CI Quota Gate script')}
                     className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
                   >
@@ -447,6 +450,27 @@ export default function QuotaPreflightGuardian({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Empty-State Notice When Compute Engine Quotas API Has No Active Quotas */}
+      {overview && (!overview.hotspots || overview.hotspots.length === 0) && (
+        <div className="rounded-xl border border-amber-500/35 bg-amber-500/[0.05] p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="text-zinc-700 dark:text-zinc-300">
+            No Compute Engine regional quotas returned for <strong>{projectId}</strong> — Compute Engine API may not be enabled in this project yet.
+          </div>
+          {typeof onRunInShell === 'function' && (
+            <button
+              type="button"
+              onClick={() =>
+                onRunInShell(`gcloud services enable compute.googleapis.com --project=${projectId} --quiet`)
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-[10.5px] font-extrabold cursor-pointer shrink-0"
+            >
+              <Terminal className="w-3 h-3" />
+              <span>Enable Compute API</span>
+            </button>
+          )}
         </div>
       )}
 

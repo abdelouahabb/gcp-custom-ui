@@ -216,6 +216,62 @@ export default function CommandPaletteModal({
           onClose();
         },
       },
+      {
+        id: 'superpower-iam-debugger',
+        category: 'GCP Engineer Superpowers',
+        title: 'Open Live IAM "Why Did This Fail?" Debugger & Least-Privilege Simulator',
+        subtitle: 'Trace 403 PERMISSION_DENIED errors, run 5+ custom Workload Preflight Bundles, compare all project SAs & compile 0ms CEL auto-expiring grants',
+        keywords: 'iam debugger 403 permission denied why did this fail least privilege workload preflight compare sas cel ttl terraform',
+        badge: 'IAM DEBUGGER',
+        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+        icon: Key,
+        run: () => {
+          onSelectTab('SOVEREIGN_STUDIO', 'IAM_DEBUGGER');
+          onClose();
+        },
+      },
+      {
+        id: 'superpower-vpc-reachability',
+        category: 'GCP Engineer Superpowers',
+        title: 'Open Live VPC "Why Can\'t A Reach B?" Firewall & Route Path Debugger',
+        subtitle: 'Trace Egress -> Route -> Subnet PGA -> Ingress hops, scan 6 critical ports, harvest 7d firewall denies & generate zero-trust firewall HCL',
+        keywords: 'vpc reachability firewall route path why cant a reach b iap ssh postgres port matrix pga private google access',
+        badge: 'VPC PATH',
+        badgeColor: 'text-blue-700 dark:text-blue-300 bg-blue-500/15 border-blue-500/30',
+        icon: Network,
+        run: () => {
+          onSelectTab('VPC_NETWORKS', 'REACHABILITY_DEBUGGER');
+          onClose();
+        },
+      },
+      {
+        id: 'superpower-cloudrun-autopsy',
+        category: 'GCP Engineer Superpowers',
+        title: 'Open Live Cloud Run Crash & Cold-Start Autopsy Debugger',
+        subtitle: 'Diagnose OOMKilled, $PORT timeouts, 403 IAM & 503 crashes, diff revisions, probe live URL latency & scan entire 72h Cloud Run fleet',
+        keywords: 'cloud run autopsy crash oom cold start revision diff probe latency fleet radar rollback 503',
+        badge: 'RUN AUTOPSY',
+        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+        icon: Zap,
+        run: () => {
+          onSelectTab('CLOUD_RUN', 'CRASH_AUTOPSY');
+          onClose();
+        },
+      },
+      {
+        id: 'superpower-quota-guardian',
+        category: 'GCP Engineer Superpowers',
+        title: 'Open Live Quota & Capacity "Will My Deploy Fail?" Pre-Flight Guardian',
+        subtitle: 'Predict QUOTA_EXCEEDED before deploy, find multi-region best-fit capacity today, filter live quota hotspots & export CI quota gate .sh',
+        keywords: 'quota preflight guardian capacity vcpu gpu ssd region best fit quota exceeded finops ci gate',
+        badge: 'QUOTA GUARD',
+        badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+        icon: Cpu,
+        run: () => {
+          onSelectTab('FINOPS', 'QUOTA_GUARDIAN');
+          onClose();
+        },
+      },
       ...(liveResources || []).map((lr) => ({
         id: `live-res-${lr.id}`,
         category: `Live GCP ${lr.type}`,

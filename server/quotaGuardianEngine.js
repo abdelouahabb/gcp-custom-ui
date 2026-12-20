@@ -168,6 +168,7 @@ export function buildCiQuotaGateScript({ projectId, region = 'us-central1', plan
   const reqInst = Number(plan.instances || 0);
   const reqIps = Number(plan.ips || 0);
   const reqSsd = Number(plan.ssdGb || 0);
+  const reqGpus = Number(plan.gpus || 0);
   return [
     `#!/usr/bin/env bash`,
     `# CloudPulse GCP Quota Pre-Flight CI/CD Gatekeeper`,
@@ -179,7 +180,7 @@ export function buildCiQuotaGateScript({ projectId, region = 'us-central1', plan
     `node -e '`,
     `  const d = JSON.parse(process.argv[1] || "{}");`,
     `  const map = new Map((d.quotas || []).map(q => [q.metric, q]));`,
-    `  const checks = [["CPUS", ${reqVcpu}], ["INSTANCES", ${reqInst}], ["IN_USE_ADDRESSES", ${reqIps}], ["SSD_TOTAL_GB", ${reqSsd}]].filter(([,v]) => v > 0);`,
+    `  const checks = [["CPUS", ${reqVcpu}], ["INSTANCES", ${reqInst}], ["IN_USE_ADDRESSES", ${reqIps}], ["SSD_TOTAL_GB", ${reqSsd}], ["NVIDIA_L4_GPUS", ${reqGpus}]].filter(([,v]) => v > 0);`,
     `  const fails = [];`,
     `  for (const [m, delta] of checks) {`,
     `    const q = map.get(m);`,

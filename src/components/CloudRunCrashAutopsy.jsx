@@ -234,6 +234,7 @@ export default function CloudRunCrashAutopsy({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            data-feature-id="CLOUDRUN_AUTOPSY_FLEET_RADAR_BTN"
             disabled={fleetBusy}
             onClick={scanFleetRadar}
             className="inline-flex items-center gap-1 rounded-md border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2.5 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
@@ -301,6 +302,7 @@ export default function CloudRunCrashAutopsy({
 
           <button
             type="button"
+            data-feature-id="CLOUDRUN_AUTOPSY_AI_ENGINE_BTN"
             onClick={() => setAnalysisEngine('GEMINI_4')}
             className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left cursor-pointer transition-all ${
               analysisEngine === 'GEMINI_4'
@@ -425,6 +427,7 @@ export default function CloudRunCrashAutopsy({
         {result?.rollbackCli && typeof onRunInShell === 'function' && (
           <button
             type="button"
+            data-feature-id="CLOUDRUN_AUTOPSY_ROLLBACK_BTN"
             onClick={() => onRunInShell(result.rollbackCli)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-amber-500/45 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 font-extrabold cursor-pointer"
           >
@@ -434,6 +437,7 @@ export default function CloudRunCrashAutopsy({
         )}
         <button
           type="button"
+          data-feature-id="CLOUDRUN_AUTOPSY_RUN_BTN"
           disabled={busy || !selectedKey}
           onClick={() => runAutopsy()}
           className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-xs shrink-0"
@@ -515,6 +519,7 @@ export default function CloudRunCrashAutopsy({
               {result.specSummary?.uri && (
                 <button
                   type="button"
+                  data-feature-id="CLOUDRUN_AUTOPSY_PROBE_URL_BTN"
                   disabled={probeBusy}
                   onClick={() => runLiveUrlProbe(result.specSummary.uri)}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/45 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[10.5px] font-extrabold cursor-pointer disabled:opacity-50"

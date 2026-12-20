@@ -643,6 +643,7 @@ export default function IamWhyDidThisFailDebugger({
         ))}
         <button
           type="button"
+          data-feature-id="IAM_DEBUGGER_CUSTOM_PERMS_BTN"
           onClick={() => setShowCustomBuilder((v) => !v)}
           className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
             activeBundleId === 'CUSTOM' || showCustomBuilder
@@ -1106,6 +1107,7 @@ export default function IamWhyDidThisFailDebugger({
                             <div className="flex items-center gap-1.5 shrink-0">
                               <button
                                 type="button"
+                                data-feature-id="IAM_DEBUGGER_REVERIFY_BTN"
                                 disabled={busy}
                                 onClick={() => runTroubleshoot()}
                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
@@ -1161,6 +1163,7 @@ export default function IamWhyDidThisFailDebugger({
                   )}
                   <button
                     type="button"
+                    data-feature-id="IAM_DEBUGGER_COMPARE_SAS_BTN"
                     disabled={compareBusy}
                     onClick={() =>
                       runCompareAllSas(result.batchResults.checks.map((c) => c.permission))
@@ -1238,6 +1241,7 @@ export default function IamWhyDidThisFailDebugger({
                       <>
                         <button
                           type="button"
+                          data-feature-id="IAM_DEBUGGER_CI_GATE_BTN"
                           onClick={() => copyText(result.batchResults.ciPreflightScript, 'CI/CD pre-flight gate script')}
                           className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
                         >

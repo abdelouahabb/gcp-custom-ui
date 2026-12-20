@@ -4558,6 +4558,186 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/iam-debugger/troubleshoot (useAiAnalysis: true)',
     safetyMode: 'READ_ONLY',
   },
+  IAM_DEBUGGER_CUSTOM_PERMS_BTN: {
+    badge: 'CUSTOM PREFLIGHT',
+    title: 'Build Custom Multi-Permission Workload Preflight (1–12 Permissions)',
+    whatItDoes:
+      'Opens a custom permission input so you can paste any 1–12 comma- or newline-separated GCP permissions and pre-flight them together against a single principal or every Service Account in the project.',
+    enterpriseValue:
+      'Validates exact microservice IAM requirements before deployment without relying only on preset bundles.',
+    gcpApis: 'POST /api/project/:id/iam-debugger/troubleshoot (batchPermissions)',
+    safetyMode: 'READ_ONLY',
+  },
+  IAM_DEBUGGER_COMPARE_SAS_BTN: {
+    badge: 'ALL-SA MATRIX',
+    title: 'Compare All Live Project Service Accounts Against This Bundle',
+    whatItDoes:
+      'Expands every unique IAM role in the project once in parallel and ranks all active Service Accounts from 100% READY down to 0%, flagging disabled SAs and conditional bindings.',
+    enterpriseValue:
+      'Prevents Service Account sprawl by immediately identifying which existing least-privilege SA can run your workload.',
+    gcpApis: 'POST /api/project/:id/iam-debugger/compare-sas',
+    safetyMode: 'READ_ONLY',
+  },
+  IAM_DEBUGGER_CI_GATE_BTN: {
+    badge: 'CI/CD PRE-FLIGHT GATE',
+    title: 'Export Executable CI/CD IAM Pre-Flight Gate Script (ci-preflight.sh)',
+    whatItDoes:
+      'Generates a bash script calling cloudresourcemanager:testIamPermissions that exits 1 if any required permission is missing (or exit 2 on GCP API/auth error) before terraform apply or gcloud deploy runs.',
+    enterpriseValue:
+      'Catches missing CI/CD runner permissions in 2 seconds instead of failing 15 minutes into a broken deploy.',
+    gcpApis: 'Client-side script generator (targets :testIamPermissions)',
+    safetyMode: 'READ_ONLY',
+  },
+  IAM_DEBUGGER_REVERIFY_BTN: {
+    badge: 'LIVE RE-VERIFY',
+    title: 'Re-Verify Permission Live Against GCP IAM API Right Now',
+    whatItDoes:
+      'Re-queries live GCP IAM bindings, role expansions, and Policy Troubleshooter immediately so you can confirm DENIED flipped to ALLOWED after applying a fix.',
+    enterpriseValue:
+      'Closes the loop in 1 click without copying or running manual gcloud verification commands.',
+    gcpApis: 'POST /api/project/:id/iam-debugger/troubleshoot',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_DEBUGGER_HARVEST_DENIES_BTN: {
+    badge: '7D FIREWALL LOGS',
+    title: 'Harvest Live 7-Day VPC Firewall Denied Packets From Cloud Logging',
+    whatItDoes:
+      'Queries Cloud Logging for compute.googleapis.com/firewall entries with disposition=DENIED over the last 7 days; click any dropped packet to auto-fill Source, Target, Port, and VPC.',
+    enterpriseValue:
+      'Turns real dropped network packets into an instant 3-hop root-cause trace without writing manual LQL queries.',
+    gcpApis: 'GET /api/project/:id/vpc-debugger/recent-denies',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_DEBUGGER_REFRESH_FLEET_BTN: {
+    badge: 'LIVE FLEET DISCOVERY',
+    title: 'Refresh Live VPC Networks, GCE VMs & Cloud SQL Private IPs',
+    whatItDoes:
+      'Re-queries Compute Engine global/networks, aggregated/instances, and Cloud SQL instances to populate fresh internal IPs, network tags, and VPC names.',
+    enterpriseValue:
+      'Ensures packet path traces always reflect newly created VMs, subnets, and tag changes.',
+    gcpApis: 'GET /api/project/:id/vpc-debugger/endpoints',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_DEBUGGER_EXPORT_MD_BTN: {
+    badge: 'NETWORK DOSSIER',
+    title: 'Export VPC Reachability Trace Dossier (.md)',
+    whatItDoes:
+      'Downloads a Markdown report containing the packet flow, 3-hop verdict, surgical least-privilege gcloud firewall CLI, and Terraform HCL.',
+    enterpriseValue:
+      'Ready to attach to firewall change-control tickets and security reviews.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_DEBUGGER_SWAP_BTN: {
+    badge: 'REVERSE PATH',
+    title: 'Swap Source A ↔ Target B to Test Reverse Direction',
+    whatItDoes:
+      'Reverses Source IP/Tags and Target IP/Tags and enables Egress evaluation so you can immediately verify bidirectional or return-path connectivity.',
+    enterpriseValue:
+      'Catches asymmetric firewall rules and egress blocks in 1 click.',
+    gcpApis: 'Client-side state swap',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_DEBUGGER_RUN_TRACE_BTN: {
+    badge: 'LIVE PACKET TRACE',
+    title: 'Trace Packet Path Across Live VPC Firewalls, Routes & Subnet PGA',
+    whatItDoes:
+      'Evaluates Source Egress firewalls, Longest-Prefix VPC routes, Target Subnet Private Google Access (PGA), Target Ingress firewalls (including DENY-over-ALLOW and Implied 65535 rules), and a 6-port exposure matrix.',
+    enterpriseValue:
+      'Pinpoints the exact winning or shadowed firewall rule in milliseconds and compiles a zero-trust fix (never 0.0.0.0/0 on admin/DB ports).',
+    gcpApis: 'POST /api/project/:id/vpc-debugger/trace',
+    safetyMode: 'READ_ONLY',
+  },
+  VPC_DEBUGGER_AI_ENGINE_BTN: {
+    badge: 'DUAL-ENGINE GEMINI 4',
+    title: 'Enable Engine 2: Gemini 4 Deep Network-Trap Analyzer',
+    whatItDoes:
+      'Reveals the Vertex AI / API Key RAM Vault enclave bar and feeds the live VPC trace into Gemini 4 to spot Cloud NAT, Shared VPC host firewalls, PSC, and OS-level iptables/ufw traps.',
+    enterpriseValue:
+      'Uncovers non-firewall networking blockers beyond standard Compute Engine firewall rules.',
+    gcpApis: 'POST /api/project/:id/vpc-debugger/trace (useAiAnalysis: true)',
+    safetyMode: 'READ_ONLY',
+  },
+  CLOUDRUN_AUTOPSY_FLEET_RADAR_BTN: {
+    badge: '72H FLEET RADAR',
+    title: 'Scan Entire Cloud Run Fleet for 72h Errors & Crashes',
+    whatItDoes:
+      'Queries live Cloud Logging across all deployed Cloud Run services (region-scoped) for severity>=ERROR or HTTP 5xx over the last 72 hours and ranks bleeding services first.',
+    enterpriseValue:
+      'Surfaces failing microservices across every region in 1 click without inspecting services one by one.',
+    gcpApis: 'GET /api/project/:id/cloudrun-autopsy/fleet-radar',
+    safetyMode: 'READ_ONLY',
+  },
+  CLOUDRUN_AUTOPSY_RUN_BTN: {
+    badge: 'LIVE REVISION AUTOPSY',
+    title: 'Run Live Cloud Run Crash & Cold-Start Autopsy',
+    whatItDoes:
+      'Correlates live Cloud Run v2 service specs, recent revisions (with Revision-to-Revision Diff), Runtime Dependencies (Secrets/SQL/VPC/Ingress), and 72h Cloud Logging error streams.',
+    enterpriseValue:
+      'Pinpoints OOMKilled (exit 137), $PORT timeouts, IAM 403s (with 1-click IAM Debugger handoff), VPC timeouts, 503 saturation, and cold-start risks.',
+    gcpApis: 'POST /api/project/:id/cloudrun-autopsy/analyze',
+    safetyMode: 'READ_ONLY',
+  },
+  CLOUDRUN_AUTOPSY_PROBE_URL_BTN: {
+    badge: 'LIVE LATENCY PROBE',
+    title: 'Probe Live Cloud Run URL (SSRF-Safe TTFB Latency & HTTP Status)',
+    whatItDoes:
+      'Sends a live HTTPS request strictly to the official *.run.app endpoint, measuring exact TTFB latency in ms and classifying WARM, COLD_START (>1200ms), IAM_PROTECTED (401/403), or CRASHING_5XX.',
+    enterpriseValue:
+      'Verifies real-world responsiveness and cold-start behavior directly from the autopsy cockpit.',
+    gcpApis: 'POST /api/project/:id/cloudrun-autopsy/probe',
+    safetyMode: 'READ_ONLY',
+  },
+  CLOUDRUN_AUTOPSY_ROLLBACK_BTN: {
+    badge: '1-CLICK ROLLBACK',
+    title: 'Route 100% Traffic Back to Last Healthy Ready Revision',
+    whatItDoes:
+      'Sends the exact gcloud run services update-traffic --to-revisions=<last-healthy>=100 command to the integrated Cloud Shell for immediate outage recovery.',
+    enterpriseValue:
+      'Cuts MTTR from minutes to seconds when a bad container revision breaks production.',
+    gcpApis: 'gcloud run services update-traffic (via Cloud Shell)',
+    safetyMode: 'MUTATING_GATED',
+  },
+  CLOUDRUN_AUTOPSY_AI_ENGINE_BTN: {
+    badge: 'DUAL-ENGINE GEMINI 4',
+    title: 'Enable Engine 2: Gemini 4 Deep SRE Crash Synthesizer',
+    whatItDoes:
+      'Reveals the Vertex AI / API Key enclave bar and synthesizes raw application stack traces + live revision configuration into a prioritized stabilization plan.',
+    enterpriseValue:
+      'Decodes complex framework stack traces and multi-factor Cloud Run outages automatically.',
+    gcpApis: 'POST /api/project/:id/cloudrun-autopsy/analyze (useAiAnalysis: true)',
+    safetyMode: 'READ_ONLY',
+  },
+  QUOTA_GUARDIAN_REFRESH_BTN: {
+    badge: 'LIVE QUOTA SYNC',
+    title: 'Refresh Global & Regional Compute Engine Quotas Live',
+    whatItDoes:
+      'Queries Compute Engine project and regional quota limits and current usage across all GCP regions to refresh utilization hotspots and headroom.',
+    enterpriseValue:
+      'Gives real-time visibility into quotas approaching >=65% warning or >=85% critical thresholds.',
+    gcpApis: 'GET /api/project/:id/quota-guardian/overview',
+    safetyMode: 'READ_ONLY',
+  },
+  QUOTA_GUARDIAN_RUN_PREFLIGHT_BTN: {
+    badge: 'DEPLOY PRE-FLIGHT',
+    title: 'Simulate Planned Scale-Up Against Live Regional Quotas + Find Best-Fit Regions',
+    whatItDoes:
+      'Checks your planned +vCPUs, +VMs, +IPs, +SSD GB, and +GPUs against live regional headroom, flags exact QUOTA_EXCEEDED blockers, and ranks alternate GCP regions that can host the deploy today.',
+    enterpriseValue:
+      'Prevents mid-deploy Terraform/GKE quota failures and compiles 1-click gcloud beta quotas increase requests.',
+    gcpApis: 'POST /api/project/:id/quota-guardian/preflight',
+    safetyMode: 'READ_ONLY',
+  },
+  QUOTA_GUARDIAN_CI_GATE_BTN: {
+    badge: 'CI/CD QUOTA GATE',
+    title: 'Export Executable CI/CD Quota Pre-Flight Gate Script (ci-quota-preflight.sh)',
+    whatItDoes:
+      'Generates a bash script calling gcloud compute regions describe that exits 1 before terraform apply if vCPUs, instances, IPs, SSD GB, or GPUs would exceed regional quota.',
+    enterpriseValue:
+      'Automates capacity safety gates directly inside GitHub Actions or Cloud Build pipelines.',
+    gcpApis: 'Client-side script generator (targets compute regions describe)',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',

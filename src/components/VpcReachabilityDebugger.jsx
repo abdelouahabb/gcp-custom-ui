@@ -260,6 +260,7 @@ export default function VpcReachabilityDebugger({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            data-feature-id="VPC_DEBUGGER_HARVEST_DENIES_BTN"
             disabled={deniesBusy}
             onClick={harvestFirewallDenies}
             className="inline-flex items-center gap-1 rounded-md border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2.5 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
@@ -269,6 +270,7 @@ export default function VpcReachabilityDebugger({
           </button>
           <button
             type="button"
+            data-feature-id="VPC_DEBUGGER_REFRESH_FLEET_BTN"
             onClick={loadEndpoints}
             className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
           >
@@ -278,6 +280,7 @@ export default function VpcReachabilityDebugger({
           {result && (
             <button
               type="button"
+              data-feature-id="VPC_DEBUGGER_EXPORT_MD_BTN"
               onClick={exportDossier}
               className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
             >
@@ -327,6 +330,7 @@ export default function VpcReachabilityDebugger({
 
           <button
             type="button"
+            data-feature-id="VPC_DEBUGGER_AI_ENGINE_BTN"
             onClick={() => setAnalysisEngine('GEMINI_4')}
             className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left cursor-pointer transition-all ${
               analysisEngine === 'GEMINI_4'
@@ -591,6 +595,7 @@ export default function VpcReachabilityDebugger({
           <div className="md:col-span-2">
             <button
               type="button"
+              data-feature-id="VPC_DEBUGGER_SWAP_BTN"
               onClick={swapEndpoints}
               title="Swap Source and Target to test reverse packet path"
               className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
@@ -646,6 +651,7 @@ export default function VpcReachabilityDebugger({
           </div>
           <button
             type="button"
+            data-feature-id="VPC_DEBUGGER_RUN_TRACE_BTN"
             disabled={busy}
             onClick={() => runTrace()}
             className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-50 shadow-xs"
