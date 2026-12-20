@@ -34,6 +34,7 @@ import {
   RefreshCw,
   Network,
   ArrowUpRight,
+  ScanSearch,
 } from 'lucide-react';
 
 const RCC_DELETING_STATUSES = new Set([
@@ -1341,13 +1342,14 @@ export default function ResourceControlCenter({
                     <th className="py-3.5 px-4">Load / Pressure</th>
                     <th className="py-3.5 px-3">MTD Spend</th>
                     <th className="py-3.5 px-4">Provisioned</th>
+                    <th className="py-3.5 px-3 text-right">X-Ray</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800 text-xs">
                   {paginatedRows.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={6}
+                        colSpan={7}
                         className="py-10 text-center text-zinc-500 dark:text-zinc-400"
                       >
                         No GCP resources match your current filter criteria.
@@ -1479,6 +1481,37 @@ export default function ResourceControlCenter({
 
                           <td className="py-3.5 px-4 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                             {formatReadableDate(row.createdAt)}
+                          </td>
+
+                          <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              disabled={isRowDeleting}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                window.dispatchEvent(
+                                  new CustomEvent('cloudpulse:inspect-resource', {
+                                    detail: {
+                                      projectId,
+                                      type: row.type,
+                                      name: row.name,
+                                      location:
+                                        row.zone ||
+                                        row.region ||
+                                        row.location ||
+                                        'global',
+                                      status: row.status,
+                                      meta: row,
+                                    },
+                                  })
+                                );
+                              }}
+                              title={`Open live Resource X-Ray for ${row.name}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#1a2130] text-zinc-700 dark:text-zinc-200 hover:border-amber-500/70 hover:text-amber-900 dark:hover:text-amber-200 hover:bg-amber-500/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                            >
+                              <ScanSearch className="w-3.5 h-3.5" />
+                              <span>X-Ray</span>
+                            </button>
                           </td>
                         </tr>
                       );
