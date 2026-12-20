@@ -494,7 +494,7 @@ function CloudPulseCockpit() {
   const [innovationSubTab, setInnovationSubTab] = useState(() =>
     initialCanonicalStudio === 'INNOVATION_LAB' && initialUrlNav.tab
       ? initialUrlNav.tab
-      : 'WAVE11_MOONSHOT'
+      : 'HORIZON_SUITE'
   );
   const [sovereignSubTab, setSovereignSubTab] = useState(() =>
     initialCanonicalStudio === 'SOVEREIGN_STUDIO' && initialUrlNav.tab
@@ -3027,9 +3027,9 @@ function CloudPulseCockpit() {
     {
       id: 'INNOVATION_LAB',
       group: 'COMMAND',
-      label: '2026 Innovation',
+      label: 'Cloud Innovation',
       isStar: true,
-      tip: '15 Zero-Overlap Beyond-Console Studios: Pre-Crime 30-Day Billing Forecaster, Dream Stack Compiler, DR GameDay Prover, Post-Quantum Vault, Closed-Loop Drift & Cross-Project Migrator, 10-Persona War-Room, SDK 596.0.1 CLI Lab, Reverse-Terraform + C4 Mermaid & Cold-Start Surgeon',
+      tip: 'Unified Cloud Innovation Lab: Track 1 (Autonomous Intent Autopilot, 2027 Deprecation Radar, Carbon Arbiter, Agentic Zero-Trust Mesh & Scientific A/B Telemetry Lab) + Track 2 (SDK 596.0.1 CLI Lab, 5-Persona Council, Post-Quantum Vault, DR GameDay, Stress Arena P50/P95 & Frontier Moonshots)',
       icon: Sparkles,
     },
     {
@@ -3063,14 +3063,6 @@ function CloudPulseCockpit() {
       isStar: true,
       tip: 'Cloud Flight-Deck Nexus (2-in-1): Live Cloud-to-Terraform Reverse-Compiler & ClickOps Drift Time-Machine, and Vertex AI Multi-Model Arena with LLM Judge & Red-Team Probe',
       icon: Compass,
-    },
-    {
-      id: 'HORIZON_2027',
-      group: 'COMMAND',
-      label: '2027 Horizon Studio',
-      isStar: true,
-      tip: 'CloudPulse 2027 Horizon Studio: Autonomous Intent Autopilot (Gemini 4), Live 2027 Deprecation Radar & Scientific A/B Telemetry Lab (Carbon FinOps welded into FinOps; Agentic MCP Mesh welded into MCP Servers)',
-      icon: Sparkles,
     },
     {
       id: 'GLOBAL_MAP',

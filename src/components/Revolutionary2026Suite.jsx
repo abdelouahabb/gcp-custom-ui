@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import axios from 'axios';
 import {
   DollarSign,
@@ -44,6 +44,8 @@ import { calculateLiveBurnRate } from '../utils/burnRate';
 
 export { calculateLiveBurnRate };
 
+const Horizon2027Studio = lazy(() => import('./Horizon2027Studio'));
+
 export default function Revolutionary2026Suite({
   projectId,
   overview,
@@ -66,6 +68,7 @@ export default function Revolutionary2026Suite({
   const terraformSectionRef = useRef(null);
   const topologySectionRef = useRef(null);
   const VALID_LAB_SUBTABS = new Set([
+    'HORIZON_SUITE',
     'WAVE11_MOONSHOT',
     'WAVE12_ROADSTER',
     'WAVE13_STARLINK_NEURALINK',
@@ -84,7 +87,8 @@ export default function Revolutionary2026Suite({
     'TERRAFORM',
   ]);
   const normalizeSubTabId = (id) => {
-    if (!id) return 'WAVE11_MOONSHOT';
+    if (!id) return 'HORIZON_SUITE';
+    if (id === 'HORIZON_SUITE') return 'HORIZON_SUITE';
     if (id === 'REVERSE_TERRAFORM') return 'TERRAFORM';
     if (id === 'ZOMBIE_HUNTER' || id === 'ZOMBIES') return 'FINOPS_SLEEP';
     if (id === 'X5') return 'WAVE13_STARLINK_NEURALINK';
@@ -99,10 +103,13 @@ export default function Revolutionary2026Suite({
     }
     if (String(id).startsWith('FIVE_PERSONA_')) return id;
     if (VALID_LAB_SUBTABS.has(id)) return id;
-    return 'WAVE11_MOONSHOT';
+    return 'HORIZON_SUITE';
   };
   const [subTab, setSubTab] = useState(
-    normalizeSubTabId(initialSubTab) || 'WAVE11_MOONSHOT'
+    normalizeSubTabId(initialSubTab) || 'HORIZON_SUITE'
+  );
+  const [innovationTrack, setInnovationTrack] = useState(() =>
+    normalizeSubTabId(initialSubTab) === 'HORIZON_SUITE' ? 'HORIZON' : 'MOONSHOTS'
   );
   const [labCategory, setLabCategory] = useState(() => {
     const norm = normalizeSubTabId(initialSubTab);
@@ -138,6 +145,7 @@ export default function Revolutionary2026Suite({
       }
       const normalized = normalizeSubTabId(rawId);
       setSubTab(normalized);
+      setInnovationTrack(normalized === 'HORIZON_SUITE' ? 'HORIZON' : 'MOONSHOTS');
       if (normalized === 'TERRAFORM') {
         setLabCategory('AI_IAC');
         setTimeout(() => {
@@ -1038,7 +1046,96 @@ export default function Revolutionary2026Suite({
         </div>
       </div>
 
+      {/* Unified Cloud Innovation 2-Track Switcher (Melts Horizon 2027 + Innovation Lab in One Place) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          data-feature-id="CLOUD_INNOVATION_TRACK_HORIZON"
+          onClick={() => {
+            setInnovationTrack('HORIZON');
+            setSubTab('HORIZON_SUITE');
+          }}
+          className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
+            innovationTrack === 'HORIZON'
+              ? 'border-amber-500 bg-amber-500/10 shadow-xs'
+              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] hover:border-amber-500/40'
+          }`}
+        >
+          <div>
+            <div
+              className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                innovationTrack === 'HORIZON'
+                  ? 'text-amber-800 dark:text-amber-300'
+                  : 'text-zinc-900 dark:text-zinc-100'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <span>1. Autonomous Cloud, Readiness &amp; Scientific Lab</span>
+            </div>
+            <div className="text-[10.5px] text-zinc-500 mt-0.5">
+              Intent Autopilot (Gemini 4), 2027 Deprecation Radar, Carbon Arbiter, Agentic Mesh &amp; A/B Lab
+            </div>
+          </div>
+          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 shrink-0">
+            5 Pillars
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-feature-id="CLOUD_INNOVATION_TRACK_MOONSHOTS"
+          onClick={() => {
+            setInnovationTrack('MOONSHOTS');
+            if (subTab === 'HORIZON_SUITE') setSubTab('WAVE11_MOONSHOT');
+          }}
+          className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
+            innovationTrack === 'MOONSHOTS'
+              ? 'border-amber-500 bg-amber-500/10 shadow-xs'
+              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] hover:border-amber-500/40'
+          }`}
+        >
+          <div>
+            <div
+              className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                innovationTrack === 'MOONSHOTS'
+                  ? 'text-amber-800 dark:text-amber-300'
+                  : 'text-zinc-900 dark:text-zinc-100'
+              }`}
+            >
+              <Rocket className="w-3.5 h-3.5 text-amber-500" />
+              <span>2. SDK 596 CLI Lab, 5-Persona Council &amp; Frontier Moonshots</span>
+            </div>
+            <div className="text-[10.5px] text-zinc-500 mt-0.5">
+              Migration Doctor, Post-Quantum Vault, DR GameDay, Stress Arena P50/P95, Topology &amp; Cold-Start
+            </div>
+          </div>
+          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+            15 Studios
+          </span>
+        </button>
+      </div>
+
+      {innovationTrack === 'HORIZON' && (
+        <Suspense
+          fallback={
+            <div className="p-6 text-xs text-zinc-500 animate-pulse">
+              Loading Autonomous Cloud, Readiness &amp; Scientific Lab...
+            </div>
+          }
+        >
+          <Horizon2027Studio
+            projectId={projectId}
+            onRunInShell={onRunInShell}
+            onNavigateTab={onSelectStudioTab}
+            onShowToast={onShowToast}
+            onShowError={onShowError}
+          />
+        </Suspense>
+      )}
+
       {/* Category Filter Toolbar + 15-Studio Zero-Duplicate 3x5 Navigation Grid */}
+      {innovationTrack === 'MOONSHOTS' && (
+      <>
       <div className="space-y-3">
         <div className="px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -2306,6 +2403,8 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
           onShowToast={onShowToast}
           onShowError={onShowError}
         />
+      )}
+      </>
       )}
     </div>
   );

@@ -4318,6 +4318,26 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/horizon2027/agentic-mesh',
     safetyMode: 'READ_ONLY',
   },
+  CLOUD_INNOVATION_TRACK_HORIZON: {
+    badge: 'TRACK 1 · AUTONOMOUS CLOUD',
+    title: 'Autonomous Cloud, 2027 Readiness & Scientific A/B Lab',
+    whatItDoes:
+      'Opens the 5 flagship Autonomous Cloud pillars: Intent Autopilot (Gemini 4), 10-Point 2027 Deprecation Radar, Carbon-Zero Sovereign Arbiter, Agentic Zero-Trust Mesh, and Scientific Hypothesis A/B Telemetry Lab.',
+    enterpriseValue:
+      'Unifies forward-looking AI automation, readiness, and scientific benchmarking in one timeless Cloud Innovation home.',
+    gcpApis: 'POST /api/project/:id/horizon2027/*',
+    safetyMode: 'READ_ONLY',
+  },
+  CLOUD_INNOVATION_TRACK_MOONSHOTS: {
+    badge: 'TRACK 2 · SDK 596 & MOONSHOTS',
+    title: 'SDK 596 CLI Lab, 5-Persona Council & 15 Frontier Moonshots',
+    whatItDoes:
+      'Opens the 15 specialized R&D studios including the SDK 596.0.1 Breaking-Change Migration Doctor, 5-Persona Executive Council, Post-Quantum Vault, DR GameDay Prover, Stress Arena P50/P95, and Cold-Start Surgeon.',
+    enterpriseValue:
+      'Keeps deep engineering labs and experimental moonshots 1 click away without cluttering the sidebar.',
+    gcpApis: 'POST /api/project/:id/sdk596/* + Wave 11–16 APIs',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',
