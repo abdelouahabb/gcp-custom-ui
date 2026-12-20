@@ -750,7 +750,7 @@ export default function SreWarRoomPerimeterStudio({
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#141518] p-4 sm:p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
               <Flame className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>
                 WAVE-8 · 12-PILLAR PRINCIPAL SRE INCIDENT WAR-ROOM, MULTI-WINDOW SLO BURN RADAR &amp; ZERO-EXFIL ARCHITECT
@@ -811,7 +811,7 @@ export default function SreWarRoomPerimeterStudio({
                 data-feature-id="SRE_FIRE_CHAOS_DRILL_BTN"
                 disabled={Boolean(drillBusy)}
                 onClick={() => handleIncidentDrill('RESOLVE_INCIDENT')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>
@@ -853,7 +853,7 @@ export default function SreWarRoomPerimeterStudio({
         {/* 6-Card Executive SRE Telemetry Ribbon */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70">
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               30-Day Error Budget ({slo.sloTargetPct}%)
             </div>
             <div
@@ -867,7 +867,7 @@ export default function SreWarRoomPerimeterStudio({
             >
               {slo.budgetRemainingPct}%
             </div>
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               {slo.budgetMinutesRemaining}m / {slo.monthlyBudgetMinutes}m left
             </div>
           </div>
@@ -879,7 +879,7 @@ export default function SreWarRoomPerimeterStudio({
                 : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70'
             }`}
           >
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               1h Fast-Burn (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">14.4x</code> Page)
             </div>
             <div
@@ -889,7 +889,7 @@ export default function SreWarRoomPerimeterStudio({
             >
               {slo.fastBurn1h}x
             </div>
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               {slo.fastBurn1h >= 14.4
                 ? `P1 PAGE (Exhausts in ${slo.timeToExhaustionHours}h)`
                 : 'Within 14.4x P1 threshold'}
@@ -897,51 +897,51 @@ export default function SreWarRoomPerimeterStudio({
           </div>
 
           <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70">
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               6h / 24h Multi-Window Burn
             </div>
             <div className="text-xl font-black text-zinc-900 dark:text-zinc-100 mt-0.5">
               {slo.slowBurn6h}x / {slo.burn24h}x
             </div>
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               6h Ticket Cap: 6.0x · 72h: {slo.burn72h}x
             </div>
           </div>
 
           <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70">
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               Monitoring Uptime &amp; Alerts
             </div>
             <div className="text-xl font-black text-zinc-900 dark:text-zinc-100 mt-0.5">
               {uptimeChecks.length} / {alertPolicies.length}
             </div>
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               {logBasedMetrics.length} Log-Based SLI Metric(s)
             </div>
           </div>
 
           <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70">
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               VPC-SC &amp; Subnet PGA Shield
             </div>
             <div className="text-xl font-black text-zinc-900 dark:text-zinc-100 mt-0.5">
               {vpcScData?.pgaCoveragePct ?? 100}% PGA
             </div>
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               {vpcScData?.summary?.pgaEnabledSubnets ?? 0}/
               {vpcScData?.summary?.totalSubnets ?? 0} Subnets Hardened
             </div>
           </div>
 
           <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70">
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               Pub/Sub &amp; DLQ Resilience
             </div>
             <div className="text-xl font-black text-zinc-900 dark:text-zinc-100 mt-0.5">
               {pubsubData?.summary?.dlqProtectedCount || 0}/
               {pubsubData?.summary?.subscriptionsCount || 0} DLQ
             </div>
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               {pubsubData?.summary?.topicsCount || 0} Topic(s) · Exactly-Once:{' '}
               {pubsubData?.summary?.exactlyOnceCount || 0}
             </div>
@@ -1010,7 +1010,7 @@ export default function SreWarRoomPerimeterStudio({
               >
                 <span className="truncate">{p.shortTitle}</span>
                 <span
-                  className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                  className={`text-[11px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
                     active
                       ? 'bg-black/25 text-blue-100'
                       : isAlert
@@ -1151,7 +1151,7 @@ export default function SreWarRoomPerimeterStudio({
                         : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900'
                     }`}
                   >
-                    <div className="text-[10px] text-zinc-500">{w.window}</div>
+                    <div className="text-xs text-zinc-500">{w.window}</div>
                     <div className="flex items-baseline justify-between mt-1">
                       <span
                         className={`text-lg font-black ${
@@ -1160,11 +1160,11 @@ export default function SreWarRoomPerimeterStudio({
                       >
                         {w.rate}x
                       </span>
-                      <span className="text-[10px] text-zinc-400">
+                      <span className="text-[11px] text-zinc-400">
                         Threshold: {w.cap}x
                       </span>
                     </div>
-                    <div className="text-[10px] text-zinc-500 mt-1">
+                    <div className="text-xs text-zinc-500 mt-1">
                       {w.action}
                     </div>
                   </div>
@@ -1223,7 +1223,7 @@ export default function SreWarRoomPerimeterStudio({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                             isCrit
                               ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                               : 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
@@ -1248,7 +1248,7 @@ export default function SreWarRoomPerimeterStudio({
                               Boolean(actionBusy) || Boolean(drillBusy)
                             }
                             onClick={handleClusterRemediate}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>
@@ -1256,7 +1256,7 @@ export default function SreWarRoomPerimeterStudio({
                             </span>
                           </button>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[11px] font-extrabold">
                             <CheckCircle2 className="w-3 h-3" />
                             <span>NOMINAL · 0 Active Burn</span>
                           </span>
@@ -1355,19 +1355,19 @@ export default function SreWarRoomPerimeterStudio({
                         </div>
                         {(c.sampleEvents || []).length > 0 && (
                           <div className="space-y-1.5 pt-1">
-                            <div className="text-[10px] text-zinc-500 uppercase">
+                            <div className="text-[11px] text-zinc-500 uppercase">
                               Recent Correlated Log Samples:
                             </div>
                             {c.sampleEvents.map((ev) => (
                               <div
                                 key={ev.id}
-                                className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-[11px]"
+                                className="p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 text-[11px]"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-bold text-[10px]">
+                                  <span className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-bold text-[11px]">
                                     {ev.serviceName}
                                   </span>
-                                  <span className="text-[10px] text-zinc-400">
+                                  <span className="text-[11px] text-zinc-400">
                                     {ev.timestamp ? new Date(ev.timestamp).toLocaleString() : ''}
                                   </span>
                                 </div>
@@ -1422,18 +1422,18 @@ export default function SreWarRoomPerimeterStudio({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold mr-2">
+                    <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-extrabold mr-2">
                       {w.type}
                     </span>
                     <span className="font-extrabold text-zinc-900 dark:text-white">
                       {w.name}
                     </span>
-                    <span className="text-[10px] text-zinc-500 ml-1.5">
+                    <span className="text-[11px] text-zinc-500 ml-1.5">
                       ({w.region})
                     </span>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                       String(w.status).includes('HEALTHY') ||
                       String(w.status).includes('ONLINE')
                         ? 'bg-emerald-500/20 text-emerald-500'
@@ -1446,7 +1446,7 @@ export default function SreWarRoomPerimeterStudio({
 
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
                   <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       1. Latency Signal
                     </div>
                     <div className="font-bold text-zinc-800 dark:text-zinc-200 truncate">
@@ -1454,7 +1454,7 @@ export default function SreWarRoomPerimeterStudio({
                     </div>
                   </div>
                   <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       2. Traffic / Routing
                     </div>
                     <div className="font-bold text-zinc-800 dark:text-zinc-200 truncate">
@@ -1462,7 +1462,7 @@ export default function SreWarRoomPerimeterStudio({
                     </div>
                   </div>
                   <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       3. Error Signal
                     </div>
                     <div className="font-bold text-emerald-600 dark:text-emerald-400 truncate">
@@ -1470,7 +1470,7 @@ export default function SreWarRoomPerimeterStudio({
                     </div>
                   </div>
                   <div className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       4. Saturation Spec
                     </div>
                     <div className="font-bold text-zinc-800 dark:text-zinc-200 truncate">
@@ -1480,7 +1480,7 @@ export default function SreWarRoomPerimeterStudio({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-zinc-200 dark:border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 truncate max-w-xs">
+                  <span className="text-[11px] text-zinc-500 truncate max-w-xs">
                     Endpoint: {w.uri}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -1499,7 +1499,7 @@ export default function SreWarRoomPerimeterStudio({
                                 : 'start',
                           })
                         }
-                        className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         {w.status === 'HEALTHY_RUNNING'
                           ? '1-Click Reset VM'
@@ -1523,7 +1523,7 @@ export default function SreWarRoomPerimeterStudio({
                           setActivePillar('BLACKBOX_SYNTHETIC_PROBER');
                           handleRunSyntheticProbe(targetUrl);
                         }}
-                        className="px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold cursor-pointer"
+                        className="px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold cursor-pointer"
                       >
                         [UPTIME MONITORED] Probe Live &rarr;
                       </button>
@@ -1541,7 +1541,7 @@ export default function SreWarRoomPerimeterStudio({
                                 : `${projectId}.appspot.com`,
                           })
                         }
-                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         + Monitor Uptime
                       </button>
@@ -1551,7 +1551,7 @@ export default function SreWarRoomPerimeterStudio({
                       <button
                         type="button"
                         onClick={() => onNavigateTab(w.studioTab)}
-                        className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                       >
                         Open Studio &rarr;
                       </button>
@@ -1593,7 +1593,7 @@ export default function SreWarRoomPerimeterStudio({
                     path: newUptimePath.trim() || '/',
                   })
                 }
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>
@@ -1636,7 +1636,7 @@ export default function SreWarRoomPerimeterStudio({
                       path: '/',
                     })
                   }
-                  className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer"
+                  className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                 >
                   Bootstrap Global HTTPS Uptime Check Now
                 </button>
@@ -1665,13 +1665,13 @@ export default function SreWarRoomPerimeterStudio({
                           {u.displayName}
                         </span>
                         {isDeleting && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-500 text-[9.5px] font-extrabold inline-flex items-center gap-1">
+                          <span className="px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-500 text-[11px] font-extrabold inline-flex items-center gap-1">
                             <RefreshCw className="w-2.5 h-2.5 animate-spin" />
                             <span>DELETING…</span>
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Target: https://{u.host}
                         {u.path} (Port {u.port}) · Period: {u.period} · Timeout:{' '}
                         {u.timeout}
@@ -1686,7 +1686,7 @@ export default function SreWarRoomPerimeterStudio({
                           setActivePillar('BLACKBOX_SYNTHETIC_PROBER');
                           handleRunSyntheticProbe(`https://${u.host}${u.path}`);
                         }}
-                        className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                       >
                         Probe Live
                       </button>
@@ -1699,7 +1699,7 @@ export default function SreWarRoomPerimeterStudio({
                             checkName: u.name,
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer disabled:opacity-55"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-bold cursor-pointer disabled:opacity-55"
                       >
                         {isDeleting ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
                         <span>{isDeleting ? 'Deleting…' : 'Delete'}</span>
@@ -1798,13 +1798,13 @@ export default function SreWarRoomPerimeterStudio({
                           {ap.displayName}
                         </span>
                         {isDeleting && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-500 text-[9.5px] font-extrabold inline-flex items-center gap-1">
+                          <span className="px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-500 text-[11px] font-extrabold inline-flex items-center gap-1">
                             <RefreshCw className="w-2.5 h-2.5 animate-spin" />
                             <span>DELETING…</span>
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Condition: {ap.conditionSummary} · Combiner:{' '}
                         {ap.combiner}
                       </div>
@@ -1820,7 +1820,7 @@ export default function SreWarRoomPerimeterStudio({
                             enabled: !ap.enabled,
                           })
                         }
-                        className={`px-2 py-1 rounded text-[10px] font-bold border cursor-pointer ${
+                        className={`px-2 py-1 rounded text-xs font-bold border cursor-pointer ${
                           ap.enabled
                             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25'
                             : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
@@ -1837,7 +1837,7 @@ export default function SreWarRoomPerimeterStudio({
                             policyName: ap.name,
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer disabled:opacity-55"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-bold cursor-pointer disabled:opacity-55"
                       >
                         {isDeleting ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
                         <span>{isDeleting ? 'Deleting…' : 'Delete'}</span>
@@ -1864,7 +1864,7 @@ export default function SreWarRoomPerimeterStudio({
                 <span>
                   Live Multi-Endpoint Blackbox Synthetic Prober (DNS Lookup + TCP + TLS 1.3 + HTTPS TTFB)
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold">
                   <Zap className="w-3 h-3 shrink-0" />
                   Direct Node.js DNS/TCP/TLS Socket · No gcloud Required
                 </span>
@@ -1916,7 +1916,7 @@ export default function SreWarRoomPerimeterStudio({
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Endpoints Reachable
                   </div>
                   <div className="text-base font-extrabold text-emerald-500 mt-0.5">
@@ -1925,7 +1925,7 @@ export default function SreWarRoomPerimeterStudio({
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Average Round-Trip Latency
                   </div>
                   <div className="text-base font-extrabold text-blue-500 mt-0.5">
@@ -1933,7 +1933,7 @@ export default function SreWarRoomPerimeterStudio({
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Parallel Sweep Duration
                   </div>
                   <div className="text-base font-extrabold text-blue-500 mt-0.5">
@@ -1951,7 +1951,7 @@ export default function SreWarRoomPerimeterStudio({
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                             p.reachable
                               ? 'bg-emerald-500/20 text-emerald-500'
                               : 'bg-red-500/20 text-red-500'
@@ -1962,7 +1962,7 @@ export default function SreWarRoomPerimeterStudio({
                         <span className="font-extrabold text-zinc-900 dark:text-white">
                           {p.label}
                         </span>
-                        <span className="text-[10px] text-zinc-500">
+                        <span className="text-[11px] text-zinc-500">
                           IP: {p.resolvedIp}
                         </span>
                       </div>
@@ -1982,7 +1982,7 @@ export default function SreWarRoomPerimeterStudio({
                         onClick={() =>
                           setActivePillar('UPTIME_AND_ALERT_POLICIES')
                         }
-                        className="px-3 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold cursor-pointer"
+                        className="px-3 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold cursor-pointer"
                       >
                         [60s UPTIME CHECK ACTIVE] View Uptime &amp; Alerts &rarr;
                       </button>
@@ -1998,7 +1998,7 @@ export default function SreWarRoomPerimeterStudio({
                             path: p.path || '/',
                           })
                         }
-                        className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         + Register as 60s Cloud Monitoring Uptime Check
                       </button>
@@ -2123,16 +2123,16 @@ export default function SreWarRoomPerimeterStudio({
                         {m.name}
                       </span>
                       {isDeleting && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-500 text-[9.5px] font-extrabold inline-flex items-center gap-1">
+                        <span className="px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-500 text-[11px] font-extrabold inline-flex items-center gap-1">
                           <RefreshCw className="w-2.5 h-2.5 animate-spin" />
                           <span>DELETING…</span>
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] text-blue-600 dark:text-blue-400 truncate">
+                    <div className="text-xs text-blue-600 dark:text-blue-400 truncate">
                       Filter: <code>{m.filter}</code>
                     </div>
-                    <div className="text-[10px] text-zinc-500 truncate">
+                    <div className="text-xs text-zinc-500 truncate">
                       {m.description}
                     </div>
                   </div>
@@ -2145,7 +2145,7 @@ export default function SreWarRoomPerimeterStudio({
                         metricName: m.name,
                       })
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer disabled:opacity-55"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-bold cursor-pointer disabled:opacity-55"
                   >
                     {isDeleting ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
                     <span>{isDeleting ? 'Deleting…' : 'Delete'}</span>
@@ -2180,14 +2180,14 @@ export default function SreWarRoomPerimeterStudio({
                 type="button"
                 disabled={Boolean(drillBusy)}
                 onClick={() => handleIncidentDrill('RESOLVE_INCIDENT')}
-                className="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 {drillBusy === 'RESOLVE_INCIDENT'
                   ? 'Mitigating All Drills...'
                   : '1-Click Mitigate & Resolve Active Chaos Drill (Reset SLO Burn)'}
               </button>
             ) : (
-              <span className="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold">
+              <span className="px-3 py-1.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold">
                 [ALL DRILLS NOMINAL · 0 ACTIVE FAULTS]
               </span>
             )}
@@ -2229,7 +2229,7 @@ export default function SreWarRoomPerimeterStudio({
                     <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
                       {sc.title}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-red-500/20 text-red-400 text-[11px] font-bold">
                       {sc.badge}
                     </span>
                   </div>
@@ -2252,7 +2252,7 @@ export default function SreWarRoomPerimeterStudio({
                       type="button"
                       disabled={Boolean(drillBusy)}
                       onClick={() => handleIncidentDrill('RESOLVE_INCIDENT')}
-                      className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                     >
                       Resolve Active Drill
                     </button>
@@ -2353,7 +2353,7 @@ export default function SreWarRoomPerimeterStudio({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-extrabold border ${
                       aiCommanderResult.isLiveLlm
                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
                         : 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/40'
@@ -2368,7 +2368,7 @@ export default function SreWarRoomPerimeterStudio({
                     {aiCommanderResult.latencyMs}ms
                   </span>
                   {aiCommanderResult.tokenUsage?.totalTokens > 0 && (
-                    <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[11px] font-bold">
                       Tokens: {aiCommanderResult.tokenUsage.promptTokens} in +{' '}
                       {aiCommanderResult.tokenUsage.outputTokens} out ={' '}
                       {aiCommanderResult.tokenUsage.totalTokens} total
@@ -2503,7 +2503,7 @@ export default function SreWarRoomPerimeterStudio({
             {filteredTimeline.map((ev) => (
               <div
                 key={ev.id}
-                className={`p-2.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
+                className={`p-3.5.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
                   ev.effectiveIsTrueError
                     ? 'border-red-500/40 bg-red-500/5'
                     : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60'
@@ -2512,7 +2512,7 @@ export default function SreWarRoomPerimeterStudio({
                 <div className="space-y-0.5 max-w-3xl">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
                         ev.effectiveIsTrueError
                           ? 'bg-red-500/20 text-red-400'
                           : ev.mitigated
@@ -2525,10 +2525,10 @@ export default function SreWarRoomPerimeterStudio({
                     <span className="font-bold text-zinc-900 dark:text-white">
                       {ev.clusterTitle}
                     </span>
-                    <span className="text-[10px] text-blue-600 dark:text-blue-400">
+                    <span className="text-[11px] text-blue-600 dark:text-blue-400">
                       {ev.serviceName} · {ev.methodName}
                     </span>
-                    <span className="text-[10px] text-zinc-400">
+                    <span className="text-[11px] text-zinc-400">
                       {ev.timestamp}
                     </span>
                   </div>
@@ -2542,7 +2542,7 @@ export default function SreWarRoomPerimeterStudio({
                     <button
                       type="button"
                       onClick={() => onRunInShell(ev.hotfixCli)}
-                      className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                     >
                       Inspect CLI
                     </button>
@@ -2550,7 +2550,7 @@ export default function SreWarRoomPerimeterStudio({
                   <button
                     type="button"
                     onClick={() => handleCopy(ev.hotfixCli, 'Event CLI')}
-                    className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px] cursor-pointer"
+                    className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs cursor-pointer"
                   >
                     Copy
                   </button>
@@ -2572,7 +2572,7 @@ export default function SreWarRoomPerimeterStudio({
                 <ShieldCheck className="w-4 h-4 text-emerald-500" />
                 <span>VPC-SC Exfiltration Perimeter Architect</span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px]">
+              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px]">
                 199.36.153.4/30 Enforced
               </span>
             </div>
@@ -2606,12 +2606,12 @@ export default function SreWarRoomPerimeterStudio({
                   onClick={() => applyPerimeterBlueprint(bp.id)}
                   className={`p-2.5 rounded-md border text-left cursor-pointer transition-all ${
                     perimeterBlueprint === bp.id
-                      ? 'bg-emerald-600/15 border-emerald-500 text-zinc-900 dark:text-white'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                       : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
                   }`}
                 >
                   <div className="text-xs font-bold">{bp.label}</div>
-                  <div className="text-[10px] text-zinc-400 mt-0.5">
+                  <div className="text-xs text-zinc-400 mt-0.5">
                     {bp.desc}
                   </div>
                 </button>
@@ -2651,7 +2651,7 @@ export default function SreWarRoomPerimeterStudio({
               </div>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300 text-[10.5px] overflow-x-auto border border-zinc-200 dark:border-zinc-800">
+            <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300 text-xs overflow-x-auto border border-zinc-200 dark:border-zinc-800">
               {vpcScCli}
             </div>
 
@@ -2659,7 +2659,7 @@ export default function SreWarRoomPerimeterStudio({
               <button
                 type="button"
                 onClick={() => handleCopy(vpcScCli, 'VPC-SC Perimeter CLI')}
-                className="flex-1 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                className="flex-1 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
               >
                 Copy VPC-SC Perimeter Spec (<code className="px-1 py-0.5 rounded bg-black/20 font-mono text-[0.92em]">access-context-manager</code>)
               </button>
@@ -2716,19 +2716,19 @@ export default function SreWarRoomPerimeterStudio({
                 return (
                   <div
                     key={key}
-                    className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 flex items-center justify-between gap-2"
+                    className="p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 flex items-center justify-between gap-2"
                   >
                     <div className="text-xs">
                       <div className="font-bold text-zinc-900 dark:text-white">
                         {sn.name} ({sn.region})
                       </div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         VPC: {sn.network} · CIDR: {sn.ipCidrRange}
                       </div>
                     </div>
 
                     {sn.privateIpGoogleAccess ? (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">
                         PGA ENABLED
                       </span>
                     ) : (
@@ -2765,7 +2765,7 @@ export default function SreWarRoomPerimeterStudio({
                   Provision Resilient Pub/Sub Topic + Dead-Letter Queue (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">-dlq</code>)
                 </span>
               </div>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">
+              <span className="text-[11px] px-2 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/30">
                 Zero-Message-Loss Lock
               </span>
             </div>
@@ -2799,7 +2799,7 @@ export default function SreWarRoomPerimeterStudio({
                   }`}
                 >
                   <div className="text-xs font-bold">{bp.label}</div>
-                  <div className="text-[10px] text-zinc-400 mt-0.5">
+                  <div className="text-xs text-zinc-400 mt-0.5">
                     {bp.desc}
                   </div>
                 </button>
@@ -2875,7 +2875,7 @@ export default function SreWarRoomPerimeterStudio({
               <div className="text-sm font-extrabold text-zinc-900 dark:text-white">
                 Live Pub/Sub Topics ({pubsubData?.summary?.topicsCount || 0}) &amp; Subscriptions ({pubsubData?.summary?.subscriptionsCount || 0})
               </div>
-              <span className="text-[10px] text-emerald-400">
+              <span className="text-[11px] text-emerald-400">
                 DLQ Protected: {pubsubData?.summary?.dlqProtectedCount || 0} ·
                 Exactly-Once: {pubsubData?.summary?.exactlyOnceCount || 0}
               </span>
@@ -2886,13 +2886,13 @@ export default function SreWarRoomPerimeterStudio({
                 {pubsubData.subscriptions.map((s) => (
                   <div
                     key={s.name}
-                    className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 flex flex-wrap items-center justify-between gap-2 text-xs"
+                    className="p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 flex flex-wrap items-center justify-between gap-2 text-xs"
                   >
                     <div>
                       <div className="font-bold text-zinc-900 dark:text-white">
                         {s.shortName} &rarr; Topic: {s.topic}
                       </div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         Ack: {s.ackDeadlineSeconds}s ·{' '}
                         {s.deadLetterTopic
                           ? `DLQ: ${s.deadLetterTopic} (${s.maxDeliveryAttempts} retries)`
@@ -2909,7 +2909,7 @@ export default function SreWarRoomPerimeterStudio({
                             topicName: s.topic,
                           })
                         }
-                        className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                       >
                         Publish Test Event
                       </button>
@@ -2923,13 +2923,13 @@ export default function SreWarRoomPerimeterStudio({
                               subscriptionName: s.shortName,
                             })
                           }
-                          className="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                         >
                           1-Click Attach DLQ
                         </button>
                       )}
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                           s.hasDlqProtection
                             ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                             : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
@@ -3024,11 +3024,11 @@ export default function SreWarRoomPerimeterStudio({
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold text-zinc-400">
+                    <span className="text-[11px] font-bold text-zinc-400">
                       {inv.id}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                         inv.compliant
                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                           : 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
@@ -3078,7 +3078,7 @@ export default function SreWarRoomPerimeterStudio({
                 {healthAndSocBridge.sreRunbookReceipts.map((r) => (
                   <div
                     key={r.id}
-                    className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] flex flex-wrap items-center justify-between gap-2"
+                    className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] flex flex-wrap items-center justify-between gap-2"
                   >
                     <div>
                       <span className="font-bold text-emerald-500 mr-2">
@@ -3088,7 +3088,7 @@ export default function SreWarRoomPerimeterStudio({
                         {r.details}
                       </span>
                     </div>
-                    <span className="text-[10px] text-zinc-400">
+                    <span className="text-[11px] text-zinc-400">
                       sha256:{String(r.receiptHash || '').slice(0, 14)} ·{' '}
                       {r.timestamp}
                     </span>
@@ -3127,7 +3127,7 @@ export default function SreWarRoomPerimeterStudio({
                     action: 'CAPTURE_SRE_MERKLE_SNAPSHOT',
                   })
                 }
-                className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer"
+                className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
               >
                 1-Click Seal Merkle State Snapshot
               </button>
@@ -3182,7 +3182,7 @@ export default function SreWarRoomPerimeterStudio({
                         'ALIYUN_PTS_MSE_FLASH_SALE_SURGE'
                       )
                     }
-                    className="px-3 py-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold cursor-pointer"
+                    className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                   >
                     Alibaba 11.11 Surge &amp; Huawei DataV NOC &rarr;
                   </button>
@@ -3193,7 +3193,7 @@ export default function SreWarRoomPerimeterStudio({
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-xs text-zinc-500">
                 Latest Merkle State Digest
               </div>
               <div className="text-xs font-extrabold text-emerald-500 truncate mt-0.5">
@@ -3201,7 +3201,7 @@ export default function SreWarRoomPerimeterStudio({
               </div>
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-xs text-zinc-500">
                 Merkle Vault Checkpoints
               </div>
               <div className="text-base font-extrabold text-blue-500 mt-0.5">
@@ -3209,7 +3209,7 @@ export default function SreWarRoomPerimeterStudio({
               </div>
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-xs text-zinc-500">
                 Session Flight Mutations
               </div>
               <div className="text-base font-extrabold text-blue-500 mt-0.5">
@@ -3217,7 +3217,7 @@ export default function SreWarRoomPerimeterStudio({
               </div>
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-xs text-zinc-500">
                 Wave 16 SOC Receipts
               </div>
               <div className="text-base font-extrabold text-amber-500 mt-0.5">

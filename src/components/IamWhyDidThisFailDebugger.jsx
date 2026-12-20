@@ -17,6 +17,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import ZeroSniffingWebCryptoEnclaveBar from './ZeroSniffingWebCryptoEnclaveBar';
+import { CollapsibleStrip, SegmentedToggle } from './ui/StudioPrimitives';
 
 const REAL_403_PRESETS = [
   {
@@ -460,7 +461,7 @@ export default function IamWhyDidThisFailDebugger({
             Live IAM &ldquo;Why Did This Fail?&rdquo; Debugger &amp; Least-Privilege Simulator
           </h3>
           {handoffSource && (
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">
+            <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold">
               Handed Off From Cloud Logs
             </span>
           )}
@@ -468,7 +469,7 @@ export default function IamWhyDidThisFailDebugger({
             type="button"
             data-feature-id="IAM_DEBUGGER_TOGGLE_GUIDE"
             onClick={() => setShowGuide((v) => !v)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
           >
             <HelpCircle className="w-3 h-3 text-amber-500" />
             <span>{showGuide ? 'Hide Guide' : 'What is this?'}</span>
@@ -512,41 +513,30 @@ export default function IamWhyDidThisFailDebugger({
       )}
 
       {/* Compact Segmented Engine Switcher — Calm, Low-Noise UX */}
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-zinc-900 p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setAnalysisEngine('REGEX')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-bold cursor-pointer transition-colors ${
-                analysisEngine === 'REGEX'
-                  ? 'bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-300 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-              }`}
-            >
-              <Play className="w-3.5 h-3.5 text-amber-500" />
-              <span>Regex + Live IAM ($0.00)</span>
-            </button>
-            <button
-              type="button"
-              data-feature-id="IAM_DEBUGGER_AI_ANALYZE_BTN"
-              onClick={() => setAnalysisEngine('GEMINI_4')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-bold cursor-pointer transition-colors ${
-                analysisEngine === 'GEMINI_4'
-                  ? 'bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-300 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Gemini 4 LLM</span>
-            </button>
-          </div>
-          <span className="text-[11px] text-zinc-500">
-            {analysisEngine === 'GEMINI_4'
+      <div className="space-y-3">
+        <SegmentedToggle
+          ariaLabel="IAM Debugger Analysis Engine"
+          value={analysisEngine}
+          onChange={setAnalysisEngine}
+          options={[
+            {
+              value: 'REGEX',
+              label: 'Regex + Live IAM ($0.00)',
+              icon: Play,
+            },
+            {
+              value: 'GEMINI_4',
+              label: 'Gemini 4 LLM',
+              icon: Sparkles,
+              featureId: 'IAM_DEBUGGER_AI_ANALYZE_BTN',
+            },
+          ]}
+          hint={
+            analysisEngine === 'GEMINI_4'
               ? 'Decodes messy Terraform, gRPC, VPC-SC & Org-Policy stack traces'
-              : 'Instant <1ms error parsing + live GCP IAM role expansion'}
-          </span>
-        </div>
+              : 'Instant <1ms error parsing + live GCP IAM role expansion'
+          }
+        />
 
         {/* Only reveal the Vertex AI / API Key Dual-Engine Bar when Engine 2 (LLM) is chosen */}
         {analysisEngine === 'GEMINI_4' && (
@@ -562,84 +552,93 @@ export default function IamWhyDidThisFailDebugger({
         )}
       </div>
 
-      {/* 6 One-Click Real 403 Error Presets */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[10.5px] font-bold text-zinc-500 mr-1">Common 403 Scenarios:</span>
-        {REAL_403_PRESETS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => {
-              setActiveBundleId('');
-              setErrorText(p.errorText);
-              setPermission(p.permission);
-              runTroubleshoot({
-                errorText: p.errorText,
-                permission: p.permission,
-                batchPermissions: [],
-              });
-            }}
-            className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
-              permission === p.permission
-                ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
-            }`}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      {/* Collapsible 403 Scenarios & Workload Preflight Bundles */}
+      <CollapsibleStrip
+        icon={Key}
+        label="403 Scenarios & Workload Preflight Bundles"
+        count={REAL_403_PRESETS.length + WORKLOAD_BUNDLES.length}
+        summary="6 common 403 presets · 5 workload bundles · custom 1–12 perms"
+        defaultOpen={false}
+      >
+        {/* 6 One-Click Real 403 Error Presets */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold text-zinc-500 mr-1">Common 403 Scenarios:</span>
+          {REAL_403_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                setActiveBundleId('');
+                setErrorText(p.errorText);
+                setPermission(p.permission);
+                runTroubleshoot({
+                  errorText: p.errorText,
+                  permission: p.permission,
+                  batchPermissions: [],
+                });
+              }}
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+                permission === p.permission
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                  : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
 
-      {/* 5 Multi-Permission Workload Preflight Bundles */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[10.5px] font-bold text-zinc-500 mr-1">Workload Preflight Bundles:</span>
-        {WORKLOAD_BUNDLES.map((b) => (
+        {/* 5 Multi-Permission Workload Preflight Bundles */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold text-zinc-500 mr-1">Workload Preflight Bundles:</span>
+          {WORKLOAD_BUNDLES.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => {
+                setActiveBundleId(b.id);
+                setSaMatrix(null);
+                setPermission(b.permissions[0]);
+                runTroubleshoot({
+                  permission: b.permissions[0],
+                  batchPermissions: b.permissions,
+                });
+              }}
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+                activeBundleId === b.id
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                  : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+              }`}
+            >
+              {b.label} ({b.permissions.length} perms)
+            </button>
+          ))}
           <button
-            key={b.id}
             type="button"
-            onClick={() => {
-              setActiveBundleId(b.id);
-              setSaMatrix(null);
-              setPermission(b.permissions[0]);
-              runTroubleshoot({
-                permission: b.permissions[0],
-                batchPermissions: b.permissions,
-              });
-            }}
-            className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
-              activeBundleId === b.id
-                ? 'border-amber-500 bg-amber-500 text-zinc-950'
-                : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+            data-feature-id="IAM_DEBUGGER_CUSTOM_PERMS_BTN"
+            onClick={() => setShowCustomBuilder((v) => !v)}
+            className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+              activeBundleId === 'CUSTOM' || showCustomBuilder
+                ? 'border-amber-500 bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                : 'border-dashed border-zinc-400 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50'
             }`}
           >
-            {b.label} ({b.permissions.length} perms)
+            + Custom Permissions (1–12)
           </button>
-        ))}
-        <button
-          type="button"
-          data-feature-id="IAM_DEBUGGER_CUSTOM_PERMS_BTN"
-          onClick={() => setShowCustomBuilder((v) => !v)}
-          className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
-            activeBundleId === 'CUSTOM' || showCustomBuilder
-              ? 'border-amber-500 bg-amber-500/20 text-amber-800 dark:text-amber-300'
-              : 'border-dashed border-zinc-400 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50'
-          }`}
-        >
-          + Custom Permissions (1–12)
-        </button>
-        {activeBundleId && (
-          <button
-            type="button"
-            onClick={() => {
-              setActiveBundleId('');
-              setSaMatrix(null);
-            }}
-            className="px-2 py-1 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
-          >
-            Clear Bundle
-          </button>
-        )}
-      </div>
+          {activeBundleId && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveBundleId('');
+                setSaMatrix(null);
+              }}
+              className="px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+            >
+              Clear Bundle
+            </button>
+          )}
+        </div>
+      </CollapsibleStrip>
 
       {/* Custom Multi-Permission Preflight Builder */}
       {showCustomBuilder && (
@@ -648,7 +647,7 @@ export default function IamWhyDidThisFailDebugger({
             <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
               Custom Workload Permission List (Paste 1–12 comma or newline-separated GCP permissions)
             </span>
-            <span className="text-[10.5px] font-bold text-zinc-500">
+            <span className="text-[11px] font-bold text-zinc-500">
               {parseCustomPerms().length} valid permission(s) detected
             </span>
           </div>
@@ -657,7 +656,7 @@ export default function IamWhyDidThisFailDebugger({
             value={customPermsText}
             onChange={(e) => setCustomPermsText(e.target.value)}
             placeholder="storage.objects.get, bigquery.jobs.create, secretmanager.versions.access"
-            className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-[11px] p-2"
+            className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-[11px] p-3.5"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -701,7 +700,7 @@ export default function IamWhyDidThisFailDebugger({
             <button
               type="button"
               onClick={() => setRecentDenials(null)}
-              className="text-[10.5px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+              className="text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
             >
               Dismiss
             </button>
@@ -735,13 +734,13 @@ export default function IamWhyDidThisFailDebugger({
                       useAiAnalysis: needsLlm,
                     });
                   }}
-                  className="w-full text-left p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50 cursor-pointer"
+                  className="w-full text-left p-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50 cursor-pointer"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <strong className="text-red-600 dark:text-red-400">{d.principal}</strong>
                     <span className="text-zinc-500">{String(d.timestamp).slice(0, 19).replace('T', ' ')}</span>
                   </div>
-                  <div className="text-[10.5px] text-zinc-600 dark:text-zinc-400 truncate">
+                  <div className="text-xs text-zinc-600 dark:text-zinc-400 truncate">
                     <code className="font-mono">{d.methodName}</code> — {d.message}
                   </div>
                 </button>
@@ -754,7 +753,7 @@ export default function IamWhyDidThisFailDebugger({
       {/* Input Workbench */}
       <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 space-y-3 text-xs">
         <div>
-          <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+          <label className="block text-xs font-bold text-zinc-500 mb-1">
             Paste Any Real GCP 403 PERMISSION_DENIED Error (Auto-Extracts Permission, Resource &amp; Principal)
           </label>
           <textarea
@@ -769,20 +768,20 @@ export default function IamWhyDidThisFailDebugger({
               if (resMatch) setResource(resMatch[1]);
             }}
             placeholder="e.g. Error 403: Permission 'storage.objects.get' denied on resource '//storage.googleapis.com/projects/_/buckets/my-bucket'"
-            className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-950 text-amber-200 font-mono text-[11px] p-2.5"
+            className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-950 text-amber-200 font-mono text-[11px] p-3.5.5"
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div className="md:col-span-5">
             <div className="flex items-center justify-between mb-1">
-              <label className="text-[10px] font-bold text-zinc-500">
+              <label className="text-xs font-bold text-zinc-500">
                 Live Project Principal / Service Account ({principals.length})
               </label>
               <button
                 type="button"
                 onClick={loadPrincipals}
-                className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 cursor-pointer"
               >
                 <RefreshCw className={`w-2.5 h-2.5 ${loadingPrincipals ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
@@ -809,7 +808,7 @@ export default function IamWhyDidThisFailDebugger({
             </select>
           </div>
           <div className="md:col-span-4">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+            <label className="block text-xs font-bold text-zinc-500 mb-1">
               Target IAM Permission
             </label>
             <input
@@ -820,7 +819,7 @@ export default function IamWhyDidThisFailDebugger({
             />
           </div>
           <div className="md:col-span-3">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+            <label className="block text-xs font-bold text-zinc-500 mb-1">
               Full Resource Name (Optional)
             </label>
             <input
@@ -977,18 +976,18 @@ export default function IamWhyDidThisFailDebugger({
                             setActivePipelineStage((prev) => (prev === s.id ? null : s.id))
                           }
                           title={`${s.step}: ${s.val} — Click to inspect live evidence`}
-                          className={`w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer ${borderTone}`}
+                          className={`w-full text-left p-3.5.5 rounded-xl border transition-all cursor-pointer ${borderTone}`}
                         >
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="text-[10px] font-bold text-zinc-500">{s.step}</span>
-                            <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${badgeTone}`}>
+                            <span className="text-[11px] font-bold text-zinc-500">{s.step}</span>
+                            <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${badgeTone}`}>
                               {s.badge}
                             </span>
                           </div>
                           <div className="font-extrabold text-zinc-900 dark:text-zinc-100 truncate mt-1">
                             {s.val}
                           </div>
-                          <div className="text-[10px] text-zinc-500 truncate mt-0.5">{s.sub}</div>
+                          <div className="text-xs text-zinc-500 truncate mt-0.5">{s.sub}</div>
                         </button>
                         {idx < stages.length - 1 && (
                           <ArrowRight className="hidden lg:block w-3.5 h-3.5 text-zinc-400 shrink-0 self-center -mx-1 z-10 pointer-events-none" />
@@ -1009,7 +1008,7 @@ export default function IamWhyDidThisFailDebugger({
                       <button
                         type="button"
                         onClick={() => setActivePipelineStage(null)}
-                        className="text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                        className="text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                       >
                         Close
                       </button>
@@ -1043,7 +1042,7 @@ export default function IamWhyDidThisFailDebugger({
                             {roles.map((r, i) => (
                               <span
                                 key={`${r.role}-${i}`}
-                                className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-mono text-[10px]"
+                                className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-mono text-[11px]"
                               >
                                 {r.role}
                                 {r.condition ? ` [CEL: ${r.condition.title || 'cond'}]` : ''}
@@ -1075,7 +1074,7 @@ export default function IamWhyDidThisFailDebugger({
                         <div>{result.verdict?.summary}</div>
                         {result.remediation?.verifyCli && (
                           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
-                            <code className="font-mono text-[10px] break-all">
+                            <code className="font-mono text-xs break-all">
                               {result.remediation.verifyCli}
                             </code>
                             <div className="flex items-center gap-1.5 shrink-0">
@@ -1084,7 +1083,7 @@ export default function IamWhyDidThisFailDebugger({
                                 data-feature-id="IAM_DEBUGGER_REVERIFY_BTN"
                                 disabled={busy}
                                 onClick={() => runTroubleshoot()}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
                               >
                                 <RefreshCw className={`w-2.5 h-2.5 ${busy ? 'animate-spin' : ''}`} />
                                 <span>Re-Verify Live Now</span>
@@ -1093,7 +1092,7 @@ export default function IamWhyDidThisFailDebugger({
                                 <button
                                   type="button"
                                   onClick={() => onRunInShell(result.remediation.verifyCli)}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-extrabold cursor-pointer"
                                 >
                                   <Terminal className="w-2.5 h-2.5" />
                                   <span>Run in Shell</span>
@@ -1102,7 +1101,7 @@ export default function IamWhyDidThisFailDebugger({
                               <button
                                 type="button"
                                 onClick={() => copyText(result.remediation.verifyCli, 'verify IAM CLI')}
-                                className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold cursor-pointer"
                               >
                                 Copy CLI
                               </button>
@@ -1124,14 +1123,14 @@ export default function IamWhyDidThisFailDebugger({
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   Workload Preflight Readiness: {result.batchResults.grantedCount} / {result.batchResults.total} Permissions Granted
                   {result.batchResults.principalEvaluated && (
-                    <span className="ml-2 text-[10.5px] font-semibold text-zinc-500">
+                    <span className="ml-2 text-[11px] font-semibold text-zinc-500">
                       · {result.batchResults.principalEvaluated}
                     </span>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {result.batchResults.consolidatedMissingRoles?.length > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-300 text-[11px] font-extrabold">
                       Missing {result.batchResults.consolidatedMissingRoles.length} Minimal Role(s)
                     </span>
                   )}
@@ -1142,7 +1141,7 @@ export default function IamWhyDidThisFailDebugger({
                     onClick={() =>
                       runCompareAllSas(result.batchResults.checks.map((c) => c.permission))
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     <span>{compareBusy ? 'Comparing SAs...' : 'Compare All Project SAs'}</span>
                   </button>
@@ -1158,7 +1157,7 @@ export default function IamWhyDidThisFailDebugger({
                       runTroubleshoot({ permission: c.permission });
                     }}
                     title={c.reason || `Inspect ${c.permission}`}
-                    className={`w-full text-left flex items-center justify-between gap-2 p-2 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+                    className={`w-full text-left flex items-center justify-between gap-2 p-3.5 rounded-lg border text-[11px] cursor-pointer transition-colors ${
                       c.granted
                         ? 'border-emerald-500/35 bg-emerald-500/[0.06] hover:border-emerald-500/70'
                         : 'border-red-500/35 bg-red-500/[0.05] hover:border-red-500/70'
@@ -1166,9 +1165,9 @@ export default function IamWhyDidThisFailDebugger({
                   >
                     <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{c.permission}</code>
                     {c.granted ? (
-                      <span className="text-emerald-700 dark:text-emerald-300 font-extrabold text-[10px]">GRANTED</span>
+                      <span className="text-emerald-700 dark:text-emerald-300 font-extrabold text-[11px]">GRANTED</span>
                     ) : (
-                      <span className="text-red-700 dark:text-red-300 font-extrabold text-[10px]">
+                      <span className="text-red-700 dark:text-red-300 font-extrabold text-[11px]">
                         MISSING → {c.recommendedRole}
                       </span>
                     )}
@@ -1177,7 +1176,7 @@ export default function IamWhyDidThisFailDebugger({
               </div>
               {(result.batchResults.consolidatedFixScript || result.batchResults.ciPreflightScript) && (
                 <div className="pt-1.5 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
                     {result.batchResults.consolidatedFixScript
                       ? `Consolidated Least-Privilege Fix (${result.batchResults.consolidatedMissingRoles.join(', ')})`
                       : 'All Required Permissions Ready — Export CI/CD Pre-Flight Gate'}
@@ -1187,7 +1186,7 @@ export default function IamWhyDidThisFailDebugger({
                       <button
                         type="button"
                         onClick={() => onRunInShell(result.batchResults.consolidatedFixScript)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-[10.5px] font-extrabold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-xs font-extrabold cursor-pointer"
                       >
                         <Terminal className="w-3 h-3" />
                         <span>Run Consolidated Fix in Shell</span>
@@ -1197,7 +1196,7 @@ export default function IamWhyDidThisFailDebugger({
                       <button
                         type="button"
                         onClick={() => copyText(result.batchResults.consolidatedFixScript, 'consolidated fix script')}
-                        className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                       >
                         Copy CLI
                       </button>
@@ -1206,7 +1205,7 @@ export default function IamWhyDidThisFailDebugger({
                       <button
                         type="button"
                         onClick={() => copyText(result.batchResults.consolidatedTerraformHcl, 'consolidated Terraform HCL')}
-                        className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                       >
                         Copy Terraform HCL
                       </button>
@@ -1217,7 +1216,7 @@ export default function IamWhyDidThisFailDebugger({
                           type="button"
                           data-feature-id="IAM_DEBUGGER_CI_GATE_BTN"
                           onClick={() => copyText(result.batchResults.ciPreflightScript, 'CI/CD pre-flight gate script')}
-                          className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                         >
                           Copy CI Gate .sh
                         </button>
@@ -1229,7 +1228,7 @@ export default function IamWhyDidThisFailDebugger({
                               onShowToast('Downloaded ci-iam-preflight.sh');
                             }
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold cursor-pointer"
                         >
                           <Download className="w-3 h-3 text-amber-500" />
                           <span>ci-preflight.sh</span>
@@ -1242,7 +1241,7 @@ export default function IamWhyDidThisFailDebugger({
 
               {/* Before -> After Least-Privilege Blast-Radius Comparison */}
               {result.batchResults.blastRadiusComparison && (
-                <div className="p-2.5 rounded-lg border border-emerald-500/35 bg-emerald-500/[0.05] flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                <div className="p-3.5.5 rounded-lg border border-emerald-500/35 bg-emerald-500/[0.05] flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-2">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                     <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -1261,7 +1260,7 @@ export default function IamWhyDidThisFailDebugger({
                       </span>
                     )}
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold">
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold">
                     {result.batchResults.blastRadiusComparison.addedRoleCount === 0
                       ? '0% blast-radius increase'
                       : `Avoids ~${result.batchResults.blastRadiusComparison.avoidedPerms.toLocaleString()} roles/editor perms (${result.batchResults.blastRadiusComparison.reductionPct}% smaller)`}
@@ -1284,7 +1283,7 @@ export default function IamWhyDidThisFailDebugger({
             <button
               type="button"
               onClick={() => setSaMatrix(null)}
-              className="text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+              className="text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
             >
               Close Matrix
             </button>
@@ -1301,7 +1300,7 @@ export default function IamWhyDidThisFailDebugger({
                     batchPermissions: saMatrix.permissions,
                   });
                 }}
-                className={`w-full text-left flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+                className={`w-full text-left flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-lg border text-[11px] cursor-pointer transition-colors ${
                   row.ready
                     ? 'border-emerald-500/35 bg-emerald-500/[0.06] hover:border-emerald-500/70'
                     : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50'
@@ -1309,26 +1308,26 @@ export default function IamWhyDidThisFailDebugger({
               >
                 <div className="truncate flex items-center gap-1.5">
                   <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{row.email}</code>
-                  <span className="text-[10px] text-zinc-500">({row.roleCount} roles)</span>
+                  <span className="text-[11px] text-zinc-500">({row.roleCount} roles)</span>
                   {row.disabled && (
-                    <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-300 text-[9.5px] font-extrabold">
+                    <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-300 text-[11px] font-extrabold">
                       DISABLED SA
                     </span>
                   )}
                   {row.conditionalRoleCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold">
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold">
                       {row.conditionalRoleCount} conditional
                     </span>
                   )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {row.missingRoles?.length > 0 && (
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-[11px] text-zinc-500">
                       Needs: {row.missingRoles.join(', ')}
                     </span>
                   )}
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                       row.ready
                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                         : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
@@ -1357,16 +1356,16 @@ export default function IamWhyDidThisFailDebugger({
                 {result.aiAnalysis.ok ? (
                   <div className="flex items-center gap-1.5">
                     {result.aiAnalysis.rootCauseCategory && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">
+                      <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold">
                         {result.aiAnalysis.rootCauseCategory}
                       </span>
                     )}
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
                       {result.aiAnalysis.modelUsed}
                     </span>
                   </div>
                 ) : (
-                  <span className="text-[10.5px] font-bold text-amber-700 dark:text-amber-300">
+                  <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
                     Dual-Engine Setup Needed
                   </span>
                 )}
@@ -1387,7 +1386,7 @@ export default function IamWhyDidThisFailDebugger({
                     )}
                   {result.aiAnalysis.recommendedCli && (
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-amber-500/20">
-                      <code className="font-mono text-[10.5px] text-zinc-800 dark:text-zinc-200 break-all">
+                      <code className="font-mono text-xs text-zinc-800 dark:text-zinc-200 break-all">
                         {result.aiAnalysis.recommendedCli}
                       </code>
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -1395,7 +1394,7 @@ export default function IamWhyDidThisFailDebugger({
                           <button
                             type="button"
                             onClick={() => onRunInShell(result.aiAnalysis.recommendedCli)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-extrabold cursor-pointer"
                           >
                             <Terminal className="w-3 h-3" />
                             <span>Run in Shell</span>
@@ -1404,7 +1403,7 @@ export default function IamWhyDidThisFailDebugger({
                         <button
                           type="button"
                           onClick={() => copyText(result.aiAnalysis.recommendedCli, 'AI fix CLI')}
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold cursor-pointer"
                         >
                           Copy
                         </button>
@@ -1445,7 +1444,7 @@ export default function IamWhyDidThisFailDebugger({
               </p>
             </div>
             <div className="text-right shrink-0">
-              <div className="text-[10px] font-bold text-zinc-500">Recommended Least-Privilege Role</div>
+              <div className="text-xs font-bold text-zinc-500">Recommended Least-Privilege Role</div>
               <code className="font-mono text-xs font-extrabold text-amber-700 dark:text-amber-300">
                 {result.recommendation?.role}
               </code>
@@ -1458,7 +1457,7 @@ export default function IamWhyDidThisFailDebugger({
               <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                 Live Role Expansion for {result.input?.principal} ({result.targetRoles?.length || 0} project roles)
               </div>
-              <div className="flex items-center gap-2 text-[10.5px] text-zinc-500">
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
                 <span>
                   Policy Troubleshooter API: <strong>{result.policyTroubleshooter?.status}</strong>
                 </span>
@@ -1466,7 +1465,7 @@ export default function IamWhyDidThisFailDebugger({
                   <button
                     type="button"
                     onClick={() => onRunInShell(result.policyTroubleshooter.enableCli)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[11px] font-bold cursor-pointer"
                   >
                     <Terminal className="w-3 h-3" />
                     <span>Enable API</span>
@@ -1489,7 +1488,7 @@ export default function IamWhyDidThisFailDebugger({
                   {visibleRoles.map((r, idx) => (
                     <div
                       key={`${r.role}-${idx}`}
-                      className={`flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border ${
+                      className={`flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-lg border ${
                         r.grantsTargetPermission
                           ? 'border-emerald-500/40 bg-emerald-500/[0.06]'
                           : 'border-zinc-200 dark:border-zinc-800'
@@ -1497,21 +1496,21 @@ export default function IamWhyDidThisFailDebugger({
                     >
                       <div className="flex flex-wrap items-center gap-1.5">
                         <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{r.role}</code>
-                        <span className="text-[10.5px] text-zinc-500">
+                        <span className="text-[11px] text-zinc-500">
                           ({r.title}
                           {r.totalPermissions != null ? ` · ${r.totalPermissions} permissions` : ''})
                         </span>
                         {r.condition && (
                           <span
                             title={r.condition.expression || ''}
-                            className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold"
+                            className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[11px] font-bold"
                           >
                             Conditional: {r.condition.title || 'CEL'}
                           </span>
                         )}
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           r.grantsTargetPermission
                             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                             : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -1534,7 +1533,7 @@ export default function IamWhyDidThisFailDebugger({
                     <button
                       type="button"
                       onClick={() => setShowAllRoles((v) => !v)}
-                      className="text-[10.5px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+                      className="text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
                     >
                       {showAllRoles
                         ? 'Show fewer roles (top 4)'
@@ -1553,12 +1552,12 @@ export default function IamWhyDidThisFailDebugger({
                 Least-Privilege Remediation Options (Zero Owner/Editor)
               </span>
               {result.remediation?.expiryIso && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold">
                   Expires {String(result.remediation.expiryIso).slice(11, 16)} UTC (instant 0ms update)
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="text-zinc-500 font-bold">CEL Auto-Expiry TTL:</span>
               {[
                 { m: 15, label: '15m' },
@@ -1627,13 +1626,13 @@ export default function IamWhyDidThisFailDebugger({
                         <span>{card.title}</span>
                       </span>
                       {card.recommended && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-extrabold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[11px] font-extrabold shrink-0">
                           RECOMMENDED
                         </span>
                       )}
                     </div>
-                    <div className="text-[10.5px] text-zinc-500">{card.subtitle}</div>
-                    <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto max-h-40 whitespace-pre-wrap break-all">
+                    <div className="text-xs text-zinc-500">{card.subtitle}</div>
+                    <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-40 whitespace-pre-wrap break-all">
                       {card.cmd}
                     </pre>
                   </div>
@@ -1642,7 +1641,7 @@ export default function IamWhyDidThisFailDebugger({
                       <button
                         type="button"
                         onClick={() => onRunInShell(card.cmd)}
-                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-amber-500 text-zinc-950 text-[10.5px] font-extrabold cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-amber-500 text-zinc-950 text-xs font-extrabold cursor-pointer"
                       >
                         <Terminal className="w-3 h-3" />
                         <span>Run in Shell</span>
@@ -1657,7 +1656,7 @@ export default function IamWhyDidThisFailDebugger({
                             onShowToast('Downloaded iam-least-privilege.tf');
                           }
                         }}
-                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-bold cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold cursor-pointer"
                       >
                         <Download className="w-3 h-3 text-amber-500" />
                         <span>Export .tf</span>
@@ -1666,7 +1665,7 @@ export default function IamWhyDidThisFailDebugger({
                     <button
                       type="button"
                       onClick={() => copyText(card.cmd, card.title)}
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>Copy</span>

@@ -182,7 +182,7 @@ export default function CustomAgentDetectorStudio({
             type="button"
             data-feature-id="INNOV_DETECTOR_TOGGLE_GUIDE"
             onClick={() => setShowGuide((v) => !v)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
           >
             <HelpCircle className="w-3 h-3 text-amber-500" />
             <span>{showGuide ? 'Hide Guide' : 'What is this?'}</span>
@@ -258,7 +258,7 @@ export default function CustomAgentDetectorStudio({
                   setMethodPattern(r.methodPattern);
                   setResourceKeyword(r.resourceKeyword);
                 }}
-                className={`px-2 py-0.5 rounded-full border text-[10px] font-bold cursor-pointer transition-colors ${
+                className={`px-2 py-0.5 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
                   methodPattern === r.methodPattern
                     ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
                     : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
@@ -271,7 +271,7 @@ export default function CustomAgentDetectorStudio({
         </div>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div className="md:col-span-4">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Detector Name</label>
+            <label className="block text-xs font-bold text-zinc-500 mb-1">Detector Name</label>
             <input
               value={ruleName}
               onChange={(e) => setRuleName(e.target.value)}
@@ -279,7 +279,7 @@ export default function CustomAgentDetectorStudio({
             />
           </div>
           <div className="md:col-span-4">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+            <label className="block text-xs font-bold text-zinc-500 mb-1">
               Audit Method Regex (protoPayload.methodName)
             </label>
             <input
@@ -290,7 +290,7 @@ export default function CustomAgentDetectorStudio({
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Keyword (Optional)</label>
+            <label className="block text-xs font-bold text-zinc-500 mb-1">Keyword (Optional)</label>
             <input
               value={resourceKeyword}
               onChange={(e) => setResourceKeyword(e.target.value)}
@@ -299,7 +299,7 @@ export default function CustomAgentDetectorStudio({
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Severity</label>
+            <label className="block text-xs font-bold text-zinc-500 mb-1">Severity</label>
             <select
               value={ruleSeverity}
               onChange={(e) => setRuleSeverity(e.target.value)}
@@ -328,7 +328,7 @@ export default function CustomAgentDetectorStudio({
                   key={f}
                   type="button"
                   onClick={() => setStatusFilter(f)}
-                  className={`px-2 py-0.5 rounded-full border text-[10px] font-bold cursor-pointer ${
+                  className={`px-2 py-0.5 rounded-lg border text-[11px] font-bold cursor-pointer ${
                     statusFilter === f
                       ? 'border-amber-500 bg-amber-500 text-zinc-950'
                       : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
@@ -347,12 +347,12 @@ export default function CustomAgentDetectorStudio({
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   Custom Rule Backtest: {data.customResult.name} ({data.customResult.severity})
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[11px] font-bold">
                   {data.customResult.auditMatchCount} Audit Hits · {data.customResult.liveMatchCount} Live Matches
                 </span>
               </div>
               {data.customResult.regexError && (
-                <div className="p-2 rounded-lg border border-red-500/40 bg-red-500/10 text-[11px] text-red-700 dark:text-red-300 font-semibold">
+                <div className="p-3.5 rounded-lg border border-red-500/40 bg-red-500/10 text-[11px] text-red-700 dark:text-red-300 font-semibold">
                   Invalid regex pattern: {data.customResult.regexError}
                 </div>
               )}
@@ -377,7 +377,7 @@ export default function CustomAgentDetectorStudio({
                 </div>
               )}
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-amber-500/20">
-                <code className="font-mono text-[10.5px] text-zinc-800 dark:text-zinc-200 break-all">
+                <code className="font-mono text-xs text-zinc-800 dark:text-zinc-200 break-all">
                   {data.customResult.createMetricCli}
                 </code>
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -385,7 +385,7 @@ export default function CustomAgentDetectorStudio({
                     <button
                       type="button"
                       onClick={() => onRunInShell(data.customResult.createMetricCli)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-bold cursor-pointer"
                     >
                       <Terminal className="w-3 h-3" />
                       <span>Deploy Metric</span>
@@ -394,7 +394,7 @@ export default function CustomAgentDetectorStudio({
                   <button
                     type="button"
                     onClick={() => copyCli(data.customResult.createMetricCli, 'custom detector metric CLI')}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
                     <span>Copy</span>
@@ -423,12 +423,12 @@ export default function CustomAgentDetectorStudio({
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                     )}
                     <span className="font-extrabold text-zinc-900 dark:text-zinc-100">{d.name}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[9.5px] font-bold text-zinc-600 dark:text-zinc-300">
+                    <span className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold text-zinc-600 dark:text-zinc-300">
                       {d.category}
                     </span>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                       d.triggered
                         ? 'bg-red-500/15 text-red-700 dark:text-red-300'
                         : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
@@ -463,7 +463,7 @@ export default function CustomAgentDetectorStudio({
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800">
-                  <code className="font-mono text-[10px] text-zinc-700 dark:text-zinc-300 break-all">
+                  <code className="font-mono text-xs text-zinc-700 dark:text-zinc-300 break-all">
                     {d.remediationCli}
                   </code>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -471,7 +471,7 @@ export default function CustomAgentDetectorStudio({
                       <button
                         type="button"
                         onClick={() => onRunInShell(d.remediationCli)}
-                        className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-bold cursor-pointer"
                       >
                         $ Shell
                       </button>
@@ -479,7 +479,7 @@ export default function CustomAgentDetectorStudio({
                     <button
                       type="button"
                       onClick={() => copyCli(d.createLogMetricCli, `${d.id} log metric CLI`)}
-                      className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold cursor-pointer"
                     >
                       Copy Alert Metric CLI
                     </button>

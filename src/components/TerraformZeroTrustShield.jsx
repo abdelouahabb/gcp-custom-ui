@@ -173,7 +173,7 @@ export default function TerraformZeroTrustShield({
             type="button"
             data-feature-id="INNOV_TF_SHIELD_TOGGLE_GUIDE"
             onClick={() => setShowGuide((v) => !v)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
           >
             <HelpCircle className="w-3 h-3 text-amber-500" />
             <span>{showGuide ? 'Hide Guide' : 'What is this?'}</span>
@@ -246,44 +246,44 @@ export default function TerraformZeroTrustShield({
       {data && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10">
-            <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+            <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
               Terraform Zero-Trust Score
             </div>
             <div className="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
               {data.zeroTrustScore}/100
             </div>
-            <div className="text-[10px] text-zinc-500">Advisory: {data.advisoryId}</div>
+            <div className="text-xs text-zinc-500">Advisory: {data.advisoryId}</div>
           </div>
           <div className="p-3 rounded-xl border border-red-500/35 bg-red-500/10">
-            <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+            <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
               Active Static SA JSON Keys
             </div>
             <div className="text-xl font-extrabold text-red-600 dark:text-red-400 mt-0.5">
               {data.summary?.staticSaKeysCount || 0}
             </div>
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               WIF Pools: {data.summary?.wifPoolsCount || 0} (Keyless OIDC)
             </div>
           </div>
           <div className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10">
-            <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+            <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
               GCS State Buckets Found
             </div>
             <div className="text-xl font-extrabold text-blue-700 dark:text-blue-300 mt-0.5">
               {data.summary?.stateBucketsCount || 0} / {data.summary?.totalBuckets || 0}
             </div>
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               {data.summary?.riskyStateBucketsCount || 0} need UBLA/PAP/Versioning
             </div>
           </div>
           <div className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10">
-            <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
+            <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
               30d Terraform Runners / HCL Findings
             </div>
             <div className="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
               {data.summary?.terraformRunners30d || 0} runs · {data.summary?.hclFindingsCount || 0} flags
             </div>
-            <div className="text-[10px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               {data.summary?.hclCriticalCount || 0} CRITICAL in scanned HCL
             </div>
           </div>
@@ -306,7 +306,7 @@ export default function TerraformZeroTrustShield({
                     <Key className="w-3.5 h-3.5 text-red-500" />
                     <span>User-Managed Static Service Account Keys ({data.staticSaKeys?.length || 0})</span>
                   </div>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-[11px] text-zinc-500">
                     Rotate &amp; migrate to Workload Identity Federation (WIF)
                   </span>
                 </div>
@@ -320,11 +320,11 @@ export default function TerraformZeroTrustShield({
                     {data.staticSaKeys.map((k) => (
                       <div
                         key={k.keyId}
-                        className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border border-red-500/30 bg-red-500/[0.04]"
+                        className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-lg border border-red-500/30 bg-red-500/[0.04]"
                       >
                         <div>
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">{k.serviceAccount}</div>
-                          <div className="text-[10.5px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             Key <code className="font-mono">{k.keyId.slice(0, 14)}...</code> · Age: <strong>{k.ageDays}d</strong> · {k.disabled ? 'DISABLED' : 'ACTIVE'}
                           </div>
                         </div>
@@ -332,7 +332,7 @@ export default function TerraformZeroTrustShield({
                           <button
                             type="button"
                             onClick={() => onRunInShell(k.disableCli)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-bold cursor-pointer"
                           >
                             <Terminal className="w-3 h-3" />
                             <span>Disable Key in Shell</span>
@@ -356,7 +356,7 @@ export default function TerraformZeroTrustShield({
                     {data.buckets.map((b) => (
                       <div
                         key={b.name}
-                        className={`flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border ${
+                        className={`flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-lg border ${
                           b.isStateBucket
                             ? 'border-amber-500/45 bg-amber-500/[0.07]'
                             : 'border-zinc-200 dark:border-zinc-800'
@@ -366,12 +366,12 @@ export default function TerraformZeroTrustShield({
                           <div className="flex items-center gap-1.5 font-bold text-zinc-900 dark:text-zinc-100">
                             <span>gs://{b.name}</span>
                             {b.isStateBucket && (
-                              <span className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[9px] font-extrabold">
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-extrabold">
                                 TFSTATE BUCKET
                               </span>
                             )}
                           </div>
-                          <div className="text-[10.5px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             {b.location} · UBLA: <strong>{b.ubla ? 'ON' : 'OFF'}</strong> · PAP: <strong>{b.pap}</strong> · Versioning: <strong>{b.versioning ? 'ON' : 'OFF'}</strong> · CMEK: <strong>{b.cmek ? 'YES' : 'NO'}</strong>
                           </div>
                         </div>
@@ -379,7 +379,7 @@ export default function TerraformZeroTrustShield({
                           <button
                             type="button"
                             onClick={() => onRunInShell(b.hardenCli)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-bold cursor-pointer"
                           >
                             <Terminal className="w-3 h-3" />
                             <span>Harden Bucket</span>
@@ -451,7 +451,7 @@ export default function TerraformZeroTrustShield({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
             <div className="lg:col-span-7 space-y-1">
-              <label className="block text-[10px] font-bold text-zinc-500">
+              <label className="block text-xs font-bold text-zinc-500">
                 Terraform HCL (<code className="font-mono">main.tf</code>)
               </label>
               <textarea
@@ -463,7 +463,7 @@ export default function TerraformZeroTrustShield({
               />
             </div>
             <div className="lg:col-span-5 space-y-1">
-              <label className="block text-[10px] font-bold text-zinc-500">
+              <label className="block text-xs font-bold text-zinc-500">
                 Optional Lockfile (<code className="font-mono">.terraform.lock.hcl</code> SHA-256 Verifier)
               </label>
               <textarea
@@ -477,7 +477,7 @@ export default function TerraformZeroTrustShield({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-[10.5px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               {hclInput.trim()
                 ? `${hclInput.split('\n').length} HCL lines ready`
                 : 'Leave HCL empty to auto-synthesize & scan your live GCP project resources'}
@@ -534,7 +534,7 @@ export default function TerraformZeroTrustShield({
                       setHclInput(data.hardenedHcl);
                       runScan(data.hardenedHcl, lockfileInput);
                     }}
-                    className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-extrabold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                   >
                     Apply &amp; Re-Scan Hardened .tf
                   </button>
@@ -543,7 +543,7 @@ export default function TerraformZeroTrustShield({
                     onClick={() =>
                       downloadText(`${projectId}-hardened-main.tf`, data.hardenedHcl)
                     }
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     <span>Download .tf</span>
@@ -555,7 +555,7 @@ export default function TerraformZeroTrustShield({
                   <li key={i}>{p}</li>
                 ))}
               </ul>
-              <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10.5px] overflow-x-auto max-h-56">
+              <pre className="p-2.5 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-56">
                 {data.hardenedHcl}
               </pre>
             </div>
@@ -570,7 +570,7 @@ export default function TerraformZeroTrustShield({
               {data.lockfileProviders.map((lp) => (
                 <div
                   key={lp.provider}
-                  className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-1"
+                  className="p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-1"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -578,12 +578,12 @@ export default function TerraformZeroTrustShield({
                     </span>
                     <div className="flex items-center gap-1.5">
                       {lp.hcsecAdvisoryProvider && (
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[9.5px] font-extrabold">
+                        <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold">
                           HCSEC-2026-64 MONITORED
                         </span>
                       )}
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           lp.verified
                             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                             : 'bg-red-500/15 text-red-700 dark:text-red-300'
@@ -593,7 +593,7 @@ export default function TerraformZeroTrustShield({
                       </span>
                     </div>
                   </div>
-                  <div className="text-[10.5px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     Hashes: <strong>{lp.h1Count}</strong> h1: · <strong>{lp.zhCount}</strong> zh: · Constraints:{' '}
                     <code className="font-mono">{lp.constraints || '(none)'}</code>
                   </div>
@@ -630,7 +630,7 @@ export default function TerraformZeroTrustShield({
                         <ShieldAlert className="w-3.5 h-3.5 text-red-500" />
                         <span>{f.title}</span>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 text-[10px] font-extrabold">
+                      <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-300 text-[11px] font-extrabold">
                         {f.severity} · {f.category}
                       </span>
                     </div>
@@ -688,7 +688,7 @@ export default function TerraformZeroTrustShield({
                         <span>{art.title}</span>
                       </span>
                     </div>
-                    <pre className="p-2.5 rounded-lg bg-zinc-950 text-amber-200 font-mono text-[10px] overflow-x-auto max-h-64">
+                    <pre className="p-2.5 rounded-lg bg-zinc-950 text-amber-200 font-mono text-xs overflow-x-auto max-h-64">
                       {art.content}
                     </pre>
                   </div>
@@ -696,7 +696,7 @@ export default function TerraformZeroTrustShield({
                     <button
                       type="button"
                       onClick={() => copyText(art.content, art.title)}
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>Copy</span>
@@ -704,7 +704,7 @@ export default function TerraformZeroTrustShield({
                     <button
                       type="button"
                       onClick={() => downloadText(art.filename, art.content)}
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-amber-500 text-zinc-950 text-[10.5px] font-extrabold cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-amber-500 text-zinc-950 text-xs font-extrabold cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
                       <span>Download</span>

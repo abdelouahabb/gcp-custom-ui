@@ -19,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import ZeroSniffingWebCryptoEnclaveBar from './ZeroSniffingWebCryptoEnclaveBar';
+import { CollapsibleStrip, SegmentedToggle } from './ui/StudioPrimitives';
 
 const QUICK_FLOW_PRESETS = [
   {
@@ -301,14 +302,14 @@ export default function VpcReachabilityDebugger({
             Live VPC &ldquo;Why Can&apos;t A Reach B?&rdquo; Firewall &amp; Route Path Debugger
           </h3>
           {handoffLabel && (
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">
+            <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold">
               {handoffLabel}
             </span>
           )}
           <button
             type="button"
             onClick={() => setShowGuide((v) => !v)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50 cursor-pointer"
           >
             <HelpCircle className="w-3 h-3 text-amber-500" />
             <span>{showGuide ? 'Hide Guide' : 'What is this?'}</span>
@@ -361,41 +362,30 @@ export default function VpcReachabilityDebugger({
       )}
 
       {/* Compact Segmented Engine Switcher — Calm, Low-Noise UX */}
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-zinc-900 p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setAnalysisEngine('DETERMINISTIC')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-bold cursor-pointer transition-colors ${
-                analysisEngine === 'DETERMINISTIC'
-                  ? 'bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-300 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-              }`}
-            >
-              <Network className="w-3.5 h-3.5 text-amber-500" />
-              <span>Deterministic ($0.00)</span>
-            </button>
-            <button
-              type="button"
-              data-feature-id="VPC_DEBUGGER_AI_ENGINE_BTN"
-              onClick={() => setAnalysisEngine('GEMINI_4')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-bold cursor-pointer transition-colors ${
-                analysisEngine === 'GEMINI_4'
-                  ? 'bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-300 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Gemini 4 LLM</span>
-            </button>
-          </div>
-          <span className="text-[11px] text-zinc-500">
-            {analysisEngine === 'GEMINI_4'
+      <div className="space-y-3">
+        <SegmentedToggle
+          ariaLabel="VPC Debugger Analysis Engine"
+          value={analysisEngine}
+          onChange={setAnalysisEngine}
+          options={[
+            {
+              value: 'DETERMINISTIC',
+              label: 'Deterministic ($0.00)',
+              icon: Network,
+            },
+            {
+              value: 'GEMINI_4',
+              label: 'Gemini 4 LLM',
+              icon: Sparkles,
+              featureId: 'VPC_DEBUGGER_AI_ENGINE_BTN',
+            },
+          ]}
+          hint={
+            analysisEngine === 'GEMINI_4'
               ? 'Includes Cloud NAT, Shared VPC, PSC & OS firewall trap analysis'
-              : 'Live Compute Engine firewall, route & subnet PGA evaluation'}
-          </span>
-        </div>
+              : 'Live Compute Engine firewall, route & subnet PGA evaluation'
+          }
+        />
 
         {analysisEngine === 'GEMINI_4' && (
           <ZeroSniffingWebCryptoEnclaveBar
@@ -410,35 +400,42 @@ export default function VpcReachabilityDebugger({
         )}
       </div>
 
-      {/* Quick Flow Presets */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[10.5px] font-bold text-zinc-500 mr-1">Common Packet Flows:</span>
-        {QUICK_FLOW_PRESETS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => {
-              setSourceIp(p.sourceIp);
-              setProtocol(p.protocol);
-              setPort(p.port);
-              setCheckEgress(p.checkEgress);
-              runTrace({
-                sourceIp: p.sourceIp,
-                protocol: p.protocol,
-                port: p.port,
-                checkEgress: p.checkEgress,
-              });
-            }}
-            className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
-              Number(port) === p.port && sourceIp === p.sourceIp
-                ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
-            }`}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      {/* Collapsible Quick Flow Presets */}
+      <CollapsibleStrip
+        icon={Route}
+        label="Common Packet Flow Presets"
+        count={QUICK_FLOW_PRESETS.length}
+        summary="IAP SSH (22), HTTPS (443), Postgres (5432), MySQL (3306), Health Checks"
+        defaultOpen={false}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          {QUICK_FLOW_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                setSourceIp(p.sourceIp);
+                setProtocol(p.protocol);
+                setPort(p.port);
+                setCheckEgress(p.checkEgress);
+                runTrace({
+                  sourceIp: p.sourceIp,
+                  protocol: p.protocol,
+                  port: p.port,
+                  checkEgress: p.checkEgress,
+                });
+              }}
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+                Number(port) === p.port && sourceIp === p.sourceIp
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                  : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </CollapsibleStrip>
 
       {/* Live Harvested 7d VPC Firewall Denied Packets */}
       {recentDenies && (
@@ -450,7 +447,7 @@ export default function VpcReachabilityDebugger({
             <button
               type="button"
               onClick={() => setRecentDenies(null)}
-              className="text-[10.5px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+              className="text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
             >
               Dismiss
             </button>
@@ -480,7 +477,7 @@ export default function VpcReachabilityDebugger({
                       network: d.vpc || network,
                     });
                   }}
-                  className="w-full text-left p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50 cursor-pointer"
+                  className="w-full text-left p-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50 cursor-pointer"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <span className="font-mono font-bold text-red-600 dark:text-red-400">
@@ -488,7 +485,7 @@ export default function VpcReachabilityDebugger({
                     </span>
                     <span className="text-zinc-500">{String(d.timestamp).slice(0, 19).replace('T', ' ')}</span>
                   </div>
-                  <div className="text-[10px] text-zinc-500">
+                  <div className="text-xs text-zinc-500">
                     VPC: <strong>{d.vpc}</strong> · Dropped by <code className="font-mono">{d.ruleName}</code> ({d.direction})
                   </div>
                 </button>
@@ -502,7 +499,7 @@ export default function VpcReachabilityDebugger({
       <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 space-y-3 text-xs">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div className="md:col-span-3">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">VPC Network</label>
+            <label className="block text-xs font-bold text-zinc-500 mb-1">VPC Network</label>
             <select
               value={network}
               onChange={(e) => setNetwork(e.target.value)}
@@ -518,7 +515,7 @@ export default function VpcReachabilityDebugger({
           </div>
 
           <div className="md:col-span-3">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+            <label className="block text-xs font-bold text-zinc-500 mb-1">
               Source IP / CIDR (or Pick Live Endpoint)
             </label>
             <input
@@ -530,7 +527,7 @@ export default function VpcReachabilityDebugger({
           </div>
 
           <div className="md:col-span-3">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+            <label className="block text-xs font-bold text-zinc-500 mb-1">
               Target IP / CIDR (Live VM / SQL)
             </label>
             <input
@@ -542,7 +539,7 @@ export default function VpcReachabilityDebugger({
           </div>
 
           <div className="md:col-span-1">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Proto</label>
+            <label className="block text-xs font-bold text-zinc-500 mb-1">Proto</label>
             <select
               value={protocol}
               onChange={(e) => setProtocol(e.target.value)}
@@ -555,7 +552,7 @@ export default function VpcReachabilityDebugger({
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Port</label>
+            <label className="block text-xs font-bold text-zinc-500 mb-1">Port</label>
             <input
               type="number"
               disabled={protocol === 'icmp'}
@@ -568,7 +565,7 @@ export default function VpcReachabilityDebugger({
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
           <div className="md:col-span-4">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+            <label className="block text-xs font-bold text-zinc-500 mb-1">
               Quick-Fill Source (IAP / Internet / Live VM)
             </label>
             <select
@@ -614,7 +611,7 @@ export default function VpcReachabilityDebugger({
             </select>
           </div>
           <div className="md:col-span-4">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+            <label className="block text-xs font-bold text-zinc-500 mb-1">
               Quick-Fill Target ({endpoints.length} live discovered)
             </label>
             <select
@@ -663,7 +660,7 @@ export default function VpcReachabilityDebugger({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Source Network Tags (Optional)</label>
+            <label className="block text-xs font-bold text-zinc-500 mb-1">Source Network Tags (Optional)</label>
             <input
               value={sourceTags}
               onChange={(e) => setSourceTags(e.target.value)}
@@ -672,7 +669,7 @@ export default function VpcReachabilityDebugger({
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Target Network Tags (Optional)</label>
+            <label className="block text-xs font-bold text-zinc-500 mb-1">Target Network Tags (Optional)</label>
             <input
               value={destTags}
               onChange={(e) => setDestTags(e.target.value)}
@@ -723,7 +720,7 @@ export default function VpcReachabilityDebugger({
         <div className="space-y-3 text-xs">
           {/* Visual End-to-End Packet Path Strip */}
           <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 overflow-x-auto">
-            <div className="flex items-center gap-2 min-w-[640px] text-[10.5px]">
+            <div className="flex items-center gap-2 min-w-[640px] text-xs">
               {[
                 {
                   label: 'Source',
@@ -780,7 +777,7 @@ export default function VpcReachabilityDebugger({
                             : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200'
                     }`}
                   >
-                    <div className="text-[9.5px] font-bold opacity-75">{node.label}</div>
+                    <div className="text-xs font-bold opacity-75">{node.label}</div>
                     <div className="font-mono font-extrabold truncate">{node.val}</div>
                   </div>
                   {i < arr.length - 1 && (
@@ -794,7 +791,7 @@ export default function VpcReachabilityDebugger({
           {/* Live Subnet & Private Google Access (PGA) Strip */}
           {result.subnetPga?.found && (
             <div
-              className={`p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[11px] ${
+              className={`p-3.5.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[11px] ${
                 result.subnetPga.privateIpGoogleAccess
                   ? 'border-emerald-500/35 bg-emerald-500/[0.05]'
                   : 'border-amber-500/45 bg-amber-500/[0.06]'
@@ -804,11 +801,11 @@ export default function VpcReachabilityDebugger({
                 <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   Target Subnet: <code className="font-mono">{result.subnetPga.name}</code> ({result.subnetPga.region})
                 </span>
-                <code className="font-mono text-[10.5px] text-zinc-600 dark:text-zinc-400">
+                <code className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
                   {result.subnetPga.cidr}
                 </code>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                  className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                     result.subnetPga.privateIpGoogleAccess
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       : 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
@@ -823,7 +820,7 @@ export default function VpcReachabilityDebugger({
                     <button
                       type="button"
                       onClick={() => onRunInShell(result.subnetPga.enablePgaCli)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-xs font-extrabold cursor-pointer"
                     >
                       <Terminal className="w-3 h-3" />
                       <span>Enable PGA in Shell</span>
@@ -832,7 +829,7 @@ export default function VpcReachabilityDebugger({
                   <button
                     type="button"
                     onClick={() => copyText(result.subnetPga.enablePgaCli, 'Enable PGA CLI')}
-                    className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                    className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                   >
                     Copy CLI
                   </button>
@@ -848,7 +845,7 @@ export default function VpcReachabilityDebugger({
                 <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   6-Port Reachability &amp; Exposure Matrix ({result.portMatrix.filter((p) => p.reachable).length} / {result.portMatrix.length} Reachable from {result.input?.sourceIp})
                 </span>
-                <span className="text-[10px] text-zinc-500">Click any port chip to trace its full path</span>
+                <span className="text-[11px] text-zinc-500">Click any port chip to trace its full path</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                 {result.portMatrix.map((pm) => {
@@ -863,7 +860,7 @@ export default function VpcReachabilityDebugger({
                         runTrace({ protocol: pm.protocol, port: pm.port });
                       }}
                       title={`${pm.label} (${pm.port}): ${pm.verdict} via ${pm.ruleName} (priority ${pm.priority})`}
-                      className={`p-2 rounded-lg border text-left cursor-pointer transition-all ${
+                      className={`p-3.5 rounded-lg border text-left cursor-pointer transition-all ${
                         isCurrent
                           ? 'border-amber-500 ring-1 ring-amber-500/40'
                           : pm.reachable
@@ -876,7 +873,7 @@ export default function VpcReachabilityDebugger({
                           :{pm.port}
                         </span>
                         <span
-                          className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                          className={`text-[11px] font-extrabold px-1.5 py-0.5 rounded-full ${
                             pm.reachable
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                               : 'bg-red-500/15 text-red-700 dark:text-red-300'
@@ -885,10 +882,10 @@ export default function VpcReachabilityDebugger({
                           {pm.reachable ? 'OPEN' : 'BLOCKED'}
                         </span>
                       </div>
-                      <div className="text-[10px] font-bold text-zinc-600 dark:text-zinc-400 truncate mt-0.5">
+                      <div className="text-xs font-bold text-zinc-600 dark:text-zinc-400 truncate mt-0.5">
                         {pm.label}
                       </div>
-                      <div className="text-[9.5px] font-mono text-zinc-500 truncate">{pm.ruleName}</div>
+                      <div className="text-xs font-mono text-zinc-500 truncate">{pm.ruleName}</div>
                     </button>
                   );
                 })}
@@ -918,7 +915,7 @@ export default function VpcReachabilityDebugger({
               </div>
               <p className="text-[11.5px] text-zinc-700 dark:text-zinc-300">{result.summary}</p>
             </div>
-            <div className="text-right text-[10.5px] text-zinc-500 shrink-0">
+            <div className="text-right text-xs text-zinc-500 shrink-0">
               <div>Evaluated <strong>{result.liveStats?.totalFirewalls || 0}</strong> live firewalls</div>
               <div>Evaluated <strong>{result.liveStats?.totalRoutes || 0}</strong> live VPC routes</div>
             </div>
@@ -946,7 +943,7 @@ export default function VpcReachabilityDebugger({
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-extrabold text-zinc-900 dark:text-zinc-100">{hop.stage}</span>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-extrabold ${
                         ok
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : 'bg-red-500/15 text-red-700 dark:text-red-300'
@@ -959,7 +956,7 @@ export default function VpcReachabilityDebugger({
                   <div className="text-[11px] font-mono text-zinc-800 dark:text-zinc-200 truncate" title={hop.rule}>
                     {hop.rule}
                   </div>
-                  <div className="text-[10.5px] text-zinc-500">{hop.detail}</div>
+                  <div className="text-xs text-zinc-500">{hop.detail}</div>
                 </button>
               );
             })}
@@ -975,7 +972,7 @@ export default function VpcReachabilityDebugger({
                 <button
                   type="button"
                   onClick={() => setActiveHopIdx(null)}
-                  className="text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                  className="text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                 >
                   Close
                 </button>
@@ -1012,10 +1009,10 @@ export default function VpcReachabilityDebugger({
                         <div>
                           <span className="font-extrabold mr-1.5">{i === 0 ? '[WINNER]' : '[SHADOWED]'}</span>
                           <code className="font-mono font-bold">{m.name}</code>
-                          <span className="ml-1.5 text-[10px] text-zinc-500">priority {m.priority}</span>
+                          <span className="ml-1.5 text-[11px] text-zinc-500">priority {m.priority}</span>
                         </div>
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${
+                          className={`px-1.5 py-0.5 rounded text-[11px] font-extrabold ${
                             m.action === 'ALLOW'
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                               : 'bg-red-500/15 text-red-700 dark:text-red-300'
@@ -1040,7 +1037,7 @@ export default function VpcReachabilityDebugger({
                   <span>Gemini 4 Deep Network-Trap Diagnosis</span>
                 </div>
                 {result.aiAnalysis.ok && (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
                     {result.aiAnalysis.modelUsed}
                   </span>
                 )}
@@ -1064,7 +1061,7 @@ export default function VpcReachabilityDebugger({
 
           {/* Auto-Hardened 0.0.0.0/0 Security Notice */}
           {result.remediation?.hardenedFromOpenInternet && (
-            <div className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-[11px] text-amber-900 dark:text-amber-200 font-semibold">
+            <div className="p-3.5.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-[11px] text-amber-900 dark:text-amber-200 font-semibold">
               Zero-Trust Guardrail: Replaced <code className="font-mono">0.0.0.0/0</code> on sensitive port <code className="font-mono">{result.input?.port}</code> with Google IAP range <code className="font-mono">35.235.240.0/20</code> in generated remediation artifacts.
             </div>
           )}
@@ -1113,13 +1110,13 @@ export default function VpcReachabilityDebugger({
                         <span>{card.title}</span>
                       </span>
                       {card.recommended && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-extrabold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[11px] font-extrabold shrink-0">
                           RECOMMENDED
                         </span>
                       )}
                     </div>
-                    <div className="text-[10.5px] text-zinc-500">{card.subtitle}</div>
-                    <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto max-h-36 whitespace-pre-wrap break-all">
+                    <div className="text-xs text-zinc-500">{card.subtitle}</div>
+                    <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-36 whitespace-pre-wrap break-all">
                       {card.cmd}
                     </pre>
                   </div>
@@ -1128,7 +1125,7 @@ export default function VpcReachabilityDebugger({
                       <button
                         type="button"
                         onClick={() => onRunInShell(card.cmd)}
-                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-amber-500 text-zinc-950 text-[10.5px] font-extrabold cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-amber-500 text-zinc-950 text-xs font-extrabold cursor-pointer"
                       >
                         <Terminal className="w-3 h-3" />
                         <span>Run in Shell</span>
@@ -1143,7 +1140,7 @@ export default function VpcReachabilityDebugger({
                             onShowToast('Downloaded vpc-firewall.tf');
                           }
                         }}
-                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-bold cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold cursor-pointer"
                       >
                         <Download className="w-3 h-3 text-amber-500" />
                         <span>Export .tf</span>
@@ -1152,7 +1149,7 @@ export default function VpcReachabilityDebugger({
                     <button
                       type="button"
                       onClick={() => copyText(card.cmd, card.title)}
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>Copy</span>

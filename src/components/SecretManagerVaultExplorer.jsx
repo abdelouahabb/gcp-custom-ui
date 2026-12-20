@@ -395,7 +395,7 @@ export default function SecretManagerVaultExplorer({
       {/* Top Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold inline-flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold inline-flex items-center gap-1">
             <Key className="w-3 h-3" />
             <span>GOOGLE CLOUD SECRET MANAGER STUDIO</span>
           </span>
@@ -404,7 +404,7 @@ export default function SecretManagerVaultExplorer({
             {dlpVaultedCount} DLP-Vaulted)
           </span>
           {vaultData?.finopsSummary && (
-            <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] text-zinc-600 dark:text-zinc-300 font-bold">
+            <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-300 font-bold">
               Active Versions: {vaultData.finopsSummary.totalEnabledVersions} / 6
               Free Tier
             </span>
@@ -419,7 +419,7 @@ export default function SecretManagerVaultExplorer({
               disabled={rehydratingFile}
               onClick={onRehydrateFileFromSecretManager}
               title="Reads each sm://projects/.../secrets/.../versions/... reference from Secret Manager (:access) and writes the original plaintext keys back into the Cloud Storage file"
-              className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+              className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
             >
               <RotateCcw className="w-3 h-3" />
               <span>
@@ -434,7 +434,7 @@ export default function SecretManagerVaultExplorer({
             type="button"
             data-feature-id="SM_EXPLORER_CREATE_TOGGLE_BTN"
             onClick={() => setShowCreateForm((v) => !v)}
-            className={`px-3 py-1 rounded text-[10.5px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 border ${
+            className={`px-3 py-1 rounded text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 border ${
               showCreateForm
                 ? 'bg-blue-600 text-white border-blue-500'
                 : 'bg-zinc-100 dark:bg-[#1a2130] text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-[#323d56]'
@@ -449,7 +449,7 @@ export default function SecretManagerVaultExplorer({
             data-feature-id="SM_EXPLORER_REFRESH_BTN"
             disabled={loading}
             onClick={() => fetchSecretsInventory(false)}
-            className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+            className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
           >
             <RefreshCw
               className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`}
@@ -462,7 +462,7 @@ export default function SecretManagerVaultExplorer({
               type="button"
               data-feature-id="SM_EXPLORER_CLOSE_BTN"
               onClick={onClose}
-              className="px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-700 dark:text-zinc-300 text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1"
+              className="px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
             >
               <X className="w-3 h-3" />
               <span>Close</span>
@@ -478,7 +478,7 @@ export default function SecretManagerVaultExplorer({
           className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-end gap-2"
         >
           <div className="flex-1 min-w-[180px]">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+            <label className="block text-xs font-bold text-zinc-500 mb-1">
               Secret ID (projects/{activeSecretProject}/secrets/...)
             </label>
             <input
@@ -490,7 +490,7 @@ export default function SecretManagerVaultExplorer({
             />
           </div>
           <div className="flex-1 min-w-[220px]">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+            <label className="block text-xs font-bold text-zinc-500 mb-1">
               Initial Secret Payload (Version 1)
             </label>
             <input
@@ -531,7 +531,7 @@ export default function SecretManagerVaultExplorer({
             aria-selected={filterMode === 'ALL'}
             data-feature-id="SM_EXPLORER_FILTER_ALL_BTN"
             onClick={() => setFilterMode('ALL')}
-            className={`px-2.5 py-1 rounded-[6px] text-[10.5px] font-bold cursor-pointer ${
+            className={`px-2.5 py-1 rounded-[6px] text-xs font-bold cursor-pointer ${
               filterMode === 'ALL'
                 ? 'bg-blue-600 text-white shadow-sm'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -545,7 +545,7 @@ export default function SecretManagerVaultExplorer({
             aria-selected={filterMode === 'DLP_VAULTED'}
             data-feature-id="SM_EXPLORER_FILTER_DLP_BTN"
             onClick={() => setFilterMode('DLP_VAULTED')}
-            className={`px-2.5 py-1 rounded-[6px] text-[10.5px] font-bold cursor-pointer ${
+            className={`px-2.5 py-1 rounded-[6px] text-xs font-bold cursor-pointer ${
               filterMode === 'DLP_VAULTED'
                 ? 'bg-blue-600 text-white shadow-sm'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -644,7 +644,7 @@ export default function SecretManagerVaultExplorer({
                 )}
                 {(isDeletingKey || isShreddedKey) && (
                   <div
-                    className={`px-2.5 py-1.5 rounded flex items-center justify-between gap-2 text-[10.5px] font-bold border ${
+                    className={`px-2.5 py-1.5 rounded flex items-center justify-between gap-2 text-xs font-bold border ${
                       isShreddedKey
                         ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
                         : 'bg-red-500/15 border-red-500/35 text-red-700 dark:text-red-300'
@@ -662,7 +662,7 @@ export default function SecretManagerVaultExplorer({
                           : `DELETING SECRET KEY "${primaryKeyTitle}" & ALL VERSIONS FROM SECRET MANAGER...`}
                       </span>
                     </div>
-                    <code className="text-[9.5px] opacity-80 shrink-0">
+                    <code className="text-xs opacity-80 shrink-0">
                       DELETE /v1/projects/{activeSecretProject}/secrets/{sid}
                     </code>
                   </div>
@@ -684,31 +684,31 @@ export default function SecretManagerVaultExplorer({
                         {primaryKeyTitle}
                       </span>
                       {isDeletingKey && (
-                        <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9.5px] font-extrabold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[11px] font-extrabold shrink-0">
                           DELETING KEY...
                         </span>
                       )}
                       {isShreddedKey && (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-extrabold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold shrink-0">
                           DELETED
                         </span>
                       )}
                       {isDlpVaulted && (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold shrink-0">
                           DLP VAULTED
                           {sec.labels?.['source-bucket']
                             ? ` · gs://${sec.labels['source-bucket']}`
                             : ''}
                         </span>
                       )}
-                      <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-[9.5px] text-zinc-600 dark:text-zinc-300 font-bold shrink-0">
+                      <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-300 font-bold shrink-0">
                         {sec.enabledVersionsCount || 0} Enabled ·{' '}
                         {sec.disabledVersionsCount || 0} Disabled ·{' '}
                         {sec.replicationPolicy}
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center gap-1.5 min-w-0 text-[10px] text-zinc-500">
-                      <span className="text-[9px] uppercase text-zinc-400 shrink-0">
+                    <div className="mt-1 flex items-center gap-1.5 min-w-0 text-xs text-zinc-500">
+                      <span className="text-[11px] uppercase text-zinc-400 shrink-0">
                         Secret ID:
                       </span>
                       <code
@@ -727,7 +727,7 @@ export default function SecretManagerVaultExplorer({
                       disabled={busyKey === `peek-${sid}:latest`}
                       onClick={() => handlePeekSecretVersion(sid, 'latest')}
                       title="Access and reveal the decrypted secret payload from Google Cloud Secret Manager (:access)"
-                      className={`w-[114px] h-7 px-2 rounded text-[10px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap disabled:opacity-50 border ${
+                      className={`w-[114px] h-7 px-2 rounded text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap disabled:opacity-50 border ${
                         peekEntry?.showPlaintext
                           ? 'bg-blue-600 text-white border-blue-500'
                           : 'bg-zinc-100 dark:bg-[#1a2130] text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-[#323d56]'
@@ -764,7 +764,7 @@ export default function SecretManagerVaultExplorer({
                         }))
                       }
                       title="Mint a new SecretVersion (:addVersion) and optionally disable old versions ($0.00/mo)"
-                      className={`w-[84px] h-7 px-2 rounded text-[10px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap border ${
+                      className={`w-[84px] h-7 px-2 rounded text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap border ${
                         rotEditor.open
                           ? 'bg-blue-600 text-white border-blue-500'
                           : 'bg-zinc-100 dark:bg-[#1a2130] hover:bg-zinc-200 dark:hover:bg-[#242e42] text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-[#323d56]'
@@ -784,7 +784,7 @@ export default function SecretManagerVaultExplorer({
                           `Copied ${smUri} to clipboard!`
                         )
                       }
-                      className="w-[72px] h-7 px-2 rounded bg-white dark:bg-[#1a2130] border border-zinc-200 dark:border-[#323d56] text-zinc-800 dark:text-zinc-100 text-[10px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap"
+                      className="w-[72px] h-7 px-2 rounded bg-white dark:bg-[#1a2130] border border-zinc-200 dark:border-[#323d56] text-zinc-800 dark:text-zinc-100 text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap"
                     >
                       {copiedKey === `uri-${sid}` ? (
                         <Check className="w-3 h-3 text-emerald-500 shrink-0" />
@@ -800,9 +800,9 @@ export default function SecretManagerVaultExplorer({
                       disabled={isDeletingKey || isShreddedKey}
                       onClick={() => handleDeleteSecret(sid)}
                       title={`Delete secret "${sid}" and all of its versions from Google Cloud Secret Manager (protected by confirmation modal)`}
-                      className={`w-[86px] h-7 px-2 rounded text-[10px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap border transition-all ${
+                      className={`w-[86px] h-7 px-2 rounded text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap border transition-all ${
                         isShreddedKey
-                          ? 'bg-emerald-600 text-white border-emerald-500'
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                           : isDeletingKey
                           ? 'bg-red-600 text-white border-red-500'
                           : 'bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/30'
@@ -830,9 +830,9 @@ export default function SecretManagerVaultExplorer({
 
                 {/* Revealed Secret Value Box */}
                 {peekEntry && (
-                  <div className="p-2.5 rounded-lg bg-zinc-900 text-zinc-100 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div className="p-3.5.5 rounded-lg bg-zinc-900 text-zinc-100 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <div className="flex items-center gap-2 flex-wrap break-all">
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
                         DECRYPTED PAYLOAD (v{peekEntry.version})
                       </span>
                       <code className="text-emerald-400 font-bold">
@@ -841,7 +841,7 @@ export default function SecretManagerVaultExplorer({
                           : peekEntry.maskedPreview}
                       </code>
                       {peekEntry.dataCrc32c && (
-                        <span className="text-[10px] text-zinc-400">
+                        <span className="text-[11px] text-zinc-400">
                           (CRC32C: {peekEntry.dataCrc32c})
                         </span>
                       )}
@@ -856,7 +856,7 @@ export default function SecretManagerVaultExplorer({
                           `Copied decrypted secret value for ${sid}!`
                         )
                       }
-                      className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                      className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                     >
                       <Copy className="w-2.5 h-2.5" />
                       <span>Copy Secret Value</span>
@@ -866,7 +866,7 @@ export default function SecretManagerVaultExplorer({
 
                 {/* Inline Secret Rotation Bar */}
                 {rotEditor.open && (
-                  <div className="p-2.5 rounded-lg bg-blue-500/5 border border-blue-500/30 space-y-2">
+                  <div className="p-3.5.5 rounded-lg bg-blue-500/5 border border-blue-500/30 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-blue-700 dark:text-blue-300 text-[11px]">
                         Rotate Secret &amp; Mint New Version (
@@ -877,7 +877,7 @@ export default function SecretManagerVaultExplorer({
                         type="button"
                         data-feature-id="SM_EXPLORER_GEN_CRYPTO_KEY_BTN"
                         onClick={() => handleGenerateRandomCryptoValue(sid)}
-                        className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-[#1a2130] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#323d56] text-[10px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-[#1a2130] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#323d56] text-xs font-bold cursor-pointer"
                       >
                         Generate 256-Bit Crypto Key
                       </button>
@@ -898,7 +898,7 @@ export default function SecretManagerVaultExplorer({
                         placeholder="Enter new rotated secret value..."
                         className="flex-1 min-w-[220px] h-8 px-2.5 rounded bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs"
                       />
-                      <label className="inline-flex items-center gap-1.5 text-[10.5px] text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={rotEditor.disableOld !== false}
@@ -932,7 +932,7 @@ export default function SecretManagerVaultExplorer({
                 {/* Versions Table */}
                 {Array.isArray(sec.versions) && sec.versions.length > 0 && (
                   <div className="overflow-x-auto rounded border border-zinc-200 dark:border-zinc-800">
-                    <table className="w-full text-left text-[10px]">
+                    <table className="w-full text-left text-xs">
                       <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500 uppercase">
                         <tr>
                           <th className="px-2 py-1">Version</th>
@@ -959,7 +959,7 @@ export default function SecretManagerVaultExplorer({
                               </td>
                               <td className="px-2 py-1">
                                 <span
-                                  className={`px-1.5 py-0.5 rounded font-bold text-[9.5px] ${
+                                  className={`px-1.5 py-0.5 rounded font-bold text-[11px] ${
                                     isEnabled
                                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
                                       : isDisabled

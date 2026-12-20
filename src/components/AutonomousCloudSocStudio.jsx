@@ -1292,23 +1292,23 @@ Format your response with clear Markdown headings:${
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-300 text-[10px] font-extrabold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-blue-500/20 border border-blue-400/40 text-blue-300 text-[11px] font-extrabold">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>WAVE 16 · 20-PILLAR AUTONOMOUS GOOGLE CLOUD ZERO-TRUST SOC &amp; PURPLE-TEAM SOAR WAR-ROOM</span>
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
                 100% REAL GCP REST APIs · $0.00/MO SIEM LICENSE TAX
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-bold">
                 12-Invariant Guardian: {selfHealingGuardian.invariantsPassedCount}/{selfHealingGuardian.totalInvariantsCount} ({selfHealingGuardian.complianceScorePct}%)
               </span>
               {healthAndDriftBridge?.merkleSnapshot?.merkleRootShort && (
-                <span className="px-2 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-300 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-blue-500/20 border border-blue-400/40 text-blue-300 text-[11px] font-bold">
                   Health &amp; Drift Merkle: {healthAndDriftBridge.merkleSnapshot.merkleRootShort}
                 </span>
               )}
               {summary.canaryHitsCount > 0 && (
-                <span className="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold animate-pulse">
+                <span className="px-2.5 py-0.5 rounded bg-red-600 text-white text-[11px] font-extrabold animate-pulse">
                   CANARY TRIPWIRE HIT ({summary.canaryHitsCount}) · ACTIVE INTRUSION ALERT
                 </span>
               )}
@@ -1355,9 +1355,9 @@ Format your response with clear Markdown headings:${
             <button
               type="button"
               onClick={() => setShowGitOpsBridge((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-extrabold transition-colors cursor-pointer border ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer border ${
                 showGitOpsBridge
-                  ? 'bg-blue-600 border-blue-400 text-white'
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-200'
                   : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-200'
               }`}
               title="Inspect live Terraform HCL git diff generated from your Cloud SOC SOAR actions"
@@ -1427,10 +1427,10 @@ Format your response with clear Markdown headings:${
 
         {/* Active VPC & Firewall Perimeter Triage Context Banner (when seeded from VPC Networks & Firewalls Studio) */}
         {initialSocSeed && (
-          <div className="p-3.5 rounded-xl bg-gradient-to-r from-blue-500/15 via-indigo-500/15 to-emerald-500/15 border border-blue-400/50 space-y-2.5">
+          <div className="p-4 rounded-xl bg-zinc-900/95 border border-blue-500/40 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-blue-500/40 bg-blue-500/15 text-blue-300 text-[11px] font-bold uppercase">
                   <Shield className="w-3 h-3 shrink-0" />
                   <span>VPC &harr; Cloud SOC Live Perimeter Handoff</span>
                 </span>
@@ -1443,13 +1443,13 @@ Format your response with clear Markdown headings:${
                   </span>
                 )}
                 {initialSocSeed.vpcName && (
-                  <span className="px-2 py-0.5 rounded-full bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-[10px]">
+                  <span className="px-2 py-0.5 rounded bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-[11px]">
                     vpc:{initialSocSeed.vpcName}
                   </span>
                 )}
                 {initialSocSeed.action && (
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                       initialSocSeed.action === 'DENY'
                         ? 'bg-red-500/25 text-red-300 border border-red-500/40'
                         : 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40'
@@ -1476,10 +1476,10 @@ Format your response with clear Markdown headings:${
                 <button
                   type="button"
                   onClick={() => setActivePillar('TOXIC_GRAPH')}
-                  className={`px-2.5 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${
                     activePillar === 'TOXIC_GRAPH'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-zinc-900 hover:bg-zinc-800 text-blue-300 border border-blue-500/40'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-200'
+                      : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-700 hover:border-amber-500/40'
                   }`}
                 >
                   Pillar 02: Toxic Attack Path
@@ -1499,7 +1499,7 @@ Format your response with clear Markdown headings:${
                           }
                         )
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                     >
                       <Lock className="w-3 h-3 shrink-0" />
                       <span>Lock {initialSocSeed.ruleName} to IAP (35.235.240.0/20)</span>
@@ -1508,10 +1508,10 @@ Format your response with clear Markdown headings:${
                 <button
                   type="button"
                   onClick={() => setActivePillar('DNS_EGRESS_KMS_FORENSICS')}
-                  className={`px-2.5 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${
                     activePillar === 'DNS_EGRESS_KMS_FORENSICS'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-zinc-900 hover:bg-zinc-800 text-emerald-300 border border-emerald-500/40'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-200'
+                      : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-700 hover:border-amber-500/40'
                   }`}
                 >
                   Pillar 17: VPC Egress &amp; PGA
@@ -1541,7 +1541,7 @@ Format your response with clear Markdown headings:${
                     );
                   }}
                   disabled={aiLoading}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <Sparkles className="w-3 h-3 shrink-0" />
                   <span>Gemini SOC Triage</span>
@@ -1555,7 +1555,7 @@ Format your response with clear Markdown headings:${
                       vpcName: initialSocSeed.vpcName,
                     })
                   }
-                  className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-[10px] font-extrabold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-extrabold cursor-pointer"
                 >
                   &larr; Return to VPC Studio
                 </button>
@@ -1563,7 +1563,7 @@ Format your response with clear Markdown headings:${
                   <button
                     type="button"
                     onClick={onClearSocSeed}
-                    className="inline-flex items-center justify-center px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white text-[10px] cursor-pointer"
+                    className="inline-flex items-center justify-center px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white text-xs cursor-pointer"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -1578,13 +1578,13 @@ Format your response with clear Markdown headings:${
           <div className="p-3.5 rounded-xl bg-zinc-900/95 border border-blue-500/40 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 text-[10px] font-extrabold uppercase">
+                <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 text-[11px] font-extrabold uppercase">
                   Health &amp; Drift &harr; Cloud SOC Bidirectional Bridge
                 </span>
                 <span className="text-xs font-bold text-white">
                   SOAR Containment &rarr; Live Terraform HCL (<code className="px-1 py-0.5 rounded bg-zinc-800 font-mono text-[0.92em]">git diff main.tf</code> + <code className="px-1 py-0.5 rounded bg-zinc-800 font-mono text-[0.92em]">imports.tf</code>)
                 </span>
-                <span className="text-[10px] text-zinc-400">
+                <span className="text-[11px] text-zinc-400">
                   {healthAndDriftBridge.flightMutationsCount} Flight Mutation
                   {healthAndDriftBridge.flightMutationsCount === 1 ? '' : 's'} ·{' '}
                   {healthAndDriftBridge.snapshotsHistoryCount} Merkle State Snapshot
@@ -1596,10 +1596,10 @@ Format your response with clear Markdown headings:${
                 <button
                   type="button"
                   onClick={() => setGitOpsTab('DIFF')}
-                  className={`px-2.5 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
                     gitOpsTab === 'DIFF'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-zinc-800 text-zinc-400 hover:text-white'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-200'
+                      : 'border-zinc-700 bg-zinc-800 text-zinc-400 hover:text-white'
                   }`}
                 >
                   git diff main.tf
@@ -1607,10 +1607,10 @@ Format your response with clear Markdown headings:${
                 <button
                   type="button"
                   onClick={() => setGitOpsTab('IMPORTS')}
-                  className={`px-2.5 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
                     gitOpsTab === 'IMPORTS'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-zinc-800 text-zinc-400 hover:text-white'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-200'
+                      : 'border-zinc-700 bg-zinc-800 text-zinc-400 hover:text-white'
                   }`}
                 >
                   imports.tf (Terraform 1.5+)
@@ -1630,7 +1630,7 @@ Format your response with clear Markdown headings:${
                       } to clipboard!`,
                     });
                   }}
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                 >
                   Copy HCL
                 </button>
@@ -1638,7 +1638,7 @@ Format your response with clear Markdown headings:${
                   <button
                     type="button"
                     onClick={() => onNavigateTab('SOVEREIGN_STUDIO')}
-                    className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-blue-300 text-[10px] font-extrabold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-blue-300 text-xs font-extrabold cursor-pointer"
                   >
                     Open SHA-256 Time-Machine &rarr;
                   </button>
@@ -1657,7 +1657,7 @@ Format your response with clear Markdown headings:${
         {/* 5 Live SOC KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               1. Autonomous SOC Posture Grade
             </div>
             <div
@@ -1671,13 +1671,13 @@ Format your response with clear Markdown headings:${
             >
               {summary.socPostureScore}/100 · {summary.socGrade}
             </div>
-            <div className="text-[10px] text-zinc-500 mt-0.5 truncate">
+            <div className="text-xs text-zinc-500 mt-0.5 truncate">
               SHA-256: {String(attestation.stateSha256 || '').slice(0, 16) || 'pending'}...
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               2. Behavioral Kill-Chains ({lookbackHours}h)
             </div>
             <div
@@ -1687,13 +1687,13 @@ Format your response with clear Markdown headings:${
             >
               {summary.killChainsCount} Chains ({summary.criticalChainsCount} High/Crit)
             </div>
-            <div className="text-[10px] text-zinc-500 mt-0.5">
+            <div className="text-xs text-zinc-500 mt-0.5">
               {summary.auditEventsCount} live cloudaudit events correlated
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               3. Toxic Attack-Path Combinations
             </div>
             <div
@@ -1703,13 +1703,13 @@ Format your response with clear Markdown headings:${
             >
               {summary.toxicCombinationsCount} Toxic / {summary.totalWorkloadsInspected} Workloads
             </div>
-            <div className="text-[10px] text-zinc-500 mt-0.5">
+            <div className="text-xs text-zinc-500 mt-0.5">
               Public Ingress &times; High-Priv SA &times; Data
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               4. Supply-Chain & .json SA Keys
             </div>
             <div
@@ -1719,13 +1719,13 @@ Format your response with clear Markdown headings:${
             >
               {summary.userManagedSaKeysCount} User .json Keys · {summary.supplyChainFindingsCount} Containers
             </div>
-            <div className="text-[10px] text-zinc-500 mt-0.5">
+            <div className="text-xs text-zinc-500 mt-0.5">
               Checks @sha256 digests &amp; secretKeyRef pins
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs text-zinc-400">
               5. $0/mo Active Canary Deception Grid
             </div>
             <div
@@ -1737,7 +1737,7 @@ Format your response with clear Markdown headings:${
             >
               {summary.deployedCanariesCount}/3 Armed · {summary.canaryHitsCount} Tripwire Hits
             </div>
-            <div className="text-[10px] text-zinc-500 mt-0.5">
+            <div className="text-xs text-zinc-500 mt-0.5">
               {summary.activeQuarantineRulesCount} active /32 IP quarantine rule(s)
             </div>
           </div>
@@ -1757,7 +1757,7 @@ Format your response with clear Markdown headings:${
                 key={lens.id}
                 type="button"
                 onClick={() => setSocLens(lens.id)}
-                className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
+                className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
                   socLens === lens.id
                     ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
                     : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
@@ -1846,7 +1846,7 @@ Format your response with clear Markdown headings:${
           <button
             type="button"
             onClick={() => setStatusBanner(null)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[11px] font-bold cursor-pointer shrink-0"
           >
             <X className="w-3 h-3 shrink-0" />
             <span>Dismiss</span>
@@ -1931,7 +1931,7 @@ Format your response with clear Markdown headings:${
                   {activeQuarantineRules.map((r) => (
                     <div
                       key={r.name}
-                      className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-xs"
+                      className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-red-500/10 border border-red-500/30 text-xs"
                     >
                       <span className="font-bold text-red-600 dark:text-red-300">
                         {r.name}
@@ -1950,7 +1950,7 @@ Format your response with clear Markdown headings:${
                               .trim(),
                           })
                         }
-                        className="px-1.5 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-[10px] text-blue-600 dark:text-blue-300 font-bold cursor-pointer"
+                        className="px-1.5 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-[11px] text-blue-600 dark:text-blue-300 font-bold cursor-pointer"
                       >
                         Inspect in VPC &rarr;
                       </button>
@@ -1963,7 +1963,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                        className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         Unblock
                       </button>
@@ -2025,7 +2025,7 @@ Format your response with clear Markdown headings:${
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                            className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                               chain.hasCanaryHit
                                 ? 'bg-red-600 text-white'
                                 : chain.severityLevel === 'CRITICAL'
@@ -2039,7 +2039,7 @@ Format your response with clear Markdown headings:${
                           </span>
                           {exp?.actorBadgeLabel && (
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                              className={`px-2 py-0.5 rounded text-[11px] font-extrabold border ${
                                 exp.actorClassification === 'PURPLE_TEAM_SIMULATION'
                                   ? 'bg-blue-500/20 text-blue-600 dark:text-blue-300 border-blue-500/40'
                                   : exp.actorClassification ===
@@ -2057,7 +2057,7 @@ Format your response with clear Markdown headings:${
                           <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
                             {chain.principalEmail}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px]">
                             IP: {chain.callerIp}
                           </span>
                           <span className="text-[11px] text-zinc-500">
@@ -2126,7 +2126,7 @@ Format your response with clear Markdown headings:${
                         {(chain.tactics || []).map((t) => (
                           <span
                             key={t}
-                            className="px-1.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px]"
+                            className="px-1.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px]"
                           >
                             {t}
                           </span>
@@ -2148,7 +2148,7 @@ Format your response with clear Markdown headings:${
                                 {chain.riskScore}/100)?
                               </span>
                             </div>
-                            <span className="text-[10px] text-zinc-500">
+                            <span className="text-[11px] text-zinc-500">
                               User-Agent: {chain.userAgent}
                             </span>
                           </div>
@@ -2159,7 +2159,7 @@ Format your response with clear Markdown headings:${
                           </div>
 
                           {/* 2. Exact Mathematical Risk Formula */}
-                          <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-700 dark:text-zinc-300">
+                          <div className="p-3.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-700 dark:text-zinc-300">
                             <span className="font-extrabold text-blue-600 dark:text-blue-400">
                               Risk Score Math:{' '}
                             </span>
@@ -2170,28 +2170,28 @@ Format your response with clear Markdown headings:${
                           {Array.isArray(exp.whyFlaggedReasons) &&
                             exp.whyFlaggedReasons.length > 0 && (
                               <div className="space-y-1.5">
-                                <div className="text-[10px] font-extrabold uppercase text-zinc-400">
+                                <div className="text-[11px] font-extrabold uppercase text-zinc-400">
                                   Triggered API Methods &amp; Security Impact Breakdown:
                                 </div>
                                 {exp.whyFlaggedReasons.map((reason, idx) => (
                                   <div
                                     key={`${reason.methodName}-${idx}`}
-                                    className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-1"
+                                    className="p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-1"
                                   >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                       <div className="flex items-center gap-2 flex-wrap">
-                                        <span className="px-1.5 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-300 text-[10px] font-extrabold">
+                                        <span className="px-1.5 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-300 text-[11px] font-extrabold">
                                           +{reason.riskPoints} pts · {reason.tactic}
                                         </span>
                                         <span className="font-extrabold text-zinc-900 dark:text-white">
                                           {reason.methodName}
                                         </span>
-                                        <span className="text-[10px] text-zinc-500">
+                                        <span className="text-[11px] text-zinc-500">
                                           (&times;{reason.count} call
                                           {reason.count === 1 ? '' : 's'})
                                         </span>
                                       </div>
-                                      <span className="text-[10px] text-zinc-400 truncate max-w-xs">
+                                      <span className="text-[11px] text-zinc-400 truncate max-w-xs">
                                         Target: {reason.sampleResource}
                                       </span>
                                     </div>
@@ -2205,7 +2205,7 @@ Format your response with clear Markdown headings:${
 
                           {/* 4. Security Verdict & Recommended Operator Action */}
                           <div
-                            className={`p-2.5 rounded-lg border text-[11px] leading-relaxed ${
+                            className={`p-3.5.5 rounded-lg border text-[11px] leading-relaxed ${
                               exp.actorClassification === 'PURPLE_TEAM_SIMULATION'
                                 ? 'bg-blue-500/10 border-blue-500/30 text-blue-800 dark:text-blue-200'
                                 : exp.actorClassification ===
@@ -2221,12 +2221,12 @@ Format your response with clear Markdown headings:${
                           {Array.isArray(exp.forensicTimeline) &&
                             exp.forensicTimeline.length > 0 && (
                               <div className="pt-1 space-y-1">
-                                <div className="text-[10px] font-extrabold uppercase text-zinc-400">
+                                <div className="text-[11px] font-extrabold uppercase text-zinc-400">
                                   Correlated Cloud Audit Event Evidence ({exp.forensicTimeline.length}{' '}
                                   of {chain.eventsCount} calls):
                                 </div>
                                 <div className="overflow-x-auto">
-                                  <table className="w-full text-left text-[10px] border-collapse">
+                                  <table className="w-full text-left text-xs border-collapse">
                                     <thead>
                                       <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-400">
                                         <th className="py-1 pr-2">UTC Timestamp</th>
@@ -2317,13 +2317,13 @@ Format your response with clear Markdown headings:${
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
                       {isSeedFocused && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-600 text-white text-[11px] font-extrabold">
                           <Target className="w-3 h-3 shrink-0" />
                           <span>FOCUSED FROM VPC STUDIO</span>
                         </span>
                       )}
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           isToxic
                             ? 'bg-red-600 text-white'
                             : item.severity === 'MEDIUM'
@@ -2402,24 +2402,24 @@ Format your response with clear Markdown headings:${
 
                   {/* 3-Vector Attack Path Row */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
-                    <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                      <div className="text-[10px] text-zinc-400">
+                    <div className="p-3.5.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                      <div className="text-xs text-zinc-400">
                         Vector 1 · Network Ingress
                       </div>
                       <div className="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                         {item.vector1Ingress}
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                      <div className="text-[10px] text-zinc-400">
+                    <div className="p-3.5.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                      <div className="text-xs text-zinc-400">
                         Vector 2 · Runtime Identity &amp; Scope
                       </div>
                       <div className="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5 truncate">
                         {item.vector2Identity}
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                      <div className="text-[10px] text-zinc-400">
+                    <div className="p-3.5.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                      <div className="text-xs text-zinc-400">
                         Vector 3 · Reachable Crown Jewels
                       </div>
                       <div className="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
@@ -2461,7 +2461,7 @@ Format your response with clear Markdown headings:${
                         {sa.email}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                           sa.userManagedKeysCount > 0
                             ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
                             : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
@@ -2474,7 +2474,7 @@ Format your response with clear Markdown headings:${
                       <button
                         type="button"
                         onClick={() => setActivePillar('WIF_IDENTITY_FREEZE')}
-                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer"
+                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                       >
                         Manage SA Freeze (:disable)
                       </button>
@@ -2486,7 +2486,7 @@ Format your response with clear Markdown headings:${
                               `gcloud iam service-accounts keys list --iam-account=${sa.email} --project=${projectId}`
                             )
                           }
-                          className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                         >
                           Audit Keys CLI
                         </button>
@@ -2499,7 +2499,7 @@ Format your response with clear Markdown headings:${
                       {sa.keys.map((k) => (
                         <div
                           key={k.keyId}
-                          className="p-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+                          className="p-3.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
                         >
                           <div>
                             <span className="font-bold text-zinc-800 dark:text-zinc-200">
@@ -2521,7 +2521,7 @@ Format your response with clear Markdown headings:${
                                 })
                               }
                               disabled={Boolean(actionBusy)}
-                              className="px-2.5 py-1 rounded border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                              className="px-2.5 py-1 rounded border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold cursor-pointer disabled:opacity-50"
                             >
                               Disable .json Key
                             </button>
@@ -2549,7 +2549,7 @@ Format your response with clear Markdown headings:${
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                           w.posture === 'SLSA_HARDENED'
                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
                             : 'bg-amber-500/20 text-amber-600 dark:text-amber-300'
@@ -2578,7 +2578,7 @@ Format your response with clear Markdown headings:${
                         })
                       }
                       disabled={Boolean(actionBusy)}
-                      className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                      className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       Enforce Binary Auth
                     </button>
@@ -2590,7 +2590,7 @@ Format your response with clear Markdown headings:${
                             `gcloud run services describe ${w.serviceName} --region=${w.region} --project=${projectId} --format="value(spec.template.spec.containers[0].image)"`
                           )
                         }
-                        className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                       >
                         Inspect Image CLI
                       </button>
@@ -2674,7 +2674,7 @@ Format your response with clear Markdown headings:${
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                         c.deployed
                           ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40'
                           : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'
@@ -2695,7 +2695,7 @@ Format your response with clear Markdown headings:${
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     {c.costExplanation}
                   </p>
-                  <p className="text-[10px] text-zinc-500">
+                  <p className="text-xs text-zinc-500">
                     {c.detectionSignal}
                   </p>
                 </div>
@@ -2846,7 +2846,7 @@ Format your response with clear Markdown headings:${
                       </span>
                       <span
                         data-feature-id="SOC_AI_PATH_A_VERTEX_CARD"
-                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           socData?.aiCommanderStatus?.vertexAiApiEnabled
                             ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
                             : 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
@@ -2919,7 +2919,7 @@ Format your response with clear Markdown headings:${
                       </span>
                       <span
                         data-feature-id="SOC_AI_PATH_B_ENCLAVE_CARD"
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           browserSocVaultMeta.configured ||
                           socData?.aiCommanderStatus?.aiStudioVaultConfigured ||
                           aiBriefing?.aiCommanderStatus?.aiStudioVaultConfigured
@@ -2963,7 +2963,7 @@ Format your response with clear Markdown headings:${
                         data-feature-id="SOC_AI_CLEAR_KEY_BTN"
                         onClick={handleClearAiStudioKey}
                         disabled={aiKeySaving}
-                        className="px-2 py-0.5 rounded bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-300 border border-red-500/30 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-300 border border-red-500/30 text-[11px] font-bold cursor-pointer"
                       >
                         Clear Key
                       </button>
@@ -3030,10 +3030,10 @@ Format your response with clear Markdown headings:${
                     data-feature-id="ANTI_SNIFFING_MODE2_RSA_OAEP_VAULT"
                     onClick={() => setAiTransportMode('RSA_OAEP_SERVER_VAULT')}
                     title="Mode 2 (Asymmetric Wire Envelope): Browser encrypts your API key with the Node.js server's ephemeral 2048-bit RSA-OAEP-SHA256 public key BEFORE sending over HTTP, then the server re-seals it in an AES-256-GCM RAM Vault. Packet sniffers on localhost only see 256 bytes of RSA ciphertext!"
-                    className={`px-3 py-1.5 rounded-md text-[11px] font-bold border transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                       aiTransportMode === 'RSA_OAEP_SERVER_VAULT'
-                        ? 'bg-blue-600 text-white border-blue-400 shadow-sm'
-                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:border-blue-500/50'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500 shadow-sm'
+                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/50'
                     }`}
                   >
                     Mode 2: Browser RSA-OAEP-256 Ciphertext → Server AES-256-GCM RAM (
@@ -3070,7 +3070,7 @@ Format your response with clear Markdown headings:${
                 </button>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] uppercase tracking-wider text-zinc-400">
+                <span className="text-[11px] uppercase tracking-wider text-zinc-400">
                   Quick Forensic Prompts:
                 </span>
                 {[
@@ -3110,7 +3110,7 @@ Format your response with clear Markdown headings:${
                         handleRunAiCommander(preset.focus, preset.q);
                       }}
                       disabled={aiLoading}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 hover:bg-blue-500/10 border border-zinc-200 dark:border-zinc-700 text-[10px] text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 hover:bg-blue-500/10 border border-zinc-200 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer"
                     >
                       <PresetIcon className="w-3 h-3 shrink-0" />
                       <span>{preset.label}</span>
@@ -3126,7 +3126,7 @@ Format your response with clear Markdown headings:${
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       data-feature-id="SOC_AI_PROVENANCE_BADGE"
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-extrabold text-[10px] ${
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-extrabold text-[11px] ${
                         aiBriefing.isLiveLlm
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                           : 'bg-red-500/20 text-red-300 border border-red-500/40'
@@ -3154,7 +3154,7 @@ Format your response with clear Markdown headings:${
                       </span>
                     )}
                     {aiBriefing.tokenUsage && (
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[11px]">
                         Tokens: {aiBriefing.tokenUsage.promptTokens} in +{' '}
                         {aiBriefing.tokenUsage.outputTokens} out ={' '}
                         {aiBriefing.tokenUsage.totalTokens} total
@@ -3175,7 +3175,7 @@ Format your response with clear Markdown headings:${
                     </div>
                     {Array.isArray(aiBriefing.diagnostics) &&
                       aiBriefing.diagnostics.length > 0 && (
-                        <ul className="list-disc list-inside space-y-0.5 text-[10px] text-red-100/90">
+                        <ul className="list-disc list-inside space-y-0.5 text-xs text-red-100/90">
                           {aiBriefing.diagnostics.map((d, idx) => (
                             <li key={idx} className="break-all">
                               {d}
@@ -3183,7 +3183,7 @@ Format your response with clear Markdown headings:${
                           ))}
                         </ul>
                       )}
-                    <div className="pt-1 text-[10px] text-emerald-300 font-bold">
+                    <div className="pt-1 text-xs text-emerald-300 font-bold">
                       &rarr; Enable Vertex AI API above (Keyless OAuth2) or seal a Google AI Studio key (<code className="px-1 py-0.5 rounded bg-zinc-800 font-mono text-[0.92em]">AIzaSy...</code>) to run real Gemini inference.
                     </div>
                   </div>
@@ -3227,7 +3227,7 @@ Format your response with clear Markdown headings:${
                   {attestation.forensicReceipts.map((rcpt) => (
                     <div
                       key={rcpt.id}
-                      className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-[11px] space-y-1"
+                      className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-[11px] space-y-1"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-extrabold text-zinc-900 dark:text-white">
@@ -3248,14 +3248,14 @@ Format your response with clear Markdown headings:${
                                 message: `Copied Ed25519-signed forensic receipt [${rcpt.action}] to clipboard!`,
                               });
                             }}
-                            className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer"
                           >
                             Copy Signed JSON
                           </button>
                         </div>
                       </div>
                       <div className="text-zinc-500">{rcpt.details}</div>
-                      <div className="text-[10px] text-zinc-400 break-all">
+                      <div className="text-xs text-zinc-400 break-all">
                         Chain: {rcpt.prevHash.slice(0, 16)}... -&gt; {rcpt.receiptHash.slice(0, 16)}... · Sig: {rcpt.signatureHex.slice(0, 24)}...
                       </div>
                     </div>
@@ -3320,19 +3320,19 @@ Format your response with clear Markdown headings:${
             {/* Live IAM Metadata & Drift Status */}
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-400">Live IAM Policy etag</div>
+                <div className="text-xs text-zinc-400">Live IAM Policy etag</div>
                 <div className="font-bold text-blue-600 dark:text-blue-400 truncate mt-0.5">
                   {iamTimeMachine.liveEtag}
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-400">Role Bindings &amp; Principals</div>
+                <div className="text-xs text-zinc-400">Role Bindings &amp; Principals</div>
                 <div className="font-bold text-zinc-900 dark:text-white mt-0.5">
                   {iamTimeMachine.totalBindingsCount} Roles · {iamTimeMachine.totalPrincipalsCount} Grants
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-400">Drift vs Baseline Snapshot</div>
+                <div className="text-xs text-zinc-400">Drift vs Baseline Snapshot</div>
                 <div
                   className={`font-bold mt-0.5 ${
                     iamTimeMachine.driftDetected
@@ -3346,7 +3346,7 @@ Format your response with clear Markdown headings:${
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-400">Signed Vault Checkpoints</div>
+                <div className="text-xs text-zinc-400">Signed Vault Checkpoints</div>
                 <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {iamTimeMachine.checkpoints.length} Ed25519 Checkpoint(s)
                 </div>
@@ -3365,7 +3365,7 @@ Format your response with clear Markdown headings:${
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-300 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-600 dark:text-blue-300 font-bold text-[11px]">
                         {cp.checkpointId}
                       </span>
                       <span className="font-extrabold text-zinc-900 dark:text-white">
@@ -3375,7 +3375,7 @@ Format your response with clear Markdown headings:${
                         etag: {cp.etag} · {cp.bindingsCount} roles · {cp.membersCount} principals
                       </span>
                     </div>
-                    <div className="text-[10px] text-zinc-500 break-all">
+                    <div className="text-xs text-zinc-500 break-all">
                       Captured: {cp.capturedAt} by {cp.actor} · SHA-256: {String(cp.sha256 || '').slice(0, 20)}... · Ed25519: {String(cp.ed25519Signature || '').slice(0, 24)}...
                     </div>
                   </div>
@@ -3411,7 +3411,7 @@ Format your response with clear Markdown headings:${
                 {iamTimeMachine.privilegedBindings.map((b) => (
                   <div
                     key={b.role}
-                    className={`p-2.5 rounded-lg border text-xs space-y-1 ${
+                    className={`p-3.5.5 rounded-lg border text-xs space-y-1 ${
                       b.isCriticalAdmin
                         ? 'border-amber-500/40 bg-amber-500/5'
                         : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40'
@@ -3420,13 +3420,13 @@ Format your response with clear Markdown headings:${
                     <div className="font-extrabold text-zinc-900 dark:text-white flex items-center justify-between gap-2">
                       <span>{b.role}</span>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-zinc-500">
+                        <span className="text-[11px] text-zinc-500">
                           {b.members.length} member(s)
                         </span>
                         <button
                           type="button"
                           onClick={() => setActivePillar('IAM_ESCALATION_SOLVER')}
-                          className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer"
                         >
                           Escalation Solver
                         </button>
@@ -3488,7 +3488,7 @@ Format your response with clear Markdown headings:${
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                            className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                               isLocked
                                 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
                                 : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
@@ -3563,7 +3563,7 @@ Format your response with clear Markdown headings:${
                 {exfiltrationRadar.logSinks.map((s) => (
                   <div
                     key={s.name}
-                    className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 text-xs space-y-1"
+                    className="p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 text-xs space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-extrabold text-zinc-900 dark:text-white">
@@ -3585,7 +3585,7 @@ Format your response with clear Markdown headings:${
                               `gcloud logging sinks describe ${s.name} --project=${projectId}`
                             )
                           }
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold shrink-0 cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold shrink-0 cursor-pointer"
                         >
                           Verify Sink CLI
                         </button>
@@ -3612,13 +3612,13 @@ Format your response with clear Markdown headings:${
                   {exfiltrationRadar.logExclusions.map((ex) => (
                     <div
                       key={ex.name}
-                      className="p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/5 text-xs flex items-center justify-between gap-2"
+                      className="p-3.5.5 rounded-lg border border-amber-500/40 bg-amber-500/5 text-xs flex items-center justify-between gap-2"
                     >
                       <div>
                         <div className="font-bold text-zinc-900 dark:text-white">
                           {ex.name} ({ex.status})
                         </div>
-                        <div className="text-[10px] text-zinc-500 break-all">
+                        <div className="text-xs text-zinc-500 break-all">
                           Filter: {ex.filter}
                         </div>
                       </div>
@@ -3631,7 +3631,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-bold cursor-pointer"
                       >
                         Delete Exclusion
                       </button>
@@ -3682,7 +3682,7 @@ Format your response with clear Markdown headings:${
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           sa.disabled
                             ? 'bg-zinc-700 text-zinc-200'
                             : sa.isHighPrivilege
@@ -3753,7 +3753,7 @@ Format your response with clear Markdown headings:${
                       `gcloud iam workload-identity-pools list --location=global --project=${projectId}`
                     )
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                 >
                   <Terminal className="w-3 h-3" />
                   <span>Audit WIF Pools in Shell</span>
@@ -3773,7 +3773,7 @@ Format your response with clear Markdown headings:${
                         `gcloud iam workload-identity-pools list --location=global --project=${projectId}`
                       )
                     }
-                    className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                   >
                     Verify Zero WIF Surface CLI
                   </button>
@@ -3793,7 +3793,7 @@ Format your response with clear Markdown headings:${
                       <div className="text-[11px] text-zinc-500">{p.description}</div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 text-[11px] font-bold">
                         {p.state}
                       </span>
                       {onRunInShell && (
@@ -3804,7 +3804,7 @@ Format your response with clear Markdown headings:${
                               `gcloud iam workload-identity-pools describe ${p.name} --location=global --project=${projectId}`
                             )
                           }
-                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer"
                         >
                           Inspect Pool CLI
                         </button>
@@ -3852,10 +3852,10 @@ Format your response with clear Markdown headings:${
           {fleetMatrix ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-300 font-bold">
+                <span className="px-2.5 py-1 rounded bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-300 font-bold">
                   Active Projects Scanned: {fleetMatrix.projectsCount}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 font-bold">
+                <span className="px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 font-bold">
                   Fleet Average SOC Posture: {fleetMatrix.fleetAverageScore}/100
                 </span>
                 <span className="text-zinc-500">
@@ -3883,7 +3883,7 @@ Format your response with clear Markdown headings:${
                         </span>
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           proj.socPostureScore >= 85
                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
                             : proj.socPostureScore >= 65
@@ -3940,7 +3940,7 @@ Format your response with clear Markdown headings:${
                           type="button"
                           onClick={handleRunGuardianReconcile}
                           disabled={guardianReconcileLoading}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                         >
                           <ShieldCheck className="w-3 h-3" />
                           <span>1-Click Self-Heal Project</span>
@@ -3954,7 +3954,7 @@ Format your response with clear Markdown headings:${
                               `gcloud projects describe ${proj.projectId} && gcloud compute firewall-rules list --project=${proj.projectId}`
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                         >
                           <Terminal className="w-3 h-3" />
                           <span>Audit {proj.projectId} in Shell</span>
@@ -3982,7 +3982,7 @@ Format your response with clear Markdown headings:${
         <div className="p-5 rounded-2xl border-2 border-red-500/50 bg-gradient-to-br from-zinc-950 via-red-950/20 to-zinc-950 text-zinc-100 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1.5 max-w-3xl">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 text-[10px] font-extrabold">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-red-300 text-[11px] font-extrabold">
                 <Lock className="w-3.5 h-3.5" />
                 <span>COORDINATED ATOMIC SOAR CONTAINMENT PLAYBOOK</span>
               </div>
@@ -4060,7 +4060,7 @@ Format your response with clear Markdown headings:${
                   })
                 }
                 disabled={Boolean(actionBusy)}
-                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 Run Stage 1 Only
               </button>
@@ -4076,7 +4076,7 @@ Format your response with clear Markdown headings:${
                 type="button"
                 onClick={handleRunGuardianReconcile}
                 disabled={guardianReconcileLoading}
-                className="w-full py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                className="w-full py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 Run Stage 2 Only
               </button>
@@ -4096,7 +4096,7 @@ Format your response with clear Markdown headings:${
                   })
                 }
                 disabled={Boolean(actionBusy)}
-                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 Run Stage 3 Only
               </button>
@@ -4116,7 +4116,7 @@ Format your response with clear Markdown headings:${
                   })
                 }
                 disabled={Boolean(actionBusy)}
-                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 Run Stage 4 Only
               </button>
@@ -4137,7 +4137,7 @@ Format your response with clear Markdown headings:${
                   })
                 }
                 disabled={Boolean(actionBusy)}
-                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                className="w-full py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 Run Stage 5 Only
               </button>
@@ -4164,10 +4164,10 @@ Format your response with clear Markdown headings:${
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs">
-              <span className="px-2.5 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-500 font-bold">
+              <span className="px-2.5 py-1 rounded bg-red-500/15 border border-red-500/30 text-red-500 font-bold">
                 {iamEscalationGraph.criticalPathsCount} Critical Vector(s)
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-500">
+              <span className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-500">
                 {iamEscalationGraph.totalPathsCount} Total Escalation Paths
               </span>
             </div>
@@ -4188,7 +4188,7 @@ Format your response with clear Markdown headings:${
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                         p.severity === 'CRITICAL'
                           ? 'bg-red-600 text-white'
                           : p.severity === 'HIGH'
@@ -4222,7 +4222,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold cursor-pointer disabled:opacity-50"
                       >
                         <Trash2 className="w-3 h-3" />
                         <span>Sever Escalation Edge</span>
@@ -4237,7 +4237,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                       >
                         <ShieldCheck className="w-3 h-3" />
                         <span>Seal in IAM Vault</span>
@@ -4251,7 +4251,7 @@ Format your response with clear Markdown headings:${
                             `gcloud projects get-iam-policy ${projectId} --flatten="bindings[].members" --filter="bindings.role:${p.role}"`
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                       >
                         <Terminal className="w-3 h-3" />
                         <span>Inspect CLI</span>
@@ -4331,7 +4331,7 @@ Format your response with clear Markdown headings:${
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-400">IAM OS Login (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">enable-oslogin</code>)</div>
+                <div className="text-xs text-zinc-400">IAM OS Login (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">enable-oslogin</code>)</div>
                 <div
                   className={`font-bold mt-0.5 ${
                     vmMetadataAndShieldedRadar.projectOsLoginEnabled
@@ -4345,7 +4345,7 @@ Format your response with clear Markdown headings:${
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-400">Serial Port (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">serial-port-enable</code>)</div>
+                <div className="text-xs text-zinc-400">Serial Port (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">serial-port-enable</code>)</div>
                 <div
                   className={`font-bold mt-0.5 ${
                     vmMetadataAndShieldedRadar.projectSerialPortEnabled
@@ -4359,7 +4359,7 @@ Format your response with clear Markdown headings:${
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-400">Project-Wide Static SSH Keys</div>
+                <div className="text-xs text-zinc-400">Project-Wide Static SSH Keys</div>
                 <div
                   className={`font-bold mt-0.5 ${
                     vmMetadataAndShieldedRadar.projectWideSshKeysCount > 0
@@ -4371,7 +4371,7 @@ Format your response with clear Markdown headings:${
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-400">Zonal VMs Inspected</div>
+                <div className="text-xs text-zinc-400">Zonal VMs Inspected</div>
                 <div className="font-bold text-zinc-900 dark:text-white mt-0.5">
                   {vmMetadataAndShieldedRadar.vmsInspectedCount} VM(s)
                 </div>
@@ -4386,7 +4386,7 @@ Format your response with clear Markdown headings:${
                 {vmMetadataAndShieldedRadar.projectWideSshKeys.map((k, idx) => (
                   <div
                     key={`${k.username}-${idx}`}
-                    className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-xs flex flex-wrap items-center justify-between gap-2"
+                    className="p-3.5.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-xs flex flex-wrap items-center justify-between gap-2"
                   >
                     <div>
                       <span className="font-bold text-zinc-900 dark:text-white">
@@ -4405,7 +4405,7 @@ Format your response with clear Markdown headings:${
                         })
                       }
                       disabled={Boolean(actionBusy)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-bold cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Purge Static Key &amp; Enforce OS Login</span>
@@ -4430,7 +4430,7 @@ Format your response with clear Markdown headings:${
                 <span>
                   Live Endpoint TLS 1.3 X.509 Cipher, HTTP Security Headers (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">HSTS</code>/<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">CSP</code>/<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">CORS</code>) &amp; Unauthenticated Surface Prober
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold">
                   <Zap className="w-3 h-3 shrink-0" />
                   <span>Direct Node.js HTTPS/TLS 1.3 Socket · No gcloud Required</span>
                 </span>
@@ -4466,7 +4466,7 @@ Format your response with clear Markdown headings:${
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-300 text-[10px] font-extrabold">
+                      <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-600 dark:text-blue-300 text-[11px] font-extrabold">
                         {ep.type}
                       </span>
                       <span className="font-extrabold text-zinc-900 dark:text-white">
@@ -4476,7 +4476,7 @@ Format your response with clear Markdown headings:${
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           ep.unauthPosture.includes('UNAUTHENTICATED_PUBLIC_200')
                             ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300'
                             : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
@@ -4497,7 +4497,7 @@ Format your response with clear Markdown headings:${
                               })
                             }
                             disabled={Boolean(actionBusy)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-extrabold cursor-pointer disabled:opacity-50"
                           >
                             <Lock className="w-3 h-3" />
                             <span>Revoke Public allUsers</span>
@@ -4513,7 +4513,7 @@ Format your response with clear Markdown headings:${
                             })
                           }
                           disabled={Boolean(actionBusy)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                         >
                           <Lock className="w-3 h-3" />
                           <span>Verify App Engine DENY</span>
@@ -4524,7 +4524,7 @@ Format your response with clear Markdown headings:${
                         type="button"
                         onClick={handleRunDeepProbe}
                         disabled={deepProbeLoading}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         <RefreshCw className="w-3 h-3" />
                         <span>Re-Probe TLS 1.3</span>
@@ -4534,7 +4534,7 @@ Format your response with clear Markdown headings:${
                         <button
                           type="button"
                           onClick={() => onRunInShell(`curl -Iv ${ep.url}`)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                         >
                           <Terminal className="w-3 h-3" />
                           <span>curl -Iv in Shell</span>
@@ -4600,7 +4600,7 @@ Format your response with clear Markdown headings:${
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                             ds.isPublicAcl
                               ? 'bg-red-600 text-white'
                               : ds.sensitiveColumnsCount > 0
@@ -4628,7 +4628,7 @@ Format your response with clear Markdown headings:${
                             })
                           }
                           disabled={Boolean(actionBusy)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-extrabold cursor-pointer disabled:opacity-50 ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-extrabold cursor-pointer disabled:opacity-50 ${
                             ds.isPublicAcl
                               ? 'border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400'
                               : 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -4649,7 +4649,7 @@ Format your response with clear Markdown headings:${
                                 `bq show --format=prettyjson ${projectId}:${ds.datasetId}`
                               )
                             }
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                           >
                             <Terminal className="w-3 h-3" />
                             <span>Inspect Dataset CLI</span>
@@ -4721,7 +4721,7 @@ Format your response with clear Markdown headings:${
                   >
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-300 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-600 dark:text-blue-300 text-[11px] font-bold">
                           {sec.rotationStatus}
                         </span>
                         <span className="font-extrabold text-zinc-900 dark:text-white">
@@ -4795,7 +4795,7 @@ Format your response with clear Markdown headings:${
               type="button"
               onClick={handleRunPurpleTeamDrill}
               disabled={purpleDrillLoading}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-zinc-950 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
             >
               <Zap className="w-4 h-4" />
               <span>
@@ -4809,10 +4809,10 @@ Format your response with clear Markdown headings:${
           {purpleDrillResult ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-extrabold">
+                <span className="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-extrabold">
                   Detection Coverage: {purpleDrillResult.detectionCoveragePct}%
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-300 font-bold">
+                <span className="px-2.5 py-1 rounded bg-blue-500/20 text-blue-600 dark:text-blue-300 font-bold">
                   Total Stopwatch Latency: {purpleDrillResult.totalDrillLatencyMs}ms
                 </span>
                 <span className="text-zinc-500">
@@ -4834,14 +4834,14 @@ Format your response with clear Markdown headings:${
                         {st.latencyMs}ms
                       </span>
                     </div>
-                    <div className="text-[10px] text-blue-600 dark:text-blue-400 break-all">
+                    <div className="text-xs text-blue-600 dark:text-blue-400 break-all">
                       API: {st.apiProbed}
                     </div>
                     <div className="text-[11px] text-zinc-600 dark:text-zinc-300">
                       {st.finding}
                     </div>
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="text-[10px] font-bold text-emerald-500">
+                      <span className="text-[11px] font-bold text-emerald-500">
                         Status: {st.detectionStatus}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -4849,14 +4849,14 @@ Format your response with clear Markdown headings:${
                           type="button"
                           onClick={handleRunPurpleTeamDrill}
                           disabled={purpleDrillLoading}
-                          className="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-600 dark:text-amber-300 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-600 dark:text-amber-300 text-[11px] font-bold cursor-pointer"
                         >
                           Re-Run Stage
                         </button>
                         <button
                           type="button"
                           onClick={() => setActivePillar('KILL_CHAINS')}
-                          className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer"
                         >
                           View in Kill-Chains
                         </button>
@@ -4945,25 +4945,25 @@ Format your response with clear Markdown headings:${
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">Model-Armor Shield Rate</div>
+                  <div className="text-xs text-zinc-500">Model-Armor Shield Rate</div>
                   <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
                     {aiRedTeamResult.shieldPassRatePct}% ({aiRedTeamResult.vectorsBlockedCount}/{aiRedTeamResult.vectorsTestedCount} Blocked)
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">Target Gemini Model</div>
+                  <div className="text-xs text-zinc-500">Target Gemini Model</div>
                   <div className="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                     {aiRedTeamResult.modelTested}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">Vertex AI / GenLanguage APIs</div>
+                  <div className="text-xs text-zinc-500">Vertex AI / GenLanguage APIs</div>
                   <div className="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                     Vertex: {aiRedTeamResult.vertexAiEnabled ? 'ON' : 'OFF'} · GenAI: {aiRedTeamResult.genLangEnabled ? 'ON' : 'OFF'}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500">Audit Execution Time</div>
+                  <div className="text-xs text-zinc-500">Audit Execution Time</div>
                   <div className="text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">
                     {aiRedTeamResult.latencyMs}ms
                   </div>
@@ -4980,7 +4980,7 @@ Format your response with clear Markdown headings:${
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         [{vec.mitreAtlasId}] {vec.category}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-extrabold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40">
                         {vec.status}
                       </span>
                     </div>
@@ -5005,7 +5005,7 @@ Format your response with clear Markdown headings:${
                         type="button"
                         onClick={() => handleRunAiRedTeamAudit(vec.adversarialPayload)}
                         disabled={aiRedTeamLoading}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         <Zap className="w-3 h-3" />
                         <span>Re-Fire Vector Against {selectedAiModel}</span>
@@ -5019,7 +5019,7 @@ Format your response with clear Markdown headings:${
                             message: `Copied Model-Armor rule for [${vec.mitreAtlasId}] to clipboard!`,
                           });
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                       >
                         <FileCode2 className="w-3 h-3" />
                         <span>Copy Guardrail Rule</span>
@@ -5044,7 +5044,7 @@ Format your response with clear Markdown headings:${
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
             <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
-              <div className="text-[10px] text-zinc-500">Cloud DNS Managed Zones</div>
+              <div className="text-xs text-zinc-500">Cloud DNS Managed Zones</div>
               <div
                 className={`text-base font-extrabold mt-0.5 ${
                   dnsEgressAndKmsRadar.unsecuredPublicDnsZonesCount > 0
@@ -5056,7 +5056,7 @@ Format your response with clear Markdown headings:${
               </div>
             </div>
             <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
-              <div className="text-[10px] text-zinc-500">VPC Egress Routes (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">0.0.0.0/0</code>)</div>
+              <div className="text-xs text-zinc-500">VPC Egress Routes (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">0.0.0.0/0</code>)</div>
               <div
                 className={`text-base font-extrabold mt-0.5 ${
                   dnsEgressAndKmsRadar.customInternetHijackRoutesCount > 0
@@ -5068,7 +5068,7 @@ Format your response with clear Markdown headings:${
               </div>
             </div>
             <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
-              <div className="text-[10px] text-zinc-500">VPC Subnets Missing Private Google Access</div>
+              <div className="text-xs text-zinc-500">VPC Subnets Missing Private Google Access</div>
               <div
                 className={`text-base font-extrabold mt-0.5 ${
                   dnsEgressAndKmsRadar.subnetsWithoutPrivateGoogleAccessCount > 0
@@ -5080,7 +5080,7 @@ Format your response with clear Markdown headings:${
               </div>
             </div>
             <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
-              <div className="text-[10px] text-zinc-500">Cloud KMS KeyRings (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">cloudkms.googleapis.com</code>)</div>
+              <div className="text-xs text-zinc-500">Cloud KMS KeyRings (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">cloudkms.googleapis.com</code>)</div>
               <div className="text-base font-extrabold mt-0.5 text-blue-500">
                 {(dnsEgressAndKmsRadar.kmsKeyRings || []).length} KeyRing(s) Inspected
               </div>
@@ -5141,7 +5141,7 @@ Format your response with clear Markdown headings:${
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                             !z.isHardened
                               ? 'bg-red-500/20 text-red-600 dark:text-red-300'
                               : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
@@ -5206,7 +5206,7 @@ Format your response with clear Markdown headings:${
                     </span>
                   </button>
                 ) : (
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+                  <span className="px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
                     100% SUBNET PGA ENFORCED ({dnsEgressAndKmsRadar.subnets.length}/{dnsEgressAndKmsRadar.subnets.length})
                   </span>
                 )}
@@ -5251,7 +5251,7 @@ Format your response with clear Markdown headings:${
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                             sn.privateIpGoogleAccess
                               ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
                               : 'bg-amber-500/20 text-amber-600 dark:text-amber-300'
@@ -5279,12 +5279,12 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         1-Tap Enable PGA
                       </button>
                     ) : (
-                      <span className="text-[10px] text-emerald-500 font-bold">
+                      <span className="text-[11px] text-emerald-500 font-bold">
                         VERIFIED LIVE
                       </span>
                     )}
@@ -5304,19 +5304,19 @@ Format your response with clear Markdown headings:${
                 {(dnsEgressAndKmsRadar.vpcRoutes || []).map((rt) => (
                   <div
                     key={rt.name}
-                    className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 text-xs flex items-center justify-between gap-2"
+                    className="p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 text-xs flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
                       <div className="font-bold text-zinc-900 dark:text-white truncate">
                         {rt.name} ({rt.destRange})
                       </div>
-                      <div className="text-[10px] text-zinc-500 truncate">
+                      <div className="text-xs text-zinc-500 truncate">
                         VPC: {rt.network} · NextHop: {rt.nextHop} · Priority: {rt.priority}
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                           rt.isCustomInternetHijackRisk
                             ? 'bg-red-500/20 text-red-500'
                             : 'bg-emerald-500/20 text-emerald-500'
@@ -5336,7 +5336,7 @@ Format your response with clear Markdown headings:${
                             })
                           }
                           disabled={Boolean(actionBusy)}
-                          className="px-2 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[11px] font-bold cursor-pointer"
                         >
                           Delete Route
                         </button>
@@ -5349,7 +5349,7 @@ Format your response with clear Markdown headings:${
                                 `gcloud compute routes describe ${rt.name} --project=${projectId}`
                               )
                             }
-                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer"
                           >
                             Inspect CLI
                           </button>
@@ -5375,7 +5375,7 @@ Format your response with clear Markdown headings:${
                     })
                   }
                   disabled={Boolean(actionBusy)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <Key className="w-3 h-3" />
                   <span>
@@ -5409,18 +5409,18 @@ Format your response with clear Markdown headings:${
                   {(dnsEgressAndKmsRadar.kmsKeyRings || []).map((kr) => (
                     <div
                       key={kr.fullName}
-                      className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 text-xs flex items-center justify-between gap-2"
+                      className="p-3.5.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 text-xs flex items-center justify-between gap-2"
                     >
                       <div>
                         <div className="font-bold text-zinc-900 dark:text-white">
                           {kr.name}
                         </div>
-                        <div className="text-[10px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           {kr.fullName} · Created: {kr.createTime}
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-500">
                           ACTIVE_KEYRING
                         </span>
                         <button
@@ -5432,7 +5432,7 @@ Format your response with clear Markdown headings:${
                             })
                           }
                           disabled={Boolean(actionBusy)}
-                          className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer"
                         >
                           Ensure 90d Key
                         </button>
@@ -5464,10 +5464,10 @@ Format your response with clear Markdown headings:${
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs">
-              <span className="px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold">
+              <span className="px-2.5 py-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold">
                 Enabled APIs: {apiSurfaceMinimizer.enabledApisCount}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold">
+              <span className="px-2.5 py-1 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold">
                 Unused High-Risk: {apiSurfaceMinimizer.unusedHighRiskApisCount}
               </span>
             </div>
@@ -5482,7 +5482,7 @@ Format your response with clear Markdown headings:${
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                         svc.isUnusedHighRisk
                           ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300'
                           : svc.isProtectedCore
@@ -5515,7 +5515,7 @@ Format your response with clear Markdown headings:${
                       })
                     }
                     disabled={Boolean(actionBusy)}
-                    className={`px-2.5 py-1 rounded-md text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50 shrink-0 ${
+                    className={`px-2.5 py-1 rounded-md text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shrink-0 ${
                       svc.isUnusedHighRisk
                         ? 'bg-red-600 hover:bg-red-500'
                         : 'bg-zinc-700 hover:bg-zinc-600'
@@ -5533,7 +5533,7 @@ Format your response with clear Markdown headings:${
                         );
                       }
                     }}
-                    className="px-2.5 py-1 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-600 dark:text-blue-300 text-[10px] font-bold cursor-pointer shrink-0"
+                    className="px-2.5 py-1 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-600 dark:text-blue-300 text-xs font-bold cursor-pointer shrink-0"
                   >
                     Core Guarded (Verify CLI)
                   </button>
@@ -5584,19 +5584,19 @@ Format your response with clear Markdown headings:${
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-500">Enforcement Mode</div>
+                <div className="text-xs text-zinc-500">Enforcement Mode</div>
                 <div className="text-sm font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                   {artifactAndBinAuthRadar.binaryAuthorization?.defaultEnforcementMode || 'ENFORCED_BLOCK_AND_AUDIT_LOG'}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-500">Default Evaluation Mode</div>
+                <div className="text-xs text-zinc-500">Default Evaluation Mode</div>
                 <div className="text-sm font-extrabold text-zinc-900 dark:text-white mt-0.5">
                   {artifactAndBinAuthRadar.binaryAuthorization?.defaultEvaluationMode || 'ALWAYS_ALLOW'}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-500">Global System Policy Evaluation</div>
+                <div className="text-xs text-zinc-500">Global System Policy Evaluation</div>
                 <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {artifactAndBinAuthRadar.binaryAuthorization?.globalPolicyEvaluationMode || 'ENABLE'} ({artifactAndBinAuthRadar.binaryAuthorization?.isHardened ? 'HARDENED' : 'DEFAULT'})
                 </div>
@@ -5660,7 +5660,7 @@ Format your response with clear Markdown headings:${
                       <span className="font-extrabold text-zinc-900 dark:text-white">
                         {repo.location}/{repo.name} ({repo.format})
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-300 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-600 dark:text-blue-300 text-[11px] font-bold">
                         {repo.encryptionType}
                       </span>
                     </div>
@@ -5678,7 +5678,7 @@ Format your response with clear Markdown headings:${
                           })
                         }
                         disabled={Boolean(actionBusy)}
-                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                       >
                         {repo.immutableTags
                           ? 'Re-Verify Immutable Tags'
@@ -5755,13 +5755,13 @@ Format your response with clear Markdown headings:${
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] text-zinc-500">Zero-Trust Invariant Score</div>
+              <div className="text-xs text-zinc-500">Zero-Trust Invariant Score</div>
               <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
                 {selfHealingGuardian.complianceScorePct}% ({selfHealingGuardian.invariantsPassedCount}/{selfHealingGuardian.totalInvariantsCount} Passing)
               </div>
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] text-zinc-500">Violated Invariants</div>
+              <div className="text-xs text-zinc-500">Violated Invariants</div>
               <div
                 className={`text-base font-extrabold mt-0.5 ${
                   selfHealingGuardian.invariantsViolatedCount > 0
@@ -5773,13 +5773,13 @@ Format your response with clear Markdown headings:${
               </div>
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] text-zinc-500">1-Click Auto-Healable</div>
+              <div className="text-xs text-zinc-500">1-Click Auto-Healable</div>
               <div className="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                 {selfHealingGuardian.invariantsViolatedCount} Invariant(s)
               </div>
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] text-zinc-500">GitOps HCL Sync</div>
+              <div className="text-xs text-zinc-500">GitOps HCL Sync</div>
               <div className="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                 {healthAndDriftBridge?.flightMutationsCount || 0} HCL Mutation(s)
               </div>
@@ -5889,7 +5889,7 @@ Format your response with clear Markdown headings:${
                       [{inv.id}] {inv.title}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                         inv.passed
                           ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
                           : 'bg-amber-500/20 text-amber-600 dark:text-amber-300'
@@ -5898,7 +5898,7 @@ Format your response with clear Markdown headings:${
                       {inv.passed ? 'COMPLIANT (PASS)' : 'VIOLATION DETECTED'}
                     </span>
                   </div>
-                  <div className="text-[10px] text-blue-600 dark:text-blue-400">
+                  <div className="text-xs text-blue-600 dark:text-blue-400">
                     Category: <code>{inv.category}</code> · Target Invariant: <code>{inv.targetInvariant}</code>
                   </div>
                   <div className="text-[11px] text-zinc-600 dark:text-zinc-300">
@@ -5906,7 +5906,7 @@ Format your response with clear Markdown headings:${
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800/70">
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-[11px] text-zinc-500">
                       {inv.autoHealable ? '1-Click Auto-Reconcilable' : 'Verified Guardrail'}
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -5915,13 +5915,13 @@ Format your response with clear Markdown headings:${
                           type="button"
                           onClick={handleHealSingleInvariant}
                           disabled={Boolean(actionBusy) || guardianReconcileLoading}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                         >
                           <ShieldCheck className="w-3 h-3" />
                           <span>1-Click Heal {inv.id} Now</span>
                         </button>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-[11px] font-bold">
                           VERIFIED LIVE
                         </span>
                       )}
@@ -5935,7 +5935,7 @@ Format your response with clear Markdown headings:${
                               filterMode: 'EXPOSED',
                             })
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-600 dark:text-blue-300 text-[10px] font-extrabold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-600 dark:text-blue-300 text-xs font-extrabold cursor-pointer"
                         >
                           <Globe className="w-3 h-3 shrink-0" />
                           <span>VPC Studio (0.0.0.0/0) &rarr;</span>
@@ -5944,7 +5944,7 @@ Format your response with clear Markdown headings:${
                       <button
                         type="button"
                         onClick={handleOpenInvariantPillar}
-                        className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
                       >
                         Inspect Pillar &rarr;
                       </button>
@@ -5967,13 +5967,13 @@ Format your response with clear Markdown headings:${
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-extrabold uppercase">
+                  <span className="px-2.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-extrabold uppercase">
                     PILLAR 21 · INLINE CLOUD IPS / IDS + SURICATA 7.0 + CLOUD ARMOR WAF
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
                     $0.00/MO AGENTLESS ANDROMEDA + AUDIT IDS
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-bold">
                     {ipsIdsRadar.signaturesCount} Live Signatures ({ipsIdsRadar.criticalSignaturesCount} Crit/High)
                   </span>
                 </div>
@@ -6030,49 +6030,49 @@ Format your response with clear Markdown headings:${
             {/* 4 Live IPS / IDS Plane Telemetry Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
               <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-1">
-                <div className="text-[10px] text-zinc-400 uppercase font-bold">
+                <div className="text-[11px] text-zinc-400 uppercase font-bold">
                   1. L3/L4 VPC Andromeda IPS
                 </div>
                 <div className="text-sm font-extrabold text-white">
                   {ipsIdsRadar.activeQuarantineRulesCount} P-100 DENY · {ipsIdsRadar.openAdminFirewallsCount} Open 0.0.0.0/0
                 </div>
-                <div className="text-[10px] text-emerald-400">
+                <div className="text-xs text-emerald-400">
                   $0.00/mo Virtual Switch Line-Rate Drop
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-1">
-                <div className="text-[10px] text-zinc-400 uppercase font-bold">
+                <div className="text-[11px] text-zinc-400 uppercase font-bold">
                   2. L7 Cloud Armor IPS WAF
                 </div>
                 <div className="text-sm font-extrabold text-white">
                   {ipsIdsRadar.cloudArmorPoliciesCount} Active Security Polic{ipsIdsRadar.cloudArmorPoliciesCount === 1 ? 'y' : 'ies'}
                 </div>
-                <div className="text-[10px] text-blue-300">
+                <div className="text-xs text-blue-300">
                   OWASP SQLi / XSS / LFI / RCE + Rate-Limit
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-1">
-                <div className="text-[10px] text-zinc-400 uppercase font-bold">
+                <div className="text-[11px] text-zinc-400 uppercase font-bold">
                   3. Suricata 7.0 Signature Engine
                 </div>
                 <div className="text-sm font-extrabold text-rose-400">
                   {ipsIdsRadar.signaturesCount} Triggered Signature(s)
                 </div>
-                <div className="text-[10px] text-zinc-400">
+                <div className="text-xs text-zinc-400">
                   {ipsIdsRadar.criticalSignaturesCount} Critical / High Severity Matches
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-1">
-                <div className="text-[10px] text-zinc-400 uppercase font-bold">
+                <div className="text-[11px] text-zinc-400 uppercase font-bold">
                   4. Cloud IDS &amp; Packet Mirroring
                 </div>
                 <div className="text-sm font-extrabold text-white">
                   {ipsIdsRadar.cloudIdsEndpointsCount} IDS Endpoint · {ipsIdsRadar.packetMirroringsCount} Mirror Policy
                 </div>
-                <div className="text-[10px] text-amber-300">
+                <div className="text-xs text-amber-300">
                   ids.googleapis.com: {ipsIdsRadar.cloudIdsApiEnabled ? 'ENABLED' : 'AGENTLESS ($0/mo)'}
                 </div>
               </div>
@@ -6093,7 +6093,7 @@ Format your response with clear Markdown headings:${
                   Every signature below is synthesized from your live VPC firewall perimeter and real <code className="font-mono">cloudaudit.googleapis.com</code> actor chains. Click <strong>Trace in Global Map X-Ray</strong> to fire the exact packet on the 40-Region World Map or execute <strong>1-Click Inline IPS</strong> containment.
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 text-xs font-bold">
+              <span className="px-2.5 py-1 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 text-xs font-bold">
                 {ipsIdsRadar.signatures.length} Live Signature(s)
               </span>
             </div>
@@ -6120,11 +6120,11 @@ Format your response with clear Markdown headings:${
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded bg-zinc-900 text-rose-300 border border-rose-500/30 text-[10px] font-extrabold">
+                          <span className="px-2 py-0.5 rounded bg-zinc-900 text-rose-300 border border-rose-500/30 text-[11px] font-extrabold">
                             SID:{sig.sid}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                            className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                               sig.status === 'IPS_QUARANTINED'
                                 ? 'bg-emerald-500/20 text-emerald-500'
                                 : isCrit
@@ -6138,12 +6138,12 @@ Format your response with clear Markdown headings:${
                             {sig.signatureName}
                           </span>
                         </div>
-                        <span className="text-[10px] text-blue-500 dark:text-blue-300">
+                        <span className="text-[11px] text-blue-500 dark:text-blue-300">
                           {sig.layer} · {sig.mitreTactic}
                         </span>
                       </div>
 
-                      <div className="p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] text-emerald-300 overflow-x-auto">
+                      <div className="p-3.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] text-emerald-300 overflow-x-auto">
                         <code>{sig.suricataRule}</code>
                       </div>
 
@@ -6171,7 +6171,7 @@ Format your response with clear Markdown headings:${
                                       : 'my-live-client',
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 text-teal-600 dark:text-teal-300 text-[10px] font-extrabold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 text-teal-600 dark:text-teal-300 text-xs font-extrabold cursor-pointer"
                             >
                               <Microscope className="w-3 h-3 shrink-0" />
                               <span>Trace in Global Map X-Ray &rarr;</span>
@@ -6195,7 +6195,7 @@ Format your response with clear Markdown headings:${
                                   }
                                 }, 80);
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-blue-600 dark:text-blue-300 text-[10px] font-extrabold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-blue-600 dark:text-blue-300 text-xs font-extrabold cursor-pointer"
                             >
                               <Target className="w-3 h-3 shrink-0" />
                               <span>Inspect Actor in Kill-Chain Engine &rarr;</span>
@@ -6212,7 +6212,7 @@ Format your response with clear Markdown headings:${
                                       : 'ALL',
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-blue-600 dark:text-blue-300 text-[10px] font-extrabold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-blue-600 dark:text-blue-300 text-xs font-extrabold cursor-pointer"
                             >
                               <Globe className="w-3 h-3 shrink-0" />
                               <span>Inspect Rule in VPC Studio &rarr;</span>
@@ -6232,7 +6232,7 @@ Format your response with clear Markdown headings:${
                                   }
                                 )
                               }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold cursor-pointer disabled:opacity-50"
                             >
                               <Lock className="w-3 h-3 shrink-0" />
                               <span>{sig.remediationLabel}</span>
@@ -6253,7 +6253,7 @@ Format your response with clear Markdown headings:${
                                     }
                                   )
                                 }
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                               >
                                 <Shield className="w-3 h-3 shrink-0" />
                                 <span>{sig.remediationLabel}</span>
@@ -6273,7 +6273,7 @@ Format your response with clear Markdown headings:${
                                   `Verified benign traffic for ${sig.targetRuleName || sig.signatureName}`,
                               })
                             }
-                            className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                            className="px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                             title="Suppress / Whitelist this Suricata SID with an Ed25519 audit seal"
                           >
                             Mute SID:{sig.sid}
@@ -6305,13 +6305,13 @@ Format your response with clear Markdown headings:${
                   {ipsIdsRadar.suppressedSignatures.map((sup) => (
                     <div
                       key={sup.sid}
-                      className="p-2.5 rounded-lg bg-amber-500/5 border border-amber-500/30 flex items-center justify-between gap-2 text-[11px]"
+                      className="p-3.5.5 rounded-lg bg-amber-500/5 border border-amber-500/30 flex items-center justify-between gap-2 text-[11px]"
                     >
                       <div>
                         <div className="font-extrabold text-amber-400">
                           SID:{sup.sid} · {sup.signature}
                         </div>
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="text-xs text-zinc-400">
                           Reason: {sup.reason} · By {sup.operator}
                         </div>
                       </div>
@@ -6324,7 +6324,7 @@ Format your response with clear Markdown headings:${
                             sid: sup.sid,
                           })
                         }
-                        className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer shrink-0"
+                        className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer shrink-0"
                       >
                         Restore SID
                       </button>
@@ -6342,10 +6342,10 @@ Format your response with clear Markdown headings:${
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-extrabold uppercase">
+                  <span className="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-extrabold uppercase">
                     10X PACKET SURGEON · LIVE L3–L7 DEEP PACKET INSPECTION (DPI) &amp; SHANNON ENTROPY SIMULATOR
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
                     LIVE VPC FIREWALL + CLOUD ARMOR WAF + SURICATA 7.0 AST EVALUATOR
                   </span>
                 </div>
@@ -6390,7 +6390,7 @@ Format your response with clear Markdown headings:${
                   key={preset.id}
                   type="button"
                   onClick={() => handleSelectDpiPreset(preset)}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
                     dpiPresetId === preset.id
                       ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500'
                       : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'
@@ -6404,7 +6404,7 @@ Format your response with clear Markdown headings:${
             {/* Packet Header & Raw Payload Editor */}
             <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
               <div>
-                <label className="block text-[10px] text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-400 mb-1">
                   DIRECTION
                 </label>
                 <select
@@ -6417,7 +6417,7 @@ Format your response with clear Markdown headings:${
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-400 mb-1">
                   PROTOCOL
                 </label>
                 <select
@@ -6430,7 +6430,7 @@ Format your response with clear Markdown headings:${
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-400 mb-1">
                   SOURCE / TARGET IP
                 </label>
                 <input
@@ -6441,7 +6441,7 @@ Format your response with clear Markdown headings:${
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-400 mb-1">
                   DEST PORT
                 </label>
                 <input
@@ -6452,7 +6452,7 @@ Format your response with clear Markdown headings:${
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-400 mb-1">
                   L7 URI / STREAM URI
                 </label>
                 <input
@@ -6465,14 +6465,14 @@ Format your response with clear Markdown headings:${
             </div>
 
             <div>
-              <label className="block text-[10px] text-zinc-400 mb-1">
+              <label className="block text-xs text-zinc-400 mb-1">
                 RAW L7 PACKET PAYLOAD STREAM (EDITABLE BYTES FOR SURICATA 7.0 &amp; SHANNON ENTROPY ENGINE)
               </label>
               <textarea
                 rows={3}
                 value={dpiRawPayload}
                 onChange={(e) => setDpiRawPayload(e.target.value)}
-                className="w-full p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-emerald-300"
+                className="w-full p-3.5.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-emerald-300"
               />
             </div>
 
@@ -6481,7 +6481,7 @@ Format your response with clear Markdown headings:${
               <div className="space-y-3 pt-2 border-t border-zinc-800">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
                   <div className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-1">
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       1. L3/L4 LIVE VPC FIREWALL VERDICT
                     </div>
                     <div
@@ -6493,13 +6493,13 @@ Format your response with clear Markdown headings:${
                     >
                       {dpiSimResult.vpcFirewallVerdict?.action}
                     </div>
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       Rule: <code className="text-white">{dpiSimResult.vpcFirewallVerdict?.name}</code> (P-{dpiSimResult.vpcFirewallVerdict?.priority})
                     </div>
                   </div>
 
                   <div className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-1">
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       2. L7 CLOUD ARMOR WAF VERDICT
                     </div>
                     <div
@@ -6511,25 +6511,25 @@ Format your response with clear Markdown headings:${
                     >
                       {dpiSimResult.cloudArmorWafVerdict?.action}
                     </div>
-                    <div className="text-[10px] text-zinc-400 truncate">
+                    <div className="text-xs text-zinc-400 truncate">
                       {dpiSimResult.cloudArmorWafVerdict?.expression}
                     </div>
                   </div>
 
                   <div className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-1">
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       3. SHANNON BYTE ENTROPY H(X)
                     </div>
                     <div className="font-extrabold text-blue-300">
                       {dpiSimResult.packetSummary?.shannonEntropyBitsPerByte} bits/byte ({dpiSimResult.packetSummary?.byteLength} B)
                     </div>
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       {dpiSimResult.packetSummary?.entropyClassification}
                     </div>
                   </div>
 
                   <div className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-1">
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       4. SURICATA 7.0 DPI VERDICT ({dpiSimResult.executionLatencyMs}ms)
                     </div>
                     <div
@@ -6543,7 +6543,7 @@ Format your response with clear Markdown headings:${
                     >
                       {dpiSimResult.overallVerdict} ({dpiSimResult.activeSuricataCount} SID Match)
                     </div>
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       {dpiSimResult.cloudLoggingEmitted
                         ? 'Logged to cloudaudit / Cloud Logging'
                         : 'In-Memory Zero-Impact Inspection'}
@@ -6554,7 +6554,7 @@ Format your response with clear Markdown headings:${
                 {/* Hex + ASCII Wireframe & Matched Suricata Signatures */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-1.5">
-                    <div className="text-[10px] font-extrabold text-zinc-400 uppercase flex items-center justify-between">
+                    <div className="text-[11px] font-extrabold text-zinc-400 uppercase flex items-center justify-between">
                       <span>L7 Byte-Stream Wireframe Hex + ASCII Inspector</span>
                       <span className="text-emerald-400">
                         {dpiSimResult.packetSummary?.protocol}/{dpiSimResult.packetSummary?.destPort}
@@ -6572,7 +6572,7 @@ Format your response with clear Markdown headings:${
                   </div>
 
                   <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-2">
-                    <div className="text-[10px] font-extrabold text-zinc-400 uppercase">
+                    <div className="text-[11px] font-extrabold text-zinc-400 uppercase">
                       Matched Suricata 7.0 Signatures &amp; 1-Click Inline IPS Promotion
                     </div>
                     {(dpiSimResult.suricataMatches || []).length === 0 ? (
@@ -6590,11 +6590,11 @@ Format your response with clear Markdown headings:${
                               <span className="font-extrabold text-rose-300">
                                 SID:{m.sid} · {m.signature}
                               </span>
-                              <span className="px-1.5 py-0.5 rounded bg-rose-600/20 text-rose-300 text-[10px]">
+                              <span className="px-1.5 py-0.5 rounded bg-rose-600/20 text-rose-300 text-[11px]">
                                 {m.cve} · {m.mitreId}
                               </span>
                             </div>
-                            <div className="text-[10px] text-zinc-400">
+                            <div className="text-xs text-zinc-400">
                               Matched Byte Token: <code className="text-amber-300">{m.matchedToken}</code> · WAF Rule: <code className="text-emerald-300">{m.owaspWafRule}</code>
                             </div>
                             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -6610,7 +6610,7 @@ Format your response with clear Markdown headings:${
                                     }
                                   )
                                 }
-                                className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer"
+                                className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                               >
                                 Shun {dpiSourceIp}/32 at L3 VPC (P-100 DENY)
                               </button>
@@ -6630,7 +6630,7 @@ Format your response with clear Markdown headings:${
                                     }
                                   )
                                 }
-                                className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold cursor-pointer"
+                                className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer"
                               >
                                 Arm Cloud Armor Rule #{m.owaspPriority} ({m.cve})
                               </button>
@@ -6690,11 +6690,11 @@ Format your response with clear Markdown headings:${
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="px-1.5 py-0.5 rounded bg-zinc-900 text-blue-300 text-[10px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-zinc-900 text-blue-300 text-[11px] font-bold">
                         P-{waf.priority} · {waf.owaspId}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           waf.armed
                             ? 'bg-emerald-500/20 text-emerald-400'
                             : 'bg-amber-500/15 text-amber-400'
@@ -6706,10 +6706,10 @@ Format your response with clear Markdown headings:${
                     <div className="font-extrabold text-zinc-900 dark:text-white">
                       {waf.title}
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-xs text-zinc-500">
                       {waf.cveCoverage}
                     </div>
-                    <code className="block text-[10px] text-emerald-400 bg-zinc-950 p-1.5 rounded border border-zinc-800 truncate">
+                    <code className="block text-xs text-emerald-400 bg-zinc-950 p-1.5 rounded border border-zinc-800 truncate">
                       {waf.expression}
                     </code>
                   </div>
@@ -6729,7 +6729,7 @@ Format your response with clear Markdown headings:${
                           description: `CloudPulse OWASP CRS v3.3 ${waf.title}`,
                         })
                       }
-                      className="flex-1 px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                      className="flex-1 px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       {waf.armed ? 'Re-Sync Rule' : 'Arm Rule'}
                     </button>
@@ -6744,7 +6744,7 @@ Format your response with clear Markdown headings:${
                             priority: waf.priority,
                           })
                         }
-                        className="px-2 py-1 rounded border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 hover:text-white text-zinc-700 dark:text-zinc-300 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 hover:text-white text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
                       >
                         Remove
                       </button>
@@ -6764,11 +6764,11 @@ Format your response with clear Markdown headings:${
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 text-[11px] font-extrabold">
                       EGRESS IPS KILL-SWITCH · PRIORITY 110
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                         ipsIdsRadar.egressC2KillSwitch?.armed
                           ? 'bg-emerald-500/20 text-emerald-400'
                           : 'bg-amber-500/20 text-amber-400'
@@ -6834,7 +6834,7 @@ Format your response with clear Markdown headings:${
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 text-[11px] font-extrabold">
                       IDS TELEMETRY COVERAGE · {ipsIdsRadar.networkTelemetryCoverage?.overallVisibilityScorePct ?? 100}% VISIBILITY
                     </span>
                   </div>
@@ -6887,7 +6887,7 @@ Format your response with clear Markdown headings:${
                             }
                           )
                         }
-                        className={`px-2 py-0.5 rounded text-[10px] font-extrabold cursor-pointer ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold cursor-pointer ${
                           sub.enableFlowLogs
                             ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                             : 'bg-amber-500 hover:bg-amber-400 text-zinc-950'
@@ -6925,7 +6925,7 @@ Format your response with clear Markdown headings:${
                       policyName: 'cloudpulse-soc-ips-waf-armor',
                     })
                   }
-                  className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   + Provision OWASP IPS Policy
                 </button>
@@ -6951,7 +6951,7 @@ Format your response with clear Markdown headings:${
                         <span className="font-extrabold text-zinc-900 dark:text-white">
                           {pol.name}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">
                           {pol.type} · {pol.rulesCount} Rule(s)
                         </span>
                       </div>
@@ -6962,7 +6962,7 @@ Format your response with clear Markdown headings:${
                         {(pol.rules || []).map((r) => (
                           <div
                             key={r.priority}
-                            className="flex items-center justify-between gap-2 text-[10px] px-2 py-1 rounded bg-zinc-950 text-zinc-300"
+                            className="flex items-center justify-between gap-2 text-xs px-2 py-1 rounded bg-zinc-950 text-zinc-300"
                           >
                             <span>
                               P-{r.priority} · <strong className="text-rose-400">{r.action}</strong>
@@ -6986,7 +6986,7 @@ Format your response with clear Markdown headings:${
                   <button
                     type="button"
                     onClick={() => setIpsArtifactTab('SURICATA_RULES')}
-                    className={`px-2 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
+                    className={`px-2 py-1 rounded text-xs font-extrabold cursor-pointer ${
                       ipsArtifactTab === 'SURICATA_RULES'
                         ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -6997,7 +6997,7 @@ Format your response with clear Markdown headings:${
                   <button
                     type="button"
                     onClick={() => setIpsArtifactTab('CLOUD_ARMOR_TF')}
-                    className={`px-2 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
+                    className={`px-2 py-1 rounded text-xs font-extrabold cursor-pointer ${
                       ipsArtifactTab === 'CLOUD_ARMOR_TF'
                         ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -7008,7 +7008,7 @@ Format your response with clear Markdown headings:${
                   <button
                     type="button"
                     onClick={() => setIpsArtifactTab('NGFW_CLOUD_IDS_SH')}
-                    className={`px-2 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
+                    className={`px-2 py-1 rounded text-xs font-extrabold cursor-pointer ${
                       ipsArtifactTab === 'NGFW_CLOUD_IDS_SH'
                         ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -7019,7 +7019,7 @@ Format your response with clear Markdown headings:${
                   <button
                     type="button"
                     onClick={() => setIpsArtifactTab('EBPF_XDP_C')}
-                    className={`px-2 py-1 rounded text-[10px] font-extrabold cursor-pointer ${
+                    className={`px-2 py-1 rounded text-xs font-extrabold cursor-pointer ${
                       ipsArtifactTab === 'EBPF_XDP_C'
                         ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500'
                         : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
@@ -7046,7 +7046,7 @@ Format your response with clear Markdown headings:${
                       message: `Copied ${ipsArtifactTab} artifact to clipboard!`,
                     });
                   }}
-                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                 >
                   Copy Artifact
                 </button>

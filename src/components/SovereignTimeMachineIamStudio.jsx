@@ -1336,7 +1336,7 @@ export default function SovereignTimeMachineIamStudio({
       <div className="rounded-[12px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#202124] p-4 sm:p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px]">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-[11px]">
               <Sparkles className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>WAVE-7 SOVEREIGN ZERO-TRUST & MERKLE TIME-MACHINE STUDIO</span>
             </div>
@@ -1373,10 +1373,10 @@ export default function SovereignTimeMachineIamStudio({
         {/* In-Studio Sovereign IAM & Time-Machine Segmented Navigation Bar */}
         <div className="pt-3 mt-4 border-t border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Studio Workspace Module Switcher
             </span>
-            <span className="text-[10px] text-zinc-500">
+            <span className="text-[11px] text-zinc-500">
               Select a module below to switch views
             </span>
           </div>
@@ -1492,7 +1492,7 @@ export default function SovereignTimeMachineIamStudio({
                     <span className="truncate">{tab.label}</span>
                   </div>
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[9.5px] shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded text-[11px] shrink-0 ${
                       active
                         ? 'bg-black/15 text-zinc-950'
                         : 'bg-zinc-200/70 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400'
@@ -1523,10 +1523,10 @@ export default function SovereignTimeMachineIamStudio({
               className="px-2.5 py-1.5 rounded-md border border-zinc-200/70 dark:border-slate-800 bg-white/80 dark:bg-[#111622] cursor-pointer hover:border-blue-500/50 transition-colors flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
-                <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
                   Least-Privilege Score
                 </div>
-                <div className="text-[9.5px] text-zinc-400 truncate">
+                <div className="text-xs text-zinc-400 truncate">
                   ETag: {iamData?.etag ? iamData.etag.slice(0, 8) : 'v3'} · Reset →
                 </div>
               </div>
@@ -1552,10 +1552,10 @@ export default function SovereignTimeMachineIamStudio({
               className="px-2.5 py-1.5 rounded-md border border-red-500/30 bg-red-500/5 cursor-pointer hover:bg-red-500/10 transition-colors flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
-                <div className="text-[10px] text-red-500 font-bold truncate">
+                <div className="text-xs text-red-500 font-bold truncate">
                   Critical Superuser Roles
                 </div>
-                <div className="text-[9.5px] text-zinc-400 truncate">
+                <div className="text-xs text-zinc-400 truncate">
                   owner / editor · Filter →
                 </div>
               </div>
@@ -1573,10 +1573,10 @@ export default function SovereignTimeMachineIamStudio({
               className="px-2.5 py-1.5 rounded-md border border-amber-500/30 bg-amber-500/5 cursor-pointer hover:bg-amber-500/10 transition-colors flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
-                <div className="text-[10px] text-amber-500 font-bold truncate">
+                <div className="text-xs text-amber-500 font-bold truncate">
                   Escalation Roles
                 </div>
-                <div className="text-[9.5px] text-zinc-400 truncate">
+                <div className="text-xs text-zinc-400 truncate">
                   Token/KeyAdmin · Filter →
                 </div>
               </div>
@@ -1595,10 +1595,10 @@ export default function SovereignTimeMachineIamStudio({
               className="px-2.5 py-1.5 rounded-md border border-blue-500/30 bg-blue-500/5 cursor-pointer hover:bg-blue-500/10 transition-colors flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
-                <div className="text-[10px] text-blue-400 font-bold truncate">
+                <div className="text-xs text-blue-400 font-bold truncate">
                   24h JIT Protected
                 </div>
-                <div className="text-[9.5px] text-zinc-400 truncate">
+                <div className="text-xs text-zinc-400 truncate">
                   CEL time-bounded · Filter →
                 </div>
               </div>
@@ -1617,10 +1617,10 @@ export default function SovereignTimeMachineIamStudio({
               }`}
             >
               <div className="min-w-0">
-                <div className="text-[10px] text-amber-400 font-bold truncate">
+                <div className="text-xs text-amber-400 font-bold truncate">
                   SA Keys &amp; Tokens
                 </div>
-                <div className="text-[9.5px] text-zinc-400 truncate">
+                <div className="text-xs text-zinc-400 truncate">
                   {iamData?.summary?.serviceAccountsCount ?? 0} SAs · Open →
                 </div>
               </div>
@@ -1965,7 +1965,7 @@ export default function SovereignTimeMachineIamStudio({
                                 />
                               )}
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeColor}`}
+                              className={`px-2 py-0.5 rounded text-[11px] font-bold border ${badgeColor}`}
                             >
                               {isProtectedOwner
                                 ? 'SOVEREIGN ROOT OWNER · Protected Identity'
@@ -1978,7 +1978,7 @@ export default function SovereignTimeMachineIamStudio({
                               → {item.member}
                             </span>
                             {item.condition && (
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px]">
+                              <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px]">
                                 JIT Condition Active: {item.condition.title}
                               </span>
                             )}
@@ -1996,7 +1996,7 @@ export default function SovereignTimeMachineIamStudio({
                           {isProtectedOwner ? (
                             <span
                               title="Self-Lockout Guardrail: Your root Project Owner identity is protected from accidental privilege reduction or JIT expiration."
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full-[8px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold"
                             >
                               <ShieldCheck className="w-3.5 h-3.5" />
                               <span>
@@ -2146,7 +2146,7 @@ export default function SovereignTimeMachineIamStudio({
                   <span className="text-sm font-extrabold text-zinc-900 dark:text-white">
                     Service Account `.json` Key, OAuth2 Token & Stolen-Credential Kill-Switch Vault
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30">
                     {iamData?.userManagedKeys?.length || 0} Active JSON Keys ·{' '}
                     {iamData?.mintedTokens?.length || 0} Minted Tokens
                   </span>
@@ -2188,34 +2188,34 @@ export default function SovereignTimeMachineIamStudio({
 
                   {/* Workload Least-Privilege Presets */}
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] text-zinc-400 mr-1">
+                    <span className="text-[11px] text-zinc-400 mr-1">
                       Blueprint:
                     </span>
                     <button
                       type="button"
                       onClick={() => handleApplySaRolePreset('ZERO')}
-                      className="px-2 py-1 rounded bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-[10px] text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                      className="px-2 py-1 rounded bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-800 dark:text-zinc-200 cursor-pointer"
                     >
                       Zero Roles (Strictest)
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplySaRolePreset('CLOUD_RUN')}
-                      className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-[10px] text-blue-700 dark:text-blue-300 cursor-pointer"
+                      className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-xs text-blue-700 dark:text-blue-300 cursor-pointer"
                     >
                       Cloud Run Runtime
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplySaRolePreset('VM_GKE')}
-                      className="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] text-emerald-700 dark:text-emerald-300 cursor-pointer"
+                      className="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 cursor-pointer"
                     >
                       Compute VM / GKE Node
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplySaRolePreset('DATA_PIPELINE')}
-                      className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-[10px] text-blue-700 dark:text-blue-300 cursor-pointer"
+                      className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-xs text-blue-700 dark:text-blue-300 cursor-pointer"
                     >
                       Data Pipeline Worker
                     </button>
@@ -2234,7 +2234,7 @@ export default function SovereignTimeMachineIamStudio({
                       placeholder="e.g. cloudrun-prod-runtime"
                       className="w-full h-[34px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 text-xs text-zinc-900 dark:text-white"
                     />
-                    <div className="text-[10px] text-zinc-500 mt-1 truncate">
+                    <div className="text-xs text-zinc-500 mt-1 truncate">
                       {newSaAccountId.trim()
                         ? `${newSaAccountId
                             .trim()
@@ -2277,7 +2277,7 @@ export default function SovereignTimeMachineIamStudio({
                     <label className="text-[11px] text-zinc-700 dark:text-zinc-300">
                       4. Explicit Least-Privilege IAM Roles (`roles/owner` & `roles/editor` are blocked by policy)
                     </label>
-                    <span className="text-[10.5px] text-amber-700 dark:text-amber-300">
+                    <span className="text-[11px] text-amber-700 dark:text-amber-300">
                       {newSaRoles.length === 0
                         ? 'Zero project-wide roles selected (Strictest)'
                         : `${newSaRoles.length} scoped role(s) selected`}
@@ -2330,9 +2330,9 @@ export default function SovereignTimeMachineIamStudio({
                       return (
                         <label
                           key={item.role}
-                          className={`p-2 rounded-lg border text-left cursor-pointer transition flex items-start gap-2 ${
+                          className={`p-3.5 rounded-lg border text-left cursor-pointer transition flex items-start gap-2 ${
                             checked
-                              ? 'bg-amber-500/15 border-amber-500/50 text-white'
+                              ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                               : 'bg-zinc-50 dark:bg-zinc-900/70 border-zinc-200 dark:border-zinc-800 text-zinc-400 hover:border-zinc-700'
                           }`}
                         >
@@ -2346,10 +2346,10 @@ export default function SovereignTimeMachineIamStudio({
                             <div className="text-[11px] font-bold truncate">
                               {item.title}
                             </div>
-                            <div className="text-[10px] text-amber-300/90 truncate">
+                            <div className="text-xs text-amber-300/90 truncate">
                               {item.role}
                             </div>
-                            <div className="text-[10px] text-zinc-400 truncate">
+                            <div className="text-xs text-zinc-400 truncate">
                               {item.desc}
                             </div>
                           </div>
@@ -2360,7 +2360,7 @@ export default function SovereignTimeMachineIamStudio({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span className="text-[10.5px] text-zinc-400">
+                  <span className="text-[11px] text-zinc-400">
                     Once created, this Service Account is immediately selectable in **Cloud Run**, **Compute VM**, **GKE**, and **Provision Resource** (`iam.serviceAccounts.actAs`).
                   </span>
                   <button
@@ -2473,7 +2473,7 @@ export default function SovereignTimeMachineIamStudio({
                 <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
                   1. Created Service Account `.json` Key Files ({iamData?.userManagedKeys?.length || 0})
                 </span>
-                <span className="text-[10.5px] text-zinc-400">
+                <span className="text-[11px] text-zinc-400">
                   Stolen `.json` file? Click **Rotate** or **Revoke** to kill the credential in Google Cloud IAM immediately
                 </span>
               </div>
@@ -2494,16 +2494,16 @@ export default function SovereignTimeMachineIamStudio({
                           <span className="font-extrabold text-zinc-900 dark:text-white truncate">
                             {k.serviceAccountEmail}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                             Key ID: {k.keyId?.slice(0, 12)}...
                           </span>
                           {k.hasVaultPrivateKey && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                               Full Private `.json` in Session Vault
                             </span>
                           )}
                         </div>
-                        <div className="text-[10.5px] text-zinc-400">
+                        <div className="text-xs text-zinc-400">
                           Created: {k.validAfterTime ? new Date(k.validAfterTime).toLocaleString() : 'Live'} · Age: {k.ageDays}d · Alg: {k.keyAlgorithm}
                         </div>
                       </div>
@@ -2581,7 +2581,7 @@ export default function SovereignTimeMachineIamStudio({
                   <span className="text-xs font-bold text-blue-700 dark:text-blue-300">
                     2. Created Short-Lived OAuth2 Access Tokens ({iamData.mintedTokens.length})
                   </span>
-                  <span className="text-[10.5px] text-zinc-400">
+                  <span className="text-[11px] text-zinc-400">
                     Copy Bearer token, download `.json`, or revoke immediately
                   </span>
                 </div>
@@ -2597,11 +2597,11 @@ export default function SovereignTimeMachineIamStudio({
                           <span className="font-extrabold text-zinc-900 dark:text-white">
                             {t.serviceAccountEmail}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                             {t.tokenId}
                           </span>
                         </div>
-                        <div className="text-[10.5px] text-zinc-400">
+                        <div className="text-xs text-zinc-400">
                           Token: <code className="text-emerald-700 dark:text-emerald-300">{t.accessTokenPreview}</code> · Expires: {new Date(t.expireTime).toLocaleTimeString()}
                         </div>
                       </div>
@@ -2665,7 +2665,7 @@ export default function SovereignTimeMachineIamStudio({
                   <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                     3. Service Account Emergency Freeze Switch ({iamData.serviceAccounts.length} Accounts)
                   </span>
-                  <span className="text-[10.5px] text-zinc-400">
+                  <span className="text-[11px] text-zinc-400">
                     Freezing a Service Account (`:disable`) blocks ALL its keys & tokens simultaneously without deleting the account
                   </span>
                 </div>
@@ -2674,13 +2674,13 @@ export default function SovereignTimeMachineIamStudio({
                   {iamData.serviceAccounts.map((sa) => (
                     <div
                       key={sa.email}
-                      className="p-2.5 rounded-xl bg-white dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs font-mono"
+                      className="p-3.5.5 rounded-xl bg-white dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs font-mono"
                     >
                       <div className="min-w-0">
                         <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                           {sa.email}
                         </div>
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="text-xs text-zinc-400">
                           {sa.disabled ? (
                             <span className="text-red-400 font-bold">
                               FROZEN (DISABLED)
@@ -2710,7 +2710,7 @@ export default function SovereignTimeMachineIamStudio({
                             }
                           )
                         }
-                        className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold cursor-pointer shrink-0 border ${
+                        className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer shrink-0 border ${
                           sa.disabled
                             ? 'bg-emerald-600/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 hover:bg-emerald-600/30'
                             : 'bg-red-600/20 text-red-700 dark:text-red-300 border-red-500/40 hover:bg-red-600/30'
@@ -2733,7 +2733,7 @@ export default function SovereignTimeMachineIamStudio({
                     4. Keyless GitHub Actions OIDC Workload Identity Federation Architect ("Kill the `.json` Key Forever")
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
                   $0.00/mo · Zero Static Keys Stored in GitHub
                 </span>
               </div>
@@ -2789,7 +2789,7 @@ export default function SovereignTimeMachineIamStudio({
                               'gcloud OIDC Pool & Provider CLI'
                             )
                           }
-                          className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 text-xs font-bold cursor-pointer"
                         >
                           Copy `gcloud` OIDC CLI
                         </button>
@@ -2802,13 +2802,13 @@ export default function SovereignTimeMachineIamStudio({
                             'GitHub Actions OIDC YAML snippet'
                           )
                         }
-                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                       >
                         Copy GitHub Actions `.yml` Snippet
                       </button>
                     </div>
                   </div>
-                  <div className="text-[10.5px] text-zinc-700 dark:text-zinc-300 break-all">
+                  <div className="text-xs text-zinc-700 dark:text-zinc-300 break-all">
                     Provider Resource: <code className="text-blue-700 dark:text-blue-300">{wifResult.providerResourceName}</code>
                   </div>
                   {(wifResult.stepsCompleted || []).length > 0 && (
@@ -2816,14 +2816,14 @@ export default function SovereignTimeMachineIamStudio({
                       {wifResult.stepsCompleted.map((st, idx) => (
                         <span
                           key={idx}
-                          className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px]"
+                          className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px]"
                         >
                           {st}
                         </span>
                       ))}
                     </div>
                   )}
-                  <pre className="p-2.5 rounded-lg bg-zinc-100 dark:bg-black/90 border border-zinc-200 dark:border-zinc-800 text-[10.5px] text-emerald-800 dark:text-emerald-200 overflow-x-auto">
+                  <pre className="p-3.5.5 rounded-lg bg-zinc-100 dark:bg-black/90 border border-zinc-200 dark:border-zinc-800 text-xs text-emerald-800 dark:text-emerald-200 overflow-x-auto">
                     {wifResult.githubActionsYaml}
                   </pre>
                 </div>
@@ -2838,7 +2838,7 @@ export default function SovereignTimeMachineIamStudio({
               <div className="w-full max-w-2xl rounded-2xl border border-amber-500/40 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 shadow-2xl p-5 space-y-4">
                 <div className="flex items-start justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                       <AlertTriangle className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                       <span>MANDATORY IAM CHANGE APPROVAL & IMPACT REVIEW</span>
                     </div>
@@ -2893,19 +2893,19 @@ export default function SovereignTimeMachineIamStudio({
                 pendingIamApproval.payload.action === 'APPLY_JIT_CONDITION' ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div className="p-3 rounded-xl bg-red-500/10 dark:bg-red-950/30 border border-red-500/30 space-y-1">
-                      <div className="text-[10px] font-bold text-red-400 uppercase">
+                      <div className="text-[11px] font-bold text-red-400 uppercase">
                         BEFORE (Current IAM Binding)
                       </div>
                       <div className="font-extrabold text-red-800 dark:text-red-200">
                         {pendingIamApproval.payload.role}
                       </div>
-                      <div className="text-[10.5px] text-zinc-400">
+                      <div className="text-xs text-zinc-400">
                         Unconditional permanent project-wide binding
                       </div>
                     </div>
 
                     <div className="p-3 rounded-xl bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/30 space-y-1">
-                      <div className="text-[10px] font-bold text-emerald-400 uppercase">
+                      <div className="text-[11px] font-bold text-emerald-400 uppercase">
                         AFTER (Proposed IAM Binding)
                       </div>
                       {pendingIamApproval.payload.action === 'DOWNGRADE_ROLE' ? (
@@ -2914,7 +2914,7 @@ export default function SovereignTimeMachineIamStudio({
                             {approvalCustomRole ||
                               pendingIamApproval.payload.newRole}
                           </div>
-                          <div className="text-[10.5px] text-zinc-700 dark:text-zinc-300">
+                          <div className="text-xs text-zinc-700 dark:text-zinc-300">
                             Scoped least-privilege role replacement
                           </div>
                         </>
@@ -2923,7 +2923,7 @@ export default function SovereignTimeMachineIamStudio({
                           <div className="font-extrabold text-emerald-800 dark:text-emerald-200">
                             {pendingIamApproval.payload.role} (JIT Condition)
                           </div>
-                          <div className="text-[10.5px] text-zinc-700 dark:text-zinc-300">
+                          <div className="text-xs text-zinc-700 dark:text-zinc-300">
                             Auto-expires after{' '}
                             {pendingIamApproval.payload.jitHours} hours via CEL
                             timestamp condition
@@ -2992,10 +2992,10 @@ export default function SovereignTimeMachineIamStudio({
                 {/* Instant Rollback CLI Rescue Command */}
                 {pendingIamApproval.payload.role && (
                   <div className="space-y-1">
-                    <div className="text-[10.5px] text-zinc-400">
+                    <div className="text-xs text-zinc-400">
                       1-Command Instant Rollback (Save this if you ever want to restore the original role):
                     </div>
-                    <pre className="p-2.5 rounded-xl bg-zinc-100 dark:bg-black border border-zinc-200 dark:border-zinc-800 text-[10.5px] font-mono text-blue-700 dark:text-blue-300 overflow-x-auto">
+                    <pre className="p-3.5.5 rounded-xl bg-zinc-100 dark:bg-black border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-blue-700 dark:text-blue-300 overflow-x-auto">
                       {`gcloud projects add-iam-policy-binding ${projectId} --member="${pendingIamApproval.payload.member}" --role="${pendingIamApproval.payload.role}"`}
                     </pre>
                   </div>
@@ -3066,7 +3066,7 @@ export default function SovereignTimeMachineIamStudio({
               <div className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
                 {tmData?.baselineSnapshot?.label || 'Genesis Baseline'}
               </div>
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-xs text-zinc-500">
                 SHA-256: {tmData?.baselineSnapshot?.sha256?.slice(0, 28)}...
               </div>
             </div>
@@ -3087,7 +3087,7 @@ export default function SovereignTimeMachineIamStudio({
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                     tmData?.inSync
                       ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                       : 'bg-red-500/15 text-red-400 border border-red-500/30'
@@ -3098,7 +3098,7 @@ export default function SovereignTimeMachineIamStudio({
                     : `${tmData?.drifts?.length || 0} CONFIGURATION DRIFTS DETECTED`}
                 </span>
               </div>
-              <div className="text-[10px] text-zinc-500">
+              <div className="text-xs text-zinc-500">
                 6 Planes: VMs ({tmData?.liveState?.counts?.vms || 0}) · Run (
                 {tmData?.liveState?.counts?.cloudRun || 0}) · GCS (
                 {tmData?.liveState?.counts?.buckets || 0}) · BQ (
@@ -3201,7 +3201,7 @@ export default function SovereignTimeMachineIamStudio({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/40 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-[11px] font-bold">
                         {d.type} · {d.severity}
                       </span>
                       <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -3229,13 +3229,13 @@ export default function SovereignTimeMachineIamStudio({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                     <div className="p-2.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
-                      <div className="text-[10px] text-emerald-400 font-bold mb-0.5">
+                      <div className="text-xs text-emerald-400 font-bold mb-0.5">
                         SIGNED SNAPSHOT BASELINE (EXPECTED)
                       </div>
                       <div className="break-all">{d.beforeValue}</div>
                     </div>
                     <div className="p-2.5 rounded bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300">
-                      <div className="text-[10px] text-red-400 font-bold mb-0.5">
+                      <div className="text-xs text-red-400 font-bold mb-0.5">
                         CURRENT LIVE GCP STATE (DRIFTED)
                       </div>
                       <div className="break-all">{d.afterValue}</div>
@@ -3324,7 +3324,7 @@ export default function SovereignTimeMachineIamStudio({
                       Secret Manager Quota Meter (`secretmanager.googleapis.com/v1`)
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-extrabold border ${
                         fin.withinFreeTier
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
                           : 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40'
@@ -3339,13 +3339,13 @@ export default function SovereignTimeMachineIamStudio({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-zinc-500 hidden sm:inline">
+                    <span className="text-[11px] text-zinc-500 hidden sm:inline">
                       Disabled/Destroyed: <strong className="text-emerald-600 dark:text-emerald-400">{fin.totalDisabledOrDestroyedVersions} ($0/mo)</strong>
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowSecretPricingInfo((v) => !v)}
-                      className="px-2 py-1 rounded-[6px] text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                      className="px-2 py-1 rounded-[6px] text-xs font-bold cursor-pointer inline-flex items-center gap-1"
                     >
                       <span>{showSecretPricingInfo ? 'Hide Pricing Rules' : 'Pricing Rules (6 Free/Mo)'}</span>
                       {showSecretPricingInfo ? (
@@ -3369,51 +3369,51 @@ export default function SovereignTimeMachineIamStudio({
 
                 {/* Collapsible 4-Pillar FinOps Pricing Breakdown */}
                 {showSecretPricingInfo && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1 text-[10.5px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1 text-xs">
                     <div className="p-2.5 rounded-[8px] bg-white/85 dark:bg-zinc-950/75 border border-zinc-200/80 dark:border-zinc-800">
-                      <div className="text-[9.5px] uppercase text-emerald-600 dark:text-emerald-400 font-bold">
+                      <div className="text-[11px] uppercase text-emerald-600 dark:text-emerald-400 font-bold">
                         1. Monthly Free Tier (Always $0)
                       </div>
                       <div className="font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                         6 Active Versions FREE / mo
                       </div>
-                      <div className="text-[10px] text-zinc-500 mt-0.5">
+                      <div className="text-xs text-zinc-500 mt-0.5">
                         + 10,000 Access Ops FREE + 3 Rotations FREE per billing account.
                       </div>
                     </div>
 
                     <div className="p-2.5 rounded-[8px] bg-white/85 dark:bg-zinc-950/75 border border-zinc-200/80 dark:border-zinc-800">
-                      <div className="text-[9.5px] uppercase text-amber-600 dark:text-amber-400 font-bold">
+                      <div className="text-[11px] uppercase text-amber-600 dark:text-amber-400 font-bold">
                         2. Paid Rate Beyond 6 Free
                       </div>
                       <div className="font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                         $0.06 / Active Version / Mo
                       </div>
-                      <div className="text-[10px] text-zinc-500 mt-0.5">
+                      <div className="text-xs text-zinc-500 mt-0.5">
                         +$0.03 per 10,000 access ops & $0.05 per rotation notification.
                       </div>
                     </div>
 
                     <div className="p-2.5 rounded-[8px] bg-white/85 dark:bg-zinc-950/75 border border-zinc-200/80 dark:border-zinc-800">
-                      <div className="text-[9.5px] uppercase text-blue-600 dark:text-blue-400 font-bold">
+                      <div className="text-[11px] uppercase text-blue-600 dark:text-blue-400 font-bold">
                         3. Disabled & Destroyed = $0.00
                       </div>
                       <div className="font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                         $0.00 / mo When Disabled
                       </div>
-                      <div className="text-[10px] text-zinc-500 mt-0.5">
+                      <div className="text-xs text-zinc-500 mt-0.5">
                         When rotating (v1 → v2), auto-disable v1 so it costs $0.00 and frees your quota!
                       </div>
                     </div>
 
                     <div className="p-2.5 rounded-[8px] bg-white/85 dark:bg-zinc-950/75 border border-zinc-200/80 dark:border-zinc-800">
-                      <div className="text-[9.5px] uppercase text-blue-600 dark:text-blue-400 font-bold">
+                      <div className="text-[11px] uppercase text-blue-600 dark:text-blue-400 font-bold">
                         4. Replication Cost Multiplier
                       </div>
                       <div className="font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                         Pin Single Region = 1× Cost
                       </div>
-                      <div className="text-[10px] text-zinc-500 mt-0.5">
+                      <div className="text-xs text-zinc-500 mt-0.5">
                         Multi-region replicas bill per replica location; single-region `userManaged` bills 1×.
                       </div>
                     </div>
@@ -3436,7 +3436,7 @@ export default function SovereignTimeMachineIamStudio({
                     Provision New Secret (`secretmanager.googleapis.com`)
                   </span>
                 </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                <span className="text-[11px] px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">
                   Strict Compliance Locks
                 </span>
               </div>
@@ -3493,7 +3493,7 @@ export default function SovereignTimeMachineIamStudio({
                     );
                   })}
                 </div>
-                <div className="text-[10px] text-zinc-500 dark:text-zinc-400 px-1">
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 px-1">
                   {secretBlueprint === 'gdpr-sovereign' &&
                     'GDPR EU Sovereign Lock: Pins userManaged EU replication (1× cost) + ≤30d rotation.'}
                   {secretBlueprint === 'sec-finra-us' &&
@@ -3653,9 +3653,9 @@ export default function SovereignTimeMachineIamStudio({
                         ([delSid, phase]) => (
                           <span
                             key={delSid}
-                            className={`px-2 py-0.5 rounded text-[10px] font-extrabold inline-flex items-center gap-1 ${
+                            className={`px-2 py-0.5 rounded text-[11px] font-extrabold inline-flex items-center gap-1 ${
                               phase === 'SHREDDED'
-                                ? 'bg-emerald-600 text-white'
+                                ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                 : 'bg-red-600 text-white animate-pulse'
                             }`}
                           >
@@ -3673,12 +3673,12 @@ export default function SovereignTimeMachineIamStudio({
                         )
                       )}
                       {vaultData?.activeSecretProject && (
-                        <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px]">
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[11px]">
                           Project: {vaultData.activeSecretProject}
                         </span>
                       )}
                     </div>
-                    <p className="text-[10.5px] text-zinc-500 mt-0.5">
+                    <p className="text-xs text-zinc-500 mt-0.5">
                       Reveal decrypted payloads (`:access`), rotate versions (`:addVersion`), disable or destroy old versions (`$0.00/mo`), or bind `roles/secretmanager.secretAccessor`.
                     </p>
                   </div>
@@ -3687,7 +3687,7 @@ export default function SovereignTimeMachineIamStudio({
                       type="button"
                       onClick={() => setShowSecretSafetyGuide((v) => !v)}
                       title="Compare Disable ($0/mo reversible) vs Destroy (permanent) vs Delete Secret"
-                      className="px-2 py-1 rounded-[7px] text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                      className="px-2 py-1 rounded-[7px] text-xs font-bold cursor-pointer inline-flex items-center gap-1"
                     >
                       <AlertTriangle className="w-3 h-3 text-amber-500" />
                       <span>{showSecretSafetyGuide ? 'Hide Safety Guide' : 'Safety Guide'}</span>
@@ -3696,7 +3696,7 @@ export default function SovereignTimeMachineIamStudio({
                       type="button"
                       onClick={() => fetchVaultStudio()}
                       disabled={loadingVault}
-                      className="px-2.5 py-1 rounded-[7px] text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1"
+                      className="px-2.5 py-1 rounded-[7px] text-xs font-bold cursor-pointer inline-flex items-center gap-1"
                     >
                       <RefreshCw
                         className={`w-3 h-3 ${
@@ -3717,10 +3717,10 @@ export default function SovereignTimeMachineIamStudio({
                         CRITICAL: Does Delete or Destroy Put a Secret Back into Plaintext? NO — Unless You Use Rehydrate First!
                       </span>
                     </div>
-                    <p className="text-zinc-700 dark:text-zinc-300 text-[10.5px]">
+                    <p className="text-zinc-700 dark:text-zinc-300 text-xs">
                       When Cloud Run&apos;s Leak Surgeon or DLP X-Ray seals a credential into Secret Manager, the plaintext value is replaced with a pointer (<code className="font-mono font-bold">secretKeyRef</code> or <code className="font-mono font-bold">sm://</code>):
                     </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[10px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
                       <div className="p-2 rounded bg-white/85 dark:bg-zinc-950/80 border border-amber-500/35">
                         <div className="font-extrabold text-amber-600 dark:text-amber-400">
                           1. DISABLE Version ($0/mo · Reversible)
@@ -3759,7 +3759,7 @@ export default function SovereignTimeMachineIamStudio({
                           LIVE BROKEN `secretKeyRef` RADAR ({vaultData.brokenSecretReferences.length} Cloud Run Binding(s) at Crash Risk!)
                         </span>
                       </span>
-                      <span className="text-[10px] text-red-700 dark:text-red-300">
+                      <span className="text-[11px] text-red-700 dark:text-red-300">
                         Cloud Run v2 services referencing deleted, disabled, or destroyed Secret Manager versions
                       </span>
                     </div>
@@ -3767,13 +3767,13 @@ export default function SovereignTimeMachineIamStudio({
                       {vaultData.brokenSecretReferences.map((br, idx) => (
                         <div
                           key={`${br.serviceName}-${br.secretId}-${br.envKey}-${idx}`}
-                          className="p-2.5 rounded-lg bg-zinc-100 dark:bg-black/60 border border-red-500/40 flex flex-wrap items-center justify-between gap-2"
+                          className="p-3.5.5 rounded-lg bg-zinc-100 dark:bg-black/60 border border-red-500/40 flex flex-wrap items-center justify-between gap-2"
                         >
                           <div className="space-y-0.5 min-w-0">
                             <div className="font-bold text-zinc-900 dark:text-white">
                               Cloud Run `{br.serviceName}` ({br.region}) → `{br.envKey}` → `{br.secretId}@${br.version}`
                             </div>
-                            <div className="text-[10.5px] text-red-700 dark:text-red-300">
+                            <div className="text-xs text-red-700 dark:text-red-300">
                               [{br.status}] {br.reason}
                             </div>
                           </div>
@@ -3785,7 +3785,7 @@ export default function SovereignTimeMachineIamStudio({
                                 onClick={() =>
                                   handleHealBrokenSecretRef(br, 'POINT_TO_LATEST')
                                 }
-                                className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                               >
                                 Heal: Point to `latest`
                               </button>
@@ -3796,7 +3796,7 @@ export default function SovereignTimeMachineIamStudio({
                               onClick={() =>
                                 handleHealBrokenSecretRef(br, 'UNBIND_BROKEN_REF')
                               }
-                              className="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold cursor-pointer"
                             >
                               Unbind Dead `secretKeyRef`
                             </button>
@@ -3826,7 +3826,7 @@ export default function SovereignTimeMachineIamStudio({
                           role="tab"
                           aria-selected={secretCategoryFilter === 'ALL'}
                           onClick={() => setSecretCategoryFilter('ALL')}
-                          className={`px-2.5 py-1 rounded-[6px] text-[10.5px] font-bold cursor-pointer transition-colors ${
+                          className={`px-2.5 py-1 rounded-[6px] text-xs font-bold cursor-pointer transition-colors ${
                             secretCategoryFilter === 'ALL'
                               ? 'bg-blue-600 text-white shadow-sm'
                               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -3839,7 +3839,7 @@ export default function SovereignTimeMachineIamStudio({
                           role="tab"
                           aria-selected={secretCategoryFilter === 'DLP'}
                           onClick={() => setSecretCategoryFilter('DLP')}
-                          className={`px-2.5 py-1 rounded-[6px] text-[10.5px] font-bold cursor-pointer transition-colors ${
+                          className={`px-2.5 py-1 rounded-[6px] text-xs font-bold cursor-pointer transition-colors ${
                             secretCategoryFilter === 'DLP'
                               ? 'bg-blue-600 text-white shadow-sm'
                               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -3852,7 +3852,7 @@ export default function SovereignTimeMachineIamStudio({
                           role="tab"
                           aria-selected={secretCategoryFilter === 'APP'}
                           onClick={() => setSecretCategoryFilter('APP')}
-                          className={`px-2.5 py-1 rounded-[6px] text-[10.5px] font-bold cursor-pointer transition-colors ${
+                          className={`px-2.5 py-1 rounded-[6px] text-xs font-bold cursor-pointer transition-colors ${
                             secretCategoryFilter === 'APP'
                               ? 'bg-blue-600 text-white shadow-sm'
                               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -3953,7 +3953,7 @@ export default function SovereignTimeMachineIamStudio({
                             {/* LIVE VISUAL DELETION BANNER WHEN DELETING OR SHREDDED */}
                             {(isDeletingKey || isShreddedKey) && (
                               <div
-                                className={`px-3 py-1.5 flex items-center justify-between gap-2 text-[10.5px] font-bold border-b ${
+                                className={`px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-bold border-b ${
                                   isShreddedKey
                                     ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
                                     : 'bg-red-500/20 border-red-500/40 text-red-700 dark:text-red-300'
@@ -3971,7 +3971,7 @@ export default function SovereignTimeMachineIamStudio({
                                       : `DELETING SECRET KEY "${meta.primaryTitle}" & ALL VERSIONS FROM SECRET MANAGER...`}
                                   </span>
                                 </div>
-                                <code className="text-[9.5px] opacity-80 shrink-0">
+                                <code className="text-xs opacity-80 shrink-0">
                                   DELETE /v1/projects/{activeSmProject}/secrets/{s.secretId}
                                 </code>
                               </div>
@@ -3993,17 +3993,17 @@ export default function SovereignTimeMachineIamStudio({
                                     {meta.primaryTitle}
                                   </span>
                                   {isDeletingKey && (
-                                    <span className="px-2 py-0.5 rounded bg-red-600 text-white text-[9.5px] font-extrabold shrink-0">
+                                    <span className="px-2 py-0.5 rounded bg-red-600 text-white text-[11px] font-extrabold shrink-0">
                                       DELETING KEY...
                                     </span>
                                   )}
                                   {isShreddedKey && (
-                                    <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-extrabold shrink-0">
+                                    <span className="px-2 py-0.5 rounded border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold shrink-0">
                                       DELETED
                                     </span>
                                   )}
                                   <span
-                                    className={`px-2 py-0.5 rounded text-[9.5px] font-bold shrink-0 ${
+                                    className={`px-2 py-0.5 rounded text-[11px] font-bold shrink-0 ${
                                       meta.isDlpVaulted
                                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                         : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
@@ -4012,15 +4012,15 @@ export default function SovereignTimeMachineIamStudio({
                                     {meta.originBadge}
                                   </span>
                                   {meta.detectorBadge && (
-                                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[9px] font-bold shrink-0">
+                                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold shrink-0">
                                       {meta.detectorBadge}
                                     </span>
                                   )}
                                 </div>
 
                                 {/* Truncated Canonical Secret Manager ID Subtitle */}
-                                <div className="mt-1 flex items-center gap-1.5 min-w-0 text-[10.5px] text-zinc-500">
-                                  <span className="text-[9.5px] uppercase tracking-wider text-zinc-400 shrink-0">
+                                <div className="mt-1 flex items-center gap-1.5 min-w-0 text-xs text-zinc-500">
+                                  <span className="text-[11px] uppercase tracking-wider text-zinc-400 shrink-0">
                                     ID:
                                   </span>
                                   <code
@@ -4060,7 +4060,7 @@ export default function SovereignTimeMachineIamStudio({
                                     )
                                   }
                                   title={`Access and decrypt live payload from Secret Manager (GET /v1/projects/${activeSmProject}/secrets/${s.secretId}/versions/latest:access)`}
-                                  className={`w-[96px] h-7 px-2 rounded text-[10.5px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors ${
+                                  className={`w-[96px] h-7 px-2 rounded text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors ${
                                     peekInfo
                                       ? 'bg-blue-600 text-white'
                                       : 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -4087,7 +4087,7 @@ export default function SovereignTimeMachineIamStudio({
                                     handleCopy(smUri, `sm:// URI (${s.secretId})`)
                                   }
                                   title={`Copy canonical Secret Manager URI: ${smUri}`}
-                                  className="w-[68px] h-7 px-2 rounded bg-white dark:bg-[#1a2130] hover:bg-zinc-100 dark:hover:bg-[#232c40] text-zinc-800 dark:text-zinc-100 border border-zinc-300 dark:border-[#323d56] text-[10.5px] font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap disabled:opacity-50"
+                                  className="w-[68px] h-7 px-2 rounded bg-white dark:bg-[#1a2130] hover:bg-zinc-100 dark:hover:bg-[#232c40] text-zinc-800 dark:text-zinc-100 border border-zinc-300 dark:border-[#323d56] text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap disabled:opacity-50"
                                 >
                                   <Copy className="w-3 h-3 shrink-0" />
                                   <span>sm://</span>
@@ -4101,7 +4101,7 @@ export default function SovereignTimeMachineIamStudio({
                                       isExpanded ? null : s.secretId
                                     )
                                   }
-                                  className={`w-[138px] h-7 px-2 rounded text-[10.5px] font-bold border transition-colors cursor-pointer inline-flex items-center justify-center whitespace-nowrap disabled:opacity-50 ${
+                                  className={`w-[138px] h-7 px-2 rounded text-xs font-bold border transition-colors cursor-pointer inline-flex items-center justify-center whitespace-nowrap disabled:opacity-50 ${
                                     isExpanded
                                       ? 'bg-blue-600 text-white border-blue-500'
                                       : 'bg-white dark:bg-[#1a2130] hover:border-blue-500/50 text-zinc-800 dark:text-zinc-100 border-zinc-300 dark:border-[#323d56]'
@@ -4117,9 +4117,9 @@ export default function SovereignTimeMachineIamStudio({
                                   disabled={isDeletingKey || isShreddedKey}
                                   onClick={() => handleDeleteSecret(s.secretId)}
                                   title={`Permanently delete secret "${s.secretId}" and all its versions. WARNING: This does NOT revert Cloud Run back to plaintext — the secret value will disappear forever!`}
-                                  className={`w-[86px] h-7 px-2 rounded text-[10.5px] font-bold border cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-all ${
+                                  className={`w-[86px] h-7 px-2 rounded text-xs font-bold border cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-all ${
                                     isShreddedKey
-                                      ? 'bg-emerald-600 text-white border-emerald-500'
+                                      ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
                                       : isDeletingKey
                                       ? 'bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 border-red-500'
                                       : 'bg-red-500/10 hover:bg-red-500/20 text-red-500 border-red-500/30'
@@ -4146,12 +4146,12 @@ export default function SovereignTimeMachineIamStudio({
                             </div>
 
                             {/* TIER 2: Structured Metadata & FinOps Status Footer Bar */}
-                            <div className="px-3 py-1.5 border-t border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-100/70 dark:bg-zinc-950/60 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                            <div className="px-3 py-1.5 border-t border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-100/70 dark:bg-zinc-950/60 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-bold">
+                                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-bold">
                                   v{s.latestEnabledVersion || '1'} ACTIVE
                                 </span>
-                                <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/25">
+                                <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/25">
                                   {s.enabledVersionsCount || 0} Enabled ·{' '}
                                   {(s.disabledVersionsCount || 0) +
                                     (s.destroyedVersionsCount || 0)}{' '}
@@ -4193,7 +4193,7 @@ export default function SovereignTimeMachineIamStudio({
                             {peekInfo && (
                               <div className="px-3 py-2.5 border-t border-emerald-500/30 bg-emerald-950/10 dark:bg-emerald-950/25 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                                  <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-bold shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold shrink-0">
                                     DECRYPTED v{peekInfo.version} (:access)
                                   </span>
                                   <code className="px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold break-all">
@@ -4202,7 +4202,7 @@ export default function SovereignTimeMachineIamStudio({
                                       : peekInfo.masked}
                                   </code>
                                   {peekInfo.crc32c && (
-                                    <span className="text-[9.5px] text-zinc-500 shrink-0">
+                                    <span className="text-[11px] text-zinc-500 shrink-0">
                                       CRC32C: {peekInfo.crc32c}
                                     </span>
                                   )}
@@ -4219,7 +4219,7 @@ export default function SovereignTimeMachineIamStudio({
                                         },
                                       }))
                                     }
-                                    className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px] font-bold cursor-pointer"
+                                    className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold cursor-pointer"
                                   >
                                     {peekInfo.showRaw ? 'Mask' : 'Unmask'}
                                   </button>
@@ -4231,7 +4231,7 @@ export default function SovereignTimeMachineIamStudio({
                                         `Decrypted secret value (${s.secretId})`
                                       )
                                     }
-                                    className="px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                                    className="px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                                   >
                                     <Copy className="w-2.5 h-2.5" />
                                     <span>Copy Value</span>
@@ -4260,11 +4260,11 @@ export default function SovereignTimeMachineIamStudio({
                                             s.secretId
                                           )
                                         }
-                                        className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold cursor-pointer"
+                                        className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold cursor-pointer"
                                       >
                                         Generate 256-Bit Crypto Key
                                       </button>
-                                      <label className="inline-flex items-center gap-1.5 text-[10.5px] text-emerald-600 dark:text-emerald-400 cursor-pointer">
+                                      <label className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 cursor-pointer">
                                         <input
                                           type="checkbox"
                                           checked={rotateDisableOld}
@@ -4319,7 +4319,7 @@ export default function SovereignTimeMachineIamStudio({
                                     <span>
                                       2. Secret Versions ({s.versions?.length || 0}) — FinOps State Control
                                     </span>
-                                    <span className="text-[10px] text-zinc-500">
+                                    <span className="text-[11px] text-zinc-500">
                                       ENABLED = counts toward 6 free ($0.06 after) · DISABLED/DESTROYED = $0.00
                                     </span>
                                   </div>
@@ -4342,7 +4342,7 @@ export default function SovereignTimeMachineIamStudio({
                                                 Version {v.version}
                                               </span>
                                               <span
-                                                className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold border ${
+                                                className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold border ${
                                                   isEnabled
                                                     ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                                                     : isDisabled
@@ -4358,7 +4358,7 @@ export default function SovereignTimeMachineIamStudio({
                                                   : '($0.00/mo · Erased Forever)'}
                                               </span>
                                               {v.createTime && (
-                                                <span className="text-[10px] text-zinc-500">
+                                                <span className="text-[11px] text-zinc-500">
                                                   {new Date(
                                                     v.createTime
                                                   ).toLocaleDateString()}
@@ -4380,7 +4380,7 @@ export default function SovereignTimeMachineIamStudio({
                                                         v.version
                                                       )
                                                     }
-                                                    className="px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold cursor-pointer"
+                                                    className="px-2 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border border-blue-500/30 text-[11px] font-bold cursor-pointer"
                                                   >
                                                     Peek v{v.version}
                                                   </button>
@@ -4399,7 +4399,7 @@ export default function SovereignTimeMachineIamStudio({
                                                       )
                                                     }
                                                     title={`Disable version ${v.version} ($0.00/mo). The encrypted secret is kept safe and can be re-enabled anytime; it does NOT revert to plaintext.`}
-                                                    className="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                                                    className="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                                                   >
                                                     {secretActionBusy ===
                                                     `VER:${s.secretId}:${v.version}:DISABLE` ? (
@@ -4425,7 +4425,7 @@ export default function SovereignTimeMachineIamStudio({
                                                       )
                                                     }
                                                     title={`Re-enable version ${v.version} for live workload access`}
-                                                    className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
+                                                    className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                                                   >
                                                     {secretActionBusy ===
                                                     `VER:${s.secretId}:${v.version}:ENABLE` ? (
@@ -4452,7 +4452,7 @@ export default function SovereignTimeMachineIamStudio({
                                                     )
                                                   }
                                                   title={`IRREVERSIBLE: Permanently shreds version ${v.version}'s cryptographic payload ($0.00/mo). It will disappear forever and will NOT revert back to plaintext!`}
-                                                  className={`px-2 py-0.5 rounded border text-[10px] font-bold cursor-pointer inline-flex items-center gap-1 ${
+                                                  className={`px-2 py-0.5 rounded border text-[11px] font-bold cursor-pointer inline-flex items-center gap-1 ${
                                                     secretActionBusy ===
                                                     `VER:${s.secretId}:${v.version}:DESTROY`
                                                       ? 'bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 border-red-500'
@@ -4492,7 +4492,7 @@ export default function SovereignTimeMachineIamStudio({
                                     <span>
                                       3. Least-Privilege Secret IAM (`roles/secretmanager.secretAccessor`)
                                     </span>
-                                    <span className="text-[10px] text-zinc-500 truncate max-w-[220px]">
+                                    <span className="text-[11px] text-zinc-500 truncate max-w-[220px]">
                                       Scoped to `{meta.primaryTitle}`
                                     </span>
                                   </div>
@@ -4502,7 +4502,7 @@ export default function SovereignTimeMachineIamStudio({
                                       {s.accessorMembers.map((mem) => (
                                         <span
                                           key={mem}
-                                          className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px]"
+                                          className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px]"
                                         >
                                           {mem}
                                         </span>
@@ -4568,7 +4568,7 @@ export default function SovereignTimeMachineIamStudio({
                                         )
                                       }
                                       title="Configure Google Cloud Secret Manager native 30-day rotationSchedule ($0.00/mo inside the 3 Free Rotations/month quota)"
-                                      className="px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold cursor-pointer"
+                                      className="px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold cursor-pointer"
                                     >
                                       {schedBusy
                                         ? 'Scheduling...'
@@ -4591,7 +4591,7 @@ export default function SovereignTimeMachineIamStudio({
                                         {mountedList.map((mw, mIdx) => (
                                           <span
                                             key={`${mw.serviceName}-${mw.envKey}-${mIdx}`}
-                                            className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-200 border border-blue-500/30 text-[10px]"
+                                            className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-200 border border-blue-500/30 text-[11px]"
                                           >
                                             {mw.serviceName} ({mw.region}) → {mw.envKey}@{mw.version}
                                           </span>
@@ -4606,7 +4606,7 @@ export default function SovereignTimeMachineIamStudio({
                                             mountedList
                                           )
                                         }
-                                        className="w-full py-1.5 rounded bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-[10.5px] font-bold cursor-pointer"
+                                        className="w-full py-1.5 rounded bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
                                       >
                                         {reloadBusy
                                           ? 'Rolling Fresh Cloud Run Revision(s)...'
@@ -4614,7 +4614,7 @@ export default function SovereignTimeMachineIamStudio({
                                       </button>
                                     </div>
                                   ) : (
-                                    <div className="text-[10.5px] text-zinc-500">
+                                    <div className="text-xs text-zinc-500">
                                       No Cloud Run services currently mount `{meta.primaryTitle}` via `secretKeyRef`. Seal an env var in the Cloud Run Leak Surgeon to link it automatically.
                                     </div>
                                   )}
@@ -4638,14 +4638,14 @@ export default function SovereignTimeMachineIamStudio({
                   <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                     Cloud Armor Edge WAF & Layer-7 DDoS Rate-Limit Synthesizer
                   </div>
-                  <span className="text-[10px] text-emerald-400">
+                  <span className="text-[11px] text-emerald-400">
                     OWASP Top-10 ModSecurity CRS 3.3
                   </span>
                 </div>
                 <p className="text-[11px] text-zinc-500">
                   Synthesizes a complete Google Cloud Armor edge security policy blocking SQLi (`sqli-v33-stable`), XSS (`xss-v33-stable`), LFI/RCE scanners, and throttling abusive IPs at `100 req/min` (`429 Too Many Requests`).
                 </p>
-                <div className="p-2.5 rounded-[8px] bg-white dark:bg-zinc-950 text-emerald-700 dark:text-emerald-300 font-mono text-[10.5px] overflow-x-auto">
+                <div className="p-2.5 rounded-[8px] bg-white dark:bg-zinc-950 text-emerald-700 dark:text-emerald-300 font-mono text-xs overflow-x-auto">
                   {`gcloud compute security-policies create cloudpulse-zero-trust-waf --project=${projectId} && \\
 gcloud compute security-policies rules create 1000 --security-policy=cloudpulse-zero-trust-waf --expression="evaluatePreconfiguredWaf('sqli-v33-stable') || evaluatePreconfiguredWaf('xss-v33-stable')" --action=deny-403 --project=${projectId} && \\
 gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-zero-trust-waf --src-ip-ranges="*" --action=throttle --rate-limit-threshold-count=100 --rate-limit-threshold-interval-sec=60 --conform-action=allow --exceed-action=deny-429 --enforce-on-key=IP --project=${projectId}`}
@@ -4700,7 +4700,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                     Privileged Access Manager (PAM) Zero-Standing-Privilege Studio (`@skill:iam-helper-for-privileged-access-management`)
                   </h3>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
                       pamData?.pamApiEnabled
                         ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
                         : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30'
@@ -4747,32 +4747,32 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
 
             {/* 4 PAM KPI Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-500 uppercase">
+              <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                <div className="text-[11px] text-zinc-500 uppercase">
                   PAM Entitlements (`global`)
                 </div>
                 <div className="text-base font-black text-zinc-900 dark:text-zinc-100">
                   {pamData?.counts?.entitlements || 0}
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-500 uppercase">
+              <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                <div className="text-[11px] text-zinc-500 uppercase">
                   Active / Scheduled Grants
                 </div>
                 <div className="text-base font-black text-emerald-600 dark:text-emerald-400">
                   {pamData?.counts?.activeGrants || 0}
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-500 uppercase">
+              <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                <div className="text-[11px] text-zinc-500 uppercase">
                   Awaiting Approval (`Mode 3`)
                 </div>
                 <div className="text-base font-black text-amber-600 dark:text-amber-400">
                   {pamData?.counts?.pendingApprovalGrants || 0}
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                <div className="text-[10px] text-zinc-500 uppercase">
+              <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                <div className="text-[11px] text-zinc-500 uppercase">
                   Standing Humans to Convert
                 </div>
                 <div className="text-base font-black text-red-600 dark:text-red-400">
@@ -4790,7 +4790,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-1">
+                    <label className="block text-xs text-zinc-500 mb-1">
                       Entitlement ID (lowercase-hyphen)
                     </label>
                     <input
@@ -4801,7 +4801,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-1">
+                    <label className="block text-xs text-zinc-500 mb-1">
                       IAM Role (`roles/basic.*` auto-mapped)
                     </label>
                     <select
@@ -4845,7 +4845,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-1">
+                    <label className="block text-xs text-zinc-500 mb-1">
                       Eligible Requester (`user:` / `group:`)
                     </label>
                     <input
@@ -4859,7 +4859,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-1">
+                    <label className="block text-xs text-zinc-500 mb-1">
                       `maxRequestDuration` (Default 4h = `"14400s"`)
                     </label>
                     <select
@@ -4891,7 +4891,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
 
                 {newPamRequireApproval && (
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-1">
+                    <label className="block text-xs text-zinc-500 mb-1">
                       Approver Principal (`user:` or `group:`)
                     </label>
                     <input
@@ -4942,7 +4942,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                       {(pamData.standingCandidates || []).map((cand, idx) => (
                         <div
                           key={`${cand.member}-${cand.standingRole}-${idx}`}
-                          className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[10.5px] font-mono"
+                          className="p-2 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs font-mono"
                         >
                           <div className="min-w-0">
                             <div className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
@@ -4979,7 +4979,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                   <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                     2. Live PAM Entitlements &amp; Mode 1 / Mode 3 Grant Lifecycle
                   </div>
-                  <label className="flex items-center gap-1.5 text-[10.5px] text-zinc-500 cursor-pointer">
+                  <label className="flex items-center gap-1.5 text-xs text-zinc-500 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={pamForceRevokeOnDelete}
@@ -5027,7 +5027,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                             <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                               {ent.entitlementId}
                             </span>{' '}
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                            <span className="text-[11px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">
                               Max: {ent.maxRequestDuration}
                             </span>
                           </div>
@@ -5043,7 +5043,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                                   justification: pamGrantJustification,
                                 })
                               }
-                              className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                             >
                               Request JIT Grant →
                             </button>
@@ -5058,13 +5058,13 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                                     pamForceRevokeOnDelete,
                                 })
                               }
-                              className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 text-[10.5px] font-bold cursor-pointer"
+                              className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-bold cursor-pointer"
                             >
                               Delete
                             </button>
                           </div>
                         </div>
-                        <div className="text-[10.5px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           Roles:{' '}
                           {(ent.roles || []).map((r) => r.role).join(', ')} ·
                           Eligible:{' '}
@@ -5085,7 +5085,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                       {(pamData.grants || []).map((g) => (
                         <div
                           key={g.name || g.grantId}
-                          className="p-2.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono"
+                          className="p-2.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
                         >
                           <div>
                             <div className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -5177,7 +5177,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                   <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
                     Google Cloud Workload Manager (`workloadmanager.googleapis.com/v1`) &amp; SAIF Toxic Combination Studio
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">
                     SAIF 5-PHASE ASSESSMENT · TOXIC COMBOS · [BETA 595.0.0] gcloud beta workload-manager
                   </span>
                 </div>
@@ -5233,16 +5233,16 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
             {/* Phase 1 Project Telemetry Signals Strip (@skill:gcs-security-assessment) */}
             {wlmData && (
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500 uppercase">
+                <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-[11px] text-zinc-500 uppercase">
                     VPC Service Controls
                   </div>
                   <div className="text-xs font-black text-amber-600 dark:text-amber-400">
                     {wlmData.projectSignals?.vpcScStatus || 'UNKNOWN'}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500 uppercase">
+                <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-[11px] text-zinc-500 uppercase">
                     Model Armor API
                   </div>
                   <div
@@ -5257,8 +5257,8 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                       : 'NOT ENABLED (SAIF Finding)'}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500 uppercase">
+                <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-[11px] text-zinc-500 uppercase">
                     Data Access Audit Logs
                   </div>
                   <div className="text-xs font-black text-zinc-900 dark:text-zinc-100">
@@ -5266,16 +5266,16 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                       'UNKNOWN'}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500 uppercase">
+                <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-[11px] text-zinc-500 uppercase">
                     Analysis Scope (Storage Insights)
                   </div>
                   <div className="text-xs font-black text-blue-600 dark:text-blue-400">
                     {wlmData.analysisScope || 'project_only'}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] text-zinc-500 uppercase">
+                <div className="p-3.5.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-[11px] text-zinc-500 uppercase">
                     SAIF Toxic Combinations
                   </div>
                   <div
@@ -5314,7 +5314,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                             <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                               gs://{b.bucketName}
                             </span>{' '}
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                            <span className="text-[11px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">
                               {b.classification}
                             </span>
                           </div>
@@ -5329,7 +5329,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                                     bucketName: b.bucketName,
                                   })
                                 }
-                                className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                               >
                                 1-Tap SAIF Harden
                               </button>
@@ -5347,7 +5347,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                                       })
                                   )
                                 }
-                                className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold cursor-pointer"
+                                className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-bold cursor-pointer"
                               >
                                 Inspect in GCS →
                               </button>
@@ -5358,7 +5358,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                         {b.toxicCombinations.map((tc) => (
                           <div
                             key={tc.id}
-                            className="p-2 rounded bg-red-500/10 border border-red-500/30 text-[10.5px] text-red-700 dark:text-red-300"
+                            className="p-2 rounded bg-red-500/10 border border-red-500/30 text-xs text-red-700 dark:text-red-300"
                           >
                             <strong>[{tc.severity}] {tc.title}:</strong>{' '}
                             {tc.summary}
@@ -5366,11 +5366,11 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                         ))}
 
                         {b.baselineFailures.length > 0 ? (
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             Baseline Gaps: {b.baselineFailures.join(' · ')}
                           </div>
                         ) : (
-                          <div className="text-[10px] text-emerald-500 font-bold">
+                          <div className="text-xs text-emerald-500 font-bold">
                             All SAIF Baseline Controls Enforced (PAP + UBLA + Versioning + Soft-Delete)
                           </div>
                         )}
@@ -5437,11 +5437,11 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                         <div>
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">
                             {ev.evaluationId}{' '}
-                            <span className="text-[10px] text-blue-500">
+                            <span className="text-[11px] text-blue-500">
                               ({ev.evaluationType})
                             </span>
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             {ev.description || ev.name}
                           </div>
                         </div>
@@ -5454,7 +5454,7 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                               evaluationId: ev.evaluationId,
                             })
                           }
-                          className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                         >
                           Run Evaluation →
                         </button>
@@ -5473,11 +5473,11 @@ gcloud compute security-policies rules create 2000 --security-policy=cloudpulse-
                         <span className="font-bold text-zinc-900 dark:text-zinc-100">
                           {r.displayName}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9.5px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold">
                           {r.severity}
                         </span>
                       </div>
-                      <div className="text-[10px] text-zinc-500">
+                      <div className="text-xs text-zinc-500">
                         {r.description}
                       </div>
                     </div>
