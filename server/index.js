@@ -40648,7 +40648,7 @@ const mintedSaTokensByProject = new Map(); // projectId -> Array<{ tokenId, serv
 const TOXIC_ROLE_RECOMMENDATIONS = {
   'roles/owner': {
     severity: 'CRITICAL',
-    riskLabel: 'Primitive God-Role (Full Project + Billing + IAM Takeover)',
+    riskLabel: 'Primitive Superuser Role (Full Project + Billing + IAM Takeover)',
     recommendedRole: 'roles/viewer',
     recommendedAltRoles: [
       'roles/run.admin',
@@ -41118,7 +41118,7 @@ app.get('/api/project/:projectId/sovereign/iam-surgeon', async (req, res) => {
         } else if ((isDefaultComputeSa || isAppspotSa) && role === 'roles/editor') {
           severity = 'CRITICAL';
           riskLabel =
-            'Default Compute/AppEngine Service Account with Primitive Editor God-Role';
+            'Default Compute/AppEngine Service Account with Primitive Editor Superuser Role';
           recommendedRole = 'roles/logging.logWriter';
           recommendedAltRoles = [
             'roles/monitoring.metricWriter',
@@ -79122,7 +79122,7 @@ app.get('/api/project/:projectId/wave14/iam-blast-radius', async (req, res) => {
       let roleTier = 'READ_ONLY';
       let roleRiskWeight = 10;
       if (role === 'roles/owner' || role === 'roles/editor') {
-        roleTier = 'PRIMITIVE_GOD_MODE';
+        roleTier = 'PRIMITIVE_SUPERUSER';
         roleRiskWeight = 45;
       } else if (role.includes('admin') || role.includes('Admin') || role.includes(' actAs')) {
         roleTier = 'SERVICE_ADMIN';
@@ -79150,7 +79150,7 @@ app.get('/api/project/:projectId/wave14/iam-blast-radius', async (req, res) => {
           blastRadiusScore: 0,
         };
         existing.roles.push({ role, tier: roleTier, weight: roleRiskWeight });
-        if (roleTier === 'PRIMITIVE_GOD_MODE') existing.primitiveRolesCount += 1;
+        if (roleTier === 'PRIMITIVE_SUPERUSER') existing.primitiveRolesCount += 1;
         if (roleTier === 'SERVICE_ADMIN') existing.adminRolesCount += 1;
         existing.blastRadiusScore = Math.min(
           100,
@@ -79171,7 +79171,7 @@ app.get('/api/project/:projectId/wave14/iam-blast-radius', async (req, res) => {
           'roles/compute.admin': 'roles/compute.instanceAdmin.v1',
         };
         const highRiskRoleObj = p.roles.find(
-          (r) => r.tier === 'PRIMITIVE_GOD_MODE' || r.tier === 'SERVICE_ADMIN'
+          (r) => r.tier === 'PRIMITIVE_SUPERUSER' || r.tier === 'SERVICE_ADMIN'
         );
         const suggestedReplacement = highRiskRoleObj
           ? leastPrivilegeMap[highRiskRoleObj.role] || 'roles/viewer'

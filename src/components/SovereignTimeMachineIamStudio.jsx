@@ -1394,7 +1394,7 @@ export default function SovereignTimeMachineIamStudio({
                 badge: iamData
                   ? `${iamData.summary?.criticalCount || 0} Critical`
                   : 'Live IAM v3',
-                tip: 'Scan project IAM bindings for primitive Owner/Editor god-roles, attach 24h auto-expiring JIT IAM Conditions, and manage Service Account keys',
+                tip: 'Scan project IAM bindings for primitive Owner/Editor superuser roles, attach 24h auto-expiring JIT IAM Conditions, and manage Service Account keys',
               },
               {
                 id: 'IAM_SURGEON_SA_VAULT',
@@ -1548,12 +1548,12 @@ export default function SovereignTimeMachineIamStudio({
                 setIamSectionView('ROLES');
                 setIamFilter('CRITICAL');
               }}
-              title="Click to filter Critical God-Role bindings"
+              title="Click to filter Critical Superuser Role bindings"
               className="px-2.5 py-1.5 rounded-md border border-red-500/30 bg-red-500/5 cursor-pointer hover:bg-red-500/10 transition-colors flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
                 <div className="text-[10px] text-red-500 font-bold truncate">
-                  Critical God-Roles
+                  Critical Superuser Roles
                 </div>
                 <div className="text-[9.5px] text-zinc-400 truncate">
                   owner / editor · Filter →
@@ -1701,7 +1701,7 @@ export default function SovereignTimeMachineIamStudio({
                     },
                     {
                       id: 'CRITICAL',
-                      label: `Critical God-Roles (${iamData?.summary?.criticalCount || 0})`,
+                      label: `Critical Superuser Roles (${iamData?.summary?.criticalCount || 0})`,
                     },
                     {
                       id: 'HIGH',

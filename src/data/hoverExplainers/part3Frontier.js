@@ -1496,7 +1496,7 @@ export const part3Frontier = {
     whatItDoes:
       'Audits live project IAM bindings for primitive `roles/owner` and `roles/editor` grants, downgrades over-privileged bindings to least-privilege roles or 24-hour auto-expiring CEL conditions (`request.time < timestamp(...)`), and protects your active admin email from self-lockout.',
     enterpriseValue:
-      'Eliminates standing god-mode IAM permissions while guaranteeing you never accidentally lock yourself out of your own project.',
+      'Eliminates standing superuser IAM permissions while guaranteeing you never accidentally lock yourself out of your own project.',
     gcpApis: 'POST https://cloudresourcemanager.googleapis.com/v1/projects/{project}:getIamPolicy & :setIamPolicy',
     safetyMode: 'LIVE_MUTATION',
   },
