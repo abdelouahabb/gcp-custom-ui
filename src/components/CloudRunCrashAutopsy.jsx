@@ -144,6 +144,7 @@ export default function CloudRunCrashAutopsy({
     }
     const [region, serviceName] = key.split('::');
     setBusy(true);
+    setProbeResult(null);
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/cloudrun-autopsy/analyze`,
@@ -405,7 +406,10 @@ export default function CloudRunCrashAutopsy({
           </label>
           <select
             value={selectedKey}
-            onChange={(e) => setSelectedKey(e.target.value)}
+            onChange={(e) => {
+              setSelectedKey(e.target.value);
+              setProbeResult(null);
+            }}
             className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
           >
             {services.length === 0 && (
@@ -483,11 +487,23 @@ export default function CloudRunCrashAutopsy({
                 <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   Runtime Dependency X-Ray:
                 </span>
-                <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-bold text-[10px]">
+                <span
+                  title={(result.dependencies?.secrets || []).join(', ') || 'No secrets mounted'}
+                  className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-bold text-[10px]"
+                >
                   Secrets: {result.dependencies?.secrets?.length || 0}
+                  {result.dependencies?.secrets?.length > 0
+                    ? ` (${result.dependencies.secrets.slice(0, 2).join(', ')}${result.dependencies.secrets.length > 2 ? '…' : ''})`
+                    : ''}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-bold text-[10px]">
+                <span
+                  title={(result.dependencies?.cloudSqlInstances || []).join(', ') || 'No Cloud SQL sockets'}
+                  className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-bold text-[10px]"
+                >
                   Cloud SQL: {result.dependencies?.cloudSqlInstances?.length || 0}
+                  {result.dependencies?.cloudSqlInstances?.length > 0
+                    ? ` (${result.dependencies.cloudSqlInstances[0].split(':').pop()})`
+                    : ''}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-bold text-[10px]">
                   VPC: {result.dependencies?.vpcMode || 'Public Egress'}

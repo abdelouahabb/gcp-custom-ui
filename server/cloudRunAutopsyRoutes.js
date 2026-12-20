@@ -260,8 +260,12 @@ export function registerCloudRunAutopsyRoutes(
     });
   });
 
-  // 3. Live Cloud Run URL Health & Cold-Start Latency Probe (SSRF-safe: strictly *.run.app)
+  // 3. Live Cloud Run URL Health & Cold-Start Latency Probe (SSRF-safe: strictly *.run.app + auth required)
   app.post('/api/project/:projectId/cloudrun-autopsy/probe', async (req, res) => {
+    const { token } = await resolveRequestAuth(req);
+    if (!token) {
+      return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
+    }
     const rawUri = String(req.body?.uri || '').trim();
     let parsedUrl;
     try {
@@ -348,10 +352,12 @@ export function registerCloudRunAutopsyRoutes(
     if (logRes.status === 'fulfilled' && Array.isArray(logRes.value?.entries)) {
       for (const e of logRes.value.entries) {
         const svc = e.resource?.labels?.service_name || 'unknown';
-        errorCounts.set(svc, (errorCounts.get(svc) || 0) + 1);
-        if (!lastErrorMsg.has(svc)) {
+        const loc = e.resource?.labels?.location || '';
+        const compositeKey = loc ? `${loc}::${svc}` : svc;
+        errorCounts.set(compositeKey, (errorCounts.get(compositeKey) || 0) + 1);
+        if (!lastErrorMsg.has(compositeKey)) {
           lastErrorMsg.set(
-            svc,
+            compositeKey,
             String(
               e.textPayload ||
                 e.jsonPayload?.message ||
@@ -371,13 +377,14 @@ export function registerCloudRunAutopsyRoutes(
       const parts = String(s.name || '').split('/');
       const region = parts[3] || 'us-central1';
       const name = parts[5] || s.name;
-      const errCount = errorCounts.get(name) || 0;
+      const compositeKey = `${region}::${name}`;
+      const errCount = errorCounts.get(compositeKey) || errorCounts.get(name) || 0;
       return {
         name,
         region,
         uri: s.uri || '',
         errorCount72h: errCount,
-        lastErrorSample: lastErrorMsg.get(name) || '',
+        lastErrorSample: lastErrorMsg.get(compositeKey) || lastErrorMsg.get(name) || '',
         status: errCount >= 5 ? 'BLEEDING_ERRORS' : errCount > 0 ? 'WARNINGS' : 'HEALTHY',
       };
     });
