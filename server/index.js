@@ -100079,6 +100079,7 @@ registerCloudInnovationRoutes(app, {
 registerIamDebuggerRoutes(app, {
   resolveRequestAuth,
   gcpFetch,
+  decryptApiKeyFromMemory,
 });
 
 app.get('/api/health', (_req, res) => {

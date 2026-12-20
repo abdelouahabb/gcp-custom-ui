@@ -4548,6 +4548,16 @@ export const part3Frontier = {
     gcpApis: 'GET /api/project/:id/iam-debugger/recent-denials',
     safetyMode: 'READ_ONLY',
   },
+  IAM_DEBUGGER_AI_ANALYZE_BTN: {
+    badge: 'DUAL-ENGINE GEMINI 4',
+    title: 'Run Gemini 4 Deep Stack-Trace & Hidden-Blocker Analysis',
+    whatItDoes:
+      'Feeds your messy multi-line 403 stack trace plus your principal\'s live GCP IAM roles into Gemini 4 (Vertex AI or API Key RAM Vault) to diagnose VPC-SC, Org Policy, SA impersonation chains, and disabled APIs.',
+    enterpriseValue:
+      'Solves cryptic multi-service GCP 403 errors that simple regex parsers cannot decode.',
+    gcpApis: 'POST /api/project/:id/iam-debugger/troubleshoot (useAiAnalysis: true)',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',

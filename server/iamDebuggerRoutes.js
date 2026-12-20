@@ -5,11 +5,108 @@ import {
   WORKLOAD_PREFLIGHT_BUNDLES,
 } from './iamDebuggerEngine.js';
 
+async function callDualEngineGemini4({
+  projectId,
+  token,
+  gcpFetch,
+  decryptApiKeyFromMemory,
+  preferredProvider = 'AUTO',
+  selectedModel = 'gemini-4-helium',
+  prompt,
+}) {
+  const models = [
+    selectedModel || 'gemini-4-helium',
+    'gemini-4-helium',
+    'gemini-4-neon',
+    'gemini-4-carbon',
+  ].filter((v, i, a) => v && a.indexOf(v) === i);
+
+  const apiKey =
+    typeof decryptApiKeyFromMemory === 'function' ? decryptApiKeyFromMemory() : '';
+  const allowApiKey = preferredProvider === 'AUTO' || preferredProvider === 'API_KEY';
+  const allowVertex = preferredProvider === 'AUTO' || preferredProvider === 'VERTEX';
+
+  if (allowApiKey && apiKey) {
+    for (const model of models) {
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+            model
+          )}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.15,
+                maxOutputTokens: 1500,
+                responseMimeType: 'application/json',
+              },
+            }),
+            signal: AbortSignal.timeout(14000),
+          }
+        );
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const text =
+          data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim() || '';
+        if (!text) continue;
+        const cleaned = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        return { ok: true, modelUsed: `Gemini API Key RAM Vault (${model})`, json: JSON.parse(cleaned) };
+      } catch {
+        // try next model
+      }
+    }
+    if (!allowVertex) return { ok: false, modelUsed: null, json: null, reason: 'Gemini API Key call failed or no key unlocked in RAM Vault.' };
+  }
+
+  if (allowVertex && token) {
+    const region = 'us-central1';
+    for (const model of models) {
+      try {
+        const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(
+          projectId
+        )}/locations/${region}/publishers/google/models/${encodeURIComponent(model)}:generateContent`;
+        const data = await gcpFetch(url, token, projectId, {
+          method: 'POST',
+          timeout: 14000,
+          body: {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.15,
+              maxOutputTokens: 1500,
+              responseMimeType: 'application/json',
+            },
+          },
+        });
+        const text =
+          data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim() || '';
+        if (!text) continue;
+        const cleaned = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        return { ok: true, modelUsed: `Vertex AI (${model})`, json: JSON.parse(cleaned) };
+      } catch {
+        // try next model
+      }
+    }
+  }
+
+  return {
+    ok: false,
+    modelUsed: null,
+    json: null,
+    reason: 'Vertex AI API not enabled or no Gemini API key unlocked in the RAM Vault bar above.',
+  };
+}
+
 /**
  * Live IAM "Why Did This Fail?" Debugger & Least-Privilege Policy Simulator Routes
- * 100% Live GCP REST APIs (Policy Troubleshooter + Resource Manager IAM + IAM Role Expansion + testIamPermissions)
+ * 100% Live GCP REST APIs (Policy Troubleshooter + Resource Manager IAM + IAM Role Expansion + testIamPermissions + Dual-Engine Gemini 4)
  */
-export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch }) {
+export function registerIamDebuggerRoutes(
+  app,
+  { resolveRequestAuth, gcpFetch, decryptApiKeyFromMemory }
+) {
   // 1. Live Discovery of Project Principals & Service Accounts
   app.get('/api/project/:projectId/iam-debugger/principals', async (req, res) => {
     const { projectId } = req.params;
@@ -100,7 +197,7 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
       : '';
     const principalEmail = normalizedPrincipal.replace(/^(user:|serviceAccount:|group:)/, '');
 
-    if (!permission) {
+    if (!permission && !rawError) {
       return res.status(400).json({
         ok: false,
         error: 'Provide a GCP permission (e.g. storage.objects.get) or paste a 403 PERMISSION_DENIED error.',
@@ -306,6 +403,53 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
       };
     }
 
+    // Optional Engine 2: Dual-Engine Gemini 4 Deep Stack-Trace & Hidden-Blocker Analyzer
+    let aiAnalysis = null;
+    if (req.body?.useAiAnalysis) {
+      const prompt = [
+        `You are a Principal Google Cloud IAM & Security Architect.`,
+        `Analyze this real GCP permission/403 failure grounded strictly on the live project context below.`,
+        `Return ONLY valid JSON with keys:`,
+        `- rootCauseCategory: one of "MISSING_IAM_ROLE" | "VPC_SC_PERIMETER" | "ORG_POLICY_DENY" | "SA_IMPERSONATION_CHAIN" | "API_NOT_ENABLED" | "CONDITIONAL_IAM"`,
+        `- extractedPermission: exact GCP permission string (e.g. "storage.objects.get")`,
+        `- recommendedLeastPrivilegeRole: narrowest predefined GCP role (NEVER roles/owner or roles/editor)`,
+        `- plainEnglishDiagnosis: 2 concise sentences explaining why it failed given the principal's actual live roles`,
+        `- hiddenTrapsToCheck: array of 2-3 short concrete things to verify (e.g. VPC-SC, Org Policy, SA impersonation, disabled API)`,
+        `- recommendedCli: single exact gcloud command to fix or verify`,
+        ``,
+        `LIVE CONTEXT:`,
+        `- Project: ${projectId}`,
+        `- Principal: ${normalizedPrincipal || '(active caller)'}`,
+        `- Direct Project Roles Held: ${JSON.stringify(roleExpansions.map((r) => ({ role: r.role, grantsTarget: r.grantsTargetPermission })))}`,
+        `- Deterministic Permission Parsed: ${permission || '(none - extract from raw stack trace)'}`,
+        `- Resource: ${fullResourceName}`,
+        `- Raw Error / Stack Trace: ${rawError || '(none provided)'}`,
+      ].join('\n');
+
+      const aiRes = await callDualEngineGemini4({
+        projectId,
+        token,
+        gcpFetch,
+        decryptApiKeyFromMemory,
+        preferredProvider: String(req.body?.preferredProvider || 'AUTO'),
+        selectedModel: String(req.body?.model || 'gemini-4-helium'),
+        prompt,
+      });
+
+      if (aiRes.ok && aiRes.json) {
+        aiAnalysis = {
+          ok: true,
+          modelUsed: aiRes.modelUsed,
+          ...aiRes.json,
+        };
+      } else {
+        aiAnalysis = {
+          ok: false,
+          reason: aiRes.reason,
+        };
+      }
+    }
+
     return res.json({
       ok: true,
       projectId,
@@ -313,7 +457,7 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
       parsedFromError: parsed.parsedFromError,
       input: {
         principal: normalizedPrincipal || '(active session caller)',
-        permission,
+        permission: permission || aiAnalysis?.extractedPermission || '',
         fullResourceName,
       },
       verdict: {
@@ -325,13 +469,14 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
             ? `${normalizedPrincipal} ALREADY has "${permission}" via ${grantedByLiveRole || 'inherited Org/Folder policy'}. If it still failed, check VPC Service Controls, IAM Deny Policies, or a conditional binding.`
             : finalAccess === 'CALLER_GRANTED'
               ? `Your active gcloud session HAS "${permission}" on ${projectId}. Select a specific Service Account to debug workload-level 403s.`
-              : `${normalizedPrincipal || 'Target principal'} is MISSING "${permission}" across its ${targetRoles.length} project-level IAM role(s). Grant "${recommendation.role}" (least-privilege) instead of Owner/Editor.`,
+              : `${normalizedPrincipal || 'Target principal'} is MISSING "${permission || aiAnalysis?.extractedPermission || 'requested permission'}" across its ${targetRoles.length} project-level IAM role(s). Grant "${aiAnalysis?.recommendedLeastPrivilegeRole || recommendation.role}" (least-privilege) instead of Owner/Editor.`,
       },
       targetRoles: roleExpansions,
       policyTroubleshooter,
       recommendation,
       remediation,
       batchResults,
+      aiAnalysis,
       workloadBundles: WORKLOAD_PREFLIGHT_BUNDLES,
     });
   });

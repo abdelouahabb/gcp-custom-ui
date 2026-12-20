@@ -12,8 +12,10 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Terminal,
 } from 'lucide-react';
+import ZeroSniffingWebCryptoEnclaveBar from './ZeroSniffingWebCryptoEnclaveBar';
 
 const REAL_403_PRESETS = [
   {
@@ -161,6 +163,8 @@ export default function IamWhyDidThisFailDebugger({
   const [activeBundleId, setActiveBundleId] = useState('');
   const [denialsBusy, setDenialsBusy] = useState(false);
   const [recentDenials, setRecentDenials] = useState(null);
+  const [aiModel, setAiModel] = useState('gemini-4-helium');
+  const [preferredProvider, setPreferredProvider] = useState('AUTO');
 
   const loadPrincipals = useCallback(async () => {
     if (!projectId) return;
@@ -229,6 +233,9 @@ export default function IamWhyDidThisFailDebugger({
           ttlMinutes: overrides.ttlMinutes !== undefined ? overrides.ttlMinutes : ttlMinutes,
           batchPermissions:
             overrides.batchPermissions !== undefined ? overrides.batchPermissions : undefined,
+          useAiAnalysis: Boolean(overrides.useAiAnalysis),
+          model: aiModel,
+          preferredProvider,
         }
       );
       setResult(data);
@@ -332,7 +339,17 @@ export default function IamWhyDidThisFailDebugger({
           <button
             type="button"
             disabled={busy}
-            onClick={() => runTroubleshoot()}
+            onClick={() => runTroubleshoot({ useAiAnalysis: true })}
+            data-feature-id="IAM_DEBUGGER_AI_ANALYZE_BTN"
+            className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{busy ? 'Analyzing...' : 'Gemini 4 Deep Analysis'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => runTroubleshoot({ useAiAnalysis: false })}
             data-feature-id="IAM_DEBUGGER_RUN_BTN"
             className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
           >
@@ -352,6 +369,16 @@ export default function IamWhyDidThisFailDebugger({
           </p>
         </div>
       )}
+
+      <ZeroSniffingWebCryptoEnclaveBar
+        projectId={projectId}
+        compact
+        selectedModel={aiModel}
+        onChangeModel={setAiModel}
+        preferredProvider={preferredProvider}
+        onChangePreferredProvider={setPreferredProvider}
+        onShowToast={onShowToast}
+      />
 
       {/* 6 One-Click Real 403 Error Presets */}
       <div className="flex flex-wrap items-center gap-1.5">
@@ -633,6 +660,80 @@ export default function IamWhyDidThisFailDebugger({
                       Copy Script
                     </button>
                   </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Engine 2: Dual-Engine Gemini 4 Deep Stack-Trace & Hidden-Blocker Analysis */}
+          {result.aiAnalysis && (
+            <div className="rounded-xl border border-amber-500/45 bg-amber-500/[0.06] p-3.5 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 font-extrabold text-zinc-900 dark:text-zinc-100">
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <span>Gemini 4 Deep Stack-Trace &amp; Hidden-Blocker Analysis</span>
+                </div>
+                {result.aiAnalysis.ok ? (
+                  <div className="flex items-center gap-1.5">
+                    {result.aiAnalysis.rootCauseCategory && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">
+                        {result.aiAnalysis.rootCauseCategory}
+                      </span>
+                    )}
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                      {result.aiAnalysis.modelUsed}
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-[10.5px] font-bold text-amber-700 dark:text-amber-300">
+                    Dual-Engine Setup Needed
+                  </span>
+                )}
+              </div>
+
+              {result.aiAnalysis.ok ? (
+                <>
+                  <p className="text-[11.5px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                    {result.aiAnalysis.plainEnglishDiagnosis}
+                  </p>
+                  {Array.isArray(result.aiAnalysis.hiddenTrapsToCheck) &&
+                    result.aiAnalysis.hiddenTrapsToCheck.length > 0 && (
+                      <ul className="text-[11px] text-zinc-600 dark:text-zinc-400 list-disc pl-4 space-y-0.5">
+                        {result.aiAnalysis.hiddenTrapsToCheck.map((t, i) => (
+                          <li key={i}>{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                  {result.aiAnalysis.recommendedCli && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-amber-500/20">
+                      <code className="font-mono text-[10.5px] text-zinc-800 dark:text-zinc-200 break-all">
+                        {result.aiAnalysis.recommendedCli}
+                      </code>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {typeof onRunInShell === 'function' && (
+                          <button
+                            type="button"
+                            onClick={() => onRunInShell(result.aiAnalysis.recommendedCli)}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                          >
+                            <Terminal className="w-3 h-3" />
+                            <span>Run in Shell</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => copyText(result.aiAnalysis.recommendedCli, 'AI fix CLI')}
+                          className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                  {result.aiAnalysis.reason} — Enable Vertex AI or unlock a Gemini API key in the enclave bar above.
                 </div>
               )}
             </div>
