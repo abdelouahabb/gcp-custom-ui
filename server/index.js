@@ -101177,6 +101177,11 @@ function gracefulShutdown(signalName) {
 
   // 5. Close HTTP server and exit cleanly (with safety timeout for keep-alive sockets)
   const forceExitTimer = setTimeout(() => {
+    try {
+      httpServer.closeAllConnections?.();
+    } catch {
+      // ignore
+    }
     process.exit(0);
   }, 3000);
   forceExitTimer.unref?.();
@@ -101186,6 +101191,7 @@ function gracefulShutdown(signalName) {
       clearTimeout(forceExitTimer);
       process.exit(0);
     });
+    httpServer.closeIdleConnections?.();
   } catch {
     clearTimeout(forceExitTimer);
     process.exit(0);

@@ -7,6 +7,7 @@ import path from 'node:path';
 
 function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) {
   let backendProc = null;
+  let terminatingPromise = null;
   let checking = false;
   let restartTimer = null;
   let restartSeq = 0;
@@ -14,13 +15,33 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
   const serverDir = path.resolve(process.cwd(), 'server');
   const serverScript = path.join(serverDir, 'index.js');
 
-  const terminateBackendProcess = (graceMs = 1500) =>
+  const isPortInUse = () =>
     new Promise((resolve) => {
-      const proc = backendProc;
-      backendProc = null;
-      if (!proc || proc.exitCode !== null) {
-        return resolve();
-      }
+      const sock = new net.Socket();
+      sock.setTimeout(350);
+      sock.once('connect', () => {
+        sock.destroy();
+        resolve(true);
+      });
+      const onFree = () => {
+        sock.destroy();
+        resolve(false);
+      };
+      sock.once('error', onFree);
+      sock.once('timeout', onFree);
+      sock.connect(backendPort, backendHost);
+    });
+
+  const terminateBackendProcess = (graceMs = 1500) => {
+    if (terminatingPromise) {
+      return terminatingPromise;
+    }
+    const proc = backendProc;
+    backendProc = null;
+    if (!proc || proc.exitCode !== null) {
+      return Promise.resolve();
+    }
+    terminatingPromise = new Promise((resolve) => {
       let settled = false;
       const done = () => {
         if (settled) return;
@@ -46,14 +67,20 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
       } catch {
         done();
       }
+    }).finally(() => {
+      terminatingPromise = null;
     });
+    return terminatingPromise;
+  };
 
-  const waitForBackendReadyAndReload = (attemptsLeft = 25) => {
+  const waitForBackendReadyAndReload = (expectedProc, attemptsLeft = 25) => {
     if (attemptsLeft <= 0) return;
+    if (expectedProc && expectedProc.exitCode !== null) return;
     const sock = new net.Socket();
     sock.setTimeout(350);
     sock.once('connect', () => {
       sock.destroy();
+      if (expectedProc && expectedProc.exitCode !== null) return;
       if (viteServerRef?.ws) {
         console.log(
           ` [CloudPulse Auto-Heal] Backend ready on ${backendHost}:${backendPort} — reloading browser...`
@@ -63,7 +90,7 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
     });
     const retry = () => {
       sock.destroy();
-      setTimeout(() => waitForBackendReadyAndReload(attemptsLeft - 1), 250);
+      setTimeout(() => waitForBackendReadyAndReload(expectedProc, attemptsLeft - 1), 250);
     };
     sock.once('error', retry);
     sock.once('timeout', retry);
@@ -75,6 +102,7 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
     console.log(
       ` [CloudPulse Auto-Heal] Starting server/index.js on ${backendHost}:${backendPort}...`
     );
+    const startedAt = Date.now();
     const proc = spawn(process.execPath, [serverScript], {
       cwd: process.cwd(),
       stdio: 'inherit',
@@ -85,13 +113,22 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
       },
     });
     backendProc = proc;
-    proc.on('exit', () => {
+    proc.on('exit', (code) => {
       if (backendProc === proc) {
         backendProc = null;
       }
+      if (code && code !== 0 && Date.now() - startedAt < 2500) {
+        isPortInUse().then((inUse) => {
+          if (inUse) {
+            console.warn(
+              ` [CloudPulse Auto-Heal] WARNING: server/index.js exited (code ${code}) while ${backendHost}:${backendPort} is already open. An external/orphan process owns port ${backendPort} and may be serving stale code — stop it to restore managed hot-reload.`
+            );
+          }
+        });
+      }
     });
     if (notifyBrowser) {
-      setTimeout(() => waitForBackendReadyAndReload(25), 300);
+      setTimeout(() => waitForBackendReadyAndReload(proc, 25), 300);
     }
   };
 
@@ -102,6 +139,12 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
     );
     await terminateBackendProcess(1500);
     if (seq !== restartSeq) return;
+    if (await isPortInUse()) {
+      console.warn(
+        ` [CloudPulse Auto-Heal] WARNING: ${backendHost}:${backendPort} is already owned by an external/orphan process (skipped spawn during "${reason}"). Stop the external process if you want Vite to hot-reload server/index.js.`
+      );
+      return;
+    }
     startBackendProcess(notifyBrowser);
   };
 

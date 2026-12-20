@@ -1091,16 +1091,32 @@ html:not(.dark) #cloudpulse-main-workspace > div > div:is(.space-y-4, .space-y-5
 /* ============================================================================
  * WCAG 2.1 AA Keyboard Accessibility — Warm-Amber :focus-visible Ring
  * Crisp keyboard navigation indicator without adding outlines on mouse click.
+ * Light mode uses #b45309 (5.02:1 on #fff); dark mode uses #f59e0b.
  * ============================================================================ */
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[role="tab"]:focus-visible,
-[tabindex]:not([tabindex="-1"]):focus-visible {
+html:not(.dark) button:focus-visible,
+html:not(.dark) a:focus-visible,
+html:not(.dark) input:focus-visible,
+html:not(.dark) select:focus-visible,
+html:not(.dark) textarea:focus-visible,
+html:not(.dark) [role="tab"]:focus-visible,
+html:not(.dark) [tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid #b45309 !important;
+  outline-offset: 2px !important;
+}
+
+.dark button:focus-visible,
+.dark a:focus-visible,
+.dark input:focus-visible,
+.dark select:focus-visible,
+.dark textarea:focus-visible,
+.dark [role="tab"]:focus-visible,
+.dark [tabindex]:not([tabindex="-1"]):focus-visible {
   outline: 2px solid #f59e0b !important;
   outline-offset: 2px !important;
+}
+
+.cp-nav-rail-item:focus-visible {
+  outline-offset: -2px !important;
 }
 
 

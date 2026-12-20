@@ -577,9 +577,9 @@ if (fs.existsSync(appPath)) {
   }
 }
 
-// 6. Typography Legibility Floor (Zero banned text-[7..9.5px] micro-font classes in src/**/*.jsx)
+// 6. Typography Legibility Floor (Zero banned text-[1..9.x px] micro-font classes in src/**/*.jsx)
 const srcJsxFiles = walkFiles(SRC_DIR, ['.jsx']);
-const bannedMicroFontRe = /\btext-\[(?:7|8|9)(?:\.5)?px\]/g;
+const bannedMicroFontRe = /\btext-\[(?:[1-9](?:\.\d+)?)px\]/g;
 for (const file of srcJsxFiles) {
   const rel = path.relative(ROOT_DIR, file);
   const lines = fs.readFileSync(file, 'utf8').split('\n');

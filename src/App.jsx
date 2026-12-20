@@ -4193,83 +4193,112 @@ function CloudPulseCockpit() {
                         (isStudioInWorkspaceLens(workspaceLens, tab.id) ||
                           tab.id === activeTab)
                     );
-                  const showDiagnosticsInLens =
-                    workspaceLens !== 'DATA_AI' || Boolean(q);
-                  const diagItems = showDiagnosticsInLens
-                    ? [
-                        {
-                          id: 'DIAG_IAM',
-                          label: 'IAM 403 Debugger',
-                          tab: 'SOVEREIGN_STUDIO',
-                          sub: 'IAM_DEBUGGER',
-                          icon: Key,
-                          active:
-                            activeTab === 'SOVEREIGN_STUDIO' &&
-                            sovereignSubTab === 'IAM_DEBUGGER',
-                          keywords:
-                            'iam 403 permission denied why did this fail debugger cel',
-                        },
-                        {
-                          id: 'DIAG_VPC',
-                          label: 'VPC Path Tracer',
-                          tab: 'VPC_NETWORKS',
-                          sub: 'REACHABILITY_DEBUGGER',
-                          icon: Route,
-                          active:
-                            activeTab === 'VPC_NETWORKS' &&
-                            vpcSubTab === 'REACHABILITY_DEBUGGER',
-                          keywords:
-                            'vpc reachability firewall route path why cant a reach b pga',
-                        },
-                        {
-                          id: 'DIAG_RUN',
-                          label: 'Cloud Run Autopsy',
-                          tab: 'CLOUD_RUN',
-                          sub: 'CRASH_AUTOPSY',
-                          icon: Activity,
-                          active:
-                            activeTab === 'CLOUD_RUN' &&
-                            cloudRunSubTab === 'CRASH_AUTOPSY',
-                          keywords:
-                            'cloud run crash oom cold start revision diff latency probe',
-                        },
-                        {
-                          id: 'DIAG_GKE',
-                          label: 'GKE Pod Autopsy',
-                          tab: 'GKE_STUDIO',
-                          sub: 'POD_AUTOPSY',
-                          icon: Cpu,
-                          active:
-                            activeTab === 'GKE_STUDIO' &&
-                            gkeSubTab === 'POD_AUTOPSY',
-                          keywords:
-                            'gke kubernetes pod crashloopbackoff pending imagepull oom',
-                        },
-                        {
-                          id: 'DIAG_QUOTA',
-                          label: 'Quota Pre-Flight',
-                          tab: 'FINOPS',
-                          sub: 'QUOTA_GUARDIAN',
-                          icon: Gauge,
-                          active:
-                            activeTab === 'FINOPS' &&
-                            finopsSubTab === 'QUOTA_GUARDIAN',
-                          keywords:
-                            'quota capacity vcpu gpu region best fit preflight finops',
-                        },
-                      ].filter(
-                        (d) =>
-                          !q ||
-                          d.label.toLowerCase().includes(q) ||
-                          d.keywords.includes(q)
-                      )
-                    : [];
+                  const allDiagItems = [
+                    {
+                      id: 'DIAG_IAM',
+                      label: 'IAM 403 Debugger',
+                      tab: 'SOVEREIGN_STUDIO',
+                      sub: 'IAM_DEBUGGER',
+                      icon: Key,
+                      active:
+                        activeTab === 'SOVEREIGN_STUDIO' &&
+                        sovereignSubTab === 'IAM_DEBUGGER',
+                      keywords:
+                        'iam 403 permission denied why did this fail debugger cel',
+                    },
+                    {
+                      id: 'DIAG_VPC',
+                      label: 'VPC Path Tracer',
+                      tab: 'VPC_NETWORKS',
+                      sub: 'REACHABILITY_DEBUGGER',
+                      icon: Route,
+                      active:
+                        activeTab === 'VPC_NETWORKS' &&
+                        vpcSubTab === 'REACHABILITY_DEBUGGER',
+                      keywords:
+                        'vpc reachability firewall route path why cant a reach b pga',
+                    },
+                    {
+                      id: 'DIAG_RUN',
+                      label: 'Cloud Run Autopsy',
+                      tab: 'CLOUD_RUN',
+                      sub: 'CRASH_AUTOPSY',
+                      icon: Activity,
+                      active:
+                        activeTab === 'CLOUD_RUN' &&
+                        cloudRunSubTab === 'CRASH_AUTOPSY',
+                      keywords:
+                        'cloud run crash oom cold start revision diff latency probe',
+                    },
+                    {
+                      id: 'DIAG_GKE',
+                      label: 'GKE Pod Autopsy',
+                      tab: 'GKE_STUDIO',
+                      sub: 'POD_AUTOPSY',
+                      icon: Cpu,
+                      active:
+                        activeTab === 'GKE_STUDIO' &&
+                        gkeSubTab === 'POD_AUTOPSY',
+                      keywords:
+                        'gke kubernetes pod crashloopbackoff pending imagepull oom',
+                    },
+                    {
+                      id: 'DIAG_QUOTA',
+                      label: 'Quota Pre-Flight',
+                      tab: 'FINOPS',
+                      sub: 'QUOTA_GUARDIAN',
+                      icon: Gauge,
+                      active:
+                        activeTab === 'FINOPS' &&
+                        finopsSubTab === 'QUOTA_GUARDIAN',
+                      keywords:
+                        'quota capacity vcpu gpu region best fit preflight finops',
+                    },
+                  ];
+                  const diagItems = allDiagItems.filter((d) => {
+                    if (q) {
+                      return (
+                        d.label.toLowerCase().includes(q) ||
+                        d.keywords.includes(q)
+                      );
+                    }
+                    return workspaceLens !== 'DATA_AI' || d.active;
+                  });
                   const isDiagCollapsed =
                     !sidebarCollapsed &&
                     !q &&
-                    workspaceLens !== 'SRE' &&
-                    workspaceLens !== 'SECOPS' &&
                     Boolean(collapsedRailGroups.LIVE_DIAGNOSTICS);
+                  const domainSections = [
+                    { id: 'COMMAND', title: 'Command & Global' },
+                    { id: 'INFRA_COMPUTE', title: 'Compute, VPC & Storage' },
+                    { id: 'DATA_AI', title: 'Data & Lakehouse' },
+                    { id: 'SECURITY_SRE', title: 'Security, IAM & SRE' },
+                    { id: 'OPS_DOCS', title: 'FinOps, Logs & Docs' },
+                  ].map((section) => ({
+                    ...section,
+                    groupTabs: navTabs.filter((t) => {
+                      if (t.group !== section.id) return false;
+                      const inLens = isStudioInWorkspaceLens(
+                        workspaceLens,
+                        t.id
+                      );
+                      if (q) {
+                        const matchesQ =
+                          t.label.toLowerCase().includes(q) ||
+                          t.id.toLowerCase().includes(q) ||
+                          String(t.tip || '').toLowerCase().includes(q);
+                        return matchesQ && inLens;
+                      }
+                      return inLens || t.id === activeTab;
+                    }),
+                  }));
+                  const totalMatchedDomainTabs = domainSections.reduce(
+                    (sum, s) => sum + s.groupTabs.length,
+                    0
+                  );
+                  const activeLensLabel =
+                    WORKSPACE_LENS_OPTIONS.find((l) => l.id === workspaceLens)
+                      ?.label || workspaceLens;
 
                   return (
                     <>
@@ -4360,7 +4389,9 @@ function CloudPulseCockpit() {
                               }
                               className="cp-nav-rail-item w-full flex items-center justify-between px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 hover:text-amber-500 bg-transparent border-none shadow-none cursor-pointer"
                             >
-                              <span className="truncate">Live Diagnostics (5)</span>
+                              <span className="truncate">
+                                Live Diagnostics ({diagItems.length})
+                              </span>
                               <ChevronDown
                                 className={`w-3 h-3 shrink-0 transition-transform ${
                                   isDiagCollapsed ? '-rotate-90' : ''
@@ -4416,37 +4447,12 @@ function CloudPulseCockpit() {
                       )}
 
                       {/* 5 Domain Groups (Collapsible + Instant Filter + Workspace Lens) */}
-                      {[
-                        { id: 'COMMAND', title: 'Command & Global' },
-                        { id: 'INFRA_COMPUTE', title: 'Compute, VPC & Storage' },
-                        { id: 'DATA_AI', title: 'Data & Lakehouse' },
-                        { id: 'SECURITY_SRE', title: 'Security, IAM & SRE' },
-                        { id: 'OPS_DOCS', title: 'FinOps, Logs & Docs' },
-                      ].map((section) => {
-                        const groupTabs = navTabs.filter((t) => {
-                          if (t.group !== section.id) return false;
-                          const inLens = isStudioInWorkspaceLens(
-                            workspaceLens,
-                            t.id
-                          );
-                          if (q) {
-                            const matchesQ =
-                              t.label.toLowerCase().includes(q) ||
-                              t.id.toLowerCase().includes(q) ||
-                              String(t.tip || '').toLowerCase().includes(q);
-                            return matchesQ && inLens;
-                          }
-                          return inLens || t.id === activeTab;
-                        });
+                      {domainSections.map((section) => {
+                        const { groupTabs } = section;
                         if (!groupTabs.length) return null;
-                        const isRoleLens =
-                          workspaceLens === 'SRE' ||
-                          workspaceLens === 'DATA_AI' ||
-                          workspaceLens === 'SECOPS';
                         const isGroupCollapsed =
                           !sidebarCollapsed &&
                           !q &&
-                          !isRoleLens &&
                           Boolean(collapsedRailGroups[section.id]);
 
                         return (
@@ -4579,6 +4585,30 @@ function CloudPulseCockpit() {
                           </div>
                         );
                       })}
+                      {q &&
+                        !sidebarCollapsed &&
+                        diagItems.length === 0 &&
+                        totalMatchedDomainTabs === 0 && (
+                          <div className="px-3 py-2 text-[11px] text-zinc-500 dark:text-[#8b95a5]">
+                            {workspaceLens !== 'ALL' ? (
+                              <button
+                                type="button"
+                                onClick={() => handleSelectWorkspaceLens('ALL')}
+                                className="cp-nav-rail-item w-full text-left px-2 py-1.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-medium hover:bg-amber-500/15 cursor-pointer transition-colors"
+                              >
+                                No matches in {activeLensLabel} — Reset to All
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setRailSearchQuery('')}
+                                className="cp-nav-rail-item w-full text-left px-2 py-1.5 rounded border border-zinc-200 dark:border-[#263044] bg-zinc-50 dark:bg-[#111622] text-zinc-600 dark:text-[#9aa5b8] font-medium hover:text-zinc-900 dark:hover:text-white cursor-pointer transition-colors"
+                              >
+                                No matching studios — Clear search
+                              </button>
+                            )}
+                          </div>
+                        )}
                     </>
                   );
                 })()}
