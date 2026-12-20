@@ -182,21 +182,71 @@ export function analyzeCloudRunAutopsy({
     });
   }
 
-  // Identify last healthy ready revision for 1-click rollback
+  // Identify last healthy ready revision for 1-click rollback + compute Revision-to-Revision Diff
   const readyRevisions = (Array.isArray(revisions) ? revisions : [])
     .map((r) => {
       const shortName = String(r.name || '').split('/').pop() || '';
       const readyCond = (r.conditions || []).find((c) => c.type === 'Ready');
+      const revContainer = Array.isArray(r.containers) ? r.containers[0] || {} : {};
+      const revLimits = revContainer?.resources?.limits || {};
+      const revEnvKeys = Array.isArray(revContainer.env)
+        ? revContainer.env.map((e) => e?.name).filter(Boolean).sort()
+        : [];
       return {
         name: shortName,
         createTime: r.createTime || '',
         ready: readyCond?.state === 'CONDITION_SUCCEEDED' || readyCond?.status === 'True',
         message: readyCond?.message || '',
+        image: revContainer.image || '',
+        memory: revLimits.memory || '',
+        cpu: revLimits.cpu || '',
+        concurrency: Number(r.maxInstanceRequestConcurrency || 0),
+        serviceAccount: r.serviceAccount || '',
+        envKeys: revEnvKeys,
       };
     })
     .filter((r) => r.name);
 
-  const lastHealthyRev = readyRevisions.find((r) => r.ready)?.name || null;
+  const latestRev = readyRevisions[0] || null;
+  const lastHealthyRevObj = readyRevisions.find((r) => r.ready) || null;
+  const compareTarget =
+    latestRev && lastHealthyRevObj && latestRev.name !== lastHealthyRevObj.name
+      ? lastHealthyRevObj
+      : readyRevisions[1] || null;
+
+  const revisionDiff = [];
+  if (latestRev && compareTarget) {
+    if (latestRev.image && compareTarget.image && latestRev.image !== compareTarget.image) {
+      revisionDiff.push({ field: 'Container Image', before: compareTarget.image, after: latestRev.image });
+    }
+    if (latestRev.memory && compareTarget.memory && latestRev.memory !== compareTarget.memory) {
+      revisionDiff.push({ field: 'Memory Limit', before: compareTarget.memory, after: latestRev.memory });
+    }
+    if (latestRev.cpu && compareTarget.cpu && latestRev.cpu !== compareTarget.cpu) {
+      revisionDiff.push({ field: 'CPU Limit', before: compareTarget.cpu, after: latestRev.cpu });
+    }
+    if (latestRev.concurrency && compareTarget.concurrency && latestRev.concurrency !== compareTarget.concurrency) {
+      revisionDiff.push({ field: 'Max Concurrency', before: String(compareTarget.concurrency), after: String(latestRev.concurrency) });
+    }
+    if (latestRev.serviceAccount !== compareTarget.serviceAccount) {
+      revisionDiff.push({
+        field: 'Service Account',
+        before: compareTarget.serviceAccount || '(default)',
+        after: latestRev.serviceAccount || '(default)',
+      });
+    }
+    const addedEnvs = latestRev.envKeys.filter((k) => !compareTarget.envKeys.includes(k));
+    const removedEnvs = compareTarget.envKeys.filter((k) => !latestRev.envKeys.includes(k));
+    if (addedEnvs.length > 0 || removedEnvs.length > 0) {
+      revisionDiff.push({
+        field: 'Env Vars Changed',
+        before: removedEnvs.length ? `Removed: ${removedEnvs.join(', ')}` : '—',
+        after: addedEnvs.length ? `Added: ${addedEnvs.join(', ')}` : '—',
+      });
+    }
+  }
+
+  const lastHealthyRev = lastHealthyRevObj?.name || null;
   const rollbackCli = lastHealthyRev
     ? `gcloud run services update-traffic ${serviceName} --project=${projectId} --region=${region} --to-revisions=${lastHealthyRev}=100 --quiet`
     : null;
@@ -226,11 +276,16 @@ export function analyzeCloudRunAutopsy({
     },
     findings,
     readyRevisions: readyRevisions.slice(0, 6),
+    revisionDiff: {
+      latestRevision: latestRev?.name || null,
+      comparedRevision: compareTarget?.name || null,
+      changes: revisionDiff,
+    },
     lastHealthyRev,
     rollbackCli,
     iamHandoff,
     vpcHandoff,
     errorLogCount: logTexts.filter((l) => l.severity === 'ERROR' || l.severity === 'CRITICAL' || l.httpStatus >= 500).length,
-    recentErrorLogs: logTexts.slice(0, 12),
+    recentErrorLogs: logTexts.slice(0, 15),
   };
 }

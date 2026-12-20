@@ -49,6 +49,13 @@ export default function CloudRunCrashAutopsy({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [showGuide, setShowGuide] = useState(false);
+  const [logFilter, setLogFilter] = useState('ALL'); // ALL | ERROR | HTTP_ERR
+  const [tuningOpts, setTuningOpts] = useState({
+    cpuBoost: true,
+    minInstances1: false,
+    memoryUpgrade: '',
+    lowerConcurrency: false,
+  });
 
   const loadServices = useCallback(async () => {
     if (!projectId) return;
@@ -72,6 +79,8 @@ export default function CloudRunCrashAutopsy({
   }, [projectId]);
 
   useEffect(() => {
+    setResult(null);
+    setSelectedKey('');
     loadServices();
   }, [loadServices]);
 
@@ -467,9 +476,9 @@ export default function CloudRunCrashAutopsy({
             </div>
           )}
 
-          {/* Revisions Health */}
+          {/* Revisions Health + Revision-to-Revision Diff */}
           {Array.isArray(result.readyRevisions) && result.readyRevisions.length > 0 && (
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-1.5">
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-2.5">
               <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                 Recent Revisions ({result.readyRevisions.length})
               </div>
@@ -479,9 +488,16 @@ export default function CloudRunCrashAutopsy({
                     key={rev.name}
                     className="flex items-center justify-between gap-2 p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40"
                   >
-                    <code className="font-mono text-[11px] font-bold truncate">{rev.name}</code>
+                    <div className="truncate">
+                      <code className="font-mono text-[11px] font-bold">{rev.name}</code>
+                      {rev.memory && (
+                        <span className="ml-1.5 text-[10px] text-zinc-500">
+                          ({rev.cpu || '1'} vCPU · {rev.memory})
+                        </span>
+                      )}
+                    </div>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
                         rev.ready
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : 'bg-red-500/15 text-red-700 dark:text-red-300'
@@ -493,8 +509,219 @@ export default function CloudRunCrashAutopsy({
                   </div>
                 ))}
               </div>
+
+              {result.revisionDiff?.changes?.length > 0 && (
+                <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5">
+                  <div className="text-[11px] font-extrabold text-zinc-900 dark:text-zinc-100">
+                    Revision Diff: <code className="font-mono">{result.revisionDiff.comparedRevision}</code> →{' '}
+                    <code className="font-mono">{result.revisionDiff.latestRevision}</code>
+                  </div>
+                  <div className="space-y-1">
+                    {result.revisionDiff.changes.map((chg) => (
+                      <div
+                        key={chg.field}
+                        className="flex flex-wrap items-center justify-between gap-2 p-1.5 rounded bg-amber-500/[0.06] border border-amber-500/30 text-[10.5px]"
+                      >
+                        <strong className="text-zinc-900 dark:text-zinc-100">{chg.field}</strong>
+                        <span className="font-mono text-zinc-600 dark:text-zinc-300 break-all">
+                          {chg.before} → <strong className="text-amber-800 dark:text-amber-300">{chg.after}</strong>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
+
+          {/* Interactive Cold-Start & Memory Sizing Simulator */}
+          {result.specSummary?.serviceName && (() => {
+            const flags = [];
+            if (tuningOpts.cpuBoost) flags.push('--cpu-boost');
+            if (tuningOpts.minInstances1) flags.push('--min-instances=1');
+            if (tuningOpts.memoryUpgrade) flags.push(`--memory=${tuningOpts.memoryUpgrade}`);
+            if (tuningOpts.lowerConcurrency) flags.push('--concurrency=40');
+            const estIdleCost = tuningOpts.minInstances1
+              ? tuningOpts.memoryUpgrade === '2Gi'
+                ? '~$18–$28/mo idle warm instance'
+                : '~$10–$16/mo idle warm instance'
+              : '$0.00/mo idle (scale-to-zero preserved)';
+            const simCli = `gcloud run services update ${result.specSummary.serviceName} --project=${projectId} --region=${result.specSummary.region} ${flags.length ? flags.join(' ') : '--cpu-boost'} --quiet`;
+            return (
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                    Interactive Cold-Start &amp; Memory Tuning Simulator
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                    {estIdleCost}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tuningOpts.cpuBoost}
+                      onChange={(e) => setTuningOpts((p) => ({ ...p, cpuBoost: e.target.checked }))}
+                      className="accent-amber-500"
+                    />
+                    <span>Startup CPU Boost ($0 idle)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tuningOpts.minInstances1}
+                      onChange={(e) => setTuningOpts((p) => ({ ...p, minInstances1: e.target.checked }))}
+                      className="accent-amber-500"
+                    />
+                    <span>Warm min-instances=1</span>
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tuningOpts.lowerConcurrency}
+                      onChange={(e) => setTuningOpts((p) => ({ ...p, lowerConcurrency: e.target.checked }))}
+                      className="accent-amber-500"
+                    />
+                    <span>Concurrency=40</span>
+                  </label>
+                  <select
+                    value={tuningOpts.memoryUpgrade}
+                    onChange={(e) => setTuningOpts((p) => ({ ...p, memoryUpgrade: e.target.value }))}
+                    className="rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-0.5 text-[11px]"
+                  >
+                    <option value="">Keep Memory ({result.specSummary.memory})</option>
+                    <option value="1Gi">Upgrade → 1Gi</option>
+                    <option value="2Gi">Upgrade → 2Gi</option>
+                    <option value="4Gi">Upgrade → 4Gi</option>
+                  </select>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-zinc-200 dark:border-zinc-800">
+                  <code className="font-mono text-[10.5px] text-zinc-800 dark:text-zinc-200 break-all">
+                    {simCli}
+                  </code>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {typeof onRunInShell === 'function' && (
+                      <button
+                        type="button"
+                        onClick={() => onRunInShell(simCli)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                      >
+                        <Terminal className="w-3 h-3" />
+                        <span>Run in Shell</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => copyText(simCli, 'Cloud Run tuning CLI')}
+                      className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Live 72h Cloud Logging Error & Crash Stream */}
+          {Array.isArray(result.recentErrorLogs) && result.recentErrorLogs.length > 0 && (() => {
+            const filteredLogs = result.recentErrorLogs.filter((l) => {
+              if (logFilter === 'ERROR') return l.severity === 'ERROR' || l.severity === 'CRITICAL';
+              if (logFilter === 'HTTP_ERR') return Number(l.httpStatus) >= 400;
+              return true;
+            });
+            return (
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                    Live 72h Warning / Error Logs ({filteredLogs.length} / {result.recentErrorLogs.length})
+                  </span>
+                  <div className="flex items-center gap-1 text-[10px]">
+                    {[
+                      { id: 'ALL', label: 'All' },
+                      { id: 'ERROR', label: 'ERROR/CRIT' },
+                      { id: 'HTTP_ERR', label: '4xx/5xx' },
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setLogFilter(f.id)}
+                        className={`px-2 py-0.5 rounded border font-bold cursor-pointer ${
+                          logFilter === f.id
+                            ? 'border-amber-500 bg-amber-500 text-zinc-950'
+                            : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-1.5 max-h-56 overflow-y-auto">
+                  {filteredLogs.map((l, i) => {
+                    const is403 =
+                      Number(l.httpStatus) === 403 ||
+                      /\b(403|PERMISSION_DENIED|Access Denied)\b/i.test(l.message || '');
+                    return (
+                      <div
+                        key={i}
+                        className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950 space-y-1 text-[11px]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${
+                                l.severity === 'ERROR' || l.severity === 'CRITICAL'
+                                  ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+                                  : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                              }`}
+                            >
+                              {l.severity}
+                            </span>
+                            {l.httpStatus > 0 && (
+                              <span className="font-mono text-[10px] font-bold text-zinc-600 dark:text-zinc-400">
+                                HTTP {l.httpStatus}
+                              </span>
+                            )}
+                            {l.revision && (
+                              <code className="font-mono text-[10px] text-zinc-500">{l.revision}</code>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {is403 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handoffToIamDebugger({
+                                    errorText: l.message,
+                                    principal: result.specSummary?.serviceAccount?.includes('@')
+                                      ? `serviceAccount:${result.specSummary.serviceAccount}`
+                                      : '',
+                                    source: 'CLOUD_RUN_AUTOPSY',
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[9.5px] font-extrabold cursor-pointer"
+                              >
+                                <Key className="w-2.5 h-2.5" />
+                                <span>Debug 403 in IAM →</span>
+                              </button>
+                            )}
+                            <span className="text-[10px] text-zinc-500">
+                              {String(l.timestamp).slice(0, 19).replace('T', ' ')}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="font-mono text-[10.5px] text-zinc-800 dark:text-zinc-200 break-words">
+                          {l.message}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>

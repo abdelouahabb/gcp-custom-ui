@@ -452,7 +452,16 @@ test('cloudRunAutopsyEngine: diagnoses OOMKilled + IAM 403 handoff + cold-start 
       },
     },
     revisions: [
-      { name: 'projects/demo/locations/us-central1/services/api-svc/revisions/api-svc-00002', conditions: [{ type: 'Ready', state: 'CONDITION_SUCCEEDED' }] },
+      {
+        name: 'projects/demo/locations/us-central1/services/api-svc/revisions/api-svc-00003',
+        conditions: [{ type: 'Ready', state: 'CONDITION_FAILED' }],
+        containers: [{ image: 'gcr.io/demo/api:v2', resources: { limits: { memory: '512Mi', cpu: '1' } }, env: [{ name: 'DB_HOST' }, { name: 'NEW_FLAG' }] }],
+      },
+      {
+        name: 'projects/demo/locations/us-central1/services/api-svc/revisions/api-svc-00002',
+        conditions: [{ type: 'Ready', state: 'CONDITION_SUCCEEDED' }],
+        containers: [{ image: 'gcr.io/demo/api:v1', resources: { limits: { memory: '1Gi', cpu: '1' } }, env: [{ name: 'DB_HOST' }] }],
+      },
     ],
     logs: [
       { severity: 'ERROR', message: 'Memory limit of 512Mi exceeded with 520Mi used.' },
@@ -467,6 +476,11 @@ test('cloudRunAutopsyEngine: diagnoses OOMKilled + IAM 403 handoff + cold-start 
   assert.equal(res.iamHandoff?.permission, 'secretmanager.versions.access');
   assert.equal(res.iamHandoff?.principal, 'serviceAccount:runner@demo.iam.gserviceaccount.com');
   assert.ok(res.rollbackCli.includes('api-svc-00002=100'));
+  assert.equal(res.revisionDiff?.latestRevision, 'api-svc-00003');
+  assert.equal(res.revisionDiff?.comparedRevision, 'api-svc-00002');
+  assert.ok(res.revisionDiff?.changes?.some((c) => c.field === 'Container Image'));
+  assert.ok(res.revisionDiff?.changes?.some((c) => c.field === 'Memory Limit'));
+  assert.ok(res.revisionDiff?.changes?.some((c) => c.field === 'Env Vars Changed'));
 });
 
 test('quotaGuardianEngine: detects hotspots & predicts QUOTA_EXCEEDED before deploy', () => {
