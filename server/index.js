@@ -44,6 +44,7 @@ import {
   isTrustedGcpOAuthHost,
   redactSecretsDeep,
 } from './lib/securityGuards.js';
+import { createLruCache, withRetryBackoff } from './lib/cache.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -159,19 +160,37 @@ function saveCloudActionsLoggerConfig(next) {
   return cloudActionsLoggerConfig;
 }
 
-function rotateCloudActionsLogIfNeeded() {
-  if (!fs.existsSync(CLOUD_ACTIONS_LOG)) return;
-  const { size } = fs.statSync(CLOUD_ACTIONS_LOG);
-  if (size < CLOUD_ACTIONS_MAX_BYTES) return;
+let cloudActionsLogWriteChain = Promise.resolve();
+
+async function rotateCloudActionsLogIfNeededAsync() {
+  try {
+    const st = await fs.promises.stat(CLOUD_ACTIONS_LOG);
+    if (st.size < CLOUD_ACTIONS_MAX_BYTES) return;
+  } catch {
+    return;
+  }
   for (let i = CLOUD_ACTIONS_MAX_ROTATIONS - 1; i >= 1; i--) {
     const src = path.join(CLOUDPULSE_LOG_DIR, `cloud-actions.${i}.log`);
     const dst = path.join(CLOUDPULSE_LOG_DIR, `cloud-actions.${i + 1}.log`);
-    if (fs.existsSync(src)) {
-      if (i + 1 > CLOUD_ACTIONS_MAX_ROTATIONS) fs.unlinkSync(src);
-      else fs.renameSync(src, dst);
+    try {
+      await fs.promises.access(src);
+      if (i + 1 > CLOUD_ACTIONS_MAX_ROTATIONS) {
+        await fs.promises.unlink(src);
+      } else {
+        await fs.promises.rename(src, dst);
+      }
+    } catch {
+      // archive slot absent
     }
   }
-  fs.renameSync(CLOUD_ACTIONS_LOG, path.join(CLOUDPULSE_LOG_DIR, 'cloud-actions.1.log'));
+  try {
+    await fs.promises.rename(
+      CLOUD_ACTIONS_LOG,
+      path.join(CLOUDPULSE_LOG_DIR, 'cloud-actions.1.log')
+    );
+  } catch {
+    // ignore rotation race
+  }
 }
 
 app.use((req, res, next) => {
@@ -197,8 +216,6 @@ app.use((req, res, next) => {
       if (cloudActionsLoggerConfig.level === 'ERRORS_ONLY' && !isError) return;
       if (cloudActionsLoggerConfig.level === 'MUTATIONS_ONLY' && isReadOnlyPost && !isError) return;
 
-      fs.mkdirSync(CLOUDPULSE_LOG_DIR, { recursive: true });
-      rotateCloudActionsLogIfNeeded();
       const projMatch = req.path.match(/\/api\/project\/([^/]+)/);
       const projectId = projMatch ? decodeURIComponent(projMatch[1]) : undefined;
       const target =
@@ -233,7 +250,16 @@ app.use((req, res, next) => {
         durationMs: Date.now() - startedAt,
         payload: safeBody,
       };
-      fs.appendFileSync(CLOUD_ACTIONS_LOG, JSON.stringify(entry) + '\n', 'utf8');
+      const serializedLine = JSON.stringify(entry) + '\n';
+      cloudActionsLogWriteChain = cloudActionsLogWriteChain
+        .then(async () => {
+          await fs.promises.mkdir(CLOUDPULSE_LOG_DIR, { recursive: true });
+          await rotateCloudActionsLogIfNeededAsync();
+          await fs.promises.appendFile(CLOUD_ACTIONS_LOG, serializedLine, 'utf8');
+        })
+        .catch(() => {
+          // Never impact live API responses
+        });
     } catch {
       // Never impact live API responses
     }
@@ -1396,19 +1422,34 @@ async function gcpFetch(url, token, projectId, options = {}) {
       ? JSON.parse(rawBody)
       : rawBody;
   const reqTimeout = options.timeout || 5500;
+  const method = String(options.method || 'GET').toUpperCase();
+  const isIdempotentRead =
+    method === 'GET' || method === 'HEAD' || options.idempotent === true;
   const headers = {
     Authorization: `Bearer ${token}`,
     ...(projectId ? { 'x-goog-user-project': projectId } : {}),
     ...(options.headers || {}),
   };
-  try {
-    const response = await gcpHttp.request({
-      url,
-      method: options.method || 'GET',
-      headers,
-      data: parsedData,
-      timeout: reqTimeout,
+
+  const executeRequest = (reqHeaders) => {
+    const run = () =>
+      gcpHttp.request({
+        url,
+        method,
+        headers: reqHeaders,
+        data: parsedData,
+        timeout: reqTimeout,
+      });
+    if (!isIdempotentRead) return run();
+    return withRetryBackoff(run, {
+      maxRetries: 2,
+      baseDelayMs: 200,
+      maxDelayMs: 2000,
     });
+  };
+
+  try {
+    const response = await executeRequest(headers);
     return response.data;
   } catch (err) {
     const status = err.response?.status;
@@ -1420,13 +1461,7 @@ async function gcpFetch(url, token, projectId, options = {}) {
           ...headers,
           Authorization: `Bearer ${refreshed.token}`,
         };
-        const retryAuthRes = await gcpHttp.request({
-          url,
-          method: options.method || 'GET',
-          headers: retryAuthHeaders,
-          data: parsedData,
-          timeout: reqTimeout,
-        });
+        const retryAuthRes = await executeRequest(retryAuthHeaders);
         return retryAuthRes.data;
       }
     }
@@ -1438,13 +1473,7 @@ async function gcpFetch(url, token, projectId, options = {}) {
         ...(options.headers || {}),
       };
       delete fallbackHeaders['x-goog-user-project'];
-      const retryRes = await gcpHttp.request({
-        url,
-        method: options.method || 'GET',
-        headers: fallbackHeaders,
-        data: parsedData,
-        timeout: reqTimeout,
-      });
+      const retryRes = await executeRequest(fallbackHeaders);
       return retryRes.data;
     }
     throw err;
@@ -2022,7 +2051,7 @@ app.get('/api/context', async (req, res) => {
 // ============================================================================
 // REAL PROJECT OVERVIEW, VM FLEET, SSH & PROVISIONING ENDPOINTS
 // ============================================================================
-const overviewSwrCache = new Map();
+const overviewSwrCache = createLruCache({ max: 100, ttlMs: 10 * 60 * 1000 });
 const overviewInFlight = new Map();
 
 // 5. GET /api/project/:projectId/overview -> 100% Real GCP Project Telemetry (Non-Blocking SWR)
@@ -13761,7 +13790,7 @@ SELECT slot_name, plugin, active FROM pg_replication_slots;`;
 
 // 9a-alloydb-omni. POST /api/project/:projectId/alloydb/omni-local
 // Real local Docker control plane for google/alloydbomni with live streaming pull/startup progress & pg_isready check
-const alloyDbOmniJobs = new Map();
+const alloyDbOmniJobs = createLruCache({ max: 50, ttlMs: 60 * 60 * 1000 });
 
 app.post('/api/project/:projectId/alloydb/omni-local', async (req, res) => {
   const {
@@ -70453,7 +70482,7 @@ const GCP_OFFICIAL_REMOTE_MCP_SERVERS = [
   },
 ];
 
-const mcpToolSchemaCache = new Map();
+const mcpToolSchemaCache = createLruCache({ max: 300, ttlMs: 30 * 60 * 1000 });
 const mcpInvocationLedgerStore = new Map();
 
 function getOrInitMcpLedger(projectId) {
@@ -93634,7 +93663,7 @@ function resolveCountryNameFromIso2(iso2) {
 }
 
 let cachedLiveClientRawIp = null;
-const remoteIpGeoCache = new Map();
+const remoteIpGeoCache = createLruCache({ max: 2000, ttlMs: 6 * 60 * 60 * 1000 });
 const vmSshMapTelemetryCache = new Map();
 
 async function resolveLiveClientOrigin(req) {
@@ -100276,6 +100305,19 @@ if pid == 0:
     os.environ['COLORTERM'] = 'truecolor'
     os.execvp(cmd[0], cmd)
 
+def handle_sigterm(_signum, _frame):
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except Exception:
+        pass
+    try:
+        os.close(master_fd)
+    except Exception:
+        pass
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, handle_sigterm)
+
 def set_winsize(fd, r, c):
     try:
         winsize = struct.pack('HHHH', int(r), int(c), 0, 0)
@@ -101064,5 +101106,93 @@ httpServer.listen(PORT, LISTEN_HOST, async () => {
     // ignore pre-warm errors
   }
 });
+
+let gracefulShutdownStarted = false;
+function gracefulShutdown(signalName) {
+  if (gracefulShutdownStarted) return;
+  gracefulShutdownStarted = true;
+  console.log(`[CloudPulse] Received ${signalName} — shutting down gracefully...`);
+
+  // 1. Terminate active WebSocket SSH/PTY sessions and close sshWss
+  try {
+    for (const client of sshWss.clients) {
+      try {
+        client.terminate();
+      } catch {
+        // ignore
+      }
+    }
+    sshWss.close();
+  } catch {
+    // ignore
+  }
+
+  // 2. Close pooled SFTP SSH2 connections
+  try {
+    for (const entry of sftpSessionPool.values()) {
+      try {
+        entry.alive = false;
+        entry.conn?.end();
+      } catch {
+        // ignore
+      }
+    }
+    sftpSessionPool.clear();
+  } catch {
+    // ignore
+  }
+
+  // 3. Terminate managed AlloyDB Auth Proxy child processes
+  try {
+    for (const entry of activeAlloyAuthProxies.values()) {
+      try {
+        if (entry?.proc && !entry.proc.killed) {
+          entry.proc.kill('SIGTERM');
+        }
+      } catch {
+        // ignore
+      }
+    }
+    activeAlloyAuthProxies.clear();
+  } catch {
+    // ignore
+  }
+
+  // 4. Terminate active local developer tunnels / IAP child processes
+  try {
+    for (const entry of activeDeveloperTunnelsMap.values()) {
+      try {
+        entry.status = 'STOPPED';
+        if (entry?.proc && !entry.proc.killed) {
+          entry.proc.kill('SIGTERM');
+        }
+      } catch {
+        // ignore
+      }
+    }
+    activeDeveloperTunnelsMap.clear();
+  } catch {
+    // ignore
+  }
+
+  // 5. Close HTTP server and exit cleanly (with safety timeout for keep-alive sockets)
+  const forceExitTimer = setTimeout(() => {
+    process.exit(0);
+  }, 3000);
+  forceExitTimer.unref?.();
+
+  try {
+    httpServer.close(() => {
+      clearTimeout(forceExitTimer);
+      process.exit(0);
+    });
+  } catch {
+    clearTimeout(forceExitTimer);
+    process.exit(0);
+  }
+}
+
+process.once('SIGINT', () => gracefulShutdown('SIGINT'));
+process.once('SIGTERM', () => gracefulShutdown('SIGTERM'));
 
 

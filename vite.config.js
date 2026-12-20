@@ -2,16 +2,51 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import net from 'node:net';
 import fs from 'node:fs';
-import { spawn, execSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 
 function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) {
   let backendProc = null;
   let checking = false;
   let restartTimer = null;
+  let restartSeq = 0;
   let viteServerRef = null;
   const serverDir = path.resolve(process.cwd(), 'server');
   const serverScript = path.join(serverDir, 'index.js');
+
+  const terminateBackendProcess = (graceMs = 1500) =>
+    new Promise((resolve) => {
+      const proc = backendProc;
+      backendProc = null;
+      if (!proc || proc.exitCode !== null) {
+        return resolve();
+      }
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(killTimer);
+        resolve();
+      };
+      const killTimer = setTimeout(() => {
+        try {
+          if (proc.exitCode === null) {
+            proc.kill('SIGKILL');
+          }
+        } catch {
+          // ignore
+        }
+        done();
+      }, graceMs);
+      killTimer.unref?.();
+
+      proc.once('exit', done);
+      try {
+        proc.kill('SIGTERM');
+      } catch {
+        done();
+      }
+    });
 
   const waitForBackendReadyAndReload = (attemptsLeft = 25) => {
     if (attemptsLeft <= 0) return;
@@ -40,7 +75,7 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
     console.log(
       ` [CloudPulse Auto-Heal] Starting server/index.js on ${backendHost}:${backendPort}...`
     );
-    backendProc = spawn(process.execPath, [serverScript], {
+    const proc = spawn(process.execPath, [serverScript], {
       cwd: process.cwd(),
       stdio: 'inherit',
       env: {
@@ -49,28 +84,25 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
         BACKEND_HOST: String(backendHost),
       },
     });
-    backendProc.on('exit', () => {
-      backendProc = null;
+    backendProc = proc;
+    proc.on('exit', () => {
+      if (backendProc === proc) {
+        backendProc = null;
+      }
     });
     if (notifyBrowser) {
       setTimeout(() => waitForBackendReadyAndReload(25), 300);
     }
   };
 
-  const restartBackendProcess = (reason = 'startup', notifyBrowser = false) => {
+  const restartBackendProcess = async (reason = 'startup', notifyBrowser = false) => {
+    const seq = ++restartSeq;
     console.log(
       ` [CloudPulse Auto-Heal] Restarting Express backend (${reason})...`
     );
-    try {
-      if (backendProc && backendProc.exitCode === null) {
-        backendProc.kill('SIGTERM');
-        backendProc = null;
-      }
-      execSync('pkill -f "node .*/server/index.js" || true', { stdio: 'ignore' });
-    } catch {
-      // ignore
-    }
-    setTimeout(() => startBackendProcess(notifyBrowser), 450);
+    await terminateBackendProcess(1500);
+    if (seq !== restartSeq) return;
+    startBackendProcess(notifyBrowser);
   };
 
   const scheduleRestart = (changedFile) => {
@@ -134,9 +166,7 @@ function cloudpulseBackendWatchdogPlugin({ backendHost, backendPort, enabled }) 
         if (restartTimer) clearTimeout(restartTimer);
         if (dirWatcher) dirWatcher.close();
         fs.unwatchFile(serverScript);
-        if (backendProc && backendProc.exitCode === null) {
-          backendProc.kill();
-        }
+        void terminateBackendProcess(1500);
       });
     },
   };
