@@ -344,4 +344,45 @@ test.describe('CloudPulse 2026 Live End-to-End Smoke Suite', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('Cloud Innovations (/fleet, /soc/custom-detectors, /soc/terraform-security, /nexus/terraform-security, /lab/live-canvas) render cleanly with zero runtime errors', async ({
+    page,
+    request,
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message || String(err));
+    });
+
+    const ctxRes = await request.get('http://127.0.0.1:4000/api/context');
+    const ctxJson = await ctxRes.json();
+    test.skip(!ctxJson.authenticated, 'Requires authenticated gcloud session');
+
+    await page.goto('/fleet');
+    await expect(
+      page.getByRole('heading', { name: /Live Multi-Project Fleet Command Matrix/i })
+    ).toBeVisible({ timeout: 15000 });
+
+    await page.goto('/soc/custom-detectors');
+    await expect(
+      page.getByRole('heading', { name: /Custom Security & AI Agent Detector Studio/i })
+    ).toBeVisible({ timeout: 15000 });
+
+    await page.goto('/soc/terraform-security');
+    await expect(
+      page.getByRole('heading', { name: /Terraform Zero-Trust & Sovereign State Shield/i })
+    ).toBeVisible({ timeout: 15000 });
+
+    await page.goto('/nexus/terraform-security');
+    await expect(
+      page.getByRole('heading', { name: /Terraform Zero-Trust & Sovereign State Shield/i })
+    ).toBeVisible({ timeout: 15000 });
+
+    await page.goto('/lab/live-canvas');
+    await expect(
+      page.getByRole('heading', { name: /Interactive Live Estate Topology/i })
+    ).toBeVisible({ timeout: 15000 });
+
+    expect(pageErrors).toEqual([]);
+  });
 });

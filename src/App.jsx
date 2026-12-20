@@ -92,7 +92,9 @@ import GdeStreamerPrivacyShield, {
 } from './components/GdeStreamerPrivacyShield';
 import LiveSpendingRadarPopover from './components/LiveSpendingRadarPopover';
 import StudioGcpAdvantageBar from './components/StudioGcpAdvantageBar';
-import GlobalInnovationHoverExplainer from './components/InnovationHoverExplainer';
+const GlobalInnovationHoverExplainer = lazy(() =>
+  import('./components/InnovationHoverExplainer')
+);
 import EnterpriseStackPipelineBar from './components/EnterpriseStackPipelineBar';
 import DataLakehouseAiPipelineBar from './components/DataLakehouseAiPipelineBar';
 import SecOpsSreForensicsPipelineBar from './components/SecOpsSreForensicsPipelineBar';
@@ -249,13 +251,16 @@ import {
   GcpDataprocSparkIcon,
   GcpCloudBuildIcon,
 } from './components/GcpProductIcons';
-import { classifyDestructiveAxiosConfig } from './utils/destructiveGatekeeper';
 import {
   VALID_TOP_LEVEL_STUDIOS,
   STUDIO_DEFAULT_SUBTAB,
   buildCleanStudioPath,
   readUrlNavigationParams,
 } from './utils/urlRouter';
+import {
+  STUDIO_DISPLAY_NAMES,
+  SUBTAB_DISPLAY_LABELS,
+} from './data/studioRegistry';
 import GitOpsReleaseFactoryPipelineBar from './components/GitOpsReleaseFactoryPipelineBar';
 import MultiCloudGlobalParityPipelineBar from './components/MultiCloudGlobalParityPipelineBar';
 
@@ -634,138 +639,6 @@ function CloudPulseCockpit() {
   useEffect(() => {
     activeTabRef.current = activeTab;
   }, [activeTab]);
-
-  const STUDIO_DISPLAY_NAMES = {
-    OVERVIEW: 'Project Overview & Control Center',
-    GLOBAL_MAP: '40-Region Global Subsea Map',
-    INNOVATION_LAB: 'Cloud Innovation (Autonomous Cloud & R&D Lab)',
-    STARTUP_10X: 'Startup 10X Mentor Studio',
-    MCP_HUB: 'Google Cloud Remote MCP Hub',
-    LOCAL_EMULATORS: 'Local Cloud Emulators Studio',
-    CLOUD_NEXUS: 'Terraform & Vertex Eval (Flight-Deck Nexus) Studio',
-    HORIZON_2027: '2027 Horizon Studio (Autonomous Cloud, Readiness, Carbon & Agentic Zero-Trust)',
-    FRONTIER_OPS: 'Frontier Ops Suite (Time-Machine, Red/Blue Arena, Blast-Radius & Flight Recorder)',
-    CLOUD_STORAGE: 'Cloud Storage & WORM Studio',
-    BIGQUERY_STUDIO: 'BigQuery Lakehouse Studio',
-    BIGLAKE_STUDIO: 'BigLake & Apache Iceberg Studio',
-    DATA_ENGINEER_STUDIO: 'Data Engineering & Medallion Studio',
-    MANAGED_SPARK_STUDIO: 'Managed Service for Apache Spark & Serverless Studio',
-    CLOUD_SQL_STUDIO: 'Cloud SQL & AlloyDB Studio',
-    ALLOYDB_STUDIO: 'AlloyDB Mastery & Express Studio',
-    WAVE9_STUDIO: 'Cloud Build & Supply Chain Studio',
-    WAVE10_FRONTIER: 'Cloud Spanner Graph & Frontier DB Studio',
-    SOVEREIGN_STUDIO: 'IAM, KMS & Time-Machine Studio',
-    SRE_WAR_ROOM: 'SRE Incident War-Room & Perimeter Studio',
-    CLOUD_RUN: 'Cloud Run Serverless Fleet Studio',
-    FUNCTIONS_STUDIO: 'Cloud Functions Gen2 & Eventarc Studio',
-    GKE_STUDIO: 'GKE Autopilot & Kubernetes Studio',
-    VM_SSH: 'Compute Engine VM Fleet & Browser SSH',
-    VPC_NETWORKS: 'VPC Networks & Firewall Rules Studio',
-    FINOPS: 'FinOps, Billing & Zombie Reaper Studio',
-    LOGS_SHELL: 'Neural Chrono-Logs & Cloud Shell Studio',
-    RECYCLE_BIN: '30-Day Cloud Recycle Bin & Recovery Vault',
-    AWS_AZURE_PARITY: 'AWS & Azure Enterprise Parity Studio',
-    ALIBABA_HUAWEI_PARITY: 'Alibaba & Huawei Hyperscale Parity Studio',
-    CLOUD_SOC: 'Autonomous Cloud SOC & SOAR War-Room',
-    DOCS_GUIDE: 'Interactive Architecture & API Guide',
-  };
-
-  const SUBTAB_DISPLAY_LABELS = {
-    BUCKETS: 'Bucket Governance (M01)',
-    OBJECTS: 'Object Workbench (M02)',
-    OBJECT_WORKBENCH: 'Object Workbench (M02)',
-    S3_COMPATIBLE_IMPORT: 'S3 / MinIO / Ceph Importer (M03)',
-    FINOPS_LIFECYCLE: '4-Tier Lifecycle FinOps (M04)',
-    WORM_LOCK: 'SEC 17a-4 WORM Lock (M05)',
-    DLP_XRAY: 'RAM DLP Secret & PII X-Ray (M06)',
-    RAM_DLP: 'RAM DLP Secret & PII X-Ray (M06)',
-    DATASETS: 'Dataset Fleet & Compliance Hardener',
-    TABLES_SQL: 'SQL Pre-Crime X-Ray & Optimizer',
-    LIVE_JOBS: 'Live Jobs & Slot Telemetry (jobs.list)',
-    FINOPS_CRYSTAL: 'Slot FinOps & Capacitor 5:1 Simulator',
-    TIME_TRAVEL: 'FOR SYSTEM_TIME AS OF 7-Day Time-Machine',
-    TIMETRAVEL_LINEAGE: 'FOR SYSTEM_TIME AS OF 7-Day Time-Machine',
-    HORIZON_SUITE: 'Autonomous Cloud, Readiness & Scientific Lab',
-    LIVE_CANVAS: 'Interactive Live Estate Architecture Canvas',
-    FLEET_MATRIX: 'Multi-Project Fleet Command Matrix',
-    PURPLE_ARENA: 'Red vs. Blue Purple-Team Arena',
-    CUSTOM_DETECTORS: 'Custom Security & AI Agent Detector Studio',
-    TERRAFORM_ZERO_TRUST: 'Terraform Zero-Trust & Sovereign State Shield (HCSEC-2026-64)',
-    CLOUD_TIME_MACHINE: '9-Domain Cloud Time-Machine & Audit git blame',
-    WHAT_IF_BLAST_RADIUS: 'What-If Blast-Radius Simulator',
-    LIVE_FLIGHT_RECORDER: 'Live Flight Recorder & Cloud Monitoring Metrics',
-    CARBON_SOVEREIGN: 'Carbon-Zero & Sovereign FinOps',
-    AI_VECTOR_STREAMING: 'BigQuery AI, ScaNN Vectors & Continuous SQL',
-    LINEAGE_BLAST_RADIUS: 'Data Lineage Blast-Radius & Partition Surgeon',
-    LINEAGE_FINOPS: 'Data Lineage Blast-Radius & Partition Surgeon',
-    METASTORE_CATALOGS: 'BigLake Metastore & Iceberg Catalogs',
-    ICEBERG_50_MATRIX: '50-Feature Lakehouse Matrix',
-    COMPACTION_DOCTOR: 'Iceberg Small-File Compaction Doctor',
-    DATABRICKS_UNITY_BRIDGE: 'Federated Databricks Unity & AWS Glue Bridge',
-    MEDALLION_ELT: 'Bronze-Silver-Gold Medallion ELT',
-    DATA_FABRIC_MESH: 'Live 6-Engine Data Fabric Mesh & Cross-Studio Bridge',
-    BQ_PROPERTY_GRAPH: 'BigQuery Property Graph (GoogleSQL GQL) Workbench',
-    SCHEMA_CONTRACTS: 'Live Schema Contracts & Drift Firewall',
-    SERVERLESS_SPARK: 'Serverless Spark Pipeline Builder',
-    SERVERLESS_BATCHES: 'Serverless Spark 3.5 Batches',
-    SPARK_CONNECT_NOTEBOOKS: 'Spark Connect & PySpark IDE',
-    DIAGNOSTICS_RCA: 'SparkApplications 3-Pillar RCA & Logs',
-    KNOWLEDGE_LINEAGE_BIGFRAMES: 'Lightning Engine, BigFrames v2 & Lineage',
-    EXPRESS_QUICKSTART: 'AlloyDB Express (PG 18) & Live Fleet',
-    ZERO_LOCKIN_PGLOGICAL: 'Zero Lock-in (pglogical, 100% Compat & Omni)',
-    SCANN_VECTOR_RAG: 'SCaNN Vector Performance & Production RAG',
-    BEYOND_AURORA_AGENTS: 'Beyond Aurora: AI Agents & Columnar HTAP',
-    LIVE_SQL_AND_OMNI: 'Live psql SQL Runner & Local Omni Docker',
-    PLAYBOOK_MATRIX: '10-Topic AlloyDB Field Playbook Matrix',
-    FLEET_CONTROL: 'Emulator Fleet & Host Readiness',
-    LIVE_WORKBENCH: 'Interactive Local REST & SQL Workbench',
-    PIPELINE_AND_CHAOS: '6-Engine Pipeline & CI Harness',
-    CLOUD_SCHEMA_SYNC: 'Cloud-to-Local $0.00 Twin Sync',
-    ENV_AND_LOGS: '*_EMULATOR_HOST Exporter & Live Process Logs',
-    TERRAFORM_DRIFT: 'Cloud-to-Terraform Reverse-Compiler & Drift Time-Machine',
-    BLAST_RADIUS: 'Blast-Radius Graph & VPC Packet-Path X-Ray',
-    VERTEX_ARENA: 'Vertex AI Multi-Model Arena & LLM Judge',
-    FLIGHT_RECORDER: 'Causal Flight-Recorder & Canary Rehearsal',
-    GPU_QUOTA_RADAR: 'Cloud Quota & GPU Capacity Radar',
-    CAUSAL_FLIGHT_RECORDER: 'Causal Flight-Recorder & Audit-to-Error Correlator',
-    WIF_KEYLESS: 'Keyless Workload Identity Federation & OIDC YAML',
-    CLOUD_DNS_TLS: 'Cloud DNS, Certs & Multi-Resolver X-Ray',
-    PUBSUB_TIMEMACHINE: 'Pub/Sub DLQ Peek & Seek Time-Machine',
-    IAM_SURGEON: 'Autonomous IAM Least-Privilege Surgeon',
-    TIME_MACHINE: 'IAM Policy Time-Machine & Drift Rollback',
-    SECRETS_KMS_WAF: 'Secret Manager Lifecycle & KMS Vault',
-    SLO_BURN_AND_RCA: '14.4x SLO Burn Gate & Change Correlator',
-    TOXIC_GRAPH: 'Toxic Combination Attack Graph & SOAR',
-    FLEET_DEPLOY: 'GKE Autopilot & Spot GPU Fleet',
-    COMPUTECLASS_GATEWAY_2027: 'GKE ComputeClass & Gateway API Mesh',
-    EVENTARC_BUS_3ENGINE_2027: 'Eventarc Advanced Bus & 3-Engine Router',
-    TRIGGER_WIZARD: 'Eventarc 130+ Service Trigger Wizard',
-    CLOUD_BUILD_GITHUB: 'GitHub OIDC & SLSA-3 Cloud Build',
-    SUPPLY_CHAIN_AR: 'Artifact Registry & SLSA-3 Supply Chain',
-    CLOUDRUN_TO_GKE: 'Cloud Run to GKE Autopilot Graduator',
-    DEAD_ARTIFACTS: 'Stale Revision & Container ImageSweeper',
-    WORKER_POOLS: 'Cloud Run Pull-Based Worker Pools',
-    EVENTBRIDGE_PIPES: 'EventBridge Pipes vs Eventarc Parity',
-    ALIYUN_PTS_MSE_FLASH_SALE_SURGE: 'Flash-Sale Surge & MSE Traffic Parity',
-    TOPOLOGY: 'App Hub & 4-Layer Cloud Topology Studio',
-    TERRAFORM: 'Reverse-Terraform .tf Exporter',
-    BENCHMARK: 'Cross-Cloud Latency & Throughput Benchmark',
-    FINOPS_SLEEP: 'Dev/Staging Night & Weekend Sleep Scheduler',
-    FIVE_PERSONA_COUNCIL: '10-Persona Enterprise Launch Council',
-    GCLOUD_ALPHA_BETA: 'Google Cloud SDK 596.0.1 CLI Lab',
-    TELEPORT_DIFF: '40-Region Carbon CFE% & GPU SKU Matrix',
-    WAVE11_MOONSHOT: 'Release & Multi-Project Studio',
-    WAVE12_ROADSTER: 'Autonomous Drift & Cross-Project Migrator',
-    WAVE13_STARLINK_NEURALINK: 'Global Edge & Prompt-to-DAG Studio',
-    WAVE14_QUANTUM_DOCTOR: 'Hybrid Post-Quantum Secrets Vault',
-    WAVE15_DYSON_MOONSHOT: 'Anomaly SQL & TLS 1.3 X.509 Lab',
-    WAVE16_ENTERPRISE_MOONSHOT: 'Multi-Region DR GameDay Prover',
-    ALL: 'All Recoverable Resources',
-    CLOUD_RUN: 'Soft-Deleted Cloud Run Services',
-    COMPUTE_VM: 'Stopped / Terminated GCE VMs',
-    DISABLED_API: 'Recently Disabled GCP APIs',
-    VPC_FIREWALL: 'Archived VPC Firewall Rules',
-  };
 
   const activeSubTabsRef = useRef({});
   activeSubTabsRef.current = {
@@ -2132,7 +2005,14 @@ function CloudPulseCockpit() {
   // Global Mandatory Delete & Destructive Action Confirmation Gatekeeper
   useEffect(() => {
     const interceptorId = axios.interceptors.request.use(
-      (config) => {
+      async (config) => {
+        const method = String(config?.method || 'get').toLowerCase();
+        if (method === 'get' || method === 'head' || method === 'options') {
+          return config;
+        }
+        const { classifyDestructiveAxiosConfig } = await import(
+          './utils/destructiveGatekeeper'
+        );
         const descriptor = classifyDestructiveAxiosConfig(config);
         if (!descriptor) {
           return config;
@@ -7292,7 +7172,9 @@ function CloudPulseCockpit() {
         }}
       />
 
-      <GlobalInnovationHoverExplainer />
+      <Suspense fallback={null}>
+        <GlobalInnovationHoverExplainer />
+      </Suspense>
     </div>
   );
 }
