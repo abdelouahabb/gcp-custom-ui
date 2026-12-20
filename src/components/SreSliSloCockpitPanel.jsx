@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
-import * as echarts from 'echarts';
+import { echarts } from './ui/EChartWrapper';
 import {
   Activity,
   AlertCircle,

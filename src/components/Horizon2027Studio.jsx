@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
-import ReactECharts from 'echarts-for-react';
+import EChartWrapper from './ui/EChartWrapper';
 import {
   Bot,
   CalendarClock,
@@ -1869,7 +1869,7 @@ export default function Horizon2027Studio({
               </div>
             </div>
             {readinessGaugeOption ? (
-              <ReactECharts option={readinessGaugeOption} style={{ height: 210 }} />
+              <EChartWrapper option={readinessGaugeOption} style={{ height: 210 }} />
             ) : (
               <div className="h-[210px] flex items-center justify-center text-xs text-zinc-500">
                 {readinessBusy ? 'Auditing live GCP project...' : 'Click Rescan to audit'}
@@ -1931,7 +1931,7 @@ export default function Horizon2027Studio({
                 <div className="text-xs font-bold text-zinc-500">
                   2027 Cutoff Runway (Days Remaining)
                 </div>
-                <ReactECharts option={readinessTimelineOption} style={{ height: 220 }} />
+                <EChartWrapper option={readinessTimelineOption} style={{ height: 220 }} />
               </div>
             )}
           </div>
@@ -2186,7 +2186,7 @@ export default function Horizon2027Studio({
               </div>
 
               {carbonChartOption ? (
-                <ReactECharts option={carbonChartOption} style={{ height: 230 }} />
+                <EChartWrapper option={carbonChartOption} style={{ height: 230 }} />
               ) : (
                 <div className="h-[230px] flex items-center justify-center text-xs text-zinc-500">
                   {carbonBusy ? 'Scanning deployed regions...' : 'No workloads scanned yet'}
@@ -3320,7 +3320,7 @@ export default function Horizon2027Studio({
                   <div className="text-xs font-bold text-zinc-600 dark:text-zinc-300 px-2 pt-0.5">
                     4-Stage Network Waterfall (DNS → TCP → TLS → Server TTFB) — Where Latency Actually Comes From
                   </div>
-                  <ReactECharts option={expWaterfallOption} style={{ height: 155 }} />
+                  <EChartWrapper option={expWaterfallOption} style={{ height: 155 }} />
                 </div>
               )}
 
@@ -3330,7 +3330,7 @@ export default function Horizon2027Studio({
                     <div className="text-xs font-bold text-zinc-500 px-2 pt-1">
                       Percentile Distribution (Mean / p50 / p95 / p99 / Jitter)
                     </div>
-                    <ReactECharts option={expChartOption} style={{ height: 220 }} />
+                    <EChartWrapper option={expChartOption} style={{ height: 220 }} />
                   </div>
                 )}
                 {expTimeSeriesOption && (
@@ -3338,7 +3338,7 @@ export default function Horizon2027Studio({
                     <div className="text-xs font-bold text-zinc-500 px-2 pt-1">
                       Cold-Start (#1) vs Warm Steady-State Sample RTT (ms)
                     </div>
-                    <ReactECharts option={expTimeSeriesOption} style={{ height: 220 }} />
+                    <EChartWrapper option={expTimeSeriesOption} style={{ height: 220 }} />
                   </div>
                 )}
               </div>

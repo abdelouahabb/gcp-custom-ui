@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactECharts from 'echarts-for-react';
+import EChartWrapper from './ui/EChartWrapper';
 import { useTheme } from '../context/ThemeContext';
 import { BarChart3, Sparkles, ArrowUpRight } from 'lucide-react';
 
@@ -140,7 +140,7 @@ export default function TelemetryCharts({
         )}
 
         <div className="h-[260px] w-full">
-          <ReactECharts
+          <EChartWrapper
             option={inventoryOption}
             style={{ height: '100%', width: '100%' }}
             notMerge={true}

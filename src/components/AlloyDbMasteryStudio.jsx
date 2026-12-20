@@ -42,7 +42,7 @@ import {
   RotateCcw,
   MessageSquare,
 } from 'lucide-react';
-import ReactECharts from 'echarts-for-react';
+import EChartWrapper from './ui/EChartWrapper';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 import AlloyDbDbaasWorkbench from './AlloyDbDbaasWorkbench';
 import ZeroSniffingWebCryptoEnclaveBar, {
@@ -4352,7 +4352,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
               <div className="text-[11px] font-bold uppercase text-zinc-500 dark:text-zinc-400 mb-1">
                 Index RAM Footprint Scaling ({scannDims}-d Vectors: SCaNN vs. pgvector HNSW)
               </div>
-              <ReactECharts option={scannChartOption} style={{ height: 190, width: '100%' }} />
+              <EChartWrapper option={scannChartOption} style={{ height: 190, width: '100%' }} />
             </div>
           </div>
 
@@ -4964,7 +4964,7 @@ GROUP BY 1 ORDER BY turns DESC;`;
                   <div className="text-[11px] font-bold uppercase text-zinc-500 dark:text-zinc-400 mb-1">
                     36-Month Cumulative Spend Trajectory: Legacy 3-System Stack vs. Unified AlloyDB
                   </div>
-                  <ReactECharts option={tcoChartOption} style={{ height: 210, width: '100%' }} />
+                  <EChartWrapper option={tcoChartOption} style={{ height: 210, width: '100%' }} />
                 </div>
               </div>
             </div>

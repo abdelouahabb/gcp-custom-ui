@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
-import ReactECharts from 'echarts-for-react';
+import EChartWrapper from './ui/EChartWrapper';
 import {
   Activity,
   Camera,
@@ -2733,7 +2733,7 @@ export default function FrontierOpsStudio({
                       Source: 9 Live GCP Control-Plane APIs · Deterministic Correlation · $0.00 Read-Only
                     </span>
                   </div>
-                  <ReactECharts option={blastGraphOption} style={{ height: 320 }} />
+                  <EChartWrapper option={blastGraphOption} style={{ height: 320 }} />
                 </div>
               )}
 
@@ -3290,7 +3290,7 @@ export default function FrontierOpsStudio({
                   )}
                 </div>
               </div>
-              <ReactECharts option={oscilloscopeOption} style={{ height: 260 }} />
+              <EChartWrapper option={oscilloscopeOption} style={{ height: 260 }} />
             </div>
           )}
 
@@ -3584,7 +3584,7 @@ export default function FrontierOpsStudio({
 
                   {metricExplorerChartOption ? (
                     <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3">
-                      <ReactECharts option={metricExplorerChartOption} style={{ height: 240 }} />
+                      <EChartWrapper option={metricExplorerChartOption} style={{ height: 240 }} />
                     </div>
                   ) : (
                     <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs text-zinc-500">

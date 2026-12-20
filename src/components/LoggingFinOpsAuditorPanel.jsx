@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import * as echarts from 'echarts';
+import { echarts } from './ui/EChartWrapper';
 import {
   FileBarChart2,
   RefreshCw,

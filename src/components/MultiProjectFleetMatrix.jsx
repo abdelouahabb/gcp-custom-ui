@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import axios from 'axios';
-import ReactECharts from 'echarts-for-react';
+import EChartWrapper from './ui/EChartWrapper';
 import {
   ArrowRight,
   Download,
@@ -344,7 +344,7 @@ export default function MultiProjectFleetMatrix({
                   </button>
                 )}
               </div>
-              <ReactECharts
+              <EChartWrapper
                 option={postureChartOption}
                 style={{ height: Math.max(130, Math.min(260, rows.length * 26 + 32)) }}
               />

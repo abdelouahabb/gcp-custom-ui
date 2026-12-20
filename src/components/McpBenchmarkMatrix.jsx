@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import * as echarts from 'echarts';
+import { echarts } from './ui/EChartWrapper';
 import { BarChart3, Play, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 
 /**

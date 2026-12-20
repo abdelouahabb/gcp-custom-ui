@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
-import ReactECharts from 'echarts-for-react';
+import EChartWrapper from './ui/EChartWrapper';
 import {
   Copy,
   Download,
@@ -291,7 +291,7 @@ export default function LiveEstateArchitectureCanvas({
             </span>
           </div>
           {chartOption ? (
-            <ReactECharts option={chartOption} onEvents={onChartEvents} style={{ height: 390 }} />
+            <EChartWrapper option={chartOption} onEvents={onChartEvents} style={{ height: 390 }} />
           ) : (
             <div className="h-[390px] flex items-center justify-center text-xs text-zinc-500">
               {busy ? 'Mapping live GCP estate...' : 'Click Refresh Live Canvas to map project resources.'}
