@@ -67,6 +67,7 @@ import {
   Boxes,
   Compass,
   Maximize2,
+  Hammer,
 } from 'lucide-react';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import {
@@ -296,6 +297,12 @@ const QuotaPreflightGuardian = lazy(() =>
 const GkePodAutopsyStudio = lazy(() =>
   import('./components/GkePodAutopsyStudio')
 );
+const CloudBuildAutopsyStudio = lazy(() =>
+  import('./components/CloudBuildAutopsyStudio')
+);
+const GlobalResourceInspectorDrawer = lazy(() =>
+  import('./components/GlobalResourceInspectorDrawer')
+);
 import {
   GcpLogoIcon,
   GcpComputeEngineIcon,
@@ -418,6 +425,7 @@ const ROLE_LENS_STUDIO_SETS = {
     'VPC_NETWORKS',
     'GKE_STUDIO',
     'CLOUD_RUN',
+    'CLOUD_BUILD_AUTOPSY',
     'VM_SSH',
     'FUNCTIONS_STUDIO',
     'GLOBAL_MAP',
@@ -442,6 +450,7 @@ const ROLE_LENS_STUDIO_SETS = {
     'VPC_NETWORKS',
     'LOGS_SHELL',
     'CLOUD_NEXUS',
+    'CLOUD_BUILD_AUTOPSY',
   ]),
 };
 
@@ -4243,6 +4252,16 @@ function CloudPulseCockpit() {
                         'gke kubernetes pod crashloopbackoff pending imagepull oom',
                     },
                     {
+                      id: 'DIAG_BUILD',
+                      label: 'Cloud Build Autopsy',
+                      tab: 'CLOUD_BUILD_AUTOPSY',
+                      sub: null,
+                      icon: Hammer,
+                      active: activeTab === 'CLOUD_BUILD_AUTOPSY',
+                      keywords:
+                        'cloud build artifact registry ci cd failure autopsy docker kaniko quota private pool 403',
+                    },
+                    {
                       id: 'DIAG_QUOTA',
                       label: 'Quota Pre-Flight',
                       tab: 'FINOPS',
@@ -4378,7 +4397,7 @@ function CloudPulseCockpit() {
                           </div>
                         )}
 
-                      {/* Live Diagnostics — Direct 1-Click Sidebar Access to the 5 GCP Engineer Debuggers */}
+                      {/* Live Diagnostics — Direct 1-Click Sidebar Access to the 6 GCP Engineer Debuggers */}
                       {diagItems.length > 0 && (
                         <div className="mb-2 pb-1.5 border-b border-zinc-200 dark:border-[#2a3140]">
                           {!sidebarCollapsed && (
@@ -6010,6 +6029,16 @@ function CloudPulseCockpit() {
                     />
                   </div>
                 </div>
+              )}
+
+              {activeTab === 'CLOUD_BUILD_AUTOPSY' && (
+                <CloudBuildAutopsyStudio
+                  projectId={selectedProjectId}
+                  onSelectTab={handleNavigateStudioTab}
+                  onRunInShell={handleRunInShell}
+                  onShowToast={showToast}
+                  onShowError={setErrorBanner}
+                />
               )}
 
               {activeTab === 'WAVE9_STUDIO' && (
@@ -7751,6 +7780,12 @@ function CloudPulseCockpit() {
       />
 
       <Suspense fallback={null}>
+        <GlobalResourceInspectorDrawer
+          activeProjectId={selectedProjectId}
+          onNavigate={(tab, sub) =>
+            handleNavigateStudioTab(tab, sub, null, { skipConfirm: true })
+          }
+        />
         <GlobalInnovationHoverExplainer />
       </Suspense>
     </div>

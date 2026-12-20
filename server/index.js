@@ -36,6 +36,8 @@ import { registerVpcReachabilityRoutes } from './vpcReachabilityRoutes.js';
 import { registerCloudRunAutopsyRoutes } from './cloudRunAutopsyRoutes.js';
 import { registerQuotaGuardianRoutes } from './quotaGuardianRoutes.js';
 import { registerGkePodAutopsyRoutes } from './gkePodAutopsyRoutes.js';
+import { registerResourceInspectorRoutes } from './resourceInspectorRoutes.js';
+import { registerCloudBuildAutopsyRoutes } from './cloudBuildAutopsyRoutes.js';
 import { registerGovernanceArchitectRoutes } from './governanceArchitectRoutes.js';
 import { registerPipelineGlueRoutes } from './pipelineGlueRoutes.js';
 import {
@@ -100304,6 +100306,15 @@ registerQuotaGuardianRoutes(app, {
   gcpFetch,
 });
 registerGkePodAutopsyRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
+  decryptApiKeyFromMemory,
+});
+registerResourceInspectorRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
+});
+registerCloudBuildAutopsyRoutes(app, {
   resolveRequestAuth,
   gcpFetch,
   decryptApiKeyFromMemory,

@@ -28,6 +28,7 @@ export const VALID_TOP_LEVEL_STUDIOS = new Set([
   'CLOUD_RUN',
   'GKE_STUDIO',
   'WAVE9_STUDIO',
+  'CLOUD_BUILD_AUTOPSY',
   'FUNCTIONS_STUDIO',
   'CLOUD_SQL_STUDIO',
   'ALLOYDB_STUDIO',
@@ -63,6 +64,7 @@ const STUDIO_TO_PATH = {
   GKE_STUDIO: 'gke',
   FUNCTIONS_STUDIO: 'functions',
   WAVE9_STUDIO: 'cloud-build',
+  CLOUD_BUILD_AUTOPSY: 'cloud-build/autopsy',
   CLOUD_STORAGE: 'storage',
   CLOUD_SQL_STUDIO: 'cloud-sql',
   ALLOYDB_STUDIO: 'alloydb',
@@ -435,6 +437,13 @@ export function readUrlNavigationParams() {
         project: pathProject || queryProject,
         studio: 'OVERVIEW',
         tab: 'STUDIO_DIRECTORY',
+      };
+    }
+    if (first === 'cloud-build' && second === 'autopsy') {
+      return {
+        project: pathProject || queryProject,
+        studio: 'CLOUD_BUILD_AUTOPSY',
+        tab: queryTab || '',
       };
     }
 

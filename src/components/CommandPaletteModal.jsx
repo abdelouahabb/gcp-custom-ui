@@ -3,7 +3,7 @@ import axios from 'axios';
 import {
   Search, Mic, MicOff, Terminal, Rocket, Server, Moon, Sun, ShieldAlert, ShieldCheck,
   FileCode, Network, DollarSign, Zap, Sparkles, X, ArrowRight, CheckCircle2,
-  Loader2, PowerOff, Key, Database, Globe, Cpu
+  Loader2, PowerOff, Key, Database, Globe, Cpu, Hammer
 } from 'lucide-react';
 
 export default function CommandPaletteModal({
@@ -283,6 +283,20 @@ export default function CommandPaletteModal({
         icon: Cpu,
         run: () => {
           onSelectTab('GKE_STUDIO', 'POD_AUTOPSY');
+          onClose();
+        },
+      },
+      {
+        id: 'superpower-cloud-build-autopsy',
+        category: 'GCP Engineer Superpowers',
+        title: 'Open Live Cloud Build & Artifact Registry Failure Autopsy',
+        subtitle: 'Diagnose failed Cloud Build steps, Artifact Registry 403/push failures, Secret Manager denials, Kaniko/Docker errors & private pool timeouts',
+        keywords: 'cloud build artifact registry autopsy ci cd failure docker kaniko 403 secret manager private pool timeout',
+        badge: 'BUILD AUTOPSY',
+        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+        icon: Hammer,
+        run: () => {
+          onSelectTab('CLOUD_BUILD_AUTOPSY');
           onClose();
         },
       },

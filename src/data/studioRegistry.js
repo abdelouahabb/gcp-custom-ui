@@ -21,6 +21,7 @@ export const STUDIO_DISPLAY_NAMES = {
   CLOUD_SQL_STUDIO: 'Cloud SQL & AlloyDB Studio',
   ALLOYDB_STUDIO: 'AlloyDB Mastery & Express Studio',
   WAVE9_STUDIO: 'Cloud Build & Supply Chain Studio',
+  CLOUD_BUILD_AUTOPSY: 'Cloud Build & Artifact Registry Failure Autopsy',
   WAVE10_FRONTIER: 'Cloud Spanner Graph & Frontier DB Studio',
   SOVEREIGN_STUDIO: 'IAM, KMS & Time-Machine Studio',
   SRE_WAR_ROOM: 'SRE Incident War-Room & Perimeter Studio',
