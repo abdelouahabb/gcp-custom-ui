@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
-import { QuotaRadarPanel } from './OpsFrontierPanels';
-import { FlightRecorderPanel } from './CloudFlightDeckNexusStudio';
 import {
   Flame,
   ShieldCheck,
@@ -112,18 +110,6 @@ const SRE_PILLARS = [
     num: '12',
     shortTitle: 'Health, Drift & SOC Bridge',
     subtitle: 'Merkle State Vault, GitOps HCL & Wave 16 SOC Link',
-  },
-  {
-    id: 'GPU_QUOTA_RADAR',
-    num: '13',
-    shortTitle: 'GPU & Quota Radar',
-    subtitle: 'Live Compute and GPU quota utilization with Monitoring alerts',
-  },
-  {
-    id: 'CAUSAL_FLIGHT_RECORDER',
-    num: '14',
-    shortTitle: 'Causal Flight Recorder',
-    subtitle: 'Audit changes correlated with runtime errors and resilience probes',
   },
 ];
 
@@ -745,64 +731,55 @@ export default function SreWarRoomPerimeterStudio({
   return (
     <div className="space-y-4">
       {/* ====================================================================
-          TOP HERO COMMAND BAR & MULTI-WINDOW SLO TELEMETRY STRIP
+          COMPACT SLO TARGET & CHAOS DRILL TOOLBAR + MULTI-WINDOW TELEMETRY STRIP
          ==================================================================== */}
-      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#141518] p-4 sm:p-5 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
-              <Flame className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>
-                WAVE-8 · 12-PILLAR PRINCIPAL SRE INCIDENT WAR-ROOM, MULTI-WINDOW SLO BURN RADAR &amp; ZERO-EXFIL ARCHITECT
-              </span>
-            </div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
-              Autonomous SRE Incident Command Center, Live Blackbox Synthetic Prober &amp; Self-Healing Runbook Engine
-            </h2>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-4xl">
-              Real-time Google SRE Book Chapter 5 Multi-Window Error-Budget Burn (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">14.4x</code> 1h Page / <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">6.0x</code> 6h Ticket), live <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">logging.googleapis.com/v2</code> root-cause autopsy, <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">monitoring.googleapis.com/v3</code> Global Uptime &amp; Alert Policy provisioner, DNS/TLS 1.3/HTTPS synthetic prober, VPC-SC <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">199.36.153.4/30</code> guard, and Exactly-Once Pub/Sub Dead-Letter Queue (<code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[0.92em]">-dlq</code>) studio.
-            </p>
+      <div className="rounded-lg border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#10141d] p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Selectable SLO Target */}
+          <div
+            role="radiogroup"
+            aria-label="SLO Target"
+            className="inline-flex items-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-1 text-xs gap-1"
+          >
+            {[
+              { val: 99.5, label: '99.5% (216m)' },
+              { val: 99.9, label: '99.9% (43.2m)' },
+              { val: 99.99, label: '99.99% (4.32m)' },
+            ].map((opt) => (
+              <button
+                key={opt.val}
+                type="button"
+                role="radio"
+                aria-checked={sloTarget === opt.val}
+                onClick={() => {
+                  setSloTarget(opt.val);
+                  fetchWarRoom(opt.val);
+                }}
+                className={`px-2.5 py-1 rounded border text-[11px] font-bold cursor-pointer transition-all ${
+                  sloTarget === opt.val
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                    : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Selectable SLO Target */}
-            <div className="inline-flex items-center rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-1 text-[11px]">
-              {[
-                { val: 99.5, label: '99.5% (216m)' },
-                { val: 99.9, label: '99.9% (43.2m)' },
-                { val: 99.99, label: '99.99% (4.32m)' },
-              ].map((opt) => (
-                <button
-                  key={opt.val}
-                  type="button"
-                  onClick={() => {
-                    setSloTarget(opt.val);
-                    fetchWarRoom(opt.val);
-                  }}
-                  className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-all ${
-                    sloTarget === opt.val
-                      ? 'bg-blue-600 text-white'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
             {!warRoomData?.drillActive ? (
               <button
                 type="button"
                 data-feature-id="SRE_FIRE_CHAOS_DRILL_BTN"
                 disabled={Boolean(drillBusy)}
                 onClick={() => handleIncidentDrill('INJECT_CASCADE_DRILL')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>
                   {drillBusy === 'INJECT_CASCADE_DRILL'
                     ? 'Injecting P1 Cascade...'
-                    : '1-Click Fire P1 Chaos Drill'}
+                    : 'Fire P1 Chaos Drill'}
                 </span>
               </button>
             ) : (
@@ -811,13 +788,13 @@ export default function SreWarRoomPerimeterStudio({
                 data-feature-id="SRE_FIRE_CHAOS_DRILL_BTN"
                 disabled={Boolean(drillBusy)}
                 onClick={() => handleIncidentDrill('RESOLVE_INCIDENT')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>
                   {drillBusy === 'RESOLVE_INCIDENT'
                     ? 'Mitigating P1...'
-                    : '1-Click Mitigate & Resolve P1'}
+                    : 'Mitigate & Resolve P1'}
                 </span>
               </button>
             )}
@@ -826,22 +803,33 @@ export default function SreWarRoomPerimeterStudio({
               type="button"
               data-feature-id="SRE_POSTMORTEM_MD_BTN"
               onClick={() => setShowPostmortemPreview((p) => !p)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 text-xs font-semibold cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-blue-500" />
-              <span>Blameless Postmortem.md</span>
+              <FileText className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+              <span>Postmortem.md</span>
             </button>
+
+            {onNavigateTab && (
+              <button
+                type="button"
+                onClick={() => onNavigateTab('FINOPS', 'QUOTA_GUARDIAN')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 text-xs font-semibold cursor-pointer"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+                <span>Quota Guardian</span>
+              </button>
+            )}
 
             <button
               type="button"
               data-feature-id="SRE_SYNC_ALL_PILLARS_BTN"
               onClick={fetchAllTelemetry}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 text-xs font-semibold cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
                   loadingWarRoom || loadingVpcSc || loadingPubsub
-                    ? 'animate-spin text-red-500'
+                    ? 'animate-spin text-amber-500'
                     : ''
                 }`}
               />
@@ -1002,19 +990,19 @@ export default function SreWarRoomPerimeterStudio({
                 data-feature-id={`SRE_PILLAR_${p.id}`}
                 title={`${p.shortTitle} — ${p.subtitle}`}
                 onClick={() => setActivePillar(p.id)}
-                className={`w-full h-9 px-2.5 rounded-[7px] text-xs font-bold transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                className={`w-full h-9 px-2.5 rounded-md border text-xs font-bold transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                   active
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                    : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
               >
                 <span className="truncate">{p.shortTitle}</span>
                 <span
-                  className={`text-[11px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                  className={`text-[11px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${
                     active
-                      ? 'bg-black/25 text-blue-100'
+                      ? 'bg-amber-500/20 text-amber-900 dark:text-amber-200'
                       : isAlert
-                      ? 'bg-red-500/20 text-red-400'
+                      ? 'bg-red-500/20 text-red-500 dark:text-red-400'
                       : 'bg-zinc-200/70 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
@@ -1029,22 +1017,6 @@ export default function SreWarRoomPerimeterStudio({
       {/* ====================================================================
           PILLAR 01: MULTI-WINDOW SLO ERROR-BUDGET BURN RADAR & LogRCA AUTOPSY
          ==================================================================== */}
-      {activePillar === 'GPU_QUOTA_RADAR' && (
-        <QuotaRadarPanel
-          projectId={projectId}
-          onShowToast={onTriggerToast}
-          onNavigateStudio={onNavigateTab}
-        />
-      )}
-
-      {activePillar === 'CAUSAL_FLIGHT_RECORDER' && (
-        <FlightRecorderPanel
-          projectId={projectId}
-          onShowToast={onTriggerToast}
-          onNavigateStudio={onNavigateTab}
-        />
-      )}
-
       {activePillar === 'SLO_BURN_AND_RCA' && (
         <div className="space-y-4">
           {/* Google SRE Book Chapter 5 Multi-Window Burn Rate Table */}

@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import axios from 'axios';
 import { DnsTlsPanel } from './OpsFrontierPanels';
-import { BlastRadiusPanel } from './CloudFlightDeckNexusStudio';
 import {
   Network,
   Shield,
@@ -253,13 +252,11 @@ export default function VpcNetworksAndFirewalls({
   subTabNonce = 0,
 }) {
   const [netIntelTab, setNetIntelTab] = useState(
-    initialSubTab === 'BLAST_RADIUS' || initialSubTab === 'CLOUD_DNS_TLS'
-      ? initialSubTab
-      : 'NONE'
+    initialSubTab === 'CLOUD_DNS_TLS' ? 'CLOUD_DNS_TLS' : 'NONE'
   );
   useEffect(() => {
-    if (initialSubTab === 'BLAST_RADIUS' || initialSubTab === 'CLOUD_DNS_TLS') {
-      setNetIntelTab(initialSubTab);
+    if (initialSubTab === 'CLOUD_DNS_TLS') {
+      setNetIntelTab('CLOUD_DNS_TLS');
       window.requestAnimationFrame(() => {
         document
           .getElementById('vpc-network-intel-anchor')
@@ -3345,13 +3342,12 @@ export default function VpcNetworksAndFirewalls({
               Network Intelligence
             </div>
             <div className="text-[11px] text-zinc-500">
-              Live dependency blast radius, connectivity tests, Cloud DNS zones and
-              dual-resolver DNS/TLS probes for this project.
+              Live Cloud DNS zones, managed certificates, and dual-resolver
+              DNS/TLS probes for this project.
             </div>
           </div>
           <div role="tablist" aria-label="Network Intelligence" className="flex flex-wrap gap-1.5">
             {[
-              { id: 'BLAST_RADIUS', label: 'Blast-Radius & Connectivity Tests' },
               { id: 'CLOUD_DNS_TLS', label: 'Cloud DNS, Certs & Resolver X-Ray' },
             ].map((t) => {
               const active = netIntelTab === t.id;
@@ -3375,13 +3371,6 @@ export default function VpcNetworksAndFirewalls({
             })}
           </div>
         </div>
-        {netIntelTab === 'BLAST_RADIUS' && (
-          <BlastRadiusPanel
-            projectId={projectId}
-            onShowToast={onShowToast}
-            onNavigateStudio={onSelectTab}
-          />
-        )}
         {netIntelTab === 'CLOUD_DNS_TLS' && (
           <DnsTlsPanel
             projectId={projectId}

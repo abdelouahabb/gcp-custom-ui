@@ -60,25 +60,11 @@ const SUB_TABS = [
     icon: Lock,
   },
   {
-    id: 'BLAST_RADIUS',
-    label: 'Blast-Radius Graph & Packet X-Ray',
-    shortDesc:
-      'Live IAM/VPC/resource dependency graph with downstream blast radius and real packet-path probes',
-    icon: Network,
-  },
-  {
     id: 'VERTEX_ARENA',
     label: 'Vertex AI Model Arena',
     shortDesc:
       'Benchmark Gemini models side by side for latency, token cost, JSON validity and judge score',
     icon: Sparkles,
-  },
-  {
-    id: 'FLIGHT_RECORDER',
-    label: 'Flight Recorder & Canary Rehearsal',
-    shortDesc:
-      'Scrub audit changes against runtime errors and rehearse Cloud Run canary traffic shifts',
-    icon: Activity,
   },
 ];
 
@@ -89,13 +75,6 @@ const HCL_FILES = [
   { id: 'importsTf', label: 'imports.tf' },
   { id: 'variablesTf', label: 'variables.tf' },
   { id: 'outputsTf', label: 'outputs.tf' },
-];
-
-const WINDOW_OPTIONS = [
-  { minutes: 15, label: '15 min' },
-  { minutes: 60, label: '1 hour' },
-  { minutes: 360, label: '6 hours' },
-  { minutes: 1440, label: '24 hours' },
 ];
 
 const KIND_COLORS = {
@@ -351,20 +330,17 @@ export default function CloudFlightDeckNexusStudio({
   onRunInShell,
   onShowToast,
   onShowError,
-  onNavigateStudio,
-  embeddedTab,
 }) {
-  const [activeSubTabState, setActiveSubTab] = useState(
-    embeddedTab || initialSubTab || 'TERRAFORM_DRIFT'
+  const [activeSubTab, setActiveSubTab] = useState(
+    STANDALONE_TAB_IDS.has(initialSubTab) ? initialSubTab : 'TERRAFORM_DRIFT'
   );
   const [handoffHcl, setHandoffHcl] = useState('');
-  const activeSubTab = embeddedTab || activeSubTabState;
 
   useEffect(() => {
-    if (!embeddedTab && initialSubTab && STANDALONE_TAB_IDS.has(initialSubTab)) {
+    if (initialSubTab && STANDALONE_TAB_IDS.has(initialSubTab)) {
       setActiveSubTab(initialSubTab);
     }
-  }, [embeddedTab, initialSubTab]);
+  }, [initialSubTab]);
 
   const selectSubTab = (tabId) => {
     setActiveSubTab(tabId);
@@ -383,22 +359,6 @@ export default function CloudFlightDeckNexusStudio({
   const [hclFile, setHclFile] = useState('mainTf');
   const [resourceFilter, setResourceFilter] = useState('ALL');
 
-  // Pillar 2
-  const [graph, setGraph] = useState(null);
-  const [graphError, setGraphError] = useState('');
-  const [selectedNodeId, setSelectedNodeId] = useState('');
-  const [kindFilter, setKindFilter] = useState('ALL');
-  const [probeHost, setProbeHost] = useState('');
-  const [probePort, setProbePort] = useState('');
-  const [probeProtocol, setProbeProtocol] = useState('TCP');
-  const [probeResult, setProbeResult] = useState(null);
-  const [ctSourceVm, setCtSourceVm] = useState('');
-  const [ctDestIp, setCtDestIp] = useState('');
-  const [ctDestMode, setCtDestMode] = useState('IPV4');
-  const [ctCloudRunRevision, setCtCloudRunRevision] = useState('');
-  const [ctPort, setCtPort] = useState('');
-  const [ctProtocol, setCtProtocol] = useState('TCP');
-
   // Pillar 3
   const [vertex, setVertex] = useState(null);
   const [vertexError, setVertexError] = useState({ error: '', cmd: '' });
@@ -410,17 +370,6 @@ export default function CloudFlightDeckNexusStudio({
   const [judgeEnabled, setJudgeEnabled] = useState(true);
   const [redTeamIdx, setRedTeamIdx] = useState('');
   const [arenaRun, setArenaRun] = useState(null);
-
-  // Pillar 4
-  const [windowMinutes, setWindowMinutes] = useState(60);
-  const [recorder, setRecorder] = useState(null);
-  const [recorderError, setRecorderError] = useState('');
-  const [cursor, setCursor] = useState(1000);
-  const [eventFilter, setEventFilter] = useState('ALL');
-  const [canaryService, setCanaryService] = useState('');
-  const [probeUrl, setProbeUrl] = useState('');
-  const [burstCount, setBurstCount] = useState(5);
-  const [resilience, setResilience] = useState(null);
 
   const toast = useCallback(
     (msg) => {
@@ -468,26 +417,6 @@ export default function CloudFlightDeckNexusStudio({
     }
   }, [base, projectId, toast]);
 
-  const loadGraph = useCallback(async () => {
-    if (!projectId) return;
-    setBusy('graph');
-    setGraphError('');
-    try {
-      const res = await axios.get(`${base}/blast-radius`);
-      setGraph(res.data);
-      toast(
-        `Blast-radius graph built: ${res.data?.summary?.nodeCount ?? 0} node(s), ${
-          res.data?.summary?.edgeCount ?? 0
-        } edge(s).`
-      );
-    } catch (err) {
-      if (isCancelled(err)) return;
-      setGraphError(errorText(err, 'Blast-radius scan failed.'));
-    } finally {
-      setBusy('');
-    }
-  }, [base, projectId, toast]);
-
   const loadVertex = useCallback(async () => {
     if (!projectId) return;
     setBusy('vertex-overview');
@@ -514,54 +443,21 @@ export default function CloudFlightDeckNexusStudio({
     }
   }, [base, projectId]);
 
-  const loadRecorder = useCallback(
-    async (minutes) => {
-      if (!projectId) return;
-      setBusy('recorder');
-      setRecorderError('');
-      try {
-        const res = await axios.get(
-          `${base}/flight-recorder?windowMinutes=${minutes}`
-        );
-        setRecorder(res.data);
-        setCursor(1000);
-        const targets = res.data?.cloudRunCanaryTargets || [];
-        if (targets[0]) {
-          setCanaryService((cur) => cur || targets[0].serviceName || targets[0].name || '');
-        }
-      } catch (err) {
-        if (isCancelled(err)) return;
-        setRecorderError(errorText(err, 'Failed to load flight-recorder timeline.'));
-      } finally {
-        setBusy('');
-      }
-    },
-    [base, projectId]
-  );
-
   // Reset on project change
   useEffect(() => {
     setTf(null);
     setHandoffHcl('');
-    setGraph(null);
     setVertex(null);
-    setRecorder(null);
     setDiffResult(null);
-    setProbeResult(null);
     setArenaRun(null);
-    setResilience(null);
-    setSelectedNodeId('');
   }, [projectId]);
 
   // Lazy-load each pillar the first time it is opened
   useEffect(() => {
     if (!projectId) return;
     if (activeSubTab === 'TERRAFORM_DRIFT' && !tf && !tfError && !busy) loadTerraform();
-    if (activeSubTab === 'BLAST_RADIUS' && !graph && !graphError && !busy) loadGraph();
     if (activeSubTab === 'VERTEX_ARENA' && !vertex && !vertexError.error && !busy) loadVertex();
-    if (activeSubTab === 'FLIGHT_RECORDER' && !recorder && !recorderError && !busy)
-      loadRecorder(windowMinutes);
-  }, [activeSubTab, projectId, tf, graph, vertex, recorder, busy]);
+  }, [activeSubTab, projectId, tf, vertex, busy]);
 
   useEffect(() => {
     const onOpen = (ev) => {
@@ -650,108 +546,6 @@ export default function CloudFlightDeckNexusStudio({
     toast('Downloaded Terraform bundle.');
   };
 
-  /* ---------------- Pillar 2 actions ---------------- */
-
-  const nodes = useMemo(() => graph?.nodes || [], [graph]);
-  const edges = useMemo(() => graph?.edges || [], [graph]);
-  const nodeById = useMemo(
-    () => Object.fromEntries(nodes.map((n) => [n.id, n])),
-    [nodes]
-  );
-
-  const reach = useMemo(() => {
-    if (!selectedNodeId) return { down: new Set(), up: new Set() };
-    const out = {};
-    const inc = {};
-    edges.forEach((e) => {
-      (out[e.source] = out[e.source] || []).push(e.target);
-      (inc[e.target] = inc[e.target] || []).push(e.source);
-    });
-    const walk = (adj) => {
-      const seen = new Set();
-      const stack = [selectedNodeId];
-      while (stack.length) {
-        const cur = stack.pop();
-        (adj[cur] || []).forEach((n) => {
-          if (!seen.has(n) && n !== selectedNodeId) {
-            seen.add(n);
-            stack.push(n);
-          }
-        });
-      }
-      return seen;
-    };
-    return { down: walk(out), up: walk(inc) };
-  }, [selectedNodeId, edges]);
-
-  const nodeKinds = useMemo(
-    () => Array.from(new Set(nodes.map((n) => n.kind).filter(Boolean))).sort(),
-    [nodes]
-  );
-
-  const postProbe = async (body, busyKey) => {
-    setBusy(busyKey);
-    try {
-      const res = await axios.post(`${base}/packet-probe`, body);
-      return res.data;
-    } catch (err) {
-      if (!isCancelled(err)) toast(errorText(err, 'Packet probe failed.'));
-      return null;
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const handleProbe = async () => {
-    const data = await postProbe(
-      {
-        action: 'LIVE_REACHABILITY_PROBE',
-        targetHost: probeHost.trim(),
-        targetPort: Number(probePort) || 443,
-        protocol: probeProtocol,
-      },
-      'probe'
-    );
-    if (data) {
-      setProbeResult(data);
-      toast(
-        data.tcpOpen
-          ? `${data.targetHost}:${data.targetPort} reachable (${data.tcpRttMs} ms).`
-          : `${data.targetHost}:${data.targetPort} is not reachable over TCP.`
-      );
-    }
-  };
-
-  const handleCreateConnTest = async () => {
-    const payload = {
-      action: 'CREATE_CONNECTIVITY_TEST',
-      sourceVm: ctSourceVm.trim(),
-      targetPort: Number(ctPort) || 443,
-      protocol: ctProtocol,
-    };
-    if (ctDestMode === 'CLOUD_RUN_REVISION') {
-      payload.destinationCloudRunRevision = ctCloudRunRevision.trim();
-    } else {
-      payload.destIp = ctDestIp.trim();
-    }
-    const data = await postProbe(payload, 'create-ct');
-    if (data) {
-      toast('Connectivity Test created in Network Intelligence Center.');
-      await loadGraph();
-    }
-  };
-
-  const handleDeleteConnTest = async (testId) => {
-    const data = await postProbe(
-      { action: 'DELETE_CONNECTIVITY_TEST', testId },
-      `del-ct-${testId}`
-    );
-    if (data) {
-      toast(`Deleted Connectivity Test ${testId}.`);
-      await loadGraph();
-    }
-  };
-
   /* ---------------- Pillar 3 actions ---------------- */
 
   const models = vertex?.availableModels || [];
@@ -804,59 +598,6 @@ export default function CloudFlightDeckNexusStudio({
       await loadVertex();
     } catch (err) {
       if (!isCancelled(err)) toast(errorText(err, 'Failed to clear history.'));
-    } finally {
-      setBusy('');
-    }
-  };
-
-  /* ---------------- Pillar 4 actions ---------------- */
-
-  const events = useMemo(
-    () => [...(recorder?.events || [])].sort((a, b) => (a.epochMs || 0) - (b.epochMs || 0)),
-    [recorder]
-  );
-  const endMs = recorder?.timestamp ? Date.parse(recorder.timestamp) : Date.now();
-  const startMs = endMs - (recorder?.windowMinutes || windowMinutes) * 60000;
-  const cursorMs = startMs + (cursor / 1000) * (endMs - startMs);
-  const categories = useMemo(
-    () => Array.from(new Set(events.map((e) => e.category).filter(Boolean))).sort(),
-    [events]
-  );
-  const visibleEvents = events.filter(
-    (e) => eventFilter === 'ALL' || e.category === eventFilter
-  );
-  const eventsAtCursor = visibleEvents.filter((e) => (e.epochMs || 0) <= cursorMs);
-  const errorsAtCursor = eventsAtCursor.filter((e) =>
-    /ERROR|CRITICAL|ALERT|EMERGENCY/i.test(e.severity || '')
-  ).length;
-
-  const canaryTargets = recorder?.cloudRunCanaryTargets || [];
-  const targetName = (t) => t.serviceName || t.name || '';
-  const selectedTarget = canaryTargets.find((t) => targetName(t) === canaryService);
-  const targetRegion = selectedTarget?.region || selectedTarget?.location || '';
-  const targetUrlGuess = selectedTarget?.uri || selectedTarget?.url || '';
-
-  useEffect(() => {
-    if (targetUrlGuess) setProbeUrl(targetUrlGuess);
-  }, [targetUrlGuess]);
-
-  const handleWindow = async (minutes) => {
-    setWindowMinutes(minutes);
-    await loadRecorder(minutes);
-  };
-
-  const handleResilience = async () => {
-    setBusy('resilience');
-    try {
-      const res = await axios.post(`${base}/canary-rehearsal`, {
-        action: 'HTTP_RESILIENCE_PROBE',
-        targetUrl: probeUrl.trim(),
-        burstCount: Math.min(10, Math.max(1, Number(burstCount) || 1)),
-      });
-      setResilience(res.data);
-      toast(`Resilience probe: p50 ${res.data?.p50Ms} ms, p95 ${res.data?.p95Ms} ms.`);
-    } catch (err) {
-      if (!isCancelled(err)) toast(errorText(err, 'Resilience probe failed.'));
     } finally {
       setBusy('');
     }
@@ -1220,482 +961,6 @@ export default function CloudFlightDeckNexusStudio({
   );
 
   /* ============================================================================
-   * Tab 2: BLAST_RADIUS
-   * ============================================================================ */
-
-  const svgModel = useMemo(() => {
-    const filtered = nodes.filter((n) => kindFilter === 'ALL' || n.kind === kindFilter);
-    const kinds = Array.from(new Set(filtered.map((n) => n.kind || 'OTHER'))).sort();
-    const MAX_ROWS = 28;
-    const pos = {};
-    let hidden = 0;
-    let maxRows = 1;
-    const colW = 170;
-    kinds.forEach((k, ci) => {
-      const col = filtered
-        .filter((n) => (n.kind || 'OTHER') === k)
-        .sort((a, b) => (b.riskScore || 0) - (a.riskScore || 0));
-      hidden += Math.max(0, col.length - MAX_ROWS);
-      col.slice(0, MAX_ROWS).forEach((n, ri) => {
-        pos[n.id] = { x: 90 + ci * colW, y: 46 + ri * 22, n };
-      });
-      maxRows = Math.max(maxRows, Math.min(col.length, MAX_ROWS));
-    });
-    const shownEdges = edges.filter((e) => pos[e.source] && pos[e.target]);
-    return {
-      kinds,
-      pos,
-      hidden,
-      shownEdges,
-      width: Math.max(380, 90 + kinds.length * colW),
-      height: 60 + maxRows * 22,
-    };
-  }, [nodes, edges, kindFilter]);
-
-  const selectedNode = nodeById[selectedNodeId];
-  const topNodes = graph?.topHighImpactNodes || [];
-  const connTests = graph?.connectivityTests || [];
-
-  const nodeFill = (n) => KIND_COLORS[n.kind] || KIND_COLORS.default;
-
-  const blastTab = (
-    <div className="space-y-3">
-      <KpiStrip
-        cells={[
-          { label: 'Graph Nodes', value: fmtNum(graph?.summary?.nodeCount) },
-          { label: 'Graph Edges', value: fmtNum(graph?.summary?.edgeCount) },
-          { label: 'Critical Paths', value: fmtNum(graph?.summary?.criticalPaths) },
-          { label: 'Public Ingress', value: fmtNum(graph?.summary?.publicIngressCount) },
-          {
-            label: 'Last Scan',
-            value: graph?.timestamp ? new Date(graph.timestamp).toLocaleTimeString() : 'n/a',
-          },
-        ]}
-      />
-
-      <div data-action-toolbar="true" className="flex flex-wrap items-center gap-2">
-        <Btn
-          variant="primary"
-          icon={RefreshCw}
-          busy={busy === 'graph'}
-          onClick={loadGraph}
-          featureId="NEXUS_BTN_REFRESH_GRAPH"
-        >
-          Refresh Graph
-        </Btn>
-        <select
-          aria-label="Node kind filter"
-          className="px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
-          value={kindFilter}
-          onChange={(e) => setKindFilter(e.target.value)}
-        >
-          <option value="ALL">All node kinds</option>
-          {nodeKinds.map((k) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))}
-        </select>
-        {graph?.apiStatus &&
-          Object.entries(graph.apiStatus).map(([k, v]) => (
-            <StatusPill key={k} tone={v === 'ENABLED' ? 'emerald' : 'amber'}>
-              {k}: {String(v)}
-            </StatusPill>
-          ))}
-      </div>
-
-      <ErrorBanner error={graphError} />
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-        <Panel
-          title="Dependency & IAM Graph"
-          icon={Network}
-          className="xl:col-span-2"
-        >
-          <div className="overflow-auto max-h-[34rem] rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
-            {svgModel.kinds.length === 0 ? (
-              <div className="p-4 text-xs text-zinc-500">
-                {busy === 'graph'
-                  ? 'Building graph from live IAM, Compute, Cloud Run, Storage, BigQuery and VPC APIs...'
-                  : 'No graph nodes. Refresh the graph.'}
-              </div>
-            ) : (
-              <svg
-                width={svgModel.width}
-                height={svgModel.height}
-                viewBox={`0 0 ${svgModel.width} ${svgModel.height}`}
-                role="img"
-                aria-label="Infrastructure dependency graph"
-              >
-                {svgModel.kinds.map((k, ci) => (
-                  <text
-                    key={k}
-                    x={90 + ci * 170}
-                    y={20}
-                    textAnchor="middle"
-                    fontSize="10"
-                    fontFamily="JetBrains Mono, monospace"
-                    fontWeight="700"
-                    fill="#a1a1aa"
-                  >
-                    {k}
-                  </text>
-                ))}
-                {svgModel.shownEdges.map((e, idx) => {
-                  const a = svgModel.pos[e.source];
-                  const b = svgModel.pos[e.target];
-                  const hot =
-                    selectedNodeId &&
-                    (e.source === selectedNodeId ||
-                      e.target === selectedNodeId ||
-                      (reach.down.has(e.source) && reach.down.has(e.target)));
-                  return (
-                    <line
-                      key={`${e.source}-${e.target}-${idx}`}
-                      x1={a.x}
-                      y1={a.y}
-                      x2={b.x}
-                      y2={b.y}
-                      stroke={hot ? '#f59e0b' : '#71717a'}
-                      strokeOpacity={hot ? 0.95 : selectedNodeId ? 0.12 : 0.35}
-                      strokeWidth={hot ? 1.6 : 1}
-                    />
-                  );
-                })}
-                {Object.values(svgModel.pos).map(({ x, y, n }) => {
-                  const isSel = n.id === selectedNodeId;
-                  const isDown = reach.down.has(n.id);
-                  const isUp = reach.up.has(n.id);
-                  const dim = selectedNodeId && !isSel && !isDown && !isUp;
-                  return (
-                    <g key={n.id} opacity={dim ? 0.3 : 1}>
-                      <circle
-                        cx={x}
-                        cy={y}
-                        r={isSel ? 8 : 5 + Math.min(3, (n.riskScore || 0) / 35)}
-                        fill={nodeFill(n)}
-                        stroke={isSel ? '#f59e0b' : isDown ? '#f43f5e' : 'none'}
-                        strokeWidth={2}
-                      />
-                      <text
-                        x={x + 11}
-                        y={y + 3}
-                        fontSize="9"
-                        fontFamily="JetBrains Mono, monospace"
-                        fill="#a1a1aa"
-                      >
-                        {String(n.label || shortId(n.id)).slice(0, 18)}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            )}
-          </div>
-          {svgModel.hidden > 0 && (
-            <div className="text-[10px] text-zinc-500">
-              {svgModel.hidden} lower-risk node(s) hidden in the drawing; they remain in the node list below.
-            </div>
-          )}
-          <div className="text-[10px] text-zinc-500">
-            Amber = selected node and its edges. Red ring = downstream blast radius. Larger dot = higher risk score.
-          </div>
-        </Panel>
-
-        <Panel title="Top High-Impact Nodes" icon={ShieldAlert}>
-          <div className="space-y-1.5 max-h-[34rem] overflow-auto">
-            {topNodes.length === 0 && (
-              <div className="text-[11px] text-zinc-500">No ranked nodes yet.</div>
-            )}
-            {topNodes.map((t) => (
-              <div
-                key={t.nodeId}
-                className={`rounded-md border p-2 space-y-1 ${
-                  selectedNodeId === t.nodeId
-                    ? 'border-amber-500 bg-amber-500/10'
-                    : 'border-zinc-200 dark:border-zinc-800'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                      {t.label || shortId(t.nodeId)}
-                    </div>
-                    <div className="text-[10px] text-zinc-500">
-                      {t.kind} | {fmtNum(t.downstreamCount)} downstream
-                    </div>
-                  </div>
-                  <Btn
-                    icon={Target}
-                    onClick={() => setSelectedNodeId(t.nodeId)}
-                    featureId="NEXUS_BTN_SELECT_NODE"
-                    ariaLabel={`Select Node ${t.label || t.nodeId}`}
-                  >
-                    Inspect
-                  </Btn>
-                </div>
-                {t.blastSummary && (
-                  <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
-                    {t.blastSummary}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </Panel>
-      </div>
-
-      {selectedNode && (
-        <Panel title={`Node Detail: ${selectedNode.label || selectedNode.id}`} icon={Radar}>
-          <div className="flex flex-wrap gap-1.5 text-[11px]">
-            <Chip>{selectedNode.kind}</Chip>
-            {selectedNode.region && <Chip>{selectedNode.region}</Chip>}
-            <Chip>risk {fmtNum(selectedNode.riskScore)}</Chip>
-            {selectedNode.exposure && <Chip>exposure {String(selectedNode.exposure)}</Chip>}
-            <Chip>{reach.down.size} downstream</Chip>
-            <Chip>{reach.up.size} upstream</Chip>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <ListChips
-              title="Downstream (blast radius)"
-              items={Array.from(reach.down).map((id) => nodeById[id]?.label || shortId(id))}
-              tone="rose"
-            />
-            <ListChips
-              title="Upstream (who can reach it)"
-              items={Array.from(reach.up).map((id) => nodeById[id]?.label || shortId(id))}
-              tone="amber"
-            />
-          </div>
-          {selectedNode.metadata && (
-            <pre className="max-h-40 overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap break-all">
-              {JSON.stringify(selectedNode.metadata, null, 2)}
-            </pre>
-          )}
-        </Panel>
-      )}
-
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <Panel title="Live Packet-Path X-Ray" icon={Wifi}>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div className="sm:col-span-2">
-              <label className={LABEL_CLS}>Target Host</label>
-              <input
-                className={INPUT_CLS}
-                value={probeHost}
-                onChange={(e) => setProbeHost(e.target.value)}
-                placeholder="api.example.com"
-              />
-            </div>
-            <div>
-              <label className={LABEL_CLS}>Port</label>
-              <input
-                className={INPUT_CLS}
-                inputMode="numeric"
-                value={probePort}
-                onChange={(e) => setProbePort(e.target.value.replace(/\D/g, ''))}
-                placeholder="443"
-              />
-            </div>
-          </div>
-          <div className="w-40">
-            <label className={LABEL_CLS}>Protocol</label>
-            <select
-              className={INPUT_CLS}
-              value={probeProtocol}
-              onChange={(e) => setProbeProtocol(e.target.value)}
-            >
-              <option value="TCP">TCP</option>
-              <option value="UDP">UDP</option>
-              <option value="ICMP">ICMP</option>
-            </select>
-          </div>
-          <div data-action-toolbar="true" className="flex flex-wrap gap-2">
-            <Btn
-              variant="primary"
-              icon={Play}
-              busy={busy === 'probe'}
-              disabled={!probeHost.trim()}
-              onClick={handleProbe}
-              featureId="NEXUS_BTN_RUN_PACKET_PROBE"
-            >
-              Run Packet-Path Probe
-            </Btn>
-          </div>
-          {probeResult && (
-            <div className="space-y-2 text-[11px] text-zinc-800 dark:text-zinc-200">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusPill tone={probeResult.tcpOpen ? 'emerald' : 'rose'}>
-                  {probeResult.tcpOpen ? 'TCP OPEN' : 'TCP CLOSED'}
-                </StatusPill>
-                <span>
-                  {probeResult.targetHost}:{probeResult.targetPort}
-                </span>
-                {probeResult.resolvedIp && <Chip>{probeResult.resolvedIp}</Chip>}
-                <span>RTT {fmtNum(probeResult.tcpRttMs, ' ms')}</span>
-              </div>
-              {probeResult.tlsInfo && (
-                <pre className="max-h-32 overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2 whitespace-pre-wrap break-all">
-                  {JSON.stringify(probeResult.tlsInfo, null, 2)}
-                </pre>
-              )}
-              {(probeResult.hopTrace || []).length > 0 && (
-                <ol className="space-y-0.5 list-decimal list-inside">
-                  {probeResult.hopTrace.map((h, idx) => (
-                    <li key={idx}>{typeof h === 'string' ? h : h.detail || h.hop || JSON.stringify(h)}</li>
-                  ))}
-                </ol>
-              )}
-              <div>
-                <div className="text-[10px] uppercase text-zinc-500 mb-1">
-                  Matched VPC firewall rules (
-                  {(probeResult.matchedFirewallRules || []).length})
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {(probeResult.matchedFirewallRules || []).map((r, idx) => (
-                    <Chip key={`${itemLabel(r)}-${idx}`}>
-                      {typeof r === 'string'
-                        ? r
-                        : `${r.name}${r.direction ? ` ${r.direction}` : ''}${
-                            r.action ? ` ${r.action}` : ''
-                          }`}
-                    </Chip>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </Panel>
-
-        <Panel title="Network Intelligence Connectivity Tests" icon={Radar}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label className={LABEL_CLS}>Source VM</label>
-              <select
-                className={INPUT_CLS}
-                value={ctSourceVm}
-                onChange={(e) => setCtSourceVm(e.target.value)}
-              >
-                <option value="">Select a VM node</option>
-                {nodes
-                  .filter((n) => /VM|INSTANCE/i.test(n.kind || ''))
-                  .map((n) => (
-                    <option key={n.id} value={n.label || shortId(n.id)}>
-                      {n.label || shortId(n.id)}
-                    </option>
-                  ))}
-              </select>
-            </div>
-            <div>
-              <label className={LABEL_CLS}>Destination Target (SDK 596.0.1)</label>
-              <select
-                className={INPUT_CLS}
-                value={ctDestMode}
-                onChange={(e) => setCtDestMode(e.target.value)}
-              >
-                <option value="IPV4">IPv4 Address</option>
-                <option value="CLOUD_RUN_REVISION">Cloud Run Worker Pool Revision [GA 596]</option>
-              </select>
-            </div>
-            <div>
-              <label className={LABEL_CLS}>
-                {ctDestMode === 'CLOUD_RUN_REVISION' ? 'Cloud Run Revision URI' : 'Destination IP'}
-              </label>
-              {ctDestMode === 'CLOUD_RUN_REVISION' ? (
-                <input
-                  className={INPUT_CLS}
-                  value={ctCloudRunRevision}
-                  onChange={(e) => setCtCloudRunRevision(e.target.value)}
-                  placeholder={`projects/${projectId}/locations/us-central1/workerPools/cp-worker/revisions/cp-worker-00001`}
-                />
-              ) : (
-                <input
-                  className={INPUT_CLS}
-                  value={ctDestIp}
-                  onChange={(e) => setCtDestIp(e.target.value)}
-                  placeholder="10.0.0.5"
-                />
-              )}
-            </div>
-            <div>
-              <label className={LABEL_CLS}>Destination Port</label>
-              <input
-                className={INPUT_CLS}
-                inputMode="numeric"
-                value={ctPort}
-                onChange={(e) => setCtPort(e.target.value.replace(/\D/g, ''))}
-                placeholder="443"
-              />
-            </div>
-            <div>
-              <label className={LABEL_CLS}>Protocol</label>
-              <select
-                className={INPUT_CLS}
-                value={ctProtocol}
-                onChange={(e) => setCtProtocol(e.target.value)}
-              >
-                <option value="TCP">TCP</option>
-                <option value="UDP">UDP</option>
-                <option value="ICMP">ICMP</option>
-              </select>
-            </div>
-          </div>
-          <div data-action-toolbar="true" className="flex flex-wrap gap-2">
-            <Btn
-              icon={Play}
-              busy={busy === 'create-ct'}
-              disabled={
-                !ctSourceVm ||
-                (ctDestMode === 'CLOUD_RUN_REVISION'
-                  ? !ctCloudRunRevision.trim()
-                  : !ctDestIp.trim())
-              }
-              onClick={handleCreateConnTest}
-              featureId="NEXUS_BTN_CREATE_CONN_TEST"
-            >
-              Create Connectivity Test
-            </Btn>
-          </div>
-          <div className="space-y-1.5">
-            {connTests.length === 0 && (
-              <div className="text-[11px] text-zinc-500">
-                No Connectivity Tests exist in this project.
-              </div>
-            )}
-            {connTests.map((t, idx) => {
-              const id = t.testId || shortId(t.name);
-              const result = t.reachability;
-              return (
-                <div
-                  key={`${id}-${idx}`}
-                  className="flex items-center justify-between gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 px-2.5 py-1.5"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <Chip>{id}</Chip>
-                    {result && (
-                      <span className="ml-2 text-[10px] text-zinc-500">{String(result)}</span>
-                    )}
-                  </div>
-                  <Btn
-                    variant="danger"
-                    icon={Trash2}
-                    busy={busy === `del-ct-${id}`}
-                    onClick={() => handleDeleteConnTest(id)}
-                    featureId="NEXUS_BTN_DELETE_CONN_TEST"
-                    ariaLabel={`Delete Connectivity Test ${id}`}
-                  >
-                    Delete Connectivity Test
-                  </Btn>
-                </div>
-              );
-            })}
-          </div>
-        </Panel>
-      </div>
-    </div>
-  );
-
-  /* ============================================================================
    * Tab 3: VERTEX_ARENA
    * ============================================================================ */
 
@@ -1997,290 +1262,9 @@ export default function CloudFlightDeckNexusStudio({
     </div>
   );
 
-  /* ============================================================================
-   * Tab 4: FLIGHT_RECORDER
-   * ============================================================================ */
-
-  const sevColor = (s) =>
-    /ERROR|CRITICAL|ALERT|EMERGENCY/i.test(s || '')
-      ? '#f43f5e'
-      : /WARN/i.test(s || '')
-      ? '#f59e0b'
-      : '#3b82f6';
-
-  const recorderTab = (
-    <div className="space-y-3">
-      <KpiStrip
-        cells={[
-          { label: 'Window', value: `${recorder?.windowMinutes ?? windowMinutes} min` },
-          { label: 'Events', value: events.length },
-          ...Object.entries(recorder?.counts || {})
-            .slice(0, 3)
-            .map(([k, v]) => ({ label: k, value: String(v) })),
-          { label: 'Correlations', value: (recorder?.correlations || []).length },
-        ].slice(0, 5)}
-      />
-
-      <div className="flex flex-wrap items-center gap-2">
-        <div
-          role="tablist"
-          aria-label="Timeline window"
-          className="cp-segmented-menu flex flex-wrap gap-1.5"
-        >
-          {WINDOW_OPTIONS.map((w) => {
-            const isActive = windowMinutes === w.minutes;
-            return (
-              <button
-                key={w.minutes}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-label={`Scrub Window ${w.label}`}
-                data-feature-id="NEXUS_BTN_SCRUB_WINDOW"
-                onClick={() => handleWindow(w.minutes)}
-                className={`px-3 h-8 rounded-md border text-xs font-bold cursor-pointer transition ${
-                  isActive ? TAB_ACTIVE : TAB_INACTIVE
-                }`}
-              >
-                {w.label}
-              </button>
-            );
-          })}
-        </div>
-        <div data-action-toolbar="true" className="flex flex-wrap items-center gap-2">
-          <Btn
-            variant="primary"
-            icon={RefreshCw}
-            busy={busy === 'recorder'}
-            onClick={() => loadRecorder(windowMinutes)}
-            featureId="NEXUS_BTN_REFRESH_TIMELINE"
-          >
-            Refresh Timeline
-          </Btn>
-          <select
-            aria-label="Event category filter"
-            className="px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100"
-            value={eventFilter}
-            onChange={(e) => setEventFilter(e.target.value)}
-          >
-            <option value="ALL">All categories</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <ErrorBanner error={recorderError} />
-
-      <Panel title="Black-Box Timeline" icon={Activity}>
-        <svg
-          viewBox="0 0 1000 56"
-          className="w-full h-14 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
-          preserveAspectRatio="none"
-          role="img"
-          aria-label="Event density timeline"
-        >
-          {visibleEvents.map((e, idx) => {
-            const x = ((e.epochMs - startMs) / (endMs - startMs || 1)) * 1000;
-            if (x < 0 || x > 1000) return null;
-            return (
-              <line
-                key={e.id || idx}
-                x1={x}
-                x2={x}
-                y1={/ERROR|CRITICAL/i.test(e.severity || '') ? 6 : 26}
-                y2={/ERROR|CRITICAL/i.test(e.severity || '') ? 26 : 50}
-                stroke={sevColor(e.severity)}
-                strokeWidth="2"
-                opacity={e.epochMs <= cursorMs ? 1 : 0.25}
-              />
-            );
-          })}
-          <line x1={cursor} x2={cursor} y1="0" y2="56" stroke="#f59e0b" strokeWidth="2" />
-        </svg>
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="range"
-            min="0"
-            max="1000"
-            value={cursor}
-            onChange={(e) => setCursor(Number(e.target.value))}
-            aria-label="Timeline scrubber"
-            className="flex-1 min-w-[200px] accent-amber-500"
-          />
-          <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
-            {new Date(cursorMs).toLocaleTimeString()} | {eventsAtCursor.length} event(s),{' '}
-            {errorsAtCursor} error(s) so far
-          </span>
-        </div>
-
-        <div className="max-h-96 overflow-auto space-y-1">
-          {visibleEvents.length === 0 && (
-            <div className="text-[11px] text-zinc-500">
-              {busy === 'recorder'
-                ? 'Reading Cloud Audit and runtime error logs...'
-                : 'No events in this window.'}
-            </div>
-          )}
-          {visibleEvents.map((e, idx) => (
-            <div
-              key={e.id || idx}
-              className={`flex flex-wrap items-start gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 px-2.5 py-1.5 ${
-                e.epochMs <= cursorMs ? '' : 'opacity-40'
-              }`}
-            >
-              <span
-                className="w-2 h-2 rounded-full mt-1.5 shrink-0"
-                style={{ backgroundColor: sevColor(e.severity) }}
-              />
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-500">
-                  <span>{e.timestamp}</span>
-                  <Chip>{e.category}</Chip>
-                  <Chip>{e.severity}</Chip>
-                  {e.actor && <span>{e.actor}</span>}
-                </div>
-                <div className="text-xs text-zinc-900 dark:text-zinc-100">{e.summary}</div>
-                <div className="text-[10px] text-zinc-500 truncate">
-                  {e.methodName} {e.resourceName}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Panel>
-
-      <Panel title="Causal Correlations" icon={Radar}>
-        {(recorder?.correlations || []).length === 0 && (
-          <div className="text-[11px] text-zinc-500">
-            No change event was followed by a burst of runtime errors in this window.
-          </div>
-        )}
-        {(recorder?.correlations || []).map((c, idx) => (
-          <div
-            key={c.id || idx}
-            className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 space-y-1"
-          >
-            <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <StatusPill tone="amber">
-                CONFIDENCE {typeof c.confidence === 'number' ? `${Math.round(c.confidence * (c.confidence <= 1 ? 100 : 1))}%` : String(c.confidence ?? 'n/a')}
-              </StatusPill>
-              <span>{fmtNum(c.errorCount)} error(s) within {fmtNum(c.windowSec, 's')}</span>
-            </div>
-            <div className="text-xs text-zinc-900 dark:text-zinc-100">
-              {typeof c.triggerEvent === 'string'
-                ? c.triggerEvent
-                : c.triggerEvent?.summary || itemLabel(c.triggerEvent)}
-            </div>
-            {c.explanation && (
-              <div className="text-[11px] text-zinc-600 dark:text-zinc-400">{c.explanation}</div>
-            )}
-          </div>
-        ))}
-      </Panel>
-
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <Panel title="Cloud Run Resilience Probe" icon={Gauge}>
-          <div>
-            <label className={LABEL_CLS}>Cloud Run Service</label>
-            <select
-              className={INPUT_CLS}
-              value={canaryService}
-              onChange={(e) => setCanaryService(e.target.value)}
-            >
-              <option value="">Select a service</option>
-              {canaryTargets.map((t) => (
-                <option key={targetName(t)} value={targetName(t)}>
-                  {targetName(t)} {t.region || t.location ? `(${t.region || t.location})` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div className="sm:col-span-2">
-              <label className={LABEL_CLS}>Target URL</label>
-              <input
-                className={INPUT_CLS}
-                value={probeUrl}
-                onChange={(e) => setProbeUrl(e.target.value)}
-                placeholder="https://service-abc123-uc.a.run.app"
-              />
-            </div>
-            <div>
-              <label className={LABEL_CLS}>Burst (1-10)</label>
-              <input
-                className={INPUT_CLS}
-                type="number"
-                min="1"
-                max="10"
-                value={burstCount}
-                onChange={(e) => setBurstCount(e.target.value)}
-              />
-            </div>
-          </div>
-          <div data-action-toolbar="true" className="flex flex-wrap gap-2">
-            <Btn
-              variant="primary"
-              icon={Play}
-              busy={busy === 'resilience'}
-              disabled={!probeUrl.trim()}
-              onClick={handleResilience}
-              featureId="NEXUS_BTN_RUN_RESILIENCE_PROBE"
-            >
-              Run Resilience Probe
-            </Btn>
-          </div>
-          {resilience && (
-            <div className="space-y-1.5 text-[11px] text-zinc-800 dark:text-zinc-200">
-              <div className="flex flex-wrap gap-2">
-                <Chip>p50 {fmtNum(resilience.p50Ms, ' ms')}</Chip>
-                <Chip>p95 {fmtNum(resilience.p95Ms, ' ms')}</Chip>
-                {Object.entries(resilience.statusCounts || {}).map(([k, v]) => (
-                  <Chip key={k}>
-                    HTTP {k}: {String(v)}
-                  </Chip>
-                ))}
-              </div>
-              <div className="space-y-0.5 max-h-32 overflow-auto">
-                {(resilience.samples || []).map((s, idx) => (
-                  <div key={idx} className="text-zinc-600 dark:text-zinc-400">
-                    #{idx + 1} {typeof s === 'object' ? `HTTP ${s.status ?? s.statusCode} ${fmtNum(s.latencyMs ?? s.ms, ' ms')}` : String(s)}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </Panel>
-
-        <Panel title="Canary Traffic Shift" icon={Target}>
-          <div className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            Live traffic splits for{' '}
-            <Chip>{canaryService || 'your Cloud Run services'}</Chip> are managed
-            in the Cloud Run Fleet Manager, so there is a single place to shift
-            revisions.
-          </div>
-          <div data-action-toolbar="true" className="flex flex-wrap gap-2">
-            <Btn
-              variant="secondary"
-              icon={ExternalLink}
-              disabled={typeof onNavigateStudio !== 'function'}
-              onClick={() => onNavigateStudio('CLOUD_RUN')}
-              featureId="NEXUS_BTN_OPEN_CLOUD_RUN_CANARY"
-            >
-              Open Cloud Run Fleet Manager
-            </Btn>
-          </div>
-        </Panel>
-      </div>
-    </div>
-  );
-
   return (
     <div className="space-y-3">
-      {!embeddedTab && header}
+      {header}
       {activeSubTab === 'TERRAFORM_DRIFT' && terraformTab}
       {activeSubTab === 'TERRAFORM_ZERO_TRUST' && (
         <Suspense
@@ -2300,17 +1284,7 @@ export default function CloudFlightDeckNexusStudio({
           />
         </Suspense>
       )}
-      {activeSubTab === 'BLAST_RADIUS' && blastTab}
       {activeSubTab === 'VERTEX_ARENA' && arenaTab}
-      {activeSubTab === 'FLIGHT_RECORDER' && recorderTab}
     </div>
   );
-}
-
-/* Embedded single-pillar panels hosted inside canonical studios. */
-export function BlastRadiusPanel(props) {
-  return <CloudFlightDeckNexusStudio {...props} embeddedTab="BLAST_RADIUS" />;
-}
-export function FlightRecorderPanel(props) {
-  return <CloudFlightDeckNexusStudio {...props} embeddedTab="FLIGHT_RECORDER" />;
 }
