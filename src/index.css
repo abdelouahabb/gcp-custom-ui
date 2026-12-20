@@ -1088,4 +1088,19 @@ html:not(.dark) #cloudpulse-main-workspace > div > div:is(.space-y-4, .space-y-5
   }
 }
 
+/* ============================================================================
+ * WCAG 2.1 AA Keyboard Accessibility — Warm-Amber :focus-visible Ring
+ * Crisp keyboard navigation indicator without adding outlines on mouse click.
+ * ============================================================================ */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="tab"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid #f59e0b !important;
+  outline-offset: 2px !important;
+}
+
 

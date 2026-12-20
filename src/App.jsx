@@ -373,6 +373,84 @@ function CollapsibleArchitecturePipelineBar({
   );
 }
 
+const WORKSPACE_LENS_OPTIONS = [
+  { id: 'ALL', label: 'All', title: 'Show every CloudPulse studio' },
+  {
+    id: 'DAILY_OPS',
+    label: 'Daily Ops',
+    title:
+      'Calm daily GCP workflow (hides parity & experimental showcase studios)',
+  },
+  {
+    id: 'SRE',
+    label: 'SRE',
+    title:
+      'Overview, Live Diagnostics, Logs, SRE War-Room, VPC, GKE, Cloud Run, VMs, Functions & Global Map',
+  },
+  {
+    id: 'DATA_AI',
+    label: 'Data & AI',
+    title:
+      'Overview, BigQuery, Data Engineer, BigLake, Managed Spark, AlloyDB, Cloud SQL, Storage, Emulators & MCP',
+  },
+  {
+    id: 'SECOPS',
+    label: 'SecOps',
+    title:
+      'Overview, Live Diagnostics, Cloud SOC, Sovereign IAM, FinOps, VPC, Logs & Terraform/Vertex Nexus',
+  },
+];
+
+const DAILY_OPS_HIDDEN_STUDIOS = new Set([
+  'AWS_AZURE_PARITY',
+  'ALIBABA_HUAWEI_PARITY',
+  'STARTUP_10X',
+  'INNOVATION_LAB',
+  'HORIZON_2027',
+  'FRONTIER_OPS',
+]);
+
+const ROLE_LENS_STUDIO_SETS = {
+  SRE: new Set([
+    'OVERVIEW',
+    'LOGS_SHELL',
+    'SRE_WAR_ROOM',
+    'VPC_NETWORKS',
+    'GKE_STUDIO',
+    'CLOUD_RUN',
+    'VM_SSH',
+    'FUNCTIONS_STUDIO',
+    'GLOBAL_MAP',
+  ]),
+  DATA_AI: new Set([
+    'OVERVIEW',
+    'BIGQUERY_STUDIO',
+    'DATA_ENGINEER_STUDIO',
+    'BIGLAKE_STUDIO',
+    'MANAGED_SPARK_STUDIO',
+    'ALLOYDB_STUDIO',
+    'CLOUD_SQL_STUDIO',
+    'CLOUD_STORAGE',
+    'LOCAL_EMULATORS',
+    'MCP_HUB',
+  ]),
+  SECOPS: new Set([
+    'OVERVIEW',
+    'CLOUD_SOC',
+    'SOVEREIGN_STUDIO',
+    'FINOPS',
+    'VPC_NETWORKS',
+    'LOGS_SHELL',
+    'CLOUD_NEXUS',
+  ]),
+};
+
+function isStudioInWorkspaceLens(lens, studioId) {
+  if (lens === 'ALL') return true;
+  if (lens === 'DAILY_OPS') return !DAILY_OPS_HIDDEN_STUDIOS.has(studioId);
+  return Boolean(ROLE_LENS_STUDIO_SETS[lens]?.has(studioId));
+}
+
 function CloudPulseCockpit() {
   const { isDark, toggleTheme, mobilePreview, setMobilePreview } = useTheme();
   const {
@@ -404,6 +482,31 @@ function CloudPulseCockpit() {
   });
   const [railSearchQuery, setRailSearchQuery] = useState('');
   const railSearchInputRef = useRef(null);
+  const [workspaceLens, setWorkspaceLens] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cloudpulse_workspace_lens');
+      if (
+        saved === 'ALL' ||
+        saved === 'DAILY_OPS' ||
+        saved === 'SRE' ||
+        saved === 'DATA_AI' ||
+        saved === 'SECOPS'
+      ) {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return 'ALL';
+  });
+  const handleSelectWorkspaceLens = useCallback((nextLens) => {
+    setWorkspaceLens(nextLens);
+    try {
+      localStorage.setItem('cloudpulse_workspace_lens', nextLens);
+    } catch {
+      // ignore
+    }
+  }, []);
   const [mobileStudioDrawerOpen, setMobileStudioDrawerOpen] = useState(false);
   const [pinnedStudios, setPinnedStudios] = useState(() => {
     const defaults = ['OVERVIEW', 'VM_SSH', 'CLOUD_RUN', 'CLOUD_STORAGE', 'MCP_HUB'];
@@ -3974,384 +4077,511 @@ function CloudPulseCockpit() {
                 sidebarCollapsed ? 'w-14' : 'w-64'
               }`}
             >
-              {/* Inline Quick Studio Filter (Expanded Mode) */}
-              {!sidebarCollapsed && (
-                <div className="p-2.5 pb-1.5 sticky top-0 z-10 bg-white/95 dark:bg-[#0c0f16]/95 backdrop-blur-xs border-b border-zinc-100 dark:border-[#1e2433]/70">
-                  <div className="relative flex items-center">
-                    <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-[#647087] absolute left-2.5 pointer-events-none" />
-                    <input
-                      ref={railSearchInputRef}
-                      type="text"
-                      value={railSearchQuery}
-                      onChange={(e) => setRailSearchQuery(e.target.value)}
-                      placeholder={`Filter ${navTabs.length} studios...`}
-                      aria-label="Filter engineering studios"
-                      className="w-full h-7 pl-7 pr-7 text-[11px] rounded bg-zinc-100/80 dark:bg-[#07090d] border border-zinc-200 dark:border-[#263044] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-[#647087] focus:outline-none"
-                    />
-                    {railSearchQuery ? (
-                      <button
-                        type="button"
-                        onClick={() => setRailSearchQuery('')}
-                        title="Clear studio filter"
-                        className="cp-nav-rail-item absolute right-1.5 p-0.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 bg-transparent border-none shadow-none cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    ) : (
-                      <kbd className="cp-kbd absolute right-1.5 pointer-events-none text-[11px] px-1 py-0">
-                        /
-                      </kbd>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="py-2 space-y-3 flex-1 overflow-y-auto">
-                {/* Pinned / Favorite Studios Quick-Jump Group */}
-                {!sidebarCollapsed &&
-                  !railSearchQuery.trim() &&
-                  pinnedStudios.length > 0 && (
-                    <div className="space-y-0.5 pb-2 border-b border-zinc-100 dark:border-[#1e2433]/80">
-                      <div className="px-3 pb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400/90">
-                        <span className="inline-flex items-center gap-1">
-                          <Star className="w-2.5 h-2.5 fill-current" />
-                          <span>Pinned Studios</span>
-                        </span>
-                        <span className="text-xs text-zinc-400 dark:text-[#647087]">
-                          {pinnedStudios.length}
-                        </span>
-                      </div>
-                      {pinnedStudios
-                        .map((id) => navTabs.find((t) => t.id === id))
-                        .filter(Boolean)
-                        .map((tab) => {
-                          const Icon = tab.icon;
-                          const isActive = activeTab === tab.id;
-                          const countBadge = getTabResourceCount(tab.id);
-                          return (
-                            <div
-                              key={`pin-${tab.id}`}
-                              className={`group flex items-center pr-1.5 border-l-2 transition-colors ${
-                                isActive
-                                  ? 'border-l-amber-500 bg-amber-500/15'
-                                  : 'border-l-transparent hover:bg-amber-500/[0.06]'
-                              }`}
-                            >
-                              <button
-                                type="button"
-                                data-feature-id={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                title={tab.tip}
-                                className={`cp-nav-rail-item flex-1 min-w-0 flex items-center justify-between pl-3 pr-1 h-7 text-[12px] bg-transparent border-none shadow-none cursor-pointer ${
-                                  isActive
-                                    ? 'text-zinc-950 dark:text-white font-semibold'
-                                    : 'text-zinc-700 dark:text-[#b0bac9] hover:text-zinc-950 dark:hover:text-white font-medium'
-                                }`}
-                              >
-                                <span className="flex items-center gap-2 min-w-0">
-                                  <Icon
-                                    className={`w-3.5 h-3.5 shrink-0 ${
-                                      isActive
-                                        ? 'text-amber-600 dark:text-amber-400'
-                                        : 'text-zinc-400 dark:text-[#7c879c]'
-                                    }`}
-                                  />
-                                  <span className="truncate">{tab.label}</span>
-                                </span>
-                                {countBadge !== null && countBadge !== undefined && (
-                                  <span
-                                    className={`px-1.5 py-0.5 rounded text-xs tabular-nums ${
-                                      isActive
-                                        ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 font-semibold'
-                                        : 'text-zinc-400 dark:text-[#647087]'
-                                    }`}
-                                  >
-                                    {countBadge}
-                                  </span>
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                data-feature-id="RAIL_PIN_STUDIO"
-                                onClick={(e) => handleTogglePinStudio(tab.id, e)}
-                                title={`Unpin ${tab.label} from top of navigation rail`}
-                                className="cp-nav-rail-item p-1 rounded opacity-0 group-hover:opacity-100 focus:opacity-100 text-amber-500 hover:text-amber-400 bg-transparent border-none shadow-none cursor-pointer transition-opacity shrink-0"
-                              >
-                                <Star className="w-3 h-3 fill-current" />
-                              </button>
-                            </div>
-                          );
-                        })}
-                    </div>
-                  )}
-
-                {/* Live Diagnostics — Direct 1-Click Sidebar Access to the 5 GCP Engineer Debuggers */}
-                {(() => {
-                  const q = railSearchQuery.trim().toLowerCase();
-                  const diagItems = [
-                    {
-                      id: 'DIAG_IAM',
-                      label: 'IAM 403 Debugger',
-                      tab: 'SOVEREIGN_STUDIO',
-                      sub: 'IAM_DEBUGGER',
-                      icon: Key,
-                      active: activeTab === 'SOVEREIGN_STUDIO' && sovereignSubTab === 'IAM_DEBUGGER',
-                      keywords: 'iam 403 permission denied why did this fail debugger cel',
-                    },
-                    {
-                      id: 'DIAG_VPC',
-                      label: 'VPC Path Tracer',
-                      tab: 'VPC_NETWORKS',
-                      sub: 'REACHABILITY_DEBUGGER',
-                      icon: Route,
-                      active: activeTab === 'VPC_NETWORKS' && vpcSubTab === 'REACHABILITY_DEBUGGER',
-                      keywords: 'vpc reachability firewall route path why cant a reach b pga',
-                    },
-                    {
-                      id: 'DIAG_RUN',
-                      label: 'Cloud Run Autopsy',
-                      tab: 'CLOUD_RUN',
-                      sub: 'CRASH_AUTOPSY',
-                      icon: Activity,
-                      active: activeTab === 'CLOUD_RUN' && cloudRunSubTab === 'CRASH_AUTOPSY',
-                      keywords: 'cloud run crash oom cold start revision diff latency probe',
-                    },
-                    {
-                      id: 'DIAG_GKE',
-                      label: 'GKE Pod Autopsy',
-                      tab: 'GKE_STUDIO',
-                      sub: 'POD_AUTOPSY',
-                      icon: Cpu,
-                      active: activeTab === 'GKE_STUDIO' && gkeSubTab === 'POD_AUTOPSY',
-                      keywords: 'gke kubernetes pod crashloopbackoff pending imagepull oom',
-                    },
-                    {
-                      id: 'DIAG_QUOTA',
-                      label: 'Quota Pre-Flight',
-                      tab: 'FINOPS',
-                      sub: 'QUOTA_GUARDIAN',
-                      icon: Gauge,
-                      active: activeTab === 'FINOPS' && finopsSubTab === 'QUOTA_GUARDIAN',
-                      keywords: 'quota capacity vcpu gpu region best fit preflight finops',
-                    },
-                  ].filter(
-                    (d) =>
-                      !q ||
-                      d.label.toLowerCase().includes(q) ||
-                      d.keywords.includes(q)
-                  );
-                  if (diagItems.length === 0) return null;
-                  const isCollapsed =
-                    !sidebarCollapsed && !q && Boolean(collapsedRailGroups.LIVE_DIAGNOSTICS);
-                  return (
-                    <div className="mb-2 pb-1.5 border-b border-zinc-200 dark:border-[#2a3140]">
-                      {!sidebarCollapsed && (
-                        <button
-                          type="button"
-                          onClick={() => handleToggleRailGroup('LIVE_DIAGNOSTICS')}
-                          className="cp-nav-rail-item w-full flex items-center justify-between px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 hover:text-amber-500 bg-transparent border-none shadow-none cursor-pointer"
-                        >
-                          <span className="truncate">Live Diagnostics (5)</span>
-                          <ChevronDown
-                            className={`w-3 h-3 shrink-0 transition-transform ${
-                              isCollapsed ? '-rotate-90' : ''
-                            }`}
-                          />
-                        </button>
-                      )}
-                      {!isCollapsed &&
-                        diagItems.map((d) => {
-                          const DIcon = d.icon;
-                          return (
-                            <div
-                              key={d.id}
-                              className={`flex items-center border-l-2 transition-colors ${
-                                d.active
-                                  ? 'border-l-amber-500 bg-amber-500/15'
-                                  : 'border-l-transparent hover:bg-amber-500/[0.06]'
-                              }`}
-                            >
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleNavigateStudioTab(d.tab, d.sub, null, {
-                                    skipConfirm: true,
-                                  })
-                                }
-                                title={d.label}
-                                className={`cp-nav-rail-item flex-1 min-w-0 flex items-center ${
-                                  sidebarCollapsed ? 'justify-center px-0' : 'gap-2 pl-3 pr-2'
-                                } h-7 text-[12px] bg-transparent border-none shadow-none cursor-pointer ${
-                                  d.active
-                                    ? 'text-zinc-950 dark:text-white font-semibold'
-                                    : 'text-zinc-700 dark:text-[#b0bac9] hover:text-zinc-950 dark:hover:text-white font-medium'
-                                }`}
-                              >
-                                <DIcon
-                                  className={`w-3.5 h-3.5 shrink-0 ${
-                                    d.active
-                                      ? 'text-amber-600 dark:text-amber-400'
-                                      : 'text-amber-500/80 dark:text-amber-400/75'
-                                  }`}
-                                />
-                                {!sidebarCollapsed && (
-                                  <span className="truncate">{d.label}</span>
-                                )}
-                              </button>
-                            </div>
-                          );
-                        })}
-                    </div>
-                  );
-                })()}
-
-                {/* 5 Domain Groups (Collapsible + Instant Filter) */}
-                {[
-                  { id: 'COMMAND', title: 'Command & Global' },
-                  { id: 'INFRA_COMPUTE', title: 'Compute, VPC & Storage' },
-                  { id: 'DATA_AI', title: 'Data & Lakehouse' },
-                  { id: 'SECURITY_SRE', title: 'Security, IAM & SRE' },
-                  { id: 'OPS_DOCS', title: 'FinOps, Logs & Docs' },
-                ].map((section) => {
-                  const q = railSearchQuery.trim().toLowerCase();
-                  const groupTabs = navTabs.filter((t) => {
-                    if (t.group !== section.id) return false;
-                    if (!q) return true;
-                    return (
+              {/* Inline Quick Studio Filter + 1-Click Workspace Lens (Expanded Mode) */}
+              {!sidebarCollapsed && (() => {
+                const q = railSearchQuery.trim().toLowerCase();
+                const visibleCount = navTabs.filter((t) => {
+                  const inLens = isStudioInWorkspaceLens(workspaceLens, t.id);
+                  if (q) {
+                    const matchesQ =
                       t.label.toLowerCase().includes(q) ||
                       t.id.toLowerCase().includes(q) ||
-                      String(t.tip || '').toLowerCase().includes(q)
-                    );
-                  });
-                  if (!groupTabs.length) return null;
-                  const isGroupCollapsed =
-                    !sidebarCollapsed && !q && Boolean(collapsedRailGroups[section.id]);
+                      String(t.tip || '').toLowerCase().includes(q);
+                    return matchesQ && inLens;
+                  }
+                  return inLens || t.id === activeTab;
+                }).length;
+                const isFiltered = workspaceLens !== 'ALL' || Boolean(q);
+                const hidesItems = visibleCount < navTabs.length;
 
-                  return (
-                    <div key={section.id} className="space-y-0.5">
-                      {!sidebarCollapsed && (
+                return (
+                  <div className="p-2.5 pb-2 space-y-2 sticky top-0 z-10 bg-white/95 dark:bg-[#0c0f16]/95 backdrop-blur-xs border-b border-zinc-100 dark:border-[#1e2433]/70">
+                    <div className="relative flex items-center">
+                      <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-[#647087] absolute left-2.5 pointer-events-none" />
+                      <input
+                        ref={railSearchInputRef}
+                        type="text"
+                        value={railSearchQuery}
+                        onChange={(e) => setRailSearchQuery(e.target.value)}
+                        placeholder={`Filter ${navTabs.length} studios...`}
+                        aria-label="Filter engineering studios"
+                        className="w-full h-7 pl-7 pr-7 text-[11px] rounded bg-zinc-100/80 dark:bg-[#07090d] border border-zinc-200 dark:border-[#263044] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-[#647087] focus:outline-none"
+                      />
+                      {railSearchQuery ? (
                         <button
                           type="button"
-                          onClick={() => handleToggleRailGroup(section.id)}
-                          title={`Toggle ${section.title} section`}
-                          className="cp-nav-rail-item w-full px-3 py-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-[#647087] hover:text-zinc-700 dark:hover:text-zinc-300 bg-transparent border-none shadow-none cursor-pointer"
+                          onClick={() => setRailSearchQuery('')}
+                          title="Clear studio filter"
+                          className="cp-nav-rail-item absolute right-1.5 p-0.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 bg-transparent border-none shadow-none cursor-pointer"
                         >
-                          <span className="inline-flex items-center gap-1.5">
-                            <span>{section.title}</span>
-                            {isGroupCollapsed && (
-                              <span className="text-[11px] font-normal px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-[#151a25] text-zinc-400 dark:text-[#647087]">
-                                {groupTabs.length}
-                              </span>
-                            )}
-                          </span>
-                          <ChevronDown
-                            className={`w-3 h-3 transition-transform ${
-                              isGroupCollapsed ? '-rotate-90' : ''
-                            }`}
-                          />
+                          <X className="w-3 h-3" />
                         </button>
+                      ) : (
+                        <kbd className="cp-kbd absolute right-1.5 pointer-events-none text-[11px] px-1 py-0">
+                          /
+                        </kbd>
                       )}
-                      {!isGroupCollapsed &&
-                        groupTabs.map((tab) => {
-                          const Icon = tab.icon;
-                          const isActive = activeTab === tab.id;
-                          const isPinned = pinnedStudios.includes(tab.id);
-                          const countBadge = getTabResourceCount(tab.id);
+                    </div>
 
-                          if (sidebarCollapsed) {
-                            return (
-                              <button
-                                key={tab.id}
-                                type="button"
-                                data-feature-id={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                title={tab.tip}
-                                className={`cp-nav-rail-item w-full flex items-center justify-center px-0 h-8 text-[12px] border-l-2 transition-colors cursor-pointer ${
-                                  isActive
-                                    ? 'border-l-amber-500 bg-amber-500/15 text-zinc-950 dark:text-white font-semibold'
-                                    : 'border-l-transparent text-zinc-600 dark:text-[#8b95a5] hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-amber-500/[0.06] font-medium'
-                                }`}
-                              >
-                                <Icon
-                                  className={`w-3.5 h-3.5 shrink-0 ${
-                                    isActive
-                                      ? 'text-amber-600 dark:text-amber-400'
-                                      : 'text-zinc-400 dark:text-[#687387]'
-                                  }`}
-                                />
-                              </button>
-                            );
-                          }
-
+                    {/* 1-Click Workspace Lens Filter Pill Bar */}
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-[#7c879c]">
+                        <span className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider">
+                          <Layers className="w-3 h-3 text-amber-500 shrink-0" />
+                          <span>Workspace Lens</span>
+                        </span>
+                        {workspaceLens !== 'ALL' && (
+                          <span className="tabular-nums text-[11px] text-amber-600 dark:text-amber-400 font-semibold">
+                            {visibleCount}/{navTabs.length}
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        role="group"
+                        aria-label="Workspace Lens filter"
+                        data-action-toolbar="true"
+                        className="flex flex-wrap gap-1"
+                      >
+                        {WORKSPACE_LENS_OPTIONS.map((lens) => {
+                          const isSelected = workspaceLens === lens.id;
                           return (
-                            <div
-                              key={tab.id}
-                              className={`group flex items-center pr-1.5 border-l-2 transition-colors ${
-                                isActive
-                                  ? 'border-l-amber-500 bg-amber-500/15'
-                                  : 'border-l-transparent hover:bg-amber-500/[0.06]'
+                            <button
+                              key={lens.id}
+                              type="button"
+                              aria-pressed={isSelected}
+                              title={lens.title}
+                              onClick={() => handleSelectWorkspaceLens(lens.id)}
+                              className={`cp-nav-rail-item px-2 py-0.5 rounded text-[11px] leading-4 border transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'bg-amber-500/15 border-amber-500 text-zinc-950 dark:text-white font-semibold'
+                                  : 'bg-zinc-100/80 dark:bg-[#111622] border-zinc-200 dark:border-[#1e2738] text-zinc-600 dark:text-[#9aa5b8] hover:border-amber-500/50 hover:text-zinc-950 dark:hover:text-white font-medium'
                               }`}
                             >
-                              <button
-                                type="button"
-                                data-feature-id={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                title={tab.tip}
-                                className={`cp-nav-rail-item flex-1 min-w-0 flex items-center justify-between pl-3 pr-1 h-9 text-[13px] bg-transparent border-none shadow-none cursor-pointer ${
-                                  isActive
-                                    ? 'text-zinc-950 dark:text-white font-semibold'
-                                    : 'text-zinc-600 dark:text-[#b0bac9] hover:text-zinc-950 dark:hover:text-zinc-100 font-medium'
-                                }`}
-                              >
-                                <span className="flex items-center gap-2.5 min-w-0">
-                                  <Icon
-                                    className={`w-3.5 h-3.5 shrink-0 ${
+                              {lens.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {isFiltered && hidesItems && (
+                        <div className="flex items-center justify-between pt-0.5 text-[11px] text-zinc-500 dark:text-[#8b95a5]">
+                          <span>Showing filtered view</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleSelectWorkspaceLens('ALL');
+                              setRailSearchQuery('');
+                            }}
+                            className="cp-nav-rail-item text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline bg-transparent border-none shadow-none p-0 cursor-pointer"
+                          >
+                            Reset to All
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div className="py-2 space-y-3 flex-1 overflow-y-auto">
+                {(() => {
+                  const q = railSearchQuery.trim().toLowerCase();
+                  const visiblePinnedStudios = pinnedStudios
+                    .map((id) => navTabs.find((t) => t.id === id))
+                    .filter(
+                      (tab) =>
+                        tab &&
+                        (isStudioInWorkspaceLens(workspaceLens, tab.id) ||
+                          tab.id === activeTab)
+                    );
+                  const showDiagnosticsInLens =
+                    workspaceLens !== 'DATA_AI' || Boolean(q);
+                  const diagItems = showDiagnosticsInLens
+                    ? [
+                        {
+                          id: 'DIAG_IAM',
+                          label: 'IAM 403 Debugger',
+                          tab: 'SOVEREIGN_STUDIO',
+                          sub: 'IAM_DEBUGGER',
+                          icon: Key,
+                          active:
+                            activeTab === 'SOVEREIGN_STUDIO' &&
+                            sovereignSubTab === 'IAM_DEBUGGER',
+                          keywords:
+                            'iam 403 permission denied why did this fail debugger cel',
+                        },
+                        {
+                          id: 'DIAG_VPC',
+                          label: 'VPC Path Tracer',
+                          tab: 'VPC_NETWORKS',
+                          sub: 'REACHABILITY_DEBUGGER',
+                          icon: Route,
+                          active:
+                            activeTab === 'VPC_NETWORKS' &&
+                            vpcSubTab === 'REACHABILITY_DEBUGGER',
+                          keywords:
+                            'vpc reachability firewall route path why cant a reach b pga',
+                        },
+                        {
+                          id: 'DIAG_RUN',
+                          label: 'Cloud Run Autopsy',
+                          tab: 'CLOUD_RUN',
+                          sub: 'CRASH_AUTOPSY',
+                          icon: Activity,
+                          active:
+                            activeTab === 'CLOUD_RUN' &&
+                            cloudRunSubTab === 'CRASH_AUTOPSY',
+                          keywords:
+                            'cloud run crash oom cold start revision diff latency probe',
+                        },
+                        {
+                          id: 'DIAG_GKE',
+                          label: 'GKE Pod Autopsy',
+                          tab: 'GKE_STUDIO',
+                          sub: 'POD_AUTOPSY',
+                          icon: Cpu,
+                          active:
+                            activeTab === 'GKE_STUDIO' &&
+                            gkeSubTab === 'POD_AUTOPSY',
+                          keywords:
+                            'gke kubernetes pod crashloopbackoff pending imagepull oom',
+                        },
+                        {
+                          id: 'DIAG_QUOTA',
+                          label: 'Quota Pre-Flight',
+                          tab: 'FINOPS',
+                          sub: 'QUOTA_GUARDIAN',
+                          icon: Gauge,
+                          active:
+                            activeTab === 'FINOPS' &&
+                            finopsSubTab === 'QUOTA_GUARDIAN',
+                          keywords:
+                            'quota capacity vcpu gpu region best fit preflight finops',
+                        },
+                      ].filter(
+                        (d) =>
+                          !q ||
+                          d.label.toLowerCase().includes(q) ||
+                          d.keywords.includes(q)
+                      )
+                    : [];
+                  const isDiagCollapsed =
+                    !sidebarCollapsed &&
+                    !q &&
+                    workspaceLens !== 'SRE' &&
+                    workspaceLens !== 'SECOPS' &&
+                    Boolean(collapsedRailGroups.LIVE_DIAGNOSTICS);
+
+                  return (
+                    <>
+                      {/* Pinned / Favorite Studios Quick-Jump Group */}
+                      {!sidebarCollapsed &&
+                        !q &&
+                        visiblePinnedStudios.length > 0 && (
+                          <div className="space-y-0.5 pb-2 border-b border-zinc-100 dark:border-[#1e2433]/80">
+                            <div className="px-3 pb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400/90">
+                              <span className="inline-flex items-center gap-1">
+                                <Star className="w-2.5 h-2.5 fill-current" />
+                                <span>Pinned Studios</span>
+                              </span>
+                              <span className="text-xs text-zinc-400 dark:text-[#647087]">
+                                {visiblePinnedStudios.length}
+                              </span>
+                            </div>
+                            {visiblePinnedStudios.map((tab) => {
+                              const Icon = tab.icon;
+                              const isActive = activeTab === tab.id;
+                              const countBadge = getTabResourceCount(tab.id);
+                              return (
+                                <div
+                                  key={`pin-${tab.id}`}
+                                  className={`group flex items-center pr-1.5 border-l-2 transition-colors ${
+                                    isActive
+                                      ? 'border-l-amber-500 bg-amber-500/15'
+                                      : 'border-l-transparent hover:bg-amber-500/[0.06]'
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    data-feature-id={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    title={tab.tip}
+                                    className={`cp-nav-rail-item flex-1 min-w-0 flex items-center justify-between pl-3 pr-1 h-7 text-[12px] bg-transparent border-none shadow-none cursor-pointer ${
                                       isActive
-                                        ? 'text-amber-600 dark:text-amber-400'
-                                        : 'text-zinc-400 dark:text-[#687387]'
-                                    }`}
-                                  />
-                                  <span className="truncate">{tab.label}</span>
-                                </span>
-                                {countBadge !== null && countBadge !== undefined && (
-                                  <span
-                                    className={`px-1.5 py-0.5 rounded text-xs tabular-nums ${
-                                      isActive
-                                        ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 font-semibold'
-                                        : 'text-zinc-400 dark:text-[#647087]'
+                                        ? 'text-zinc-950 dark:text-white font-semibold'
+                                        : 'text-zinc-700 dark:text-[#b0bac9] hover:text-zinc-950 dark:hover:text-white font-medium'
                                     }`}
                                   >
-                                    {countBadge}
-                                  </span>
-                                )}
-                              </button>
+                                    <span className="flex items-center gap-2 min-w-0">
+                                      <Icon
+                                        className={`w-3.5 h-3.5 shrink-0 ${
+                                          isActive
+                                            ? 'text-amber-600 dark:text-amber-400'
+                                            : 'text-zinc-400 dark:text-[#7c879c]'
+                                        }`}
+                                      />
+                                      <span className="truncate">{tab.label}</span>
+                                    </span>
+                                    {countBadge !== null &&
+                                      countBadge !== undefined && (
+                                        <span
+                                          className={`px-1.5 py-0.5 rounded text-xs tabular-nums ${
+                                            isActive
+                                              ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 font-semibold'
+                                              : 'text-zinc-400 dark:text-[#647087]'
+                                          }`}
+                                        >
+                                          {countBadge}
+                                        </span>
+                                      )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-feature-id="RAIL_PIN_STUDIO"
+                                    onClick={(e) => handleTogglePinStudio(tab.id, e)}
+                                    title={`Unpin ${tab.label} from top of navigation rail`}
+                                    className="cp-nav-rail-item p-1 rounded opacity-0 group-hover:opacity-100 focus:opacity-100 text-amber-500 hover:text-amber-400 bg-transparent border-none shadow-none cursor-pointer transition-opacity shrink-0"
+                                  >
+                                    <Star className="w-3 h-3 fill-current" />
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                      {/* Live Diagnostics — Direct 1-Click Sidebar Access to the 5 GCP Engineer Debuggers */}
+                      {diagItems.length > 0 && (
+                        <div className="mb-2 pb-1.5 border-b border-zinc-200 dark:border-[#2a3140]">
+                          {!sidebarCollapsed && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleToggleRailGroup('LIVE_DIAGNOSTICS')
+                              }
+                              className="cp-nav-rail-item w-full flex items-center justify-between px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 hover:text-amber-500 bg-transparent border-none shadow-none cursor-pointer"
+                            >
+                              <span className="truncate">Live Diagnostics (5)</span>
+                              <ChevronDown
+                                className={`w-3 h-3 shrink-0 transition-transform ${
+                                  isDiagCollapsed ? '-rotate-90' : ''
+                                }`}
+                              />
+                            </button>
+                          )}
+                          {!isDiagCollapsed &&
+                            diagItems.map((d) => {
+                              const DIcon = d.icon;
+                              return (
+                                <div
+                                  key={d.id}
+                                  className={`flex items-center border-l-2 transition-colors ${
+                                    d.active
+                                      ? 'border-l-amber-500 bg-amber-500/15'
+                                      : 'border-l-transparent hover:bg-amber-500/[0.06]'
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleNavigateStudioTab(d.tab, d.sub, null, {
+                                        skipConfirm: true,
+                                      })
+                                    }
+                                    title={d.label}
+                                    className={`cp-nav-rail-item flex-1 min-w-0 flex items-center ${
+                                      sidebarCollapsed
+                                        ? 'justify-center px-0'
+                                        : 'gap-2 pl-3 pr-2'
+                                    } h-7 text-[12px] bg-transparent border-none shadow-none cursor-pointer ${
+                                      d.active
+                                        ? 'text-zinc-950 dark:text-white font-semibold'
+                                        : 'text-zinc-700 dark:text-[#b0bac9] hover:text-zinc-950 dark:hover:text-white font-medium'
+                                    }`}
+                                  >
+                                    <DIcon
+                                      className={`w-3.5 h-3.5 shrink-0 ${
+                                        d.active
+                                          ? 'text-amber-600 dark:text-amber-400'
+                                          : 'text-amber-500/80 dark:text-amber-400/75'
+                                      }`}
+                                    />
+                                    {!sidebarCollapsed && (
+                                      <span className="truncate">{d.label}</span>
+                                    )}
+                                  </button>
+                                </div>
+                              );
+                            })}
+                        </div>
+                      )}
+
+                      {/* 5 Domain Groups (Collapsible + Instant Filter + Workspace Lens) */}
+                      {[
+                        { id: 'COMMAND', title: 'Command & Global' },
+                        { id: 'INFRA_COMPUTE', title: 'Compute, VPC & Storage' },
+                        { id: 'DATA_AI', title: 'Data & Lakehouse' },
+                        { id: 'SECURITY_SRE', title: 'Security, IAM & SRE' },
+                        { id: 'OPS_DOCS', title: 'FinOps, Logs & Docs' },
+                      ].map((section) => {
+                        const groupTabs = navTabs.filter((t) => {
+                          if (t.group !== section.id) return false;
+                          const inLens = isStudioInWorkspaceLens(
+                            workspaceLens,
+                            t.id
+                          );
+                          if (q) {
+                            const matchesQ =
+                              t.label.toLowerCase().includes(q) ||
+                              t.id.toLowerCase().includes(q) ||
+                              String(t.tip || '').toLowerCase().includes(q);
+                            return matchesQ && inLens;
+                          }
+                          return inLens || t.id === activeTab;
+                        });
+                        if (!groupTabs.length) return null;
+                        const isRoleLens =
+                          workspaceLens === 'SRE' ||
+                          workspaceLens === 'DATA_AI' ||
+                          workspaceLens === 'SECOPS';
+                        const isGroupCollapsed =
+                          !sidebarCollapsed &&
+                          !q &&
+                          !isRoleLens &&
+                          Boolean(collapsedRailGroups[section.id]);
+
+                        return (
+                          <div key={section.id} className="space-y-0.5">
+                            {!sidebarCollapsed && (
                               <button
                                 type="button"
-                                data-feature-id="RAIL_PIN_STUDIO"
-                                onClick={(e) => handleTogglePinStudio(tab.id, e)}
-                                title={
-                                  isPinned
-                                    ? `Unpin ${tab.label} from Pinned Studios`
-                                    : `Pin ${tab.label} to top of navigation rail`
-                                }
-                                className={`cp-nav-rail-item p-1 rounded bg-transparent border-none shadow-none cursor-pointer transition-opacity shrink-0 ${
-                                  isPinned
-                                    ? 'opacity-80 hover:opacity-100 text-amber-500'
-                                    : 'opacity-0 group-hover:opacity-100 focus:opacity-100 text-zinc-400 hover:text-amber-500'
-                                }`}
+                                onClick={() => handleToggleRailGroup(section.id)}
+                                title={`Toggle ${section.title} section`}
+                                className="cp-nav-rail-item w-full px-3 py-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-[#647087] hover:text-zinc-700 dark:hover:text-zinc-300 bg-transparent border-none shadow-none cursor-pointer"
                               >
-                                <Star
-                                  className={`w-3 h-3 ${
-                                    isPinned ? 'fill-current' : ''
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span>{section.title}</span>
+                                  {isGroupCollapsed && (
+                                    <span className="text-[11px] font-normal px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-[#151a25] text-zinc-400 dark:text-[#647087]">
+                                      {groupTabs.length}
+                                    </span>
+                                  )}
+                                </span>
+                                <ChevronDown
+                                  className={`w-3 h-3 transition-transform ${
+                                    isGroupCollapsed ? '-rotate-90' : ''
                                   }`}
                                 />
                               </button>
-                            </div>
-                          );
-                        })}
-                    </div>
+                            )}
+                            {!isGroupCollapsed &&
+                              groupTabs.map((tab) => {
+                                const Icon = tab.icon;
+                                const isActive = activeTab === tab.id;
+                                const isPinned = pinnedStudios.includes(tab.id);
+                                const countBadge = getTabResourceCount(tab.id);
+
+                                if (sidebarCollapsed) {
+                                  return (
+                                    <button
+                                      key={tab.id}
+                                      type="button"
+                                      data-feature-id={tab.id}
+                                      onClick={() => setActiveTab(tab.id)}
+                                      title={tab.tip}
+                                      className={`cp-nav-rail-item w-full flex items-center justify-center px-0 h-8 text-[12px] border-l-2 transition-colors cursor-pointer ${
+                                        isActive
+                                          ? 'border-l-amber-500 bg-amber-500/15 text-zinc-950 dark:text-white font-semibold'
+                                          : 'border-l-transparent text-zinc-600 dark:text-[#8b95a5] hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-amber-500/[0.06] font-medium'
+                                      }`}
+                                    >
+                                      <Icon
+                                        className={`w-3.5 h-3.5 shrink-0 ${
+                                          isActive
+                                            ? 'text-amber-600 dark:text-amber-400'
+                                            : 'text-zinc-400 dark:text-[#687387]'
+                                        }`}
+                                      />
+                                    </button>
+                                  );
+                                }
+
+                                return (
+                                  <div
+                                    key={tab.id}
+                                    className={`group flex items-center pr-1.5 border-l-2 transition-colors ${
+                                      isActive
+                                        ? 'border-l-amber-500 bg-amber-500/15'
+                                        : 'border-l-transparent hover:bg-amber-500/[0.06]'
+                                    }`}
+                                  >
+                                    <button
+                                      type="button"
+                                      data-feature-id={tab.id}
+                                      onClick={() => setActiveTab(tab.id)}
+                                      title={tab.tip}
+                                      className={`cp-nav-rail-item flex-1 min-w-0 flex items-center justify-between pl-3 pr-1 h-9 text-[13px] bg-transparent border-none shadow-none cursor-pointer ${
+                                        isActive
+                                          ? 'text-zinc-950 dark:text-white font-semibold'
+                                          : 'text-zinc-600 dark:text-[#b0bac9] hover:text-zinc-950 dark:hover:text-zinc-100 font-medium'
+                                      }`}
+                                    >
+                                      <span className="flex items-center gap-2.5 min-w-0">
+                                        <Icon
+                                          className={`w-3.5 h-3.5 shrink-0 ${
+                                            isActive
+                                              ? 'text-amber-600 dark:text-amber-400'
+                                              : 'text-zinc-400 dark:text-[#687387]'
+                                          }`}
+                                        />
+                                        <span className="truncate">
+                                          {tab.label}
+                                        </span>
+                                      </span>
+                                      {countBadge !== null &&
+                                        countBadge !== undefined && (
+                                          <span
+                                            className={`px-1.5 py-0.5 rounded text-xs tabular-nums ${
+                                              isActive
+                                                ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 font-semibold'
+                                                : 'text-zinc-400 dark:text-[#647087]'
+                                            }`}
+                                          >
+                                            {countBadge}
+                                          </span>
+                                        )}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-feature-id="RAIL_PIN_STUDIO"
+                                      onClick={(e) =>
+                                        handleTogglePinStudio(tab.id, e)
+                                      }
+                                      title={
+                                        isPinned
+                                          ? `Unpin ${tab.label} from Pinned Studios`
+                                          : `Pin ${tab.label} to top of navigation rail`
+                                      }
+                                      className={`cp-nav-rail-item p-1 rounded bg-transparent border-none shadow-none cursor-pointer transition-opacity shrink-0 ${
+                                        isPinned
+                                          ? 'opacity-80 hover:opacity-100 text-amber-500'
+                                          : 'opacity-0 group-hover:opacity-100 focus:opacity-100 text-zinc-400 hover:text-amber-500'
+                                      }`}
+                                    >
+                                      <Star
+                                        className={`w-3 h-3 ${
+                                          isPinned ? 'fill-current' : ''
+                                        }`}
+                                      />
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                          </div>
+                        );
+                      })}
+                    </>
                   );
-                })}
+                })()}
               </div>
 
               {/* Rail Footer: Collapse / Expand Toggle with Shortcut Hint */}
