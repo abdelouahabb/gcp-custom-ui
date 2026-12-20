@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import {
   Cpu,
@@ -20,6 +20,17 @@ import {
   Play,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import {
+  useAsyncDeleteState,
+  parseGcpOperationConflict,
+  isGcpDeletingStatus,
+  isGcpBusyStatus,
+} from '../hooks/useAsyncDeleteState';
+import {
+  AsyncDeleteButton,
+  AsyncDeletingBanner,
+  AsyncStatusPill,
+} from './ui/AsyncDeleteControls';
 
 const GPU_SKUS = {
   'nvidia-l4': {
@@ -151,7 +162,19 @@ export default function GkeFleetStudio({
   const [binaryAuth, setBinaryAuth] = useState(true);
   const [workloadIdentity, setWorkloadIdentity] = useState(true);
   const [creatingGke, setCreatingGke] = useState(false);
-  const [deletingGkeName, setDeletingGkeName] = useState('');
+
+  const fetchGkeFleetRef = useRef(null);
+  const {
+    markDeleting,
+    clearDeleting,
+    getDeleteState,
+    reconcileWithLiveIds,
+    activeDeletingItems,
+  } = useAsyncDeleteState({
+    scopeKey: `gke-clusters:${projectId || 'default'}`,
+    onPollRefresh: () => fetchGkeFleetRef.current?.({ silent: true }),
+    pollIntervalMs: 5000,
+  });
 
   // Workload YAML Generator & 3-Way Container Source State
   const [workloadPreset, setWorkloadPreset] = useState('web-microservice');
@@ -280,43 +303,74 @@ export default function GkeFleetStudio({
     setTimeout(() => setCopiedLabel(''), 2000);
   };
 
-  const fetchGkeFleet = useCallback(async () => {
-    if (!projectId) return;
-    setLoadingGke(true);
-    try {
-      const [resGke, resAr] = await Promise.all([
-        axios.get(
-          `/api/project/${encodeURIComponent(projectId)}/wave9/gke-vertex`
-        ),
-        axios
-          .get(
-            `/api/project/${encodeURIComponent(projectId)}/wave9/supply-chain`
-          )
-          .catch(() => ({ data: { images: [] } })),
-      ]);
-      setGkeData(resGke.data);
-      const imgs = resAr.data?.images || [];
-      setArImages(imgs);
-      if (
-        resGke.data?.clusters?.length > 0 &&
-        !ghTargetCluster
-      ) {
-        setGhTargetCluster(resGke.data.clusters[0].name);
+  const fetchGkeFleet = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!projectId) return;
+      if (!silent) setLoadingGke(true);
+      try {
+        const [resGke, resAr] = await Promise.all([
+          axios.get(
+            `/api/project/${encodeURIComponent(projectId)}/wave9/gke-vertex`
+          ),
+          axios
+            .get(
+              `/api/project/${encodeURIComponent(projectId)}/wave9/supply-chain`
+            )
+            .catch(() => ({ data: { images: [] } })),
+        ]);
+        setGkeData(resGke.data);
+        const liveClusters = resGke.data?.clusters || [];
+        reconcileWithLiveIds(new Set(liveClusters.map((c) => c.name)));
+        for (const c of liveClusters) {
+          if (isGcpDeletingStatus(c.status)) {
+            markDeleting(c.name, {
+              label: `${c.name} (${c.location})`,
+              operationId: c.activeOperation?.id || c.operationId || null,
+              note: c.status,
+            });
+          }
+        }
+        const imgs = resAr.data?.images || [];
+        setArImages(imgs);
+        if (liveClusters.length > 0 && !ghTargetCluster) {
+          setGhTargetCluster(liveClusters[0].name);
+        }
+      } catch (err) {
+        if (!silent && onShowToast) {
+          onShowToast(
+            err.response?.data?.error || 'Failed to inspect GKE cluster fleet'
+          );
+        }
+      } finally {
+        if (!silent) setLoadingGke(false);
       }
-    } catch (err) {
-      if (onShowToast) {
-        onShowToast(
-          err.response?.data?.error || 'Failed to inspect GKE cluster fleet'
-        );
-      }
-    } finally {
-      setLoadingGke(false);
-    }
-  }, [projectId, onShowToast, ghTargetCluster]);
+    },
+    [
+      projectId,
+      onShowToast,
+      ghTargetCluster,
+      reconcileWithLiveIds,
+      markDeleting,
+    ]
+  );
+
+  fetchGkeFleetRef.current = fetchGkeFleet;
 
   useEffect(() => {
     fetchGkeFleet();
   }, [fetchGkeFleet]);
+
+  // Auto-poll every 5s while any live cluster is in a non-deleting busy state (PROVISIONING / RECONCILING / UPDATING)
+  const hasBusyGkeCluster = (gkeData?.clusters || []).some(
+    (c) => isGcpBusyStatus(c.status) && !isGcpDeletingStatus(c.status)
+  );
+  useEffect(() => {
+    if (!hasBusyGkeCluster) return undefined;
+    const timer = setInterval(() => {
+      fetchGkeFleetRef.current?.({ silent: true });
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [hasBusyGkeCluster]);
 
   const handleTriggerGithubToGkeBuild = async () => {
     if (!ghRepoUrl.trim() || triggeringGkeBuild) return;
@@ -464,7 +518,11 @@ export default function GkeFleetStudio({
   };
 
   const handleDeleteGkeCluster = async (loc, cName) => {
-    if (!loc || !cName || deletingGkeName) return;
+    if (!loc || !cName) return;
+    const currentState = getDeleteState(cName);
+    if (currentState === 'DELETING' || currentState === 'BUSY') return;
+
+    const label = `${cName} (${loc})`;
     try {
       const res = await axios.delete(
         `/api/project/${encodeURIComponent(
@@ -472,26 +530,98 @@ export default function GkeFleetStudio({
         )}/gke/clusters/${encodeURIComponent(loc)}/${encodeURIComponent(cName)}`,
         {
           __onGatekeeperConfirmed: () => {
-            setDeletingGkeName(cName);
+            markDeleting(cName, { label });
           },
         }
       );
+      const opId =
+        res.data?.operationId ||
+        res.data?.operation?.name?.split('/').pop() ||
+        res.data?.operation?.id ||
+        null;
+      markDeleting(cName, {
+        label,
+        operationId: opId,
+        note: res.data?.alreadyDeleting
+          ? 'Already deleting on Google Cloud'
+          : 'Async teardown in progress',
+      });
       if (onShowToast) {
-        onShowToast(
-          res.data?.message || `Decommissioning GKE cluster ${cName}`
-        );
+        if (res.data?.alreadyDeleting) {
+          onShowToast(
+            res.data?.message ||
+              `GKE cluster ${cName} is already being deleted by Google Cloud${
+                opId ? ` (${opId})` : ''
+              }. CloudPulse will keep refreshing until removal completes.`
+          );
+        } else {
+          onShowToast(
+            res.data?.message ||
+              `Decommissioning GKE cluster ${cName}${
+                opId ? ` (${opId})` : ''
+              }. Auto-refreshing every 5s until removed.`
+          );
+        }
       }
-      await fetchGkeFleet();
+      await fetchGkeFleet({ silent: true });
       if (onRefreshOverview) onRefreshOverview();
     } catch (err) {
-      if (err?.__cancelledByUser || err?.response?.status === 499) return;
+      const isCancelled =
+        err?.__cancelledByUser ||
+        err?.isDestructiveCancelled ||
+        err?.code === 'DESTRUCTIVE_ACTION_CANCELLED' ||
+        err?.response?.status === 499;
+      if (isCancelled) {
+        clearDeleting(cName);
+        return;
+      }
+
+      const conflict = parseGcpOperationConflict(err);
+      const isAlreadyDeleting = Boolean(
+        err.response?.data?.alreadyDeleting || conflict.isAlreadyDeleting
+      );
+      const opId =
+        err.response?.data?.operationId ||
+        err.response?.data?.incompatibleOperation?.id ||
+        conflict.operationId ||
+        null;
+
+      if (isAlreadyDeleting) {
+        markDeleting(cName, {
+          label,
+          operationId: opId,
+          note: 'Already deleting on Google Cloud',
+        });
+        if (onShowToast) {
+          onShowToast(
+            err.response?.data?.message ||
+              conflict.friendlyMessage ||
+              `GKE cluster ${cName} is already being deleted by Google Cloud.`
+          );
+        }
+        await fetchGkeFleet({ silent: true });
+        return;
+      }
+
+      if (conflict.isIncompatibleOp || err.response?.data?.incompatibleOperation) {
+        clearDeleting(cName);
+        if (onShowToast) {
+          onShowToast(
+            err.response?.data?.friendlyMessage ||
+              conflict.friendlyMessage ||
+              `GKE cluster ${cName} is running another active operation. Wait for it to finish before retrying.`
+          );
+        }
+        await fetchGkeFleet({ silent: true });
+        return;
+      }
+
+      clearDeleting(cName);
       if (onShowToast) {
         onShowToast(
           err.response?.data?.error || `Failed to delete GKE cluster ${cName}`
         );
       }
-    } finally {
-      setDeletingGkeName('');
     }
   };
 
@@ -594,7 +724,9 @@ spec:
       targetPort: ${appPort}`;
 
   const clustersList = gkeData?.clusters || [];
-  const autopilotCount = clustersList.filter((c) => c.autopilot).length;
+  const autopilotCount = clustersList.filter(
+    (c) => c.isAutopilot ?? c.autopilot
+  ).length;
 
   return (
     <div className="space-y-5">
@@ -633,7 +765,7 @@ spec:
             <button
               type="button"
               data-feature-id="GKE_REFRESH_FLEET"
-              onClick={fetchGkeFleet}
+              onClick={() => fetchGkeFleet({ silent: false })}
               title="Refresh live GKE clusters and Vertex AI endpoints from container.googleapis.com"
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold transition-colors cursor-pointer"
             >
@@ -1025,66 +1157,123 @@ spec:
               )}
             </div>
 
+            <AsyncDeletingBanner
+              items={activeDeletingItems}
+              resourceLabel="GKE cluster"
+              onRefreshNow={() => fetchGkeFleet({ silent: false })}
+              refreshing={loadingGke}
+            />
+
             {clustersList.length > 0 ? (
               <div className="space-y-2.5">
                 {clustersList.map((c) => {
                   const kubeCmd = `gcloud container clusters get-credentials ${c.name} --location=${c.location} --project=${projectId}`;
+                  const delState = getDeleteState(c.name, c.status);
+                  const isDeleting = delState === 'DELETING';
+                  const isBusy = delState === 'BUSY';
+                  const isAutopilotCluster = Boolean(
+                    c.isAutopilot ?? c.autopilot
+                  );
+                  const k8sVersion =
+                    c.kubernetesVersion || c.currentMasterVersion || '1.30';
+                  const nodeCountVal = c.nodeCount ?? c.currentNodeCount ?? 0;
+                  const normalizedStatus = String(
+                    c.status || 'RUNNING'
+                  ).toUpperCase();
+                  const isErrorStatus =
+                    normalizedStatus === 'ERROR' ||
+                    normalizedStatus === 'DEGRADED';
+
                   return (
                     <div
                       key={`${c.location}-${c.name}`}
-                      className="p-3 rounded-[8px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 space-y-2"
+                      className={`relative overflow-hidden p-3 rounded-[8px] border space-y-2 transition-all ${
+                        isDeleting
+                          ? 'opacity-70 grayscale-[35%] border-red-500/40 bg-red-500/[0.04] dark:bg-red-950/15'
+                          : isBusy
+                            ? 'border-amber-500/40 bg-amber-500/[0.04] dark:bg-amber-950/10'
+                            : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70'
+                      }`}
                     >
+                      {isDeleting && (
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-red-500 animate-pulse" />
+                      )}
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div>
-                          <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                            <span>{c.name}</span>
-                            <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[10px]">
-                              {c.autopilot ? 'AUTOPILOT' : 'STANDARD'}
+                          <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 flex-wrap">
+                            <span
+                              className={
+                                isDeleting
+                                  ? 'line-through text-zinc-500 dark:text-zinc-400'
+                                  : ''
+                              }
+                            >
+                              {c.name}
                             </span>
-                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px]">
-                              {c.status}
+                            <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-semibold">
+                              {isAutopilotCluster ? 'AUTOPILOT' : 'STANDARD'}
                             </span>
+                            {isDeleting || isBusy || delState === 'DELETED' ? (
+                              <AsyncStatusPill
+                                state={delState}
+                                liveStatus={c.status}
+                              />
+                            ) : (
+                              <span
+                                className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                                  isErrorStatus
+                                    ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
+                                    : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                }`}
+                              >
+                                {c.status || 'RUNNING'}
+                              </span>
+                            )}
                           </div>
                           <div className="text-[11px] text-zinc-500 mt-0.5">
-                            Location: {c.location} · K8s v
-                            {c.currentMasterVersion || '1.30'} · Nodes:{' '}
-                            {c.currentNodeCount ?? 0} · Security Posture:{' '}
-                            {c.postureScore}/100
+                            Location: {c.location} · K8s v{k8sVersion} · Nodes:{' '}
+                            {nodeCountVal} · Security Posture:{' '}
+                            {c.postureScore ?? '—'}/100
                           </div>
                         </div>
 
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
+                            disabled={isDeleting}
                             onClick={() =>
                               handleCopy(kubeCmd, `kubeconfig (${c.name})`)
                             }
                             title={`Copy: ${kubeCmd}`}
-                            className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 text-[10px] font-bold cursor-pointer"
+                            className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 text-[11px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             kubeconfig
                           </button>
                           {onRunInShell && (
                             <button
                               type="button"
+                              disabled={isDeleting}
                               onClick={() => onRunInShell(kubeCmd)}
                               title="Connect kubectl in Web Cloud Shell"
-                              className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 text-[10px] font-bold cursor-pointer"
+                              className="px-2 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 text-[11px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               Shell
                             </button>
                           )}
-                          <button
-                            type="button"
-                            disabled={deletingGkeName === c.name}
+                          <AsyncDeleteButton
+                            state={delState}
+                            compact
                             onClick={() =>
                               handleDeleteGkeCluster(c.location, c.name)
                             }
-                            title={`Delete GKE Cluster ${c.name}`}
-                            className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[10px] font-bold cursor-pointer disabled:opacity-50"
-                          >
-                            {deletingGkeName === c.name ? '...' : 'Delete'}
-                          </button>
+                            title={
+                              isDeleting
+                                ? `GKE cluster ${c.name} is being deleted on Google Cloud`
+                                : isBusy
+                                  ? `GKE cluster ${c.name} is ${c.status || 'busy'} — wait for the active operation to finish`
+                                  : `Delete GKE Cluster ${c.name}`
+                            }
+                          />
                         </div>
                       </div>
                     </div>

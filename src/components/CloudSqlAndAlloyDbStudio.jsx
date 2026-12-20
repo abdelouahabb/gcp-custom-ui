@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import {
   Database,
@@ -24,6 +24,28 @@ import {
 } from 'lucide-react';
 import LocalDevTunnelBar from './LocalDevTunnelBar';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import {
+  useAsyncDeleteState,
+  parseGcpOperationConflict,
+  isGcpDeletingStatus,
+  isGcpBusyStatus,
+} from '../hooks/useAsyncDeleteState';
+import {
+  AsyncDeleteButton,
+  AsyncDeletingBanner,
+  AsyncStatusPill,
+} from './ui/AsyncDeleteControls';
+
+function isDbBusyStatus(status) {
+  const s = String(status || '').trim().toUpperCase();
+  return (
+    isGcpBusyStatus(s) ||
+    s === 'MAINTENANCE' ||
+    s === 'PENDING_CREATE' ||
+    s === 'BOOTSTRAPPING' ||
+    s === 'PROMOTING'
+  );
+}
 
 const SQL_TIERS = {
   ENTERPRISE: [
@@ -143,8 +165,20 @@ export default function CloudSqlAndAlloyDbStudio({
   const [enableVectorScann, setEnableVectorScann] = useState(true);
   const [enableColumnarEngine, setEnableColumnarEngine] = useState(true);
   const [creatingDb, setCreatingDb] = useState(false);
-  const [deletingDbName, setDeletingDbName] = useState('');
   const [copiedLabel, setCopiedLabel] = useState('');
+
+  const fetchCloudSqlFleetRef = useRef(null);
+  const {
+    markDeleting,
+    clearDeleting,
+    getDeleteState,
+    reconcileWithLiveIds,
+    activeDeletingItems,
+  } = useAsyncDeleteState({
+    scopeKey: `cloud-sql-alloydb:${projectId || 'default'}`,
+    onPollRefresh: () => fetchCloudSqlFleetRef.current?.({ silent: true }),
+    pollIntervalMs: 5000,
+  });
 
   // --- Sub-Tab 2: Actionable Architecture Comparator & TCO Action Matrix State ---
   const [simVcpu, setSimVcpu] = useState(4);
@@ -194,29 +228,75 @@ export default function CloudSqlAndAlloyDbStudio({
     setTimeout(() => setCopiedLabel(''), 2000);
   };
 
-  const fetchCloudSqlFleet = useCallback(async () => {
-    if (!projectId) return;
-    setLoadingSql(true);
-    try {
-      const res = await axios.get(
-        `/api/project/${encodeURIComponent(projectId)}/wave9/cloud-sql`
-      );
-      setSqlData(res.data);
-    } catch (err) {
-      if (onShowToast) {
-        onShowToast(
-          err.response?.data?.error ||
-            'Failed to inspect Cloud SQL & AlloyDB fleet'
+  const fetchCloudSqlFleet = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!projectId) return;
+      if (!silent) setLoadingSql(true);
+      try {
+        const res = await axios.get(
+          `/api/project/${encodeURIComponent(projectId)}/wave9/cloud-sql`
         );
+        setSqlData(res.data);
+
+        const liveInstances = res.data?.instances || [];
+        const liveAlloyClusters = res.data?.alloyDbClusters || [];
+        const liveIds = new Set([
+          ...liveInstances.map((inst) => `sql:${inst.name}`),
+          ...liveAlloyClusters.map((c) => `alloy:${c.name}`),
+        ]);
+        reconcileWithLiveIds(liveIds);
+
+        for (const inst of liveInstances) {
+          if (isGcpDeletingStatus(inst.state)) {
+            markDeleting(`sql:${inst.name}`, {
+              label: `${inst.name} (Cloud SQL · ${inst.region})`,
+              note: inst.state,
+            });
+          }
+        }
+        for (const c of liveAlloyClusters) {
+          if (isGcpDeletingStatus(c.state)) {
+            markDeleting(`alloy:${c.name}`, {
+              label: `${c.name} (AlloyDB · ${c.location})`,
+              note: c.state,
+            });
+          }
+        }
+      } catch (err) {
+        if (!silent && onShowToast) {
+          onShowToast(
+            err.response?.data?.error ||
+              'Failed to inspect Cloud SQL & AlloyDB fleet'
+          );
+        }
+      } finally {
+        if (!silent) setLoadingSql(false);
       }
-    } finally {
-      setLoadingSql(false);
-    }
-  }, [projectId, onShowToast]);
+    },
+    [projectId, onShowToast, reconcileWithLiveIds, markDeleting]
+  );
+
+  fetchCloudSqlFleetRef.current = fetchCloudSqlFleet;
 
   useEffect(() => {
     fetchCloudSqlFleet();
   }, [fetchCloudSqlFleet]);
+
+  // Auto-poll every 5s while any Cloud SQL instance or AlloyDB cluster is in a non-deleting busy state (CREATING / MAINTENANCE / UPDATING)
+  const hasBusyDbResource =
+    (sqlData?.instances || []).some(
+      (inst) => isDbBusyStatus(inst.state) && !isGcpDeletingStatus(inst.state)
+    ) ||
+    (sqlData?.alloyDbClusters || []).some(
+      (c) => isDbBusyStatus(c.state) && !isGcpDeletingStatus(c.state)
+    );
+  useEffect(() => {
+    if (!hasBusyDbResource) return undefined;
+    const timer = setInterval(() => {
+      fetchCloudSqlFleetRef.current?.({ silent: true });
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [hasBusyDbResource]);
 
   const handleSelectEngineFamily = (fam) => {
     setSqlEngineFamily(fam);
@@ -357,8 +437,15 @@ export default function CloudSqlAndAlloyDbStudio({
     }
   };
 
-  const handleDeleteCloudSql = async (instName) => {
-    if (!instName || deletingDbName) return;
+  const handleDeleteCloudSql = async (instName, region = '') => {
+    if (!instName) return;
+    const key = `sql:${instName}`;
+    const currentState = getDeleteState(key);
+    if (currentState === 'DELETING' || currentState === 'BUSY') return;
+
+    const label = region
+      ? `${instName} (Cloud SQL · ${region})`
+      : `${instName} (Cloud SQL)`;
     try {
       const res = await axios.delete(
         `/api/project/${encodeURIComponent(
@@ -366,32 +453,100 @@ export default function CloudSqlAndAlloyDbStudio({
         )}/cloud-sql/instances/${encodeURIComponent(instName)}`,
         {
           __onGatekeeperConfirmed: () => {
-            setDeletingDbName(instName);
+            markDeleting(key, { label });
           },
         }
       );
+      const opId =
+        res.data?.operationId ||
+        res.data?.operation?.name?.split('/').pop() ||
+        res.data?.operation?.id ||
+        null;
+      markDeleting(key, {
+        label,
+        operationId: opId,
+        note: res.data?.alreadyDeleting
+          ? 'Already deleting on Google Cloud'
+          : 'Async teardown in progress',
+      });
       if (onShowToast) {
         onShowToast(
-          res.data?.message || `Decommissioning Cloud SQL instance ${instName}`
+          res.data?.message ||
+            `Decommissioning Cloud SQL instance ${instName}${
+              opId ? ` (${opId})` : ''
+            }. Auto-refreshing every 5s until removed.`
         );
       }
-      await fetchCloudSqlFleet();
+      await fetchCloudSqlFleet({ silent: true });
       if (onRefreshOverview) onRefreshOverview();
     } catch (err) {
-      if (err?.__cancelledByUser || err?.response?.status === 499) return;
+      const isCancelled =
+        err?.__cancelledByUser ||
+        err?.isDestructiveCancelled ||
+        err?.code === 'DESTRUCTIVE_ACTION_CANCELLED' ||
+        err?.response?.status === 499;
+      if (isCancelled) {
+        clearDeleting(key);
+        return;
+      }
+
+      const conflict = parseGcpOperationConflict(err);
+      const isAlreadyDeleting = Boolean(
+        err.response?.data?.alreadyDeleting || conflict.isAlreadyDeleting
+      );
+      const opId =
+        err.response?.data?.operationId ||
+        err.response?.data?.incompatibleOperation?.id ||
+        conflict.operationId ||
+        null;
+
+      if (isAlreadyDeleting) {
+        markDeleting(key, {
+          label,
+          operationId: opId,
+          note: 'Already deleting on Google Cloud',
+        });
+        if (onShowToast) {
+          onShowToast(
+            err.response?.data?.message ||
+              conflict.friendlyMessage ||
+              `Cloud SQL instance ${instName} is already being deleted by Google Cloud.`
+          );
+        }
+        await fetchCloudSqlFleet({ silent: true });
+        return;
+      }
+
+      if (conflict.isIncompatibleOp || err.response?.data?.incompatibleOperation) {
+        clearDeleting(key);
+        if (onShowToast) {
+          onShowToast(
+            err.response?.data?.friendlyMessage ||
+              conflict.friendlyMessage ||
+              `Cloud SQL instance ${instName} has an active operation in progress. Wait for it to finish before retrying.`
+          );
+        }
+        await fetchCloudSqlFleet({ silent: true });
+        return;
+      }
+
+      clearDeleting(key);
       if (onShowToast) {
         onShowToast(
           err.response?.data?.error ||
             `Failed to delete Cloud SQL instance ${instName}`
         );
       }
-    } finally {
-      setDeletingDbName('');
     }
   };
 
   const handleDeleteAlloyDb = async (loc, cName) => {
-    if (!loc || !cName || deletingDbName) return;
+    if (!loc || !cName) return;
+    const key = `alloy:${cName}`;
+    const currentState = getDeleteState(key);
+    if (currentState === 'DELETING' || currentState === 'BUSY') return;
+
+    const label = `${cName} (AlloyDB · ${loc})`;
     try {
       const res = await axios.delete(
         `/api/project/${encodeURIComponent(
@@ -401,27 +556,90 @@ export default function CloudSqlAndAlloyDbStudio({
         )}`,
         {
           __onGatekeeperConfirmed: () => {
-            setDeletingDbName(cName);
+            markDeleting(key, { label });
           },
         }
       );
+      const opId =
+        res.data?.operationId ||
+        res.data?.operation?.name?.split('/').pop() ||
+        res.data?.operation?.id ||
+        null;
+      markDeleting(key, {
+        label,
+        operationId: opId,
+        note: res.data?.alreadyDeleting
+          ? 'Already deleting on Google Cloud'
+          : 'Async teardown in progress',
+      });
       if (onShowToast) {
         onShowToast(
-          res.data?.message || `Decommissioning AlloyDB cluster ${cName}`
+          res.data?.message ||
+            `Decommissioning AlloyDB cluster ${cName}${
+              opId ? ` (${opId})` : ''
+            }. Auto-refreshing every 5s until removed.`
         );
       }
-      await fetchCloudSqlFleet();
+      await fetchCloudSqlFleet({ silent: true });
       if (onRefreshOverview) onRefreshOverview();
     } catch (err) {
-      if (err?.__cancelledByUser || err?.response?.status === 499) return;
+      const isCancelled =
+        err?.__cancelledByUser ||
+        err?.isDestructiveCancelled ||
+        err?.code === 'DESTRUCTIVE_ACTION_CANCELLED' ||
+        err?.response?.status === 499;
+      if (isCancelled) {
+        clearDeleting(key);
+        return;
+      }
+
+      const conflict = parseGcpOperationConflict(err);
+      const isAlreadyDeleting = Boolean(
+        err.response?.data?.alreadyDeleting || conflict.isAlreadyDeleting
+      );
+      const opId =
+        err.response?.data?.operationId ||
+        err.response?.data?.incompatibleOperation?.id ||
+        conflict.operationId ||
+        null;
+
+      if (isAlreadyDeleting) {
+        markDeleting(key, {
+          label,
+          operationId: opId,
+          note: 'Already deleting on Google Cloud',
+        });
+        if (onShowToast) {
+          onShowToast(
+            err.response?.data?.message ||
+              conflict.friendlyMessage ||
+              `AlloyDB cluster ${cName} is already being deleted by Google Cloud.`
+          );
+        }
+        await fetchCloudSqlFleet({ silent: true });
+        return;
+      }
+
+      if (conflict.isIncompatibleOp || err.response?.data?.incompatibleOperation) {
+        clearDeleting(key);
+        if (onShowToast) {
+          onShowToast(
+            err.response?.data?.friendlyMessage ||
+              conflict.friendlyMessage ||
+              `AlloyDB cluster ${cName} has an active operation in progress. Wait for it to finish before retrying.`
+          );
+        }
+        await fetchCloudSqlFleet({ silent: true });
+        return;
+      }
+
+      clearDeleting(key);
       if (onShowToast) {
         onShowToast(
           err.response?.data?.error ||
             `Failed to delete AlloyDB cluster ${cName}`
         );
       }
-    } finally {
-      setDeletingDbName('');
     }
   };
 
@@ -1003,7 +1221,7 @@ LIMIT 25;`,
             <button
               type="button"
               data-feature-id="CLOUDSQL_REFRESH_FLEET_BTN"
-              onClick={fetchCloudSqlFleet}
+              onClick={() => fetchCloudSqlFleet({ silent: false })}
               title="Refresh live Cloud SQL instances and AlloyDB clusters"
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold transition-colors cursor-pointer"
             >
@@ -1564,80 +1782,195 @@ LIMIT 25;`,
               )}
             </div>
 
+            <AsyncDeletingBanner
+              items={activeDeletingItems}
+              resourceLabel="database resource"
+              onRefreshNow={() => fetchCloudSqlFleet({ silent: false })}
+              refreshing={loadingSql}
+            />
+
             {totalCount > 0 ? (
               <div className="space-y-2.5">
-                {alloyClustersList.map((c) => (
-                  <div
-                    key={`alloy-${c.name}`}
-                    className="p-3 rounded-lg border border-blue-500/30 bg-blue-500/5 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                          <span>{c.name}</span>
-                          <span className="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[11px]">
-                            ALLOYDB ({c.databaseVersion})
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px]">
-                            {c.state}
-                          </span>
+                {alloyClustersList.map((c) => {
+                  const key = `alloy:${c.name}`;
+                  const baseState = getDeleteState(key, c.state);
+                  const delState =
+                    baseState === 'IDLE' && isDbBusyStatus(c.state)
+                      ? 'BUSY'
+                      : baseState;
+                  const isDeleting = delState === 'DELETING';
+                  const isBusy = delState === 'BUSY';
+                  const normalizedState = String(
+                    c.state || 'READY'
+                  ).toUpperCase();
+                  const isFailed =
+                    normalizedState === 'FAILED' ||
+                    normalizedState === 'ERROR' ||
+                    normalizedState === 'SUSPENDED';
+
+                  return (
+                    <div
+                      key={`alloy-${c.name}`}
+                      className={`relative overflow-hidden p-3 rounded-lg border space-y-1.5 transition-all ${
+                        isDeleting
+                          ? 'opacity-70 grayscale-[35%] border-red-500/40 bg-red-500/[0.04] dark:bg-red-950/15'
+                          : isBusy
+                            ? 'border-amber-500/40 bg-amber-500/[0.04] dark:bg-amber-950/10'
+                            : 'border-blue-500/30 bg-blue-500/5'
+                      }`}
+                    >
+                      {isDeleting && (
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-red-500 animate-pulse" />
+                      )}
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div>
+                          <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 flex-wrap">
+                            <span
+                              className={
+                                isDeleting
+                                  ? 'line-through text-zinc-500 dark:text-zinc-400'
+                                  : ''
+                              }
+                            >
+                              {c.name}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[11px] font-semibold">
+                              ALLOYDB ({c.databaseVersion})
+                            </span>
+                            {isDeleting || isBusy || delState === 'DELETED' ? (
+                              <AsyncStatusPill
+                                state={delState}
+                                liveStatus={c.state}
+                              />
+                            ) : (
+                              <span
+                                className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                                  isFailed
+                                    ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
+                                    : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                }`}
+                              >
+                                {c.state || 'READY'}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-zinc-500 mt-0.5">
+                            Region: {c.location} · Continuous Backup:{' '}
+                            {c.recoveryWindowDays}d · Posture: {c.postureScore}
+                            /100
+                          </div>
                         </div>
-                        <div className="text-[11px] text-zinc-500 mt-0.5">
-                          Region: {c.location} · Continuous Backup:{' '}
-                          {c.recoveryWindowDays}d · Posture: {c.postureScore}/100
-                        </div>
+
+                        <AsyncDeleteButton
+                          state={delState}
+                          compact
+                          onClick={() => handleDeleteAlloyDb(c.location, c.name)}
+                          title={
+                            isDeleting
+                              ? `AlloyDB cluster ${c.name} is being deleted on Google Cloud`
+                              : isBusy
+                                ? `AlloyDB cluster ${c.name} is ${c.state || 'busy'} — wait for the active operation to finish`
+                                : `Delete AlloyDB cluster ${c.name}`
+                          }
+                        />
                       </div>
-
-                      <button
-                        type="button"
-                        disabled={deletingDbName === c.name}
-                        onClick={() => handleDeleteAlloyDb(c.location, c.name)}
-                        className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold cursor-pointer"
-                      >
-                        {deletingDbName === c.name ? '...' : 'Delete'}
-                      </button>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
 
-                {instancesList.map((inst) => (
-                  <div
-                    key={`sql-${inst.name}`}
-                    className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                          <span>
-                            {String(inst.databaseVersion).startsWith('MYSQL')
-                              ? 'MySQL'
-                              : 'PostgreSQL'}{' '}
-                            {inst.name}
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[11px]">
-                            {inst.databaseVersion} · {inst.edition}
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px]">
-                            Score: {inst.postureScore}/100
-                          </span>
+                {instancesList.map((inst) => {
+                  const key = `sql:${inst.name}`;
+                  const baseState = getDeleteState(key, inst.state);
+                  const delState =
+                    baseState === 'IDLE' && isDbBusyStatus(inst.state)
+                      ? 'BUSY'
+                      : baseState;
+                  const isDeleting = delState === 'DELETING';
+                  const isBusy = delState === 'BUSY';
+                  const normalizedState = String(
+                    inst.state || 'RUNNABLE'
+                  ).toUpperCase();
+                  const isFailed =
+                    normalizedState === 'FAILED' ||
+                    normalizedState === 'ERROR' ||
+                    normalizedState === 'SUSPENDED';
+
+                  return (
+                    <div
+                      key={`sql-${inst.name}`}
+                      className={`relative overflow-hidden p-3 rounded-lg border space-y-1.5 transition-all ${
+                        isDeleting
+                          ? 'opacity-70 grayscale-[35%] border-red-500/40 bg-red-500/[0.04] dark:bg-red-950/15'
+                          : isBusy
+                            ? 'border-amber-500/40 bg-amber-500/[0.04] dark:bg-amber-950/10'
+                            : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70'
+                      }`}
+                    >
+                      {isDeleting && (
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-red-500 animate-pulse" />
+                      )}
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div>
+                          <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 flex-wrap">
+                            <span
+                              className={
+                                isDeleting
+                                  ? 'line-through text-zinc-500 dark:text-zinc-400'
+                                  : ''
+                              }
+                            >
+                              {String(inst.databaseVersion).startsWith('MYSQL')
+                                ? 'MySQL'
+                                : 'PostgreSQL'}{' '}
+                              {inst.name}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-semibold">
+                              {inst.databaseVersion} · {inst.edition}
+                            </span>
+                            {isDeleting || isBusy || delState === 'DELETED' ? (
+                              <AsyncStatusPill
+                                state={delState}
+                                liveStatus={inst.state}
+                              />
+                            ) : (
+                              <span
+                                className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                                  isFailed
+                                    ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
+                                    : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                }`}
+                              >
+                                {inst.state || 'RUNNABLE'}
+                              </span>
+                            )}
+                            <span className="px-1.5 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-semibold">
+                              Score: {inst.postureScore}/100
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-zinc-500 mt-0.5">
+                            Region: {inst.region} · {inst.availabilityType} ·{' '}
+                            {inst.tier} · {inst.storageGb}GB SSD
+                          </div>
                         </div>
-                        <div className="text-[11px] text-zinc-500 mt-0.5">
-                          Region: {inst.region} · {inst.availabilityType} ·{' '}
-                          {inst.tier} · {inst.storageGb}GB SSD
-                        </div>
+
+                        <AsyncDeleteButton
+                          state={delState}
+                          compact
+                          onClick={() =>
+                            handleDeleteCloudSql(inst.name, inst.region)
+                          }
+                          title={
+                            isDeleting
+                              ? `Cloud SQL instance ${inst.name} is being deleted on Google Cloud`
+                              : isBusy
+                                ? `Cloud SQL instance ${inst.name} is ${inst.state || 'busy'} — wait for the active operation to finish`
+                                : `Delete Cloud SQL instance ${inst.name}`
+                          }
+                        />
                       </div>
-
-                      <button
-                        type="button"
-                        disabled={deletingDbName === inst.name}
-                        onClick={() => handleDeleteCloudSql(inst.name)}
-                        className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold cursor-pointer"
-                      >
-                        {deletingDbName === inst.name ? '...' : 'Delete'}
-                      </button>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="p-6 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 text-center space-y-2.5">
