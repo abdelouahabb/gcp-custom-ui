@@ -4508,6 +4508,36 @@ export const part3Frontier = {
     gcpApis: 'Client-side handoff -> POST /api/project/:id/innovation/terraform-zero-trust',
     safetyMode: 'READ_ONLY',
   },
+  IAM_DEBUGGER_TOGGLE_GUIDE: {
+    badge: 'PLAIN-ENGLISH GUIDE',
+    title: 'Toggle IAM "Why Did This Fail?" Debugger Guide',
+    whatItDoes:
+      'Explains how CloudPulse parses 403 PERMISSION_DENIED stack traces, queries Policy Troubleshooter + live IAM role expansions, and compiles time-bound CEL least-privilege fixes.',
+    enterpriseValue:
+      'Eliminates hours of IAM guesswork and stops teams from over-granting roles/editor.',
+    gcpApis: 'Client-side UI guide',
+    safetyMode: 'READ_ONLY',
+  },
+  IAM_DEBUGGER_RUN_BTN: {
+    badge: 'LIVE 3-ENGINE IAM TRACE',
+    title: 'Trace Target Permission Live Across Policy Troubleshooter & IAM Roles',
+    whatItDoes:
+      'Evaluates whether your selected principal holds the target permission by combining Google Policy Troubleshooter API, live iam.googleapis.com/v1/roles/* expansion, and testIamPermissions.',
+    enterpriseValue:
+      'Gives an instant GRANTED/NOT_GRANTED root cause plus a 2-hour auto-expiring CEL grant and Terraform HCL.',
+    gcpApis: 'POST /api/project/:id/iam-debugger/troubleshoot',
+    safetyMode: 'READ_ONLY',
+  },
+  IAM_DEBUGGER_EXPORT_MD: {
+    badge: 'IAM DEBUG DOSSIER',
+    title: 'Export IAM Permission Debug Dossier (.md)',
+    whatItDoes:
+      'Downloads a Markdown root-cause dossier with the verdict, expanded live roles, 2h CEL grant CLI, and least-privilege Terraform HCL.',
+    enterpriseValue:
+      'Ready to attach to incident tickets, PR reviews, or security approval requests.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',

@@ -29,6 +29,7 @@ import {
   Monitor,
   ShieldCheck,
   ShieldAlert,
+  Key,
   Lock,
   Wifi,
   BatteryCharging,
@@ -199,6 +200,9 @@ const MultiProjectFleetMatrix = lazy(() =>
 );
 const OverviewActionInbox = lazy(() =>
   import('./components/OverviewActionInbox')
+);
+const IamWhyDidThisFailDebugger = lazy(() =>
+  import('./components/IamWhyDidThisFailDebugger')
 );
 const AutonomousCloudSocStudio = lazy(() =>
   import('./components/AutonomousCloudSocStudio')
@@ -5630,6 +5634,8 @@ function CloudPulseCockpit() {
                       ? 'COMPLIANCE_BLUEPRINT'
                       : sovereignSubTab === 'CLOUD_TIME_MACHINE'
                       ? 'CLOUD_TIME_MACHINE'
+                      : sovereignSubTab === 'IAM_DEBUGGER'
+                      ? 'IAM_DEBUGGER'
                       : sovereignSubTab
                       ? 'IAM_TIME_MACHINE'
                       : undefined
@@ -5641,6 +5647,8 @@ function CloudPulseCockpit() {
                         ? 'COMPLIANCE_BLUEPRINT'
                         : id === 'CLOUD_TIME_MACHINE'
                         ? 'CLOUD_TIME_MACHINE'
+                        : id === 'IAM_DEBUGGER'
+                        ? 'IAM_DEBUGGER'
                         : 'IAM_SURGEON'
                     )
                   }
@@ -5661,6 +5669,27 @@ function CloudPulseCockpit() {
                             fetchProjectOverview(selectedProjectId)
                           }
                         />
+                      ),
+                    },
+                    {
+                      id: 'IAM_DEBUGGER',
+                      label: 'IAM "Why Did This Fail?" Debugger',
+                      icon: Key,
+                      render: () => (
+                        <Suspense
+                          fallback={
+                            <div className="p-6 text-xs text-zinc-500 animate-pulse">
+                              Loading Live IAM Permission Debugger...
+                            </div>
+                          }
+                        >
+                          <IamWhyDidThisFailDebugger
+                            projectId={selectedProjectId}
+                            onRunInShell={handleRunInShell}
+                            onShowToast={showToast}
+                            onShowError={setErrorBanner}
+                          />
+                        </Suspense>
                       ),
                     },
                     {

@@ -2308,6 +2308,7 @@ export function classifyDestructiveAxiosConfig(config) {
       rawUrl.includes('/horizon2027/') ||
       (rawUrl.includes('/frontier-ops/') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/innovation/') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/iam-debugger/troubleshoot') && String(method || '').toUpperCase() === 'POST') ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&
         ['SEARCH_DATAPLEX_SEMANTIC_CATALOG', 'RUN_SPARK_LOG_RCA_DOCTOR'].includes(

@@ -141,3 +141,31 @@ test('API contract: cloudInnovationRoutes /terraform-zero-trust returns HCSEC-20
   assert.ok(res.json?.artifacts?.sovereignBackendTf?.includes('backend "gcs"'));
   assert.ok(res.json?.artifacts?.cloudBuildYaml?.includes('iac-validation-reports'));
 });
+
+test('API contract: iamDebuggerRoutes lists principals & troubleshoots 403 permission live', async (t) => {
+  const live = await getLiveContext();
+  if (!live || !live.authenticated || !live.projectId) {
+    return t.skip('Requires live authenticated Express server');
+  }
+  const pRes = await req(
+    'GET',
+    `/api/project/${encodeURIComponent(live.projectId)}/iam-debugger/principals`
+  );
+  assert.equal(pRes.status, 200);
+  assert.equal(pRes.json?.ok, true);
+  assert.ok(Array.isArray(pRes.json?.principals));
+
+  const tRes = await req(
+    'POST',
+    `/api/project/${encodeURIComponent(live.projectId)}/iam-debugger/troubleshoot`,
+    {
+      errorText: "Error 403: Permission 'secretmanager.versions.access' denied",
+      principal: pRes.json.principals[0]?.member || '',
+    }
+  );
+  assert.equal(tRes.status, 200);
+  assert.equal(tRes.json?.ok, true);
+  assert.equal(tRes.json?.input?.permission, 'secretmanager.versions.access');
+  assert.equal(tRes.json?.recommendation?.role, 'roles/secretmanager.secretAccessor');
+  assert.ok(tRes.json?.remediation?.tempCelCli?.includes('request.time < timestamp('));
+});

@@ -212,6 +212,7 @@ const SUBTAB_SHORT_SLUGS = {
   },
   SOVEREIGN_STUDIO: {
     IAM_SURGEON: '',
+    IAM_DEBUGGER: 'debugger',
     TIME_MACHINE: 'time-machine',
     CLOUD_TIME_MACHINE: 'cloud-time-machine',
     SECRETS_KMS_WAF: 'secrets',

@@ -100,6 +100,7 @@ export const SUBTAB_DISPLAY_LABELS = {
   CLOUD_DNS_TLS: 'Cloud DNS, Certs & Multi-Resolver X-Ray',
   PUBSUB_TIMEMACHINE: 'Pub/Sub DLQ Peek & Seek Time-Machine',
   IAM_SURGEON: 'Autonomous IAM Least-Privilege Surgeon',
+  IAM_DEBUGGER: 'IAM "Why Did This Fail?" Debugger & Policy Simulator',
   TIME_MACHINE: 'IAM Policy Time-Machine & Drift Rollback',
   SECRETS_KMS_WAF: 'Secret Manager Lifecycle & KMS Vault',
   SLO_BURN_AND_RCA: '14.4x SLO Burn Gate & Change Correlator',

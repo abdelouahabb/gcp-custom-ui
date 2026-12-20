@@ -1,0 +1,252 @@
+/**
+ * Pure, deterministic GCP IAM "Why Did This Fail?" Error Parser
+ * & Least-Privilege Role Recommender (zero I/O, 100% unit-testable).
+ */
+
+const LEAST_PRIVILEGE_MAP = [
+  {
+    match: /^storage\.objects\.(get|list)$/i,
+    role: 'roles/storage.objectViewer',
+    reason: 'Read-only access to Cloud Storage objects without bucket admin or delete rights.',
+  },
+  {
+    match: /^storage\.objects\.(create|update|delete)$/i,
+    role: 'roles/storage.objectUser',
+    reason: 'Create, read, update, and delete objects without bucket IAM or retention admin rights.',
+  },
+  {
+    match: /^storage\.buckets\./i,
+    role: 'roles/storage.admin',
+    reason: 'Required for bucket-level metadata/IAM operations; prefer scoping to a single bucket.',
+  },
+  {
+    match: /^bigquery\.jobs\.create$/i,
+    role: 'roles/bigquery.jobUser',
+    reason: 'Allows running BigQuery queries/jobs in this project without granting access to datasets.',
+  },
+  {
+    match: /^bigquery\.(tables|datasets)\.(get|list|getData)$/i,
+    role: 'roles/bigquery.dataViewer',
+    reason: 'Read-only access to BigQuery table data and metadata (no write/drop privileges).',
+  },
+  {
+    match: /^bigquery\.(tables|datasets)\.(create|update|delete|updateData)$/i,
+    role: 'roles/bigquery.dataEditor',
+    reason: 'Read/write table data without project-wide BigQuery Admin privileges.',
+  },
+  {
+    match: /^secretmanager\.versions\.access$/i,
+    role: 'roles/secretmanager.secretAccessor',
+    reason: 'Reads secret payload versions only — cannot modify, delete, or alter secret IAM.',
+  },
+  {
+    match: /^aiplatform\.endpoints\.predict$/i,
+    role: 'roles/aiplatform.user',
+    reason: 'Invokes Vertex AI / Gemini models and endpoints without model/IAM administration.',
+  },
+  {
+    match: /^run\.services\.(get|list)$/i,
+    role: 'roles/run.viewer',
+    reason: 'Read-only visibility into Cloud Run services and revisions.',
+  },
+  {
+    match: /^run\.routes\.invoke$/i,
+    role: 'roles/run.invoker',
+    reason: 'Invokes private Cloud Run endpoints without deploy or configuration permissions.',
+  },
+  {
+    match: /^run\.services\.(create|update|setIamPolicy)$/i,
+    role: 'roles/run.developer',
+    reason: 'Deploys and updates Cloud Run services without full IAM admin rights.',
+  },
+  {
+    match: /^compute\.instances\.(get|list)$/i,
+    role: 'roles/compute.viewer',
+    reason: 'Read-only Compute Engine VM visibility.',
+  },
+  {
+    match: /^compute\.instances\.(start|stop|reset|setMetadata|osLogin)/i,
+    role: 'roles/compute.instanceAdmin.v1',
+    reason: 'Manages Compute Engine VM lifecycle without VPC firewall or org-wide admin rights.',
+  },
+  {
+    match: /^iam\.serviceAccounts\.actAs$/i,
+    role: 'roles/iam.serviceAccountUser',
+    reason: 'Allows attaching a Service Account to a workload (prefer binding on the specific SA, not project-wide).',
+  },
+  {
+    match: /^iam\.serviceAccounts\.getAccessToken$/i,
+    role: 'roles/iam.serviceAccountTokenCreator',
+    reason: 'Allows short-lived OAuth2 token impersonation (prefer binding on the target SA).',
+  },
+  {
+    match: /^cloudsql\.instances\.(connect|get|list)$/i,
+    role: 'roles/cloudsql.client',
+    reason: 'Connects via Cloud SQL Auth Proxy / PSC without instance mutation or delete rights.',
+  },
+  {
+    match: /^pubsub\.topics\.publish$/i,
+    role: 'roles/pubsub.publisher',
+    reason: 'Publishes messages to Pub/Sub topics without subscription or admin rights.',
+  },
+  {
+    match: /^pubsub\.subscriptions\.consume$/i,
+    role: 'roles/pubsub.subscriber',
+    reason: 'Pulls/consumes Pub/Sub messages without publish or topic-admin privileges.',
+  },
+  {
+    match: /^logging\.logEntries\.(list|create)$/i,
+    role: 'roles/logging.viewer',
+    reason: 'Reads Cloud Logging entries without log-sink or bucket deletion rights.',
+  },
+  {
+    match: /^artifactregistry\.repositories\.downloadArtifacts$/i,
+    role: 'roles/artifactregistry.reader',
+    reason: 'Pulls container images/packages without push or repository-admin rights.',
+  },
+  {
+    match: /^cloudkms\.cryptoKeyVersions\.useTo(Encrypt|Decrypt)$/i,
+    role: 'roles/cloudkms.cryptoKeyEncrypterDecrypter',
+    reason: 'Encrypts/decrypts with CMEK without key rotation or destruction rights.',
+  },
+];
+
+export function parseGcpPermissionError(rawError = '', fallbackProjectId = '') {
+  const text = String(rawError || '').trim();
+  if (!text) {
+    return {
+      permission: '',
+      resource: fallbackProjectId
+        ? `//cloudresourcemanager.googleapis.com/projects/${fallbackProjectId}`
+        : '',
+      principal: '',
+      service: '',
+      parsedFromError: false,
+    };
+  }
+
+  // Extract permission like storage.objects.get, bigquery.jobs.create, iam.serviceAccounts.actAs
+  const permPatterns = [
+    /Permission\s+['"`]?([a-z0-9]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+)['"`]?\s+denied/i,
+    /Required\s+['"`]?([a-z0-9]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+)['"`]?\s+permission/i,
+    /does not have\s+['"`]?([a-z0-9]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+)['"`]?\s+access/i,
+    /\b([a-z][a-z0-9]{1,24}\.[a-zA-Z][a-zA-Z0-9_]{1,36}\.[a-zA-Z][a-zA-Z0-9_]{1,36})\b/,
+  ];
+  let permission = '';
+  for (const re of permPatterns) {
+    const m = text.match(re);
+    if (m && m[1] && !/googleapis\.com|gserviceaccount\.com/i.test(m[1])) {
+      permission = m[1];
+      break;
+    }
+  }
+
+  // Extract full resource name (e.g. //storage.googleapis.com/projects/_/buckets/foo or projects/p/...)
+  let resource = '';
+  const fullResMatch = text.match(/(\/\/[a-z0-9-]+\.googleapis\.com\/[^\s'"`,)]+)/i);
+  if (fullResMatch) {
+    resource = fullResMatch[1];
+  } else {
+    const relResMatch = text.match(/\b(projects\/[a-z0-9-]+\/[a-zA-Z0-9_./-]+)\b/);
+    if (relResMatch) {
+      const svcPrefix = permission ? permission.split('.')[0] : 'cloudresourcemanager';
+      resource = `//${svcPrefix}.googleapis.com/${relResMatch[1]}`;
+    } else if (fallbackProjectId) {
+      resource = `//cloudresourcemanager.googleapis.com/projects/${fallbackProjectId}`;
+    }
+  }
+
+  // Extract principal email if present in the error text
+  let principal = '';
+  const emailMatch = text.match(
+    /(?:(user|serviceAccount):)?([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/
+  );
+  if (emailMatch) {
+    const prefix =
+      emailMatch[1] ||
+      (emailMatch[2].endsWith('.gserviceaccount.com') ? 'serviceAccount' : 'user');
+    principal = `${prefix}:${emailMatch[2]}`;
+  }
+
+  const service = permission ? permission.split('.')[0] : '';
+
+  return {
+    permission,
+    resource,
+    principal,
+    service,
+    parsedFromError: Boolean(permission),
+  };
+}
+
+export function recommendLeastPrivilegeRole(permission = '') {
+  const perm = String(permission || '').trim();
+  if (!perm) {
+    return {
+      role: 'roles/viewer',
+      exactMatch: false,
+      reason: 'Specify an exact GCP permission (e.g. storage.objects.get) for a surgical least-privilege role.',
+    };
+  }
+  for (const entry of LEAST_PRIVILEGE_MAP) {
+    if (entry.match.test(perm)) {
+      return {
+        role: entry.role,
+        exactMatch: true,
+        reason: entry.reason,
+      };
+    }
+  }
+  const svc = perm.split('.')[0] || 'viewer';
+  return {
+    role: `roles/${svc}.viewer`,
+    exactMatch: false,
+    reason: `Derived service-scoped role for "${perm}" — inspect exact role permissions with gcloud iam roles describe before binding.`,
+  };
+}
+
+export function buildRemediationArtifacts({
+  projectId,
+  principal,
+  permission,
+  recommendedRole,
+}) {
+  const member = principal || `serviceAccount:YOUR_SA@${projectId}.iam.gserviceaccount.com`;
+  const role = recommendedRole || 'roles/viewer';
+  const expiryIso = new Date(Date.now() + 2 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const safeTfId = `${member}_${role}`
+    .replace(/[^a-zA-Z0-9_]/g, '_')
+    .replace(/_+/g, '_')
+    .slice(0, 36);
+
+  const permanentCli = `gcloud projects add-iam-policy-binding ${projectId} --member="${member}" --role="${role}" --quiet`;
+
+  const tempCelCli = `gcloud projects add-iam-policy-binding ${projectId} --member="${member}" --role="${role}" --condition="expression=request.time < timestamp('${expiryIso}'),title=cloudpulse-temp-2h-grant,description=Auto-expiring least-privilege grant for ${permission || role}" --quiet`;
+
+  const pamJitCli = `gcloud pam grants create --entitlement=YOUR_PAM_ENTITLEMENT --location=global --project=${projectId} --requested-duration=3600s --justification="JIT access for ${permission || role}" --quiet`;
+
+  const verifyCli = `gcloud projects get-iam-policy ${projectId} --flatten="bindings[].members" --filter="bindings.members:${member}" --format="table(bindings.role,bindings.condition.title)" --quiet`;
+
+  const terraformHcl = [
+    `# Least-Privilege IAM Binding (Never use roles/owner or roles/editor)`,
+    `resource "google_project_iam_member" "${safeTfId}" {`,
+    `  project = "${projectId}"`,
+    `  role    = "${role}"`,
+    `  member  = "${member}"`,
+    `  condition {`,
+    `    title       = "temp_2h_debug_grant"`,
+    `    description = "Auto-expires at ${expiryIso}"`,
+    `    expression  = "request.time < timestamp('${expiryIso}')"`,
+    `  }`,
+    `}`,
+  ].join('\n');
+
+  return {
+    permanentCli,
+    tempCelCli,
+    pamJitCli,
+    verifyCli,
+    terraformHcl,
+    expiryIso,
+  };
+}

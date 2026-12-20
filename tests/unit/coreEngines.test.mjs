@@ -14,6 +14,11 @@ import {
 import { calculateLiveBurnRate } from '../../src/utils/burnRate.js';
 import { classifyDestructiveAxiosConfig } from '../../src/utils/destructiveGatekeeper.js';
 import { analyzeTerraformHclAndLockfile } from '../../server/terraformZeroTrustEngine.js';
+import {
+  parseGcpPermissionError,
+  recommendLeastPrivilegeRole,
+  buildRemediationArtifacts,
+} from '../../server/iamDebuggerEngine.js';
 
 function withMockLocation(pathname, search, fn) {
   const prevWindow = globalThis.window;
@@ -281,4 +286,29 @@ resource "google_storage_bucket" "state" {
   assert.equal(res.lockfileProviders.length, 1);
   assert.equal(res.lockfileProviders[0].verified, true);
   assert.equal(res.lockfileProviders[0].issues.length, 0);
+});
+
+test('iamDebuggerEngine: parses 403 stack traces, maps least-privilege role & builds 2h CEL + Terraform artifacts', () => {
+  const parsed = parseGcpPermissionError(
+    "Error 403: Permission 'storage.objects.get' denied on resource '//storage.googleapis.com/projects/_/buckets/prod-data' for bot@demo-proj.iam.gserviceaccount.com",
+    'demo-proj'
+  );
+  assert.equal(parsed.parsedFromError, true);
+  assert.equal(parsed.permission, 'storage.objects.get');
+  assert.equal(parsed.resource, '//storage.googleapis.com/projects/_/buckets/prod-data');
+  assert.equal(parsed.principal, 'serviceAccount:bot@demo-proj.iam.gserviceaccount.com');
+
+  const rec = recommendLeastPrivilegeRole('secretmanager.versions.access');
+  assert.equal(rec.role, 'roles/secretmanager.secretAccessor');
+  assert.equal(rec.exactMatch, true);
+
+  const rem = buildRemediationArtifacts({
+    projectId: 'demo-proj',
+    principal: parsed.principal,
+    permission: 'storage.objects.get',
+    recommendedRole: 'roles/storage.objectViewer',
+  });
+  assert.ok(rem.tempCelCli.includes('request.time < timestamp('));
+  assert.ok(rem.permanentCli.includes('roles/storage.objectViewer'));
+  assert.ok(rem.terraformHcl.includes('google_project_iam_member'));
 });

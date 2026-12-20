@@ -31,6 +31,7 @@ import { registerAlloydbDbaasRoutes } from './alloydbDbaasRoutes.js';
 import { registerHorizon2027Routes } from './horizon2027Routes.js';
 import { registerFrontierOpsRoutes } from './frontierOpsRoutes.js';
 import { registerCloudInnovationRoutes } from './cloudInnovationRoutes.js';
+import { registerIamDebuggerRoutes } from './iamDebuggerRoutes.js';
 import { registerGovernanceArchitectRoutes } from './governanceArchitectRoutes.js';
 import { registerPipelineGlueRoutes } from './pipelineGlueRoutes.js';
 
@@ -100072,6 +100073,10 @@ registerFrontierOpsRoutes(app, {
   decryptApiKeyFromMemory,
 });
 registerCloudInnovationRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
+});
+registerIamDebuggerRoutes(app, {
   resolveRequestAuth,
   gcpFetch,
 });
