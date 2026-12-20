@@ -194,55 +194,41 @@ export default function GkePodAutopsyStudio({
         </div>
       )}
 
-      {/* 2-Engine Selector */}
-      <div className="space-y-2">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setAnalysisEngine('DETERMINISTIC')}
-            className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left cursor-pointer transition-all ${
-              analysisEngine === 'DETERMINISTIC'
-                ? 'border-amber-500 bg-amber-500/10'
-                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 hover:border-amber-500/40'
-            }`}
-          >
-            <div>
-              <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5 text-amber-500" />
-                <span>Engine 1: Deterministic GKE Spec &amp; 72h Pod-Log Autopsy</span>
-              </div>
-              <div className="text-[10.5px] text-zinc-500 mt-0.5">
-                Instant ImagePull, OOM 137, CrashLoop, Unschedulable &amp; Workload Identity diagnosis · Zero LLM cost
-              </div>
-            </div>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold shrink-0">
-              $0.00 FREE
-            </span>
-          </button>
-
-          <button
-            type="button"
-            data-feature-id="GKE_AUTOPSY_AI_ENGINE_BTN"
-            onClick={() => setAnalysisEngine('GEMINI_4')}
-            className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left cursor-pointer transition-all ${
-              analysisEngine === 'GEMINI_4'
-                ? 'border-amber-500 bg-amber-500/10'
-                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 hover:border-amber-500/40'
-            }`}
-          >
-            <div>
-              <div className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>Engine 2: Gemini 4 Deep Kubernetes SRE Synthesizer</span>
-              </div>
-              <div className="text-[10.5px] text-zinc-500 mt-0.5">
-                Synthesizes container logs, probe failures &amp; cluster config into exact kubectl fixes · Vertex AI or API Key
-              </div>
-            </div>
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold shrink-0">
-              LLM MODE
-            </span>
-          </button>
+      {/* Compact Segmented Engine Switcher — Calm, Low-Noise UX */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-zinc-900 p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setAnalysisEngine('DETERMINISTIC')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+                analysisEngine === 'DETERMINISTIC'
+                  ? 'bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-300 shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+              }`}
+            >
+              <Cpu className="w-3.5 h-3.5 text-amber-500" />
+              <span>Deterministic ($0.00)</span>
+            </button>
+            <button
+              type="button"
+              data-feature-id="GKE_AUTOPSY_AI_ENGINE_BTN"
+              onClick={() => setAnalysisEngine('GEMINI_4')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+                analysisEngine === 'GEMINI_4'
+                  ? 'bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-300 shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <span>Gemini 4 LLM</span>
+            </button>
+          </div>
+          <span className="text-[11px] text-zinc-500">
+            {analysisEngine === 'GEMINI_4'
+              ? 'Synthesizes k8s_container / k8s_pod logs into exact kubectl fixes'
+              : 'Live GKE cluster spec + 72h ImagePull, OOM & CrashLoop autopsy'}
+          </span>
         </div>
 
         {analysisEngine === 'GEMINI_4' && (
