@@ -4,9 +4,18 @@
 #   gcloud builds submit --config=cloudbuild.yaml --substitutions=_REGION=us-central1
 # ============================================================================
 steps:
+  # 0. Pre-build verification gate (dependencies, static checks & unit tests)
+  - name: 'node:22-slim'
+    id: 'verify-ci-gates'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - 'npm ci && npm run check && npm run test:unit'
+
   # 1. Build multi-stage production image
   - name: 'gcr.io/cloud-builders/docker'
     id: 'build-cloudpulse-image'
+    waitFor: ['verify-ci-gates']
     args:
       - 'build'
       - '-t'

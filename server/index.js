@@ -45,6 +45,11 @@ import {
   redactSecretsDeep,
 } from './lib/securityGuards.js';
 import { createLruCache, withRetryBackoff } from './lib/cache.js';
+import {
+  securityHeadersMiddleware,
+  createRateLimiter,
+  serverSideDestructiveGatekeeper,
+} from './middleware/securityMiddleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -117,7 +122,25 @@ app.use(
     origin: (origin, cb) => (isAllowedOrigin(origin) ? cb(null, true) : cb(null, false)),
   })
 );
+app.use(securityHeadersMiddleware);
 app.use(express.json({ limit: '15mb' }));
+
+// Server-side Gatekeeper for destructive DELETEs + generous sliding-window rate
+// limiter on high-cost AI, probe, and SSH/WS-token endpoints.
+const highCostApiLimiter = createRateLimiter({
+  windowMs: 60_000,
+  max: 120,
+  keyPrefix: 'high-cost-api',
+});
+const HIGH_COST_API_PATTERN =
+  /\/(ai-copilot|ai-vault\/ask|gemini-advisor|gemini-mentor|ai-commander|ai-red-team-audit|iam-ai-hardening|bigquery-anomaly-ai-brief|logging-ai-surgeon|agent-chat|run-triage-chain|vms\/[^/]+\/ssh|ssh-token|ws-token|tunnels\/probe|network-kernel-probe|custom-probe|starlink-orbital-probe|deep-probe)(\/|$)/i;
+app.use('/api', serverSideDestructiveGatekeeper);
+app.use('/api', (req, res, next) => {
+  if (HIGH_COST_API_PATTERN.test(req.path || '')) {
+    return highCostApiLimiter(req, res, next);
+  }
+  return next();
+});
 
 // ============================================================================
 // Rotating Local Cloud Actions Audit Logger (.cloudpulse-logs/cloud-actions.log)
