@@ -2562,9 +2562,10 @@ function resolveFeatureExplanation(buttonEl) {
     };
   }
 
-  // Universal button & tab semantic explainer fallback (GCE, Cloud Run, GKE, SQL, Storage, etc.)
+  // Universal button, role="button" & tab semantic explainer fallback across all studios
   // Uses button label, inner card context, table row subject, nearby CLI/API snippet & action verb.
-  if (buttonEl.tagName === 'BUTTON' || buttonEl.getAttribute('role') === 'tab') {
+  const roleAttr = buttonEl.getAttribute('role');
+  if (buttonEl.tagName === 'BUTTON' || roleAttr === 'tab' || roleAttr === 'button') {
     const domCtx = extractButtonDomContext(buttonEl);
     const cleanLabel = inferIconOrSingleCharButtonLabel(rawText, rawTitle, domCtx);
     if (!cleanLabel) return null;
@@ -2601,7 +2602,7 @@ export default function GlobalInnovationHoverExplainer() {
 
   useEffect(() => {
     const HOVER_SELECTOR =
-      '[data-feature-id], [data-kpi-id], [data-hover-explain], button, [role="tab"]';
+      '[data-feature-id], [data-kpi-id], [data-hover-explain], button, [role="tab"], [role="button"]';
     // NN/g & Radix UI HoverCard ergonomics:
     // - 650ms initial intent delay prevents accidental popups while passing the mouse over controls
     // - 280ms warm delay when gliding directly from one already-open explainer to an adjacent sibling within 300ms
