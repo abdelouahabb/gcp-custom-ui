@@ -18,6 +18,8 @@ import {
   parseGcpPermissionError,
   recommendLeastPrivilegeRole,
   buildRemediationArtifacts,
+  buildCiPreflightGateScript,
+  computeBlastRadiusComparison,
 } from '../../server/iamDebuggerEngine.js';
 import {
   ipMatchesCidr,
@@ -320,6 +322,23 @@ test('iamDebuggerEngine: parses 403 stack traces, maps least-privilege role & bu
   assert.ok(rem.tempCelCli.includes('request.time < timestamp('));
   assert.ok(rem.permanentCli.includes('roles/storage.objectViewer'));
   assert.ok(rem.terraformHcl.includes('google_project_iam_member'));
+
+  const ciGate = buildCiPreflightGateScript({
+    projectId: 'demo-proj',
+    principal: parsed.principal,
+    permissions: ['storage.objects.get', 'bigquery.jobs.create'],
+  });
+  assert.ok(ciGate.includes(':testIamPermissions'));
+  assert.ok(ciGate.includes('exit 1'));
+
+  const blast = computeBlastRadiusComparison({
+    currentRoleCount: 2,
+    missingRoles: ['roles/storage.objectViewer', 'roles/bigquery.jobUser'],
+    totalBundlePermissions: 4,
+  });
+  assert.equal(blast.afterRoleCount, 4);
+  assert.ok(blast.avoidedPerms > 6000);
+  assert.ok(blast.reductionPct > 95);
 });
 
 test('vpcReachabilityEngine: evaluates priority, DENY-over-ALLOW, implied deny & longest-prefix routes', () => {

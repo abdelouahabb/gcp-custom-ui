@@ -161,6 +161,12 @@ export default function IamWhyDidThisFailDebugger({
   const [showGuide, setShowGuide] = useState(false);
   const [ttlMinutes, setTtlMinutes] = useState(120);
   const [activeBundleId, setActiveBundleId] = useState('');
+  const [showCustomBuilder, setShowCustomBuilder] = useState(false);
+  const [customPermsText, setCustomPermsText] = useState(
+    'storage.objects.get, bigquery.jobs.create, secretmanager.versions.access, pubsub.topics.publish'
+  );
+  const [compareBusy, setCompareBusy] = useState(false);
+  const [saMatrix, setSaMatrix] = useState(null);
   const [denialsBusy, setDenialsBusy] = useState(false);
   const [recentDenials, setRecentDenials] = useState(null);
   const [analysisEngine, setAnalysisEngine] = useState('REGEX'); // REGEX | GEMINI_4
@@ -257,16 +263,62 @@ export default function IamWhyDidThisFailDebugger({
     }
   };
 
+  const parseCustomPerms = (raw = customPermsText) =>
+    String(raw || '')
+      .split(/[\n,;]+/)
+      .map((s) => s.trim())
+      .filter((s) => /^[a-z][a-z0-9]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/.test(s))
+      .slice(0, 12);
+
+  const getActiveBundlePermissions = () => {
+    if (activeBundleId === 'CUSTOM') return parseCustomPerms();
+    const b = WORKLOAD_BUNDLES.find((x) => x.id === activeBundleId);
+    return b ? b.permissions : [];
+  };
+
+  const runCompareAllSas = async (overridePerms = null) => {
+    if (!projectId) return;
+    const perms =
+      Array.isArray(overridePerms) && overridePerms.length > 0
+        ? overridePerms
+        : getActiveBundlePermissions();
+    if (perms.length === 0) {
+      if (typeof onShowError === 'function') {
+        onShowError('Select a Workload Preflight Bundle or enter custom permissions first.');
+      }
+      return;
+    }
+    setCompareBusy(true);
+    try {
+      const { data } = await axios.post(
+        `/api/project/${encodeURIComponent(projectId)}/iam-debugger/compare-sas`,
+        { permissions: perms }
+      );
+      setSaMatrix(data);
+      if (typeof onShowToast === 'function') {
+        onShowToast(
+          `Scored ${data?.totalServiceAccounts || 0} live Service Accounts (${data?.readyCount || 0} fully ready)`
+        );
+      }
+    } catch (err) {
+      if (typeof onShowError === 'function') {
+        onShowError(err?.response?.data?.error || err?.message || 'Failed to compare project Service Accounts.');
+      }
+    } finally {
+      setCompareBusy(false);
+    }
+  };
+
   const runTroubleshoot = async (overrides = {}) => {
     if (!projectId) return;
     setBusy(true);
     try {
-      const activeBundle = WORKLOAD_BUNDLES.find((b) => b.id === activeBundleId);
+      const bundlePerms = getActiveBundlePermissions();
       const effectiveBatchPermissions =
         overrides.batchPermissions !== undefined
           ? overrides.batchPermissions
-          : activeBundle
-            ? activeBundle.permissions
+          : bundlePerms.length > 0
+            ? bundlePerms
             : undefined;
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/iam-debugger/troubleshoot`,
@@ -553,16 +605,79 @@ export default function IamWhyDidThisFailDebugger({
             {b.label} ({b.permissions.length} perms)
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => setShowCustomBuilder((v) => !v)}
+          className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
+            activeBundleId === 'CUSTOM' || showCustomBuilder
+              ? 'border-amber-500 bg-amber-500/20 text-amber-800 dark:text-amber-300'
+              : 'border-dashed border-zinc-400 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50'
+          }`}
+        >
+          + Custom Permissions (1–12)
+        </button>
         {activeBundleId && (
           <button
             type="button"
-            onClick={() => setActiveBundleId('')}
+            onClick={() => {
+              setActiveBundleId('');
+              setSaMatrix(null);
+            }}
             className="px-2 py-1 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
           >
             Clear Bundle
           </button>
         )}
       </div>
+
+      {/* Custom Multi-Permission Preflight Builder */}
+      {showCustomBuilder && (
+        <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/[0.04] space-y-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+              Custom Workload Permission List (Paste 1–12 comma or newline-separated GCP permissions)
+            </span>
+            <span className="text-[10.5px] font-bold text-zinc-500">
+              {parseCustomPerms().length} valid permission(s) detected
+            </span>
+          </div>
+          <textarea
+            rows={2}
+            value={customPermsText}
+            onChange={(e) => setCustomPermsText(e.target.value)}
+            placeholder="storage.objects.get, bigquery.jobs.create, secretmanager.versions.access"
+            className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-[11px] p-2"
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={busy || parseCustomPerms().length === 0}
+              onClick={() => {
+                const perms = parseCustomPerms();
+                setActiveBundleId('CUSTOM');
+                setPermission(perms[0]);
+                runTroubleshoot({ permission: perms[0], batchPermissions: perms });
+              }}
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
+            >
+              <Play className="w-3 h-3" />
+              <span>Run Custom Preflight ({parseCustomPerms().length} perms)</span>
+            </button>
+            <button
+              type="button"
+              disabled={compareBusy || parseCustomPerms().length === 0}
+              onClick={() => {
+                const perms = parseCustomPerms();
+                setActiveBundleId('CUSTOM');
+                runCompareAllSas(perms);
+              }}
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-md border border-amber-500/45 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
+            >
+              <span>{compareBusy ? 'Comparing All SAs...' : 'Compare All Project SAs'}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Live Harvested 7d 403 PERMISSION_DENIED Audit Events */}
       {recentDenials && (
@@ -761,11 +876,23 @@ export default function IamWhyDidThisFailDebugger({
                     </span>
                   )}
                 </div>
-                {result.batchResults.consolidatedMissingRoles?.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 text-[10px] font-extrabold">
-                    Missing {result.batchResults.consolidatedMissingRoles.length} Minimal Role(s)
-                  </span>
-                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {result.batchResults.consolidatedMissingRoles?.length > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 text-[10px] font-extrabold">
+                      Missing {result.batchResults.consolidatedMissingRoles.length} Minimal Role(s)
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    disabled={compareBusy}
+                    onClick={() =>
+                      runCompareAllSas(result.batchResults.checks.map((c) => c.permission))
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                  >
+                    <span>{compareBusy ? 'Comparing SAs...' : 'Compare All Project SAs'}</span>
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
                 {result.batchResults.checks.map((c) => (
@@ -794,13 +921,15 @@ export default function IamWhyDidThisFailDebugger({
                   </button>
                 ))}
               </div>
-              {result.batchResults.consolidatedFixScript && (
+              {(result.batchResults.consolidatedFixScript || result.batchResults.ciPreflightScript) && (
                 <div className="pt-1.5 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
-                    Consolidated Least-Privilege Fix ({result.batchResults.consolidatedMissingRoles.join(', ')})
+                    {result.batchResults.consolidatedFixScript
+                      ? `Consolidated Least-Privilege Fix (${result.batchResults.consolidatedMissingRoles.join(', ')})`
+                      : 'All Required Permissions Ready — Export CI/CD Pre-Flight Gate'}
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {typeof onRunInShell === 'function' && (
+                    {result.batchResults.consolidatedFixScript && typeof onRunInShell === 'function' && (
                       <button
                         type="button"
                         onClick={() => onRunInShell(result.batchResults.consolidatedFixScript)}
@@ -810,13 +939,15 @@ export default function IamWhyDidThisFailDebugger({
                         <span>Run Consolidated Fix in Shell</span>
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => copyText(result.batchResults.consolidatedFixScript, 'consolidated fix script')}
-                      className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
-                    >
-                      Copy CLI
-                    </button>
+                    {result.batchResults.consolidatedFixScript && (
+                      <button
+                        type="button"
+                        onClick={() => copyText(result.batchResults.consolidatedFixScript, 'consolidated fix script')}
+                        className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                      >
+                        Copy CLI
+                      </button>
+                    )}
                     {result.batchResults.consolidatedTerraformHcl && (
                       <button
                         type="button"
@@ -826,6 +957,110 @@ export default function IamWhyDidThisFailDebugger({
                         Copy Terraform HCL
                       </button>
                     )}
+                    {result.batchResults.ciPreflightScript && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => copyText(result.batchResults.ciPreflightScript, 'CI/CD pre-flight gate script')}
+                          className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                        >
+                          Copy CI Gate .sh
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            downloadText(`ci-iam-preflight-${projectId}.sh`, result.batchResults.ciPreflightScript);
+                            if (typeof onShowToast === 'function') {
+                              onShowToast('Downloaded ci-iam-preflight.sh');
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[10.5px] font-bold cursor-pointer"
+                        >
+                          <Download className="w-3 h-3 text-amber-500" />
+                          <span>ci-preflight.sh</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Before -> After Least-Privilege Blast-Radius Comparison */}
+              {result.batchResults.blastRadiusComparison && (
+                <div className="p-2.5 rounded-lg border border-emerald-500/35 bg-emerald-500/[0.05] flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                      Before → After Blast Radius:
+                    </span>
+                    <span className="text-zinc-700 dark:text-zinc-300">
+                      <strong>{result.batchResults.blastRadiusComparison.currentRoleCount}</strong> current role(s) +{' '}
+                      <strong>{result.batchResults.blastRadiusComparison.addedRoleCount}</strong> minimal role(s) ={' '}
+                      <strong>{result.batchResults.blastRadiusComparison.afterRoleCount}</strong> total
+                    </span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold">
+                    Avoids ~{result.batchResults.blastRadiusComparison.avoidedPerms.toLocaleString()} roles/editor perms (
+                    {result.batchResults.blastRadiusComparison.reductionPct}% smaller blast radius)
+                  </span>
+                </div>
+              )}
+
+              {/* All-SA Readiness Matrix (Side-by-Side Comparison Across Every Project SA) */}
+              {saMatrix && (
+                <div className="pt-2 border-t border-amber-500/20 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                      All-SA Readiness Matrix ({saMatrix.readyCount} / {saMatrix.totalServiceAccounts} Service Accounts Ready)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSaMatrix(null)}
+                      className="text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                    >
+                      Close Matrix
+                    </button>
+                  </div>
+                  <div className="space-y-1 max-h-52 overflow-y-auto">
+                    {(saMatrix.matrix || []).map((row) => (
+                      <button
+                        key={row.member}
+                        type="button"
+                        onClick={() => {
+                          setSelectedPrincipal(row.member);
+                          runTroubleshoot({
+                            principal: row.member,
+                            batchPermissions: saMatrix.permissions,
+                          });
+                        }}
+                        className={`w-full text-left flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+                          row.ready
+                            ? 'border-emerald-500/35 bg-emerald-500/[0.06] hover:border-emerald-500/70'
+                            : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50'
+                        }`}
+                      >
+                        <div className="truncate">
+                          <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{row.email}</code>
+                          <span className="ml-2 text-[10px] text-zinc-500">({row.roleCount} roles)</span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {row.missingRoles?.length > 0 && (
+                            <span className="text-[10px] text-zinc-500">
+                              Needs: {row.missingRoles.join(', ')}
+                            </span>
+                          )}
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                              row.ready
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            }`}
+                          >
+                            {row.grantedCount}/{row.total} ({row.readinessPct}%)
+                          </span>
+                        </div>
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}

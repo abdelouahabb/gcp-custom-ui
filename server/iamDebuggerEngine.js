@@ -310,3 +310,66 @@ export function buildRemediationArtifacts({
     ttlLabel,
   };
 }
+
+/**
+ * Generates an executable CI/CD Pre-Flight Gatekeeper script (Bash) that fails fast (exit 1)
+ * if any required GCP permission is missing BEFORE `terraform apply` or `gcloud run deploy`.
+ */
+export function buildCiPreflightGateScript({
+  projectId,
+  principal = '',
+  permissions = [],
+}) {
+  const cleanPerms = (Array.isArray(permissions) ? permissions : [])
+    .map((p) => String(p || '').trim())
+    .filter(Boolean)
+    .slice(0, 12);
+  const permsJson = JSON.stringify(cleanPerms);
+  return [
+    `#!/usr/bin/env bash`,
+    `# CloudPulse IAM CI/CD Pre-Flight Gatekeeper`,
+    `# Exits 1 BEFORE deploy if any required GCP permission is missing.`,
+    `set -euo pipefail`,
+    `PROJECT_ID="\${GCP_PROJECT_ID:-${projectId}}"`,
+    `# Target principal context: ${principal || '(active gcloud / WIF runner identity)'}`,
+    `ACCESS_TOKEN="$(gcloud auth print-access-token)"`,
+    `REQUIRED_JSON='${permsJson}'`,
+    `RESPONSE="$(curl -sS -X POST \\`,
+    `  -H "Authorization: Bearer \${ACCESS_TOKEN}" \\`,
+    `  -H "Content-Type: application/json" \\`,
+    `  -d "{\\"permissions\\": \${REQUIRED_JSON}}" \\`,
+    `  "https://cloudresourcemanager.googleapis.com/v1/projects/\${PROJECT_ID}:testIamPermissions")"`,
+    `MISSING="$(node -e 'const req = JSON.parse(process.argv[1]); const res = JSON.parse(process.argv[2] || "{}"); const got = new Set(res.permissions || []); const miss = req.filter(p => !got.has(p)); console.log(miss.join("\\n"));' "\${REQUIRED_JSON}" "\${RESPONSE}")"`,
+    `if [ -n "\${MISSING}" ]; then`,
+    `  echo "IAM PRE-FLIGHT FAILED in \${PROJECT_ID}. Missing permissions:"`,
+    `  echo "\${MISSING}"`,
+    `  exit 1`,
+    `fi`,
+    `echo "IAM PRE-FLIGHT PASSED: All ${cleanPerms.length} required permissions verified in \${PROJECT_ID}."`,
+  ].join('\n');
+}
+
+/**
+ * Computes Before -> After Least-Privilege Blast-Radius comparison vs anti-pattern roles/editor (~6,800 perms).
+ */
+export function computeBlastRadiusComparison({
+  currentRoleCount = 0,
+  missingRoles = [],
+  totalBundlePermissions = 0,
+}) {
+  const EDITOR_APPROX_PERMS = 6800;
+  const addedRoleCount = Array.isArray(missingRoles) ? missingRoles.length : 0;
+  // Average narrow predefined role grants ~12-35 permissions; estimate conservatively at 25/role
+  const estimatedAddedPerms = Math.max(totalBundlePermissions, addedRoleCount * 25);
+  const avoidedPerms = Math.max(0, EDITOR_APPROX_PERMS - estimatedAddedPerms);
+  const reductionPct = Math.round((avoidedPerms / EDITOR_APPROX_PERMS) * 1000) / 10;
+  return {
+    currentRoleCount,
+    addedRoleCount,
+    afterRoleCount: currentRoleCount + addedRoleCount,
+    estimatedAddedPerms,
+    editorAntiPatternPerms: EDITOR_APPROX_PERMS,
+    avoidedPerms,
+    reductionPct,
+  };
+}

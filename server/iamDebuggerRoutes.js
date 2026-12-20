@@ -2,6 +2,8 @@ import {
   parseGcpPermissionError,
   recommendLeastPrivilegeRole,
   buildRemediationArtifacts,
+  buildCiPreflightGateScript,
+  computeBlastRadiusComparison,
   WORKLOAD_PREFLIGHT_BUNDLES,
 } from './iamDebuggerEngine.js';
 
@@ -360,9 +362,9 @@ export function registerIamDebuggerRoutes(
       ttlMinutes,
     });
 
-    // Optional Multi-Permission Workload Preflight Batch Check
+    // Optional Multi-Permission Workload Preflight Batch Check (supports 1-12 custom or preset permissions)
     const batchPermissions = Array.isArray(req.body?.batchPermissions)
-      ? req.body.batchPermissions.map((p) => String(p || '').trim()).filter(Boolean).slice(0, 8)
+      ? req.body.batchPermissions.map((p) => String(p || '').trim()).filter(Boolean).slice(0, 12)
       : [];
     let batchResults = null;
     if (batchPermissions.length > 0) {
@@ -424,6 +426,16 @@ export function registerIamDebuggerRoutes(
         consolidatedMissingRoles: missingRoles,
         consolidatedFixScript: missingArtifacts.map((a) => a.tempCelCli).join('\n'),
         consolidatedTerraformHcl: missingArtifacts.map((a) => a.terraformHcl).join('\n\n'),
+        ciPreflightScript: buildCiPreflightGateScript({
+          projectId,
+          principal: normalizedPrincipal,
+          permissions: batchPermissions,
+        }),
+        blastRadiusComparison: computeBlastRadiusComparison({
+          currentRoleCount: targetRoles.length,
+          missingRoles,
+          totalBundlePermissions: batchPermissions.length,
+        }),
       };
     }
 
@@ -589,5 +601,109 @@ export function registerIamDebuggerRoutes(
         note: err?.message || 'Unable to query Cloud Audit Logs for 403 denials.',
       });
     }
+  });
+
+  // 4. All-SA Readiness Matrix: Score Every Live Project Service Account Against a Permission Bundle
+  app.post('/api/project/:projectId/iam-debugger/compare-sas', async (req, res) => {
+    const { projectId } = req.params;
+    const { token } = await resolveRequestAuth(req);
+    if (!token) {
+      return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
+    }
+    const permissions = Array.isArray(req.body?.permissions)
+      ? req.body.permissions.map((p) => String(p || '').trim()).filter(Boolean).slice(0, 12)
+      : [];
+    if (permissions.length === 0) {
+      return res.status(400).json({ ok: false, error: 'Provide at least 1 permission to compare Service Accounts.' });
+    }
+
+    const enc = encodeURIComponent(projectId);
+    const [iamRes, saRes] = await Promise.allSettled([
+      gcpFetch(
+        `https://cloudresourcemanager.googleapis.com/v1/projects/${enc}:getIamPolicy`,
+        token,
+        projectId,
+        { method: 'POST', body: {}, timeout: 7000 }
+      ),
+      gcpFetch(
+        `https://iam.googleapis.com/v1/projects/${enc}/serviceAccounts?pageSize=50`,
+        token,
+        projectId,
+        { timeout: 7000 }
+      ),
+    ]);
+
+    const saRoleMap = new Map();
+    if (saRes.status === 'fulfilled' && Array.isArray(saRes.value?.accounts)) {
+      for (const sa of saRes.value.accounts) {
+        if (sa?.email) saRoleMap.set(`serviceAccount:${sa.email}`, new Set());
+      }
+    }
+    if (iamRes.status === 'fulfilled' && Array.isArray(iamRes.value?.bindings)) {
+      for (const b of iamRes.value.bindings) {
+        for (const m of Array.isArray(b.members) ? b.members : []) {
+          if (!m.startsWith('serviceAccount:')) continue;
+          if (!saRoleMap.has(m)) saRoleMap.set(m, new Set());
+          saRoleMap.get(m).add(b.role);
+        }
+      }
+    }
+
+    // Collect unique roles across all SAs and expand each role ONCE in parallel
+    const uniqueRoles = [...new Set([...saRoleMap.values()].flatMap((s) => [...s]))].slice(0, 30);
+    const rolePermMap = new Map();
+    const expanded = await Promise.allSettled(
+      uniqueRoles.map((role) =>
+        gcpFetch(`https://iam.googleapis.com/v1/${role}`, token, projectId, { timeout: 5000 })
+      )
+    );
+    expanded.forEach((r, idx) => {
+      const role = uniqueRoles[idx];
+      if (r.status === 'fulfilled' && Array.isArray(r.value?.includedPermissions)) {
+        rolePermMap.set(role, new Set(r.value.includedPermissions));
+      } else {
+        rolePermMap.set(role, new Set());
+      }
+    });
+
+    const matrix = [...saRoleMap.entries()]
+      .map(([member, roleSet]) => {
+        const roles = [...roleSet];
+        const hasOwner = roles.includes('roles/owner');
+        const permSet = new Set();
+        for (const role of roles) {
+          const rp = rolePermMap.get(role);
+          if (rp) for (const p of rp) permSet.add(p);
+        }
+        const granted = permissions.filter((p) => hasOwner || permSet.has(p));
+        const missing = permissions.filter((p) => !hasOwner && !permSet.has(p));
+        const missingRoles = [
+          ...new Set(missing.map((p) => recommendLeastPrivilegeRole(p).role)),
+        ];
+        return {
+          member,
+          email: member.replace(/^serviceAccount:/, ''),
+          roleCount: roles.length,
+          grantedCount: granted.length,
+          total: permissions.length,
+          readinessPct: Math.round((granted.length / permissions.length) * 100),
+          ready: missing.length === 0,
+          missingPermissions: missing,
+          missingRoles,
+        };
+      })
+      .sort((a, b) => {
+        if (b.readinessPct !== a.readinessPct) return b.readinessPct - a.readinessPct;
+        return a.roleCount - b.roleCount; // prefer narrower / fewer roles on tie
+      });
+
+    return res.json({
+      ok: true,
+      projectId,
+      permissions,
+      totalServiceAccounts: matrix.length,
+      readyCount: matrix.filter((m) => m.ready).length,
+      matrix: matrix.slice(0, 25),
+    });
   });
 }

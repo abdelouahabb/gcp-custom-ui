@@ -168,6 +168,15 @@ test('API contract: iamDebuggerRoutes lists principals & troubleshoots 403 permi
   assert.equal(tRes.json?.input?.permission, 'secretmanager.versions.access');
   assert.equal(tRes.json?.recommendation?.role, 'roles/secretmanager.secretAccessor');
   assert.ok(tRes.json?.remediation?.tempCelCli?.includes('request.time < timestamp('));
+
+  const cmpRes = await req(
+    'POST',
+    `/api/project/${encodeURIComponent(live.projectId)}/iam-debugger/compare-sas`,
+    { permissions: ['storage.objects.get', 'bigquery.jobs.create'] }
+  );
+  assert.equal(cmpRes.status, 200);
+  assert.equal(cmpRes.json?.ok, true);
+  assert.ok(Array.isArray(cmpRes.json?.matrix));
 });
 
 test('API contract: vpcReachabilityRoutes lists endpoints & traces live VPC firewall path', async (t) => {
