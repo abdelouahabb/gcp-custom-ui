@@ -263,12 +263,14 @@ export default function IamWhyDidThisFailDebugger({
     }
   };
 
-  const parseCustomPerms = (raw = customPermsText) =>
-    String(raw || '')
-      .split(/[\n,;]+/)
-      .map((s) => s.trim())
-      .filter((s) => /^[a-z][a-z0-9]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/.test(s))
-      .slice(0, 12);
+  const parseCustomPerms = (raw = customPermsText) => [
+    ...new Set(
+      String(raw || '')
+        .split(/[\n,;]+/)
+        .map((s) => s.trim())
+        .filter((s) => /^[a-z][a-z0-9]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/.test(s))
+    ),
+  ].slice(0, 12);
 
   const getActiveBundlePermissions = () => {
     if (activeBundleId === 'CUSTOM') return parseCustomPerms();
@@ -590,6 +592,7 @@ export default function IamWhyDidThisFailDebugger({
             type="button"
             onClick={() => {
               setActiveBundleId(b.id);
+              setSaMatrix(null);
               setPermission(b.permissions[0]);
               runTroubleshoot({
                 permission: b.permissions[0],
@@ -655,6 +658,7 @@ export default function IamWhyDidThisFailDebugger({
               onClick={() => {
                 const perms = parseCustomPerms();
                 setActiveBundleId('CUSTOM');
+                setSaMatrix(null);
                 setPermission(perms[0]);
                 runTroubleshoot({ permission: perms[0], batchPermissions: perms });
               }}
@@ -993,79 +997,93 @@ export default function IamWhyDidThisFailDebugger({
                     <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
                       Before → After Blast Radius:
                     </span>
-                    <span className="text-zinc-700 dark:text-zinc-300">
-                      <strong>{result.batchResults.blastRadiusComparison.currentRoleCount}</strong> current role(s) +{' '}
-                      <strong>{result.batchResults.blastRadiusComparison.addedRoleCount}</strong> minimal role(s) ={' '}
-                      <strong>{result.batchResults.blastRadiusComparison.afterRoleCount}</strong> total
-                    </span>
+                    {result.batchResults.blastRadiusComparison.addedRoleCount === 0 ? (
+                      <span className="text-zinc-700 dark:text-zinc-300">
+                        Zero new roles needed — principal already satisfies all{' '}
+                        <strong>{result.batchResults.total}</strong> required permissions
+                      </span>
+                    ) : (
+                      <span className="text-zinc-700 dark:text-zinc-300">
+                        <strong>{result.batchResults.blastRadiusComparison.currentRoleCount}</strong> current role(s) +{' '}
+                        <strong>{result.batchResults.blastRadiusComparison.addedRoleCount}</strong> minimal role(s) ={' '}
+                        <strong>{result.batchResults.blastRadiusComparison.afterRoleCount}</strong> total
+                      </span>
+                    )}
                   </div>
                   <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold">
-                    Avoids ~{result.batchResults.blastRadiusComparison.avoidedPerms.toLocaleString()} roles/editor perms (
-                    {result.batchResults.blastRadiusComparison.reductionPct}% smaller blast radius)
+                    {result.batchResults.blastRadiusComparison.addedRoleCount === 0
+                      ? '0% blast-radius increase'
+                      : `Avoids ~${result.batchResults.blastRadiusComparison.avoidedPerms.toLocaleString()} roles/editor perms (${result.batchResults.blastRadiusComparison.reductionPct}% smaller)`}
                   </span>
-                </div>
-              )}
-
-              {/* All-SA Readiness Matrix (Side-by-Side Comparison Across Every Project SA) */}
-              {saMatrix && (
-                <div className="pt-2 border-t border-amber-500/20 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
-                      All-SA Readiness Matrix ({saMatrix.readyCount} / {saMatrix.totalServiceAccounts} Service Accounts Ready)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSaMatrix(null)}
-                      className="text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
-                    >
-                      Close Matrix
-                    </button>
-                  </div>
-                  <div className="space-y-1 max-h-52 overflow-y-auto">
-                    {(saMatrix.matrix || []).map((row) => (
-                      <button
-                        key={row.member}
-                        type="button"
-                        onClick={() => {
-                          setSelectedPrincipal(row.member);
-                          runTroubleshoot({
-                            principal: row.member,
-                            batchPermissions: saMatrix.permissions,
-                          });
-                        }}
-                        className={`w-full text-left flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border text-[11px] cursor-pointer transition-colors ${
-                          row.ready
-                            ? 'border-emerald-500/35 bg-emerald-500/[0.06] hover:border-emerald-500/70'
-                            : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50'
-                        }`}
-                      >
-                        <div className="truncate">
-                          <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{row.email}</code>
-                          <span className="ml-2 text-[10px] text-zinc-500">({row.roleCount} roles)</span>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {row.missingRoles?.length > 0 && (
-                            <span className="text-[10px] text-zinc-500">
-                              Needs: {row.missingRoles.join(', ')}
-                            </span>
-                          )}
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                              row.ready
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                            }`}
-                          >
-                            {row.grantedCount}/{row.total} ({row.readinessPct}%)
-                          </span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
                 </div>
               )}
             </div>
           )}
+
+          {/* All-SA Readiness Matrix (Rendered independently even before running a single trace) */}
+        </div>
+      )}
+
+      {saMatrix && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/[0.05] p-3.5 space-y-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+              All-SA Readiness Matrix ({saMatrix.readyCount} / {saMatrix.totalServiceAccounts} Service Accounts Ready for {saMatrix.permissions?.length || 0} perms)
+            </span>
+            <button
+              type="button"
+              onClick={() => setSaMatrix(null)}
+              className="text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+            >
+              Close Matrix
+            </button>
+          </div>
+          <div className="space-y-1 max-h-56 overflow-y-auto">
+            {(saMatrix.matrix || []).map((row) => (
+              <button
+                key={row.member}
+                type="button"
+                onClick={() => {
+                  setSelectedPrincipal(row.member);
+                  runTroubleshoot({
+                    principal: row.member,
+                    batchPermissions: saMatrix.permissions,
+                  });
+                }}
+                className={`w-full text-left flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+                  row.ready
+                    ? 'border-emerald-500/35 bg-emerald-500/[0.06] hover:border-emerald-500/70'
+                    : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50'
+                }`}
+              >
+                <div className="truncate">
+                  <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{row.email}</code>
+                  <span className="ml-2 text-[10px] text-zinc-500">({row.roleCount} roles)</span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {row.missingRoles?.length > 0 && (
+                    <span className="text-[10px] text-zinc-500">
+                      Needs: {row.missingRoles.join(', ')}
+                    </span>
+                  )}
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      row.ready
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                    }`}
+                  >
+                    {row.grantedCount}/{row.total} ({row.readinessPct}%)
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {result && (
+        <div className="space-y-4 text-xs">
 
           {/* Engine 2: Dual-Engine Gemini 4 Deep Stack-Trace & Hidden-Blocker Analysis */}
           {analysisEngine === 'GEMINI_4' && result.aiAnalysis && (

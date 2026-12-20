@@ -320,10 +320,13 @@ export function buildCiPreflightGateScript({
   principal = '',
   permissions = [],
 }) {
-  const cleanPerms = (Array.isArray(permissions) ? permissions : [])
-    .map((p) => String(p || '').trim())
-    .filter(Boolean)
-    .slice(0, 12);
+  const cleanPerms = [
+    ...new Set(
+      (Array.isArray(permissions) ? permissions : [])
+        .map((p) => String(p || '').trim())
+        .filter(Boolean)
+    ),
+  ].slice(0, 12);
   const permsJson = JSON.stringify(cleanPerms);
   return [
     `#!/usr/bin/env bash`,
@@ -339,7 +342,7 @@ export function buildCiPreflightGateScript({
     `  -H "Content-Type: application/json" \\`,
     `  -d "{\\"permissions\\": \${REQUIRED_JSON}}" \\`,
     `  "https://cloudresourcemanager.googleapis.com/v1/projects/\${PROJECT_ID}:testIamPermissions")"`,
-    `MISSING="$(node -e 'const req = JSON.parse(process.argv[1]); const res = JSON.parse(process.argv[2] || "{}"); const got = new Set(res.permissions || []); const miss = req.filter(p => !got.has(p)); console.log(miss.join("\\n"));' "\${REQUIRED_JSON}" "\${RESPONSE}")"`,
+    `MISSING="$(node -e 'const req = JSON.parse(process.argv[1]); const res = JSON.parse(process.argv[2] || "{}"); if (res.error) { console.error("GCP API Error:", res.error.message || JSON.stringify(res.error)); process.exit(2); } const got = new Set(res.permissions || []); const miss = req.filter(p => !got.has(p)); console.log(miss.join("\\n"));' "\${REQUIRED_JSON}" "\${RESPONSE}")"`,
     `if [ -n "\${MISSING}" ]; then`,
     `  echo "IAM PRE-FLIGHT FAILED in \${PROJECT_ID}. Missing permissions:"`,
     `  echo "\${MISSING}"`,

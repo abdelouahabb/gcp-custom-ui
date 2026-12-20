@@ -362,10 +362,14 @@ export function registerIamDebuggerRoutes(
       ttlMinutes,
     });
 
-    // Optional Multi-Permission Workload Preflight Batch Check (supports 1-12 custom or preset permissions)
-    const batchPermissions = Array.isArray(req.body?.batchPermissions)
-      ? req.body.batchPermissions.map((p) => String(p || '').trim()).filter(Boolean).slice(0, 12)
-      : [];
+    // Optional Multi-Permission Workload Preflight Batch Check (supports 1-12 deduplicated custom or preset permissions)
+    const batchPermissions = [
+      ...new Set(
+        (Array.isArray(req.body?.batchPermissions) ? req.body.batchPermissions : [])
+          .map((p) => String(p || '').trim())
+          .filter(Boolean)
+      ),
+    ].slice(0, 12);
     let batchResults = null;
     if (batchPermissions.length > 0) {
       const expandedPermsSet = new Set();
@@ -610,9 +614,13 @@ export function registerIamDebuggerRoutes(
     if (!token) {
       return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
     }
-    const permissions = Array.isArray(req.body?.permissions)
-      ? req.body.permissions.map((p) => String(p || '').trim()).filter(Boolean).slice(0, 12)
-      : [];
+    const permissions = [
+      ...new Set(
+        (Array.isArray(req.body?.permissions) ? req.body.permissions : [])
+          .map((p) => String(p || '').trim())
+          .filter(Boolean)
+      ),
+    ].slice(0, 12);
     if (permissions.length === 0) {
       return res.status(400).json({ ok: false, error: 'Provide at least 1 permission to compare Service Accounts.' });
     }
