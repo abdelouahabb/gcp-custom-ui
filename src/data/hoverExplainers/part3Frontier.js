@@ -4448,6 +4448,26 @@ export const part3Frontier = {
     gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
+  INNOV_TF_SHIELD_TOGGLE_GUIDE: {
+    badge: 'HCSEC-2026-64 GUIDE',
+    title: 'Toggle Terraform Zero-Trust & Sovereign State Shield Guide',
+    whatItDoes:
+      'Explains the December 2026 HCSEC-2026-64 HashiCorp CI & HCP Terraform SaaS incident and how Sovereign GCS state, exact provider pinning, and keyless WIF neutralize the blast radius.',
+    enterpriseValue:
+      'Gives platform and security teams an actionable zero-panic playbook for Terraform.',
+    gcpApis: 'Client-side UI guide',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_TF_SHIELD_RUN_BTN: {
+    badge: 'LIVE ZERO-TRUST AUDIT',
+    title: 'Run Live GCP Terraform State, SA Key & HCL Supply-Chain Audit',
+    whatItDoes:
+      'Scans live GCS state buckets (UBLA/PAP/Versioning/CMEK), static Service Account JSON keys, Workload Identity Pools, 30-day Terraform audit log runners, and 10 shift-left HCL rules, then compiles Sovereign GCS + WIF + SCC CI artifacts.',
+    enterpriseValue:
+      'Eliminates HCP SaaS lock-in, static key exposure, and floating provider supply-chain risks.',
+    gcpApis: 'POST /api/project/:id/innovation/terraform-zero-trust',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',

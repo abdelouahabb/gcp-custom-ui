@@ -157,13 +157,13 @@ export default function LiveEstateArchitectureCanvas({
     if (!blocks.length) return;
     const header = [
       `# CloudPulse Live Estate Architecture Blueprint (main.tf)`,
-      `# Project: ${projectId} | Exported Nodes: ${blocks.length}`,
+      `# Project: ${projectId} | Exported Nodes: ${blocks.length} | Post-HCSEC-2026-64 Exact-Pinned`,
       `terraform {`,
-      `  required_version = ">= 1.5.0"`,
+      `  required_version = "= 1.10.5"`,
       `  required_providers {`,
       `    google = {`,
       `      source  = "hashicorp/google"`,
-      `      version = "~> 6.0"`,
+      `      version = "= 6.14.0"`,
       `    }`,
       `  }`,
       `}`,

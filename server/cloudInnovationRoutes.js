@@ -707,4 +707,445 @@ export function registerCloudInnovationRoutes(app, { resolveRequestAuth, gcpFetc
       links,
     });
   });
+
+  // ==========================================================================
+  // 4. HCSEC-2026-64 TERRAFORM ZERO-TRUST & SOVEREIGN STATE SHIELD
+  // ==========================================================================
+  app.post('/api/project/:projectId/innovation/terraform-zero-trust', async (req, res) => {
+    const { projectId } = req.params;
+    const { token } = await resolveRequestAuth(req);
+    if (!token) {
+      return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
+    }
+
+    const enc = encodeURIComponent(projectId);
+    const start30dIso = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
+
+    const [gcsRes, saRes, wifRes, tfAuditRes, snap] = await Promise.all([
+      gcpFetch(
+        `https://storage.googleapis.com/storage/v1/b?project=${enc}&maxResults=100`,
+        token,
+        projectId,
+        { timeout: 7000 }
+      ).catch(() => ({ items: [] })),
+      gcpFetch(
+        `https://iam.googleapis.com/v1/projects/${enc}/serviceAccounts?pageSize=50`,
+        token,
+        projectId,
+        { timeout: 7000 }
+      ).catch(() => ({ accounts: [] })),
+      gcpFetch(
+        `https://iam.googleapis.com/v1/projects/${enc}/locations/global/workloadIdentityPools`,
+        token,
+        projectId,
+        { timeout: 7000 }
+      ).catch(() => ({ workloadIdentityPools: [] })),
+      gcpFetch(
+        'https://logging.googleapis.com/v2/entries:list',
+        token,
+        projectId,
+        {
+          method: 'POST',
+          timeout: 8000,
+          body: {
+            resourceNames: [`projects/${projectId}`],
+            filter: `logName="projects/${projectId}/logs/cloudaudit.googleapis.com%2Factivity" AND timestamp>="${start30dIso}" AND protoPayload.requestMetadata.callerSuppliedUserAgent=~"(Terraform|OpenTofu|HashiCorp)"`,
+            orderBy: 'timestamp desc',
+            pageSize: 40,
+          },
+        }
+      ).catch(() => ({ entries: [] })),
+      fetchProjectPostureSnapshot(projectId, token, gcpFetch),
+    ]);
+
+    // 1. Inspect GCS buckets + probe up to 5 buckets for *.tfstate objects
+    const rawBuckets = Array.isArray(gcsRes?.items) ? gcsRes.items : [];
+    const probeBuckets = rawBuckets.slice(0, 5);
+    const probedObjects = await Promise.allSettled(
+      probeBuckets.map((b) =>
+        gcpFetch(
+          `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(b.name)}/o?maxResults=40`,
+          token,
+          projectId,
+          { timeout: 5000 }
+        )
+      )
+    );
+    const stateObjectsByBucket = new Map();
+    probedObjects.forEach((r, idx) => {
+      if (r.status === 'fulfilled' && Array.isArray(r.value?.items)) {
+        const tfFiles = r.value.items
+          .map((o) => o.name)
+          .filter((name) => /\.tfstate(\.backup)?$/i.test(String(name || '')));
+        if (tfFiles.length > 0) {
+          stateObjectsByBucket.set(probeBuckets[idx].name, tfFiles);
+        }
+      }
+    });
+
+    const buckets = rawBuckets.map((b) => {
+      const ubla = Boolean(b.iamConfiguration?.uniformBucketLevelAccess?.enabled);
+      const pap = b.iamConfiguration?.publicAccessPrevention || 'inherited';
+      const versioning = Boolean(b.versioning?.enabled);
+      const cmek = Boolean(b.encryption?.defaultKmsKeyName);
+      const tfStateFiles = stateObjectsByBucket.get(b.name) || [];
+      const isStateBucket =
+        tfStateFiles.length > 0 || /tfstate|terraform|iac-state|state/i.test(String(b.name || ''));
+      const gaps = [];
+      if (!ubla) gaps.push('UBLA disabled');
+      if (pap !== 'enforced') gaps.push(`PAP=${pap}`);
+      if (!versioning) gaps.push('Versioning off');
+      if (!cmek) gaps.push('Google-managed key (no CMEK)');
+      return {
+        name: b.name,
+        location: b.location || 'US',
+        ubla,
+        pap,
+        versioning,
+        cmek,
+        isStateBucket,
+        tfStateFiles,
+        gaps,
+        hardenCli: `gcloud storage buckets update gs://${b.name} --uniform-bucket-level-access --public-access-prevention --versioning --project=${projectId} --quiet`,
+      };
+    });
+
+    // 2. Scan User-Managed Static SA JSON Keys (HCSEC-2026-64 top credential exposure vector)
+    const accounts = Array.isArray(saRes?.accounts) ? saRes.accounts.slice(0, 15) : [];
+    const keyResults = await Promise.allSettled(
+      accounts.map((sa) =>
+        gcpFetch(
+          `https://iam.googleapis.com/v1/projects/${enc}/serviceAccounts/${encodeURIComponent(sa.email)}/keys?keyTypes=USER_MANAGED`,
+          token,
+          projectId,
+          { timeout: 5000 }
+        )
+      )
+    );
+    const staticSaKeys = [];
+    const nowMs = Date.now();
+    keyResults.forEach((r, idx) => {
+      if (r.status === 'fulfilled' && Array.isArray(r.value?.keys)) {
+        const saEmail = accounts[idx].email;
+        for (const k of r.value.keys) {
+          const keyId = String(k.name || '').split('/').pop();
+          const createdMs = k.validAfterTime ? Date.parse(k.validAfterTime) : nowMs;
+          const ageDays = Math.max(0, Math.floor((nowMs - createdMs) / 86400000));
+          staticSaKeys.push({
+            serviceAccount: saEmail,
+            keyId,
+            disabled: Boolean(k.disabled),
+            validAfterTime: k.validAfterTime || '',
+            validBeforeTime: k.validBeforeTime || '',
+            ageDays,
+            disableCli: `gcloud iam service-accounts keys disable ${keyId} --iam-account=${saEmail} --project=${projectId} --quiet`,
+          });
+        }
+      }
+    });
+
+    // 3. Workload Identity Pools (Keyless OIDC federation)
+    const wifPools = (Array.isArray(wifRes?.workloadIdentityPools) ? wifRes.workloadIdentityPools : [])
+      .filter((p) => p.state !== 'DELETED')
+      .map((p) => ({
+        name: String(p.name || '').split('/').pop(),
+        displayName: p.displayName || String(p.name || '').split('/').pop(),
+        state: p.state || 'ACTIVE',
+        disabled: Boolean(p.disabled),
+      }));
+
+    // 4. Live 30-Day Terraform / OpenTofu Audit Log Runner Activity
+    const terraformRunners = (Array.isArray(tfAuditRes?.entries) ? tfAuditRes.entries : []).map((e) => ({
+      timestamp: e.timestamp || '',
+      principal: e.protoPayload?.authenticationInfo?.principalEmail || 'unknown',
+      userAgent: e.protoPayload?.requestMetadata?.callerSuppliedUserAgent || 'Terraform',
+      methodName: e.protoPayload?.methodName || '',
+      resourceName: String(e.protoPayload?.resourceName || ''),
+    }));
+
+    // 5. Shift-Left HCL Supply-Chain & GCP Security Scanner
+    let hclText = String(req.body?.hclText || '').trim();
+    let hclSource = 'USER_PROVIDED';
+    if (!hclText) {
+      hclSource = 'LIVE_PROJECT_SYNTHESIS';
+      const st = snap.state;
+      const lines = [
+        `terraform {`,
+        `  required_version = "= 1.10.5"`,
+        `  required_providers {`,
+        `    google = {`,
+        `      source  = "hashicorp/google"`,
+        `      version = "= 6.14.0"`,
+        `    }`,
+        `  }`,
+        `  backend "gcs" {`,
+        `    bucket = "${projectId}-tfstate-sovereign"`,
+        `    prefix = "terraform/state"`,
+        `  }`,
+        `}`,
+        ``,
+      ];
+      st.buckets.slice(0, 3).forEach((b) => {
+        lines.push(
+          `resource "google_storage_bucket" "${sanitizeTfId(b.name)}" {`,
+          `  name                        = "${b.name}"`,
+          `  location                    = "${b.location}"`,
+          `  uniform_bucket_level_access = ${b.ubla ? 'true' : 'false'}`,
+          `  public_access_prevention    = "${b.pap === 'enforced' ? 'enforced' : 'inherited'}"`,
+          `}`,
+          ``
+        );
+      });
+      st.firewalls.slice(0, 3).forEach((fw) => {
+        lines.push(
+          `resource "google_compute_firewall" "${sanitizeTfId(fw.name)}" {`,
+          `  name          = "${fw.name}"`,
+          `  network       = "${fw.network || 'default'}"`,
+          `  direction     = "${fw.direction}"`,
+          `  source_ranges = ${JSON.stringify(fw.sourceRanges)}`,
+          `}`,
+          ``
+        );
+      });
+      st.iamBindings
+        .filter((b) => b.role === 'roles/owner' || b.role === 'roles/editor')
+        .slice(0, 3)
+        .forEach((b, i) => {
+          lines.push(
+            `resource "google_project_iam_member" "priv_${i}" {`,
+            `  project = "${projectId}"`,
+            `  role    = "${b.role}"`,
+            `  member  = "${b.member}"`,
+            `}`,
+            ``
+          );
+        });
+      hclText = lines.join('\n');
+    }
+
+    const hclFindings = [];
+    const addFinding = (id, severity, category, title, detail, fixHint) => {
+      hclFindings.push({ id, severity, category, title, detail, fixHint });
+    };
+
+    if (/\bcloud\s*\{/.test(hclText) || /backend\s+"remote"/.test(hclText)) {
+      addFinding(
+        'HCSEC_HCP_CLOUD_BLOCK',
+        'CRITICAL',
+        'SUPPLY_CHAIN_HCSEC_2026_64',
+        'Hosted HCP Terraform SaaS Block Detected (cloud {} / backend "remote")',
+        'Centralizes plaintext .tfstate and cloud credentials in a hosted SaaS platform (direct HCSEC-2026-64 blast-radius vector).',
+        'Migrate to a Sovereign self-hosted GCS backend with UBLA + PAP + Versioning + CMEK and keyless Workload Identity Federation.'
+      );
+    }
+    const floatingProviders = hclText.match(/version\s*=\s*"\s*(~>|>=|>)\s*[0-9][^"]*"/g) || [];
+    if (floatingProviders.length > 0) {
+      addFinding(
+        'HCSEC_FLOATING_PROVIDER_VERSION',
+        'HIGH',
+        'SUPPLY_CHAIN_HCSEC_2026_64',
+        `Floating Provider Constraint Detected (${floatingProviders[0]})`,
+        'Floating version constraints (~>, >=) can automatically pull unverified upstream provider releases during terraform init.',
+        'Pin exact provider versions (e.g. version = "= 6.14.0") and commit .terraform.lock.hcl with terraform init -lockfile=readonly in CI.'
+      );
+    }
+    if (/(private_key|AIza[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{20,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----)/i.test(hclText)) {
+      addFinding(
+        'HCSEC_HARDCODED_SECRET',
+        'CRITICAL',
+        'SECRET_HYGIENE',
+        'Hardcoded Secret, API Key, or Private Key Material in HCL',
+        'Plaintext credentials in .tf files are persisted directly into .tfstate and Git history.',
+        'Move credentials to Google Cloud Secret Manager and reference them ephemerally via data "google_secret_manager_secret_version" or WIF.'
+      );
+    }
+    if (/google_compute_firewall/.test(hclText) && /0\.0\.0\.0\/0/.test(hclText)) {
+      addFinding(
+        'GCP_OPEN_FIREWALL_0000',
+        'CRITICAL',
+        'NETWORK_PERIMETER',
+        'Unrestricted 0.0.0.0/0 VPC Ingress Rule in Terraform',
+        'Exposes compute workloads directly to the public internet.',
+        'Restrict source_ranges to Identity-Aware Proxy (35.235.240.0/20) or private VPC CIDRs.'
+      );
+    }
+    if (/roles\/(owner|editor)/.test(hclText)) {
+      addFinding(
+        'GCP_STANDING_OWNER_EDITOR',
+        'HIGH',
+        'IAM_ZERO_TRUST',
+        'Standing Primitive Role (roles/owner or roles/editor) Declared in HCL',
+        'Primitive roles grant broad mutation rights across the project and amplify IaC runner compromise.',
+        'Replace with least-privilege predefined roles or Privileged Access Manager (PAM) JIT grants.'
+      );
+    }
+    if (/allUsers|allAuthenticatedUsers/.test(hclText)) {
+      addFinding(
+        'GCP_PUBLIC_ALLUSERS_IAM',
+        'CRITICAL',
+        'IAM_ZERO_TRUST',
+        'Public IAM Principal (allUsers / allAuthenticatedUsers) in HCL',
+        'Makes the target resource publicly accessible on the internet.',
+        'Remove allUsers/allAuthenticatedUsers and gate access via Identity-Aware Proxy or specific principals.'
+      );
+    }
+    if (/google_storage_bucket/.test(hclText) && /uniform_bucket_level_access\s*=\s*false/.test(hclText)) {
+      addFinding(
+        'GCP_GCS_NO_UBLA',
+        'HIGH',
+        'STATE_AND_STORAGE',
+        'GCS Bucket Has Uniform Bucket-Level Access Disabled',
+        'Legacy object ACLs bypass centralized IAM policies.',
+        'Set uniform_bucket_level_access = true on every google_storage_bucket resource.'
+      );
+    }
+    if (/google_storage_bucket/.test(hclText) && !/public_access_prevention\s*=\s*"enforced"/.test(hclText)) {
+      addFinding(
+        'GCP_GCS_NO_PAP',
+        'MEDIUM',
+        'STATE_AND_STORAGE',
+        'GCS Bucket Missing public_access_prevention = "enforced"',
+        'Without enforced Public Access Prevention, accidental allUsers grants can expose bucket objects.',
+        'Add public_access_prevention = "enforced" to your google_storage_bucket block.'
+      );
+    }
+    if (/google_sql_database_instance/.test(hclText) && /ipv4_enabled\s*=\s*true/.test(hclText)) {
+      addFinding(
+        'GCP_SQL_PUBLIC_IP',
+        'HIGH',
+        'DATA_PERIMETER',
+        'Cloud SQL Instance Configured with Public IPv4',
+        'Publicly addressable databases increase brute-force and credential-stuffing exposure.',
+        'Set ipv4_enabled = false and connect via Private Service Connect / Cloud SQL Auth Proxy.'
+      );
+    }
+    if (/INGRESS_TRAFFIC_ALL/.test(hclText)) {
+      addFinding(
+        'GCP_CLOUD_RUN_PUBLIC_INGRESS',
+        'LOW',
+        'RUNTIME_PERIMETER',
+        'Cloud Run Service Allows All Public Ingress (INGRESS_TRAFFIC_ALL)',
+        'Verify whether this service requires unauthenticated public traffic or should be internal-only.',
+        'Use INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER or INGRESS_TRAFFIC_INTERNAL_ONLY for internal APIs.'
+      );
+    }
+
+    const activeStaticKeys = staticSaKeys.filter((k) => !k.disabled);
+    const stateBuckets = buckets.filter((b) => b.isStateBucket);
+    const riskyStateBuckets = stateBuckets.filter((b) => !b.ubla || b.pap !== 'enforced' || !b.versioning);
+
+    const zeroTrustScore = Math.max(
+      15,
+      100 -
+        Math.min(30, activeStaticKeys.length * 10) -
+        Math.min(20, riskyStateBuckets.length * 10) -
+        (wifPools.length === 0 ? 15 : 0) -
+        Math.min(35, hclFindings.filter((f) => f.severity === 'CRITICAL').length * 15 + hclFindings.filter((f) => f.severity === 'HIGH').length * 8)
+    );
+
+    const sovereignBucketName = `${projectId}-tfstate-sovereign`;
+    const sovereignBackendTf = [
+      `# Sovereign Zero-Trust Terraform Configuration (Post-HCSEC-2026-64 Hardened)`,
+      `# - No hosted HCP SaaS state dependency`,
+      `# - Exact-pinned Terraform & Google Provider versions (pair with .terraform.lock.hcl)`,
+      `terraform {`,
+      `  required_version = "= 1.10.5"`,
+      `  required_providers {`,
+      `    google = {`,
+      `      source  = "hashicorp/google"`,
+      `      version = "= 6.14.0"`,
+      `    }`,
+      `  }`,
+      `  backend "gcs" {`,
+      `    bucket = "${sovereignBucketName}"`,
+      `    prefix = "terraform/state"`,
+      `  }`,
+      `}`,
+      ``,
+      `provider "google" {`,
+      `  project = "${projectId}"`,
+      `}`,
+    ].join('\n');
+
+    const hardeningScriptSh = [
+      `#!/usr/bin/env bash`,
+      `# CloudPulse HCSEC-2026-64 Sovereign Terraform Zero-Trust Hardening Script`,
+      `# Project: ${projectId}`,
+      `set -euo pipefail`,
+      ``,
+      `# 1. Create & Harden Sovereign GCS State Bucket (UBLA + PAP + Versioning)`,
+      `gcloud storage buckets create gs://${sovereignBucketName} --project=${projectId} --location=US --uniform-bucket-level-access --public-access-prevention --quiet || true`,
+      `gcloud storage buckets update gs://${sovereignBucketName} --uniform-bucket-level-access --public-access-prevention --versioning --project=${projectId} --quiet`,
+      ``,
+      `# 2. Provision Keyless Workload Identity Pool (Eliminates Static SA JSON Keys)`,
+      `gcloud iam workload-identity-pools create tf-ci-pool --project=${projectId} --location=global --display-name="Terraform Zero-Trust CI Pool" --quiet || true`,
+      ``,
+      `# 3. Run Shift-Left Plan Lockfile Verification & SCC IaC Validation`,
+      `# terraform init -lockfile=readonly`,
+      `# terraform plan -out=tfplan.binary && terraform show -json tfplan.binary > tfplan.json`,
+      `# gcloud scc iac-validation-reports create --parent=organizations/YOUR_ORG_ID/locations/global --tf-plan-file=tfplan.json`,
+    ].join('\n');
+
+    const githubActionsYaml = [
+      `name: Sovereign Terraform Zero-Trust & SCC IaC Gate`,
+      `on: [pull_request]`,
+      `permissions:`,
+      `  contents: read`,
+      `  id-token: write`,
+      `  security-events: write`,
+      `jobs:`,
+      `  terraform-zero-trust:`,
+      `    runs-on: ubuntu-latest`,
+      `    steps:`,
+      `      - uses: actions/checkout@v4`,
+      `      - uses: google-github-actions/auth@v2`,
+      `        with:`,
+      `          workload_identity_provider: projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/tf-ci-pool/providers/github`,
+      `          service_account: tf-ci-runner@${projectId}.iam.gserviceaccount.com`,
+      `      - uses: hashicorp/setup-terraform@v3`,
+      `        with:`,
+      `          terraform_version: "1.10.5"`,
+      `      - name: Lockfile-Verified Init & Plan`,
+      `        run: |`,
+      `          terraform init -lockfile=readonly`,
+      `          terraform plan -out=tfplan.binary`,
+      `          terraform show -json tfplan.binary > tfplan.json`,
+      `      - name: Google Cloud SCC IaC Validation`,
+      `        uses: google-github-actions/analyze-code-security-scc@v0`,
+      `        with:`,
+      `          organization_id: \${{ vars.GCP_ORG_ID }}`,
+      `          scan_type: IAC`,
+      `          scan_file_ref: tfplan.json`,
+    ].join('\n');
+
+    return res.json({
+      ok: true,
+      projectId,
+      advisoryId: 'HCSEC-2026-64',
+      scannedAt: new Date().toISOString(),
+      zeroTrustScore,
+      summary: {
+        totalBuckets: buckets.length,
+        stateBucketsCount: stateBuckets.length,
+        riskyStateBucketsCount: riskyStateBuckets.length,
+        staticSaKeysCount: activeStaticKeys.length,
+        wifPoolsCount: wifPools.length,
+        terraformRunners30d: terraformRunners.length,
+        hclFindingsCount: hclFindings.length,
+        hclCriticalCount: hclFindings.filter((f) => f.severity === 'CRITICAL').length,
+      },
+      buckets,
+      staticSaKeys,
+      wifPools,
+      terraformRunners,
+      hclSource,
+      hclAnalyzed: hclText,
+      hclFindings,
+      artifacts: {
+        sovereignBackendTf,
+        hardeningScriptSh,
+        githubActionsYaml,
+      },
+    });
+  });
 }

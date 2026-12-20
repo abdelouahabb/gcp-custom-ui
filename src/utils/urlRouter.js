@@ -207,6 +207,7 @@ const SUBTAB_SHORT_SLUGS = {
     KILL_CHAINS: '',
     PURPLE_ARENA: 'purple-arena',
     CUSTOM_DETECTORS: 'custom-detectors',
+    TERRAFORM_ZERO_TRUST: 'terraform-security',
   },
   SOVEREIGN_STUDIO: {
     IAM_SURGEON: '',

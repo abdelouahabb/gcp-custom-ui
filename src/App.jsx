@@ -690,6 +690,7 @@ function CloudPulseCockpit() {
     FLEET_MATRIX: 'Multi-Project Fleet Command Matrix',
     PURPLE_ARENA: 'Red vs. Blue Purple-Team Arena',
     CUSTOM_DETECTORS: 'Custom Security & AI Agent Detector Studio',
+    TERRAFORM_ZERO_TRUST: 'Terraform Zero-Trust & Sovereign State Shield (HCSEC-2026-64)',
     CLOUD_TIME_MACHINE: '9-Domain Cloud Time-Machine & Audit git blame',
     WHAT_IF_BLAST_RADIUS: 'What-If Blast-Radius Simulator',
     LIVE_FLIGHT_RECORDER: 'Live Flight Recorder & Cloud Monitoring Metrics',

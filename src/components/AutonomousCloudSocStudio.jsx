@@ -31,6 +31,7 @@ import { useSharedGeminiModels } from './ZeroSniffingWebCryptoEnclaveBar';
 
 const FrontierOpsStudio = lazy(() => import('./FrontierOpsStudio'));
 const CustomAgentDetectorStudio = lazy(() => import('./CustomAgentDetectorStudio'));
+const TerraformZeroTrustShield = lazy(() => import('./TerraformZeroTrustShield'));
 
 const SOC_PILLARS = [
   {
@@ -53,6 +54,13 @@ const SOC_PILLARS = [
     title: 'Custom Agent Detectors & Backtest',
     subtitle: 'Live AI Agent Rules + 30-Day Audit Log Backtester',
     icon: Sparkles,
+  },
+  {
+    id: 'TERRAFORM_ZERO_TRUST',
+    step: '04',
+    title: 'Terraform Zero-Trust Shield',
+    subtitle: 'HCSEC-2026-64 State Audit, HCL Scanner & Sovereign WIF',
+    icon: Lock,
   },
   {
     id: 'TOXIC_GRAPH',
@@ -6990,6 +6998,22 @@ Format your response with clear Markdown headings:${
           }
         >
           <CustomAgentDetectorStudio
+            projectId={projectId}
+            onRunInShell={onRunInShell}
+            onShowToast={onShowToast}
+            onShowError={onShowError}
+          />
+        </Suspense>
+      )}
+      {activePillar === 'TERRAFORM_ZERO_TRUST' && (
+        <Suspense
+          fallback={
+            <div className="p-6 text-xs text-zinc-500 animate-pulse">
+              Loading Terraform Zero-Trust &amp; Sovereign State Shield...
+            </div>
+          }
+        >
+          <TerraformZeroTrustShield
             projectId={projectId}
             onRunInShell={onRunInShell}
             onShowToast={onShowToast}
