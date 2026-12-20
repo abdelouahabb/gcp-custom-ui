@@ -266,7 +266,14 @@ export function buildVpcRemediation({
   winningRule = null,
 }) {
   const netShort = normalizeNetworkShort(network);
-  const srcCidr = String(sourceIp || '').includes('/') ? sourceIp : `${sourceIp}/32`;
+  const SENSITIVE_PORTS = new Set([22, 3389, 5432, 3306, 6379, 27017, 1433]);
+  const rawSrcCidr = String(sourceIp || '').includes('/') ? sourceIp : `${sourceIp}/32`;
+  const hardenedFromOpenInternet =
+    direction === 'INGRESS' &&
+    rawSrcCidr === '0.0.0.0/0' &&
+    SENSITIVE_PORTS.has(Number(port));
+  // Never emit a 0.0.0.0/0 firewall rule for SSH/RDP/DB ports — harden automatically to IAP 35.235.240.0/20
+  const srcCidr = hardenedFromOpenInternet ? '35.235.240.0/20' : rawSrcCidr;
   const dstCidr = String(destIp || '').includes('/') ? destIp : `${destIp}/32`;
   const protoPort = String(protocol).toLowerCase() === 'icmp' ? 'icmp' : `${String(protocol).toLowerCase()}:${port}`;
   const targetPriority =
@@ -312,6 +319,8 @@ export function buildVpcRemediation({
   return {
     ruleName,
     priority: targetPriority,
+    hardenedFromOpenInternet,
+    effectiveSourceCidr: srcCidr,
     gcloudCli,
     connectivityTestCli,
     terraformHcl,

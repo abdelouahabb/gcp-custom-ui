@@ -12,6 +12,7 @@ import {
   Copy,
   Download,
   ArrowRight,
+  ArrowLeftRight,
   FileCode2,
   Route,
   CheckCircle2,
@@ -92,6 +93,7 @@ export default function VpcReachabilityDebugger({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [showGuide, setShowGuide] = useState(false);
+  const [activeHopIdx, setActiveHopIdx] = useState(null);
 
   const loadEndpoints = useCallback(async () => {
     if (!projectId) return;
@@ -121,8 +123,22 @@ export default function VpcReachabilityDebugger({
   }, [projectId]);
 
   useEffect(() => {
+    setResult(null);
+    setActiveHopIdx(null);
     loadEndpoints();
   }, [loadEndpoints]);
+
+  const swapEndpoints = () => {
+    const prevSrc = sourceIp;
+    const prevDst = destIp;
+    const prevSrcTags = sourceTags;
+    const prevDstTags = destTags;
+    setSourceIp(prevDst);
+    setDestIp(prevSrc);
+    setSourceTags(prevDstTags);
+    setDestTags(prevSrcTags);
+    setCheckEgress(true);
+  };
 
   const runTrace = async (overrides = {}) => {
     if (!projectId) return;
@@ -433,10 +449,56 @@ export default function VpcReachabilityDebugger({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
           <div className="md:col-span-4">
             <label className="block text-[10px] font-bold text-zinc-500 mb-1">
-              Pick Live Target Endpoint ({endpoints.length} discovered)
+              Quick-Fill Source (IAP / Internet / Live VM)
+            </label>
+            <select
+              value=""
+              onChange={(e) => {
+                const v = e.target.value;
+                if (!v) return;
+                if (v === '__IAP__') {
+                  setSourceIp('35.235.240.0/20');
+                  setSourceTags('');
+                  setCheckEgress(false);
+                  return;
+                }
+                if (v === '__HC__') {
+                  setSourceIp('35.191.0.0/16');
+                  setSourceTags('');
+                  setCheckEgress(false);
+                  return;
+                }
+                if (v === '__INET__') {
+                  setSourceIp('0.0.0.0/0');
+                  setSourceTags('');
+                  setCheckEgress(false);
+                  return;
+                }
+                const ep = endpoints.find((x) => x.id === v);
+                if (!ep) return;
+                setSourceIp(ep.ip);
+                setSourceTags((ep.tags || []).join(', '));
+                setCheckEgress(true);
+              }}
+              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+            >
+              <option value="">-- Fill source from preset or live VM --</option>
+              <option value="__IAP__">[GCP IAP] Identity-Aware Proxy (35.235.240.0/20)</option>
+              <option value="__HC__">[GCP LB] Cloud Load Balancer Health Checks (35.191.0.0/16)</option>
+              <option value="__INET__">[External] Public Internet (0.0.0.0/0)</option>
+              {endpoints.map((ep) => (
+                <option key={`src-${ep.id}`} value={ep.id}>
+                  [{ep.kind}] {ep.label} · vpc:{ep.network}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="md:col-span-4">
+            <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+              Quick-Fill Target ({endpoints.length} live discovered)
             </label>
             <select
               value=""
@@ -457,25 +519,18 @@ export default function VpcReachabilityDebugger({
               ))}
             </select>
           </div>
-          <div className="md:col-span-3">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Source Tags (Optional)</label>
-            <input
-              value={sourceTags}
-              onChange={(e) => setSourceTags(e.target.value)}
-              placeholder="web-tier, app"
-              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
-            />
+          <div className="md:col-span-2">
+            <button
+              type="button"
+              onClick={swapEndpoints}
+              title="Swap Source and Target to test reverse packet path"
+              className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5 text-amber-500" />
+              <span>Swap A ↔ B</span>
+            </button>
           </div>
-          <div className="md:col-span-3">
-            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Target Tags (Optional)</label>
-            <input
-              value={destTags}
-              onChange={(e) => setDestTags(e.target.value)}
-              placeholder="db-tier, ssh-allowed"
-              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
-            />
-          </div>
-          <div className="md:col-span-2 pt-4">
+          <div className="md:col-span-2 pb-1">
             <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer">
               <input
                 type="checkbox"
@@ -485,6 +540,27 @@ export default function VpcReachabilityDebugger({
               />
               <span>Evaluate Egress</span>
             </label>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div>
+            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Source Network Tags (Optional)</label>
+            <input
+              value={sourceTags}
+              onChange={(e) => setSourceTags(e.target.value)}
+              placeholder="web-tier, app"
+              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] font-bold text-zinc-500 mb-1">Target Network Tags (Optional)</label>
+            <input
+              value={destTags}
+              onChange={(e) => setDestTags(e.target.value)}
+              placeholder="db-tier, ssh-allowed"
+              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+            />
           </div>
         </div>
       </div>
@@ -520,17 +596,23 @@ export default function VpcReachabilityDebugger({
             </div>
           </div>
 
-          {/* 3-Hop Packet Trace Cards */}
+          {/* 3-Hop Interactive Packet Trace Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             {(result.hops || []).map((hop, idx) => {
               const ok = hop.status === 'ALLOW' || hop.status === 'ROUTED' || hop.status === 'SKIPPED';
+              const isSelected = activeHopIdx === idx;
               return (
-                <div
+                <button
                   key={idx}
-                  className={`p-3 rounded-xl border space-y-1 ${
-                    ok
-                      ? 'border-emerald-500/35 bg-emerald-500/[0.04]'
-                      : 'border-red-500/40 bg-red-500/[0.06]'
+                  type="button"
+                  onClick={() => setActiveHopIdx((prev) => (prev === idx ? null : idx))}
+                  title="Click to inspect all matching & shadowed rules for this hop"
+                  className={`text-left p-3 rounded-xl border space-y-1 cursor-pointer transition-all ${
+                    isSelected
+                      ? 'border-amber-500 ring-1 ring-amber-500/40 bg-amber-500/[0.08]'
+                      : ok
+                        ? 'border-emerald-500/35 bg-emerald-500/[0.04] hover:border-emerald-500/60'
+                        : 'border-red-500/40 bg-red-500/[0.06] hover:border-red-500/70'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -550,10 +632,76 @@ export default function VpcReachabilityDebugger({
                     {hop.rule}
                   </div>
                   <div className="text-[10.5px] text-zinc-500">{hop.detail}</div>
-                </div>
+                </button>
               );
             })}
           </div>
+
+          {/* Matched & Shadowed Firewall Rules X-Ray Drawer */}
+          {activeHopIdx !== null && (
+            <div className="p-3 rounded-xl border border-amber-500/35 bg-zinc-50/80 dark:bg-zinc-900/60 space-y-1.5 text-[11px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                  Hop X-Ray · {result.hops?.[activeHopIdx]?.stage}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveHopIdx(null)}
+                  className="text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+              {activeHopIdx === 1 ? (
+                <div className="text-zinc-700 dark:text-zinc-300">
+                  {result.route?.winningRoute ? (
+                    <>
+                      Winning longest-prefix route: <code className="font-mono font-bold">{result.route.winningRoute.name}</code>{' '}
+                      (<code className="font-mono">{result.route.winningRoute.destRange}</code> → {result.route.winningRoute.nextHop}, priority {result.route.winningRoute.priority}; {result.route.candidateCount} matching route(s)).
+                    </>
+                  ) : (
+                    'No matching VPC route found for this destination CIDR.'
+                  )}
+                </div>
+              ) : (() => {
+                const dirObj = activeHopIdx === 0 ? result.egress : result.ingress;
+                const matches = Array.isArray(dirObj?.matchingRules) ? dirObj.matchingRules : [];
+                return matches.length === 0 ? (
+                  <div className="text-zinc-600 dark:text-zinc-400">
+                    No explicit firewall rule matched — fell through to GCP implied priority 65535 rule (<code className="font-mono">{dirObj?.winningRule?.name}</code>).
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    {matches.map((m, i) => (
+                      <div
+                        key={m.name}
+                        className={`flex flex-wrap items-center justify-between gap-2 p-1.5 rounded border ${
+                          i === 0
+                            ? 'border-amber-500/45 bg-amber-500/10'
+                            : 'border-zinc-200 dark:border-zinc-800 opacity-75'
+                        }`}
+                      >
+                        <div>
+                          <span className="font-extrabold mr-1.5">{i === 0 ? '[WINNER]' : '[SHADOWED]'}</span>
+                          <code className="font-mono font-bold">{m.name}</code>
+                          <span className="ml-1.5 text-[10px] text-zinc-500">priority {m.priority}</span>
+                        </div>
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${
+                            m.action === 'ALLOW'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-red-500/15 text-red-700 dark:text-red-300'
+                          }`}
+                        >
+                          {m.action}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
 
           {/* Engine 2 Gemini 4 Network Trap Analysis */}
           {analysisEngine === 'GEMINI_4' && result.aiAnalysis && (
@@ -586,15 +734,23 @@ export default function VpcReachabilityDebugger({
             </div>
           )}
 
+          {/* Auto-Hardened 0.0.0.0/0 Security Notice */}
+          {result.remediation?.hardenedFromOpenInternet && (
+            <div className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-[11px] text-amber-900 dark:text-amber-200 font-semibold">
+              Zero-Trust Guardrail: Replaced <code className="font-mono">0.0.0.0/0</code> on sensitive port <code className="font-mono">{result.input?.port}</code> with Google IAP range <code className="font-mono">35.235.240.0/20</code> in generated remediation artifacts.
+            </div>
+          )}
+
           {/* Surgical Remediation Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
             {[
               {
                 title: `1. Surgical Firewall Fix (Priority ${result.remediation?.priority})`,
-                subtitle: 'Scoped strictly to source CIDR & port — never 0.0.0.0/0',
+                subtitle: 'Scoped strictly to source CIDR & port — zero 0.0.0.0/0 admin exposure',
                 icon: ShieldCheck,
                 cmd: result.remediation?.gcloudCli || '',
                 shell: true,
+                recommended: result.overallVerdict !== 'REACHABLE',
               },
               {
                 title: '2. Official GCP Connectivity Test CLI',
@@ -609,18 +765,30 @@ export default function VpcReachabilityDebugger({
                 icon: FileCode2,
                 cmd: result.remediation?.terraformHcl || '',
                 shell: false,
+                downloadTf: true,
               },
             ].map((card) => {
               const Icon = card.icon;
               return (
                 <div
                   key={card.title}
-                  className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3 flex flex-col justify-between space-y-2"
+                  className={`rounded-xl border p-3 flex flex-col justify-between space-y-2 ${
+                    card.recommended
+                      ? 'border-amber-500/60 bg-amber-500/[0.06] ring-1 ring-amber-500/20'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40'
+                  }`}
                 >
                   <div className="space-y-1.5">
-                    <div className="font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                      <span>{card.title}</span>
+                    <div className="font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center justify-between gap-1.5">
+                      <span className="flex items-center gap-1.5">
+                        <Icon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <span>{card.title}</span>
+                      </span>
+                      {card.recommended && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-extrabold shrink-0">
+                          RECOMMENDED
+                        </span>
+                      )}
                     </div>
                     <div className="text-[10.5px] text-zinc-500">{card.subtitle}</div>
                     <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto max-h-36 whitespace-pre-wrap break-all">
@@ -636,6 +804,21 @@ export default function VpcReachabilityDebugger({
                       >
                         <Terminal className="w-3 h-3" />
                         <span>Run in Shell</span>
+                      </button>
+                    )}
+                    {card.downloadTf && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          downloadText(`vpc-firewall-${projectId}.tf`, card.cmd);
+                          if (typeof onShowToast === 'function') {
+                            onShowToast('Downloaded vpc-firewall.tf');
+                          }
+                        }}
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-bold cursor-pointer"
+                      >
+                        <Download className="w-3 h-3 text-amber-500" />
+                        <span>Export .tf</span>
                       </button>
                     )}
                     <button
