@@ -524,4 +524,12 @@ test('quotaGuardianEngine: detects hotspots & predicts QUOTA_EXCEEDED before dep
   const ciScript = buildCiQuotaGateScript({ projectId: 'demo', region: 'europe-west1', plan: { vcpus: 16 } });
   assert.ok(ciScript.includes('gcloud compute regions describe'));
   assert.ok(ciScript.includes('process.exit(1)'));
+
+  const unverified = simulateDeployPreflight({
+    projectId: 'demo',
+    region: 'us-central1',
+    regionalQuotas: [],
+    plan: { vcpus: 8 },
+  });
+  assert.equal(unverified.overallVerdict, 'UNVERIFIED');
 });

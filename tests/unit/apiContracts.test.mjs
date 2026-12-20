@@ -237,5 +237,5 @@ test('API contract: cloudRunAutopsyRoutes lists live services & quotaGuardianRou
   );
   assert.equal(qPre.status, 200);
   assert.equal(qPre.json?.ok, true);
-  assert.ok(['PASS', 'WILL_FAIL'].includes(qPre.json?.overallVerdict));
+  assert.ok(['PASS', 'WILL_FAIL', 'UNVERIFIED'].includes(qPre.json?.overallVerdict));
 });

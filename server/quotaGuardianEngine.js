@@ -36,7 +36,7 @@ export function evaluateQuotaHotspots(quotas = []) {
     criticalCount: normalized.filter((q) => q.status === 'CRITICAL').length,
     warningCount: normalized.filter((q) => q.status === 'WARNING').length,
     activeUsageCount: normalized.filter((q) => q.usage > 0).length,
-    hotspots: normalized.slice(0, 30),
+    hotspots: normalized.slice(0, 250),
   };
 }
 
@@ -103,9 +103,15 @@ export function simulateDeployPreflight({
   });
 
   const blockers = results.filter((r) => r.willFail);
-  const overallVerdict = blockers.length > 0 ? 'WILL_FAIL' : 'PASS';
-  const summary =
-    blockers.length > 0
+  const allUnmapped = results.length > 0 && results.every((r) => !r.foundInRegion);
+  const overallVerdict = allUnmapped
+    ? 'UNVERIFIED'
+    : blockers.length > 0
+      ? 'WILL_FAIL'
+      : 'PASS';
+  const summary = allUnmapped
+    ? `Could not verify quotas in ${region} — Compute Engine API returned 0 quotas for this project/region (enable compute.googleapis.com first).`
+    : blockers.length > 0
       ? `Deploy in ${region} WILL FAIL with QUOTA_EXCEEDED on ${blockers.length} quota(s): ${blockers.map((b) => `${b.metric} (need ${b.projectedUsage}, limit ${b.limit})`).join(', ')}.`
       : `All ${results.length} checked quota(s) in ${region} have sufficient headroom for this deployment.`;
 

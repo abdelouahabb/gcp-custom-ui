@@ -186,22 +186,28 @@ export default function QuotaPreflightGuardian({
         </div>
       )}
 
-      {/* KPI Strip */}
+      {/* Clickable KPI Strip */}
       {overview && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {[
-            { label: 'Live Quotas Tracked', val: overview.totalTracked || 0, tone: 'text-zinc-900 dark:text-zinc-100' },
-            { label: 'Active Non-Zero Quotas', val: overview.activeUsageCount || 0, tone: 'text-blue-600 dark:text-blue-400' },
-            { label: 'Warning (>=65%)', val: overview.warningCount || 0, tone: 'text-amber-600 dark:text-amber-400' },
-            { label: 'Critical (>=85%)', val: overview.criticalCount || 0, tone: 'text-red-600 dark:text-red-400' },
+            { label: 'Live Quotas Tracked', val: overview.totalTracked || 0, tone: 'text-zinc-900 dark:text-zinc-100', filter: 'ALL' },
+            { label: 'Active Non-Zero Quotas', val: overview.activeUsageCount || 0, tone: 'text-blue-600 dark:text-blue-400', filter: 'ALL' },
+            { label: 'Warning (>=65%)', val: overview.warningCount || 0, tone: 'text-amber-600 dark:text-amber-400', filter: 'WARNING' },
+            { label: 'Critical (>=85%)', val: overview.criticalCount || 0, tone: 'text-red-600 dark:text-red-400', filter: 'CRITICAL' },
           ].map((k) => (
-            <div
+            <button
               key={k.label}
-              className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40"
+              type="button"
+              onClick={() => setHotspotStatusFilter(k.filter)}
+              className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                hotspotStatusFilter === k.filter && k.filter !== 'ALL'
+                  ? 'border-amber-500 bg-amber-500/10'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 hover:border-amber-500/40'
+              }`}
             >
               <div className="text-[10px] font-bold text-zinc-500">{k.label}</div>
               <div className={`text-lg font-extrabold mt-0.5 ${k.tone}`}>{k.val}</div>
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -285,13 +291,17 @@ export default function QuotaPreflightGuardian({
             className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
               simResult.overallVerdict === 'PASS'
                 ? 'border-emerald-500/40 bg-emerald-500/10'
-                : 'border-red-500/45 bg-red-500/10'
+                : simResult.overallVerdict === 'UNVERIFIED'
+                  ? 'border-amber-500/45 bg-amber-500/10'
+                  : 'border-red-500/45 bg-red-500/10'
             }`}
           >
             <div className="space-y-0.5">
               <div className="flex items-center gap-2 font-extrabold text-zinc-900 dark:text-zinc-100">
                 {simResult.overallVerdict === 'PASS' ? (
                   <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                ) : simResult.overallVerdict === 'UNVERIFIED' ? (
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
                 ) : (
                   <ShieldAlert className="w-4 h-4 text-red-500" />
                 )}
