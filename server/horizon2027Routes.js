@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
 import https from 'node:https';
+import { assertSafeOutboundUrl } from './lib/securityGuards.js';
 
 // Published Google Cloud 2025/2026 CFE% (Carbon-Free Energy) & Grid Carbon Intensity (gCO2eq/kWh)
 // Source: Google Cloud Region Picker / Sustainability official dataset
@@ -1664,33 +1665,16 @@ Include 4 to 6 concrete steps using real resource names from the live telemetry 
     const targetAUrl = String(req.body?.targetAUrl || defaultPresets[0]?.url || 'https://storage.googleapis.com/generate_204').trim();
     const targetBUrl = String(req.body?.targetBUrl || defaultPresets[1]?.url || 'https://compute.googleapis.com/').trim();
 
-    // Enforce HTTPS-only safe read-only HEAD/GET probes (SSRF guard: block localhost/private IPs)
-    const validateSafeHttpsUrl = (raw) => {
-      try {
-        const u = new URL(raw);
-        if (u.protocol !== 'https:') return false;
-        const h = u.hostname.toLowerCase();
-        if (
-          h === 'localhost' ||
-          h === '127.0.0.1' ||
-          h === '::1' ||
-          h.startsWith('10.') ||
-          h.startsWith('192.168.') ||
-          h.startsWith('169.254.') ||
-          /^172\.(1[6-9]|2\d|3[01])\./.test(h)
-        ) {
-          return false;
-        }
-        return true;
-      } catch {
-        return false;
-      }
-    };
-
-    if (!validateSafeHttpsUrl(targetAUrl) || !validateSafeHttpsUrl(targetBUrl)) {
+    // Enforce HTTPS-only safe read-only HEAD/GET probes (SSRF guard with DNS/IP validation)
+    try {
+      await Promise.all([
+        assertSafeOutboundUrl(targetAUrl, { requireHttps: true }),
+        assertSafeOutboundUrl(targetBUrl, { requireHttps: true }),
+      ]);
+    } catch (guardErr) {
       return res.status(400).json({
         ok: false,
-        error: 'Both Target A and Target B must be valid public HTTPS URLs (private/loopback targets are blocked).',
+        error: guardErr.message || 'Both Target A and Target B must be valid public HTTPS URLs (private/loopback targets are blocked).',
       });
     }
 

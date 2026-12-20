@@ -7,6 +7,7 @@ import http from 'http';
 import https from 'https';
 import crypto from 'crypto';
 import axios from 'axios';
+import { assertSafeOutboundUrl, assertSafeTcpHost } from './lib/securityGuards.js';
 
 const PROJECT_ID_REGEX = /^[a-z0-9][a-z0-9-]{2,62}$/i;
 const SNAPSHOT_ID_REGEX = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -1135,6 +1136,11 @@ export function registerCloudNexusRoutes(app, { getLocalOrMetadataAccessToken } 
         if (!Number.isInteger(targetPort) || targetPort < 1 || targetPort > 65535) {
           return res.status(400).json({ ok: false, error: 'targetPort must be 1-65535.' });
         }
+        try {
+          await assertSafeTcpHost(targetHost);
+        } catch (guardErr) {
+          return res.status(400).json({ ok: false, error: guardErr.message || 'Target host blocked for security.' });
+        }
         const hopTrace = [];
         let resolvedIp = net.isIP(targetHost) === 4 ? targetHost : null;
         const dnsStep = await timedStep('DNS_RESOLVE', async () => {
@@ -1412,13 +1418,13 @@ export function registerCloudNexusRoutes(app, { getLocalOrMetadataAccessToken } 
       const action = String(req.body?.action || '').toUpperCase();
 
       if (action === 'HTTP_RESILIENCE_PROBE') {
-        let url;
+        let safeTarget;
         try {
-          url = new URL(String(req.body?.targetUrl || ''));
-        } catch {
-          return res.status(400).json({ ok: false, error: 'targetUrl must be a valid http(s) URL.' });
+          safeTarget = await assertSafeOutboundUrl(String(req.body?.targetUrl || ''));
+        } catch (guardErr) {
+          return res.status(400).json({ ok: false, error: guardErr.message || 'targetUrl blocked for security.' });
         }
-        if (!['http:', 'https:'].includes(url.protocol)) return res.status(400).json({ ok: false, error: 'Only http and https URLs are allowed.' });
+        const url = safeTarget.url;
         const burstCount = Math.min(10, Math.max(1, Number(req.body?.burstCount) || 5));
         const samples = [];
         for (let i = 0; i < burstCount; i++) {

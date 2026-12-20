@@ -45,7 +45,7 @@ steps:
       - '--timeout=3600'
       - '--set-env-vars=NODE_ENV=production,CLOUDSDK_METRICS_ENVIRONMENT=datacloud.antigravity'
       - '--labels=managed_by=cloudpulse_2026,tier=executive_cockpit'
-      - '--allow-unauthenticated'
+      - '--no-allow-unauthenticated'
 
 substitutions:
   _REGION: 'us-central1'

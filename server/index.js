@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url';
 import axios from 'axios';
 import express from 'express';
 import cors from 'cors';
-import { exec, execFile, execFileSync, spawn } from 'child_process';
+import { execFile, execFileSync, spawn } from 'child_process';
 import { promisify } from 'util';
 import { WebSocketServer } from 'ws';
 import { Client as Ssh2Client } from 'ssh2';
@@ -38,10 +38,16 @@ import { registerQuotaGuardianRoutes } from './quotaGuardianRoutes.js';
 import { registerGkePodAutopsyRoutes } from './gkePodAutopsyRoutes.js';
 import { registerGovernanceArchitectRoutes } from './governanceArchitectRoutes.js';
 import { registerPipelineGlueRoutes } from './pipelineGlueRoutes.js';
+import {
+  isAllowedOrigin,
+  assertSafeOutboundUrl,
+  isTrustedGcpOAuthHost,
+  redactSecretsDeep,
+} from './lib/securityGuards.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 const app = express();
 const PORT = Number(process.env.BACKEND_PORT || process.env.PORT || 4000);
@@ -105,7 +111,11 @@ const gcpHttp = axios.create({
 axios.defaults.httpsAgent = ipv4HttpsAgent;
 axios.defaults.httpAgent = ipv4HttpAgent;
 
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, cb) => (isAllowedOrigin(origin) ? cb(null, true) : cb(null, false)),
+  })
+);
 app.use(express.json({ limit: '15mb' }));
 
 // ============================================================================
@@ -118,7 +128,6 @@ const CLOUD_ACTIONS_LOG = path.join(CLOUDPULSE_LOG_DIR, 'cloud-actions.log');
 const CLOUD_ACTIONS_CFG = path.join(CLOUDPULSE_LOG_DIR, 'logger-config.json');
 const CLOUD_ACTIONS_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 const CLOUD_ACTIONS_MAX_ROTATIONS = 5;
-const REDACT_KEY_RE = /pass|token|secret|apikey|api_key|private|credential|auth|cookie/i;
 const READ_ONLY_ACTION_SET = new Set(['SCAN', 'AUDIT', 'HEALTH', 'LIST_ASSETS', 'TRACE', 'DISCOVER', 'STATUS', 'INSPECT_COCKPIT', 'COMPILE', 'LIST_WORKFLOWS']);
 
 let cloudActionsLoggerConfig = (() => {
@@ -203,13 +212,14 @@ app.use((req, res, next) => {
         body.exclusionName ||
         body.resourceName ||
         undefined;
-      const safeBody = {};
+      const slicedBody = {};
       for (const [k, v] of Object.entries(body).slice(0, 12)) {
-        safeBody[k] = REDACT_KEY_RE.test(k)
-          ? '[REDACTED]'
-          : typeof v === 'string'
-            ? v.slice(0, 160)
-            : v;
+        slicedBody[k] = v;
+      }
+      const redactedBody = redactSecretsDeep(slicedBody);
+      const safeBody = {};
+      for (const [k, v] of Object.entries(redactedBody)) {
+        safeBody[k] = typeof v === 'string' ? v.slice(0, 160) : v;
       }
       const entry = {
         ts: new Date().toISOString(),
@@ -980,8 +990,9 @@ async function discoverProjectServiceAccounts(
     } catch {
       // Fallback to gcloud CLI if iam.googleapis.com REST call fails or is not yet enabled
       try {
-        const { stdout } = await execAsync(
-          `gcloud iam service-accounts list --project=${projectId} --format=json`,
+        const { stdout } = await execFileAsync(
+          'gcloud',
+          ['iam', 'service-accounts', 'list', `--project=${projectId}`, '--format=json'],
           { timeout: 7000 }
         );
         const parsed = JSON.parse(stdout || '[]');
@@ -1255,8 +1266,9 @@ async function getLocalOrMetadataAccessToken(
 
     // 1b) Fallback to gcloud CLI access token if direct OAuth refresh timed out
     try {
-      const { stdout } = await execAsync(
-        'gcloud auth print-access-token --quiet',
+      const { stdout } = await execFileAsync(
+        'gcloud',
+        ['auth', 'print-access-token', '--quiet'],
         { timeout: 4000, env: ATTRIBUTION_ENV }
       );
       const cliToken = String(stdout || '').trim();
@@ -3613,20 +3625,19 @@ async function execRemoteVmPython({
   const remoteCmd = `python3 -c "import base64,sys; exec(base64.b64decode('${b64Script}').decode('utf-8'))" ${escapedArgs}`;
 
   const runSsh = async (useIapTunnel) => {
-    const cli = [
-      'gcloud compute ssh',
+    const gcloudArgs = [
+      'compute',
+      'ssh',
       `${sshUser}@${vmName}`,
       `--zone=${zone}`,
       `--project=${projectId}`,
-      useIapTunnel ? '--tunnel-through-iap' : '',
+      ...(useIapTunnel ? ['--tunnel-through-iap'] : []),
       '--quiet',
-      '--ssh-flag="-o StrictHostKeyChecking=no"',
-      '--ssh-flag="-o ConnectTimeout=10"',
-      `--command=${JSON.stringify(remoteCmd)}`,
-    ]
-      .filter(Boolean)
-      .join(' ');
-    return execAsync(cli, {
+      '--ssh-flag=-o StrictHostKeyChecking=no',
+      '--ssh-flag=-o ConnectTimeout=10',
+      `--command=${remoteCmd}`,
+    ];
+    return execFileAsync('gcloud', gcloudArgs, {
       timeout: timeoutMs,
       maxBuffer: 16 * 1024 * 1024,
     });
@@ -4239,19 +4250,18 @@ app.post('/api/project/:projectId/vms/:vmName/scp/upload', async (req, res) => {
           targetDir === '~' ? `/home/${target.sshUser}` : targetDir;
 
         const runScp = async (useIapTunnel) => {
-          const cli = [
-            'gcloud compute scp',
-            ...localFilePaths.map((p) => JSON.stringify(p)),
-            `${target.sshUser}@${vmName}:${JSON.stringify(remoteDestDir + '/')}`,
+          const gcloudArgs = [
+            'compute',
+            'scp',
+            ...localFilePaths,
+            `${target.sshUser}@${vmName}:${remoteDestDir}/`,
             `--zone=${effectiveZone}`,
             `--project=${projectId}`,
-            useIapTunnel ? '--tunnel-through-iap' : '',
+            ...(useIapTunnel ? ['--tunnel-through-iap'] : []),
             '--quiet',
-            '--scp-flag="-o StrictHostKeyChecking=no"',
-          ]
-            .filter(Boolean)
-            .join(' ');
-          return execAsync(cli, { timeout: 45000 });
+            '--scp-flag=-o StrictHostKeyChecking=no',
+          ];
+          return execFileAsync('gcloud', gcloudArgs, { timeout: 45000 });
         };
 
         try {
@@ -26269,8 +26279,6 @@ function scanLogEntryForDlpLeaks(rawText = '') {
   return findings;
 }
 
-const execFileAsync = promisify(execFile);
-
 // ============================================================================
 // REAL LIVE LINUX KERNEL (/proc/net/snmp, /proc/net/sockstat, cgroup) +
 // REAL LIVE DNS / TCP / TLS 1.3 HANDSHAKE NETWORK PROBE ENGINE
@@ -27687,11 +27695,11 @@ app.post('/api/project/:projectId/chrono-logs/query', async (req, res) => {
 // ============================================================================
 app.post('/api/project/:projectId/chrono-logs/git-blame', async (req, res) => {
   const { filePath = 'server/index.js', lineNumber = 1 } = req.body || {};
-  const repoDir = process.cwd();
+  const repoDir = path.resolve(process.cwd());
   const cleanRel = String(filePath || 'server/index.js').replace(/^\/+/, '');
   const absFile = path.resolve(repoDir, cleanRel);
 
-  if (!absFile.startsWith(repoDir) || !fs.existsSync(absFile)) {
+  if (!absFile.startsWith(repoDir + path.sep) || !fs.existsSync(absFile)) {
     return res.status(400).json({
       error: `File "${cleanRel}" not found inside repository workspace (${repoDir}).`,
     });
@@ -57351,7 +57359,7 @@ async function fetchLiveCloudBillingInsights(
   }
 
   try {
-    const tokenOut = await execAsync('gcloud auth print-access-token', {
+    const tokenOut = await execFileAsync('gcloud', ['auth', 'print-access-token'], {
       timeout: 5000,
       env: ATTRIBUTION_ENV,
     });
@@ -58839,15 +58847,19 @@ app.get('/api/project/:projectId/billing-guardian', async (req, res) => {
 
   try {
     const [accountsOut, projDescribeOut] = await Promise.all([
-      execAsync('gcloud billing accounts list --format=json', {
+      execFileAsync('gcloud', ['billing', 'accounts', 'list', '--format=json'], {
         timeout: 8000,
         env: ATTRIBUTION_ENV,
       }).catch(() => null),
-      execAsync(
-        `gcloud billing projects describe ${projectId.replace(
-          /[^a-zA-Z0-9._:-]/g,
-          ''
-        )} --format=json`,
+      execFileAsync(
+        'gcloud',
+        [
+          'billing',
+          'projects',
+          'describe',
+          String(projectId).replace(/[^a-zA-Z0-9._:-]/g, ''),
+          '--format=json',
+        ],
         {
           timeout: 8000,
           env: ATTRIBUTION_ENV,
@@ -71981,20 +71993,21 @@ app.post('/api/project/:projectId/mcp/custom-probe', async (req, res) => {
         error: 'Custom MCP endpoint must start with https:// (e.g., https://my-mcp-server-xxxx.a.run.app/mcp).',
       });
     }
-    let parsedUrl;
+    let safeTarget;
     try {
-      parsedUrl = new URL(endpointUrl);
-    } catch {
-      return res.status(400).json({ error: 'Invalid HTTPS URL format.' });
-    }
-    if (/^(169\.254\.|metadata\.google\.internal|10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/i.test(parsedUrl.hostname)) {
-      return res.status(400).json({ error: 'Private/metadata hostnames are blocked for security.' });
+      safeTarget = await assertSafeOutboundUrl(endpointUrl, { requireHttps: true });
+    } catch (guardErr) {
+      return res.status(400).json({ error: guardErr.message || 'Target URL blocked for security.' });
     }
 
+    const allowGcpOAuth = isTrustedGcpOAuthHost(safeTarget.hostname);
+    const effectiveAuthMode = authMode === 'GCP_OAUTH' && !allowGcpOAuth ? 'NONE' : authMode;
+
     const { token, account: callerEmail } = await getLocalOrMetadataAccessToken();
-    if (authMode === 'GCP_OAUTH' && !token) {
+    if (effectiveAuthMode === 'GCP_OAUTH' && !token) {
       return res.status(401).json({ error: 'Not authenticated with Google Cloud.' });
     }
+    const outboundToken = allowGcpOAuth ? token : '';
 
     const [initRes, pingRes, listRes] = await Promise.all([
       invokeGoogleRemoteMcpJsonRpc({
@@ -72005,10 +72018,10 @@ app.post('/api/project/:projectId/mcp/custom-probe', async (req, res) => {
           capabilities: {},
           clientInfo: { name: 'cloudpulse-mcp-client', version: '3.0.0' },
         },
-        token,
+        token: outboundToken,
         projectId,
         timeoutMs: 9000,
-        authMode,
+        authMode: effectiveAuthMode,
         customBearerToken,
       }).catch((err) => ({
         httpStatus: 500,
@@ -72021,10 +72034,10 @@ app.post('/api/project/:projectId/mcp/custom-probe', async (req, res) => {
         endpointUrl,
         method: 'ping',
         params: {},
-        token,
+        token: outboundToken,
         projectId,
         timeoutMs: 6000,
-        authMode,
+        authMode: effectiveAuthMode,
         customBearerToken,
       }).catch((err) => ({
         httpStatus: 500,
@@ -72037,10 +72050,10 @@ app.post('/api/project/:projectId/mcp/custom-probe', async (req, res) => {
         endpointUrl,
         method: 'tools/list',
         params: {},
-        token,
+        token: outboundToken,
         projectId,
         timeoutMs: 10000,
-        authMode,
+        authMode: effectiveAuthMode,
         customBearerToken,
       }),
     ]);
@@ -74886,10 +74899,18 @@ app.post('/api/project/:projectId/mcp/local-ide-restore', async (req, res) => {
     if (!targetPath) {
       return res.status(400).json({ error: `Invalid targetFileId: ${targetFileId}` });
     }
-    const dir = path.dirname(targetPath);
-    const base = path.basename(targetPath);
-    let chosenBackup = requestedBackup;
-    if (!chosenBackup || !chosenBackup.startsWith(`${targetPath}.bak-`) || !fs.existsSync(chosenBackup)) {
+    const resolvedTargetPath = path.resolve(targetPath);
+    const dir = path.dirname(resolvedTargetPath);
+    const base = path.basename(resolvedTargetPath);
+    const resolvedRequestedBackup = requestedBackup ? path.resolve(String(requestedBackup)) : '';
+    let chosenBackup = resolvedRequestedBackup;
+    if (
+      !chosenBackup ||
+      !chosenBackup.startsWith(dir + path.sep) ||
+      path.dirname(chosenBackup) !== dir ||
+      !path.basename(chosenBackup).startsWith(`${base}.bak-`) ||
+      !fs.existsSync(chosenBackup)
+    ) {
       const candidates = fs.existsSync(dir)
         ? fs
             .readdirSync(dir)
@@ -100213,6 +100234,19 @@ const sshWss = new WebSocketServer({ noServer: true });
 
 httpServer.on('upgrade', (request, socket, head) => {
   try {
+    if (!isAllowedOrigin(request.headers.origin)) {
+      socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+      socket.destroy();
+      return;
+    }
+    const authHeader = String(request.headers.authorization || '').trim();
+    const hasBearerAuth = /^Bearer\s+\S+/i.test(authHeader);
+    const hasGcpTokenHeader = Boolean(String(request.headers['x-gcp-access-token'] || '').trim());
+    if (!localSessionConnected && !hasBearerAuth && !hasGcpTokenHeader) {
+      socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+      socket.destroy();
+      return;
+    }
     const parsedUrl = new URL(request.url || '', `http://${request.headers.host || 'localhost'}`);
     if (parsedUrl.pathname === '/api/ws/ssh') {
       sshWss.handleUpgrade(request, socket, head, (ws) => {
@@ -101004,9 +101038,10 @@ ${baseSshCli}\${REV_FLAG} || {
   }
 });
 
-httpServer.listen(PORT, async () => {
+const LISTEN_HOST = process.env.HOST || (process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1');
+httpServer.listen(PORT, LISTEN_HOST, async () => {
   console.log(
-    `CloudPulse 2026 Multi-Account GCP Bridge + WebSocket SSH2 Server listening on http://localhost:${PORT}`
+    `CloudPulse 2026 Multi-Account GCP Bridge + WebSocket SSH2 Server listening on http://${LISTEN_HOST}:${PORT}`
   );
   // Pre-warm token, projects list, and default project enabled APIs cache in background
   try {

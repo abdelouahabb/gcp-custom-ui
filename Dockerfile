@@ -49,10 +49,14 @@ COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Copy compiled frontend assets and backend server
-COPY --from=frontend-builder /app/dist ./dist
-COPY server ./server
-COPY docs ./docs
-COPY README.md ./
+COPY --from=frontend-builder --chown=node:node /app/dist ./dist
+COPY --chown=node:node server ./server
+COPY --chown=node:node docs ./docs
+COPY --chown=node:node README.md ./
+
+RUN chown -R node:node /app
+
+USER node
 
 EXPOSE 8080
 
