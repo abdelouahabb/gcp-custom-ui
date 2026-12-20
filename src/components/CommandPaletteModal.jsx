@@ -394,7 +394,7 @@ export default function CommandPaletteModal({
         badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
         icon: Sparkles,
         run: () => {
-          onSelectTab('HORIZON_2027', 'AUTOPILOT');
+          onSelectTab('INNOVATION_LAB', 'HORIZON_SUITE');
           onClose();
         }
       },

@@ -28,7 +28,7 @@ export default function OverviewActionInbox({
   onNavigateTab,
 }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [activeDeckTab, setActiveDeckTab] = useState('DIAGNOSTICS'); // DIAGNOSTICS | ACTIONS
+  const [activeDeckTab, setActiveDeckTab] = useState('ACTIONS'); // ACTIONS | DIAGNOSTICS
 
   const actions = useMemo(() => {
     if (!projectId) return [];

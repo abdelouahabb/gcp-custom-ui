@@ -7,7 +7,7 @@
  *   /bigquery/lineage        -> BIGQUERY_STUDIO (DATA_LINEAGE)
  *   /storage/objects         -> CLOUD_STORAGE (OBJECTS)
  *   /finops/zombies          -> FINOPS (ZOMBIE_EXECUTOR)
- *   /sre/vulnerabilities     -> SRE_WAR_ROOM (SCC_VULN_CONTROL)
+ *   /sre/vulnerabilities     -> SRE_WAR_ROOM (SCC_VULNS)
  * Also transparently accepts optional `/p/:projectId/...` prefixes and legacy
  * `?studio=...&tab=...&project=...` bookmarks, rewriting them to clean paths.
  */
@@ -91,8 +91,9 @@ const PATH_TO_STUDIO = Object.fromEntries(
 // Default sub-tab omitted from URL so `/storage`, `/bigquery`, `/finops`, `/` stay crisp
 export const STUDIO_DEFAULT_SUBTAB = {
   OVERVIEW: 'RESOURCES_KPIS',
+  VM_SSH: 'VM_FLEET',
   CLOUD_STORAGE: 'BUCKETS',
-  BIGQUERY_STUDIO: 'TABLES_SQL',
+  BIGQUERY_STUDIO: 'SQL_WORKBENCH',
   BIGLAKE_STUDIO: 'METASTORE_CATALOGS',
   ALLOYDB_STUDIO: 'EXPRESS_QUICKSTART',
   DATA_ENGINEER_STUDIO: 'ICEBERG_50_MATRIX',
@@ -107,7 +108,7 @@ export const STUDIO_DEFAULT_SUBTAB = {
   SRE_WAR_ROOM: 'SLI_SLO_ATTAINMENT',
   FINOPS: 'BILLING_CREDITS',
   LOGS_SHELL: 'CLOUD_LOGS_SHELL',
-  GKE_STUDIO: 'FLEET_DEPLOY',
+  GKE_STUDIO: 'CLUSTERS',
   FUNCTIONS_STUDIO: 'TRIGGER_WIZARD',
   WAVE9_STUDIO: 'CLOUD_BUILD_GITHUB',
   AWS_AZURE_PARITY: 'RESOURCE_GROUPS',
@@ -123,19 +124,21 @@ const SUBTAB_SHORT_SLUGS = {
     FLEET_MATRIX: 'fleet',
     STUDIO_DIRECTORY: 'studios',
   },
+  VM_SSH: {
+    VM_FLEET: '',
+  },
   CLOUD_STORAGE: {
     BUCKETS: '',
     OBJECTS: 'objects',
     S3_COMPATIBLE_IMPORT: 's3-import',
     FINOPS_LIFECYCLE: 'lifecycle',
-    WORM_LOCK: 'worm',
     DLP_XRAY: 'dlp',
     RANSOMWARE_AIRGAP: 'ransomware',
   },
   BIGQUERY_STUDIO: {
-    TABLES_SQL: '',
+    SQL_WORKBENCH: '',
+    TABLES_SQL: 'tables-sql',
     DATASETS: 'datasets',
-    SQL_WORKBENCH: 'sql',
     DATA_LINEAGE: 'lineage',
     LIVE_JOBS: 'jobs',
     FINOPS_CRYSTAL: 'finops',
@@ -217,26 +220,25 @@ const SUBTAB_SHORT_SLUGS = {
     CLOUD_TIME_MACHINE: 'cloud-time-machine',
     SECRETS_KMS_WAF: 'secrets',
     WIF_KEYLESS: 'wif',
-    DORA_BLUEPRINT: 'dora-blueprint',
+    COMPLIANCE_BLUEPRINT: 'dora-blueprint',
   },
   SRE_WAR_ROOM: {
     SLI_SLO_ATTAINMENT: '',
-    SCC_VULN_CONTROL: 'vulnerabilities',
-    IAM_PAM_GOVERNANCE: 'pam',
+    SCC_VULNS: 'vulnerabilities',
+    IAM_PAM_JIT: 'pam',
     AGENTIC_COMMANDER: 'commander',
     GPU_QUOTA_RADAR: 'quotas',
     CAUSAL_FLIGHT_RECORDER: 'flight-recorder',
     WHAT_IF_BLAST_RADIUS: 'blast-radius',
     LIVE_FLIGHT_RECORDER: 'live-flight-recorder',
-    SLO_BURN_AND_RCA: 'slo-burn',
-    TOXIC_GRAPH: 'attack-graph',
+    WAR_ROOM_SLOS: 'slo-burn',
   },
   FINOPS: {
     BILLING_CREDITS: '',
     QUOTA_GUARDIAN: 'quotas',
     LOGGING_FINOPS: 'logging',
     ZOMBIE_EXECUTOR: 'zombies',
-    AUTOPILOT_MATRIX: 'autopilot',
+    FINOPS_AUTOPILOT: 'autopilot',
     CARBON_SOVEREIGN: 'carbon',
   },
   VPC_NETWORKS: {
@@ -246,13 +248,15 @@ const SUBTAB_SHORT_SLUGS = {
   CLOUD_RUN: {
     FLEET: '',
     CRASH_AUTOPSY: 'autopsy',
+    ALLOYDB_BRIDGE: 'alloydb-bridge',
   },
   LOGS_SHELL: {
     CLOUD_LOGS_SHELL: '',
     LOCAL_AUDIT_LOG: 'audit',
   },
   GKE_STUDIO: {
-    FLEET_DEPLOY: '',
+    CLUSTERS: '',
+    FLEET_DEPLOY: 'fleet',
     POD_AUTOPSY: 'autopsy',
     WORKLOAD_YAML: 'workloads',
     GPU_FINOPS: 'gpu-finops',
@@ -305,6 +309,12 @@ function toKebabSlug(id) {
 }
 
 const SUBTAB_SLUG_ALIASES = {
+  CLOUD_STORAGE: {
+    worm: 'RANSOMWARE_AIRGAP',
+  },
+  BIGQUERY_STUDIO: {
+    sql: 'SQL_WORKBENCH',
+  },
   LOCAL_EMULATORS: {
     fleet: 'FLEET_CONTROL',
     sync: 'CLOUD_SCHEMA_SYNC',

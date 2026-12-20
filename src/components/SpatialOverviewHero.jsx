@@ -1,9 +1,6 @@
 import React from 'react';
 import {
   ArrowUpRight,
-  PlusCircle,
-  Search,
-  Maximize2,
   Activity,
   Cloud,
   Layers,
@@ -176,36 +173,6 @@ export default function SpatialOverviewHero({
               {projectId}
             </div>
           </div>
-        </div>
-
-        {/* Clean Action Cluster */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => onOpenProvision('COMPUTE_VM')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition cursor-pointer"
-          >
-            <PlusCircle className="w-3.5 h-3.5" />
-            <span>Provision Resource</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenCommandPalette}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.08] text-zinc-800 dark:text-zinc-200 text-xs font-medium transition cursor-pointer"
-          >
-            <Search className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Search</span>
-            <kbd className="cp-kbd">⌘K</kbd>
-          </button>
-          <button
-            type="button"
-            onClick={onToggleZenMode}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.08] text-zinc-800 dark:text-zinc-200 text-xs font-medium transition cursor-pointer"
-            title="Enter Full-Bleed Zen Canvas (Alt+Z)"
-          >
-            <Maximize2 className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Zen</span>
-          </button>
         </div>
       </div>
 

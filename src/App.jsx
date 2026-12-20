@@ -620,7 +620,12 @@ function CloudPulseCockpit() {
   const [bigQuerySubTab, setBigQuerySubTab] = useState(() =>
     initialCanonicalStudio === 'BIGQUERY_STUDIO' && initialUrlNav.tab
       ? initialUrlNav.tab
-      : 'TABLES_SQL'
+      : 'SQL_WORKBENCH'
+  );
+  const [vmSubTab, setVmSubTab] = useState(() =>
+    initialCanonicalStudio === 'VM_SSH' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'VM_FLEET'
   );
   const [sreSubTab, setSreSubTab] = useState(() =>
     initialCanonicalStudio === 'SRE_WAR_ROOM' && initialUrlNav.tab
@@ -640,7 +645,7 @@ function CloudPulseCockpit() {
   const [gkeSubTab, setGkeSubTab] = useState(() =>
     initialCanonicalStudio === 'GKE_STUDIO' && initialUrlNav.tab
       ? initialUrlNav.tab
-      : 'FLEET_DEPLOY'
+      : 'CLUSTERS'
   );
   const [functionsSubTab, setFunctionsSubTab] = useState(() =>
     initialCanonicalStudio === 'FUNCTIONS_STUDIO' && initialUrlNav.tab
@@ -680,6 +685,7 @@ function CloudPulseCockpit() {
     HORIZON_2027: horizon2027SubTab,
     FRONTIER_OPS: frontierOpsSubTab,
     VPC_NETWORKS: vpcSubTab,
+    VM_SSH: vmSubTab,
     CLOUD_RUN: cloudRunSubTab,
     SOVEREIGN_STUDIO: sovereignSubTab,
     INNOVATION_LAB: innovationSubTab,
@@ -720,7 +726,61 @@ function CloudPulseCockpit() {
       };
       if (horizonMap[subId]) return horizonMap[subId];
     }
-    return SUBTAB_DISPLAY_LABELS[subId] || subId;
+    const friendlySubTabLabels = {
+      RESOURCES_KPIS: 'Resources & KPIs',
+      APIS_KILLSWITCH: 'APIs & Kill-Switch',
+      FLEET_MATRIX: 'Multi-Project Fleet Matrix',
+      STUDIO_DIRECTORY: 'Studio Directory',
+      VM_FLEET: 'VM Fleet & SSH',
+      VPC_RULES: 'VPC Networks & Firewalls',
+      REACHABILITY_DEBUGGER: 'VPC Path Debugger',
+      FLEET: 'Services & Revisions',
+      CRASH_AUTOPSY: 'Crash & Cold-Start Autopsy',
+      ALLOYDB_BRIDGE: 'AlloyDB Express Bridge',
+      CLUSTERS: 'Clusters & Workloads',
+      POD_AUTOPSY: 'Pod CrashLoop / Pending Autopsy',
+      BILLING_CREDITS: 'Billing & Credits Guardian',
+      QUOTA_GUARDIAN: 'Quota Pre-Flight Guardian',
+      LOGGING_FINOPS: 'Logging FinOps Auditor',
+      ZOMBIE_EXECUTOR: 'Idle-Zombie Executor',
+      FINOPS_AUTOPILOT: 'Autonomous FinOps Autopilot',
+      SQL_WORKBENCH: 'SQL Workbench',
+      DATA_LINEAGE: 'Data Lineage & Blast Radius',
+      CLOUD_LOGS_SHELL: 'Cloud Logs & Shell',
+      LOCAL_AUDIT_LOG: 'Local Action Audit',
+      KILL_CHAINS: 'Autonomous Kill-Chains',
+      SLI_SLO_ATTAINMENT: 'SLI / SLO Attainment',
+      SCC_VULNS: 'SCC v2 Vulnerability Control',
+      IAM_PAM_JIT: 'IAM & PAM JIT Governance',
+      AGENTIC_COMMANDER: 'Agentic Incident Commander',
+      WAR_ROOM_SLOS: 'SLO Burn & War-Room',
+      COMPLIANCE_BLUEPRINT: 'Sovereign DORA / GDPR Blueprint',
+      IAM_DEBUGGER: 'IAM 403 Debugger',
+    };
+    const mapped = friendlySubTabLabels[subId] || SUBTAB_DISPLAY_LABELS[subId];
+    if (mapped) return mapped;
+    const acronyms = new Set([
+      'IAM', 'VPC', 'GKE', 'SQL', 'SLI', 'SLO', 'SLOS', 'SCC', 'PAM', 'JIT',
+      'KPI', 'KPIS', 'API', 'APIS', 'VM', 'VMS', 'SSH', 'DLP', 'WORM', 'CMEK',
+      'WIF', 'KMS', 'WAF', 'AI', 'GQL', 'MCP', 'CLI', 'DR', 'PQC', 'TLS',
+      'CVE', 'CPU', 'GPU', 'URL', 'CDC', 'ELT', 'DAG', 'DAGS', 'RCA', 'S3',
+      'BQ', 'GCS', 'OS', 'A', 'B', 'AR', 'GCP', 'AWS', 'RBAC', 'DORA', 'GDPR',
+    ]);
+    return String(subId)
+      .split('_')
+      .filter(Boolean)
+      .map((word) => {
+        const upper = word.toUpperCase();
+        if (upper === 'KPIS') return 'KPIs';
+        if (upper === 'APIS') return 'APIs';
+        if (upper === 'SLOS') return 'SLOs';
+        if (upper === 'VMS') return 'VMs';
+        if (upper === 'DAGS') return 'DAGs';
+        if (upper === 'FINOPS') return 'FinOps';
+        if (acronyms.has(upper)) return upper;
+        return upper.charAt(0) + upper.slice(1).toLowerCase();
+      })
+      .join(' ');
   }, []);
 
   const pulseSpotlightTargetDom = useCallback((spec = {}) => {
@@ -1479,8 +1539,22 @@ function CloudPulseCockpit() {
       setBigQuerySubTab(resolvedSubTab);
     } else if (normalizedTab === 'VPC_NETWORKS') {
       setVpcSubTab(resolvedSubTab || '');
+    } else if (normalizedTab === 'VM_SSH') {
+      setVmSubTab(resolvedSubTab || 'VM_FLEET');
     } else if (normalizedTab === 'CLOUD_RUN') {
       setCloudRunSubTab(resolvedSubTab || 'FLEET');
+      if (
+        resolvedSubTab &&
+        !['FLEET', 'CRASH_AUTOPSY', 'ALLOYDB_BRIDGE'].includes(resolvedSubTab)
+      ) {
+        setTimeout(() => {
+          window.dispatchEvent(
+            new CustomEvent('cloudpulse:open-cloudrun-workbench', {
+              detail: { studio: resolvedSubTab },
+            })
+          );
+        }, 50);
+      }
     } else if (resolvedSubTab && normalizedTab === 'SRE_WAR_ROOM') {
       setSreSubTab(resolvedSubTab);
     } else if (resolvedSubTab && normalizedTab === 'FINOPS') {
@@ -1494,14 +1568,6 @@ function CloudPulseCockpit() {
           })
         );
       }, 30);
-    } else if (resolvedSubTab && normalizedTab === 'CLOUD_RUN') {
-      setTimeout(() => {
-        window.dispatchEvent(
-          new CustomEvent('cloudpulse:open-cloudrun-workbench', {
-            detail: { studio: resolvedSubTab },
-          })
-        );
-      }, 50);
     } else if (resolvedSubTab && normalizedTab === 'GKE_STUDIO') {
       setGkeSubTab(resolvedSubTab);
       setTimeout(() => {
@@ -1623,6 +1689,10 @@ function CloudPulseCockpit() {
   const applySubTabForStudio = useCallback((studioId, subId) => {
     if (studioId === 'VPC_NETWORKS') {
       setVpcSubTab(subId || '');
+      return;
+    }
+    if (studioId === 'VM_SSH') {
+      setVmSubTab(subId || 'VM_FLEET');
       return;
     }
     if (studioId === 'CLOUD_RUN') {
@@ -2531,11 +2601,22 @@ function CloudPulseCockpit() {
     }
   }, [isAuthenticated, selectedProjectId, fetchProjectOverview]);
 
+  const persistSelectedProjectId = useCallback((projectId) => {
+    if (!projectId) return;
+    try {
+      sessionStorage.setItem('cloudpulse_user_selected_project_v2', projectId);
+      sessionStorage.setItem('cloudpulse_project', projectId);
+      localStorage.setItem('cloudpulse_user_selected_project_v2', projectId);
+      localStorage.setItem('cloudpulse_project', projectId);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   const handleDisconnect = async () => {
     sessionStorage.removeItem('cloudpulse_access_token');
     sessionStorage.removeItem('cloudpulse_account');
     sessionStorage.removeItem('cloudpulse_project');
-    sessionStorage.removeItem('cloudpulse_project_explicit');
     delete axios.defaults.headers.common['x-gcp-access-token'];
     delete axios.defaults.headers.common['x-gcp-account'];
     try {
@@ -2578,14 +2659,7 @@ function CloudPulseCockpit() {
       defaultProject: sessionData.selectedProjectId,
       projects: incomingProjects,
     });
-    sessionStorage.setItem('cloudpulse_project', sessionData.selectedProjectId);
-    sessionStorage.setItem('cloudpulse_project_explicit', 'true');
-    try {
-      localStorage.setItem('cloudpulse_project', sessionData.selectedProjectId);
-      localStorage.setItem('cloudpulse_project_explicit', 'true');
-    } catch {
-      // ignore
-    }
+    persistSelectedProjectId(sessionData.selectedProjectId);
     setSelectedProjectId(sessionData.selectedProjectId);
     setIsAuthenticated(true);
     showToast(
@@ -3121,7 +3195,7 @@ function CloudPulseCockpit() {
     {
       id: 'SRE_WAR_ROOM',
       group: 'SECURITY_SRE',
-      label: 'SRE War-room',
+      label: 'SRE War-Room',
       tip: 'Autonomous SRE Incident War-Room, What-If Blast-Radius Simulator, Live Flight Recorder & Cloud Monitoring Metric Explorer, 14.4x SLO Burn Radar, VPC-SC & Pub/Sub DLQ Studio',
       icon: Flame,
     },
@@ -3137,7 +3211,7 @@ function CloudPulseCockpit() {
     {
       id: 'FINOPS',
       group: 'OPS_DOCS',
-      label: 'Finops',
+      label: 'FinOps',
       tip: 'Real-Time Billing & Credits, FinOps Autopilot, Logging FinOps, Idle-Zombie Executor & Carbon-Zero Sovereign FinOps Arbiter',
       icon: GcpBillingIcon,
     },
@@ -3199,7 +3273,7 @@ function CloudPulseCockpit() {
       return 6;
     }
     if (tabId === 'CLOUD_NEXUS') {
-      return '2-IN-1';
+      return '3-IN-1';
     }
     return null;
   };
@@ -3375,34 +3449,7 @@ function CloudPulseCockpit() {
                             key={proj.projectId}
                             type="button"
                             onClick={() => {
-                              sessionStorage.setItem(
-                                'cloudpulse_project',
-                                proj.projectId
-                              );
-                              sessionStorage.setItem(
-                                'cloudpulse_project_explicit',
-                                'true'
-                              );
-                              sessionStorage.setItem(
-                                'cloudpulse_user_selected_project_v2',
-                                proj.projectId
-                              );
-                              try {
-                                localStorage.setItem(
-                                  'cloudpulse_project',
-                                  proj.projectId
-                                );
-                                localStorage.setItem(
-                                  'cloudpulse_project_explicit',
-                                  'true'
-                                );
-                                localStorage.setItem(
-                                  'cloudpulse_user_selected_project_v2',
-                                  proj.projectId
-                                );
-                              } catch {
-                                // ignore
-                              }
+                              persistSelectedProjectId(proj.projectId);
                               setSelectedProjectId(proj.projectId);
                               setProjectMenuOpen(false);
                               showToast(
@@ -3626,22 +3673,6 @@ function CloudPulseCockpit() {
             }`}
           >
             <div className="flex items-center gap-1.5 lg:flex-nowrap flex-wrap min-w-0">
-              {/* 1-Click Overview Button */}
-              <button
-                type="button"
-                data-feature-id="OVERVIEW"
-                onClick={() => handleNavigateStudioTab('OVERVIEW')}
-                title="Open Project Overview, Resource Lineage & Stale/Orphaned Resource Detector"
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap border ${
-                  activeTab === 'OVERVIEW'
-                    ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
-                    : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700'
-                }`}
-              >
-                <LayoutDashboard className="w-3.5 h-3.5 shrink-0" />
-                <span>Overview</span>
-              </button>
-
               {/* 1-Click 10-Persona Enterprise Architecture Board Launcher */}
               <button
                 type="button"
@@ -3672,38 +3703,6 @@ function CloudPulseCockpit() {
               >
                 <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                 <span>SDK {contextData?.gcloudSdkVersion || '596.0.1'} Lab</span>
-              </button>
-
-              {/* 1-Click 30-Day Cloud Recycle Bin Launcher */}
-              <button
-                type="button"
-                data-feature-id="RECYCLE_BIN"
-                onClick={() => handleNavigateStudioTab('RECYCLE_BIN')}
-                title="Open 30-Day Cloud Recycle Bin"
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap border ${
-                  activeTab === 'RECYCLE_BIN'
-                    ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
-                    : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
-                }`}
-              >
-                <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Recycle Bin</span>
-              </button>
-
-              {/* 1-Click Docs & Architecture Guide Button */}
-              <button
-                type="button"
-                data-feature-id="DOCS_GUIDE"
-                onClick={() => handleNavigateStudioTab('DOCS_GUIDE')}
-                title="Interactive Architecture Documentation, Security Model & Feature Walkthrough Guide"
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap border ${
-                  activeTab === 'DOCS_GUIDE'
-                    ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-500'
-                    : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700'
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                <span>Docs</span>
               </button>
 
               {/* Cloud Billing Account & Promotional Credits Pill */}
@@ -3930,7 +3929,7 @@ function CloudPulseCockpit() {
                       type="text"
                       value={railSearchQuery}
                       onChange={(e) => setRailSearchQuery(e.target.value)}
-                      placeholder="Filter 26 studios..."
+                      placeholder={`Filter ${navTabs.length} studios...`}
                       aria-label="Filter engineering studios"
                       className="w-full h-7 pl-7 pr-7 text-[11px] rounded bg-zinc-100/80 dark:bg-[#07090d] border border-zinc-200 dark:border-[#263044] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-[#647087] focus:outline-none"
                     />
@@ -4340,8 +4339,24 @@ function CloudPulseCockpit() {
           >
             {/* Architectural Workspace Context, Studio History & Telemetry Header */}
             {(() => {
+              const standaloneTabMeta = {
+                HORIZON_2027: {
+                  label: '2027 Horizon',
+                  group: 'COMMAND',
+                  icon: Sparkles,
+                  tip: 'Autonomous Cloud Intent Autopilot, 2027 Readiness Radar, Carbon-Zero Arbiter & Agentic Mesh',
+                },
+                FRONTIER_OPS: {
+                  label: 'Frontier Ops',
+                  group: 'SECURITY_SRE',
+                  icon: Flame,
+                  tip: 'Cloud Time-Machine, Red/Blue Purple Arena, What-If Blast-Radius & Live Flight Recorder',
+                },
+              };
               const currentTabObj =
-                navTabs.find((t) => t.id === activeTab) || navTabs[0];
+                navTabs.find((t) => t.id === activeTab) ||
+                standaloneTabMeta[activeTab] ||
+                navTabs[0];
               const CurrentIcon = currentTabObj?.icon || Layers;
               const activeSubLabel = resolveActiveSubTabLabel(activeTab);
               const isPinnedCurrent = pinnedStudios.includes(activeTab);
@@ -4633,10 +4648,7 @@ function CloudPulseCockpit() {
                           <button
                             type="button"
                             onClick={() => {
-                              sessionStorage.setItem(
-                                'cloudpulse_project_explicit',
-                                'true'
-                              );
+                              persistSelectedProjectId(primaryProj);
                               setErrorBanner(null);
                               setSelectedProjectId(primaryProj);
                               showToast(
@@ -4798,6 +4810,7 @@ function CloudPulseCockpit() {
                           activeProjectId={selectedProjectId}
                           availableProjects={contextData.projects || []}
                           onSelectProject={(pid) => {
+                            persistSelectedProjectId(pid);
                             setSelectedProjectId(pid);
                             showToast(`Switched active project to ${pid}`);
                           }}
@@ -4809,7 +4822,7 @@ function CloudPulseCockpit() {
                     },
                     {
                       id: 'STUDIO_DIRECTORY',
-                      label: 'All 26 Studios',
+                      label: `All ${navTabs.length} Studios`,
                       icon: Layers,
                       render: () => (
                         <div className="bg-white dark:bg-[#10141d] border border-zinc-200 dark:border-[#1e2433] rounded-xl p-5 shadow-sm space-y-4">
@@ -5043,10 +5056,7 @@ function CloudPulseCockpit() {
                     onOpenBigQuerySql={handleOpenBigQuerySql}
                     onSelectStudioTab={handleNavigateStudioTab}
                     onSelectProject={(pid) => {
-                      sessionStorage.setItem(
-                        'cloudpulse_project_explicit',
-                        'true'
-                      );
+                      persistSelectedProjectId(pid);
                       setSelectedProjectId(pid);
                       showToast(`Switched active project to ${pid}`);
                     }}
@@ -5298,7 +5308,9 @@ function CloudPulseCockpit() {
                   }
                   externalTabNonce={studioSubTabNonce}
                   onTabChange={(id) =>
-                    setBigQuerySubTab(id === 'DATA_LINEAGE' ? 'DATA_LINEAGE' : 'DATASETS')
+                    setBigQuerySubTab(
+                      id === 'DATA_LINEAGE' ? 'DATA_LINEAGE' : 'SQL_WORKBENCH'
+                    )
                   }
                   tabs={[
                     {
@@ -5426,6 +5438,7 @@ function CloudPulseCockpit() {
                     projectId={selectedProjectId}
                     initialSubTab={bigLakeSubTab}
                     subTabNonce={studioSubTabNonce}
+                    onSubTabChange={setBigLakeSubTab}
                     onRunInShell={handleRunInShell}
                     onOpenBigQuerySql={handleOpenBigQuerySql}
                     onOpenDataEngineerStudio={(sub) =>
@@ -5476,6 +5489,7 @@ function CloudPulseCockpit() {
                     projectId={selectedProjectId}
                     initialSubTab={dataEngineerSubTab}
                     subTabNonce={studioSubTabNonce}
+                    onSubTabChange={setDataEngineerSubTab}
                     onNavigateTab={handleNavigateStudioTab}
                     onOpenBigQuerySql={handleOpenBigQuerySql}
                     onOpenBigLakeStudio={(sub) =>
@@ -5526,6 +5540,7 @@ function CloudPulseCockpit() {
                     projectId={selectedProjectId}
                     initialSubTab={managedSparkSubTab}
                     subTabNonce={studioSubTabNonce}
+                    onSubTabChange={setManagedSparkSubTab}
                     onNavigateTab={handleNavigateStudioTab}
                     onOpenBigQuerySql={handleOpenBigQuerySql}
                     onOpenLogsExplorer={handleOpenInLogsExplorer}
@@ -5580,6 +5595,7 @@ function CloudPulseCockpit() {
                     projectId={selectedProjectId}
                     initialSubTab={alloyDbSubTab}
                     subTabNonce={studioSubTabNonce}
+                    onSubTabChange={setAlloyDbSubTab}
                     onNavigateTab={handleNavigateStudioTab}
                     onRunInShell={handleRunInShell}
                     onRefreshOverview={() =>
@@ -6114,7 +6130,13 @@ function CloudPulseCockpit() {
                   studioTitle="Cloud Run Serverless Fleet"
                   studioSubtitle="Manage revisions, direct IAP, L4 GPUs, and scale-to-zero services."
                   defaultTabId="FLEET"
-                  externalTabId={cloudRunSubTab}
+                  externalTabId={
+                    ['FLEET', 'CRASH_AUTOPSY', 'ALLOYDB_BRIDGE'].includes(
+                      cloudRunSubTab
+                    )
+                      ? cloudRunSubTab
+                      : 'FLEET'
+                  }
                   externalTabNonce={studioSubTabNonce}
                   onTabChange={(id) => setCloudRunSubTab(id)}
                   tabs={[
@@ -6249,6 +6271,7 @@ function CloudPulseCockpit() {
                     projectId={selectedProjectId}
                     initialSubTab={functionsSubTab}
                     subTabNonce={studioSubTabNonce}
+                    onSubTabChange={setFunctionsSubTab}
                     onSelectTab={handleNavigateStudioTab}
                     onRunInShell={handleRunInShell}
                     onShowToast={showToast}
@@ -6286,6 +6309,7 @@ function CloudPulseCockpit() {
                           projectId={selectedProjectId}
                           initialSubTab={gkeSubTab}
                           subTabNonce={studioSubTabNonce}
+                          onSubTabChange={setGkeSubTab}
                           onSelectTab={handleNavigateStudioTab}
                           onOpenProvisionGke={() =>
                             handleOpenProvision('GKE_CLUSTER')
@@ -6378,6 +6402,9 @@ function CloudPulseCockpit() {
                   studioTitle="Compute Engine VM Fleet & SSH"
                   studioSubtitle="Live VM lifecycle, IAP SSH terminal, OS Config CVE scanner & patcher, and snapshots."
                   defaultTabId="VM_FLEET"
+                  externalTabId={vmSubTab}
+                  externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) => setVmSubTab(id)}
                   tabs={[
                     {
                       id: 'VM_FLEET',
@@ -6400,28 +6427,7 @@ function CloudPulseCockpit() {
                           onSyncLiveVms={handleSyncLiveVms}
                           onSelectProject={(pid) => {
                             if (!pid) return;
-                            sessionStorage.setItem('cloudpulse_project', pid);
-                            sessionStorage.setItem(
-                              'cloudpulse_project_explicit',
-                              'true'
-                            );
-                            sessionStorage.setItem(
-                              'cloudpulse_user_selected_project_v2',
-                              pid
-                            );
-                            try {
-                              localStorage.setItem('cloudpulse_project', pid);
-                              localStorage.setItem(
-                                'cloudpulse_project_explicit',
-                                'true'
-                              );
-                              localStorage.setItem(
-                                'cloudpulse_user_selected_project_v2',
-                                pid
-                              );
-                            } catch {
-                              // ignore
-                            }
+                            persistSelectedProjectId(pid);
                             setSelectedProjectId(pid);
                             showToast(`Switched active GCP project to ${pid}`);
                           }}
@@ -7006,7 +7012,7 @@ function CloudPulseCockpit() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="All 26 CloudPulse Studios"
+            aria-label={`All ${navTabs.length} CloudPulse Studios`}
             onClick={() => setMobileStudioDrawerOpen(false)}
             className={`${
               mobilePreview ? 'absolute inset-0' : 'fixed inset-0 md:hidden'
@@ -7169,7 +7175,7 @@ function CloudPulseCockpit() {
             type="button"
             data-feature-id="MOBILE_STUDIO_DRAWER"
             onClick={() => setMobileStudioDrawerOpen((v) => !v)}
-            title="Browse & Search All 26 Google Cloud Engineering Studios"
+            title={`Browse & Search All ${navTabs.length} Google Cloud Engineering Studios`}
             className={`cp-nav-rail-item flex flex-col items-center justify-center gap-0.5 py-1 rounded text-xs font-semibold bg-transparent border-none shadow-none transition-colors cursor-pointer ${
               mobileStudioDrawerOpen ||
               !['OVERVIEW', 'VM_SSH', 'CLOUD_RUN', 'LOGS_SHELL'].includes(
@@ -7384,7 +7390,7 @@ function CloudPulseCockpit() {
             onDeleteResource={handleDeleteResource}
             onSwitchProject={(nextProjId) => {
               if (nextProjId) {
-                sessionStorage.setItem('cloudpulse_project_explicit', 'true');
+                persistSelectedProjectId(nextProjId);
                 setSelectedProjectId(nextProjId);
               }
             }}
