@@ -1,14 +1,70 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import {
   CheckCircle2,
   Copy,
+  FileText,
   HelpCircle,
   Play,
   ShieldAlert,
   Sparkles,
   Terminal,
 } from 'lucide-react';
+
+const DETECTOR_RECIPES = [
+  {
+    id: 'IAM_ESCALATION',
+    label: 'IAM & SA Key Escalation',
+    name: 'Detect IAM Policy & Service Account Key Mutations',
+    severity: 'HIGH',
+    methodPattern: 'SetIamPolicy|CreateServiceAccountKey|EnableService',
+    resourceKeyword: '',
+  },
+  {
+    id: 'VERTEX_AI_ACTIVITY',
+    label: 'Vertex AI & Gemini Calls',
+    name: 'Detect Vertex AI / Gemini Control-Plane & Endpoint Changes',
+    severity: 'HIGH',
+    methodPattern: 'aiplatform|generativelanguage|modelarmor',
+    resourceKeyword: '',
+  },
+  {
+    id: 'FIREWALL_VPC',
+    label: 'Firewall & VPC Perimeter',
+    name: 'Detect VPC Firewall & Network Perimeter Mutations',
+    severity: 'CRITICAL',
+    methodPattern: 'firewalls\\.(insert|patch|update|delete)|networks\\.',
+    resourceKeyword: '',
+  },
+  {
+    id: 'GCS_DATA_ACCESS',
+    label: 'GCS Bucket & ACL Changes',
+    name: 'Detect Cloud Storage Bucket & IAM Permission Changes',
+    severity: 'MEDIUM',
+    methodPattern: 'storage\\.buckets\\.(create|update|delete|setIam)',
+    resourceKeyword: '',
+  },
+  {
+    id: 'CLOUD_RUN_APIS',
+    label: 'Cloud Run & API Activation',
+    name: 'Detect Cloud Run Deployments & Service API Toggles',
+    severity: 'MEDIUM',
+    methodPattern: 'run\\.services\\.|EnableService|DisableService',
+    resourceKeyword: '',
+  },
+];
+
+function downloadText(filename, content, mime = 'text/markdown') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 export default function CustomAgentDetectorStudio({
   projectId,
@@ -20,6 +76,7 @@ export default function CustomAgentDetectorStudio({
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState(null);
   const [showGuide, setShowGuide] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('ALL'); // ALL | TRIGGERED | PASS
 
   // User-authored Custom Detector Rule state
   const [ruleName, setRuleName] = useState('Detect IAM Policy & Service Account Key Mutations');
@@ -69,6 +126,50 @@ export default function CustomAgentDetectorStudio({
     if (typeof onShowToast === 'function') onShowToast(`Copied ${label || 'CLI'} to clipboard`);
   };
 
+  const filteredDetectors = useMemo(() => {
+    const list = Array.isArray(data?.detectors) ? data.detectors : [];
+    if (statusFilter === 'TRIGGERED') return list.filter((d) => d.triggered);
+    if (statusFilter === 'PASS') return list.filter((d) => !d.triggered);
+    return list;
+  }, [data, statusFilter]);
+
+  const exportDossier = () => {
+    if (!data) return;
+    const lines = [
+      `# CloudPulse Custom Security & AI Agent Detector Backtest Dossier`,
+      '',
+      `- **Project**: \`${projectId}\``,
+      `- **Evaluated At**: ${data.evaluatedAt}`,
+      `- **Lookback Window**: ${data.lookbackDays} days (${data.auditEventsScanned || 0} live audit events scanned)`,
+      `- **Built-In Detectors Triggered**: ${data.triggeredCount} / ${data.detectors?.length || 0}`,
+      '',
+      ...(data.customResult
+        ? [
+            `## Custom Rule: ${data.customResult.name} (${data.customResult.severity})`,
+            `- **Regex**: \`${data.customResult.methodPattern || '(any)'}\``,
+            `- **Audit Hits**: ${data.customResult.auditMatchCount} · **Live Matches**: ${data.customResult.liveMatchCount}`,
+            `- **Deploy Alert Metric CLI**:`,
+            '```bash',
+            data.customResult.createMetricCli,
+            '```',
+            '',
+          ]
+        : []),
+      '## Built-In AI Agent & Zero-Trust Detectors',
+      ...(data.detectors || []).flatMap((d) => [
+        `### ${d.name} (${d.category} · ${d.triggered ? 'TRIGGERED' : 'PASS'})`,
+        `- Live Matches: ${d.liveMatchCount} · Audit Hits: ${d.auditMatchCount}`,
+        ...(d.liveMatches || []).map((m) => `  - ${m}`),
+        '```bash',
+        d.createLogMetricCli,
+        '```',
+        '',
+      ]),
+    ];
+    downloadText(`cloudpulse-detector-backtest-${projectId}.md`, lines.join('\n'));
+    if (typeof onShowToast === 'function') onShowToast('Exported Detector Backtest Dossier (.md)');
+  };
+
   return (
     <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -105,6 +206,17 @@ export default function CustomAgentDetectorStudio({
               </button>
             ))}
           </div>
+          {data && (
+            <button
+              type="button"
+              data-feature-id="INNOV_DETECTOR_EXPORT_MD"
+              onClick={exportDossier}
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+            >
+              <FileText className="w-3.5 h-3.5 text-amber-500" />
+              <span>Dossier .md</span>
+            </button>
+          )}
           <button
             type="button"
             disabled={busy}
@@ -131,8 +243,31 @@ export default function CustomAgentDetectorStudio({
 
       {/* Custom Detector Rule Authoring Box */}
       <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 space-y-2.5 text-xs">
-        <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
-          Author Custom Live Detector Rule (Evaluated Against Live Estate &amp; {lookbackDays}-Day Cloud Audit Logs)
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
+            Author Custom Live Detector Rule (Evaluated Against Live Estate &amp; {lookbackDays}-Day Cloud Audit Logs)
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            {DETECTOR_RECIPES.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => {
+                  setRuleName(r.name);
+                  setRuleSeverity(r.severity);
+                  setMethodPattern(r.methodPattern);
+                  setResourceKeyword(r.resourceKeyword);
+                }}
+                className={`px-2 py-0.5 rounded-full border text-[10px] font-bold cursor-pointer transition-colors ${
+                  methodPattern === r.methodPattern
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                    : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div className="md:col-span-4">
@@ -187,9 +322,22 @@ export default function CustomAgentDetectorStudio({
               Backtest Summary: {data.triggeredCount} of {data.detectors?.length || 0} Built-In Detectors Triggered ·{' '}
               {data.auditEventsScanned || 0} Live Audit Log Events Evaluated ({data.lookbackDays}d)
             </span>
-            <span className="text-[10.5px] text-zinc-600 dark:text-zinc-400">
-              Evaluated {String(data.evaluatedAt || '').slice(11, 19)} UTC
-            </span>
+            <div className="flex items-center gap-1.5">
+              {['ALL', 'TRIGGERED', 'PASS'].map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setStatusFilter(f)}
+                  className={`px-2 py-0.5 rounded-full border text-[10px] font-bold cursor-pointer ${
+                    statusFilter === f
+                      ? 'border-amber-500 bg-amber-500 text-zinc-950'
+                      : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Custom User Detector Result */}
@@ -258,7 +406,7 @@ export default function CustomAgentDetectorStudio({
 
           {/* Built-In AI Agent & Cloud Security Detectors */}
           <div className="space-y-2.5">
-            {(data.detectors || []).map((d) => (
+            {filteredDetectors.map((d) => (
               <div
                 key={d.id}
                 className={`p-3.5 rounded-xl border space-y-2 text-xs ${

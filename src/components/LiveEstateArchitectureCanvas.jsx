@@ -136,6 +136,49 @@ export default function LiveEstateArchitectureCanvas({
     []
   );
 
+  const selectedNeighbors = useMemo(() => {
+    if (!selectedNode || !data?.nodes || !data?.links) return [];
+    const nodeById = new Map(data.nodes.map((n) => [n.id, n]));
+    const neighbors = [];
+    for (const l of data.links) {
+      if (l.source === selectedNode.id && nodeById.has(l.target)) {
+        neighbors.push({ dir: '→', node: nodeById.get(l.target) });
+      } else if (l.target === selectedNode.id && nodeById.has(l.source)) {
+        neighbors.push({ dir: '←', node: nodeById.get(l.source) });
+      }
+    }
+    return neighbors.slice(0, 8);
+  }, [selectedNode, data]);
+
+  const exportAllTerraform = () => {
+    const blocks = filteredGraph.nodes
+      .map((n) => n.terraformHcl)
+      .filter(Boolean);
+    if (!blocks.length) return;
+    const header = [
+      `# CloudPulse Live Estate Architecture Blueprint (main.tf)`,
+      `# Project: ${projectId} | Exported Nodes: ${blocks.length}`,
+      `terraform {`,
+      `  required_version = ">= 1.5.0"`,
+      `  required_providers {`,
+      `    google = {`,
+      `      source  = "hashicorp/google"`,
+      `      version = "~> 6.0"`,
+      `    }`,
+      `  }`,
+      `}`,
+      ``,
+      `provider "google" {`,
+      `  project = "${projectId}"`,
+      `}`,
+      ``,
+    ].join('\n');
+    downloadText(`${projectId}-estate-canvas.tf`, `${header}${blocks.join('\n\n')}\n`, 'text/plain');
+    if (typeof onShowToast === 'function') {
+      onShowToast(`Exported ${blocks.length} live resources to ${projectId}-estate-canvas.tf`);
+    }
+  };
+
   const copyText = (text, label) => {
     navigator.clipboard?.writeText(text || '').catch(() => {});
     if (typeof onShowToast === 'function') onShowToast(`Copied ${label} to clipboard`);
@@ -160,16 +203,29 @@ export default function LiveEstateArchitectureCanvas({
           </button>
         </div>
 
-        <button
-          type="button"
-          disabled={busy}
-          onClick={loadCanvas}
-          data-feature-id="INNOV_CANVAS_REFRESH_BTN"
-          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
-          <span>{busy ? 'Mapping Estate...' : 'Refresh Live Canvas'}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {filteredGraph.nodes.length > 0 && (
+            <button
+              type="button"
+              onClick={exportAllTerraform}
+              data-feature-id="INNOV_CANVAS_EXPORT_ALL_TF"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/50 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-amber-500" />
+              <span>Export All .tf ({filteredGraph.nodes.length})</span>
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={loadCanvas}
+            data-feature-id="INNOV_CANVAS_REFRESH_BTN"
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
+            <span>{busy ? 'Mapping Estate...' : 'Refresh Live Canvas'}</span>
+          </button>
+        </div>
       </div>
 
       {showGuide && (
@@ -241,6 +297,32 @@ export default function LiveEstateArchitectureCanvas({
               {busy ? 'Mapping live GCP estate...' : 'Click Refresh Live Canvas to map project resources.'}
             </div>
           )}
+          {filteredGraph.nodes.length > 0 && (
+            <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
+              <div className="text-[10px] font-bold text-zinc-500">
+                Quick-Pick Live Node ({filteredGraph.nodes.length})
+              </div>
+              <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto">
+                {filteredGraph.nodes.map((n) => {
+                  const active = selectedNode?.id === n.id;
+                  return (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => setSelectedNode(n)}
+                      className={`px-2 py-0.5 rounded-md border text-[10px] font-bold cursor-pointer transition-colors ${
+                        active
+                          ? 'border-amber-500 bg-amber-500/20 text-amber-800 dark:text-amber-200'
+                          : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-amber-500/40'
+                      }`}
+                    >
+                      {n.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Live Node Inspector Drawer */}
@@ -276,6 +358,26 @@ export default function LiveEstateArchitectureCanvas({
                     {JSON.stringify(selectedNode.metadata || {}, null, 2)}
                   </pre>
                 </div>
+
+                {selectedNeighbors.length > 0 && (
+                  <div>
+                    <div className="text-[10px] font-bold text-zinc-500 mb-1">
+                      Connected Dependencies ({selectedNeighbors.length})
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {selectedNeighbors.map((nb, idx) => (
+                        <button
+                          key={`${nb.node.id}-${idx}`}
+                          type="button"
+                          onClick={() => setSelectedNode(nb.node)}
+                          className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:border-amber-500/50 text-[10px] font-semibold cursor-pointer"
+                        >
+                          {nb.dir} {nb.node.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {selectedNode.terraformHcl && (
                   <div>

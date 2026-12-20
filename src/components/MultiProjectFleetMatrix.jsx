@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import axios from 'axios';
+import ReactECharts from 'echarts-for-react';
 import {
   ArrowRight,
   Download,
@@ -37,6 +38,7 @@ export default function MultiProjectFleetMatrix({
   const [data, setData] = useState(null);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('POSTURE_ASC'); // POSTURE_ASC | POSTURE_DESC | APIS_DESC
+  const [kpiFilter, setKpiFilter] = useState('ALL'); // ALL | HEALTHY | AT_RISK | ACTIVE_COMPUTE
   const [showGuide, setShowGuide] = useState(false);
 
   const scanFleet = async () => {
@@ -66,15 +68,72 @@ export default function MultiProjectFleetMatrix({
   const rows = useMemo(() => {
     const list = Array.isArray(data?.projects) ? data.projects : [];
     const q = search.trim().toLowerCase();
-    const filtered = q
-      ? list.filter((p) => String(p.projectId || '').toLowerCase().includes(q))
-      : list;
+    const filtered = list.filter((p) => {
+      if (q && !String(p.projectId || '').toLowerCase().includes(q)) return false;
+      if (kpiFilter === 'HEALTHY') return p.ok && (p.postureScore || 0) >= 85;
+      if (kpiFilter === 'AT_RISK') {
+        return !p.ok || (p.counts?.broadIam || 0) > 0 || (p.counts?.openFirewalls || 0) > 0 || (p.postureScore || 0) < 85;
+      }
+      if (kpiFilter === 'ACTIVE_COMPUTE') {
+        return (p.counts?.runningVms || 0) > 0 || (p.counts?.cloudRunServices || 0) > 0 || (p.counts?.sqlInstances || 0) > 0;
+      }
+      return true;
+    });
     return [...filtered].sort((a, b) => {
       if (sortBy === 'POSTURE_DESC') return (b.postureScore || 0) - (a.postureScore || 0);
       if (sortBy === 'APIS_DESC') return (b.counts?.enabledApis || 0) - (a.counts?.enabledApis || 0);
       return (a.postureScore || 0) - (b.postureScore || 0);
     });
-  }, [data, search, sortBy]);
+  }, [data, search, sortBy, kpiFilter]);
+
+  const postureChartOption = useMemo(() => {
+    if (!rows.length) return null;
+    const sorted = [...rows].slice(0, 10).reverse();
+    return {
+      backgroundColor: 'transparent',
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (params) => {
+          const p = params?.[0];
+          if (!p) return '';
+          const row = sorted[p.dataIndex];
+          return `<strong>${row.projectId}</strong><br/>Posture: <strong>${row.postureScore}/100</strong><br/>Broad IAM: ${row.counts?.broadIam || 0} · Open FW: ${row.counts?.openFirewalls || 0} · APIs: ${row.counts?.enabledApis || 0}`;
+        },
+      },
+      grid: { left: 140, right: 32, top: 8, bottom: 20 },
+      xAxis: {
+        type: 'value',
+        min: 0,
+        max: 100,
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
+        splitLine: { lineStyle: { color: 'rgba(148,163,184,0.15)' } },
+      },
+      yAxis: {
+        type: 'category',
+        data: sorted.map((r) => r.projectId),
+        axisLabel: { color: '#94a3b8', fontSize: 10, width: 130, overflow: 'truncate' },
+      },
+      series: [
+        {
+          type: 'bar',
+          barMaxWidth: 16,
+          data: sorted.map((r) => ({
+            value: r.postureScore || 0,
+            itemStyle: {
+              borderRadius: [0, 4, 4, 0],
+              color:
+                (r.postureScore || 0) >= 85
+                  ? '#10b981'
+                  : (r.postureScore || 0) >= 65
+                    ? '#f59e0b'
+                    : '#ef4444',
+            },
+          })),
+        },
+      ],
+    };
+  }, [rows]);
 
   const exportMarkdown = () => {
     if (!data?.projects?.length) return;
@@ -201,41 +260,96 @@ export default function MultiProjectFleetMatrix({
       {data && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+            <button
+              type="button"
+              onClick={() => setKpiFilter('ALL')}
+              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                kpiFilter === 'ALL'
+                  ? 'border-amber-500 bg-amber-500/10'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 hover:border-amber-500/40'
+              }`}
+            >
               <div className="text-[10.5px] font-bold text-zinc-500">Projects Scanned</div>
               <div className="text-xl font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                 {data.fleetSummary?.scannedCount || 0}
               </div>
               <div className="text-[10px] text-emerald-600 dark:text-emerald-400">
-                {data.fleetSummary?.healthyCount || 0} healthy (&ge;85/100)
+                Click to show all projects
               </div>
-            </div>
-            <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10">
+            </button>
+            <button
+              type="button"
+              onClick={() => setKpiFilter((v) => (v === 'HEALTHY' ? 'ALL' : 'HEALTHY'))}
+              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                kpiFilter === 'HEALTHY'
+                  ? 'border-amber-500 bg-amber-500/15'
+                  : 'border-emerald-500/35 bg-emerald-500/10 hover:border-amber-500/50'
+              }`}
+            >
               <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">Avg Fleet Posture</div>
-              <div className="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
+              <div className="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
                 {data.fleetSummary?.avgPostureScore || 0}/100
               </div>
-              <div className="text-[10px] text-zinc-500">Live 9-domain baseline</div>
-            </div>
-            <div className="p-3 rounded-xl border border-red-500/35 bg-red-500/10">
+              <div className="text-[10px] text-zinc-500">
+                {data.fleetSummary?.healthyCount || 0} healthy (&ge;85) · Click to filter
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setKpiFilter((v) => (v === 'AT_RISK' ? 'ALL' : 'AT_RISK'))}
+              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                kpiFilter === 'AT_RISK'
+                  ? 'border-amber-500 bg-amber-500/15'
+                  : 'border-red-500/35 bg-red-500/10 hover:border-amber-500/50'
+              }`}
+            >
               <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">Standing Owner/Editor</div>
               <div className="text-xl font-extrabold text-red-600 dark:text-red-400 mt-0.5">
                 {data.fleetSummary?.totalBroadIam || 0}
               </div>
               <div className="text-[10px] text-zinc-500">
-                {data.fleetSummary?.totalOpenFirewalls || 0} open 0.0.0.0/0 firewalls
+                {data.fleetSummary?.totalOpenFirewalls || 0} open 0.0.0.0/0 FW · Click to isolate risk
               </div>
-            </div>
-            <div className="p-3 rounded-xl border border-blue-500/35 bg-blue-500/10">
+            </button>
+            <button
+              type="button"
+              onClick={() => setKpiFilter((v) => (v === 'ACTIVE_COMPUTE' ? 'ALL' : 'ACTIVE_COMPUTE'))}
+              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                kpiFilter === 'ACTIVE_COMPUTE'
+                  ? 'border-amber-500 bg-amber-500/15'
+                  : 'border-blue-500/35 bg-blue-500/10 hover:border-amber-500/50'
+              }`}
+            >
               <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">Active Fleet Compute</div>
               <div className="text-xl font-extrabold text-blue-700 dark:text-blue-300 mt-0.5">
                 {data.fleetSummary?.totalRunningVms || 0} VMs · {data.fleetSummary?.totalCloudRun || 0} Run
               </div>
               <div className="text-[10px] text-zinc-500">
-                {data.fleetSummary?.totalBuckets || 0} GCS · {data.fleetSummary?.totalSql || 0} SQL
+                {data.fleetSummary?.totalBuckets || 0} GCS · {data.fleetSummary?.totalSql || 0} SQL · Click to filter
               </div>
-            </div>
+            </button>
           </div>
+
+          {postureChartOption && (
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3">
+              <div className="flex items-center justify-between text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                <span>Live Cross-Project Posture Comparison (0–100)</span>
+                {kpiFilter !== 'ALL' && (
+                  <button
+                    type="button"
+                    onClick={() => setKpiFilter('ALL')}
+                    className="text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                  >
+                    Filter: {kpiFilter} (Clear)
+                  </button>
+                )}
+              </div>
+              <ReactECharts
+                option={postureChartOption}
+                style={{ height: Math.max(130, Math.min(260, rows.length * 26 + 32)) }}
+              />
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="relative">
@@ -276,10 +390,13 @@ export default function MultiProjectFleetMatrix({
                 {rows.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-3 py-6 text-center text-zinc-500">
-                      No projects match &ldquo;{search}&rdquo;.{' '}
+                      No projects match the current filter.{' '}
                       <button
                         type="button"
-                        onClick={() => setSearch('')}
+                        onClick={() => {
+                          setSearch('');
+                          setKpiFilter('ALL');
+                        }}
                         className="text-amber-600 dark:text-amber-400 font-bold hover:underline cursor-pointer"
                       >
                         Reset filter

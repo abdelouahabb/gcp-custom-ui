@@ -4408,6 +4408,16 @@ export const part3Frontier = {
     gcpApis: 'POST /api/project/:id/innovation/custom-detectors/backtest',
     safetyMode: 'READ_ONLY',
   },
+  INNOV_DETECTOR_EXPORT_MD: {
+    badge: 'SOC BACKTEST DOSSIER',
+    title: 'Export Detector Backtest Audit Dossier (.md)',
+    whatItDoes:
+      'Downloads a board-ready Markdown report containing all built-in and custom detector hit counts, real Cloud Audit Log samples, and ready-to-run gcloud alert metric CLIs.',
+    enterpriseValue:
+      'Provides an auditable pre-deployment proof pack for SecOps & compliance teams.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
   INNOV_CANVAS_TOGGLE_GUIDE: {
     badge: 'PLAIN-ENGLISH GUIDE',
     title: 'Toggle Live Estate Architecture Canvas Guide',
@@ -4426,6 +4436,16 @@ export const part3Frontier = {
     enterpriseValue:
       'Ensures the visual topology reflects newly deployed or deleted resources immediately.',
     gcpApis: 'GET /api/project/:id/innovation/estate-canvas',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_CANVAS_EXPORT_ALL_TF: {
+    badge: 'FULL-ESTATE TERRAFORM',
+    title: 'Export All Visible Canvas Nodes as a Single Terraform main.tf',
+    whatItDoes:
+      'Combines every currently visible node on the live estate canvas into one valid, provider-configured Terraform HCL blueprint (.tf).',
+    enterpriseValue:
+      'Turns live visual architecture discovery into instant Infrastructure-as-Code.',
+    gcpApis: 'Client-side Blob export',
     safetyMode: 'READ_ONLY',
   },
   FOPS_BTN_OPEN_TIME_MACHINE: {
