@@ -367,6 +367,11 @@ export function diagnoseCloudBuildFailure({
       handoff: {
         studio: 'VPC_NETWORKS',
         subTab: 'REACHABILITY_DEBUGGER',
+        vmName: poolName || 'private-worker-pool',
+        network: 'default',
+        protocol: 'tcp',
+        port: 443,
+        checkEgress: true,
         workerPool: poolInfo.poolPath || poolName,
         location: poolLocation,
         reason: snippet,

@@ -5,10 +5,12 @@
  */
 
 const SAFE_LOCAL_DELETE_PREFIXES = [
-  '/api/emulators/',
   '/api/emulators',
-  '/api/local-audit-log/',
   '/api/local-audit-log',
+];
+
+const SAFE_LOCAL_DELETE_PATTERNS = [
+  /^\/api\/project\/[^/]+\/billing-guardian\/sync-console-credits$/,
 ];
 
 /**
@@ -116,9 +118,21 @@ export function serverSideDestructiveGatekeeper(req, res, next) {
     return next();
   }
 
-  const isExemptLocalHelper = SAFE_LOCAL_DELETE_PREFIXES.some(
-    (prefix) => rawPath === prefix || rawPath.startsWith(prefix)
-  );
+  const hasDotDotTraversal = rawPath
+    .split('/')
+    .some((seg) => seg === '..' || seg.toLowerCase() === '%2e%2e');
+  if (hasDotDotTraversal) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Invalid path traversal segment in DELETE request.',
+      code: 'INVALID_PATH_TRAVERSAL',
+    });
+  }
+
+  const isExemptLocalHelper =
+    SAFE_LOCAL_DELETE_PREFIXES.some(
+      (prefix) => rawPath === prefix || rawPath.startsWith(`${prefix}/`)
+    ) || SAFE_LOCAL_DELETE_PATTERNS.some((re) => re.test(rawPath));
   if (isExemptLocalHelper) {
     return next();
   }

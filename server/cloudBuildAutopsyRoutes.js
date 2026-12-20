@@ -246,9 +246,19 @@ export function registerCloudBuildAutopsyRoutes(
       });
     }
 
+    if (buildId && !/^[a-zA-Z0-9._-]{1,128}$/.test(buildId)) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Invalid buildId format. Expected 1-128 characters matching [a-zA-Z0-9._-].',
+      });
+    }
+
     const encProj = encodeURIComponent(projectId);
     const encBuild = encodeURIComponent(buildId);
-    const safeBuildFilterId = buildId.replace(/"/g, '');
+    const safeBuildFilterId = buildId
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/[\r\n]+/g, ' ');
 
     const [buildRes, logsRes, reposRes] = await Promise.allSettled([
       buildId

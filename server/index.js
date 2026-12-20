@@ -135,7 +135,7 @@ const highCostApiLimiter = createRateLimiter({
   keyPrefix: 'high-cost-api',
 });
 const HIGH_COST_API_PATTERN =
-  /\/(ai-copilot|ai-vault\/ask|gemini-advisor|gemini-mentor|ai-commander|ai-red-team-audit|iam-ai-hardening|bigquery-anomaly-ai-brief|logging-ai-surgeon|agent-chat|run-triage-chain|vms\/[^/]+\/ssh|ssh-token|ws-token|tunnels\/probe|network-kernel-probe|custom-probe|starlink-orbital-probe|deep-probe)(\/|$)/i;
+  /\/(ai-copilot|ai-vault\/ask|gemini-advisor|gemini-mentor|ai-commander|ai-red-team-audit|iam-ai-hardening|bigquery-anomaly-ai-brief|logging-ai-surgeon|agent-chat|run-triage-chain|build-autopsy\/diagnose|vms\/[^/]+\/ssh|ssh-token|ws-token|tunnels\/probe|network-kernel-probe|custom-probe|starlink-orbital-probe|deep-probe)(\/|$)/i;
 app.use('/api', serverSideDestructiveGatekeeper);
 app.use('/api', (req, res, next) => {
   if (HIGH_COST_API_PATTERN.test(req.path || '')) {

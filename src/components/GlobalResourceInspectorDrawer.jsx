@@ -230,9 +230,17 @@ export default function GlobalResourceInspectorDrawer({
         `/api/project/${encodeURIComponent(pid)}/resource-inspector?${params.toString()}`,
         { signal: controller.signal }
       );
+      if (abortRef.current !== controller) return;
       setData(res.data);
     } catch (err) {
-      if (axios.isCancel(err) || err?.name === 'CanceledError') return;
+      if (
+        abortRef.current !== controller ||
+        axios.isCancel(err) ||
+        err?.name === 'CanceledError' ||
+        err?.code === 'ERR_CANCELED'
+      ) {
+        return;
+      }
       setError(
         err?.response?.data?.error ||
           err?.message ||
@@ -244,6 +252,8 @@ export default function GlobalResourceInspectorDrawer({
       }
     }
   }, [activeProjectId]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   useEffect(() => {
     const handleInspect = (event) => {
@@ -319,16 +329,18 @@ export default function GlobalResourceInspectorDrawer({
 
     try {
       if (diag.handoffType === 'IAM') {
-        sessionStorage.setItem(
-          'cloudpulse_iam_debugger_handoff',
-          JSON.stringify({
-            id: `${Date.now()}-xray-iam`,
-            source: 'RESOURCE_XRAY',
-            resource: target.name,
-            principal: first403?.principal || '',
-            errorText: first403?.rawText || first403?.summary || '',
-          })
-        );
+        if (first403) {
+          sessionStorage.setItem(
+            'cloudpulse_iam_debugger_handoff',
+            JSON.stringify({
+              id: `${Date.now()}-xray-iam`,
+              source: 'RESOURCE_XRAY',
+              resource: target.name,
+              principal: first403.principal || '',
+              errorText: first403.rawText || first403.summary || '',
+            })
+          );
+        }
       } else if (diag.handoffType === 'VPC') {
         const details = target.meta?.details || {};
         sessionStorage.setItem(

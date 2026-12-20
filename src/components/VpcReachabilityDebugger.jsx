@@ -159,7 +159,11 @@ export default function VpcReachabilityDebugger({
       setHandoffLabel(
         payload.source === 'CLOUD_RUN_AUTOPSY'
           ? `Handed Off From Cloud Run (${payload.vmName || 'service'})`
-          : `Handed Off From VM Fleet (${payload.vmName || payload.destIp})`
+          : payload.source === 'CLOUD_BUILD_AUTOPSY'
+            ? `Handed Off From Cloud Build Autopsy (${payload.vmName || payload.workerPool || 'Worker Pool'})`
+            : payload.source === 'RESOURCE_XRAY'
+              ? `Handed Off From Resource X-Ray (${payload.vmName || payload.name || 'Resource'})`
+              : `Handed Off From VM Fleet (${payload.vmName || payload.destIp || 'instance'})`
       );
       setTimeout(() => {
         try {
