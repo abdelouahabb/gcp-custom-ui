@@ -194,6 +194,30 @@ export default function OverviewActionInbox({
           })}
         </div>
       )}
+
+      {/* Quick-Launch Bar for the 5 Live GCP Engineer Superpower Studios */}
+      {!collapsed && (
+        <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-1.5 text-[10.5px]">
+          <span className="font-extrabold text-zinc-500 mr-1">GCP Engineer Superpowers:</span>
+          {[
+            { label: 'IAM 403 Debugger', tab: 'SOVEREIGN_STUDIO', sub: 'IAM_DEBUGGER' },
+            { label: 'VPC Path Tracer', tab: 'VPC_NETWORKS', sub: 'REACHABILITY_DEBUGGER' },
+            { label: 'Cloud Run Autopsy', tab: 'CLOUD_RUN', sub: 'CRASH_AUTOPSY' },
+            { label: 'GKE Pod Autopsy', tab: 'GKE_STUDIO', sub: 'POD_AUTOPSY' },
+            { label: 'Quota Pre-Flight', tab: 'FINOPS', sub: 'QUOTA_GUARDIAN' },
+          ].map((sp) => (
+            <button
+              key={sp.label}
+              type="button"
+              onClick={() => onNavigateTab?.(sp.tab, sp.sub, null, { skipConfirm: true })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-amber-500/35 bg-amber-500/[0.07] hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-bold cursor-pointer transition-colors"
+            >
+              <span>{sp.label}</span>
+              <ArrowRight className="w-2.5 h-2.5" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

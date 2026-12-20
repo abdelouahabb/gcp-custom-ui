@@ -35,6 +35,7 @@ import { registerIamDebuggerRoutes } from './iamDebuggerRoutes.js';
 import { registerVpcReachabilityRoutes } from './vpcReachabilityRoutes.js';
 import { registerCloudRunAutopsyRoutes } from './cloudRunAutopsyRoutes.js';
 import { registerQuotaGuardianRoutes } from './quotaGuardianRoutes.js';
+import { registerGkePodAutopsyRoutes } from './gkePodAutopsyRoutes.js';
 import { registerGovernanceArchitectRoutes } from './governanceArchitectRoutes.js';
 import { registerPipelineGlueRoutes } from './pipelineGlueRoutes.js';
 
@@ -100097,6 +100098,11 @@ registerCloudRunAutopsyRoutes(app, {
 registerQuotaGuardianRoutes(app, {
   resolveRequestAuth,
   gcpFetch,
+});
+registerGkePodAutopsyRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
+  decryptApiKeyFromMemory,
 });
 
 app.get('/api/health', (_req, res) => {

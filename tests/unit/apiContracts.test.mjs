@@ -239,3 +239,17 @@ test('API contract: cloudRunAutopsyRoutes lists live services & quotaGuardianRou
   assert.equal(qPre.json?.ok, true);
   assert.ok(['PASS', 'WILL_FAIL', 'UNVERIFIED'].includes(qPre.json?.overallVerdict));
 });
+
+test('API contract: gkePodAutopsyRoutes lists live GKE clusters', async (t) => {
+  const live = await getLiveContext();
+  if (!live || !live.authenticated || !live.projectId) {
+    return t.skip('Requires live authenticated Express server');
+  }
+  const res = await req(
+    'GET',
+    `/api/project/${encodeURIComponent(live.projectId)}/gke-autopsy/clusters`
+  );
+  assert.equal(res.status, 200);
+  assert.equal(res.json?.ok, true);
+  assert.ok(Array.isArray(res.json?.clusters));
+});

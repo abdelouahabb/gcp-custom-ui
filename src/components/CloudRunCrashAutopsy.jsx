@@ -623,11 +623,29 @@ export default function CloudRunCrashAutopsy({
                       {f.code === 'VPC_EGRESS_TIMEOUT' && typeof onSelectTab === 'function' && (
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            try {
+                              sessionStorage.setItem(
+                                'cloudpulse_vpc_debugger_handoff',
+                                JSON.stringify({
+                                  id: `${Date.now()}-run-vpc`,
+                                  network: 'default',
+                                  sourceIp: '10.128.0.10',
+                                  destIp: '10.128.0.2',
+                                  protocol: 'tcp',
+                                  port: 5432,
+                                  checkEgress: true,
+                                  vmName: result.specSummary?.serviceName || 'Cloud Run',
+                                  source: 'CLOUD_RUN_AUTOPSY',
+                                })
+                              );
+                            } catch {
+                              // ignore
+                            }
                             onSelectTab('VPC_NETWORKS', 'REACHABILITY_DEBUGGER', null, {
                               skipConfirm: true,
-                            })
-                          }
+                            });
+                          }}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-[10.5px] font-extrabold cursor-pointer"
                         >
                           <Network className="w-3 h-3" />

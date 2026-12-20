@@ -4083,6 +4083,41 @@ export default function VmFleetAndSsh({
                           {isSshFocusedInTerminal ? '● SSH ON' : 'SSH'}
                         </button>
 
+                        {typeof onSelectTab === 'function' && vm.internalIp && (
+                          <button
+                            type="button"
+                            disabled={isDeleting}
+                            onClick={() => {
+                              try {
+                                sessionStorage.setItem(
+                                  'cloudpulse_vpc_debugger_handoff',
+                                  JSON.stringify({
+                                    id: `${Date.now()}-${vm.name}`,
+                                    network: String(vm.network || 'default').split('/').pop() || 'default',
+                                    sourceIp: '35.235.240.0/20',
+                                    destIp: vm.internalIp,
+                                    destTags: Array.isArray(vm.tags) ? vm.tags : [],
+                                    protocol: 'tcp',
+                                    port: 22,
+                                    checkEgress: false,
+                                    vmName: vm.name,
+                                    source: 'VM_FLEET',
+                                  })
+                                );
+                              } catch {
+                                // ignore storage errors
+                              }
+                              onSelectTab('VPC_NETWORKS', 'REACHABILITY_DEBUGGER', null, {
+                                skipConfirm: true,
+                              });
+                            }}
+                            className="px-2 py-1 rounded-md text-[10px] font-bold bg-amber-500/15 border border-amber-500/45 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                            title={`Trace live VPC Firewall, Route & 6-Port reachability to ${vm.name} (${vm.internalIp})`}
+                          >
+                            VPC Path
+                          </button>
+                        )}
+
                         <button
                           type="button"
                           disabled={isDeleting}

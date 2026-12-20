@@ -96,6 +96,7 @@ export default function VpcReachabilityDebugger({
   const [activeHopIdx, setActiveHopIdx] = useState(null);
   const [deniesBusy, setDeniesBusy] = useState(false);
   const [recentDenies, setRecentDenies] = useState(null);
+  const [handoffLabel, setHandoffLabel] = useState('');
 
   const loadEndpoints = useCallback(async () => {
     if (!projectId) return;
@@ -125,11 +126,63 @@ export default function VpcReachabilityDebugger({
   }, [projectId]);
 
   useEffect(() => {
-    setResult(null);
-    setActiveHopIdx(null);
-    setRecentDenies(null);
+    let hasPendingHandoff = false;
+    try {
+      hasPendingHandoff = Boolean(sessionStorage.getItem('cloudpulse_vpc_debugger_handoff'));
+    } catch {
+      // ignore
+    }
+    if (!hasPendingHandoff) {
+      setResult(null);
+      setActiveHopIdx(null);
+      setRecentDenies(null);
+    }
     loadEndpoints();
   }, [loadEndpoints]);
+
+  // Consume 1-click handoff from GCE VM Fleet (/vms) or Cloud Run Autopsy (/cloud-run/autopsy)
+  useEffect(() => {
+    if (!projectId) return;
+    try {
+      const raw = sessionStorage.getItem('cloudpulse_vpc_debugger_handoff');
+      if (!raw) return;
+      const payload = JSON.parse(raw);
+      const handoffId = payload?.id || `${payload?.destIp}:${payload?.port}`;
+      if (payload.network) setNetwork(payload.network);
+      if (payload.sourceIp) setSourceIp(payload.sourceIp);
+      if (payload.destIp) setDestIp(payload.destIp);
+      if (payload.protocol) setProtocol(payload.protocol);
+      if (payload.port) setPort(Number(payload.port));
+      if (Array.isArray(payload.destTags)) setDestTags(payload.destTags.join(', '));
+      if (typeof payload.checkEgress === 'boolean') setCheckEgress(payload.checkEgress);
+      setHandoffLabel(
+        payload.source === 'CLOUD_RUN_AUTOPSY'
+          ? `Handed Off From Cloud Run (${payload.vmName || 'service'})`
+          : `Handed Off From VM Fleet (${payload.vmName || payload.destIp})`
+      );
+      setTimeout(() => {
+        try {
+          sessionStorage.removeItem('cloudpulse_vpc_debugger_handoff');
+        } catch {
+          // ignore
+        }
+      }, 250);
+      if (window.__cpLastVpcHandoffId === handoffId) return;
+      window.__cpLastVpcHandoffId = handoffId;
+      runTrace({
+        network: payload.network || network,
+        sourceIp: payload.sourceIp || sourceIp,
+        destIp: payload.destIp || destIp,
+        protocol: payload.protocol || 'tcp',
+        port: Number(payload.port || 22),
+        destTags: Array.isArray(payload.destTags) ? payload.destTags : [],
+        checkEgress: typeof payload.checkEgress === 'boolean' ? payload.checkEgress : false,
+      });
+    } catch {
+      // ignore storage errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
 
   const harvestFirewallDenies = async () => {
     if (!projectId) return;
@@ -247,6 +300,11 @@ export default function VpcReachabilityDebugger({
           <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
             Live VPC &ldquo;Why Can&apos;t A Reach B?&rdquo; Firewall &amp; Route Path Debugger
           </h3>
+          {handoffLabel && (
+            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">
+              {handoffLabel}
+            </span>
+          )}
           <button
             type="button"
             onClick={() => setShowGuide((v) => !v)}

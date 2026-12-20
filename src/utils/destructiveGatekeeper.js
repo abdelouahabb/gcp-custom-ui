@@ -2314,6 +2314,7 @@ export function classifyDestructiveAxiosConfig(config) {
       (rawUrl.includes('/cloudrun-autopsy/analyze') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/cloudrun-autopsy/probe') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/quota-guardian/preflight') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/gke-autopsy/analyze') && String(method || '').toUpperCase() === 'POST') ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&
         ['SEARCH_DATAPLEX_SEMANTIC_CATALOG', 'RUN_SPARK_LOG_RCA_DOCTOR'].includes(

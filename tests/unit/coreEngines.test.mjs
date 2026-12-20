@@ -34,6 +34,7 @@ import {
   findBestFitRegions,
   buildCiQuotaGateScript,
 } from '../../server/quotaGuardianEngine.js';
+import { analyzeGkePodAutopsy } from '../../server/gkePodAutopsyEngine.js';
 
 function withMockLocation(pathname, search, fn) {
   const prevWindow = globalThis.window;
@@ -532,4 +533,30 @@ test('quotaGuardianEngine: detects hotspots & predicts QUOTA_EXCEEDED before dep
     plan: { vcpus: 8 },
   });
   assert.equal(unverified.overallVerdict, 'UNVERIFIED');
+});
+
+test('gkePodAutopsyEngine: diagnoses ImagePullBackOff, OOMKilled 137, CrashLoop, Unschedulable & Workload Identity 403', () => {
+  const res = analyzeGkePodAutopsy({
+    projectId: 'demo',
+    clusterName: 'prod-autopilot',
+    location: 'us-central1',
+    clusterSpec: {
+      autopilot: { enabled: true },
+      status: 'RUNNING',
+      currentMasterVersion: '1.31.2-gke.100',
+      workloadIdentityConfig: { workloadPool: 'demo.svc.id.goog' },
+    },
+    logs: [
+      { severity: 'ERROR', namespace: 'prod', podName: 'web-1', message: 'ErrImagePull: failed to pull image: artifactregistry.repositories.downloadArtifacts denied' },
+      { severity: 'ERROR', namespace: 'prod', podName: 'worker-2', message: 'Container terminated with OOMKilled (Exit Code: 137)' },
+      { severity: 'WARNING', namespace: 'prod', podName: 'gpu-3', message: 'FailedScheduling: 0/4 nodes are available: Insufficient nvidia.com/gpu' },
+    ],
+  });
+  assert.equal(res.overallStatus, 'CRITICAL_CRASH');
+  const codes = res.findings.map((f) => f.code);
+  assert.ok(codes.includes('IMAGE_PULL_BACKOFF'));
+  assert.ok(codes.includes('OOM_KILLED_137'));
+  assert.ok(codes.includes('POD_UNSCHEDULABLE_CAPACITY'));
+  assert.equal(res.iamHandoff?.permission, 'artifactregistry.repositories.downloadArtifacts');
+  assert.equal(res.quotaHandoff, true);
 });

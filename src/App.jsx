@@ -251,6 +251,9 @@ const CloudRunCrashAutopsy = lazy(() =>
 const QuotaPreflightGuardian = lazy(() =>
   import('./components/QuotaPreflightGuardian')
 );
+const GkePodAutopsyStudio = lazy(() =>
+  import('./components/GkePodAutopsyStudio')
+);
 import {
   GcpLogoIcon,
   GcpComputeEngineIcon,
@@ -6148,6 +6151,9 @@ function CloudPulseCockpit() {
                   studioTitle="Google Kubernetes Engine (GKE) Fleet"
                   studioSubtitle="Autopilot & Standard clusters, Spot GPUs, and live workload inspection."
                   defaultTabId="CLUSTERS"
+                  externalTabId={gkeSubTab === 'POD_AUTOPSY' ? 'POD_AUTOPSY' : 'CLUSTERS'}
+                  externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) => setGkeSubTab(id)}
                   tabs={[
                     {
                       id: 'CLUSTERS',
@@ -6167,6 +6173,20 @@ function CloudPulseCockpit() {
                             fetchProjectOverview(selectedProjectId)
                           }
                           onShowToast={showToast}
+                        />
+                      ),
+                    },
+                    {
+                      id: 'POD_AUTOPSY',
+                      label: 'Pod CrashLoop / Pending Autopsy',
+                      icon: Activity,
+                      render: () => (
+                        <GkePodAutopsyStudio
+                          projectId={selectedProjectId}
+                          onSelectTab={handleNavigateStudioTab}
+                          onRunInShell={handleRunInShell}
+                          onShowToast={showToast}
+                          onShowError={setErrorBanner}
                         />
                       ),
                     },

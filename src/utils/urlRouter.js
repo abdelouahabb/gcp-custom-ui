@@ -253,6 +253,7 @@ const SUBTAB_SHORT_SLUGS = {
   },
   GKE_STUDIO: {
     FLEET_DEPLOY: '',
+    POD_AUTOPSY: 'autopsy',
     WORKLOAD_YAML: 'workloads',
     GPU_FINOPS: 'gpu-finops',
     COMPUTECLASS_GATEWAY_2027: 'compute-class',

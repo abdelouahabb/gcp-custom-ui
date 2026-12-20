@@ -272,6 +272,20 @@ export default function CommandPaletteModal({
           onClose();
         },
       },
+      {
+        id: 'superpower-gke-pod-autopsy',
+        category: 'GCP Engineer Superpowers',
+        title: 'Open Live GKE "Why Is My Pod Pending / CrashLoopBackOff?" Autopsy',
+        subtitle: 'Diagnose ImagePullBackOff, OOMKilled (137), CrashLoopBackOff, Unschedulable pods & Workload Identity 403s with IAM & Quota handoffs',
+        keywords: 'gke pod autopsy crashloopbackoff pending oomkilled imagepullbackoff workload identity kubernetes kubectl',
+        badge: 'GKE AUTOPSY',
+        badgeColor: 'text-blue-700 dark:text-blue-300 bg-blue-500/15 border-blue-500/30',
+        icon: Cpu,
+        run: () => {
+          onSelectTab('GKE_STUDIO', 'POD_AUTOPSY');
+          onClose();
+        },
+      },
       ...(liveResources || []).map((lr) => ({
         id: `live-res-${lr.id}`,
         category: `Live GCP ${lr.type}`,

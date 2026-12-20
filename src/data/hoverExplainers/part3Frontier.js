@@ -4738,6 +4738,36 @@ export const part3Frontier = {
     gcpApis: 'Client-side script generator (targets compute regions describe)',
     safetyMode: 'READ_ONLY',
   },
+  GKE_AUTOPSY_REFRESH_BTN: {
+    badge: 'LIVE GKE DISCOVERY',
+    title: 'Refresh Live GKE Clusters Across All Regions & Zones',
+    whatItDoes:
+      'Queries container.googleapis.com/v1/projects/{project}/locations/-/clusters to list all live Autopilot and Standard clusters.',
+    enterpriseValue:
+      'Ensures newly created or upgraded GKE clusters are immediately available for Pod autopsy.',
+    gcpApis: 'GET /api/project/:id/gke-autopsy/clusters',
+    safetyMode: 'READ_ONLY',
+  },
+  GKE_AUTOPSY_AI_ENGINE_BTN: {
+    badge: 'DUAL-ENGINE GEMINI 4',
+    title: 'Enable Engine 2: Gemini 4 Deep Kubernetes SRE Synthesizer',
+    whatItDoes:
+      'Reveals the Vertex AI / API Key enclave bar and synthesizes live k8s_container / k8s_pod logs and cluster specs into prioritized kubectl fixes.',
+    enterpriseValue:
+      'Resolves multi-layer Kubernetes probe, scheduling, and Workload Identity failures rapidly.',
+    gcpApis: 'POST /api/project/:id/gke-autopsy/analyze (useAiAnalysis: true)',
+    safetyMode: 'READ_ONLY',
+  },
+  GKE_AUTOPSY_RUN_BTN: {
+    badge: 'LIVE GKE AUTOPSY',
+    title: 'Run Live GKE Pod CrashLoopBackOff / Pending / ImagePull Autopsy',
+    whatItDoes:
+      'Correlates live GKE cluster configuration with 72h Cloud Logging k8s_container and k8s_pod warnings/errors to diagnose ImagePullBackOff, OOMKilled (137), CrashLoopBackOff, Unschedulable pods, and Workload Identity 403s.',
+    enterpriseValue:
+      'Provides 1-click handoffs directly into IAM Debugger (for Artifact Registry / Workload Identity 403s) and Quota Pre-Flight Guardian (for capacity exhaustion).',
+    gcpApis: 'POST /api/project/:id/gke-autopsy/analyze',
+    safetyMode: 'READ_ONLY',
+  },
   FOPS_BTN_OPEN_TIME_MACHINE: {
     badge: 'CROSS-PILLAR HANDOFF',
     title: 'Open Sealed Baseline Directly in Cloud Time-Machine',
