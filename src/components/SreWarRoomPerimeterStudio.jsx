@@ -1,9 +1,7 @@
-import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { QuotaRadarPanel } from './OpsFrontierPanels';
 import { FlightRecorderPanel } from './CloudFlightDeckNexusStudio';
-
-const FrontierOpsStudio = lazy(() => import('./FrontierOpsStudio'));
 import {
   Flame,
   ShieldCheck,
@@ -126,18 +124,6 @@ const SRE_PILLARS = [
     num: '14',
     shortTitle: 'Causal Flight Recorder',
     subtitle: 'Audit changes correlated with runtime errors and resilience probes',
-  },
-  {
-    id: 'WHAT_IF_BLAST_RADIUS',
-    num: '15',
-    shortTitle: 'What-If Blast-Radius',
-    subtitle: 'Top-5 Live SPOFs, Tier-1/2 Ripple Graph & Recovery CLI',
-  },
-  {
-    id: 'LIVE_FLIGHT_RECORDER',
-    num: '16',
-    shortTitle: 'Live Flight Recorder & Metrics',
-    subtitle: '5s/15s/30s Oscilloscope, Alert Guardrails & Metric Explorer',
   },
 ];
 
@@ -3265,52 +3251,6 @@ export default function SreWarRoomPerimeterStudio({
             </div>
           )}
         </div>
-      )}
-
-      {activePillar === 'WHAT_IF_BLAST_RADIUS' && (
-        <Suspense
-          fallback={
-            <div className="p-6 text-xs text-zinc-500 animate-pulse">
-              Loading What-If Blast-Radius Simulator...
-            </div>
-          }
-        >
-          <FrontierOpsStudio
-            projectId={projectId}
-            singlePillar="BLAST_RADIUS"
-            onRunInShell={onRunInShell}
-            onOpenTimeMachine={() =>
-              typeof onNavigateTab === 'function' &&
-              onNavigateTab('SOVEREIGN_STUDIO', 'CLOUD_TIME_MACHINE')
-            }
-            onToast={(msg) =>
-              typeof onTriggerToast === 'function' && onTriggerToast(msg)
-            }
-          />
-        </Suspense>
-      )}
-
-      {activePillar === 'LIVE_FLIGHT_RECORDER' && (
-        <Suspense
-          fallback={
-            <div className="p-6 text-xs text-zinc-500 animate-pulse">
-              Loading Live Cloud Flight Recorder &amp; Metric Explorer...
-            </div>
-          }
-        >
-          <FrontierOpsStudio
-            projectId={projectId}
-            singlePillar="FLIGHT_RECORDER"
-            onRunInShell={onRunInShell}
-            onOpenTimeMachine={() =>
-              typeof onNavigateTab === 'function' &&
-              onNavigateTab('SOVEREIGN_STUDIO', 'CLOUD_TIME_MACHINE')
-            }
-            onToast={(msg) =>
-              typeof onTriggerToast === 'function' && onTriggerToast(msg)
-            }
-          />
-        </Suspense>
       )}
     </div>
   );

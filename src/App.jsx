@@ -635,7 +635,7 @@ function CloudPulseCockpit() {
   const STUDIO_DISPLAY_NAMES = {
     OVERVIEW: 'Project Overview & Control Center',
     GLOBAL_MAP: '40-Region Global Subsea Map',
-    INNOVATION_LAB: '2026 Innovation Lab (15 Studios)',
+    INNOVATION_LAB: 'Cloud Innovation (Autonomous Cloud & R&D Lab)',
     STARTUP_10X: 'Startup 10X Mentor Studio',
     MCP_HUB: 'Google Cloud Remote MCP Hub',
     LOCAL_EMULATORS: 'Local Cloud Emulators Studio',
@@ -682,6 +682,12 @@ function CloudPulseCockpit() {
     FINOPS_CRYSTAL: 'Slot FinOps & Capacitor 5:1 Simulator',
     TIME_TRAVEL: 'FOR SYSTEM_TIME AS OF 7-Day Time-Machine',
     TIMETRAVEL_LINEAGE: 'FOR SYSTEM_TIME AS OF 7-Day Time-Machine',
+    HORIZON_SUITE: 'Autonomous Cloud, Readiness & Scientific Lab',
+    PURPLE_ARENA: 'Red vs. Blue Purple-Team Arena',
+    CLOUD_TIME_MACHINE: '9-Domain Cloud Time-Machine & Audit git blame',
+    WHAT_IF_BLAST_RADIUS: 'What-If Blast-Radius Simulator',
+    LIVE_FLIGHT_RECORDER: 'Live Flight Recorder & Cloud Monitoring Metrics',
+    CARBON_SOVEREIGN: 'Carbon-Zero & Sovereign FinOps',
     AI_VECTOR_STREAMING: 'BigQuery AI, ScaNN Vectors & Continuous SQL',
     LINEAGE_BLAST_RADIUS: 'Data Lineage Blast-Radius & Partition Surgeon',
     LINEAGE_FINOPS: 'Data Lineage Blast-Radius & Partition Surgeon',
@@ -5702,6 +5708,8 @@ function CloudPulseCockpit() {
                   externalTabId={
                     sovereignSubTab === 'COMPLIANCE_BLUEPRINT'
                       ? 'COMPLIANCE_BLUEPRINT'
+                      : sovereignSubTab === 'CLOUD_TIME_MACHINE'
+                      ? 'CLOUD_TIME_MACHINE'
                       : sovereignSubTab
                       ? 'IAM_TIME_MACHINE'
                       : undefined
@@ -5711,6 +5719,8 @@ function CloudPulseCockpit() {
                     setSovereignSubTab(
                       id === 'COMPLIANCE_BLUEPRINT'
                         ? 'COMPLIANCE_BLUEPRINT'
+                        : id === 'CLOUD_TIME_MACHINE'
+                        ? 'CLOUD_TIME_MACHINE'
                         : 'IAM_SURGEON'
                     )
                   }
@@ -5729,6 +5739,23 @@ function CloudPulseCockpit() {
                           onNavigateTab={handleNavigateStudioTab}
                           onRefreshOverview={() =>
                             fetchProjectOverview(selectedProjectId)
+                          }
+                        />
+                      ),
+                    },
+                    {
+                      id: 'CLOUD_TIME_MACHINE',
+                      label: '9-Domain Time-Machine & git blame',
+                      icon: RefreshCw,
+                      render: () => (
+                        <FrontierOpsStudio
+                          projectId={selectedProjectId}
+                          singlePillar="TIME_MACHINE"
+                          onRunInShell={handleRunInShell}
+                          onToast={(msg, type) =>
+                            type === 'error'
+                              ? setErrorBanner(msg)
+                              : showToast(msg)
                           }
                         />
                       ),
@@ -5795,7 +5822,15 @@ function CloudPulseCockpit() {
                   studioSubtitle="Track live SLI/SLO attainment & error budgets, SLO incident response, SCC v2 vulnerabilities, and IAM/PAM JIT."
                   defaultTabId="SLI_SLO_ATTAINMENT"
                   externalTabId={
-                    ['SLI_SLO_ATTAINMENT', 'WAR_ROOM_SLOS', 'SCC_VULNS', 'IAM_PAM_JIT', 'AGENTIC_COMMANDER'].includes(sreSubTab)
+                    [
+                      'SLI_SLO_ATTAINMENT',
+                      'WAR_ROOM_SLOS',
+                      'WHAT_IF_BLAST_RADIUS',
+                      'LIVE_FLIGHT_RECORDER',
+                      'SCC_VULNS',
+                      'IAM_PAM_JIT',
+                      'AGENTIC_COMMANDER',
+                    ].includes(sreSubTab)
                       ? sreSubTab
                       : sreSubTab
                       ? 'WAR_ROOM_SLOS'
@@ -5875,6 +5910,52 @@ function CloudPulseCockpit() {
                           onRunInShell={handleRunInShell}
                           onShowToast={showToast}
                           onShowError={setErrorBanner}
+                        />
+                      ),
+                    },
+                    {
+                      id: 'WHAT_IF_BLAST_RADIUS',
+                      label: 'What-If Blast-Radius',
+                      icon: Network,
+                      render: () => (
+                        <FrontierOpsStudio
+                          projectId={selectedProjectId}
+                          singlePillar="BLAST_RADIUS"
+                          onRunInShell={handleRunInShell}
+                          onOpenTimeMachine={() =>
+                            handleNavigateStudioTab(
+                              'SOVEREIGN_STUDIO',
+                              'CLOUD_TIME_MACHINE'
+                            )
+                          }
+                          onToast={(msg, type) =>
+                            type === 'error'
+                              ? setErrorBanner(msg)
+                              : showToast(msg)
+                          }
+                        />
+                      ),
+                    },
+                    {
+                      id: 'LIVE_FLIGHT_RECORDER',
+                      label: 'Flight Recorder & Metrics',
+                      icon: Activity,
+                      render: () => (
+                        <FrontierOpsStudio
+                          projectId={selectedProjectId}
+                          singlePillar="FLIGHT_RECORDER"
+                          onRunInShell={handleRunInShell}
+                          onOpenTimeMachine={() =>
+                            handleNavigateStudioTab(
+                              'SOVEREIGN_STUDIO',
+                              'CLOUD_TIME_MACHINE'
+                            )
+                          }
+                          onToast={(msg, type) =>
+                            type === 'error'
+                              ? setErrorBanner(msg)
+                              : showToast(msg)
+                          }
                         />
                       ),
                     },

@@ -988,10 +988,10 @@ export default function Revolutionary2026Suite({
               <Sparkles className="w-4 h-4" />
             </div>
             <h3 className="text-base sm:text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-              2026 Beyond-Console Innovation Lab
+              Cloud Innovation
             </h3>
             <span className="text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 px-2.5 py-0.5 rounded-full">
-              ENTERPRISE ARCHITECTURE SUITE
+              AUTONOMOUS CLOUD &amp; R&amp;D LAB
             </span>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
@@ -1125,6 +1125,7 @@ export default function Revolutionary2026Suite({
         >
           <Horizon2027Studio
             projectId={projectId}
+            embedded
             onRunInShell={onRunInShell}
             onNavigateTab={onSelectStudioTab}
             onShowToast={onShowToast}

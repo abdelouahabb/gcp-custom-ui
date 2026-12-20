@@ -78,6 +78,7 @@ export default function Horizon2027Studio({
   projectId,
   initialSubTab = 'AUTOPILOT',
   singlePillar = null,
+  embedded = false,
   subTabNonce = 0,
   onSubTabChange,
   onRunInShell,
@@ -1316,9 +1317,8 @@ export default function Horizon2027Studio({
 
   return (
     <div className="space-y-4">
-      {/* Top 2027 Horizon Banner & 5-Pillar Switcher (omitted when embedded natively via singlePillar) */}
-      {!singlePillar && (
-      <>
+      {/* Top 2027 Horizon Banner (omitted when embedded inside Cloud Innovation or singlePillar) */}
+      {!singlePillar && !embedded && (
       <div className="rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-blue-500/10 to-emerald-500/10 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 max-w-4xl">
@@ -1356,8 +1356,10 @@ export default function Horizon2027Studio({
           </div>
         </div>
       </div>
+      )}
 
-      {/* 5-Pillar Warm-Amber Tab Switcher */}
+      {/* 5-Pillar Warm-Amber Tab Switcher (omitted only in singlePillar mode) */}
+      {!singlePillar && (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
         {PILLARS.map((p) => {
           const Icon = p.icon;
@@ -1389,7 +1391,6 @@ export default function Horizon2027Studio({
           );
         })}
       </div>
-      </>
       )}
 
       {/* ==================================================================== */}
