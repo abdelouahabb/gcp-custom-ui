@@ -62,6 +62,8 @@ import {
   X,
   LayoutGrid,
   Activity,
+  Route,
+  Gauge,
   Boxes,
   Compass,
   Maximize2,
@@ -239,6 +241,15 @@ const IamPamGovernancePanel = lazy(() =>
 );
 const SreSliSloCockpitPanel = lazy(() =>
   import('./components/SreSliSloCockpitPanel')
+);
+const VpcReachabilityDebugger = lazy(() =>
+  import('./components/VpcReachabilityDebugger')
+);
+const CloudRunCrashAutopsy = lazy(() =>
+  import('./components/CloudRunCrashAutopsy')
+);
+const QuotaPreflightGuardian = lazy(() =>
+  import('./components/QuotaPreflightGuardian')
 );
 import {
   GcpLogoIcon,
@@ -561,6 +572,11 @@ function CloudPulseCockpit() {
       ? initialUrlNav.tab
       : ''
   );
+  const [cloudRunSubTab, setCloudRunSubTab] = useState(() =>
+    initialCanonicalStudio === 'CLOUD_RUN' && initialUrlNav.tab
+      ? initialUrlNav.tab
+      : 'FLEET'
+  );
   const [bigLakeSubTab, setBigLakeSubTab] = useState(() =>
     initialCanonicalStudio === 'BIGLAKE_STUDIO' && initialUrlNav.tab
       ? initialUrlNav.tab
@@ -661,6 +677,7 @@ function CloudPulseCockpit() {
     HORIZON_2027: horizon2027SubTab,
     FRONTIER_OPS: frontierOpsSubTab,
     VPC_NETWORKS: vpcSubTab,
+    CLOUD_RUN: cloudRunSubTab,
     SOVEREIGN_STUDIO: sovereignSubTab,
     INNOVATION_LAB: innovationSubTab,
     SRE_WAR_ROOM: sreSubTab,
@@ -1459,6 +1476,8 @@ function CloudPulseCockpit() {
       setBigQuerySubTab(resolvedSubTab);
     } else if (normalizedTab === 'VPC_NETWORKS') {
       setVpcSubTab(resolvedSubTab || '');
+    } else if (normalizedTab === 'CLOUD_RUN') {
+      setCloudRunSubTab(resolvedSubTab || 'FLEET');
     } else if (resolvedSubTab && normalizedTab === 'SRE_WAR_ROOM') {
       setSreSubTab(resolvedSubTab);
     } else if (resolvedSubTab && normalizedTab === 'FINOPS') {
@@ -1603,6 +1622,10 @@ function CloudPulseCockpit() {
       setVpcSubTab(subId || '');
       return;
     }
+    if (studioId === 'CLOUD_RUN') {
+      setCloudRunSubTab(subId || 'FLEET');
+      return;
+    }
     if (!subId) return;
     if (studioId === 'OVERVIEW') setOverviewSubTab(subId);
     else if (studioId === 'LOGS_SHELL') setLogsShellSubTab(subId);
@@ -1698,6 +1721,8 @@ function CloudPulseCockpit() {
       ? frontierOpsSubTab
       : activeTab === 'VPC_NETWORKS'
       ? vpcSubTab
+      : activeTab === 'CLOUD_RUN'
+      ? cloudRunSubTab
       : activeTab === 'SOVEREIGN_STUDIO'
       ? sovereignSubTab
       : activeTab === 'INNOVATION_LAB'
@@ -5964,6 +5989,9 @@ function CloudPulseCockpit() {
                   studioTitle="Cloud Run Serverless Fleet"
                   studioSubtitle="Manage revisions, direct IAP, L4 GPUs, and scale-to-zero services."
                   defaultTabId="FLEET"
+                  externalTabId={cloudRunSubTab}
+                  externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) => setCloudRunSubTab(id)}
                   tabs={[
                     {
                       id: 'FLEET',
@@ -5983,6 +6011,20 @@ function CloudPulseCockpit() {
                           onRefreshOverview={() =>
                             fetchProjectOverview(selectedProjectId)
                           }
+                          onRunInShell={handleRunInShell}
+                          onShowToast={showToast}
+                          onShowError={setErrorBanner}
+                        />
+                      ),
+                    },
+                    {
+                      id: 'CRASH_AUTOPSY',
+                      label: 'Crash & Cold-Start Autopsy',
+                      icon: Activity,
+                      render: () => (
+                        <CloudRunCrashAutopsy
+                          projectId={selectedProjectId}
+                          onSelectTab={handleNavigateStudioTab}
                           onRunInShell={handleRunInShell}
                           onShowToast={showToast}
                           onShowError={setErrorBanner}
@@ -6300,6 +6342,13 @@ function CloudPulseCockpit() {
                   studioTitle="VPC Networks & Firewall Rules"
                   studioSubtitle="Global VPC subnets, firewall posture, and live packet reachability."
                   defaultTabId="VPC_RULES"
+                  externalTabId={
+                    vpcSubTab === 'REACHABILITY_DEBUGGER'
+                      ? 'REACHABILITY_DEBUGGER'
+                      : 'VPC_RULES'
+                  }
+                  externalTabNonce={studioSubTabNonce}
+                  onTabChange={(id) => setVpcSubTab(id)}
                   tabs={[
                     {
                       id: 'VPC_RULES',
@@ -6330,6 +6379,19 @@ function CloudPulseCockpit() {
                           onShowToast={showToast}
                           onShowError={setErrorBanner}
                           onSelectTab={handleNavigateStudioTab}
+                        />
+                      ),
+                    },
+                    {
+                      id: 'REACHABILITY_DEBUGGER',
+                      label: "Why Can't A Reach B?",
+                      icon: Route,
+                      render: () => (
+                        <VpcReachabilityDebugger
+                          projectId={selectedProjectId}
+                          onRunInShell={handleRunInShell}
+                          onShowToast={showToast}
+                          onShowError={setErrorBanner}
                         />
                       ),
                     },
@@ -6385,7 +6447,7 @@ function CloudPulseCockpit() {
                   studioSubtitle="One focused workspace at a time — billing & credits, autonomous cost autopilot, logging spend, and idle-zombie cleanup."
                   defaultTabId="BILLING_CREDITS"
                   externalTabId={
-                    ['BILLING_CREDITS', 'FINOPS_AUTOPILOT', 'LOGGING_FINOPS', 'ZOMBIE_EXECUTOR', 'CARBON_SOVEREIGN'].includes(finopsSubTab)
+                    ['BILLING_CREDITS', 'FINOPS_AUTOPILOT', 'LOGGING_FINOPS', 'ZOMBIE_EXECUTOR', 'QUOTA_GUARDIAN', 'CARBON_SOVEREIGN'].includes(finopsSubTab)
                       ? finopsSubTab
                       : finopsSubTab === 'FINOPS_BILLING_RADAR'
                       ? 'BILLING_CREDITS'
@@ -6468,6 +6530,19 @@ function CloudPulseCockpit() {
                             onShowError={setErrorBanner}
                           />
                         </div>
+                      ),
+                    },
+                    {
+                      id: 'QUOTA_GUARDIAN',
+                      label: 'Quota Pre-Flight Guardian',
+                      icon: Gauge,
+                      render: () => (
+                        <QuotaPreflightGuardian
+                          projectId={selectedProjectId}
+                          onRunInShell={handleRunInShell}
+                          onShowToast={showToast}
+                          onShowError={setErrorBanner}
+                        />
                       ),
                     },
                     {

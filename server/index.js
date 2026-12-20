@@ -32,6 +32,9 @@ import { registerHorizon2027Routes } from './horizon2027Routes.js';
 import { registerFrontierOpsRoutes } from './frontierOpsRoutes.js';
 import { registerCloudInnovationRoutes } from './cloudInnovationRoutes.js';
 import { registerIamDebuggerRoutes } from './iamDebuggerRoutes.js';
+import { registerVpcReachabilityRoutes } from './vpcReachabilityRoutes.js';
+import { registerCloudRunAutopsyRoutes } from './cloudRunAutopsyRoutes.js';
+import { registerQuotaGuardianRoutes } from './quotaGuardianRoutes.js';
 import { registerGovernanceArchitectRoutes } from './governanceArchitectRoutes.js';
 import { registerPipelineGlueRoutes } from './pipelineGlueRoutes.js';
 
@@ -100080,6 +100083,20 @@ registerIamDebuggerRoutes(app, {
   resolveRequestAuth,
   gcpFetch,
   decryptApiKeyFromMemory,
+});
+registerVpcReachabilityRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
+  decryptApiKeyFromMemory,
+});
+registerCloudRunAutopsyRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
+  decryptApiKeyFromMemory,
+});
+registerQuotaGuardianRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
 });
 
 app.get('/api/health', (_req, res) => {

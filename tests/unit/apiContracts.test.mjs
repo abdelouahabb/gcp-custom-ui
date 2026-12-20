@@ -169,3 +169,64 @@ test('API contract: iamDebuggerRoutes lists principals & troubleshoots 403 permi
   assert.equal(tRes.json?.recommendation?.role, 'roles/secretmanager.secretAccessor');
   assert.ok(tRes.json?.remediation?.tempCelCli?.includes('request.time < timestamp('));
 });
+
+test('API contract: vpcReachabilityRoutes lists endpoints & traces live VPC firewall path', async (t) => {
+  const live = await getLiveContext();
+  if (!live || !live.authenticated || !live.projectId) {
+    return t.skip('Requires live authenticated Express server');
+  }
+  const ep = await req(
+    'GET',
+    `/api/project/${encodeURIComponent(live.projectId)}/vpc-debugger/endpoints`
+  );
+  assert.equal(ep.status, 200);
+  assert.equal(ep.json?.ok, true);
+  assert.ok(Array.isArray(ep.json?.networks));
+
+  const tr = await req(
+    'POST',
+    `/api/project/${encodeURIComponent(live.projectId)}/vpc-debugger/trace`,
+    {
+      network: ep.json.networks[0]?.name || 'default',
+      sourceIp: '35.235.240.0/20',
+      destIp: ep.json.endpoints?.[0]?.ip || '10.128.0.2',
+      protocol: 'tcp',
+      port: 22,
+      checkEgress: false,
+    }
+  );
+  assert.equal(tr.status, 200);
+  assert.equal(tr.json?.ok, true);
+  assert.equal((tr.json?.hops || []).length, 3);
+  assert.ok(tr.json?.remediation?.gcloudCli?.includes('gcloud compute firewall-rules create'));
+});
+
+test('API contract: cloudRunAutopsyRoutes lists live services & quotaGuardianRoutes simulates preflight', async (t) => {
+  const live = await getLiveContext();
+  if (!live || !live.authenticated || !live.projectId) {
+    return t.skip('Requires live authenticated Express server');
+  }
+  const cr = await req(
+    'GET',
+    `/api/project/${encodeURIComponent(live.projectId)}/cloudrun-autopsy/services`
+  );
+  assert.equal(cr.status, 200);
+  assert.equal(cr.json?.ok, true);
+  assert.ok(Array.isArray(cr.json?.services));
+
+  const qOv = await req(
+    'GET',
+    `/api/project/${encodeURIComponent(live.projectId)}/quota-guardian/overview`
+  );
+  assert.equal(qOv.status, 200);
+  assert.equal(qOv.json?.ok, true);
+
+  const qPre = await req(
+    'POST',
+    `/api/project/${encodeURIComponent(live.projectId)}/quota-guardian/preflight`,
+    { region: 'us-central1', plan: { vcpus: 8, instances: 2 } }
+  );
+  assert.equal(qPre.status, 200);
+  assert.equal(qPre.json?.ok, true);
+  assert.ok(['PASS', 'WILL_FAIL'].includes(qPre.json?.overallVerdict));
+});

@@ -19,6 +19,15 @@ import {
   recommendLeastPrivilegeRole,
   buildRemediationArtifacts,
 } from '../../server/iamDebuggerEngine.js';
+import {
+  ipMatchesCidr,
+  evaluateVpcReachability,
+} from '../../server/vpcReachabilityEngine.js';
+import { analyzeCloudRunAutopsy } from '../../server/cloudRunAutopsyEngine.js';
+import {
+  evaluateQuotaHotspots,
+  simulateDeployPreflight,
+} from '../../server/quotaGuardianEngine.js';
 
 function withMockLocation(pathname, search, fn) {
   const prevWindow = globalThis.window;
@@ -311,4 +320,125 @@ test('iamDebuggerEngine: parses 403 stack traces, maps least-privilege role & bu
   assert.ok(rem.tempCelCli.includes('request.time < timestamp('));
   assert.ok(rem.permanentCli.includes('roles/storage.objectViewer'));
   assert.ok(rem.terraformHcl.includes('google_project_iam_member'));
+});
+
+test('vpcReachabilityEngine: evaluates priority, DENY-over-ALLOW, implied deny & longest-prefix routes', () => {
+  assert.equal(ipMatchesCidr('35.235.240.15', '35.235.240.0/20'), true);
+  assert.equal(ipMatchesCidr('10.128.0.5', '10.128.0.0/20'), true);
+  assert.equal(ipMatchesCidr('192.168.1.5', '10.128.0.0/20'), false);
+
+  const firewalls = [
+    {
+      name: 'allow-ssh-1000',
+      network: 'projects/demo/global/networks/default',
+      direction: 'INGRESS',
+      priority: 1000,
+      sourceRanges: ['35.235.240.0/20'],
+      allowed: [{ IPProtocol: 'tcp', ports: ['22'] }],
+    },
+    {
+      name: 'deny-ssh-equal-priority',
+      network: 'projects/demo/global/networks/default',
+      direction: 'INGRESS',
+      priority: 1000,
+      sourceRanges: ['35.235.240.0/20'],
+      denied: [{ IPProtocol: 'tcp', ports: ['22'] }],
+    },
+  ];
+  const routes = [
+    {
+      name: 'default-subnet',
+      network: 'projects/demo/global/networks/default',
+      destRange: '10.128.0.0/20',
+      priority: 0,
+      nextHopNetwork: 'projects/demo/global/networks/default',
+    },
+  ];
+
+  const blocked = evaluateVpcReachability({
+    projectId: 'demo',
+    firewalls,
+    routes,
+    network: 'default',
+    sourceIp: '35.235.240.10',
+    destIp: '10.128.0.2',
+    protocol: 'tcp',
+    port: 22,
+    checkEgress: false,
+  });
+  assert.equal(blocked.overallVerdict, 'BLOCKED_INGRESS');
+  assert.equal(blocked.ingress.winningRule.name, 'deny-ssh-equal-priority');
+  assert.equal(blocked.remediation.priority, 990);
+  assert.ok(blocked.remediation.gcloudCli.includes('--priority=990'));
+  assert.ok(blocked.remediation.terraformHcl.includes('google_compute_firewall'));
+
+  // Without the deny rule, IAP SSH is REACHABLE
+  const allowed = evaluateVpcReachability({
+    projectId: 'demo',
+    firewalls: [firewalls[0]],
+    routes,
+    network: 'default',
+    sourceIp: '35.235.240.10',
+    destIp: '10.128.0.2',
+    protocol: 'tcp',
+    port: 22,
+    checkEgress: false,
+  });
+  assert.equal(allowed.overallVerdict, 'REACHABLE');
+  assert.equal(allowed.ingress.winningRule.name, 'allow-ssh-1000');
+});
+
+test('cloudRunAutopsyEngine: diagnoses OOMKilled + IAM 403 handoff + cold-start risk & rollback CLI', () => {
+  const res = analyzeCloudRunAutopsy({
+    projectId: 'demo',
+    serviceName: 'api-svc',
+    region: 'us-central1',
+    serviceSpec: {
+      template: {
+        serviceAccount: 'runner@demo.iam.gserviceaccount.com',
+        scaling: { minInstanceCount: 0, maxInstanceCount: 10 },
+        containers: [{ resources: { limits: { memory: '512Mi', cpu: '1' }, startupCpuBoost: false } }],
+      },
+    },
+    revisions: [
+      { name: 'projects/demo/locations/us-central1/services/api-svc/revisions/api-svc-00002', conditions: [{ type: 'Ready', state: 'CONDITION_SUCCEEDED' }] },
+    ],
+    logs: [
+      { severity: 'ERROR', message: 'Memory limit of 512Mi exceeded with 520Mi used.' },
+      { severity: 'ERROR', httpStatus: 403, message: "Permission 'secretmanager.versions.access' denied on resource projects/demo/secrets/db" },
+    ],
+  });
+  assert.equal(res.overallStatus, 'CRITICAL_CRASH');
+  const codes = res.findings.map((f) => f.code);
+  assert.ok(codes.includes('OOM_KILLED'));
+  assert.ok(codes.includes('IAM_403_PERMISSION_DENIED'));
+  assert.ok(codes.includes('COLD_START_BOTTLENECK'));
+  assert.equal(res.iamHandoff?.permission, 'secretmanager.versions.access');
+  assert.equal(res.iamHandoff?.principal, 'serviceAccount:runner@demo.iam.gserviceaccount.com');
+  assert.ok(res.rollbackCli.includes('api-svc-00002=100'));
+});
+
+test('quotaGuardianEngine: detects hotspots & predicts QUOTA_EXCEEDED before deploy', () => {
+  const posture = evaluateQuotaHotspots([
+    { scope: 'us-central1', metric: 'CPUS', usage: 22, limit: 24 },
+    { scope: 'us-central1', metric: 'IN_USE_ADDRESSES', usage: 6, limit: 8 },
+  ]);
+  assert.equal(posture.criticalCount, 1);
+  assert.equal(posture.warningCount, 1);
+
+  const sim = simulateDeployPreflight({
+    projectId: 'demo',
+    region: 'us-central1',
+    regionalQuotas: [
+      { metric: 'CPUS', usage: 20, limit: 24 },
+      { metric: 'INSTANCES', usage: 2, limit: 100 },
+    ],
+    plan: { vcpus: 16, instances: 4 },
+  });
+  assert.equal(sim.overallVerdict, 'WILL_FAIL');
+  assert.equal(sim.blockerCount, 1);
+  const cpuCheck = sim.checks.find((c) => c.metric === 'CPUS');
+  assert.equal(cpuCheck.willFail, true);
+  assert.equal(cpuCheck.deficit, 12);
+  assert.ok(cpuCheck.increaseCli.includes('gcloud beta quotas preferences create'));
 });

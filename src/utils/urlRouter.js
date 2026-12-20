@@ -233,10 +233,19 @@ const SUBTAB_SHORT_SLUGS = {
   },
   FINOPS: {
     BILLING_CREDITS: '',
+    QUOTA_GUARDIAN: 'quotas',
     LOGGING_FINOPS: 'logging',
     ZOMBIE_EXECUTOR: 'zombies',
     AUTOPILOT_MATRIX: 'autopilot',
     CARBON_SOVEREIGN: 'carbon',
+  },
+  VPC_NETWORKS: {
+    VPC_RULES: '',
+    REACHABILITY_DEBUGGER: 'reachability',
+  },
+  CLOUD_RUN: {
+    FLEET: '',
+    CRASH_AUTOPSY: 'autopsy',
   },
   LOGS_SHELL: {
     CLOUD_LOGS_SHELL: '',
