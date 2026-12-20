@@ -4031,6 +4031,126 @@ function CloudPulseCockpit() {
                     </div>
                   )}
 
+                {/* Live Diagnostics — Direct 1-Click Sidebar Access to the 5 GCP Engineer Debuggers */}
+                {(() => {
+                  const q = railSearchQuery.trim().toLowerCase();
+                  const diagItems = [
+                    {
+                      id: 'DIAG_IAM',
+                      label: 'IAM 403 Debugger',
+                      tab: 'SOVEREIGN_STUDIO',
+                      sub: 'IAM_DEBUGGER',
+                      icon: Key,
+                      active: activeTab === 'SOVEREIGN_STUDIO' && sovereignSubTab === 'IAM_DEBUGGER',
+                      keywords: 'iam 403 permission denied why did this fail debugger cel',
+                    },
+                    {
+                      id: 'DIAG_VPC',
+                      label: 'VPC Path Tracer',
+                      tab: 'VPC_NETWORKS',
+                      sub: 'REACHABILITY_DEBUGGER',
+                      icon: Route,
+                      active: activeTab === 'VPC_NETWORKS' && vpcSubTab === 'REACHABILITY_DEBUGGER',
+                      keywords: 'vpc reachability firewall route path why cant a reach b pga',
+                    },
+                    {
+                      id: 'DIAG_RUN',
+                      label: 'Cloud Run Autopsy',
+                      tab: 'CLOUD_RUN',
+                      sub: 'CRASH_AUTOPSY',
+                      icon: Activity,
+                      active: activeTab === 'CLOUD_RUN' && cloudRunSubTab === 'CRASH_AUTOPSY',
+                      keywords: 'cloud run crash oom cold start revision diff latency probe',
+                    },
+                    {
+                      id: 'DIAG_GKE',
+                      label: 'GKE Pod Autopsy',
+                      tab: 'GKE_STUDIO',
+                      sub: 'POD_AUTOPSY',
+                      icon: Cpu,
+                      active: activeTab === 'GKE_STUDIO' && gkeSubTab === 'POD_AUTOPSY',
+                      keywords: 'gke kubernetes pod crashloopbackoff pending imagepull oom',
+                    },
+                    {
+                      id: 'DIAG_QUOTA',
+                      label: 'Quota Pre-Flight',
+                      tab: 'FINOPS',
+                      sub: 'QUOTA_GUARDIAN',
+                      icon: Gauge,
+                      active: activeTab === 'FINOPS' && finopsSubTab === 'QUOTA_GUARDIAN',
+                      keywords: 'quota capacity vcpu gpu region best fit preflight finops',
+                    },
+                  ].filter(
+                    (d) =>
+                      !q ||
+                      d.label.toLowerCase().includes(q) ||
+                      d.keywords.includes(q)
+                  );
+                  if (diagItems.length === 0) return null;
+                  const isCollapsed =
+                    !sidebarCollapsed && !q && Boolean(collapsedRailGroups.LIVE_DIAGNOSTICS);
+                  return (
+                    <div className="mb-2 pb-1.5 border-b border-zinc-200 dark:border-[#2a3140]">
+                      {!sidebarCollapsed && (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleRailGroup('LIVE_DIAGNOSTICS')}
+                          className="cp-nav-rail-item w-full flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 hover:text-amber-500 bg-transparent border-none shadow-none cursor-pointer"
+                        >
+                          <span className="truncate">Live Diagnostics (5)</span>
+                          <ChevronDown
+                            className={`w-3 h-3 shrink-0 transition-transform ${
+                              isCollapsed ? '-rotate-90' : ''
+                            }`}
+                          />
+                        </button>
+                      )}
+                      {!isCollapsed &&
+                        diagItems.map((d) => {
+                          const DIcon = d.icon;
+                          return (
+                            <div
+                              key={d.id}
+                              className={`flex items-center border-l-2 transition-colors ${
+                                d.active
+                                  ? 'border-l-amber-500 bg-amber-500/15'
+                                  : 'border-l-transparent hover:bg-amber-500/[0.06]'
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleNavigateStudioTab(d.tab, d.sub, null, {
+                                    skipConfirm: true,
+                                  })
+                                }
+                                title={d.label}
+                                className={`cp-nav-rail-item flex-1 min-w-0 flex items-center ${
+                                  sidebarCollapsed ? 'justify-center px-0' : 'gap-2 pl-3 pr-2'
+                                } h-7 text-[12px] bg-transparent border-none shadow-none cursor-pointer ${
+                                  d.active
+                                    ? 'text-zinc-950 dark:text-white font-semibold'
+                                    : 'text-zinc-700 dark:text-[#b0bac9] hover:text-zinc-950 dark:hover:text-white font-medium'
+                                }`}
+                              >
+                                <DIcon
+                                  className={`w-3.5 h-3.5 shrink-0 ${
+                                    d.active
+                                      ? 'text-amber-600 dark:text-amber-400'
+                                      : 'text-amber-500/80 dark:text-amber-400/75'
+                                  }`}
+                                />
+                                {!sidebarCollapsed && (
+                                  <span className="truncate">{d.label}</span>
+                                )}
+                              </button>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  );
+                })()}
+
                 {/* 5 Domain Groups (Collapsible + Instant Filter) */}
                 {[
                   { id: 'COMMAND', title: 'Command & Global' },

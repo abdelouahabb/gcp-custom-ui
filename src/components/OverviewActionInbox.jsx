@@ -1,12 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Activity,
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  Cpu,
   DollarSign,
+  Gauge,
   Globe,
   HardDrive,
+  Key,
   Lock,
+  Route,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
@@ -195,27 +200,77 @@ export default function OverviewActionInbox({
         </div>
       )}
 
-      {/* Quick-Launch Bar for the 5 Live GCP Engineer Superpower Studios */}
+      {/* Dedicated 5-Card Live GCP Diagnostics Deck — Clean, Scannable, Zero Cramped Pills */}
       {!collapsed && (
-        <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-1.5 text-[10.5px]">
-          <span className="font-extrabold text-zinc-500 mr-1">GCP Engineer Superpowers:</span>
-          {[
-            { label: 'IAM 403 Debugger', tab: 'SOVEREIGN_STUDIO', sub: 'IAM_DEBUGGER' },
-            { label: 'VPC Path Tracer', tab: 'VPC_NETWORKS', sub: 'REACHABILITY_DEBUGGER' },
-            { label: 'Cloud Run Autopsy', tab: 'CLOUD_RUN', sub: 'CRASH_AUTOPSY' },
-            { label: 'GKE Pod Autopsy', tab: 'GKE_STUDIO', sub: 'POD_AUTOPSY' },
-            { label: 'Quota Pre-Flight', tab: 'FINOPS', sub: 'QUOTA_GUARDIAN' },
-          ].map((sp) => (
-            <button
-              key={sp.label}
-              type="button"
-              onClick={() => onNavigateTab?.(sp.tab, sp.sub, null, { skipConfirm: true })}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-amber-500/35 bg-amber-500/[0.07] hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-bold cursor-pointer transition-colors"
-            >
-              <span>{sp.label}</span>
-              <ArrowRight className="w-2.5 h-2.5" />
-            </button>
-          ))}
+        <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              Live GCP Diagnostics &amp; Pre-Flight Debuggers
+            </span>
+            <span className="text-[10px] text-zinc-500">
+              1-click direct launch · Also pinned in Left Sidebar &amp; <kbd className="font-mono">Alt+P</kbd>
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            {[
+              {
+                label: 'IAM 403 Debugger',
+                question: 'Why did this permission fail?',
+                icon: Key,
+                tab: 'SOVEREIGN_STUDIO',
+                sub: 'IAM_DEBUGGER',
+              },
+              {
+                label: 'VPC Path Tracer',
+                question: "Why can't A reach B?",
+                icon: Route,
+                tab: 'VPC_NETWORKS',
+                sub: 'REACHABILITY_DEBUGGER',
+              },
+              {
+                label: 'Cloud Run Autopsy',
+                question: 'Why did my revision crash?',
+                icon: Activity,
+                tab: 'CLOUD_RUN',
+                sub: 'CRASH_AUTOPSY',
+              },
+              {
+                label: 'GKE Pod Autopsy',
+                question: 'Why is my pod Pending?',
+                icon: Cpu,
+                tab: 'GKE_STUDIO',
+                sub: 'POD_AUTOPSY',
+              },
+              {
+                label: 'Quota Pre-Flight',
+                question: 'Will my deploy hit quota?',
+                icon: Gauge,
+                tab: 'FINOPS',
+                sub: 'QUOTA_GUARDIAN',
+              },
+            ].map((sp) => {
+              const SpIcon = sp.icon;
+              return (
+                <button
+                  key={sp.label}
+                  type="button"
+                  onClick={() => onNavigateTab?.(sp.tab, sp.sub, null, { skipConfirm: true })}
+                  className="group text-left p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 hover:border-amber-500/60 hover:bg-amber-500/[0.06] transition-all cursor-pointer flex flex-col justify-between gap-1.5"
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                      <SpIcon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      <span className="truncate">{sp.label}</span>
+                    </span>
+                    <ArrowRight className="w-3 h-3 text-zinc-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                  </div>
+                  <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 leading-snug">
+                    {sp.question}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
