@@ -573,13 +573,19 @@ export default function IamWhyDidThisFailDebugger({
                     const member = d.principal.endsWith('.gserviceaccount.com')
                       ? `serviceAccount:${d.principal}`
                       : `user:${d.principal}`;
+                    const perm = String(d.extractedPermission || '').trim();
+                    const needsLlm = !perm;
                     setSelectedPrincipal(member);
                     setErrorText(d.message || d.methodName);
-                    if (d.extractedPermission) setPermission(d.extractedPermission);
+                    setPermission(perm);
+                    if (d.resourceName) setResource(d.resourceName);
+                    if (needsLlm) setAnalysisEngine('GEMINI_4');
                     runTroubleshoot({
                       principal: member,
                       errorText: d.message || d.methodName,
-                      permission: d.extractedPermission || permission,
+                      permission: perm,
+                      resource: d.resourceName || '',
+                      useAiAnalysis: needsLlm,
                     });
                   }}
                   className="w-full text-left p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50 cursor-pointer"
@@ -920,21 +926,29 @@ export default function IamWhyDidThisFailDebugger({
               </div>
             ) : (
               <div className="space-y-1.5">
-                {result.targetRoles.map((r) => (
+                {result.targetRoles.map((r, idx) => (
                   <div
-                    key={r.role}
+                    key={`${r.role}-${idx}`}
                     className={`flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border ${
                       r.grantsTargetPermission
                         ? 'border-emerald-500/40 bg-emerald-500/[0.06]'
                         : 'border-zinc-200 dark:border-zinc-800'
                     }`}
                   >
-                    <div>
-                      <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{r.role}</code>{' '}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{r.role}</code>
                       <span className="text-[10.5px] text-zinc-500">
                         ({r.title}
                         {r.totalPermissions != null ? ` · ${r.totalPermissions} permissions` : ''})
                       </span>
+                      {r.condition && (
+                        <span
+                          title={r.condition.expression || ''}
+                          className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold"
+                        >
+                          Conditional: {r.condition.title || 'CEL'}
+                        </span>
+                      )}
                     </div>
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${

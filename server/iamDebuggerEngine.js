@@ -270,10 +270,12 @@ export function buildRemediationArtifacts({
   const member = principal || `serviceAccount:YOUR_SA@${projectId}.iam.gserviceaccount.com`;
   const role = recommendedRole || 'roles/viewer';
   const expiryIso = new Date(Date.now() + safeTtl * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
-  const safeTfId = `${member}_${role}`
+  const safeTfId = `iam_${member}_${role}`
     .replace(/[^a-zA-Z0-9_]/g, '_')
     .replace(/_+/g, '_')
-    .slice(0, 36);
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40)
+    .replace(/_+$/, '');
 
   const permanentCli = `gcloud projects add-iam-policy-binding ${projectId} --member="${member}" --role="${role}" --quiet`;
 

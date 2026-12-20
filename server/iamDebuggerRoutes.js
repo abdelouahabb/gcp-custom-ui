@@ -206,8 +206,8 @@ export function registerIamDebuggerRoutes(
 
     // Run live checks in parallel:
     // A) Project IAM policy (always available)
-    // B) Caller's own testIamPermissions (live verification of active session)
-    // C) Official Policy Troubleshooter API (if enabled)
+    // B) Caller's own testIamPermissions (only when permission is non-empty)
+    // C) Official Policy Troubleshooter API (only when principal + permission are non-empty)
     const [iamRes, callerTestRes, ptRes] = await Promise.allSettled([
       gcpFetch(
         `https://cloudresourcemanager.googleapis.com/v1/projects/${enc}:getIamPolicy`,
@@ -215,13 +215,15 @@ export function registerIamDebuggerRoutes(
         projectId,
         { method: 'POST', body: {}, timeout: 7000 }
       ),
-      gcpFetch(
-        `https://cloudresourcemanager.googleapis.com/v1/projects/${enc}:testIamPermissions`,
-        token,
-        projectId,
-        { method: 'POST', body: { permissions: [permission] }, timeout: 6000 }
-      ),
-      principalEmail
+      permission
+        ? gcpFetch(
+            `https://cloudresourcemanager.googleapis.com/v1/projects/${enc}:testIamPermissions`,
+            token,
+            projectId,
+            { method: 'POST', body: { permissions: [permission] }, timeout: 6000 }
+          )
+        : Promise.resolve(null),
+      principalEmail && permission
         ? gcpFetch(
             'https://policytroubleshooter.googleapis.com/v1/iam:troubleshoot',
             token,
@@ -307,7 +309,7 @@ export function registerIamDebuggerRoutes(
       explanations: [],
       enableCli: `gcloud services enable policytroubleshooter.googleapis.com --project=${projectId} --quiet`,
     };
-    if (principalEmail) {
+    if (principalEmail && permission) {
       if (ptRes.status === 'fulfilled' && ptRes.value) {
         policyTroubleshooter = {
           status: 'LIVE_API',
@@ -450,6 +452,35 @@ export function registerIamDebuggerRoutes(
       }
     }
 
+    // If Gemini 4 LLM extracted a permission or narrower least-privilege role from a cryptic error,
+    // recompute recommendation, remediation, and live role check against that effective permission.
+    const effectivePermission = String(
+      permission || aiAnalysis?.extractedPermission || ''
+    ).trim();
+    const effectiveRecommendation =
+      aiAnalysis?.ok && aiAnalysis.recommendedLeastPrivilegeRole
+        ? {
+            role: aiAnalysis.recommendedLeastPrivilegeRole,
+            exactMatch: true,
+            reason:
+              aiAnalysis.plainEnglishDiagnosis ||
+              recommendLeastPrivilegeRole(effectivePermission).reason,
+          }
+        : effectivePermission !== permission
+          ? recommendLeastPrivilegeRole(effectivePermission)
+          : recommendation;
+    const effectiveRemediation =
+      effectiveRecommendation.role !== recommendation.role ||
+      effectivePermission !== permission
+        ? buildRemediationArtifacts({
+            projectId,
+            principal: normalizedPrincipal,
+            permission: effectivePermission,
+            recommendedRole: effectiveRecommendation.role,
+            ttlMinutes,
+          })
+        : remediation;
+
     return res.json({
       ok: true,
       projectId,
@@ -457,7 +488,7 @@ export function registerIamDebuggerRoutes(
       parsedFromError: parsed.parsedFromError,
       input: {
         principal: normalizedPrincipal || '(active session caller)',
-        permission: permission || aiAnalysis?.extractedPermission || '',
+        permission: effectivePermission,
         fullResourceName,
       },
       verdict: {
@@ -466,15 +497,15 @@ export function registerIamDebuggerRoutes(
         callerHasPermission,
         summary:
           finalAccess === 'GRANTED'
-            ? `${normalizedPrincipal} ALREADY has "${permission}" via ${grantedByLiveRole || 'inherited Org/Folder policy'}. If it still failed, check VPC Service Controls, IAM Deny Policies, or a conditional binding.`
+            ? `${normalizedPrincipal} ALREADY has "${effectivePermission}" via ${grantedByLiveRole || 'inherited Org/Folder policy'}. If it still failed, check VPC Service Controls, IAM Deny Policies, or a conditional binding.`
             : finalAccess === 'CALLER_GRANTED'
-              ? `Your active gcloud session HAS "${permission}" on ${projectId}. Select a specific Service Account to debug workload-level 403s.`
-              : `${normalizedPrincipal || 'Target principal'} is MISSING "${permission || aiAnalysis?.extractedPermission || 'requested permission'}" across its ${targetRoles.length} project-level IAM role(s). Grant "${aiAnalysis?.recommendedLeastPrivilegeRole || recommendation.role}" (least-privilege) instead of Owner/Editor.`,
+              ? `Your active gcloud session HAS "${effectivePermission}" on ${projectId}. Select a specific Service Account to debug workload-level 403s.`
+              : `${normalizedPrincipal || 'Target principal'} is MISSING "${effectivePermission || 'requested permission'}" across its ${targetRoles.length} project-level IAM role(s). Grant "${effectiveRecommendation.role}" (least-privilege) instead of Owner/Editor.`,
       },
       targetRoles: roleExpansions,
       policyTroubleshooter,
-      recommendation,
-      remediation,
+      recommendation: effectiveRecommendation,
+      remediation: effectiveRemediation,
       batchResults,
       aiAnalysis,
       workloadBundles: WORKLOAD_PREFLIGHT_BUNDLES,
@@ -510,7 +541,12 @@ export function registerIamDebuggerRoutes(
         const msg = e.protoPayload?.status?.message || '';
         const methodName = e.protoPayload?.methodName || '';
         const principal = e.protoPayload?.authenticationInfo?.principalEmail || 'unknown';
-        const resourceName = String(e.protoPayload?.resourceName || '');
+        const deniedAuth = Array.isArray(e.protoPayload?.authorizationInfo)
+          ? e.protoPayload.authorizationInfo.find((a) => a && a.granted === false)
+          : null;
+        const resourceName = String(
+          deniedAuth?.resource || e.protoPayload?.resourceName || ''
+        );
         const parsed = parseGcpPermissionError(msg, projectId);
         return {
           timestamp: e.timestamp || '',
@@ -518,7 +554,7 @@ export function registerIamDebuggerRoutes(
           methodName,
           resourceName,
           message: msg.slice(0, 260),
-          extractedPermission: parsed.permission || '',
+          extractedPermission: String(deniedAuth?.permission || parsed.permission || '').trim(),
         };
       });
       return res.json({ ok: true, projectId, count: denials.length, denials });
