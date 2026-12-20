@@ -45,6 +45,7 @@ import { calculateLiveBurnRate } from '../utils/burnRate';
 export { calculateLiveBurnRate };
 
 const Horizon2027Studio = lazy(() => import('./Horizon2027Studio'));
+const LiveEstateArchitectureCanvas = lazy(() => import('./LiveEstateArchitectureCanvas'));
 
 export default function Revolutionary2026Suite({
   projectId,
@@ -69,6 +70,7 @@ export default function Revolutionary2026Suite({
   const topologySectionRef = useRef(null);
   const VALID_LAB_SUBTABS = new Set([
     'HORIZON_SUITE',
+    'LIVE_CANVAS',
     'WAVE11_MOONSHOT',
     'WAVE12_ROADSTER',
     'WAVE13_STARLINK_NEURALINK',
@@ -88,7 +90,7 @@ export default function Revolutionary2026Suite({
   ]);
   const normalizeSubTabId = (id) => {
     if (!id) return 'HORIZON_SUITE';
-    if (id === 'HORIZON_SUITE') return 'HORIZON_SUITE';
+    if (id === 'HORIZON_SUITE' || id === 'LIVE_CANVAS') return id;
     if (id === 'REVERSE_TERRAFORM') return 'TERRAFORM';
     if (id === 'ZOMBIE_HUNTER' || id === 'ZOMBIES') return 'FINOPS_SLEEP';
     if (id === 'X5') return 'WAVE13_STARLINK_NEURALINK';
@@ -108,9 +110,12 @@ export default function Revolutionary2026Suite({
   const [subTab, setSubTab] = useState(
     normalizeSubTabId(initialSubTab) || 'HORIZON_SUITE'
   );
-  const [innovationTrack, setInnovationTrack] = useState(() =>
-    normalizeSubTabId(initialSubTab) === 'HORIZON_SUITE' ? 'HORIZON' : 'MOONSHOTS'
-  );
+  const [innovationTrack, setInnovationTrack] = useState(() => {
+    const n = normalizeSubTabId(initialSubTab);
+    if (n === 'HORIZON_SUITE') return 'HORIZON';
+    if (n === 'LIVE_CANVAS') return 'CANVAS';
+    return 'MOONSHOTS';
+  });
   const [labCategory, setLabCategory] = useState(() => {
     const norm = normalizeSubTabId(initialSubTab);
     if (norm === 'TERRAFORM') return 'AI_IAC';
@@ -145,7 +150,13 @@ export default function Revolutionary2026Suite({
       }
       const normalized = normalizeSubTabId(rawId);
       setSubTab(normalized);
-      setInnovationTrack(normalized === 'HORIZON_SUITE' ? 'HORIZON' : 'MOONSHOTS');
+      setInnovationTrack(
+        normalized === 'HORIZON_SUITE'
+          ? 'HORIZON'
+          : normalized === 'LIVE_CANVAS'
+            ? 'CANVAS'
+            : 'MOONSHOTS'
+      );
       if (normalized === 'TERRAFORM') {
         setLabCategory('AI_IAC');
         setTimeout(() => {
@@ -1046,8 +1057,8 @@ export default function Revolutionary2026Suite({
         </div>
       </div>
 
-      {/* Unified Cloud Innovation 2-Track Switcher (Melts Horizon 2027 + Innovation Lab in One Place) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      {/* Unified Cloud Innovation 3-Track Switcher (Autonomous Cloud + Live Canvas + 15 Moonshots) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
         <button
           type="button"
           data-feature-id="CLOUD_INNOVATION_TRACK_HORIZON"
@@ -1070,10 +1081,10 @@ export default function Revolutionary2026Suite({
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>1. Autonomous Cloud, Readiness &amp; Scientific Lab</span>
+              <span>1. Autonomous Cloud &amp; Scientific Lab</span>
             </div>
             <div className="text-[10.5px] text-zinc-500 mt-0.5">
-              Intent Autopilot (Gemini 4), 2027 Deprecation Radar, Carbon Arbiter, Agentic Mesh &amp; A/B Lab
+              Intent Autopilot, 2027 Cutoff Radar, Carbon, Agentic Mesh &amp; A/B Lab
             </div>
           </div>
           <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 shrink-0">
@@ -1083,10 +1094,43 @@ export default function Revolutionary2026Suite({
 
         <button
           type="button"
+          data-feature-id="CLOUD_INNOVATION_TRACK_CANVAS"
+          onClick={() => {
+            setInnovationTrack('CANVAS');
+            setSubTab('LIVE_CANVAS');
+          }}
+          className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
+            innovationTrack === 'CANVAS'
+              ? 'border-amber-500 bg-amber-500/10 shadow-xs'
+              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] hover:border-amber-500/40'
+          }`}
+        >
+          <div>
+            <div
+              className={`text-xs font-extrabold flex items-center gap-1.5 ${
+                innovationTrack === 'CANVAS'
+                  ? 'text-amber-800 dark:text-amber-300'
+                  : 'text-zinc-900 dark:text-zinc-100'
+              }`}
+            >
+              <Share2 className="w-3.5 h-3.5 text-amber-500" />
+              <span>2. Interactive Live Estate Canvas</span>
+            </div>
+            <div className="text-[10.5px] text-zinc-500 mt-0.5">
+              Click any live GCP node → Real Config, Terraform HCL &amp; Shell Inspect
+            </div>
+          </div>
+          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+            9-API Map
+          </span>
+        </button>
+
+        <button
+          type="button"
           data-feature-id="CLOUD_INNOVATION_TRACK_MOONSHOTS"
           onClick={() => {
             setInnovationTrack('MOONSHOTS');
-            if (subTab === 'HORIZON_SUITE') setSubTab('WAVE11_MOONSHOT');
+            if (subTab === 'HORIZON_SUITE' || subTab === 'LIVE_CANVAS') setSubTab('WAVE11_MOONSHOT');
           }}
           className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
             innovationTrack === 'MOONSHOTS'
@@ -1103,10 +1147,10 @@ export default function Revolutionary2026Suite({
               }`}
             >
               <Rocket className="w-3.5 h-3.5 text-amber-500" />
-              <span>2. SDK 596 CLI Lab, 5-Persona Council &amp; Frontier Moonshots</span>
+              <span>3. SDK 596 CLI Lab &amp; Moonshots</span>
             </div>
             <div className="text-[10.5px] text-zinc-500 mt-0.5">
-              Migration Doctor, Post-Quantum Vault, DR GameDay, Stress Arena P50/P95, Topology &amp; Cold-Start
+              Migration Doctor, 5-Persona Council, PQC Vault, DR GameDay &amp; Load Test
             </div>
           </div>
           <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
@@ -1126,6 +1170,24 @@ export default function Revolutionary2026Suite({
           <Horizon2027Studio
             projectId={projectId}
             embedded
+            onRunInShell={onRunInShell}
+            onNavigateTab={onSelectStudioTab}
+            onShowToast={onShowToast}
+            onShowError={onShowError}
+          />
+        </Suspense>
+      )}
+
+      {innovationTrack === 'CANVAS' && (
+        <Suspense
+          fallback={
+            <div className="p-6 text-xs text-zinc-500 animate-pulse">
+              Loading Interactive Live Estate Architecture Canvas...
+            </div>
+          }
+        >
+          <LiveEstateArchitectureCanvas
+            projectId={projectId}
             onRunInShell={onRunInShell}
             onNavigateTab={onSelectStudioTab}
             onShowToast={onShowToast}

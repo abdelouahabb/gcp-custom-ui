@@ -30,6 +30,7 @@ import { registerGcloudCliLabRoutes } from './gcloudCliLabRoutes.js';
 import { registerAlloydbDbaasRoutes } from './alloydbDbaasRoutes.js';
 import { registerHorizon2027Routes } from './horizon2027Routes.js';
 import { registerFrontierOpsRoutes } from './frontierOpsRoutes.js';
+import { registerCloudInnovationRoutes } from './cloudInnovationRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -108550,6 +108551,10 @@ registerFrontierOpsRoutes(app, {
   resolveRequestAuth,
   gcpFetch,
   decryptApiKeyFromMemory,
+});
+registerCloudInnovationRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
 });
 
 app.get('/api/health', (_req, res) => {

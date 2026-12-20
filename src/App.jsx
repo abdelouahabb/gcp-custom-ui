@@ -192,6 +192,9 @@ const Horizon2027Studio = lazy(() =>
 const FrontierOpsStudio = lazy(() =>
   import('./components/FrontierOpsStudio')
 );
+const MultiProjectFleetMatrix = lazy(() =>
+  import('./components/MultiProjectFleetMatrix')
+);
 const AutonomousCloudSocStudio = lazy(() =>
   import('./components/AutonomousCloudSocStudio')
 );
@@ -683,7 +686,10 @@ function CloudPulseCockpit() {
     TIME_TRAVEL: 'FOR SYSTEM_TIME AS OF 7-Day Time-Machine',
     TIMETRAVEL_LINEAGE: 'FOR SYSTEM_TIME AS OF 7-Day Time-Machine',
     HORIZON_SUITE: 'Autonomous Cloud, Readiness & Scientific Lab',
+    LIVE_CANVAS: 'Interactive Live Estate Architecture Canvas',
+    FLEET_MATRIX: 'Multi-Project Fleet Command Matrix',
     PURPLE_ARENA: 'Red vs. Blue Purple-Team Arena',
+    CUSTOM_DETECTORS: 'Custom Security & AI Agent Detector Studio',
     CLOUD_TIME_MACHINE: '9-Domain Cloud Time-Machine & Audit git blame',
     WHAT_IF_BLAST_RADIUS: 'What-If Blast-Radius Simulator',
     LIVE_FLIGHT_RECORDER: 'Live Flight Recorder & Cloud Monitoring Metrics',
@@ -4676,7 +4682,7 @@ function CloudPulseCockpit() {
                   studioSubtitle="Live KPIs, active GCP resources, enabled APIs, and quick studio navigation."
                   defaultTabId="RESOURCES_KPIS"
                   externalTabId={
-                    ['RESOURCES_KPIS', 'APIS_KILLSWITCH'].includes(overviewSubTab)
+                    ['RESOURCES_KPIS', 'APIS_KILLSWITCH', 'FLEET_MATRIX', 'STUDIO_DIRECTORY'].includes(overviewSubTab)
                       ? overviewSubTab
                       : undefined
                   }
@@ -4735,6 +4741,24 @@ function CloudPulseCockpit() {
                             onShowError={setErrorBanner}
                           />
                         </div>
+                      ),
+                    },
+                    {
+                      id: 'FLEET_MATRIX',
+                      label: 'Multi-Project Fleet',
+                      icon: Globe,
+                      render: () => (
+                        <MultiProjectFleetMatrix
+                          activeProjectId={selectedProjectId}
+                          availableProjects={contextData.projects || []}
+                          onSelectProject={(pid) => {
+                            setSelectedProjectId(pid);
+                            showToast(`Switched active project to ${pid}`);
+                          }}
+                          onRunInShell={handleRunInShell}
+                          onShowToast={showToast}
+                          onShowError={setErrorBanner}
+                        />
                       ),
                     },
                     {

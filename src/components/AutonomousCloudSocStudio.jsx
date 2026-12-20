@@ -30,6 +30,7 @@ import {
 import { useSharedGeminiModels } from './ZeroSniffingWebCryptoEnclaveBar';
 
 const FrontierOpsStudio = lazy(() => import('./FrontierOpsStudio'));
+const CustomAgentDetectorStudio = lazy(() => import('./CustomAgentDetectorStudio'));
 
 const SOC_PILLARS = [
   {
@@ -45,6 +46,13 @@ const SOC_PILLARS = [
     title: 'Red vs. Blue Purple Arena',
     subtitle: 'Live Posture Duel, Read-Only Probes & Hardening .sh',
     icon: ShieldAlert,
+  },
+  {
+    id: 'CUSTOM_DETECTORS',
+    step: '03',
+    title: 'Custom Agent Detectors & Backtest',
+    subtitle: 'Live AI Agent Rules + 30-Day Audit Log Backtester',
+    icon: Sparkles,
   },
   {
     id: 'TOXIC_GRAPH',
@@ -6970,6 +6978,22 @@ Format your response with clear Markdown headings:${
                 ? typeof onShowError === 'function' && onShowError(msg)
                 : typeof onShowToast === 'function' && onShowToast(msg)
             }
+          />
+        </Suspense>
+      )}
+      {activePillar === 'CUSTOM_DETECTORS' && (
+        <Suspense
+          fallback={
+            <div className="p-6 text-xs text-zinc-500 animate-pulse">
+              Loading Custom Security &amp; AI Agent Detector Studio...
+            </div>
+          }
+        >
+          <CustomAgentDetectorStudio
+            projectId={projectId}
+            onRunInShell={onRunInShell}
+            onShowToast={onShowToast}
+            onShowError={onShowError}
           />
         </Suspense>
       )}

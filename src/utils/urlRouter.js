@@ -120,6 +120,7 @@ const SUBTAB_SHORT_SLUGS = {
   OVERVIEW: {
     RESOURCES_KPIS: '',
     APIS_KILLSWITCH: 'apis',
+    FLEET_MATRIX: 'fleet',
     STUDIO_DIRECTORY: 'studios',
   },
   CLOUD_STORAGE: {
@@ -205,6 +206,7 @@ const SUBTAB_SHORT_SLUGS = {
   CLOUD_SOC: {
     KILL_CHAINS: '',
     PURPLE_ARENA: 'purple-arena',
+    CUSTOM_DETECTORS: 'custom-detectors',
   },
   SOVEREIGN_STUDIO: {
     IAM_SURGEON: '',
@@ -257,6 +259,7 @@ const SUBTAB_SHORT_SLUGS = {
   },
   INNOVATION_LAB: {
     HORIZON_SUITE: '',
+    LIVE_CANVAS: 'live-canvas',
     WAVE11_MOONSHOT: 'release-studio',
     TOPOLOGY: 'topology',
     GCLOUD_ALPHA_BETA: 'cli',

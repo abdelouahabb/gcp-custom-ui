@@ -4329,13 +4329,103 @@ export const part3Frontier = {
     safetyMode: 'READ_ONLY',
   },
   CLOUD_INNOVATION_TRACK_MOONSHOTS: {
-    badge: 'TRACK 2 · SDK 596 & MOONSHOTS',
+    badge: 'TRACK 3 · SDK 596 & MOONSHOTS',
     title: 'SDK 596 CLI Lab, 5-Persona Council & 15 Frontier Moonshots',
     whatItDoes:
       'Opens the 15 specialized R&D studios including the SDK 596.0.1 Breaking-Change Migration Doctor, 5-Persona Executive Council, Post-Quantum Vault, DR GameDay Prover, Stress Arena P50/P95, and Cold-Start Surgeon.',
     enterpriseValue:
       'Keeps deep engineering labs and experimental moonshots 1 click away without cluttering the sidebar.',
     gcpApis: 'POST /api/project/:id/sdk596/* + Wave 11–16 APIs',
+    safetyMode: 'READ_ONLY',
+  },
+  CLOUD_INNOVATION_TRACK_CANVAS: {
+    badge: 'TRACK 2 · LIVE ESTATE MAP',
+    title: 'Interactive Live Estate Topology & Click-to-Inspect Canvas',
+    whatItDoes:
+      'Maps your live 9-domain GCP project into a draggable, filterable force graph where clicking any node reveals its live metadata, synthesized Terraform HCL, and read-only Shell inspect CLI.',
+    enterpriseValue:
+      'Gives architects an instant visual inventory and Terraform reverse-compiler across the active project.',
+    gcpApis: 'GET /api/project/:id/innovation/estate-canvas',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_FLEET_TOGGLE_GUIDE: {
+    badge: 'PLAIN-ENGLISH GUIDE',
+    title: 'Toggle Multi-Project Fleet Matrix Explanation Guide',
+    whatItDoes:
+      'Shows or hides the plain-English overview of how CloudPulse fans out across up to 10 active GCP projects in parallel.',
+    enterpriseValue:
+      'Helps executives and SREs immediately understand cross-project posture scoring.',
+    gcpApis: 'Client-side UI guide',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_FLEET_SCAN_BTN: {
+    badge: 'MULTI-PROJECT FAN-OUT',
+    title: 'Scan All Accessible GCP Projects in Parallel',
+    whatItDoes:
+      'Queries IAM, Firewalls, VMs, Cloud Run, GCS, Cloud SQL, BigQuery, and Enabled APIs across up to 10 active GCP projects simultaneously in a single glass pane.',
+    enterpriseValue:
+      'Eliminates 1-project-at-a-time blindspots across dev, staging, and production estates.',
+    gcpApis: 'POST /api/innovation/fleet-matrix',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_FLEET_EXPORT_MD: {
+    badge: 'EXECUTIVE FLEET REPORT',
+    title: 'Export Multi-Project Fleet Posture Report (.md)',
+    whatItDoes:
+      'Downloads a Markdown table comparing posture scores, standing Owner/Editor counts, open firewalls, and active compute across all scanned GCP projects.',
+    enterpriseValue:
+      'Ready for weekly engineering reviews, leadership updates, or security audits.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_FLEET_EXPORT_CSV: {
+    badge: 'SPREADSHEET EXPORT',
+    title: 'Export Multi-Project Fleet Matrix (.csv)',
+    whatItDoes:
+      'Exports the live multi-project inventory and posture metrics as a standard CSV file.',
+    enterpriseValue:
+      'Ready for BigQuery upload, Looker Studio dashboards, or FinOps spreadsheets.',
+    gcpApis: 'Client-side Blob export',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_DETECTOR_TOGGLE_GUIDE: {
+    badge: 'PLAIN-ENGLISH GUIDE',
+    title: 'Toggle Custom Agent Detector & Backtester Guide',
+    whatItDoes:
+      'Explains how built-in and custom regex security detectors are backtested live against real 30-day Google Cloud Audit Logs.',
+    enterpriseValue:
+      'Clarifies zero-false-positive rule tuning before deploying production log-based alert metrics.',
+    gcpApis: 'Client-side UI guide',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_DETECTOR_RUN_BTN: {
+    badge: 'LIVE AUDIT BACKTESTER',
+    title: 'Backtest Built-In & Custom Detector Rules Against Live GCP Logs',
+    whatItDoes:
+      'Evaluates 5 AI Agent & Zero-Trust detectors plus your custom regex rule against live 9-domain project state and 7d–30d Cloud Audit Logs, then compiles gcloud logging metrics create CLIs.',
+    enterpriseValue:
+      'Proves detector hit rates on real historical GCP activity before rolling out alerts.',
+    gcpApis: 'POST /api/project/:id/innovation/custom-detectors/backtest',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_CANVAS_TOGGLE_GUIDE: {
+    badge: 'PLAIN-ENGLISH GUIDE',
+    title: 'Toggle Live Estate Architecture Canvas Guide',
+    whatItDoes:
+      'Explains how the interactive force graph correlates 9 live GCP control-plane APIs and synthesizes per-node Terraform HCL and Shell inspect commands.',
+    enterpriseValue:
+      'Makes visual cloud exploration transparent and immediately actionable.',
+    gcpApis: 'Client-side UI guide',
+    safetyMode: 'READ_ONLY',
+  },
+  INNOV_CANVAS_REFRESH_BTN: {
+    badge: '9-API LIVE TOPOLOGY',
+    title: 'Refresh Live GCP Estate Architecture Canvas',
+    whatItDoes:
+      'Re-queries 9 live Google Cloud REST APIs to rebuild the interactive node-and-edge architecture map.',
+    enterpriseValue:
+      'Ensures the visual topology reflects newly deployed or deleted resources immediately.',
+    gcpApis: 'GET /api/project/:id/innovation/estate-canvas',
     safetyMode: 'READ_ONLY',
   },
   FOPS_BTN_OPEN_TIME_MACHINE: {
