@@ -34,6 +34,15 @@ import {
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 import AlloyDbBigQueryBridgePanel from './AlloyDbBigQueryBridgePanel';
+import {
+  useAsyncDeleteState,
+  parseGcpOperationConflict,
+} from '../hooks/useAsyncDeleteState';
+import {
+  AsyncDeleteButton,
+  AsyncDeletingBanner,
+  AsyncStatusPill,
+} from './ui/AsyncDeleteControls';
 
 const STUDIO_TABS = [
   {
@@ -589,6 +598,23 @@ LIMIT 25;`;
     }
   }, [projectId, selectedDatasetId, onShowError]);
 
+  const {
+    markDeleting: markDatasetDeleting,
+    markDeleted: markDatasetDeleted,
+    clearDeleting: clearDatasetDeleting,
+    getDeleteState: getDatasetDeleteState,
+    reconcileWithLiveIds: reconcileDatasetLiveIds,
+    activeDeletingItems: activeDeletingDatasets,
+  } = useAsyncDeleteState({
+    scopeKey: `bigquery-datasets:${projectId || 'default'}`,
+    onPollRefresh: fetchDatasets,
+    pollIntervalMs: 5000,
+  });
+
+  useEffect(() => {
+    reconcileDatasetLiveIds(new Set(datasets.map((d) => String(d.datasetId))));
+  }, [datasets, reconcileDatasetLiveIds]);
+
   const fetchTables = useCallback(
     async (dsId) => {
       if (!projectId || !dsId) {
@@ -786,20 +812,25 @@ LIMIT 25;`;
 
   // Delete Dataset with contents
   const handleDeleteDataset = async (datasetId, location) => {
-    setHardeningId(`${datasetId}:DELETE`);
+    const label = `${projectId}.${datasetId}`;
+    const note = location || 'US';
     try {
       const res = await axios.delete(
         `/api/project/${encodeURIComponent(projectId)}/resource`,
         {
+          __onGatekeeperConfirmed: () => {
+            markDatasetDeleting(datasetId, { label, note });
+          },
           data: {
             resourceType: 'BigQuery Dataset',
             name: datasetId,
-            region: location || 'US',
+            region: note,
           },
         }
       );
+      markDatasetDeleted(datasetId);
       onShowToast?.(
-        res.data?.message || `Deleted BigQuery dataset ${projectId}.${datasetId}`
+        res.data?.message || `Deleted BigQuery dataset ${label}`
       );
       if (selectedDatasetId === datasetId) {
         setSelectedDatasetId('');
@@ -807,11 +838,31 @@ LIMIT 25;`;
       await fetchDatasets();
       onRefreshGlobal?.();
     } catch (err) {
-      onShowError?.(
-        err.response?.data?.error || `Failed to delete dataset ${datasetId}`
-      );
-    } finally {
-      setHardeningId(null);
+      if (
+        err?.__cancelledByUser ||
+        err?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED' ||
+        err?.response?.status === 499
+      ) {
+        clearDatasetDeleting(datasetId);
+        return;
+      }
+      const conflict = parseGcpOperationConflict(err);
+      if (conflict.isAlreadyDeleting) {
+        markDatasetDeleting(datasetId, {
+          label,
+          operationId: conflict.operationId,
+          note: conflict.friendlyMessage,
+        });
+        onShowToast?.(conflict.friendlyMessage);
+      } else if (conflict.isIncompatibleOp) {
+        clearDatasetDeleting(datasetId);
+        onShowError?.(conflict.friendlyMessage);
+      } else {
+        clearDatasetDeleting(datasetId);
+        onShowError?.(
+          err.response?.data?.error || `Failed to delete dataset ${datasetId}`
+        );
+      }
     }
   };
 
@@ -1327,6 +1378,18 @@ LIMIT 25;`;
       {/* =================================================================== */}
       {activeSubTab === 'DATASETS' && (
         <div className="space-y-4">
+          <AsyncDeletingBanner
+            items={activeDeletingDatasets}
+            resourceLabel={
+              activeDeletingDatasets.length === 1
+                ? 'BigQuery dataset'
+                : 'BigQuery datasets'
+            }
+            onRefreshNow={fetchDatasets}
+            pollIntervalMs={5000}
+            refreshing={loadingDatasets}
+          />
+
           {datasets.length === 0 ? (
             <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 text-center space-y-3">
               <Database className="w-8 h-8 text-zinc-500 dark:text-zinc-400 mx-auto opacity-80" />
@@ -1360,13 +1423,17 @@ LIMIT 25;`;
                 const hasPartitionTtl = Number(ds.defaultPartitionExpirationDays) > 0;
                 const isBankerRounding =
                   ds.defaultRoundingMode === 'ROUND_HALF_EVEN';
-                const isDeletingDataset = hardeningId === `delete-${ds.datasetId}`;
+                const dsDeleteState = getDatasetDeleteState(
+                  ds.datasetId,
+                  ds.state || ds.status
+                );
+                const isDeletingDataset = dsDeleteState === 'DELETING';
                 return (
                   <div
                     key={ds.datasetId}
                     className={`relative overflow-hidden border rounded-2xl p-5 shadow-sm space-y-4 transition-all ${
                       isDeletingDataset
-                        ? 'border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none pointer-events-none'
+                        ? 'border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none'
                         : 'bg-white dark:bg-[#202124] border-zinc-200 dark:border-zinc-800'
                     }`}
                   >
@@ -1387,12 +1454,10 @@ LIMIT 25;`;
                           >
                             {projectId}.{ds.datasetId}
                           </span>
-                          {isDeletingDataset && (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-500/20 text-red-500 border border-red-500/35 inline-flex items-center gap-1">
-                              <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                              <span>DELETING DATASET…</span>
-                            </span>
-                          )}
+                          <AsyncStatusPill
+                            state={dsDeleteState}
+                            liveStatus={ds.state || ds.status}
+                          />
                           <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                             {ds.location}
                           </span>
@@ -1567,22 +1632,17 @@ LIMIT 25;`;
                           <span>Tables & SQL X-Ray</span>
                         </button>
 
-                        <button
-                          type="button"
+                        <AsyncDeleteButton
+                          state={dsDeleteState}
                           disabled={Boolean(hardeningId)}
+                          compact
+                          label="Delete"
+                          busyLabel="Deleting…"
+                          title={`Delete BigQuery dataset ${projectId}.${ds.datasetId} (including tables)`}
                           onClick={() =>
                             handleDeleteDataset(ds.datasetId, ds.location)
                           }
-                          title={`Delete BigQuery dataset ${projectId}.${ds.datasetId} (including tables)`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 transition-colors cursor-pointer disabled:opacity-55"
-                        >
-                          {isDeletingDataset ? (
-                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="w-3.5 h-3.5" />
-                          )}
-                          <span>{isDeletingDataset ? 'Deleting…' : 'Delete'}</span>
-                        </button>
+                        />
                       </div>
                     </div>
 

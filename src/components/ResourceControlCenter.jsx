@@ -1,6 +1,16 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import axios from 'axios';
 import { format } from 'date-fns';
 import { useTimezone } from '../context/TimezoneContext';
+import {
+  useAsyncDeleteState,
+  parseGcpOperationConflict,
+} from '../hooks/useAsyncDeleteState';
+import {
+  AsyncDeleteButton,
+  AsyncDeletingBanner,
+  AsyncStatusPill,
+} from './ui/AsyncDeleteControls';
 import {
   Filter,
   ChevronDown,
@@ -25,6 +35,49 @@ import {
   Network,
   ArrowUpRight,
 } from 'lucide-react';
+
+const RCC_DELETING_STATUSES = new Set([
+  'STOPPING',
+  'DEPROVISIONING',
+  'DELETING',
+  'PENDING_DELETE',
+  'PENDING_DELETION',
+  'TERMINATING',
+  'SHUTTING_DOWN',
+  'DELETE_IN_PROGRESS',
+]);
+
+const RCC_BUSY_STATUSES = new Set([
+  'PROVISIONING',
+  'RECONCILING',
+  'UPDATING',
+  'CREATING',
+  'REPAIRING',
+  'STAGING',
+  'DEPLOYING',
+]);
+
+function normalizeRccLiveStatus(status) {
+  const norm = typeof status === 'string' ? status.trim().toUpperCase() : '';
+  if (!norm) return '';
+  if (norm === 'DEPROVISIONING' || norm === 'DELETE_IN_PROGRESS') {
+    return 'DELETING';
+  }
+  if (norm === 'DEPLOYING') {
+    return 'PROVISIONING';
+  }
+  return norm;
+}
+
+function isRccDeletingStatus(status) {
+  const norm = typeof status === 'string' ? status.trim().toUpperCase() : '';
+  return norm ? RCC_DELETING_STATUSES.has(norm) : false;
+}
+
+function isRccBusyStatus(status) {
+  const norm = typeof status === 'string' ? status.trim().toUpperCase() : '';
+  return norm ? RCC_BUSY_STATUSES.has(norm) : false;
+}
 
 const CATEGORY_OPTIONS = [
   { value: 'ALL', label: 'All Services (GCE -> VPC First)' },
@@ -460,27 +513,198 @@ export default function ResourceControlCenter({
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [sourceMenuOpen, setSourceMenuOpen] = useState(false);
   const [selectedResourceId, setSelectedResourceId] = useState(null);
-  const [deletingIds, setDeletingIds] = useState({});
+  const [polledResources, setPolledResources] = useState(null);
+  const [refreshingLive, setRefreshingLive] = useState(false);
+  const [deleteConflictNotice, setDeleteConflictNotice] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [copiedUri, setCopiedUri] = useState(false);
   const [copiedTf, setCopiedTf] = useState(false);
   const pageSize = 6;
+  const pollBusyInFlightRef = useRef(false);
+
+  // Reset locally polled snapshot when parent provides fresh resources or project changes
+  useEffect(() => {
+    setPolledResources(null);
+    setDeleteConflictNotice(null);
+  }, [projectId, resources]);
+
+  const effectiveResources = polledResources ?? resources;
+
+  const refreshResourcesLive = useCallback(async () => {
+    if (!projectId) return;
+    setRefreshingLive(true);
+    try {
+      const res = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/overview?force=true`,
+        { timeout: 15000 }
+      );
+      if (Array.isArray(res.data?.resources)) {
+        setPolledResources(res.data.resources);
+      }
+    } catch {
+      // Non-fatal; keep polling on transient network errors
+    } finally {
+      setRefreshingLive(false);
+    }
+  }, [projectId]);
+
+  const {
+    markDeleting,
+    clearDeleting,
+    getDeleteState,
+    reconcileWithLiveIds,
+    activeDeletingItems,
+    trackedMap,
+  } = useAsyncDeleteState({
+    scopeKey: `rcc:${projectId || 'default'}`,
+    onPollRefresh: refreshResourcesLive,
+    pollIntervalMs: 5000,
+  });
+
+  // Reconcile tracked deletions against live resources & promote live STOPPING/DEPROVISIONING/DELETING/PENDING_DELETE resources
+  useEffect(() => {
+    const liveIds = new Set(effectiveResources.map((r) => String(r.id)));
+    reconcileWithLiveIds(liveIds);
+
+    for (const r of effectiveResources) {
+      if (isRccDeletingStatus(r.status) && trackedMap[String(r.id)]?.state !== 'DELETING') {
+        markDeleting(r.id, {
+          label: r.name,
+          note: `${r.type} (${r.status})`,
+        });
+      }
+    }
+  }, [effectiveResources, reconcileWithLiveIds, markDeleting, trackedMap]);
+
+  // Also auto-refresh every 5s when any resource is in a non-deleting transitional state (PROVISIONING/RECONCILING)
+  const hasTransitionalBusy = useMemo(
+    () => effectiveResources.some((r) => isRccBusyStatus(r.status)),
+    [effectiveResources]
+  );
+
+  useEffect(() => {
+    if (!hasTransitionalBusy || activeDeletingItems.length > 0 || !projectId) {
+      return undefined;
+    }
+    const intervalId = setInterval(async () => {
+      if (pollBusyInFlightRef.current) return;
+      pollBusyInFlightRef.current = true;
+      try {
+        await refreshResourcesLive();
+      } finally {
+        pollBusyInFlightRef.current = false;
+      }
+    }, 5000);
+    return () => clearInterval(intervalId);
+  }, [hasTransitionalBusy, activeDeletingItems.length, projectId, refreshResourcesLive]);
+
+  const handleAsyncDelete = useCallback(
+    async (item, { closeDrawerOnSuccess = false } = {}) => {
+      if (!onDeleteResource || !item) return;
+      const targetId = item.id;
+      const isServiceApi = item.type === 'Enabled GCP Service API';
+      const displayName = isServiceApi
+        ? item.details?.serviceName || item.storageClass || item.name
+        : item.name;
+      let confirmed = false;
+      setDeleteConflictNotice(null);
+
+      try {
+        const result = await onDeleteResource(
+          {
+            ...item,
+            name: displayName,
+          },
+          {
+            onConfirmed: () => {
+              confirmed = true;
+              markDeleting(targetId, {
+                label: displayName,
+                note: item.type,
+              });
+            },
+          }
+        );
+
+        if (result === false) {
+          if (confirmed && !isRccDeletingStatus(item.status)) {
+            clearDeleting(targetId);
+          }
+          return;
+        }
+
+        if (result && typeof result === 'object' && result.operationId) {
+          markDeleting(targetId, {
+            label: displayName,
+            operationId: result.operationId,
+            note: item.type,
+          });
+        }
+
+        if (closeDrawerOnSuccess) {
+          setSelectedResourceId(null);
+        }
+
+        // Refresh live state; fast deletes will reconcile out, async GCP deletes remain DELETING & auto-poll
+        await refreshResourcesLive();
+      } catch (err) {
+        if (
+          err?.__cancelledByUser ||
+          err?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED' ||
+          err?.response?.status === 499
+        ) {
+          if (!isRccDeletingStatus(item.status)) {
+            clearDeleting(targetId);
+          }
+          return;
+        }
+        const conflict = parseGcpOperationConflict(err);
+        if (conflict.isAlreadyDeleting) {
+          markDeleting(targetId, {
+            label: displayName,
+            operationId: conflict.operationId,
+            note: conflict.friendlyMessage,
+          });
+          setDeleteConflictNotice({
+            tone: 'amber',
+            message: conflict.friendlyMessage,
+          });
+        } else if (conflict.isIncompatibleOp) {
+          clearDeleting(targetId);
+          setDeleteConflictNotice({
+            tone: 'amber',
+            message: conflict.friendlyMessage,
+          });
+        } else {
+          clearDeleting(targetId);
+          setDeleteConflictNotice({
+            tone: 'red',
+            message:
+              err?.response?.data?.error ||
+              err?.message ||
+              `Failed to delete ${displayName}`,
+          });
+        }
+      }
+    },
+    [onDeleteResource, markDeleting, clearDeleting, refreshResourcesLive]
+  );
 
   // Compute lineage & stale analysis for every resource in the project
   const lineageById = useMemo(() => {
     const map = {};
-    for (const r of resources) {
-      map[r.id] = analyzeResourceLineage(r, resources, projectId);
+    for (const r of effectiveResources) {
+      map[r.id] = analyzeResourceLineage(r, effectiveResources, projectId);
     }
     return map;
-  }, [resources, projectId]);
+  }, [effectiveResources, projectId]);
 
   const orderedResources = useMemo(
     () =>
-      [...resources].sort(
+      [...effectiveResources].sort(
         (a, b) => getResourceLogicalOrderRank(a) - getResourceLogicalOrderRank(b)
       ),
-    [resources]
+    [effectiveResources]
   );
 
   const staleResources = useMemo(
@@ -490,7 +714,7 @@ export default function ResourceControlCenter({
 
   // Filter without deleting raw data, ordered logically starting with Compute Engine VMs
   const filteredResources = useMemo(() => {
-    return resources
+    return effectiveResources
       .filter((item) => {
         if (selectedCategory !== 'ALL' && item.category !== selectedCategory) {
           return false;
@@ -515,7 +739,7 @@ export default function ResourceControlCenter({
         return true;
       })
       .sort((a, b) => getResourceLogicalOrderRank(a) - getResourceLogicalOrderRank(b));
-  }, [resources, selectedCategory, selectedSource, onlyStaleFilter, searchQuery, lineageById]);
+  }, [effectiveResources, selectedCategory, selectedSource, onlyStaleFilter, searchQuery, lineageById]);
 
   const totalPages = Math.max(1, Math.ceil(filteredResources.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
@@ -525,9 +749,16 @@ export default function ResourceControlCenter({
   );
 
   const selectedResource = useMemo(
-    () => resources.find((r) => r.id === selectedResourceId) || null,
-    [resources, selectedResourceId]
+    () => effectiveResources.find((r) => r.id === selectedResourceId) || null,
+    [effectiveResources, selectedResourceId]
   );
+
+  const selectedResourceDeleteState = selectedResource
+    ? getDeleteState(
+        selectedResource.id,
+        normalizeRccLiveStatus(selectedResource.status)
+      )
+    : 'IDLE';
 
   const handleCopy = (text) => {
     navigator.clipboard?.writeText(text);
@@ -560,6 +791,38 @@ export default function ResourceControlCenter({
 
   return (
     <div className="space-y-4">
+      <AsyncDeletingBanner
+        items={activeDeletingItems}
+        resourceLabel={activeDeletingItems.length === 1 ? 'cloud resource' : 'cloud resources'}
+        onRefreshNow={refreshResourcesLive}
+        pollIntervalMs={5000}
+        refreshing={refreshingLive}
+      />
+
+      {deleteConflictNotice && (
+        <div
+          role="alert"
+          className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-xs ${
+            deleteConflictNotice.tone === 'amber'
+              ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+              : 'border-red-500/35 bg-red-500/10 text-red-800 dark:text-red-200'
+          }`}
+        >
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span className="font-medium">{deleteConflictNotice.message}</span>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss notice"
+            onClick={() => setDeleteConflictNotice(null)}
+            className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 shrink-0 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Big Hero Button & Expandable Drawer: Resource Lineage & Stale/Orphaned Detector */}
       <div className="bg-white dark:bg-[#202124] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -616,7 +879,7 @@ export default function ResourceControlCenter({
               <span>
                 {lineageDrawerOpen
                   ? 'Hide Resource Lineage & Stale Detector'
-                  : `Inspect Resource Lineage & Stale Leftovers (${staleResources.length} Stale / ${resources.length} Total)`}
+                  : `Inspect Resource Lineage & Stale Leftovers (${staleResources.length} Stale / ${effectiveResources.length} Total)`}
               </span>
               <ChevronDown
                 className={`w-4 h-4 transition-transform ${
@@ -659,7 +922,7 @@ export default function ResourceControlCenter({
                 >
                   <Layers className="w-3.5 h-3.5" />
                   <span>
-                    All Resource Origins & Attachments ({resources.length})
+                    All Resource Origins & Attachments ({effectiveResources.length})
                   </span>
                 </button>
               </div>
@@ -702,9 +965,12 @@ export default function ResourceControlCenter({
                 {(lineageDrawerTab === 'STALE' ? staleResources : orderedResources).map(
                   (item) => {
                     const lin = lineageById[item.id] || {};
-                    const isDeletingThis =
-                      Boolean(deletingIds[item.id]) ||
-                      item.status === 'DEPROVISIONING';
+                    const itemDeleteState = getDeleteState(
+                      item.id,
+                      normalizeRccLiveStatus(item.status)
+                    );
+                    const isDeletingThis = itemDeleteState === 'DELETING';
+                    const isBusyThis = itemDeleteState === 'BUSY';
                     const isServiceApi = item.type === 'Enabled GCP Service API';
                     const canDelete =
                       onDeleteResource &&
@@ -723,7 +989,11 @@ export default function ResourceControlCenter({
                       <div
                         key={item.id}
                         className={`rounded-xl border p-4 space-y-2.5 transition-all ${
-                          lin.isStale
+                          isDeletingThis
+                            ? 'opacity-60 grayscale bg-red-500/[0.04] border-red-500/35'
+                            : isBusyThis
+                            ? 'bg-amber-500/[0.05] border-amber-500/35'
+                            : lin.isStale
                             ? 'bg-amber-500/5 dark:bg-amber-950/15 border-amber-500/30'
                             : 'bg-zinc-50/70 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800'
                         }`}
@@ -732,7 +1002,7 @@ export default function ResourceControlCenter({
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                                   lin.isStale
                                     ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                                     : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
@@ -740,11 +1010,21 @@ export default function ResourceControlCenter({
                               >
                                 {lin.badgeLabel}
                               </span>
+                              <AsyncStatusPill
+                                state={itemDeleteState}
+                                liveStatus={item.status}
+                              />
                               <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                 {item.type} · {item.region}
                               </span>
                             </div>
-                            <div className="text-sm font-extrabold text-zinc-950 dark:text-zinc-50 mt-1 break-all">
+                            <div
+                              className={`text-sm font-extrabold mt-1 break-all ${
+                                isDeletingThis
+                                  ? 'line-through text-zinc-400 dark:text-zinc-500'
+                                  : 'text-zinc-950 dark:text-zinc-50'
+                              }`}
+                            >
                               {item.name}
                             </div>
                             <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -758,56 +1038,23 @@ export default function ResourceControlCenter({
                             {lin.targetTab && lin.targetTab !== 'OVERVIEW' && onSelectTab && (
                               <button
                                 type="button"
+                                disabled={isDeletingThis}
                                 onClick={() => onSelectTab(lin.targetTab)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[11px] font-bold transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 <span>Open Studio</span>
                                 <ArrowUpRight className="w-3 h-3" />
                               </button>
                             )}
                             {canDelete && lin.isStale && (
-                              <div>
-                                <button
-                                  type="button"
-                                  disabled={actionLoading || isDeletingThis}
-                                  onClick={async () => {
-                                    try {
-                                      await onDeleteResource(
-                                        {
-                                          ...item,
-                                          name: isServiceApi
-                                            ? item.details?.serviceName || item.storageClass
-                                            : item.name,
-                                        },
-                                        {
-                                          onConfirmed: () => {
-                                            setDeletingIds((prev) => ({
-                                              ...prev,
-                                              [item.id]: true,
-                                            }));
-                                          },
-                                        }
-                                      );
-                                    } finally {
-                                      setDeletingIds((prev) => {
-                                        const next = { ...prev };
-                                        delete next[item.id];
-                                        return next;
-                                      });
-                                    }
-                                  }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                  <span>
-                                    {isDeletingThis
-                                      ? 'Working...'
-                                      : isServiceApi
-                                      ? 'Disable API'
-                                      : 'Clean Up'}
-                                  </span>
-                                </button>
-                              </div>
+                              <AsyncDeleteButton
+                                state={itemDeleteState}
+                                disabled={actionLoading}
+                                compact
+                                label={isServiceApi ? 'Disable API' : 'Clean Up'}
+                                busyLabel={isServiceApi ? 'Disabling…' : 'Deleting…'}
+                                onClick={() => handleAsyncDelete(item)}
+                              />
                             )}
                           </div>
                         </div>
@@ -1109,10 +1356,12 @@ export default function ResourceControlCenter({
                   ) : (
                     paginatedRows.map((row) => {
                       const isSelected = row.id === selectedResourceId;
-                      const isRowDeleting =
-                        Boolean(deletingIds[row.id]) ||
-                        row.status === 'DEPROVISIONING' ||
-                        row.status === 'STOPPING';
+                      const rowDeleteState = getDeleteState(
+                        row.id,
+                        normalizeRccLiveStatus(row.status)
+                      );
+                      const isRowDeleting = rowDeleteState === 'DELETING';
+                      const isRowBusy = rowDeleteState === 'BUSY';
                       const score = row.utilizationScore || 45;
                       const barColor =
                         score >= 80
@@ -1133,6 +1382,10 @@ export default function ResourceControlCenter({
                           className={`text-zinc-900 dark:text-zinc-200 border-b border-zinc-100 dark:border-zinc-800 transition-all ${
                             isRowDeleting
                               ? 'opacity-55 grayscale bg-red-500/5 cursor-not-allowed select-none'
+                              : isRowBusy
+                              ? isSelected
+                                ? 'bg-amber-500/15 hover:bg-amber-500/20 cursor-pointer'
+                                : 'bg-amber-500/[0.04] hover:bg-amber-500/10 cursor-pointer'
                               : isSelected
                               ? 'bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 cursor-pointer'
                               : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer'
@@ -1141,7 +1394,7 @@ export default function ResourceControlCenter({
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2.5">
                               {isRowDeleting ? (
-                                <RefreshCw className="w-4 h-4 text-zinc-500 dark:text-zinc-400 animate-spin shrink-0" />
+                                <RefreshCw className="w-4 h-4 text-red-500 dark:text-red-400 animate-spin shrink-0" />
                               ) : (
                                 getCategoryIcon(row.category)
                               )}
@@ -1167,11 +1420,10 @@ export default function ResourceControlCenter({
                                       {lineageById[row.id].badgeLabel}
                                     </span>
                                   )}
-                                  {isRowDeleting && (
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30">
-                                      DELETING...
-                                    </span>
-                                  )}
+                                  <AsyncStatusPill
+                                    state={rowDeleteState}
+                                    liveStatus={row.status}
+                                  />
                                   {row.status === 'WARNING' && !isRowDeleting && (
                                     <AlertTriangle className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
                                   )}
@@ -1305,10 +1557,22 @@ export default function ResourceControlCenter({
           <div className="w-full lg:w-1/3 lg:sticky lg:top-16 bg-white dark:bg-[#10141d] border border-zinc-200 dark:border-[#262e42] rounded-xl p-5 shadow-lg transition-all duration-300 space-y-4 cp-studio-enter">
             <div className="flex items-start justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <div>
-                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                  {selectedResource.type}
-                </span>
-                <h4 className="text-base font-bold text-zinc-950 dark:text-zinc-50 mt-1 break-all">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                    {selectedResource.type}
+                  </span>
+                  <AsyncStatusPill
+                    state={selectedResourceDeleteState}
+                    liveStatus={selectedResource.status}
+                  />
+                </div>
+                <h4
+                  className={`text-base font-bold mt-1 break-all ${
+                    selectedResourceDeleteState === 'DELETING'
+                      ? 'line-through text-zinc-400 dark:text-zinc-500'
+                      : 'text-zinc-950 dark:text-zinc-50'
+                  }`}
+                >
                   {selectedResource.name}
                 </h4>
               </div>
@@ -1672,57 +1936,38 @@ export default function ResourceControlCenter({
                 'Enabled GCP Service API',
               ].includes(selectedResource.type) &&
                 onDeleteResource && (
-                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800">
-                    <button
-                      type="button"
-                      disabled={actionLoading || Boolean(deletingIds[selectedResource.id])}
-                      onClick={async () => {
-                        const targetId = selectedResource.id;
-                        try {
-                          const deleted = await onDeleteResource(
-                            {
-                              ...selectedResource,
-                              name:
-                                selectedResource.type ===
-                                'Enabled GCP Service API'
-                                  ? selectedResource.details?.serviceName ||
-                                    selectedResource.storageClass
-                                  : selectedResource.name,
-                            },
-                            {
-                              onConfirmed: () => {
-                                setDeletingIds((prev) => ({
-                                  ...prev,
-                                  [targetId]: true,
-                                }));
-                              },
-                            }
-                          );
-                          if (deleted) {
-                            setSelectedResourceId(null);
-                          }
-                        } finally {
-                          setDeletingIds((prev) => {
-                            const next = { ...prev };
-                            delete next[targetId];
-                            return next;
-                          });
-                        }
-                      }}
-                      className="w-full inline-flex items-center justify-center gap-1.5 bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 border border-red-500/30 rounded-md px-3 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>
-                        {deletingIds[selectedResource.id]
-                          ? 'Working...'
-                          : selectedResource.type === 'Enabled GCP Service API'
+                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+                    {(selectedResourceDeleteState === 'DELETING' ||
+                      selectedResourceDeleteState === 'BUSY') && (
+                      <div className="rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
+                        {selectedResourceDeleteState === 'DELETING'
+                          ? `Deletion is in progress on Google Cloud (${selectedResource.status || 'DELETING'}). Auto-refreshing every 5s.`
+                          : `Resource is currently ${selectedResource.status}. Wait for Google Cloud to finish before deleting.`}
+                      </div>
+                    )}
+                    <AsyncDeleteButton
+                      state={selectedResourceDeleteState}
+                      disabled={actionLoading}
+                      className="w-full py-2"
+                      label={
+                        selectedResource.type === 'Enabled GCP Service API'
                           ? `Emergency Disable API (${
                               selectedResource.details?.serviceName ||
                               selectedResource.storageClass
                             })`
-                          : `Delete ${selectedResource.type}`}
-                      </span>
-                    </button>
+                          : `Delete ${selectedResource.type}`
+                      }
+                      busyLabel={
+                        selectedResource.type === 'Enabled GCP Service API'
+                          ? 'Disabling API…'
+                          : `Deleting ${selectedResource.type}…`
+                      }
+                      onClick={() =>
+                        handleAsyncDelete(selectedResource, {
+                          closeDrawerOnSuccess: true,
+                        })
+                      }
+                    />
                   </div>
                 )}
             </div>

@@ -27,6 +27,56 @@ import {
   GitBranch,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import {
+  useAsyncDeleteState,
+  parseGcpOperationConflict,
+} from '../hooks/useAsyncDeleteState';
+import {
+  AsyncDeleteButton,
+  AsyncDeletingBanner,
+  AsyncStatusPill,
+} from './ui/AsyncDeleteControls';
+
+const FN_DELETING_STATUSES = new Set([
+  'DELETE_IN_PROGRESS',
+  'DELETING',
+  'STOPPING',
+  'TERMINATING',
+  'PENDING_DELETE',
+  'PENDING_DELETION',
+]);
+
+const FN_BUSY_STATUSES = new Set([
+  'DEPLOYING',
+  'DEPLOY_IN_PROGRESS',
+  'PROVISIONING',
+  'RECONCILING',
+  'UPDATING',
+  'CREATING',
+  'STAGING',
+]);
+
+function getFnRawStatus(fn) {
+  return String(fn?.state || fn?.status || '').trim().toUpperCase();
+}
+
+function normalizeFnLiveStatus(fn) {
+  const raw = getFnRawStatus(fn);
+  if (!raw) return '';
+  if (raw === 'DELETE_IN_PROGRESS') return 'DELETING';
+  if (raw === 'DEPLOYING' || raw === 'DEPLOY_IN_PROGRESS') return 'PROVISIONING';
+  return raw;
+}
+
+function isFnDeletingStatus(fn) {
+  const raw = getFnRawStatus(fn);
+  return raw ? FN_DELETING_STATUSES.has(raw) : false;
+}
+
+function isFnBusyStatus(fn) {
+  const raw = getFnRawStatus(fn);
+  return raw ? FN_BUSY_STATUSES.has(raw) : false;
+}
 
 const TRIGGER_RECIPES = [
   {
@@ -492,8 +542,9 @@ export default function CloudFunctionsEventarcStudio({
   const [dlqTopicName, setDlqTopicName] = useState('eventarc-dlq-quarantine');
   const [dlqMaxDeliveryAttempts, setDlqMaxDeliveryAttempts] = useState(5);
   const [testEventResult, setTestEventResult] = useState(null);
-  const [deletingFnId, setDeletingFnId] = useState(null);
+  const [deleteConflictNotice, setDeleteConflictNotice] = useState(null);
   const testEventResultRef = useRef(null);
+  const fnBusyPollInFlightRef = useRef(false);
 
   // Live Google Cloud Eventarc v2 Providers & Event Types Catalog
   const [eventarcCatalog, setEventarcCatalog] = useState(null);
@@ -602,6 +653,59 @@ export default function CloudFunctionsEventarcStudio({
   useEffect(() => {
     fetchFunctionsOverview();
   }, [fetchFunctionsOverview]);
+
+  const {
+    markDeleting: markFnDeleting,
+    clearDeleting: clearFnDeleting,
+    getDeleteState: getFnDeleteState,
+    reconcileWithLiveIds: reconcileFnLiveIds,
+    activeDeletingItems: activeDeletingFns,
+    trackedMap: trackedFnDeleteMap,
+  } = useAsyncDeleteState({
+    scopeKey: `cloud-functions:${projectId || 'default'}`,
+    onPollRefresh: fetchFunctionsOverview,
+    pollIntervalMs: 5000,
+  });
+
+  // Reconcile tracked function deletions against live list & promote backend DELETE_IN_PROGRESS functions
+  useEffect(() => {
+    const liveIds = new Set(
+      functionsList.map((fn) => String(fn.id || `${fn.location}/${fn.name}`))
+    );
+    reconcileFnLiveIds(liveIds);
+
+    for (const fn of functionsList) {
+      const delId = String(fn.id || `${fn.location}/${fn.name}`);
+      if (isFnDeletingStatus(fn) && trackedFnDeleteMap[delId]?.state !== 'DELETING') {
+        markFnDeleting(delId, {
+          label: fn.name,
+          note: `${fn.location} · ${getFnRawStatus(fn) || 'DELETE_IN_PROGRESS'}`,
+        });
+      }
+    }
+  }, [functionsList, reconcileFnLiveIds, markFnDeleting, trackedFnDeleteMap]);
+
+  // Auto-poll every 5s while any function is DEPLOYING / PROVISIONING / RECONCILING
+  const hasDeployingFunctions = useMemo(
+    () => functionsList.some((fn) => isFnBusyStatus(fn)),
+    [functionsList]
+  );
+
+  useEffect(() => {
+    if (!hasDeployingFunctions || activeDeletingFns.length > 0 || !projectId) {
+      return undefined;
+    }
+    const intervalId = setInterval(async () => {
+      if (fnBusyPollInFlightRef.current) return;
+      fnBusyPollInFlightRef.current = true;
+      try {
+        await fetchFunctionsOverview();
+      } finally {
+        fnBusyPollInFlightRef.current = false;
+      }
+    }, 5000);
+    return () => clearInterval(intervalId);
+  }, [hasDeployingFunctions, activeDeletingFns.length, projectId, fetchFunctionsOverview]);
 
   useEffect(() => {
     const handleFunctionsFocus = (e) => {
@@ -937,27 +1041,87 @@ functions.cloudEvent('${fnEntryPoint}', async (cloudEvent) => {
   };
 
   const handleDeleteFunction = async (fn) => {
-    const delId = fn.id || `${fn.location}/${fn.name}`;
-    setDeletingFnId(delId);
+    const delId = String(fn.id || `${fn.location}/${fn.name}`);
+    const fnNote = `${fn.location} · ${fn.generation || 'GEN_2'}`;
+    setDeleteConflictNotice(null);
+
     try {
       const res = await axios.delete(
         `/api/project/${encodeURIComponent(
           projectId
         )}/functions/${encodeURIComponent(fn.location)}/${encodeURIComponent(
           fn.name
-        )}?generation=${encodeURIComponent(fn.generation || 'GEN_2')}`
+        )}?generation=${encodeURIComponent(fn.generation || 'GEN_2')}`,
+        {
+          __onGatekeeperConfirmed: () => {
+            markFnDeleting(delId, {
+              label: fn.name,
+              note: fnNote,
+            });
+          },
+        }
       );
+
+      // Keep deleting state persisted until live list removes the function (reconcileFnLiveIds)
+      markFnDeleting(delId, {
+        label: fn.name,
+        operationId: res.data?.operationId || res.data?.operation?.name || null,
+        note: fnNote,
+      });
+
       if (onShowToast) {
-        onShowToast(res.data?.message || `Deleted ${fn.name}`);
+        onShowToast(
+          res.data?.message ||
+            `Deletion initiated for ${fn.name} — auto-refreshing until removed`
+        );
       }
       await fetchFunctionsOverview();
     } catch (err) {
-      if (err?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED') return;
-      if (onShowToast) {
-        onShowToast(err.response?.data?.error || `Failed to delete ${fn.name}`);
+      if (
+        err?.__cancelledByUser ||
+        err?.code === 'CLOUDPULSE_DESTRUCTIVE_CANCELLED' ||
+        err?.response?.status === 499
+      ) {
+        if (!isFnDeletingStatus(fn)) {
+          clearFnDeleting(delId);
+        }
+        return;
       }
-    } finally {
-      setDeletingFnId(null);
+      const conflict = parseGcpOperationConflict(err);
+      if (conflict.isAlreadyDeleting) {
+        markFnDeleting(delId, {
+          label: fn.name,
+          operationId: conflict.operationId,
+          note: conflict.friendlyMessage,
+        });
+        setDeleteConflictNotice({
+          tone: 'amber',
+          message: conflict.friendlyMessage,
+        });
+        if (onShowToast) {
+          onShowToast(conflict.friendlyMessage);
+        }
+      } else if (conflict.isIncompatibleOp) {
+        clearFnDeleting(delId);
+        setDeleteConflictNotice({
+          tone: 'amber',
+          message: conflict.friendlyMessage,
+        });
+        if (onShowToast) {
+          onShowToast(conflict.friendlyMessage);
+        }
+      } else {
+        clearFnDeleting(delId);
+        const errMsg =
+          err.response?.data?.error || `Failed to delete ${fn.name}`;
+        setDeleteConflictNotice({
+          tone: 'red',
+          message: errMsg,
+        });
+        if (onShowToast) {
+          onShowToast(errMsg);
+        }
+      }
     }
   };
 
@@ -2591,6 +2755,39 @@ main:
             </div>
           )}
 
+          <AsyncDeletingBanner
+            items={activeDeletingFns}
+            resourceLabel={
+              activeDeletingFns.length === 1 ? 'Cloud Function' : 'Cloud Functions'
+            }
+            onRefreshNow={fetchFunctionsOverview}
+            pollIntervalMs={5000}
+            refreshing={loading}
+          />
+
+          {deleteConflictNotice && (
+            <div
+              role="alert"
+              className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-xs ${
+                deleteConflictNotice.tone === 'amber'
+                  ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+                  : 'border-red-500/35 bg-red-500/10 text-red-800 dark:text-red-200'
+              }`}
+            >
+              <div className="flex items-start gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span className="font-medium">{deleteConflictNotice.message}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteConflictNotice(null)}
+                className="text-[11px] font-semibold underline shrink-0 cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
           {functionsList.length === 0 ? (
             <div className="p-6 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 text-center space-y-2">
               <Zap className="w-6 h-6 text-zinc-500 dark:text-zinc-400 mx-auto" />
@@ -2613,14 +2810,22 @@ main:
           ) : (
             <div className="space-y-2.5">
               {functionsList.map((fn) => {
-                const fnDelId = fn.id || `${fn.location}/${fn.name}`;
-                const isDeletingFn = deletingFnId === fnDelId;
+                const fnDelId = String(fn.id || `${fn.location}/${fn.name}`);
+                const fnRawStatus = getFnRawStatus(fn);
+                const fnDeleteState = getFnDeleteState(
+                  fnDelId,
+                  normalizeFnLiveStatus(fn)
+                );
+                const isDeletingFn = fnDeleteState === 'DELETING';
+                const isBusyFn = fnDeleteState === 'BUSY';
                 return (
                 <div
                   key={fn.id}
                   className={`relative overflow-hidden p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-3 transition-all ${
                     isDeletingFn
-                      ? 'border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none pointer-events-none'
+                      ? 'border-red-500/40 bg-red-500/[0.04] opacity-55 grayscale select-none'
+                      : isBusyFn
+                      ? 'border-amber-500/40 bg-amber-500/[0.04]'
                       : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/50'
                   }`}
                 >
@@ -2640,12 +2845,10 @@ main:
                       >
                         {fn.name}
                       </span>
-                      {isDeletingFn && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-500/20 text-red-500 border border-red-500/35 inline-flex items-center gap-1">
-                          <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                          <span>DELETING…</span>
-                        </span>
-                      )}
+                      <AsyncStatusPill
+                        state={fnDeleteState}
+                        liveStatus={fnRawStatus}
+                      />
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                           fn.generation === 'GEN_2'
@@ -2672,9 +2875,9 @@ main:
                   <div className="flex items-center gap-2 flex-wrap">
                     <button
                       type="button"
-                      disabled={isDeletingFn}
+                      disabled={isDeletingFn || isBusyFn}
                       onClick={() => handleTestCloudEvent(fn)}
-                      className="px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 cursor-pointer disabled:opacity-45"
+                      className="px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       Test CloudEvent
                     </button>
@@ -2682,7 +2885,7 @@ main:
                     {fn.generation === 'GEN_1' && (
                       <button
                         type="button"
-                        disabled={deploying || isDeletingFn}
+                        disabled={deploying || isDeletingFn || isBusyFn}
                         onClick={() =>
                           handleDeployFunction({
                             name: fn.name,
@@ -2701,26 +2904,20 @@ main:
                             enableRetry: true,
                           })
                         }
-                        className="px-3 py-1.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-45"
+                        className="px-3 py-1.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         1-Click Upgrade v1 → v2 (-78% Cost)
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      disabled={isDeletingFn}
-                      onClick={() => handleDeleteFunction(fn)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-[11px] font-bold cursor-pointer disabled:opacity-45"
+                    <AsyncDeleteButton
+                      state={fnDeleteState}
+                      compact
+                      label="Delete"
+                      busyLabel="Deleting…"
                       title={`Delete ${fn.name}`}
-                    >
-                      {isDeletingFn ? (
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="w-3.5 h-3.5" />
-                      )}
-                      <span>{isDeletingFn ? 'Deleting…' : 'Delete'}</span>
-                    </button>
+                      onClick={() => handleDeleteFunction(fn)}
+                    />
                   </div>
                 </div>
                 );
