@@ -94,6 +94,8 @@ export default function VpcReachabilityDebugger({
   const [result, setResult] = useState(null);
   const [showGuide, setShowGuide] = useState(false);
   const [activeHopIdx, setActiveHopIdx] = useState(null);
+  const [deniesBusy, setDeniesBusy] = useState(false);
+  const [recentDenies, setRecentDenies] = useState(null);
 
   const loadEndpoints = useCallback(async () => {
     if (!projectId) return;
@@ -125,8 +127,29 @@ export default function VpcReachabilityDebugger({
   useEffect(() => {
     setResult(null);
     setActiveHopIdx(null);
+    setRecentDenies(null);
     loadEndpoints();
   }, [loadEndpoints]);
+
+  const harvestFirewallDenies = async () => {
+    if (!projectId) return;
+    setDeniesBusy(true);
+    try {
+      const { data } = await axios.get(
+        `/api/project/${encodeURIComponent(projectId)}/vpc-debugger/recent-denies`
+      );
+      setRecentDenies(data);
+      if (typeof onShowToast === 'function') {
+        onShowToast(`Harvested ${data?.count || 0} live VPC firewall DENIED packet event(s) (7d)`);
+      }
+    } catch (err) {
+      if (typeof onShowError === 'function') {
+        onShowError(err?.response?.data?.error || err?.message || 'Failed to harvest VPC firewall logs.');
+      }
+    } finally {
+      setDeniesBusy(false);
+    }
+  };
 
   const swapEndpoints = () => {
     const prevSrc = sourceIp;
@@ -235,6 +258,15 @@ export default function VpcReachabilityDebugger({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={deniesBusy}
+            onClick={harvestFirewallDenies}
+            className="inline-flex items-center gap-1 rounded-md border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2.5 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${deniesBusy ? 'animate-spin' : ''}`} />
+            <span>{deniesBusy ? 'Harvesting...' : 'Harvest Live Firewall Denies (7d)'}</span>
+          </button>
           <button
             type="button"
             onClick={loadEndpoints}
@@ -380,6 +412,64 @@ export default function VpcReachabilityDebugger({
           </button>
         ))}
       </div>
+
+      {/* Live Harvested 7d VPC Firewall Denied Packets */}
+      {recentDenies && (
+        <div className="rounded-xl border border-amber-500/35 bg-amber-500/[0.05] p-3 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+              Live 7-Day VPC Firewall Denied Packets ({recentDenies.count || 0})
+            </span>
+            <button
+              type="button"
+              onClick={() => setRecentDenies(null)}
+              className="text-[10.5px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+          {(!recentDenies.denies || recentDenies.denies.length === 0) ? (
+            <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
+              No DENIED VPC firewall log entries recorded in {projectId} over the last 7 days
+              {recentDenies.note ? ` (${recentDenies.note})` : ' (enable Firewall Rules Logging on rules to capture drops)'}.
+            </div>
+          ) : (
+            <div className="space-y-1.5 max-h-44 overflow-y-auto">
+              {recentDenies.denies.map((d, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => {
+                    if (d.srcIp) setSourceIp(d.srcIp);
+                    if (d.destIp) setDestIp(d.destIp);
+                    if (d.protocol) setProtocol(d.protocol);
+                    if (d.destPort) setPort(d.destPort);
+                    if (d.vpc) setNetwork(d.vpc);
+                    runTrace({
+                      sourceIp: d.srcIp || sourceIp,
+                      destIp: d.destIp || destIp,
+                      protocol: d.protocol || 'tcp',
+                      port: d.destPort || 443,
+                      network: d.vpc || network,
+                    });
+                  }}
+                  className="w-full text-left p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-500/50 cursor-pointer"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span className="font-mono font-bold text-red-600 dark:text-red-400">
+                      {d.srcIp} → {d.destIp} ({String(d.protocol).toUpperCase()}:{d.destPort})
+                    </span>
+                    <span className="text-zinc-500">{String(d.timestamp).slice(0, 19).replace('T', ' ')}</span>
+                  </div>
+                  <div className="text-[10px] text-zinc-500">
+                    VPC: <strong>{d.vpc}</strong> · Dropped by <code className="font-mono">{d.ruleName}</code> ({d.direction})
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Input Workbench */}
       <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 space-y-3 text-xs">
@@ -568,6 +658,181 @@ export default function VpcReachabilityDebugger({
       {/* Results */}
       {result && (
         <div className="space-y-3 text-xs">
+          {/* Visual End-to-End Packet Path Strip */}
+          <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 overflow-x-auto">
+            <div className="flex items-center gap-2 min-w-[640px] text-[10.5px]">
+              {[
+                {
+                  label: 'Source',
+                  val: result.input?.sourceIp,
+                  tone: 'neutral',
+                },
+                {
+                  label: 'Egress FW',
+                  val: result.hops?.[0]?.status || 'SKIPPED',
+                  tone:
+                    result.hops?.[0]?.status === 'DENY'
+                      ? 'fail'
+                      : 'ok',
+                },
+                {
+                  label: 'VPC Route',
+                  val: result.hops?.[1]?.status || 'ROUTED',
+                  tone:
+                    result.hops?.[1]?.status === 'BLACKHOLE'
+                      ? 'fail'
+                      : 'ok',
+                },
+                {
+                  label: 'Subnet / PGA',
+                  val: result.subnetPga?.found
+                    ? `PGA ${result.subnetPga.privateIpGoogleAccess ? 'ON' : 'OFF'}`
+                    : 'External/Unmatched',
+                  tone: result.subnetPga?.found
+                    ? result.subnetPga.privateIpGoogleAccess
+                      ? 'ok'
+                      : 'warn'
+                    : 'neutral',
+                },
+                {
+                  label: 'Ingress FW',
+                  val: result.hops?.[2]?.status || 'DENY',
+                  tone: result.hops?.[2]?.status === 'ALLOW' ? 'ok' : 'fail',
+                },
+                {
+                  label: `Target (${String(result.input?.protocol || '').toUpperCase()}:${result.input?.port})`,
+                  val: result.input?.destIp,
+                  tone: result.overallVerdict === 'REACHABLE' ? 'ok' : 'fail',
+                },
+              ].map((node, i, arr) => (
+                <React.Fragment key={node.label}>
+                  <div
+                    className={`flex-1 px-2.5 py-1.5 rounded-lg border text-center ${
+                      node.tone === 'ok'
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                        : node.tone === 'fail'
+                          ? 'border-red-500/45 bg-red-500/10 text-red-800 dark:text-red-300'
+                          : node.tone === 'warn'
+                            ? 'border-amber-500/45 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                            : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200'
+                    }`}
+                  >
+                    <div className="text-[9.5px] font-bold opacity-75">{node.label}</div>
+                    <div className="font-mono font-extrabold truncate">{node.val}</div>
+                  </div>
+                  {i < arr.length - 1 && (
+                    <ArrowRight className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+
+          {/* Live Subnet & Private Google Access (PGA) Strip */}
+          {result.subnetPga?.found && (
+            <div
+              className={`p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[11px] ${
+                result.subnetPga.privateIpGoogleAccess
+                  ? 'border-emerald-500/35 bg-emerald-500/[0.05]'
+                  : 'border-amber-500/45 bg-amber-500/[0.06]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                  Target Subnet: <code className="font-mono">{result.subnetPga.name}</code> ({result.subnetPga.region})
+                </span>
+                <code className="font-mono text-[10.5px] text-zinc-600 dark:text-zinc-400">
+                  {result.subnetPga.cidr}
+                </code>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    result.subnetPga.privateIpGoogleAccess
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                  }`}
+                >
+                  Private Google Access: {result.subnetPga.privateIpGoogleAccess ? 'ENABLED' : 'DISABLED'}
+                </span>
+              </div>
+              {result.subnetPga.enablePgaCli && (
+                <div className="flex items-center gap-1.5">
+                  {typeof onRunInShell === 'function' && (
+                    <button
+                      type="button"
+                      onClick={() => onRunInShell(result.subnetPga.enablePgaCli)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-[10px] font-extrabold cursor-pointer"
+                    >
+                      <Terminal className="w-3 h-3" />
+                      <span>Enable PGA in Shell</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => copyText(result.subnetPga.enablePgaCli, 'Enable PGA CLI')}
+                    className="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-bold cursor-pointer"
+                  >
+                    Copy CLI
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 6-Port Critical Reachability & Exposure Matrix */}
+          {Array.isArray(result.portMatrix) && result.portMatrix.length > 0 && (
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                  6-Port Reachability &amp; Exposure Matrix ({result.portMatrix.filter((p) => p.reachable).length} / {result.portMatrix.length} Reachable from {result.input?.sourceIp})
+                </span>
+                <span className="text-[10px] text-zinc-500">Click any port chip to trace its full path</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                {result.portMatrix.map((pm) => {
+                  const isCurrent = Number(result.input?.port) === pm.port;
+                  return (
+                    <button
+                      key={pm.port}
+                      type="button"
+                      onClick={() => {
+                        setProtocol(pm.protocol);
+                        setPort(pm.port);
+                        runTrace({ protocol: pm.protocol, port: pm.port });
+                      }}
+                      title={`${pm.label} (${pm.port}): ${pm.verdict} via ${pm.ruleName} (priority ${pm.priority})`}
+                      className={`p-2 rounded-lg border text-left cursor-pointer transition-all ${
+                        isCurrent
+                          ? 'border-amber-500 ring-1 ring-amber-500/40'
+                          : pm.reachable
+                            ? 'border-emerald-500/35 bg-emerald-500/[0.05] hover:border-emerald-500/70'
+                            : 'border-red-500/35 bg-red-500/[0.05] hover:border-red-500/70'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-mono font-extrabold text-[11px] text-zinc-900 dark:text-zinc-100">
+                          :{pm.port}
+                        </span>
+                        <span
+                          className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                            pm.reachable
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-red-500/15 text-red-700 dark:text-red-300'
+                          }`}
+                        >
+                          {pm.reachable ? 'OPEN' : 'BLOCKED'}
+                        </span>
+                      </div>
+                      <div className="text-[10px] font-bold text-zinc-600 dark:text-zinc-400 truncate mt-0.5">
+                        {pm.label}
+                      </div>
+                      <div className="text-[9.5px] font-mono text-zinc-500 truncate">{pm.ruleName}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Verdict Banner */}
           <div
             className={`p-3.5 rounded-xl border flex flex-wrap items-start justify-between gap-3 ${

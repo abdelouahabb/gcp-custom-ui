@@ -448,3 +448,89 @@ export function evaluateVpcReachability({
     remediation,
   };
 }
+
+export const CRITICAL_PORT_PRESETS = [
+  { port: 22, protocol: 'tcp', label: 'SSH' },
+  { port: 80, protocol: 'tcp', label: 'HTTP' },
+  { port: 443, protocol: 'tcp', label: 'HTTPS' },
+  { port: 3306, protocol: 'tcp', label: 'MySQL' },
+  { port: 5432, protocol: 'tcp', label: 'Postgres/AlloyDB' },
+  { port: 8080, protocol: 'tcp', label: 'App API' },
+];
+
+export function evaluateMultiPortMatrix({
+  projectId,
+  firewalls = [],
+  routes = [],
+  network = 'default',
+  sourceIp = '35.235.240.0/20',
+  destIp = '10.128.0.2',
+  sourceTags = [],
+  destTags = [],
+  checkEgress = false,
+  ports = CRITICAL_PORT_PRESETS,
+}) {
+  return (Array.isArray(ports) ? ports : CRITICAL_PORT_PRESETS).map((p) => {
+    const res = evaluateVpcReachability({
+      projectId,
+      firewalls,
+      routes,
+      network,
+      sourceIp,
+      destIp,
+      sourceTags,
+      destTags,
+      protocol: p.protocol || 'tcp',
+      port: Number(p.port),
+      checkEgress,
+    });
+    const winningRule =
+      res.overallVerdict === 'BLOCKED_EGRESS'
+        ? res.egress.winningRule
+        : res.ingress.winningRule;
+    return {
+      port: Number(p.port),
+      protocol: p.protocol || 'tcp',
+      label: p.label || `Port ${p.port}`,
+      verdict: res.overallVerdict,
+      reachable: res.overallVerdict === 'REACHABLE',
+      ruleName: winningRule?.name || 'implied-deny-ingress',
+      priority: winningRule?.priority ?? 65535,
+    };
+  });
+}
+
+export function evaluateTargetSubnetPga({
+  subnets = [],
+  network = 'default',
+  destIp = '10.128.0.2',
+  projectId = '',
+}) {
+  const netShort = normalizeNetworkShort(network);
+  const match = (Array.isArray(subnets) ? subnets : []).find((s) => {
+    if (normalizeNetworkShort(s?.network) !== netShort) return false;
+    return ipMatchesCidr(destIp, s?.ipCidrRange || '');
+  });
+  if (!match) {
+    return {
+      found: false,
+      name: null,
+      region: null,
+      cidr: null,
+      privateIpGoogleAccess: null,
+      enablePgaCli: null,
+    };
+  }
+  const region = String(match.region || '').split('/').pop() || 'us-central1';
+  const pga = Boolean(match.privateIpGoogleAccess);
+  return {
+    found: true,
+    name: match.name,
+    region,
+    cidr: match.ipCidrRange,
+    privateIpGoogleAccess: pga,
+    enablePgaCli: !pga
+      ? `gcloud compute networks subnets update ${match.name} --project=${projectId} --region=${region} --enable-private-ip-google-access --quiet`
+      : null,
+  };
+}

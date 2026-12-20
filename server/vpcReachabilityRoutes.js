@@ -1,4 +1,8 @@
-import { evaluateVpcReachability } from './vpcReachabilityEngine.js';
+import {
+  evaluateVpcReachability,
+  evaluateMultiPortMatrix,
+  evaluateTargetSubnetPga,
+} from './vpcReachabilityEngine.js';
 
 async function callDualEngineGemini4Vpc({
   projectId,
@@ -196,13 +200,22 @@ export function registerVpcReachabilityRoutes(
     const destSa = String(req.body?.destSa || '').trim();
     const checkEgress = req.body?.checkEgress !== false;
 
-    const [fwRes, routeRes] = await Promise.allSettled([
+    const [fwRes, routeRes, subRes] = await Promise.allSettled([
       gcpFetch(`https://compute.googleapis.com/compute/v1/projects/${enc}/global/firewalls`, token, projectId, { timeout: 7000 }),
       gcpFetch(`https://compute.googleapis.com/compute/v1/projects/${enc}/global/routes`, token, projectId, { timeout: 7000 }),
+      gcpFetch(`https://compute.googleapis.com/compute/v1/projects/${enc}/aggregated/subnetworks`, token, projectId, { timeout: 7000 }),
     ]);
 
     const firewalls = fwRes.status === 'fulfilled' && Array.isArray(fwRes.value?.items) ? fwRes.value.items : [];
     const routes = routeRes.status === 'fulfilled' && Array.isArray(routeRes.value?.items) ? routeRes.value.items : [];
+    const subnets = [];
+    if (subRes.status === 'fulfilled' && subRes.value?.items) {
+      for (const regObj of Object.values(subRes.value.items)) {
+        if (Array.isArray(regObj?.subnetworks)) {
+          for (const s of regObj.subnetworks) subnets.push(s);
+        }
+      }
+    }
 
     const evaluation = evaluateVpcReachability({
       projectId,
@@ -217,6 +230,25 @@ export function registerVpcReachabilityRoutes(
       destSa,
       protocol,
       port,
+      checkEgress,
+    });
+
+    const subnetPga = evaluateTargetSubnetPga({
+      subnets,
+      network,
+      destIp,
+      projectId,
+    });
+
+    const portMatrix = evaluateMultiPortMatrix({
+      projectId,
+      firewalls,
+      routes,
+      network,
+      sourceIp,
+      destIp,
+      sourceTags,
+      destTags,
       checkEgress,
     });
 
@@ -257,9 +289,64 @@ export function registerVpcReachabilityRoutes(
       projectId,
       evaluatedAt: new Date().toISOString(),
       input: { network, sourceIp, destIp, protocol, port, sourceTags, destTags, checkEgress },
-      liveStats: { totalFirewalls: firewalls.length, totalRoutes: routes.length },
+      liveStats: { totalFirewalls: firewalls.length, totalRoutes: routes.length, totalSubnets: subnets.length },
       ...evaluation,
+      subnetPga,
+      portMatrix,
       aiAnalysis,
     });
+  });
+
+  // 3. Live 7-Day VPC Firewall Denied-Packet Harvester (from Cloud Logging Firewall Logs)
+  app.get('/api/project/:projectId/vpc-debugger/recent-denies', async (req, res) => {
+    const { projectId } = req.params;
+    const { token } = await resolveRequestAuth(req);
+    if (!token) {
+      return res.status(401).json({ ok: false, error: 'No active Google Cloud session token found.' });
+    }
+    const start7d = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+    try {
+      const data = await gcpFetch(
+        'https://logging.googleapis.com/v2/entries:list',
+        token,
+        projectId,
+        {
+          method: 'POST',
+          timeout: 8000,
+          body: {
+            resourceNames: [`projects/${projectId}`],
+            filter: `logName:"compute.googleapis.com%2Ffirewall" AND jsonPayload.disposition="DENIED" AND timestamp>="${start7d}"`,
+            orderBy: 'timestamp desc',
+            pageSize: 25,
+          },
+        }
+      );
+      const entries = Array.isArray(data?.entries) ? data.entries : [];
+      const denies = entries.map((e) => {
+        const jp = e.jsonPayload || {};
+        const conn = jp.connection || {};
+        const protoNum = Number(conn.protocol || 6);
+        const protocol = protoNum === 17 ? 'udp' : protoNum === 1 ? 'icmp' : 'tcp';
+        return {
+          timestamp: e.timestamp || '',
+          srcIp: conn.src_ip || '',
+          destIp: conn.dest_ip || '',
+          destPort: Number(conn.dest_port || 443),
+          protocol,
+          vpc: jp.vpc?.vpc_name || 'default',
+          ruleName: jp.rule_details?.reference || 'implied-deny-ingress',
+          direction: jp.rule_details?.direction || 'INGRESS',
+        };
+      });
+      return res.json({ ok: true, projectId, count: denies.length, denies });
+    } catch (err) {
+      return res.json({
+        ok: true,
+        projectId,
+        count: 0,
+        denies: [],
+        note: err?.message || 'VPC Firewall Logging may not be enabled on firewall rules.',
+      });
+    }
   });
 }

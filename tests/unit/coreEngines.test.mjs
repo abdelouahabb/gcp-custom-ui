@@ -24,6 +24,8 @@ import {
 import {
   ipMatchesCidr,
   evaluateVpcReachability,
+  evaluateMultiPortMatrix,
+  evaluateTargetSubnetPga,
 } from '../../server/vpcReachabilityEngine.js';
 import { analyzeCloudRunAutopsy } from '../../server/cloudRunAutopsyEngine.js';
 import {
@@ -405,6 +407,36 @@ test('vpcReachabilityEngine: evaluates priority, DENY-over-ALLOW, implied deny &
   });
   assert.equal(allowed.overallVerdict, 'REACHABLE');
   assert.equal(allowed.ingress.winningRule.name, 'allow-ssh-1000');
+
+  const matrix = evaluateMultiPortMatrix({
+    projectId: 'demo',
+    firewalls: [firewalls[0]],
+    routes,
+    network: 'default',
+    sourceIp: '35.235.240.10',
+    destIp: '10.128.0.2',
+  });
+  assert.equal(matrix.length, 6);
+  assert.equal(matrix.find((m) => m.port === 22).reachable, true);
+  assert.equal(matrix.find((m) => m.port === 5432).reachable, false);
+
+  const pga = evaluateTargetSubnetPga({
+    projectId: 'demo',
+    network: 'default',
+    destIp: '10.128.0.2',
+    subnets: [
+      {
+        name: 'default',
+        network: 'projects/demo/global/networks/default',
+        region: 'projects/demo/regions/us-central1',
+        ipCidrRange: '10.128.0.0/20',
+        privateIpGoogleAccess: false,
+      },
+    ],
+  });
+  assert.equal(pga.found, true);
+  assert.equal(pga.privateIpGoogleAccess, false);
+  assert.ok(pga.enablePgaCli.includes('--enable-private-ip-google-access'));
 });
 
 test('cloudRunAutopsyEngine: diagnoses OOMKilled + IAM 403 handoff + cold-start risk & rollback CLI', () => {
