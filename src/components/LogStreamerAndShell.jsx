@@ -105,9 +105,24 @@ export default function LogStreamerAndShell({
 }) {
   const { activeTimeZone, utcOffsetLabel, formatDateTime } = useTimezone();
   const isPermissionDeniedLog = (text = '', raw = null) => {
-    if (raw?.protoPayload?.status?.code === 7 || Number(raw?.httpStatus) === 403) return true;
+    if (
+      raw?.protoPayload?.status?.code === 7 ||
+      Number(raw?.httpStatus) === 403 ||
+      Number(raw?.httpRequest?.status) === 403
+    ) {
+      return true;
+    }
+    if (
+      Array.isArray(raw?.protoPayload?.authorizationInfo) &&
+      raw.protoPayload.authorizationInfo.some((a) => a && a.granted === false)
+    ) {
+      return true;
+    }
+    const combined = [text, raw?.protoPayload?.status?.message, raw?.textPayload]
+      .filter(Boolean)
+      .join(' ');
     return /\b(403|PERMISSION_DENIED|Access Denied|Permission\s+['"`]?[a-z0-9._]+['"`]?\s+denied|does not have .* permission|prohibited by organization)/i.test(
-      String(text || '')
+      combined
     );
   };
 
@@ -118,12 +133,26 @@ export default function LogStreamerAndShell({
         ? `serviceAccount:${rawPrincipal}`
         : `user:${rawPrincipal}`
       : '';
-    const resource = String(raw?.protoPayload?.resourceName || '').trim();
+    const deniedAuth = Array.isArray(raw?.protoPayload?.authorizationInfo)
+      ? raw.protoPayload.authorizationInfo.find((a) => a && a.granted === false)
+      : null;
+    const structuredPermission = String(deniedAuth?.permission || '').trim();
+    const resource = String(
+      deniedAuth?.resource || raw?.protoPayload?.resourceName || ''
+    ).trim();
+    const statusMsg = String(raw?.protoPayload?.status?.message || '').trim();
+    const cleanText = String(errorText || '').trim();
+    const fullErrorText =
+      statusMsg && !cleanText.includes(statusMsg)
+        ? `${cleanText}${cleanText ? ' — ' : ''}${statusMsg}`
+        : cleanText || statusMsg;
     try {
       sessionStorage.setItem(
         'cloudpulse_iam_debugger_handoff',
         JSON.stringify({
-          errorText: String(errorText || '').trim(),
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          errorText: fullErrorText,
+          permission: structuredPermission,
           principal,
           resource,
           source: 'CLOUD_LOGS',
@@ -5652,6 +5681,26 @@ export default function LogStreamerAndShell({
                             >
                               → GCS
                             </button>
+                            {typeof onSelectTab === 'function' &&
+                              isPermissionDeniedLog(entry.cleanMessage, entry.raw || entry) && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    sendLogToIamDebugger(
+                                      entry.cleanMessage ||
+                                        entry.raw?.protoPayload?.status?.message ||
+                                        '',
+                                      entry.raw || entry
+                                    );
+                                  }}
+                                  title="Send this 403 PERMISSION_DENIED log directly to IAM Why Did This Fail? Debugger"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/45 text-[10px] font-bold cursor-pointer"
+                                >
+                                  <ShieldAlert className="w-3 h-3" />
+                                  <span>Debug 403 →</span>
+                                </button>
+                              )}
                             {entry.severity !== 'INFO' && (
                               <button
                                 type="button"

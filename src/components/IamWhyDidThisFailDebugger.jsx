@@ -180,9 +180,7 @@ export default function IamWhyDidThisFailDebugger({
       if (list.length > 0) {
         const preferred =
           list.find((p) => p.kind === 'SERVICE_ACCOUNT') || list[0];
-        setSelectedPrincipal(preferred.member);
-      } else {
-        setSelectedPrincipal('');
+        setSelectedPrincipal((prev) => prev || preferred.member);
       }
     } catch {
       setPrincipals([]);
@@ -203,15 +201,18 @@ export default function IamWhyDidThisFailDebugger({
       if (!raw) return;
       const payload = JSON.parse(raw);
       const errTxt = String(payload?.errorText || '').trim();
-      const extractedPerm = quickExtractPermission(errTxt);
+      const extractedPerm =
+        String(payload?.permission || '').trim() || quickExtractPermission(errTxt);
       if (errTxt) setErrorText(errTxt);
-      if (extractedPerm) setPermission(extractedPerm);
+      setPermission(extractedPerm || '');
       if (payload?.resource) setResource(payload.resource);
       if (payload?.principal) setSelectedPrincipal(payload.principal);
       setHandoffSource(payload?.source || 'CLOUD_LOGS');
       const needsLlm = !extractedPerm && Boolean(errTxt);
       if (needsLlm) setAnalysisEngine('GEMINI_4');
-      // Defer removal by 1 tick so React 18 StrictMode double-mount still sees the handoff payload
+      // Defer removal by 250ms so React 18 StrictMode double-mount preserves state,
+      // while deduping the network POST via window.__cpLastIamHandoffId.
+      const handoffId = payload?.id || errTxt;
       setTimeout(() => {
         try {
           sessionStorage.removeItem('cloudpulse_iam_debugger_handoff');
@@ -219,9 +220,11 @@ export default function IamWhyDidThisFailDebugger({
           // ignore
         }
       }, 250);
+      if (window.__cpLastIamHandoffId === handoffId) return;
+      window.__cpLastIamHandoffId = handoffId;
       runTroubleshoot({
         errorText: errTxt,
-        permission: extractedPerm || permission,
+        permission: extractedPerm || '',
         resource: payload?.resource || '',
         principal: payload?.principal || selectedPrincipal,
         useAiAnalysis: needsLlm,
@@ -638,6 +641,12 @@ export default function IamWhyDidThisFailDebugger({
               className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
             >
               <option value="">(Active gcloud session caller)</option>
+              {selectedPrincipal &&
+                !principals.some((p) => p.member === selectedPrincipal) && (
+                  <option value={selectedPrincipal}>
+                    [From Log / External] {selectedPrincipal}
+                  </option>
+                )}
               {principals.map((p) => (
                 <option key={p.member} value={p.member}>
                   {p.kind === 'SERVICE_ACCOUNT' ? '[SA] ' : '[User] '}
