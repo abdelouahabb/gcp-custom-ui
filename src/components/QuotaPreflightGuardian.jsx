@@ -57,6 +57,9 @@ export default function QuotaPreflightGuardian({
   const [simBusy, setSimBusy] = useState(false);
   const [simResult, setSimResult] = useState(null);
   const [showGuide, setShowGuide] = useState(false);
+  const [hotspotRegionFilter, setHotspotRegionFilter] = useState('ALL');
+  const [hotspotStatusFilter, setHotspotStatusFilter] = useState('ALL');
+  const [hotspotSearch, setHotspotSearch] = useState('');
 
   const loadOverview = useCallback(async () => {
     if (!projectId) return;
@@ -79,20 +82,23 @@ export default function QuotaPreflightGuardian({
   }, [projectId]);
 
   useEffect(() => {
+    setSimResult(null);
+    setOverview(null);
     loadOverview();
   }, [loadOverview]);
 
-  const runPreflight = async (overridePlan = null) => {
+  const runPreflight = async (overridePlan = null, overrideRegion = null) => {
     if (!projectId) return;
+    const targetReg = overrideRegion || region;
     setSimBusy(true);
     try {
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/quota-guardian/preflight`,
-        { region, plan: overridePlan || plan }
+        { region: targetReg, plan: overridePlan || plan }
       );
       setSimResult(data);
       if (typeof onShowToast === 'function') {
-        onShowToast(`Quota Pre-Flight (${region}): ${data?.overallVerdict || 'DONE'}`);
+        onShowToast(`Quota Pre-Flight (${targetReg}): ${data?.overallVerdict || 'DONE'}`);
       }
     } catch (err) {
       if (typeof onShowError === 'function') {
@@ -291,17 +297,88 @@ export default function QuotaPreflightGuardian({
               </div>
               <p className="text-[11.5px] text-zinc-700 dark:text-zinc-300">{simResult.summary}</p>
             </div>
-            {simResult.verifyRegionCli && typeof onRunInShell === 'function' && (
-              <button
-                type="button"
-                onClick={() => onRunInShell(simResult.verifyRegionCli)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold cursor-pointer"
-              >
-                <Terminal className="w-3 h-3" />
-                <span>Verify in Shell</span>
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              {simResult.consolidatedIncreaseCli && typeof onRunInShell === 'function' && (
+                <button
+                  type="button"
+                  onClick={() => onRunInShell(simResult.consolidatedIncreaseCli)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 text-zinc-950 text-[10.5px] font-extrabold cursor-pointer"
+                >
+                  <Terminal className="w-3 h-3" />
+                  <span>Request All Missing Quotas</span>
+                </button>
+              )}
+              {simResult.ciQuotaGateScript && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => copyText(simResult.ciQuotaGateScript, 'CI Quota Gate script')}
+                    className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                  >
+                    Copy CI Gate .sh
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadText(`ci-quota-preflight-${projectId}-${simResult.region}.sh`, simResult.ciQuotaGateScript);
+                      if (typeof onShowToast === 'function') onShowToast('Downloaded ci-quota-preflight.sh');
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-bold cursor-pointer"
+                  >
+                    <Download className="w-3 h-3 text-amber-500" />
+                    <span>ci-quota-preflight.sh</span>
+                  </button>
+                </>
+              )}
+              {simResult.verifyRegionCli && typeof onRunInShell === 'function' && (
+                <button
+                  type="button"
+                  onClick={() => onRunInShell(simResult.verifyRegionCli)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold cursor-pointer"
+                >
+                  <Terminal className="w-3 h-3" />
+                  <span>Verify in Shell</span>
+                </button>
+              )}
+            </div>
           </div>
+
+          {/* Multi-Region Best-Fit Capacity Recommender */}
+          {simResult.bestFit && (
+            <div className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/[0.04] space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                  Multi-Region Best-Fit Capacity: {simResult.bestFit.readyRegionCount} / {simResult.bestFit.totalRegionsEvaluated} GCP Regions Can Host This Deploy Today
+                </span>
+                <span className="text-[10px] text-zinc-500">Click any ready region to switch &amp; verify</span>
+              </div>
+              {simResult.bestFit.topReadyRegions?.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {simResult.bestFit.topReadyRegions.map((r) => (
+                    <button
+                      key={r.region}
+                      type="button"
+                      onClick={() => {
+                        setRegion(r.region);
+                        runPreflight(plan, r.region);
+                      }}
+                      className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
+                        r.region === simResult.region
+                          ? 'border-amber-500 bg-amber-500 text-zinc-950'
+                          : 'border-emerald-500/40 bg-white dark:bg-zinc-950 text-emerald-800 dark:text-emerald-300 hover:border-amber-500/60'
+                      }`}
+                    >
+                      {r.region} ({r.cpuHeadroom} vCPU free)
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-[11px] text-red-700 dark:text-red-300 font-semibold">
+                  No GCP region currently has enough headroom for this scale-up — submit a quota increase request above.
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="space-y-2">
             {(simResult.checks || []).map((c) => (
@@ -373,47 +450,99 @@ export default function QuotaPreflightGuardian({
         </div>
       )}
 
-      {/* Top Live Utilized Quotas */}
-      {overview && Array.isArray(overview.hotspots) && overview.hotspots.length > 0 && (
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3.5 space-y-2 text-xs">
-          <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
-            Top Live Utilized Quotas Across Project ({overview.hotspots.slice(0, 10).length} highest)
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {overview.hotspots.slice(0, 10).map((q, idx) => (
-              <div
-                key={`${q.scope}-${q.metric}-${idx}`}
-                className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 space-y-1"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                    {q.metric}
-                  </span>
-                  <span className="text-[10px] font-bold text-zinc-500 shrink-0">{q.scope}</span>
-                </div>
-                <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      q.status === 'CRITICAL'
-                        ? 'bg-red-500'
-                        : q.status === 'WARNING'
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500'
-                    }`}
-                    style={{ width: `${Math.min(100, Math.max(2, q.pct))}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[10.5px] text-zinc-500">
-                  <span>
-                    {q.usage} / {q.limit} used
-                  </span>
-                  <span className="font-extrabold text-zinc-700 dark:text-zinc-300">{q.pct}%</span>
-                </div>
+      {/* Filterable Live Quota Explorer */}
+      {overview && Array.isArray(overview.hotspots) && overview.hotspots.length > 0 && (() => {
+        const filtered = overview.hotspots.filter((q) => {
+          if (hotspotRegionFilter !== 'ALL' && q.scope !== hotspotRegionFilter) return false;
+          if (hotspotStatusFilter !== 'ALL' && q.status !== hotspotStatusFilter) return false;
+          if (hotspotSearch.trim()) {
+            const needle = hotspotSearch.trim().toLowerCase();
+            if (!`${q.metric} ${q.scope}`.toLowerCase().includes(needle)) return false;
+          }
+          return true;
+        });
+        const uniqueScopes = [...new Set(overview.hotspots.map((q) => q.scope))].sort();
+        return (
+          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3.5 space-y-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                Live Quota Hotspots Explorer ({filtered.length} matching)
               </div>
-            ))}
+              <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                <input
+                  value={hotspotSearch}
+                  onChange={(e) => setHotspotSearch(e.target.value)}
+                  placeholder="Filter metric (e.g. CPUS, GPU)..."
+                  className="rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1 text-[11px] w-44"
+                />
+                <select
+                  value={hotspotRegionFilter}
+                  onChange={(e) => setHotspotRegionFilter(e.target.value)}
+                  className="rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 py-1 text-[11px]"
+                >
+                  <option value="ALL">All Scopes</option>
+                  {uniqueScopes.map((sc) => (
+                    <option key={sc} value={sc}>
+                      {sc}
+                    </option>
+                  ))}
+                </select>
+                {['ALL', 'CRITICAL', 'WARNING'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setHotspotStatusFilter(st)}
+                    className={`px-2 py-1 rounded border font-bold cursor-pointer ${
+                      hotspotStatusFilter === st
+                        ? 'border-amber-500 bg-amber-500 text-zinc-950'
+                        : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {filtered.length === 0 ? (
+              <div className="text-[11px] text-zinc-500">No quotas match the current filter.</div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {filtered.slice(0, 12).map((q, idx) => (
+                  <div
+                    key={`${q.scope}-${q.metric}-${idx}`}
+                    className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                        {q.metric}
+                      </span>
+                      <span className="text-[10px] font-bold text-zinc-500 shrink-0">{q.scope}</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          q.status === 'CRITICAL'
+                            ? 'bg-red-500'
+                            : q.status === 'WARNING'
+                              ? 'bg-amber-500'
+                              : 'bg-emerald-500'
+                        }`}
+                        style={{ width: `${Math.min(100, Math.max(2, q.pct))}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10.5px] text-zinc-500">
+                      <span>
+                        {q.usage} / {q.limit} used
+                      </span>
+                      <span className="font-extrabold text-zinc-700 dark:text-zinc-300">{q.pct}%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

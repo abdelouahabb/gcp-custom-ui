@@ -1,4 +1,8 @@
-import { evaluateQuotaHotspots, simulateDeployPreflight } from './quotaGuardianEngine.js';
+import {
+  evaluateQuotaHotspots,
+  simulateDeployPreflight,
+  findBestFitRegions,
+} from './quotaGuardianEngine.js';
 
 /**
  * Live Quota & Capacity "Will My Deploy Fail?" Pre-Flight Guardian Routes
@@ -45,10 +49,11 @@ export function registerQuotaGuardianRoutes(app, { resolveRequestAuth, gcpFetch 
       evaluatedAt: new Date().toISOString(),
       regions: regions.sort(),
       ...posture,
+      allHotspots: posture.hotspots,
     });
   });
 
-  // 2. Live Deploy Pre-Flight Quota Simulation for a Target Region
+  // 2. Live Deploy Pre-Flight Quota Simulation + Multi-Region Best-Fit Capacity Finder
   app.post('/api/project/:projectId/quota-guardian/preflight', async (req, res) => {
     const { projectId } = req.params;
     const { token } = await resolveRequestAuth(req);
@@ -58,16 +63,25 @@ export function registerQuotaGuardianRoutes(app, { resolveRequestAuth, gcpFetch 
     const region = String(req.body?.region || 'us-central1').trim();
     const plan = req.body?.plan || {};
     const enc = encodeURIComponent(projectId);
-    const encReg = encodeURIComponent(region);
 
-    const [projRes, regRes] = await Promise.allSettled([
+    // Fetch global project quotas + all regions in parallel (powers both target region check AND Multi-Region Best-Fit Finder!)
+    const [projRes, allRegsRes] = await Promise.allSettled([
       gcpFetch(`https://compute.googleapis.com/compute/v1/projects/${enc}`, token, projectId, { timeout: 7000 }),
-      gcpFetch(`https://compute.googleapis.com/compute/v1/projects/${enc}/regions/${encReg}`, token, projectId, { timeout: 7000 }),
+      gcpFetch(`https://compute.googleapis.com/compute/v1/projects/${enc}/regions`, token, projectId, { timeout: 9000 }),
     ]);
 
+    const globalQuotas =
+      projRes.status === 'fulfilled' && Array.isArray(projRes.value?.quotas)
+        ? projRes.value.quotas
+        : [];
+    const allRegions =
+      allRegsRes.status === 'fulfilled' && Array.isArray(allRegsRes.value?.items)
+        ? allRegsRes.value.items
+        : [];
+    const targetRegObj = allRegions.find((r) => r?.name === region);
     const mergedQuotas = [
-      ...(regRes.status === 'fulfilled' && Array.isArray(regRes.value?.quotas) ? regRes.value.quotas : []),
-      ...(projRes.status === 'fulfilled' && Array.isArray(projRes.value?.quotas) ? projRes.value.quotas : []),
+      ...(Array.isArray(targetRegObj?.quotas) ? targetRegObj.quotas : []),
+      ...globalQuotas,
     ];
 
     const simulation = simulateDeployPreflight({
@@ -77,11 +91,19 @@ export function registerQuotaGuardianRoutes(app, { resolveRequestAuth, gcpFetch 
       plan,
     });
 
+    const bestFit = findBestFitRegions({
+      projectId,
+      allRegionsData: allRegions,
+      globalQuotas,
+      plan,
+    });
+
     return res.json({
       ok: true,
       projectId,
       evaluatedAt: new Date().toISOString(),
       ...simulation,
+      bestFit,
     });
   });
 }

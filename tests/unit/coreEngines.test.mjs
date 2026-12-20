@@ -31,6 +31,8 @@ import { analyzeCloudRunAutopsy } from '../../server/cloudRunAutopsyEngine.js';
 import {
   evaluateQuotaHotspots,
   simulateDeployPreflight,
+  findBestFitRegions,
+  buildCiQuotaGateScript,
 } from '../../server/quotaGuardianEngine.js';
 
 function withMockLocation(pathname, search, fn) {
@@ -506,4 +508,20 @@ test('quotaGuardianEngine: detects hotspots & predicts QUOTA_EXCEEDED before dep
   assert.equal(cpuCheck.willFail, true);
   assert.equal(cpuCheck.deficit, 12);
   assert.ok(cpuCheck.increaseCli.includes('gcloud beta quotas preferences create'));
+
+  const bestFit = findBestFitRegions({
+    projectId: 'demo',
+    plan: { vcpus: 16, instances: 4 },
+    allRegionsData: [
+      { name: 'us-central1', quotas: [{ metric: 'CPUS', usage: 20, limit: 24 }, { metric: 'INSTANCES', usage: 2, limit: 100 }] },
+      { name: 'europe-west1', quotas: [{ metric: 'CPUS', usage: 4, limit: 72 }, { metric: 'INSTANCES', usage: 2, limit: 100 }] },
+    ],
+  });
+  assert.equal(bestFit.readyRegionCount, 1);
+  assert.equal(bestFit.topReadyRegions[0].region, 'europe-west1');
+  assert.equal(bestFit.topReadyRegions[0].cpuHeadroom, 68);
+
+  const ciScript = buildCiQuotaGateScript({ projectId: 'demo', region: 'europe-west1', plan: { vcpus: 16 } });
+  assert.ok(ciScript.includes('gcloud compute regions describe'));
+  assert.ok(ciScript.includes('process.exit(1)'));
 });

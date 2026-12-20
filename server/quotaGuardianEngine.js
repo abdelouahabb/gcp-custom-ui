@@ -115,6 +115,80 @@ export function simulateDeployPreflight({
     summary,
     blockerCount: blockers.length,
     checks: results,
+    consolidatedIncreaseCli: blockers.map((b) => b.increaseCli).filter(Boolean).join('\n'),
+    ciQuotaGateScript: buildCiQuotaGateScript({ projectId, region, plan }),
     verifyRegionCli: `gcloud compute regions describe ${region} --project=${projectId} --format="table(quotas.metric,quotas.usage,quotas.limit)" --quiet`,
   };
+}
+
+/**
+ * Evaluates a deployment plan against EVERY live GCP region and ranks ready regions
+ * by available vCPU / instance headroom so engineers can deploy immediately without waiting.
+ */
+export function findBestFitRegions({ projectId, allRegionsData = [], globalQuotas = [], plan = {} }) {
+  const candidates = (Array.isArray(allRegionsData) ? allRegionsData : [])
+    .map((reg) => {
+      const regName = String(reg?.name || '').trim();
+      if (!regName) return null;
+      const merged = [
+        ...(Array.isArray(reg.quotas) ? reg.quotas : []),
+        ...(Array.isArray(globalQuotas) ? globalQuotas : []),
+      ];
+      const sim = simulateDeployPreflight({
+        projectId,
+        region: regName,
+        regionalQuotas: merged,
+        plan,
+      });
+      const cpuQ = (reg.quotas || []).find((q) => String(q.metric).toUpperCase() === 'CPUS');
+      const cpuHeadroom = cpuQ ? Math.max(0, Number(cpuQ.limit || 0) - Number(cpuQ.usage || 0)) : 0;
+      return {
+        region: regName,
+        pass: sim.overallVerdict === 'PASS',
+        blockerCount: sim.blockerCount,
+        cpuHeadroom,
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a.pass !== b.pass) return a.pass ? -1 : 1;
+      return b.cpuHeadroom - a.cpuHeadroom;
+    });
+
+  return {
+    readyRegionCount: candidates.filter((c) => c.pass).length,
+    totalRegionsEvaluated: candidates.length,
+    topReadyRegions: candidates.filter((c) => c.pass).slice(0, 8),
+  };
+}
+
+export function buildCiQuotaGateScript({ projectId, region = 'us-central1', plan = {} }) {
+  const safeRegion = String(region || 'us-central1').replace(/[^a-z0-9-]/gi, '');
+  const reqVcpu = Number(plan.vcpus || 0);
+  const reqInst = Number(plan.instances || 0);
+  const reqIps = Number(plan.ips || 0);
+  const reqSsd = Number(plan.ssdGb || 0);
+  return [
+    `#!/usr/bin/env bash`,
+    `# CloudPulse GCP Quota Pre-Flight CI/CD Gatekeeper`,
+    `# Exits 1 BEFORE terraform apply if ${safeRegion} lacks quota headroom.`,
+    `set -euo pipefail`,
+    `PROJECT_ID="\${GCP_PROJECT_ID:-${projectId}}"`,
+    `REGION="\${GCP_REGION:-${safeRegion}}"`,
+    `QUOTAS_JSON="$(gcloud compute regions describe "\${REGION}" --project="\${PROJECT_ID}" --format=json --quiet)"`,
+    `node -e '`,
+    `  const d = JSON.parse(process.argv[1] || "{}");`,
+    `  const map = new Map((d.quotas || []).map(q => [q.metric, q]));`,
+    `  const checks = [["CPUS", ${reqVcpu}], ["INSTANCES", ${reqInst}], ["IN_USE_ADDRESSES", ${reqIps}], ["SSD_TOTAL_GB", ${reqSsd}]].filter(([,v]) => v > 0);`,
+    `  const fails = [];`,
+    `  for (const [m, delta] of checks) {`,
+    `    const q = map.get(m);`,
+    `    if (q && (Number(q.usage || 0) + delta) > Number(q.limit || 0)) {`,
+    `      fails.push(m + ": need " + (Number(q.usage || 0) + delta) + " > limit " + q.limit);`,
+    `    }`,
+    `  }`,
+    `  if (fails.length) { console.error("QUOTA PRE-FLIGHT FAILED in ${safeRegion}:\\n" + fails.join("\\n")); process.exit(1); }`,
+    `  console.log("QUOTA PRE-FLIGHT PASSED in ${safeRegion}.");`,
+    `' "\${QUOTAS_JSON}"`,
+  ].join('\n');
 }
