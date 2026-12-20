@@ -368,12 +368,30 @@ export function registerIamDebuggerRoutes(
     if (batchPermissions.length > 0) {
       const expandedPermsSet = new Set();
       let hasOwner = false;
-      expandedResults.forEach((r, idx) => {
-        if (rolesToCheck[idx].role === 'roles/owner') hasOwner = true;
-        if (r.status === 'fulfilled' && Array.isArray(r.value?.includedPermissions)) {
-          for (const p of r.value.includedPermissions) expandedPermsSet.add(p);
+      if (normalizedPrincipal) {
+        expandedResults.forEach((r, idx) => {
+          if (rolesToCheck[idx].role === 'roles/owner') hasOwner = true;
+          if (r.status === 'fulfilled' && Array.isArray(r.value?.includedPermissions)) {
+            for (const p of r.value.includedPermissions) expandedPermsSet.add(p);
+          }
+        });
+      } else {
+        // Active gcloud session caller: evaluate all batch permissions live via testIamPermissions
+        try {
+          const callerBatchRes = await gcpFetch(
+            `https://cloudresourcemanager.googleapis.com/v1/projects/${enc}:testIamPermissions`,
+            token,
+            projectId,
+            { method: 'POST', body: { permissions: batchPermissions }, timeout: 6000 }
+          );
+          for (const p of Array.isArray(callerBatchRes?.permissions) ? callerBatchRes.permissions : []) {
+            expandedPermsSet.add(p);
+          }
+        } catch {
+          // leave empty on error
         }
-      });
+      }
+
       const checks = batchPermissions.map((bp) => {
         const granted = hasOwner || expandedPermsSet.has(bp);
         const rec = recommendLeastPrivilegeRole(bp);
@@ -384,24 +402,28 @@ export function registerIamDebuggerRoutes(
           reason: rec.reason,
         };
       });
-      const missingRoles = [...new Set(checks.filter((c) => !c.granted && c.recommendedRole).map((c) => c.recommendedRole))];
+      const missingRoles = [
+        ...new Set(checks.filter((c) => !c.granted && c.recommendedRole).map((c) => c.recommendedRole)),
+      ];
+      const missingArtifacts = missingRoles.map((role) =>
+        buildRemediationArtifacts({
+          projectId,
+          principal: normalizedPrincipal,
+          permission: 'workload-preflight',
+          recommendedRole: role,
+          ttlMinutes,
+        })
+      );
       batchResults = {
+        principalEvaluated: normalizedPrincipal || '(active session caller)',
+        evaluationMethod: normalizedPrincipal ? 'LIVE_IAM_ROLE_EXPANSION' : 'LIVE_CALLER_TEST_IAM_PERMISSIONS',
         total: checks.length,
         grantedCount: checks.filter((c) => c.granted).length,
         missingCount: checks.filter((c) => !c.granted).length,
         checks,
         consolidatedMissingRoles: missingRoles,
-        consolidatedFixScript: missingRoles
-          .map((role) =>
-            buildRemediationArtifacts({
-              projectId,
-              principal: normalizedPrincipal,
-              permission: 'workload-preflight',
-              recommendedRole: role,
-              ttlMinutes,
-            }).tempCelCli
-          )
-          .join('\n'),
+        consolidatedFixScript: missingArtifacts.map((a) => a.tempCelCli).join('\n'),
+        consolidatedTerraformHcl: missingArtifacts.map((a) => a.terraformHcl).join('\n\n'),
       };
     }
 

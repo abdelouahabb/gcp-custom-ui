@@ -261,6 +261,13 @@ export default function IamWhyDidThisFailDebugger({
     if (!projectId) return;
     setBusy(true);
     try {
+      const activeBundle = WORKLOAD_BUNDLES.find((b) => b.id === activeBundleId);
+      const effectiveBatchPermissions =
+        overrides.batchPermissions !== undefined
+          ? overrides.batchPermissions
+          : activeBundle
+            ? activeBundle.permissions
+            : undefined;
       const { data } = await axios.post(
         `/api/project/${encodeURIComponent(projectId)}/iam-debugger/troubleshoot`,
         {
@@ -269,8 +276,7 @@ export default function IamWhyDidThisFailDebugger({
           resource: overrides.resource !== undefined ? overrides.resource : resource,
           errorText: overrides.errorText !== undefined ? overrides.errorText : errorText,
           ttlMinutes: overrides.ttlMinutes !== undefined ? overrides.ttlMinutes : ttlMinutes,
-          batchPermissions:
-            overrides.batchPermissions !== undefined ? overrides.batchPermissions : undefined,
+          batchPermissions: effectiveBatchPermissions,
           useAiAnalysis:
             overrides.useAiAnalysis !== undefined
               ? Boolean(overrides.useAiAnalysis)
@@ -503,9 +509,14 @@ export default function IamWhyDidThisFailDebugger({
             key={p.id}
             type="button"
             onClick={() => {
+              setActiveBundleId('');
               setErrorText(p.errorText);
               setPermission(p.permission);
-              runTroubleshoot({ errorText: p.errorText, permission: p.permission });
+              runTroubleshoot({
+                errorText: p.errorText,
+                permission: p.permission,
+                batchPermissions: [],
+              });
             }}
             className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold cursor-pointer transition-colors ${
               permission === p.permission
@@ -542,6 +553,15 @@ export default function IamWhyDidThisFailDebugger({
             {b.label} ({b.permissions.length} perms)
           </button>
         ))}
+        {activeBundleId && (
+          <button
+            type="button"
+            onClick={() => setActiveBundleId('')}
+            className="px-2 py-1 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+          >
+            Clear Bundle
+          </button>
+        )}
       </div>
 
       {/* Live Harvested 7d 403 PERMISSION_DENIED Audit Events */}
@@ -735,6 +755,11 @@ export default function IamWhyDidThisFailDebugger({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                   Workload Preflight Readiness: {result.batchResults.grantedCount} / {result.batchResults.total} Permissions Granted
+                  {result.batchResults.principalEvaluated && (
+                    <span className="ml-2 text-[10.5px] font-semibold text-zinc-500">
+                      · {result.batchResults.principalEvaluated}
+                    </span>
+                  )}
                 </div>
                 {result.batchResults.consolidatedMissingRoles?.length > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 text-[10px] font-extrabold">
@@ -744,12 +769,18 @@ export default function IamWhyDidThisFailDebugger({
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
                 {result.batchResults.checks.map((c) => (
-                  <div
+                  <button
                     key={c.permission}
-                    className={`flex items-center justify-between gap-2 p-2 rounded-lg border text-[11px] ${
+                    type="button"
+                    onClick={() => {
+                      setPermission(c.permission);
+                      runTroubleshoot({ permission: c.permission });
+                    }}
+                    title={c.reason || `Inspect ${c.permission}`}
+                    className={`w-full text-left flex items-center justify-between gap-2 p-2 rounded-lg border text-[11px] cursor-pointer transition-colors ${
                       c.granted
-                        ? 'border-emerald-500/35 bg-emerald-500/[0.06]'
-                        : 'border-red-500/35 bg-red-500/[0.05]'
+                        ? 'border-emerald-500/35 bg-emerald-500/[0.06] hover:border-emerald-500/70'
+                        : 'border-red-500/35 bg-red-500/[0.05] hover:border-red-500/70'
                     }`}
                   >
                     <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{c.permission}</code>
@@ -760,7 +791,7 @@ export default function IamWhyDidThisFailDebugger({
                         MISSING → {c.recommendedRole}
                       </span>
                     )}
-                  </div>
+                  </button>
                 ))}
               </div>
               {result.batchResults.consolidatedFixScript && (
@@ -768,7 +799,7 @@ export default function IamWhyDidThisFailDebugger({
                   <span className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-400">
                     Consolidated Least-Privilege Fix ({result.batchResults.consolidatedMissingRoles.join(', ')})
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {typeof onRunInShell === 'function' && (
                       <button
                         type="button"
@@ -784,8 +815,17 @@ export default function IamWhyDidThisFailDebugger({
                       onClick={() => copyText(result.batchResults.consolidatedFixScript, 'consolidated fix script')}
                       className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
                     >
-                      Copy Script
+                      Copy CLI
                     </button>
+                    {result.batchResults.consolidatedTerraformHcl && (
+                      <button
+                        type="button"
+                        onClick={() => copyText(result.batchResults.consolidatedTerraformHcl, 'consolidated Terraform HCL')}
+                        className="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 text-[10.5px] font-bold cursor-pointer"
+                      >
+                        Copy Terraform HCL
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
