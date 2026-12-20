@@ -47,7 +47,7 @@ export default function OverviewActionInbox({
           .join(', '),
         cta: 'Inspect in SOC',
         icon: ShieldAlert,
-        onClick: () => onNavigateTab?.('CLOUD_SOC', 'CUSTOM_DETECTORS'),
+        onClick: () => onNavigateTab?.('CLOUD_SOC', 'CUSTOM_DETECTORS', null, { skipConfirm: true }),
       });
     }
 
@@ -68,7 +68,7 @@ export default function OverviewActionInbox({
           .join(', '),
         cta: 'Harden in Storage',
         icon: HardDrive,
-        onClick: () => onNavigateTab?.('CLOUD_STORAGE', 'BUCKETS'),
+        onClick: () => onNavigateTab?.('CLOUD_STORAGE', 'BUCKETS', null, { skipConfirm: true }),
       });
     }
 
@@ -82,7 +82,7 @@ export default function OverviewActionInbox({
         detail: `${(liveBurn?.breakdown || []).length} live billable resource(s) tracked across VMs, Cloud Run & disks`,
         cta: 'Optimize in FinOps',
         icon: DollarSign,
-        onClick: () => onNavigateTab?.('FINOPS'),
+        onClick: () => onNavigateTab?.('FINOPS', undefined, null, { skipConfirm: true }),
       });
     }
 
@@ -95,7 +95,7 @@ export default function OverviewActionInbox({
       detail: `Run live Zero-Trust & Sovereign GCS audit on ${projectId}`,
       cta: 'Open Terraform Shield',
       icon: Lock,
-      onClick: () => onNavigateTab?.('CLOUD_NEXUS', 'TERRAFORM_ZERO_TRUST'),
+      onClick: () => onNavigateTab?.('CLOUD_NEXUS', 'TERRAFORM_ZERO_TRUST', null, { skipConfirm: true }),
     });
 
     items.push({
@@ -106,7 +106,7 @@ export default function OverviewActionInbox({
       detail: 'Parallel 9-domain scan with posture bar chart & 1-click project switch',
       cta: 'Open Fleet Matrix',
       icon: Globe,
-      onClick: () => onNavigateTab?.('OVERVIEW', 'FLEET_MATRIX'),
+      onClick: () => onNavigateTab?.('OVERVIEW', 'FLEET_MATRIX', null, { skipConfirm: true }),
     });
 
     return items.slice(0, 4);

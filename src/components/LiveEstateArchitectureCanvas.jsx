@@ -346,7 +346,9 @@ export default function LiveEstateArchitectureCanvas({
                         } catch {
                           // ignore storage errors
                         }
-                        onNavigateTab('SRE_WAR_ROOM', 'WHAT_IF_BLAST_RADIUS');
+                        onNavigateTab('SRE_WAR_ROOM', 'WHAT_IF_BLAST_RADIUS', null, {
+                          skipConfirm: true,
+                        });
                       }}
                       className="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
                     >

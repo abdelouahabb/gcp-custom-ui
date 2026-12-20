@@ -1781,6 +1781,21 @@ Format your response with clear Markdown headings:${
           aria-label="Autonomous Cloud SOC Modules"
           className="cp-segmented-menu grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1 p-1 rounded-[10px]"
         >
+          {visibleSocPillars.length === 0 && (
+            <div className="col-span-full py-2.5 px-3 text-center text-xs text-zinc-500">
+              No SOC pillars match &ldquo;{socPillarSearch}&rdquo;.{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setSocLens('ALL');
+                  setSocPillarSearch('');
+                }}
+                className="text-amber-600 dark:text-amber-400 font-bold hover:underline cursor-pointer"
+              >
+                Reset filter
+              </button>
+            </div>
+          )}
           {visibleSocPillars.map((p) => {
             const Icon = p.icon;
             const isActive = activePillar === p.id;
