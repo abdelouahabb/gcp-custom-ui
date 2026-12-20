@@ -175,6 +175,46 @@ export default function IamWhyDidThisFailDebugger({
   const [preferredProvider, setPreferredProvider] = useState('AUTO');
   const [handoffSource, setHandoffSource] = useState('');
   const [activePipelineStage, setActivePipelineStage] = useState(null);
+  const [showAllRoles, setShowAllRoles] = useState(false);
+
+  const applyTtlLocally = (nextMinutes) => {
+    const safeTtl = Math.min(Math.max(Number(nextMinutes) || 120, 15), 1440);
+    const nextLabel = safeTtl >= 60 ? `${Math.round(safeTtl / 60)}h` : `${safeTtl}m`;
+    const nextIso = new Date(Date.now() + safeTtl * 60 * 1000)
+      .toISOString()
+      .replace(/\.\d{3}Z$/, 'Z');
+    const rewriteCel = (str = '') =>
+      String(str || '')
+        .replace(/timestamp\('[^']+'\)/g, `timestamp('${nextIso}')`)
+        .replace(/cloudpulse-temp-[0-9]+[mh]-grant/g, `cloudpulse-temp-${nextLabel}-grant`)
+        .replace(/temp_[0-9]+[mh]_debug_grant/g, `temp_${nextLabel}_debug_grant`)
+        .replace(/Auto-expires at [0-9T:.-]+Z/g, `Auto-expires at ${nextIso}`);
+
+    setTtlMinutes(safeTtl);
+    setResult((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        remediation: prev.remediation
+          ? {
+              ...prev.remediation,
+              ttlMinutes: safeTtl,
+              ttlLabel: nextLabel,
+              expiryIso: nextIso,
+              tempCelCli: rewriteCel(prev.remediation.tempCelCli),
+              terraformHcl: rewriteCel(prev.remediation.terraformHcl),
+            }
+          : prev.remediation,
+        batchResults: prev.batchResults
+          ? {
+              ...prev.batchResults,
+              consolidatedFixScript: rewriteCel(prev.batchResults.consolidatedFixScript),
+              consolidatedTerraformHcl: rewriteCel(prev.batchResults.consolidatedTerraformHcl),
+            }
+          : prev.batchResults,
+      };
+    });
+  };
 
   const loadPrincipals = useCallback(async () => {
     if (!projectId) return;
@@ -391,7 +431,7 @@ export default function IamWhyDidThisFailDebugger({
       `- **Verdict**: **${result.verdict?.access}** — ${result.verdict?.summary}`,
       `- **Recommended Least-Privilege Role**: \`${result.recommendation?.role}\` (${result.recommendation?.reason})`,
       '',
-      '## Option 1: Time-Bound 2h Auto-Expiring CEL Grant (Recommended)',
+      `## Option 1: Time-Bound ${result.remediation?.ttlLabel || '2h'} Auto-Expiring CEL Grant (Recommended)`,
       '```bash',
       result.remediation?.tempCelCli || '',
       '```',
@@ -1446,64 +1486,90 @@ export default function IamWhyDidThisFailDebugger({
               <div className="text-zinc-500">
                 This principal holds <strong>0 direct project-level IAM roles</strong> on {projectId}.
               </div>
-            ) : (
-              <div className="space-y-1.5">
-                {result.targetRoles.map((r, idx) => (
-                  <div
-                    key={`${r.role}-${idx}`}
-                    className={`flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border ${
-                      r.grantsTargetPermission
-                        ? 'border-emerald-500/40 bg-emerald-500/[0.06]'
-                        : 'border-zinc-200 dark:border-zinc-800'
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{r.role}</code>
-                      <span className="text-[10.5px] text-zinc-500">
-                        ({r.title}
-                        {r.totalPermissions != null ? ` · ${r.totalPermissions} permissions` : ''})
-                      </span>
-                      {r.condition && (
-                        <span
-                          title={r.condition.expression || ''}
-                          className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold"
-                        >
-                          Conditional: {r.condition.title || 'CEL'}
-                        </span>
-                      )}
-                    </div>
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+            ) : (() => {
+              const sortedRoles = [...result.targetRoles].sort(
+                (a, b) => Number(Boolean(b.grantsTargetPermission)) - Number(Boolean(a.grantsTargetPermission))
+              );
+              const visibleRoles = showAllRoles ? sortedRoles : sortedRoles.slice(0, 4);
+              const hiddenCount = sortedRoles.length - visibleRoles.length;
+              return (
+                <div className="space-y-1.5">
+                  {visibleRoles.map((r, idx) => (
+                    <div
+                      key={`${r.role}-${idx}`}
+                      className={`flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border ${
                         r.grantsTargetPermission
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                          : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                          ? 'border-emerald-500/40 bg-emerald-500/[0.06]'
+                          : 'border-zinc-200 dark:border-zinc-800'
                       }`}
                     >
-                      {r.grantsTargetPermission ? (
-                        <>
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>GRANTS {result.input?.permission}</span>
-                        </>
-                      ) : r.expansionStatus === 'UNEXPANDED' ? (
-                        <span>Role unexpanded (check IAM API)</span>
-                      ) : (
-                        <span>Does not include permission</span>
-                      )}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <code className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{r.role}</code>
+                        <span className="text-[10.5px] text-zinc-500">
+                          ({r.title}
+                          {r.totalPermissions != null ? ` · ${r.totalPermissions} permissions` : ''})
+                        </span>
+                        {r.condition && (
+                          <span
+                            title={r.condition.expression || ''}
+                            className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold"
+                          >
+                            Conditional: {r.condition.title || 'CEL'}
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          r.grantsTargetPermission
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                        }`}
+                      >
+                        {r.grantsTargetPermission ? (
+                          <>
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>GRANTS {result.input?.permission}</span>
+                          </>
+                        ) : r.expansionStatus === 'UNEXPANDED' ? (
+                          <span>Role unexpanded (check IAM API)</span>
+                        ) : (
+                          <span>Does not include permission</span>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                  {sortedRoles.length > 4 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllRoles((v) => !v)}
+                      className="text-[10.5px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+                    >
+                      {showAllRoles
+                        ? 'Show fewer roles (top 4)'
+                        : `Show all ${sortedRoles.length} roles (+${hiddenCount} more)`}
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           {/* CEL Expiry TTL Selector + 3-Option Least-Privilege Remediation Suite */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
-              Least-Privilege Remediation Options (Zero Owner/Editor)
-            </span>
-            <div className="flex items-center gap-1.5 text-[10.5px]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-extrabold text-zinc-900 dark:text-zinc-100">
+                Least-Privilege Remediation Options (Zero Owner/Editor)
+              </span>
+              {result.remediation?.expiryIso && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
+                  Expires {String(result.remediation.expiryIso).slice(11, 16)} UTC (instant 0ms update)
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
               <span className="text-zinc-500 font-bold">CEL Auto-Expiry TTL:</span>
               {[
+                { m: 15, label: '15m' },
                 { m: 30, label: '30m' },
                 { m: 120, label: '2h' },
                 { m: 480, label: '8h' },
@@ -1512,14 +1578,11 @@ export default function IamWhyDidThisFailDebugger({
                 <button
                   key={opt.m}
                   type="button"
-                  onClick={() => {
-                    setTtlMinutes(opt.m);
-                    runTroubleshoot({ ttlMinutes: opt.m });
-                  }}
-                  className={`px-2 py-0.5 rounded border font-bold cursor-pointer ${
+                  onClick={() => applyTtlLocally(opt.m)}
+                  className={`px-2 py-0.5 rounded border font-bold cursor-pointer transition-colors ${
                     ttlMinutes === opt.m
-                      ? 'border-amber-500 bg-amber-500/20 text-amber-800 dark:text-amber-300'
-                      : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                      ? 'border-amber-500 bg-amber-500 text-zinc-950'
+                      : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/50'
                   }`}
                 >
                   {opt.label}
@@ -1531,10 +1594,11 @@ export default function IamWhyDidThisFailDebugger({
             {[
               {
                 title: `1. Time-Bound ${result.remediation?.ttlLabel || '2h'} Auto-Expiring CEL Grant`,
-                subtitle: 'Zero permanent standing privilege (recommended)',
+                subtitle: 'Zero permanent standing privilege — auto-revokes cleanly',
                 icon: Clock,
                 cmd: result.remediation?.tempCelCli || '',
                 shell: true,
+                recommended: true,
               },
               {
                 title: '2. Permanent Least-Privilege Grant',
@@ -1542,6 +1606,7 @@ export default function IamWhyDidThisFailDebugger({
                 icon: ShieldCheck,
                 cmd: result.remediation?.permanentCli || '',
                 shell: true,
+                recommended: false,
               },
               {
                 title: '3. Terraform HCL (Time-Bound Condition)',
@@ -1549,18 +1614,31 @@ export default function IamWhyDidThisFailDebugger({
                 icon: FileCode2,
                 cmd: result.remediation?.terraformHcl || '',
                 shell: false,
+                downloadTf: true,
+                recommended: false,
               },
             ].map((card) => {
               const Icon = card.icon;
               return (
                 <div
                   key={card.title}
-                  className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3 flex flex-col justify-between space-y-2"
+                  className={`rounded-xl border p-3 flex flex-col justify-between space-y-2 ${
+                    card.recommended
+                      ? 'border-amber-500/60 bg-amber-500/[0.06] ring-1 ring-amber-500/20'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40'
+                  }`}
                 >
                   <div className="space-y-1.5">
-                    <div className="font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                      <span>{card.title}</span>
+                    <div className="font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center justify-between gap-1.5">
+                      <span className="flex items-center gap-1.5">
+                        <Icon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <span>{card.title}</span>
+                      </span>
+                      {card.recommended && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-extrabold shrink-0">
+                          RECOMMENDED
+                        </span>
+                      )}
                     </div>
                     <div className="text-[10.5px] text-zinc-500">{card.subtitle}</div>
                     <pre className="p-2 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[10px] overflow-x-auto max-h-40 whitespace-pre-wrap break-all">
@@ -1576,6 +1654,21 @@ export default function IamWhyDidThisFailDebugger({
                       >
                         <Terminal className="w-3 h-3" />
                         <span>Run in Shell</span>
+                      </button>
+                    )}
+                    {card.downloadTf && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          downloadText(`iam-least-privilege-${projectId}.tf`, card.cmd);
+                          if (typeof onShowToast === 'function') {
+                            onShowToast('Downloaded iam-least-privilege.tf');
+                          }
+                        }}
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[10.5px] font-bold cursor-pointer"
+                      >
+                        <Download className="w-3 h-3 text-amber-500" />
+                        <span>Export .tf</span>
                       </button>
                     )}
                     <button
