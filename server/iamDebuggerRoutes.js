@@ -76,9 +76,16 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
     const rawError = String(req.body?.errorText || '').trim();
     const parsed = parseGcpPermissionError(rawError, projectId);
 
-    const permission = String(req.body?.permission || parsed.permission || '').trim();
+    // If user pasted a 403 error containing a permission and didn't explicitly override it, prefer parsed.permission
+    const permission = String(
+      (req.body?.preferErrorParse && parsed.permission) ||
+        req.body?.permission ||
+        parsed.permission ||
+        ''
+    ).trim();
     const fullResourceName = String(
-      req.body?.resource ||
+      (req.body?.preferErrorParse && parsed.resource) ||
+        req.body?.resource ||
         parsed.resource ||
         `//cloudresourcemanager.googleapis.com/projects/${projectId}`
     ).trim();
@@ -156,14 +163,12 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
       }
     }
 
-    // Live IAM Role Expansion (check up to 6 assigned roles via iam.googleapis.com/v1/roles/*)
+    // Live IAM Role Expansion (check up to 15 assigned roles in parallel via iam.googleapis.com/v1/roles/*)
     const roleExpansions = [];
-    const rolesToCheck = targetRoles.slice(0, 6);
+    const rolesToCheck = targetRoles.slice(0, 15);
     const expandedResults = await Promise.allSettled(
       rolesToCheck.map((r) => {
-        const url = r.role.startsWith('projects/')
-          ? `https://iam.googleapis.com/v1/${r.role}`
-          : `https://iam.googleapis.com/v1/${r.role}`;
+        const url = `https://iam.googleapis.com/v1/${r.role}`;
         return gcpFetch(url, token, projectId, { timeout: 5000 });
       })
     );
@@ -180,6 +185,7 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
           title: r.value.title || roleName,
           totalPermissions: perms.length,
           grantsTargetPermission: includesPerm,
+          expansionStatus: 'VERIFIED',
           condition: rolesToCheck[idx].condition,
         });
       } else {
@@ -190,6 +196,7 @@ export function registerIamDebuggerRoutes(app, { resolveRequestAuth, gcpFetch })
           title: roleName,
           totalPermissions: null,
           grantsTargetPermission: implicitOwner,
+          expansionStatus: implicitOwner ? 'VERIFIED' : 'UNEXPANDED',
           condition: rolesToCheck[idx].condition,
         });
       }

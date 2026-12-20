@@ -60,6 +60,23 @@ const REAL_403_PRESETS = [
   },
 ];
 
+function quickExtractPermission(text) {
+  const m =
+    String(text || '').match(
+      /Permission\s+['"`]?([a-z0-9]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+)['"`]?\s+denied/i
+    ) ||
+    String(text || '').match(
+      /Required\s+['"`]?([a-z0-9]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+)['"`]?\s+permission/i
+    ) ||
+    String(text || '').match(
+      /\b([a-z][a-z0-9]{1,24}\.[a-zA-Z][a-zA-Z0-9_]{1,36}\.[a-zA-Z][a-zA-Z0-9_]{1,36})\b/
+    );
+  if (m && m[1] && !/googleapis\.com|gserviceaccount\.com/i.test(m[1])) {
+    return m[1];
+  }
+  return '';
+}
+
 function downloadText(filename, content, mime = 'text/markdown') {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
@@ -274,7 +291,14 @@ export default function IamWhyDidThisFailDebugger({
           <textarea
             rows={2}
             value={errorText}
-            onChange={(e) => setErrorText(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              setErrorText(next);
+              const extractedPerm = quickExtractPermission(next);
+              if (extractedPerm) setPermission(extractedPerm);
+              const resMatch = next.match(/(\/\/[a-z0-9-]+\.googleapis\.com\/[^\s'"`,)]+)/i);
+              if (resMatch) setResource(resMatch[1]);
+            }}
             placeholder="e.g. Error 403: Permission 'storage.objects.get' denied on resource '//storage.googleapis.com/projects/_/buckets/my-bucket'"
             className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-950 text-amber-200 font-mono text-[11px] p-2.5"
           />
@@ -375,9 +399,21 @@ export default function IamWhyDidThisFailDebugger({
               <div className="font-extrabold text-zinc-900 dark:text-zinc-100">
                 Live Role Expansion for {result.input?.principal} ({result.targetRoles?.length || 0} project roles)
               </div>
-              <span className="text-[10.5px] text-zinc-500">
-                Policy Troubleshooter API: <strong>{result.policyTroubleshooter?.status}</strong>
-              </span>
+              <div className="flex items-center gap-2 text-[10.5px] text-zinc-500">
+                <span>
+                  Policy Troubleshooter API: <strong>{result.policyTroubleshooter?.status}</strong>
+                </span>
+                {result.policyTroubleshooter?.enableCli && typeof onRunInShell === 'function' && (
+                  <button
+                    type="button"
+                    onClick={() => onRunInShell(result.policyTroubleshooter.enableCli)}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold cursor-pointer"
+                  >
+                    <Terminal className="w-3 h-3" />
+                    <span>Enable API</span>
+                  </button>
+                )}
+              </div>
             </div>
             {(!result.targetRoles || result.targetRoles.length === 0) ? (
               <div className="text-zinc-500">
@@ -413,6 +449,8 @@ export default function IamWhyDidThisFailDebugger({
                           <CheckCircle2 className="w-3 h-3" />
                           <span>GRANTS {result.input?.permission}</span>
                         </>
+                      ) : r.expansionStatus === 'UNEXPANDED' ? (
+                        <span>Role unexpanded (check IAM API)</span>
                       ) : (
                         <span>Does not include permission</span>
                       )}
