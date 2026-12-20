@@ -1172,7 +1172,7 @@ export default function Wave12RoadsterFlightDeckStudio({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[9.5px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[11px] font-bold">
                         {mode.badge}
                       </span>
                     </div>

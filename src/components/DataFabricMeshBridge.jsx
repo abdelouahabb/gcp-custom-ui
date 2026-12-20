@@ -528,7 +528,7 @@ export default function DataFabricMeshBridge({
                     : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/40'
                 }`}
               >
-                <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold self-start bg-amber-500/20 text-amber-800 dark:text-amber-200">
+                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold self-start bg-amber-500/20 text-amber-800 dark:text-amber-200">
                   {b.badge}
                 </span>
                 <div className="text-xs font-extrabold leading-snug">{b.title}</div>

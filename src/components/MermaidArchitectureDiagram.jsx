@@ -740,7 +740,7 @@ export default function MermaidArchitectureDiagram({
                   key={preset}
                   type="button"
                   onClick={() => setZoom(preset)}
-                  className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer ${
+                  className={`px-1.5 py-0.5 rounded text-[11px] font-bold cursor-pointer ${
                     Math.abs(zoom - preset) < 0.05
                       ? 'bg-blue-600 text-white'
                       : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'

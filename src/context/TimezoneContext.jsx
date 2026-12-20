@@ -753,7 +753,7 @@ export function TimezoneSelectorPill({ onShowToast }) {
           {/* Live Dual Clock Readout */}
           <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#131314] border border-zinc-200 dark:border-zinc-800 font-mono">
             <div>
-              <div className="text-[9.5px] uppercase text-zinc-400 truncate">
+              <div className="text-[11px] uppercase text-zinc-400 truncate">
                 Active ({activeTimeZone})
               </div>
               <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -764,7 +764,7 @@ export function TimezoneSelectorPill({ onShowToast }) {
               </div>
             </div>
             <div className="border-l border-zinc-200 dark:border-zinc-800 pl-2.5">
-              <div className="text-[9.5px] uppercase text-zinc-400">
+              <div className="text-[11px] uppercase text-zinc-400">
                 UTC / Zulu Reference
               </div>
               <div className="text-sm font-extrabold text-zinc-800 dark:text-zinc-200">
@@ -913,7 +913,7 @@ export function TimezoneSelectorPill({ onShowToast }) {
                       <div className="font-mono text-xs truncate flex items-center gap-1.5">
                         <span>{tzItem.id}</span>
                         {tzItem.id === browserTimeZone && (
-                          <span className="px-1.5 py-0.2 rounded text-[9px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                          <span className="px-1.5 py-0.2 rounded text-[11px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                             LOCAL
                           </span>
                         )}

@@ -207,7 +207,7 @@ export default function LiveSpendingRadarPopover({
                   Live Spending Radar
                 </span>
                 {loading && (
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
                     LIVE SYNC…
                   </span>
                 )}
@@ -289,31 +289,31 @@ export default function LiveSpendingRadarPopover({
             {/* 3 Headline Real-Time Consumption KPIs */}
             <div className="grid grid-cols-3 gap-2">
               <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#161e2e]">
-                <div className="text-[9.5px] uppercase text-zinc-500 dark:text-zinc-400 font-bold">
+                <div className="text-[11px] uppercase text-zinc-500 dark:text-zinc-400 font-bold">
                   Consumed
                 </div>
                 <div className="text-base font-extrabold text-zinc-900 dark:text-zinc-100 mt-0.5">
                   {loading && !data ? '…' : fmtUsd(totals.gross)}
                 </div>
-                <div className="text-[9.5px] text-zinc-500">Gross usage</div>
+                <div className="text-[11px] text-zinc-500">Gross usage</div>
               </div>
               <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#161e2e]">
-                <div className="text-[9.5px] uppercase text-zinc-500 dark:text-zinc-400 font-bold">
+                <div className="text-[11px] uppercase text-zinc-500 dark:text-zinc-400 font-bold">
                   Credits
                 </div>
                 <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {loading && !data ? '…' : fmtUsd(totals.credits)}
                 </div>
-                <div className="text-[9.5px] text-zinc-500">Offsets applied</div>
+                <div className="text-[11px] text-zinc-500">Offsets applied</div>
               </div>
               <div className="p-2.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10">
-                <div className="text-[9.5px] uppercase text-emerald-700 dark:text-emerald-300 font-bold">
+                <div className="text-[11px] uppercase text-emerald-700 dark:text-emerald-300 font-bold">
                   Net Spend
                 </div>
                 <div className="text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
                   {loading && !data ? '…' : fmtUsd(totals.net)}
                 </div>
-                <div className="text-[9.5px] text-emerald-700/80 dark:text-emerald-300/80">
+                <div className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
                   After credits
                 </div>
               </div>

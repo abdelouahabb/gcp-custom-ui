@@ -2545,7 +2545,7 @@ export default function GoogleCloudRemoteMcpStudio({
                         {p.command}
                       </code>
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${
+                        className={`px-1.5 py-0.5 rounded text-[11px] font-extrabold shrink-0 ${
                           p.ok
                             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                             : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
@@ -2684,7 +2684,7 @@ export default function GoogleCloudRemoteMcpStudio({
                                         {Object.keys(item || {}).slice(0, 4).join(', ')}
                                       </div>
                                     </div>
-                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9.5px] font-bold shrink-0">
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold shrink-0">
                                       {String(itemState)}
                                     </span>
                                   </div>
@@ -2917,7 +2917,7 @@ export default function GoogleCloudRemoteMcpStudio({
                         {srv.serverId}.googleapis.com/mcp
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0 ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${
                           srv.apiEnabled
                             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                             : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
@@ -3260,7 +3260,7 @@ export default function GoogleCloudRemoteMcpStudio({
                       {file.label}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0 ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${
                         file.exists
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -3660,11 +3660,11 @@ export default function GoogleCloudRemoteMcpStudio({
                         <span className="truncate">{srv.name}</span>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                        <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                           {srv.stage}
                         </span>
                         {srv.toolCount > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[9px] font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-extrabold">
                             {srv.toolCount} tools
                           </span>
                         )}
@@ -4026,13 +4026,13 @@ export default function GoogleCloudRemoteMcpStudio({
                                       {propKey}
                                     </span>
                                     {propSchema?.type && (
-                                      <span className="px-1.5 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-[9.5px] text-zinc-600 dark:text-zinc-400">
+                                      <span className="px-1.5 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-400">
                                         {String(propSchema.type)}
                                       </span>
                                     )}
                                   </div>
                                   <span
-                                    className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${
+                                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                                       isReq
                                         ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300'
                                         : 'bg-zinc-200/60 dark:bg-zinc-800 text-zinc-500'
@@ -4104,7 +4104,7 @@ export default function GoogleCloudRemoteMcpStudio({
                           MCP Wire Protocol
                         </span>
                         {activeToolObj.annotations?.destructiveHint && (
-                          <span className="px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/35 text-red-600 dark:text-red-400 text-[9.5px] font-extrabold">
+                          <span className="px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/35 text-red-600 dark:text-red-400 text-[11px] font-extrabold">
                             DESTRUCTIVE · HUMAN GATE
                           </span>
                         )}
@@ -4432,7 +4432,7 @@ export default function GoogleCloudRemoteMcpStudio({
                     <span className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                       {ch.label}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[9px] font-bold shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-bold shrink-0">
                       {ch.badge}
                     </span>
                   </div>
@@ -4483,7 +4483,7 @@ export default function GoogleCloudRemoteMcpStudio({
                         <div className="space-y-1">
                           <div className="flex items-center justify-between gap-2">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                                 finding.severity === 'CRITICAL' || finding.severity === 'HIGH'
                                   ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
                                   : 'bg-blue-500/15 text-blue-600 dark:text-blue-300'

@@ -1488,11 +1488,11 @@ export default function CommandPaletteModal({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-bold text-zinc-900 dark:text-white truncate">{action.title}</span>
-                        <span className={`px-1.5 py-0.5 rounded text-[9px] border ${action.badgeColor}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-[11px] border ${action.badgeColor}`}>
                           {action.badge}
                         </span>
                         {action.nlpMatchPct && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                          <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                             NLP {action.nlpMatchPct}%
                           </span>
                         )}

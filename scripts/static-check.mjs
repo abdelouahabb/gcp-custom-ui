@@ -577,6 +577,24 @@ if (fs.existsSync(appPath)) {
   }
 }
 
+// 6. Typography Legibility Floor (Zero banned text-[7..9.5px] micro-font classes in src/**/*.jsx)
+const srcJsxFiles = walkFiles(SRC_DIR, ['.jsx']);
+const bannedMicroFontRe = /\btext-\[(?:7|8|9)(?:\.5)?px\]/g;
+for (const file of srcJsxFiles) {
+  const rel = path.relative(ROOT_DIR, file);
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  for (let idx = 0; idx < lines.length; idx += 1) {
+    const matches = lines[idx].match(bannedMicroFontRe);
+    if (matches) {
+      for (const cls of matches) {
+        errors.push(
+          `[BANNED_MICRO_FONT] ${rel}:${idx + 1} uses banned microscopic font class "${cls}" (minimum allowed floor is text-[11px] / text-xs per docs/UI_UX_DESIGN_STANDARD.md)`
+        );
+      }
+    }
+  }
+}
+
 const elapsedMs = Date.now() - startMs;
 
 if (errors.length > 0) {
@@ -590,5 +608,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Static guardrail check PASSED in ${elapsedMs}ms (${serverFiles.length} server files, ${srcCodeFiles.length} frontend modules, ${checkedMutatingCalls} mutating DELETE/PATCH/PUT/POST calls verified, ${verifiedHoverIds} hover feature IDs verified, ${verifiedNavTargets} studio deep-link targets verified, 0 hardcoded usernames, 0 astral emojis, 0 Mermaid \\n/expanded violations, 0 missing imports).`
+  `Static guardrail check PASSED in ${elapsedMs}ms (${serverFiles.length} server files, ${srcCodeFiles.length} frontend modules, ${checkedMutatingCalls} mutating DELETE/PATCH/PUT/POST calls verified, ${verifiedHoverIds} hover feature IDs verified, ${verifiedNavTargets} studio deep-link targets verified, 0 hardcoded usernames, 0 astral emojis, 0 banned micro-fonts, 0 Mermaid \\n/expanded violations, 0 missing imports).`
 );

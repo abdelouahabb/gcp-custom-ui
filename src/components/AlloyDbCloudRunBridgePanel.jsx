@@ -810,7 +810,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                         <div className="flex items-center justify-between gap-1">
                           <span className="text-xs font-extrabold">{rt.title}</span>
                           <span
-                            className={`px-1.5 py-0.2 rounded text-[9.5px] font-bold ${
+                            className={`px-1.5 py-0.2 rounded text-[11px] font-bold ${
                               selected
                                 ? "bg-amber-500/25 text-amber-900 dark:text-amber-200"
                                 : "bg-zinc-100 dark:bg-zinc-900 text-zinc-500"
@@ -1291,7 +1291,7 @@ func connectPool(ctx context.Context) (*pgxpool.Pool, error) {
                             {e.timestamp ? new Date(e.timestamp).toLocaleTimeString() : ""}
                           </span>
                           <span
-                            className={`px-1 rounded text-[9.5px] font-bold shrink-0 ${
+                            className={`px-1 rounded text-[11px] font-bold shrink-0 ${
                               e.severity === "ERROR" || e.severity === "CRITICAL"
                                 ? "bg-rose-500/25 text-rose-300"
                                 : e.severity === "WARNING"

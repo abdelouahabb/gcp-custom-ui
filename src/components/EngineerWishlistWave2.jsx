@@ -934,7 +934,7 @@ export default function EngineerWishlistWave2({
                             {chk.present ? '✓ PASS' : 'WARN'}
                           </span>
                         </div>
-                        <div className="text-[9.5px] text-zinc-500 truncate mt-0.5">
+                        <div className="text-[11px] text-zinc-500 truncate mt-0.5">
                           {chk.value}
                         </div>
                       </div>

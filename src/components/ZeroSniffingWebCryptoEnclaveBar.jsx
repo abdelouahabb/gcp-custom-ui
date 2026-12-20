@@ -702,7 +702,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                 <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
                   Path A · Keyless Vertex AI (GCP OAuth2 Token)
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0" />
                   <span>
                     {activeProvider === 'VERTEX_AI_OAUTH'
@@ -713,7 +713,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                   </span>
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border ${
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${
                     vertexStatus === 'ENABLED'
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
                       : vertexStatus === 'DISABLED'
@@ -881,7 +881,7 @@ export default function ZeroSniffingWebCryptoEnclaveBar({
                   <code className="font-mono">AIzaSy...</code>)
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                     isKeySealed
                       ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
                       : activeProvider === 'AI_STUDIO_KEY'

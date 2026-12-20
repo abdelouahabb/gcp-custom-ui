@@ -399,7 +399,7 @@ export default function LiveEstateArchitectureCanvas({
                         <button
                           type="button"
                           onClick={() => copyText(selectedNode.terraformHcl, 'Terraform HCL')}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[9.5px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold cursor-pointer"
                         >
                           <Copy className="w-2.5 h-2.5" />
                           <span>Copy</span>
@@ -413,7 +413,7 @@ export default function LiveEstateArchitectureCanvas({
                               'text/plain'
                             )
                           }
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[9.5px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold cursor-pointer"
                         >
                           <Download className="w-2.5 h-2.5" />
                           <span>.tf</span>

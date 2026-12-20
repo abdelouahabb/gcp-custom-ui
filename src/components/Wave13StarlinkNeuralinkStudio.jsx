@@ -1169,7 +1169,7 @@ export default function Wave13StarlinkNeuralinkStudio({
                           </span>
                           {receipt && (
                             <span
-                              className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold ${
+                              className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
                                 receipt.ok
                                   ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                   : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'

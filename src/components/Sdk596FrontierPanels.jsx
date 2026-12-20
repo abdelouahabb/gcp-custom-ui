@@ -399,7 +399,7 @@ export function AiSemanticGovernancePanel({ projectId, region = 'us-central1', o
               <div className="flex items-center justify-between gap-1">
                 <span className="font-bold text-zinc-900 dark:text-zinc-100">{card.title}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${
+                  className={`px-1.5 py-0.5 rounded text-[11px] font-extrabold ${
                     card.data?.status === 'OK' || card.data?.status === 'EMPTY_OK'
                       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
                       : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'

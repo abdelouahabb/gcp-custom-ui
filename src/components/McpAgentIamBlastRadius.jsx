@@ -170,22 +170,22 @@ export default function McpAgentIamBlastRadius({ projectId, notify }) {
                     >
                       <span className="truncate text-zinc-800 dark:text-zinc-200">{t.name}</span>
                       {t.verdict === 'OVERPRIVILEGED_RISK' ? (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 text-[9px] font-extrabold shrink-0">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 text-[11px] font-extrabold shrink-0">
                           <ShieldAlert className="w-2.5 h-2.5" />
                           <span>RISK</span>
                         </span>
                       ) : t.verdict === 'SAFE_BLOCKED' ? (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[9px] font-extrabold shrink-0">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-extrabold shrink-0">
                           <ShieldCheck className="w-2.5 h-2.5" />
                           <span>BLOCKED</span>
                         </span>
                       ) : t.verdict === 'ALLOWED' ? (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold shrink-0">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold shrink-0">
                           <CheckCircle2 className="w-2.5 h-2.5" />
                           <span>ALLOW</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 text-[9px] font-bold shrink-0">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 text-[11px] font-bold shrink-0">
                           <XCircle className="w-2.5 h-2.5" />
                           <span>DENY</span>
                         </span>

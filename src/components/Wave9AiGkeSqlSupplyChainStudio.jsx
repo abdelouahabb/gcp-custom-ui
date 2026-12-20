@@ -741,7 +741,7 @@ options:
                     }`}
                   >
                     <div className="text-[11px] font-bold">{bp.label}</div>
-                    <div className="text-[9.5px] text-zinc-400 mt-0.5">
+                    <div className="text-[11px] text-zinc-400 mt-0.5">
                       {bp.desc}
                     </div>
                   </button>
@@ -1587,7 +1587,7 @@ options:
                             : 'UNTAGGED ORPHAN DIGEST'}
                         </div>
                         <div
-                          className={`text-[9.5px] truncate ${
+                          className={`text-[11px] truncate ${
                             isDeletingThis
                               ? 'line-through text-zinc-500'
                               : 'text-zinc-400'

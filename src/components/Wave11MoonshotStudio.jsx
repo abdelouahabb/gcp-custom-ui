@@ -1157,7 +1157,7 @@ serialPipeline:
                           </div>
                         </div>
                         {t.requireApproval && (
-                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                          <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                             APPROVAL GATE
                           </span>
                         )}
@@ -1708,7 +1708,7 @@ serialPipeline:
                                 {p.projectId}
                               </span>
                               {isCurrent && (
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-blue-600 text-white">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-600 text-white">
                                   CURRENT PROJECT
                                 </span>
                               )}

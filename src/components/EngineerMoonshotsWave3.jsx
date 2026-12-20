@@ -1689,7 +1689,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                     Engine 1 (Default): $0.00 In-Memory UTF-8 + Luhn &amp; Entropy
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[9px] font-bold ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                       dlpScanEngine === 'LOCAL_RAM_REGEX_LUHN'
                         ? 'bg-white/20 text-white'
                         : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
@@ -1727,7 +1727,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                     Engine 2 (Optional): Google Cloud DLP v2 + Vision OCR (`image:redact`)
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[9px] font-bold ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                       dlpScanEngine === 'CLOUD_DLP_VISION_OCR'
                         ? 'bg-white/20 text-white'
                         : 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
@@ -2092,7 +2092,7 @@ Provide concise, actionable, production-grade guidance with exact gcloud CLI com
                             Masked Sample: <code>{f.maskedSamples.join(', ')}</code>
                           </span>
                           {typeof f.shannonEntropyBits === 'number' && (
-                            <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-[9.5px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-[11px] font-bold">
                               H(X)={f.shannonEntropyBits} bits/char
                               {f.luhnVerified === true ? ' · Luhn OK' : ''}
                             </span>
@@ -3382,7 +3382,7 @@ LIMIT 50;`;
                               </div>
                             </div>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                                 p.riskVector === 'CRITICAL_PUBLIC_WRITE_DELETE'
                                   ? 'bg-red-500/20 text-red-500'
                                   : p.riskVector ===

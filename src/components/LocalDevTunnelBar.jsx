@@ -431,7 +431,7 @@ export default function LocalDevTunnelBar({
                       {t.engine}
                     </span>
                     {t.pid && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[9.5px]">
+                      <span className="px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px]">
                         PID {t.pid}
                       </span>
                     )}
@@ -517,7 +517,7 @@ export default function LocalDevTunnelBar({
                         <button
                           type="button"
                           onClick={() => handleCopy(val, `snip-${t.tunnelId}-${k}`)}
-                          className="text-[9.5px] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white shrink-0 cursor-pointer"
+                          className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white shrink-0 cursor-pointer"
                         >
                           {copiedKey === `snip-${t.tunnelId}-${k}` ? 'Copied' : 'Copy'}
                         </button>

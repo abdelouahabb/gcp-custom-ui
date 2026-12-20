@@ -1034,7 +1034,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   <span className="truncate">{tab.label}</span>
                 </div>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${
                     isActive
                       ? 'bg-white/20 text-white'
                       : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'
@@ -1606,7 +1606,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                   {/* Live GQL Execution Summary KPIs & Visual Cycle Path */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10.5px]">
                     <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                      <div className="text-[9.5px] uppercase text-zinc-500">
+                      <div className="text-[11px] uppercase text-zinc-500">
                         Matched Cycles / Paths
                       </div>
                       <div className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
@@ -1614,7 +1614,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                       </div>
                     </div>
                     <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                      <div className="text-[9.5px] uppercase text-zinc-500">
+                      <div className="text-[11px] uppercase text-zinc-500">
                         {selectedGqlPreset === 'FRAUD_RING'
                           ? 'Total Detected Ring Exposure'
                           : 'Peak Graph Anomaly / Risk Score'}
@@ -1630,7 +1630,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                       </div>
                     </div>
                     <div className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                      <div className="text-[9.5px] uppercase text-zinc-500">
+                      <div className="text-[11px] uppercase text-zinc-500">
                         {gqlHopDepth}-Hop Co-Located Cycle Path
                       </div>
                       <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400 mt-0.5 truncate">
@@ -1680,7 +1680,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                                       `gcloud spanner instances list --project=${projectId}`
                                   )
                                 }
-                                className="px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[9.5px] font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 text-white text-[11px] font-bold cursor-pointer"
                               >
                                 Shell
                               </button>
@@ -1693,7 +1693,7 @@ gcloud dataflow flex-template run "spanner-cdc-to-pubsub-${spannerName}" \\
                                     `Spanner GQL Row Audit (${r.service_id})`
                                   )
                                 }
-                                className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[9.5px] font-bold cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer"
                               >
                                 X-Ray →
                               </button>
@@ -2260,7 +2260,7 @@ LIMIT 25;`,
                               {rep.zone}
                             </span>
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                              className={`px-1.5 py-0.5 rounded text-[11px] font-bold ${
                                 isOffline
                                   ? 'bg-red-600 text-white'
                                   : isCurrentLeader
@@ -2282,7 +2282,7 @@ LIMIT 25;`,
                             {rep.roleLabel}
                           </div>
                         </div>
-                        <div className="pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between text-[9.5px] text-zinc-500">
+                        <div className="pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500">
                           <span>{rep.storageCost}</span>
                           <span className="underline">
                             {isOffline ? 'Click to restore' : 'Click to kill'}
@@ -2334,7 +2334,7 @@ LIMIT 25;`,
                         {activeReadConfig.title}
                       </span>
                     </div>
-                    <span className="inline-block px-2 py-0.5 rounded text-[9.5px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                    <span className="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">
                       {activeReadConfig.badge}
                     </span>
                     <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">

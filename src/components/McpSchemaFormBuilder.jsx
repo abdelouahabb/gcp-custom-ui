@@ -269,12 +269,12 @@ export default function McpSchemaFormBuilder({
                   <label className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
                     <span>{prop.name}</span>
                     {prop.required && (
-                      <span className="px-1 py-0.2 rounded bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[9px] font-extrabold">
+                      <span className="px-1 py-0.2 rounded bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">
                         REQUIRED
                       </span>
                     )}
                   </label>
-                  <span className="text-[9.5px] text-zinc-500">
+                  <span className="text-[11px] text-zinc-500">
                     {prop.type}
                   </span>
                 </div>

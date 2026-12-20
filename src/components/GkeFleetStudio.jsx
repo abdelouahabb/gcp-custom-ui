@@ -833,7 +833,7 @@ spec:
                       {bp.label}
                     </div>
                     <div
-                      className={`text-[9.5px] truncate ${
+                      className={`text-[11px] truncate ${
                         active ? 'text-blue-100' : 'text-zinc-500'
                       }`}
                     >
@@ -1240,7 +1240,7 @@ spec:
                     >
                       <div className="text-[11px] font-bold">{m.label}</div>
                       <div
-                        className={`text-[9.5px] mt-0.5 ${
+                        className={`text-[11px] mt-0.5 ${
                           active ? 'text-blue-100' : 'text-zinc-500'
                         }`}
                       >
@@ -1795,7 +1795,7 @@ spec:
                         <span>
                           {p.step}: {p.title}
                         </span>
-                        <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-black/15">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded bg-black/15">
                           {p.badge}
                         </span>
                       </div>

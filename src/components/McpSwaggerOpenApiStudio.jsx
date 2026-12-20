@@ -971,7 +971,7 @@ export default function McpSwaggerOpenApiStudio({
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-bold text-zinc-900 dark:text-zinc-100">{pName}</span>
                                   {op.requiredProps.has(pName) && (
-                                    <span className="px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-extrabold">
+                                    <span className="px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">
                                       required
                                     </span>
                                   )}

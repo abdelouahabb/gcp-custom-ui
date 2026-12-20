@@ -597,7 +597,7 @@ export default function McpGeminiArchitectPanel({
                   >
                     <div className="flex items-start gap-2 min-w-0">
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${
+                        className={`px-1.5 py-0.5 rounded text-[11px] font-extrabold shrink-0 ${
                           ev.tone === 'ok'
                             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                             : ev.tone === 'warn'

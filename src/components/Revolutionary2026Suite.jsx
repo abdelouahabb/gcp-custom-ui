@@ -1443,7 +1443,7 @@ export default function Revolutionary2026Suite({
                     </span>
                   </div>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                       active
                         ? 'bg-black/15 text-zinc-950'
                         : 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
@@ -1740,7 +1740,7 @@ ORDER BY total_assets DESC;`)
                             .join(' ')}
                         </div>
                       </div>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0">
                         0.0.0.0/0 →
                       </span>
                     </div>
@@ -1824,7 +1824,7 @@ ORDER BY total_assets DESC;`)
                         >
                           <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
                             <span>VM: {vm.name}</span>
-                            <span className="text-[9px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-1.5 py-0.5 rounded-full">
+                            <span className="text-[11px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-1.5 py-0.5 rounded-full">
                               {vm.zone} · SSH/SCP →
                             </span>
                           </div>
@@ -1844,7 +1844,7 @@ ORDER BY total_assets DESC;`)
                         >
                           <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
                             <span>Run: {srv.name}</span>
-                            <span className="text-[9px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-1.5 py-0.5 rounded-full">
+                            <span className="text-[11px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-1.5 py-0.5 rounded-full">
                               {srv.region} →
                             </span>
                           </div>
@@ -1901,7 +1901,7 @@ ORDER BY total_assets DESC;`)
                     >
                       <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-between gap-2">
                         <span className="truncate">gs://{b.name}</span>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 shrink-0">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 shrink-0">
                           Workbench →
                         </span>
                       </div>
@@ -2397,7 +2397,7 @@ gcloud scheduler jobs create http cloudpulse-night-sleep-cron --schedule="0 20 *
               >
                 <span className="text-xs font-bold truncate">{item.label}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                     subTab === item.id
                       ? 'bg-black/15 text-zinc-950'
                       : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'

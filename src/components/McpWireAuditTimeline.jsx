@@ -205,7 +205,7 @@ export default function McpWireAuditTimeline({
                       </span>
                     )}
                     {entry.source && (
-                      <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-[9.5px] text-zinc-600 dark:text-zinc-400">
+                      <span className="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-400">
                         {entry.source}
                       </span>
                     )}

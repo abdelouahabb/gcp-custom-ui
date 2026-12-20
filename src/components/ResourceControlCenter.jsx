@@ -1158,7 +1158,7 @@ export default function ResourceControlCenter({
                                   </span>
                                   {lineageById[row.id]?.badgeLabel && !isRowDeleting && (
                                     <span
-                                      className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold ${
+                                      className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
                                         lineageById[row.id]?.isStale
                                           ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                                           : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700'

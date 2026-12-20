@@ -906,7 +906,7 @@ export default function CloudRunCrashAutopsy({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${
+                              className={`px-1.5 py-0.5 rounded text-[11px] font-extrabold ${
                                 l.severity === 'ERROR' || l.severity === 'CRITICAL'
                                   ? 'bg-red-500/15 text-red-700 dark:text-red-300'
                                   : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
@@ -936,7 +936,7 @@ export default function CloudRunCrashAutopsy({
                                     source: 'CLOUD_RUN_AUTOPSY',
                                   })
                                 }
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[9.5px] font-extrabold cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[11px] font-extrabold cursor-pointer"
                               >
                                 <Key className="w-2.5 h-2.5" />
                                 <span>Debug 403 in IAM →</span>

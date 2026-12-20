@@ -1228,7 +1228,7 @@ export default function EmergencyApiKillSwitch({
                         {srv.displayName}
                       </span>
                       <span
-                        className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${
+                        className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                           outState === 'ENFORCED'
                             ? 'bg-red-500/15 text-red-600 dark:text-red-400'
                             : outState === 'CONFIGURED'
