@@ -29,6 +29,8 @@ export const VALID_TOP_LEVEL_STUDIOS = new Set([
   'GKE_STUDIO',
   'WAVE9_STUDIO',
   'CLOUD_BUILD_AUTOPSY',
+  'SQL_LOCK_DOCTOR',
+  'PUBSUB_DLQ_WORKBENCH',
   'FUNCTIONS_STUDIO',
   'CLOUD_SQL_STUDIO',
   'ALLOYDB_STUDIO',
@@ -65,6 +67,8 @@ const STUDIO_TO_PATH = {
   FUNCTIONS_STUDIO: 'functions',
   WAVE9_STUDIO: 'cloud-build',
   CLOUD_BUILD_AUTOPSY: 'cloud-build/autopsy',
+  SQL_LOCK_DOCTOR: 'sql/doctor',
+  PUBSUB_DLQ_WORKBENCH: 'pubsub/dlq',
   CLOUD_STORAGE: 'storage',
   CLOUD_SQL_STUDIO: 'cloud-sql',
   ALLOYDB_STUDIO: 'alloydb',
@@ -443,6 +447,20 @@ export function readUrlNavigationParams() {
       return {
         project: pathProject || queryProject,
         studio: 'CLOUD_BUILD_AUTOPSY',
+        tab: queryTab || '',
+      };
+    }
+    if (first === 'sql' && second === 'doctor') {
+      return {
+        project: pathProject || queryProject,
+        studio: 'SQL_LOCK_DOCTOR',
+        tab: queryTab || '',
+      };
+    }
+    if (first === 'pubsub' && second === 'dlq') {
+      return {
+        project: pathProject || queryProject,
+        studio: 'PUBSUB_DLQ_WORKBENCH',
         tab: queryTab || '',
       };
     }

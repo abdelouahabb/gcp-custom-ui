@@ -5,11 +5,13 @@ import {
   ChevronDown,
   ChevronUp,
   Cpu,
+  Database,
   DollarSign,
   Gauge,
   Globe,
   Hammer,
   HardDrive,
+  Inbox,
   Key,
   Lock,
   Route,
@@ -149,7 +151,7 @@ export default function OverviewActionInbox({
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Live Diagnostics (6)</span>
+              <span>Live Diagnostics (8)</span>
             </button>
             <button
               type="button"
@@ -228,7 +230,7 @@ export default function OverviewActionInbox({
       )}
 
       {!collapsed && activeDeckTab === 'DIAGNOSTICS' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             {
               label: 'IAM 403 Debugger',
@@ -263,6 +265,20 @@ export default function OverviewActionInbox({
               question: 'Why did my CI build fail?',
               icon: Hammer,
               tab: 'CLOUD_BUILD_AUTOPSY',
+              sub: null,
+            },
+            {
+              label: 'SQL & Spanner Doctor',
+              question: 'Why is my DB locked/slow?',
+              icon: Database,
+              tab: 'SQL_LOCK_DOCTOR',
+              sub: null,
+            },
+            {
+              label: 'Pub/Sub DLQ Workbench',
+              question: 'Why are messages in DLQ?',
+              icon: Inbox,
+              tab: 'PUBSUB_DLQ_WORKBENCH',
               sub: null,
             },
             {

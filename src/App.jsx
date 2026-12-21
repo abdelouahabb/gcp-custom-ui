@@ -44,6 +44,7 @@ import {
   Globe,
   HardDrive,
   Database,
+  Inbox,
   Flame,
   PackageCheck,
   Cpu,
@@ -300,6 +301,12 @@ const GkePodAutopsyStudio = lazy(() =>
 const CloudBuildAutopsyStudio = lazy(() =>
   import('./components/CloudBuildAutopsyStudio')
 );
+const SqlLockDoctorStudio = lazy(() =>
+  import('./components/SqlLockDoctorStudio')
+);
+const PubSubDlqWorkbenchStudio = lazy(() =>
+  import('./components/PubSubDlqWorkbenchStudio')
+);
 const GlobalResourceInspectorDrawer = lazy(() =>
   import('./components/GlobalResourceInspectorDrawer')
 );
@@ -426,6 +433,8 @@ const ROLE_LENS_STUDIO_SETS = {
     'GKE_STUDIO',
     'CLOUD_RUN',
     'CLOUD_BUILD_AUTOPSY',
+    'SQL_LOCK_DOCTOR',
+    'PUBSUB_DLQ_WORKBENCH',
     'VM_SSH',
     'FUNCTIONS_STUDIO',
     'GLOBAL_MAP',
@@ -438,6 +447,7 @@ const ROLE_LENS_STUDIO_SETS = {
     'MANAGED_SPARK_STUDIO',
     'ALLOYDB_STUDIO',
     'CLOUD_SQL_STUDIO',
+    'SQL_LOCK_DOCTOR',
     'CLOUD_STORAGE',
     'LOCAL_EMULATORS',
     'MCP_HUB',
@@ -4262,6 +4272,26 @@ function CloudPulseCockpit() {
                         'cloud build artifact registry ci cd failure autopsy docker kaniko quota private pool 403',
                     },
                     {
+                      id: 'DIAG_SQL_DOCTOR',
+                      label: 'SQL & Spanner Lock Doctor',
+                      tab: 'SQL_LOCK_DOCTOR',
+                      sub: null,
+                      icon: Database,
+                      active: activeTab === 'SQL_LOCK_DOCTOR',
+                      keywords:
+                        'cloud sql spanner alloydb lock deadlock query doctor cpu memory connections replication lag postgres mysql',
+                    },
+                    {
+                      id: 'DIAG_PUBSUB_DLQ',
+                      label: 'Pub/Sub DLQ Workbench',
+                      tab: 'PUBSUB_DLQ_WORKBENCH',
+                      sub: null,
+                      icon: Inbox,
+                      active: activeTab === 'PUBSUB_DLQ_WORKBENCH',
+                      keywords:
+                        'pubsub eventarc dlq dead letter queue backlog poison message push 403 peek replay seek',
+                    },
+                    {
                       id: 'DIAG_QUOTA',
                       label: 'Quota Pre-Flight',
                       tab: 'FINOPS',
@@ -4281,7 +4311,11 @@ function CloudPulseCockpit() {
                         d.keywords.includes(q)
                       );
                     }
-                    return workspaceLens !== 'DATA_AI' || d.active;
+                    return (
+                      workspaceLens !== 'DATA_AI' ||
+                      d.tab === 'SQL_LOCK_DOCTOR' ||
+                      d.active
+                    );
                   });
                   const isDiagCollapsed =
                     !sidebarCollapsed &&
@@ -4397,7 +4431,7 @@ function CloudPulseCockpit() {
                           </div>
                         )}
 
-                      {/* Live Diagnostics — Direct 1-Click Sidebar Access to the 6 GCP Engineer Debuggers */}
+                      {/* Live Diagnostics — Direct 1-Click Sidebar Access to the 8 GCP Engineer Debuggers */}
                       {diagItems.length > 0 && (
                         <div className="mb-2 pb-1.5 border-b border-zinc-200 dark:border-[#2a3140]">
                           {!sidebarCollapsed && (
@@ -6033,6 +6067,26 @@ function CloudPulseCockpit() {
 
               {activeTab === 'CLOUD_BUILD_AUTOPSY' && (
                 <CloudBuildAutopsyStudio
+                  projectId={selectedProjectId}
+                  onSelectTab={handleNavigateStudioTab}
+                  onRunInShell={handleRunInShell}
+                  onShowToast={showToast}
+                  onShowError={setErrorBanner}
+                />
+              )}
+
+              {activeTab === 'SQL_LOCK_DOCTOR' && (
+                <SqlLockDoctorStudio
+                  projectId={selectedProjectId}
+                  onSelectTab={handleNavigateStudioTab}
+                  onRunInShell={handleRunInShell}
+                  onShowToast={showToast}
+                  onShowError={setErrorBanner}
+                />
+              )}
+
+              {activeTab === 'PUBSUB_DLQ_WORKBENCH' && (
+                <PubSubDlqWorkbenchStudio
                   projectId={selectedProjectId}
                   onSelectTab={handleNavigateStudioTab}
                   onRunInShell={handleRunInShell}

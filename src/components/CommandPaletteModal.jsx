@@ -3,7 +3,7 @@ import axios from 'axios';
 import {
   Search, Mic, MicOff, Terminal, Rocket, Server, Moon, Sun, ShieldAlert, ShieldCheck,
   FileCode, Network, DollarSign, Zap, Sparkles, X, ArrowRight, CheckCircle2,
-  Loader2, PowerOff, Key, Database, Globe, Cpu, Hammer
+  Loader2, PowerOff, Key, Database, Globe, Cpu, Hammer, Inbox
 } from 'lucide-react';
 
 export default function CommandPaletteModal({
@@ -297,6 +297,34 @@ export default function CommandPaletteModal({
         icon: Hammer,
         run: () => {
           onSelectTab('CLOUD_BUILD_AUTOPSY');
+          onClose();
+        },
+      },
+      {
+        id: 'superpower-sql-lock-doctor',
+        category: 'GCP Engineer Superpowers',
+        title: 'Open Live Cloud SQL & Spanner Lock Doctor',
+        subtitle: 'Diagnose Cloud SQL, Spanner & AlloyDB lock contention, deadlocks, CPU/memory/disk saturation, connection exhaustion & replication lag with gcloud/Terraform fixes',
+        keywords: 'cloud sql spanner alloydb lock doctor deadlock slow query cpu memory connections replication lag postgres mysql',
+        badge: 'SQL DOCTOR',
+        badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+        icon: Database,
+        run: () => {
+          onSelectTab('SQL_LOCK_DOCTOR');
+          onClose();
+        },
+      },
+      {
+        id: 'superpower-pubsub-dlq-workbench',
+        category: 'GCP Engineer Superpowers',
+        title: 'Open Live Pub/Sub & Eventarc DLQ Workbench',
+        subtitle: 'Inspect Pub/Sub backlogs, Eventarc trigger health, push 403/5xx failures, poison messages with non-destructive DLQ peek & replay/seek CLI commands',
+        keywords: 'pubsub eventarc dlq dead letter queue backlog poison message push 403 peek replay seek',
+        badge: 'PUBSUB DLQ',
+        badgeColor: 'text-blue-700 dark:text-blue-300 bg-blue-500/15 border-blue-500/30',
+        icon: Inbox,
+        run: () => {
+          onSelectTab('PUBSUB_DLQ_WORKBENCH');
           onClose();
         },
       },

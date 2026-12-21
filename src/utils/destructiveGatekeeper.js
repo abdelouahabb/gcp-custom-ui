@@ -2316,6 +2316,9 @@ export function classifyDestructiveAxiosConfig(config) {
       (rawUrl.includes('/quota-guardian/preflight') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/gke-autopsy/analyze') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/build-autopsy/diagnose') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/sql-doctor/diagnose') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/pubsub-dlq/diagnose') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/pubsub-dlq/peek') && String(method || '').toUpperCase() === 'POST') ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&
         ['SEARCH_DATAPLEX_SEMANTIC_CATALOG', 'RUN_SPARK_LOG_RCA_DOCTOR'].includes(
