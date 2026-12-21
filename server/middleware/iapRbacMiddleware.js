@@ -67,7 +67,12 @@ export function isLoopbackIp(rawIp) {
 
 /**
  * Safely base64url-decodes the payload segment of an X-Goog-IAP-JWT-Assertion
- * header for attribution/audit purposes. Never throws on malformed JWTs.
+ * header for attribution/audit purposes. Validates `iss` (when present) and
+ * rejects expired `exp` tokens. Never throws on malformed JWTs.
+ *
+ * Note: Cloud Run deployments behind IAP rely on Google Front End stripping and
+ * verifying IAP headers; add Google IAP JWKS ES256 signature verification if
+ * direct Cloud Run ingress is ever exposed without IAP.
  */
 export function decodeIapJwtClaims(rawJwt) {
   const token = String(rawJwt || '').trim();
@@ -84,14 +89,29 @@ export function decodeIapJwtClaims(rawJwt) {
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       return null;
     }
+
+    const iss = typeof payload.iss === 'string' ? payload.iss.trim() : '';
+    if (iss && iss !== 'https://cloud.google.com/iap') {
+      return null;
+    }
+
+    let exp = null;
+    if (payload.exp !== undefined && payload.exp !== null) {
+      const parsedExp = Number(payload.exp);
+      if (!Number.isFinite(parsedExp) || parsedExp <= Math.floor(Date.now() / 1000)) {
+        return null;
+      }
+      exp = parsedExp;
+    }
+
     return {
       email: typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '',
       sub: typeof payload.sub === 'string' ? payload.sub : '',
       aud: typeof payload.aud === 'string' ? payload.aud : '',
-      iss: typeof payload.iss === 'string' ? payload.iss : '',
+      iss,
       hd: typeof payload.hd === 'string' ? payload.hd : '',
       iat: Number.isFinite(Number(payload.iat)) ? Number(payload.iat) : null,
-      exp: Number.isFinite(Number(payload.exp)) ? Number(payload.exp) : null,
+      exp,
     };
   } catch {
     return null;
@@ -157,7 +177,35 @@ export function resolveOperatorIdentity(req, env = process.env) {
     .replace(IAP_EMAIL_PREFIX_RE, '')
     .trim()
     .toLowerCase();
-  const email = strippedHeaderEmail || jwtClaims?.email || '';
+  const rawEmail = strippedHeaderEmail || jwtClaims?.email || '';
+
+  const hasIapAssertion = Boolean(strippedHeaderEmail || jwtClaims?.email);
+  const iapVerified = isCloudRun
+    ? (iapAudienceConfigured ? Boolean(hasIapAssertion && iapAudienceMatched) : hasIapAssertion)
+    : Boolean(hasIapAssertion);
+
+  // Fail closed on Cloud Run: unverified IAP identity must never elevate roles
+  if (isCloudRun && !iapVerified) {
+    return {
+      email: 'anonymous@unauthenticated',
+      mode: 'CLOUD_RUN_IAP',
+      role: 'VIEWER',
+      iapVerified: false,
+      iapAudienceConfigured,
+      iapAudienceMatched,
+      jwtClaims: jwtClaims
+        ? {
+            sub: jwtClaims.sub,
+            aud: jwtClaims.aud,
+            iss: jwtClaims.iss,
+            hd: jwtClaims.hd,
+            exp: jwtClaims.exp,
+          }
+        : null,
+    };
+  }
+
+  const email = rawEmail;
 
   const admins = parseEmailList(runtimeEnv.RBAC_ADMINS);
   const operators = parseEmailList(runtimeEnv.RBAC_OPERATORS);
@@ -169,11 +217,6 @@ export function resolveOperatorIdentity(req, env = process.env) {
   } else if (email && operators.has(email)) {
     role = 'OPERATOR';
   }
-
-  const hasIapAssertion = Boolean(strippedHeaderEmail || jwtClaims?.email);
-  const iapVerified = isCloudRun
-    ? hasIapAssertion && (!iapAudienceConfigured || iapAudienceMatched || Boolean(strippedHeaderEmail))
-    : Boolean(hasIapAssertion);
 
   return {
     email: email || 'anonymous@unauthenticated',
@@ -196,8 +239,9 @@ export function resolveOperatorIdentity(req, env = process.env) {
 
 /**
  * Express middleware enforcing a minimum RBAC role (VIEWER | OPERATOR | ADMIN).
- * Returns HTTP 403 with code 'RBAC_INSUFFICIENT_ROLE' if the caller's role rank
- * is lower than the required minimum role.
+ * On Cloud Run, rejects unverified IAP identities with HTTP 401 (`IAP_UNVERIFIED`)
+ * before evaluating role rank. Returns HTTP 403 (`RBAC_INSUFFICIENT_ROLE`) if
+ * the caller's role rank is lower than the required minimum role.
  */
 export function requireRole(minRole, { env } = {}) {
   const requiredRole = normalizeRole(minRole, 'VIEWER');
@@ -206,6 +250,14 @@ export function requireRole(minRole, { env } = {}) {
   return function rbacRoleGuard(req, res, next) {
     const identity = resolveOperatorIdentity(req, env || process.env);
     req.operatorIdentity = identity;
+
+    if (identity.mode === 'CLOUD_RUN_IAP' && !identity.iapVerified) {
+      return res.status(401).json({
+        ok: false,
+        error: 'Unverified Cloud Run IAP identity: valid IAP assertion required.',
+        code: 'IAP_UNVERIFIED',
+      });
+    }
 
     const currentRank = ROLE_RANK[identity.role] || 0;
     if (currentRank < requiredRank) {

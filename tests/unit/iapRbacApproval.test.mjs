@@ -79,11 +79,13 @@ test('resolveOperatorIdentity: Cloud Run IAP maps ADMIN / OPERATOR / default VIE
     IAP_AUDIENCE: '/projects/12345/global/backendServices/999',
   };
 
+  const futureExp = Math.floor(Date.now() / 1000) + 3600;
   const jwt = buildUnsignedJwt({
     email: 'alice@corp.example',
     sub: 'accounts.google.com:111',
     aud: '/projects/12345/global/backendServices/999',
     iss: 'https://cloud.google.com/iap',
+    exp: futureExp,
   });
 
   const adminIdentity = resolveOperatorIdentity(
@@ -103,29 +105,157 @@ test('resolveOperatorIdentity: Cloud Run IAP maps ADMIN / OPERATOR / default VIE
   assert.equal(adminIdentity.iapAudienceConfigured, true);
   assert.equal(adminIdentity.iapAudienceMatched, true);
 
+  const bobJwt = buildUnsignedJwt({
+    email: 'bob@corp.example',
+    aud: '/projects/12345/global/backendServices/999',
+    iss: 'https://cloud.google.com/iap',
+    exp: futureExp,
+  });
   const operatorIdentity = resolveOperatorIdentity(
     {
       ip: '10.128.0.6',
       headers: {
         'x-goog-authenticated-user-email': 'accounts.google.com:bob@corp.example',
+        'x-goog-iap-jwt-assertion': bobJwt,
       },
     },
     env
   );
   assert.equal(operatorIdentity.email, 'bob@corp.example');
   assert.equal(operatorIdentity.role, 'OPERATOR');
+  assert.equal(operatorIdentity.iapVerified, true);
 
+  const charlieJwt = buildUnsignedJwt({
+    email: 'charlie@corp.example',
+    aud: '/projects/12345/global/backendServices/999',
+    iss: 'https://cloud.google.com/iap',
+    exp: futureExp,
+  });
   const viewerIdentity = resolveOperatorIdentity(
     {
       ip: '10.128.0.7',
       headers: {
         'x-goog-authenticated-user-email': 'accounts.google.com:charlie@corp.example',
+        'x-goog-iap-jwt-assertion': charlieJwt,
       },
     },
     env
   );
   assert.equal(viewerIdentity.email, 'charlie@corp.example');
   assert.equal(viewerIdentity.role, 'VIEWER');
+  assert.equal(viewerIdentity.iapVerified, true);
+});
+
+test('resolveOperatorIdentity: IAP_AUDIENCE mismatch, missing JWT, wrong iss, or expired exp fails closed to VIEWER + iapVerified=false even with forged admin email header', () => {
+  const env = {
+    K_SERVICE: 'cloudpulse-prod',
+    RBAC_ADMINS: 'alice@corp.example',
+    IAP_AUDIENCE: '/projects/12345/global/backendServices/999',
+  };
+  const futureExp = Math.floor(Date.now() / 1000) + 3600;
+  const pastExp = Math.floor(Date.now() / 1000) - 60;
+
+  // 1. Forged X-Goog-Authenticated-User-Email with NO JWT
+  const noJwt = resolveOperatorIdentity(
+    {
+      ip: '10.128.0.20',
+      headers: {
+        'x-goog-authenticated-user-email': 'accounts.google.com:alice@corp.example',
+      },
+    },
+    env
+  );
+  assert.equal(noJwt.email, 'anonymous@unauthenticated');
+  assert.equal(noJwt.role, 'VIEWER');
+  assert.equal(noJwt.iapVerified, false);
+
+  // 2. Forged header + JWT with wrong audience
+  const wrongAudJwt = buildUnsignedJwt({
+    email: 'alice@corp.example',
+    aud: '/projects/99999/global/backendServices/evil',
+    iss: 'https://cloud.google.com/iap',
+    exp: futureExp,
+  });
+  const wrongAud = resolveOperatorIdentity(
+    {
+      ip: '10.128.0.21',
+      headers: {
+        'x-goog-authenticated-user-email': 'accounts.google.com:alice@corp.example',
+        'x-goog-iap-jwt-assertion': wrongAudJwt,
+      },
+    },
+    env
+  );
+  assert.equal(wrongAud.email, 'anonymous@unauthenticated');
+  assert.equal(wrongAud.role, 'VIEWER');
+  assert.equal(wrongAud.iapVerified, false);
+  assert.equal(wrongAud.iapAudienceMatched, false);
+
+  // 3. Expired JWT
+  const expiredJwt = buildUnsignedJwt({
+    email: 'alice@corp.example',
+    aud: '/projects/12345/global/backendServices/999',
+    iss: 'https://cloud.google.com/iap',
+    exp: pastExp,
+  });
+  const expiredIdentity = resolveOperatorIdentity(
+    {
+      ip: '10.128.0.22',
+      headers: {
+        'x-goog-authenticated-user-email': 'accounts.google.com:alice@corp.example',
+        'x-goog-iap-jwt-assertion': expiredJwt,
+      },
+    },
+    env
+  );
+  assert.equal(expiredIdentity.email, 'anonymous@unauthenticated');
+  assert.equal(expiredIdentity.role, 'VIEWER');
+  assert.equal(expiredIdentity.iapVerified, false);
+
+  // 4. Wrong issuer JWT
+  const wrongIssJwt = buildUnsignedJwt({
+    email: 'alice@corp.example',
+    aud: '/projects/12345/global/backendServices/999',
+    iss: 'https://evil.example.com',
+    exp: futureExp,
+  });
+  const wrongIssIdentity = resolveOperatorIdentity(
+    {
+      ip: '10.128.0.23',
+      headers: {
+        'x-goog-authenticated-user-email': 'accounts.google.com:alice@corp.example',
+        'x-goog-iap-jwt-assertion': wrongIssJwt,
+      },
+    },
+    env
+  );
+  assert.equal(wrongIssIdentity.email, 'anonymous@unauthenticated');
+  assert.equal(wrongIssIdentity.role, 'VIEWER');
+  assert.equal(wrongIssIdentity.iapVerified, false);
+});
+
+test('requireRole: returns 401 IAP_UNVERIFIED when !iapVerified on Cloud Run', () => {
+  const env = {
+    K_SERVICE: 'cloudpulse-prod',
+    RBAC_ADMINS: 'alice@corp.example',
+    IAP_AUDIENCE: '/projects/12345/global/backendServices/999',
+  };
+
+  const forgedReq = {
+    ip: '10.0.0.99',
+    headers: {
+      'x-goog-authenticated-user-email': 'accounts.google.com:alice@corp.example',
+    },
+  };
+  const res = createMockRes();
+  let nextCalled = false;
+  requireRole('VIEWER', { env })(forgedReq, res, () => {
+    nextCalled = true;
+  });
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 401);
+  assert.equal(res.body.ok, false);
+  assert.equal(res.body.code, 'IAP_UNVERIFIED');
 });
 
 test('requireRole: blocks VIEWER with 403 RBAC_INSUFFICIENT_ROLE on OPERATOR/ADMIN routes and allows sufficient roles', () => {

@@ -29,9 +29,11 @@ export function buildIapDeploymentSnippet({
 } = {}) {
   return [
     '# 1. Deploy CloudPulse privately on Cloud Run (no unauthenticated access)',
+    '# Note: --max-instances=1 keeps the local-file approval queue consistent (use Firestore/GCS for multi-instance).',
     `gcloud run deploy ${serviceName} \\`,
     '  --source . \\',
     `  --region ${region} \\`,
+    '  --max-instances=1 \\',
     '  --no-allow-unauthenticated \\',
     `  --set-env-vars "RBAC_ADMINS=${admins},RBAC_OPERATORS=${operators},RBAC_DEFAULT_ROLE=VIEWER"`,
     '',
@@ -62,11 +64,20 @@ function summarizeCounts(approvals) {
 }
 
 export function registerApprovalQueueRoutes(app, { resolveRequestAuth } = {}) {
-  async function requireCloudRunAuth(req, res) {
-    if (!process.env.K_SERVICE) return true;
+  async function requireCloudRunAuth(req, res, { requireIapVerified = false } = {}) {
     const identity = resolveOperatorIdentity(req);
+    const isCloudRun = Boolean(process.env.K_SERVICE) || identity.mode === 'CLOUD_RUN_IAP';
+    if (!isCloudRun) return true;
     if (identity.iapVerified && identity.email !== 'anonymous@unauthenticated') {
       return true;
+    }
+    if (requireIapVerified) {
+      res.status(401).json({
+        ok: false,
+        error: 'Verified Cloud Run IAP identity required for approval mutations.',
+        code: 'IAP_UNVERIFIED',
+      });
+      return false;
     }
     if (typeof resolveRequestAuth === 'function') {
       try {
@@ -93,7 +104,7 @@ export function registerApprovalQueueRoutes(app, { resolveRequestAuth } = {}) {
       identity,
       capabilities,
       roleRank: ROLE_RANK,
-      twoPersonEnforced: Boolean(process.env.K_SERVICE),
+      twoPersonEnforced: identity.mode !== 'LOCAL_SINGLE_OPERATOR',
       iapDeploymentSnippet: buildIapDeploymentSnippet(),
     });
   });
@@ -111,17 +122,28 @@ export function registerApprovalQueueRoutes(app, { resolveRequestAuth } = {}) {
         });
       }
 
+      const identity = resolveOperatorIdentity(req);
+      const canSeeApprovalTokens = (ROLE_RANK[identity.role] || 0) >= ROLE_RANK.ADMIN;
+
       const allForProject = listApprovals({ projectId });
-      const approvals =
+      const filtered =
         status && status !== 'ALL'
           ? allForProject.filter((item) => item.status === status)
           : allForProject;
+
+      // Never leak active single-use approval tokens to VIEWER/OPERATOR callers
+      const approvals = canSeeApprovalTokens
+        ? filtered
+        : filtered.map((item) => ({
+            ...item,
+            approvalToken: null,
+          }));
 
       return res.json({
         ok: true,
         approvals,
         counts: summarizeCounts(allForProject),
-        identity: resolveOperatorIdentity(req),
+        identity,
       });
     } catch (err) {
       return res.status(500).json({
@@ -133,10 +155,11 @@ export function registerApprovalQueueRoutes(app, { resolveRequestAuth } = {}) {
 
   // 3. Create a new high-blast-radius 2-person approval request
   app.post('/api/governance/approvals', async (req, res) => {
-    if (!(await requireCloudRunAuth(req, res))) return;
+    if (!(await requireCloudRunAuth(req, res, { requireIapVerified: true }))) return;
     try {
       const identity = resolveOperatorIdentity(req);
-      if (process.env.K_SERVICE && (ROLE_RANK[identity.role] || 0) < ROLE_RANK.OPERATOR) {
+      const isLocalSingleOperator = identity.mode === 'LOCAL_SINGLE_OPERATOR';
+      if (!isLocalSingleOperator && (ROLE_RANK[identity.role] || 0) < ROLE_RANK.OPERATOR) {
         return res.status(403).json({
           ok: false,
           error: `Insufficient RBAC role: requires OPERATOR to submit change requests, current role is ${identity.role}.`,
@@ -158,10 +181,10 @@ export function registerApprovalQueueRoutes(app, { resolveRequestAuth } = {}) {
         meta = undefined,
       } = req.body || {};
 
-      // On Cloud Run, always bind requestedBy to the authenticated IAP identity.
-      const effectiveRequester = process.env.K_SERVICE
-        ? identity.email
-        : String(requestedBy || '').trim() || identity.email;
+      // Only allow body requestedBy overrides in single-operator local loopback mode.
+      const effectiveRequester = isLocalSingleOperator
+        ? String(requestedBy || '').trim() || identity.email
+        : identity.email;
 
       const approval = createApprovalRequest({
         projectId,
@@ -187,7 +210,7 @@ export function registerApprovalQueueRoutes(app, { resolveRequestAuth } = {}) {
 
   // 4. Decide (APPROVE / REJECT) a pending approval request
   app.post('/api/governance/approvals/:id/decide', async (req, res) => {
-    if (!(await requireCloudRunAuth(req, res))) return;
+    if (!(await requireCloudRunAuth(req, res, { requireIapVerified: true }))) return;
     try {
       const id = String(req.params?.id || '').trim();
       if (!APPROVAL_ID_RE.test(id)) {
@@ -199,7 +222,8 @@ export function registerApprovalQueueRoutes(app, { resolveRequestAuth } = {}) {
       }
 
       const identity = resolveOperatorIdentity(req);
-      if (process.env.K_SERVICE && (ROLE_RANK[identity.role] || 0) < ROLE_RANK.ADMIN) {
+      const isLocalSingleOperator = identity.mode === 'LOCAL_SINGLE_OPERATOR';
+      if (!isLocalSingleOperator && (ROLE_RANK[identity.role] || 0) < ROLE_RANK.ADMIN) {
         return res.status(403).json({
           ok: false,
           error: `Insufficient RBAC role: requires ADMIN to decide approvals, current role is ${identity.role}.`,
@@ -216,13 +240,15 @@ export function registerApprovalQueueRoutes(app, { resolveRequestAuth } = {}) {
         enforceTwoPerson = true,
       } = req.body || {};
 
-      // On Cloud Run multi-user mode, always enforce 2-person separation of duties
-      // and bind decidedBy strictly to the authenticated IAP identity.
-      const isMultiUser = Boolean(process.env.K_SERVICE);
-      const effectiveDecidedBy = isMultiUser
-        ? identity.email
-        : String(decidedBy || '').trim() || identity.email;
-      const effectiveEnforceTwoPerson = isMultiUser ? true : enforceTwoPerson !== false;
+      // Gate body overrides strictly to local single-operator loopback mode;
+      // in Cloud Run IAP or non-loopback mode, enforce 2-person separation of duties
+      // and bind decidedBy strictly to the server-resolved identity.
+      const effectiveDecidedBy = isLocalSingleOperator
+        ? String(decidedBy || '').trim() || identity.email
+        : identity.email;
+      const effectiveEnforceTwoPerson = isLocalSingleOperator
+        ? enforceTwoPerson !== false
+        : true;
 
       const approval = decideApproval(id, {
         decision,

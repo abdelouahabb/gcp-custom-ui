@@ -2612,6 +2612,7 @@ export default function GlobalInnovationHoverExplainer() {
   const activeTargetRef = useRef(null);
   const lastClosedAtRef = useRef(0);
   const isOpenRef = useRef(false);
+  const hoverSeqRef = useRef(0);
 
   useEffect(() => {
     const HOVER_SELECTOR =
@@ -2624,6 +2625,7 @@ export default function GlobalInnovationHoverExplainer() {
     const WARM_WINDOW_MS = 300;
 
     const closeHover = () => {
+      hoverSeqRef.current += 1;
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
@@ -2646,6 +2648,7 @@ export default function GlobalInnovationHoverExplainer() {
       // Moving between child nodes inside the same target shouldn't reset the intent timer
       if (activeTargetRef.current === target) return;
       activeTargetRef.current = target;
+      const seq = ++hoverSeqRef.current;
 
       // Preserve and suppress native browser title so it doesn't overlap our custom popover
       const nativeTitle = target.getAttribute('title');
@@ -2670,11 +2673,16 @@ export default function GlobalInnovationHoverExplainer() {
         .catch(() => null);
 
       timerRef.current = setTimeout(async () => {
-        // Verify the pointer is still resting on the same target
-        if (activeTargetRef.current !== target || !target.isConnected) return;
+        // Verify this hover sequence is still current and pointer is still resting on target
+        if (hoverSeqRef.current !== seq || activeTargetRef.current !== target || !target.isConnected) {
+          return;
+        }
         const info = await infoPromise;
-        if (!info || activeTargetRef.current !== target || !target.isConnected) {
-          if (activeTargetRef.current === target) closeHover();
+        if (hoverSeqRef.current !== seq || activeTargetRef.current !== target || !target.isConnected) {
+          return;
+        }
+        if (!info) {
+          closeHover();
           return;
         }
         const freshRect = target.getBoundingClientRect();
@@ -2708,6 +2716,7 @@ export default function GlobalInnovationHoverExplainer() {
       if (!related) {
         closeHover();
       } else if (related !== activeTargetRef.current) {
+        hoverSeqRef.current += 1;
         if (timerRef.current) clearTimeout(timerRef.current);
         if (isOpenRef.current) {
           lastClosedAtRef.current = Date.now();
@@ -2740,6 +2749,8 @@ export default function GlobalInnovationHoverExplainer() {
     window.addEventListener('keydown', handleDismiss, true);
 
     return () => {
+      hoverSeqRef.current += 1;
+      activeTargetRef.current = null;
       if (timerRef.current) clearTimeout(timerRef.current);
       document.removeEventListener('mouseover', handleMouseOver, true);
       document.removeEventListener('mouseout', handleMouseOut, true);

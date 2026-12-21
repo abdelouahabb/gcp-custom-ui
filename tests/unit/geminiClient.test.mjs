@@ -137,7 +137,7 @@ test('invokeGemini4: routes to Vertex AI with global & regional URLs, bearer tok
   assert.equal(sentBody.generationConfig.maxOutputTokens, 512);
 });
 
-test('invokeGemini4: routes to AI Studio when preferredProvider=API_KEY and falls back cleanly when preferred credentials are absent', async () => {
+test('invokeGemini4: routes to AI Studio via x-goog-api-key header, only falls back on AUTO, and scrubs API keys from errors', async () => {
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push({ url, init });
@@ -146,7 +146,7 @@ test('invokeGemini4: routes to AI Studio when preferredProvider=API_KEY and fall
     });
   };
 
-  // 1. Direct AI Studio route
+  // 1. Direct AI Studio route sends x-goog-api-key header (never ?key= in URL)
   const apiKeyRes = await invokeGemini4({
     prompt: 'Check status',
     model: 'gemini-2.0-flash', // legacy model should normalize to gemini-4-neon
@@ -163,14 +163,29 @@ test('invokeGemini4: routes to AI Studio when preferredProvider=API_KEY and fall
   assert.deepEqual(apiKeyRes.json, { status: 'ok' });
   assert.equal(
     calls[0].url,
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:generateContent?key=AIza-test-key'
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:generateContent'
   );
+  assert.equal(calls[0].init.headers['x-goog-api-key'], 'AIza-test-key');
 
-  // 2. Fallback from API_KEY to VERTEX_AI when apiKey is missing
-  const fallbackRes = await invokeGemini4({
-    prompt: 'Check fallback',
+  // 2. Explicit API_KEY must NOT silently fall back to VERTEX_AI when apiKey is missing
+  const noFallbackRes = await invokeGemini4({
+    prompt: 'No silent fallback',
     model: 'gemini-4-carbon',
     preferredProvider: 'API_KEY',
+    apiKey: '',
+    projectId: 'proj-1',
+    location: 'us-central1',
+    accessToken: 'ya29.vertex-token',
+    fetchImpl,
+  });
+  assert.equal(noFallbackRes.ok, false);
+  assert.equal(noFallbackRes.provider, null);
+
+  // 3. AUTO falls back cleanly to VERTEX_AI when apiKey is missing
+  const fallbackRes = await invokeGemini4({
+    prompt: 'Check AUTO fallback',
+    model: 'gemini-4-carbon',
+    preferredProvider: 'AUTO',
     apiKey: '',
     projectId: 'proj-1',
     location: 'us-central1',
@@ -185,6 +200,22 @@ test('invokeGemini4: routes to AI Studio when preferredProvider=API_KEY and fall
     calls[1].url,
     'https://us-central1-aiplatform.googleapis.com/v1/projects/proj-1/locations/us-central1/publishers/google/models/gemini-4-carbon:generateContent'
   );
+
+  // 4. API key is scrubbed from returned error strings
+  const leakyFetch = async () =>
+    makeJsonResponse('Request failed for https://example.com?key=AIzaSecretLeak999 and AIzaSecretLeak999', {
+      status: 400,
+    });
+  const scrubbedRes = await invokeGemini4({
+    prompt: 'Test scrubbing',
+    preferredProvider: 'API_KEY',
+    apiKey: 'AIzaSecretLeak999',
+    fetchImpl: leakyFetch,
+    retryOptions: { maxRetries: 0 },
+  });
+  assert.equal(scrubbedRes.ok, false);
+  assert.ok(!scrubbedRes.error.includes('AIzaSecretLeak999'));
+  assert.match(scrubbedRes.error, /\[REDACTED_API_KEY\]/);
 });
 
 test('invokeGemini4: retries transient HTTP 429 / 503 with backoff and succeeds', async () => {

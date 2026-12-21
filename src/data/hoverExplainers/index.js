@@ -93,11 +93,19 @@ async function ensurePartLoaded(partName) {
   await pending;
 }
 
+function hasGuideEntry(featureId) {
+  return (
+    typeof featureId === 'string' &&
+    featureId.length > 0 &&
+    Object.prototype.hasOwnProperty.call(INNOVATION_FEATURE_GUIDE, featureId)
+  );
+}
+
 /**
  * Synchronous cache lookup (returns entry if its shard is already loaded).
  */
 export function getCachedHoverExplainer(featureId) {
-  if (!featureId) return null;
+  if (!hasGuideEntry(featureId)) return null;
   return INNOVATION_FEATURE_GUIDE[featureId] || null;
 }
 
@@ -107,18 +115,18 @@ export function getCachedHoverExplainer(featureId) {
  * falling back to any remaining unloaded shards.
  */
 export async function loadHoverExplainer(featureId) {
-  if (!featureId) return null;
-  if (INNOVATION_FEATURE_GUIDE[featureId]) {
+  if (!featureId || typeof featureId !== 'string') return null;
+  if (hasGuideEntry(featureId)) {
     return INNOVATION_FEATURE_GUIDE[featureId];
   }
   for (const partName of getPreferredPartOrder(featureId)) {
     if (loadedParts.has(partName)) continue;
     await ensurePartLoaded(partName);
-    if (INNOVATION_FEATURE_GUIDE[featureId]) {
+    if (hasGuideEntry(featureId)) {
       return INNOVATION_FEATURE_GUIDE[featureId];
     }
   }
-  return INNOVATION_FEATURE_GUIDE[featureId] || null;
+  return hasGuideEntry(featureId) ? INNOVATION_FEATURE_GUIDE[featureId] : null;
 }
 
 /**

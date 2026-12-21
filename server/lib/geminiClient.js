@@ -91,10 +91,22 @@ function buildVertexUrl(projectId, location, model) {
   )}/publishers/google/models/${encodeURIComponent(model)}:generateContent`;
 }
 
-function buildAiStudioUrl(model, apiKey) {
+function buildAiStudioUrl(model) {
   return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  )}:generateContent`;
+}
+
+function scrubApiKeyFromError(text, apiKey) {
+  let out = String(text || '');
+  if (apiKey) {
+    out = out.split(apiKey).join('[REDACTED_API_KEY]');
+    const encoded = encodeURIComponent(apiKey);
+    if (encoded && encoded !== apiKey) {
+      out = out.split(encoded).join('[REDACTED_API_KEY]');
+    }
+  }
+  return out.replace(/([?&]key=)[^&\s"']+/gi, '$1[REDACTED_API_KEY]');
 }
 
 function resolveProviderPlan({ preferredProvider, hasApiKey, hasVertex }) {
@@ -108,14 +120,10 @@ function resolveProviderPlan({ preferredProvider, hasApiKey, hasVertex }) {
   }
 
   if (pref === 'API_KEY' || pref === 'AI_STUDIO') {
-    if (hasApiKey) return ['API_KEY'];
-    if (hasVertex) return ['VERTEX_AI'];
-    return [];
+    return hasApiKey ? ['API_KEY'] : [];
   }
 
-  if (hasVertex) return ['VERTEX_AI'];
-  if (hasApiKey) return ['API_KEY'];
-  return [];
+  return hasVertex ? ['VERTEX_AI'] : [];
 }
 
 /**
@@ -229,10 +237,13 @@ export async function invokeGemini4({
     lastProvider = provider;
     const isApiKey = provider === 'API_KEY';
     const url = isApiKey
-      ? buildAiStudioUrl(resolvedModel, cleanApiKey)
+      ? buildAiStudioUrl(resolvedModel)
       : buildVertexUrl(cleanProject, location, resolvedModel);
     const headers = isApiKey
-      ? { 'Content-Type': 'application/json' }
+      ? {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': cleanApiKey,
+        }
       : {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${cleanToken}`,
@@ -250,12 +261,13 @@ export async function invokeGemini4({
           });
 
           if (!resp.ok) {
-            const errBody =
+            const rawErrBody =
               typeof resp.text === 'function'
                 ? await resp.text().catch(() => '')
                 : '';
+            const safeErrBody = scrubApiKeyFromError(rawErrBody, cleanApiKey);
             const httpErr = new Error(
-              `Gemini 4 ${provider} HTTP ${resp.status}${errBody ? `: ${errBody.slice(0, 240)}` : ''}`
+              `Gemini 4 ${provider} HTTP ${resp.status}${safeErrBody ? `: ${safeErrBody.slice(0, 240)}` : ''}`
             );
             httpErr.status = resp.status;
             httpErr.headers = resp.headers;
@@ -292,7 +304,10 @@ export async function invokeGemini4({
         error: null,
       };
     } catch (err) {
-      lastError = err?.message || `Gemini 4 ${provider} request failed.`;
+      lastError = scrubApiKeyFromError(
+        err?.message || `Gemini 4 ${provider} request failed.`,
+        cleanApiKey
+      );
     }
   }
 
@@ -302,6 +317,6 @@ export async function invokeGemini4({
     json: null,
     model: resolvedModel,
     provider: lastProvider,
-    error: lastError,
+    error: scrubApiKeyFromError(lastError, cleanApiKey),
   };
 }

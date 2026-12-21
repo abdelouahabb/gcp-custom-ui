@@ -22,6 +22,8 @@ export const DEFAULT_STORE_PATH = path.join(
   'approval-queue.json'
 );
 export const MAX_APPROVALS = 200;
+export const MAX_META_KEYS = 32;
+export const MAX_META_BYTES = 8 * 1024; // 8 KB
 export const APPROVAL_ID_RE = /^apr-[a-zA-Z0-9_-]{4,64}$/;
 export const APPROVAL_TOKEN_TTL_MS = 15 * 60 * 1000; // 15 minutes
 export const VALID_STATUSES = Object.freeze(['PENDING', 'APPROVED', 'REJECTED']);
@@ -46,14 +48,53 @@ function resolveStorePath(options = {}) {
 
 function sanitizeString(value, maxLen = 1000) {
   if (value === null || value === undefined) return '';
-  const trimmed = String(value).trim();
-  const capped = trimmed.length > maxLen ? `${trimmed.slice(0, maxLen)}...` : trimmed;
-  return capped
+  const redacted = String(value)
+    .trim()
     .replace(INLINE_PEM_RE, '[REDACTED_PEM]')
     .replace(INLINE_BEARER_RE, 'Bearer [REDACTED]')
     .replace(INLINE_JWT_RE, '[REDACTED_JWT]')
     .replace(INLINE_GCP_TOKEN_RE, '[REDACTED_TOKEN]')
     .replace(INLINE_API_KEY_RE, '[REDACTED_API_KEY]');
+  return redacted.length > maxLen ? `${redacted.slice(0, maxLen)}...` : redacted;
+}
+
+function sanitizeMeta(rawMeta) {
+  if (!rawMeta || typeof rawMeta !== 'object' || Array.isArray(rawMeta)) {
+    return undefined;
+  }
+  const sanitized = sanitizePayload(rawMeta);
+  const entries = Object.entries(sanitized);
+  const out = {};
+  let truncated = false;
+
+  for (const [k, v] of entries) {
+    if (Object.keys(out).length >= MAX_META_KEYS) {
+      truncated = true;
+      break;
+    }
+    const candidate = { ...out, [k]: v };
+    if (Buffer.byteLength(JSON.stringify(candidate), 'utf8') > MAX_META_BYTES) {
+      truncated = true;
+      continue;
+    }
+    out[k] = v;
+  }
+
+  if (truncated) {
+    const withFlag = { ...out, _truncated: true };
+    if (Buffer.byteLength(JSON.stringify(withFlag), 'utf8') <= MAX_META_BYTES) {
+      return withFlag;
+    }
+  }
+  return out;
+}
+
+function timingSafeStringEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 function sanitizePayload(payload) {
@@ -177,8 +218,8 @@ export function createApprovalRequest(
     reason,
     requestedBy,
     blastRadius,
-    ...(meta && typeof meta === 'object' ? { meta } : {}),
   });
+  const sanitizedMeta = sanitizeMeta(meta);
 
   const cleanActionType = sanitizeString(redactedInput.actionType, 120);
   const cleanResource = sanitizeString(redactedInput.resource, 256);
@@ -216,7 +257,7 @@ export function createApprovalRequest(
     approvalToken: null,
     approvalTokenExpiresAt: null,
     approvalTokenConsumedAt: null,
-    ...(redactedInput.meta ? { meta: redactedInput.meta } : {}),
+    ...(sanitizedMeta ? { meta: sanitizedMeta } : {}),
   };
 
   const storePath = resolveStorePath(options);
@@ -324,7 +365,7 @@ export function consumeApprovalToken(token, options = {}) {
   const storePath = resolveStorePath(options);
   const items = readQueueFile(storePath);
   const idx = items.findIndex(
-    (entry) => entry.approvalToken && entry.approvalToken === cleanToken
+    (entry) => entry.approvalToken && timingSafeStringEqual(entry.approvalToken, cleanToken)
   );
 
   if (idx === -1) {
