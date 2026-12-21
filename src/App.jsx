@@ -69,6 +69,8 @@ import {
   Compass,
   Maximize2,
   Hammer,
+  ClipboardList,
+  Building2,
 } from 'lucide-react';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import {
@@ -310,6 +312,12 @@ const PubSubDlqWorkbenchStudio = lazy(() =>
 const GlobalResourceInspectorDrawer = lazy(() =>
   import('./components/GlobalResourceInspectorDrawer')
 );
+const IncidentCaseDrawer = lazy(() =>
+  import('./components/IncidentCaseDrawer')
+);
+const OrgFinOpsAndPolicyStudio = lazy(() =>
+  import('./components/OrgFinOpsAndPolicyStudio')
+);
 import {
   GcpLogoIcon,
   GcpComputeEngineIcon,
@@ -457,6 +465,7 @@ const ROLE_LENS_STUDIO_SETS = {
     'CLOUD_SOC',
     'SOVEREIGN_STUDIO',
     'FINOPS',
+    'ORG_GOVERNANCE',
     'VPC_NETWORKS',
     'LOGS_SHELL',
     'CLOUD_NEXUS',
@@ -3393,6 +3402,13 @@ function CloudPulseCockpit() {
       icon: GcpBillingIcon,
     },
     {
+      id: 'ORG_GOVERNANCE',
+      group: 'OPS_DOCS',
+      label: 'Org FinOps & Policy',
+      tip: 'Org Policy v2 Inheritance Rollup, Cloud Resource Manager Ancestry Guardrails & Multi-Project BigQuery Billing Export Rollup',
+      icon: Building2,
+    },
+    {
       id: 'LOGS_SHELL',
       group: 'OPS_DOCS',
       label: 'Logs',
@@ -3747,6 +3763,21 @@ function CloudPulseCockpit() {
                 projects={contextData.projects}
                 selectedProjectId={selectedProjectId}
               />
+
+              {/* Incident Investigation Case Drawer Trigger */}
+              <button
+                type="button"
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent('cloudpulse:open-incident-drawer')
+                  )
+                }
+                title="Open Incident Investigation Case Timeline & GDE-Redacted Snapshots"
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 h-8 text-[11px] font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#151a25] dark:hover:bg-[#1e2636] text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-[#262e42]"
+              >
+                <ClipboardList className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Incidents</span>
+              </button>
 
               {/* Progressive Disclosure Toggle for Secondary Cockpit Tools & Telemetry */}
               <button
@@ -6095,6 +6126,15 @@ function CloudPulseCockpit() {
                 />
               )}
 
+              {activeTab === 'ORG_GOVERNANCE' && (
+                <OrgFinOpsAndPolicyStudio
+                  projectId={selectedProjectId}
+                  onRunInShell={handleRunInShell}
+                  onShowToast={showToast}
+                  onShowError={setErrorBanner}
+                />
+              )}
+
               {activeTab === 'WAVE9_STUDIO' && (
                 <div className="space-y-4">
                   <CollapsibleArchitecturePipelineBar
@@ -7840,6 +7880,7 @@ function CloudPulseCockpit() {
             handleNavigateStudioTab(tab, sub, null, { skipConfirm: true })
           }
         />
+        <IncidentCaseDrawer projectId={selectedProjectId} />
         <GlobalInnovationHoverExplainer />
       </Suspense>
     </div>

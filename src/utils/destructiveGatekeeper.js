@@ -37,6 +37,29 @@ export function classifyDestructiveAxiosConfig(config) {
 
   // 1. All HTTP DELETE requests
   if (method === 'delete') {
+    // Local Incident Investigation Case deletion (/api/incident-cases/:caseId)
+    const incidentCaseDelMatch = rawUrl.match(/\/api\/incident-cases\/([^/?]+)/);
+    if (incidentCaseDelMatch) {
+      const caseId = decodeURIComponent(incidentCaseDelMatch[1]);
+      return {
+        title: `Delete Local Incident Investigation Case "${caseId}"?`,
+        headerBadge: 'Incident Case Deletion Gatekeeper',
+        targetLabel: 'Target Local Incident Case Record',
+        resourceKind: 'Local Incident Investigation Case (.cloudpulse-logs/incident-cases.json)',
+        targetName: caseId,
+        location: 'Local Workspace',
+        projectId,
+        method: 'DELETE CASE',
+        endpoint: rawUrl,
+        confirmLabel: `Confirm & Delete Case "${caseId}"`,
+        cancelToast: `Deletion of incident case "${caseId}" cancelled.`,
+        laymanSummary: `In Plain English: Permanently deletes local incident investigation case "${caseId}" and its pinned timeline evidence from your local CloudPulse workspace ledger. No Google Cloud resources are modified or deleted.`,
+        whatHappensNext: `1. Calls DELETE /api/incident-cases/${caseId} with verified confirmation.\n2. Removes the case and its pinned timeline entries from .cloudpulse-logs/incident-cases.json.\n3. Leaves all live Google Cloud infrastructure 100% untouched.`,
+        costWarning: `ZERO CLOUD COST IMPACT ($0.00): Deleting a local incident case only updates your local workspace file.`,
+        impactWarning: `Permanently removes incident case "${caseId}" and its pinned timeline evidence from local storage. Export a Markdown/JSON snapshot first if you need a copy.`,
+      };
+    }
+
     // Cloud Run v2 Batch Job delete (/cloudrun/jobs/:region/:jobName)
     const runJobMatch = rawUrl.match(/\/cloudrun\/jobs\/([^/]+)\/([^/?]+)/);
     if (runJobMatch) {
@@ -2319,6 +2342,8 @@ export function classifyDestructiveAxiosConfig(config) {
       (rawUrl.includes('/sql-doctor/diagnose') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/pubsub-dlq/diagnose') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/pubsub-dlq/peek') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/org-governance/billing-export') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/api/incident-cases') && ['POST', 'PATCH'].includes(String(method || '').toUpperCase())) ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&
         ['SEARCH_DATAPLEX_SEMANTIC_CATALOG', 'RUN_SPARK_LOG_RCA_DOCTOR'].includes(

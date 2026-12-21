@@ -42,6 +42,8 @@ import { registerSqlDoctorRoutes } from './sqlDoctorRoutes.js';
 import { registerPubSubDlqRoutes } from './pubsubDlqRoutes.js';
 import { registerGovernanceArchitectRoutes } from './governanceArchitectRoutes.js';
 import { registerPipelineGlueRoutes } from './pipelineGlueRoutes.js';
+import { registerIncidentCaseRoutes } from './incidentCaseRoutes.js';
+import { registerOrgGovernanceRoutes } from './orgGovernanceRoutes.js';
 import {
   isAllowedOrigin,
   assertSafeOutboundUrl,
@@ -100330,6 +100332,13 @@ registerPubSubDlqRoutes(app, {
   resolveRequestAuth,
   gcpFetch,
   decryptApiKeyFromMemory,
+});
+registerIncidentCaseRoutes(app, {
+  resolveRequestAuth,
+});
+registerOrgGovernanceRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
 });
 
 app.get('/api/health', (_req, res) => {

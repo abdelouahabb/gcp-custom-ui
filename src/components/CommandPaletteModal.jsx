@@ -3,7 +3,7 @@ import axios from 'axios';
 import {
   Search, Mic, MicOff, Terminal, Rocket, Server, Moon, Sun, ShieldAlert, ShieldCheck,
   FileCode, Network, DollarSign, Zap, Sparkles, X, ArrowRight, CheckCircle2,
-  Loader2, PowerOff, Key, Database, Globe, Cpu, Hammer, Inbox
+  Loader2, PowerOff, Key, Database, Globe, Cpu, Hammer, Inbox, Building2, ClipboardList
 } from 'lucide-react';
 
 export default function CommandPaletteModal({
@@ -326,6 +326,34 @@ export default function CommandPaletteModal({
         run: () => {
           onSelectTab('PUBSUB_DLQ_WORKBENCH');
           onClose();
+        },
+      },
+      {
+        id: 'm4-org-finops-policy-rollup',
+        category: 'Governance, FinOps & Incidents',
+        title: 'Open Org FinOps & Policy Rollup (/org-governance)',
+        subtitle: 'Inspect live Org Policy v2 inheritance, Cloud Resource Manager ancestry guardrails & multi-project BigQuery Billing Export rollups',
+        keywords: 'org governance policy v2 ancestry constraints bigquery billing export rollup finops multi-project cud sud',
+        badge: 'ORG GOVERNANCE',
+        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+        icon: Building2,
+        run: () => {
+          onSelectTab('ORG_GOVERNANCE');
+          onClose();
+        },
+      },
+      {
+        id: 'm4-open-incident-case-drawer',
+        category: 'Governance, FinOps & Incidents',
+        title: 'Open Incident Investigation Case Drawer',
+        subtitle: 'Review pinned incident timelines, root-cause notes & export GDE-redacted shareable incident snapshots (Markdown / JSON)',
+        keywords: 'incident case drawer timeline evidence pin gde redacted snapshot postmortem sev-1 sev-2',
+        badge: 'INCIDENTS',
+        badgeColor: 'text-red-700 dark:text-red-300 bg-red-500/15 border-red-500/30',
+        icon: ClipboardList,
+        run: () => {
+          onClose();
+          window.dispatchEvent(new CustomEvent('cloudpulse:open-incident-drawer'));
         },
       },
       ...(liveResources || []).map((lr) => ({

@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   FileWarning,
   Users,
+  BookmarkPlus,
 } from 'lucide-react';
 
 function getStatusPillClasses(status) {
@@ -198,6 +199,7 @@ export default function GlobalResourceInspectorDrawer({
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
   const [copiedName, setCopiedName] = useState(false);
+  const [pinnedIncident, setPinnedIncident] = useState(false);
   const abortRef = useRef(null);
 
   const fetchInspection = useCallback(async (resourceTarget) => {
@@ -271,6 +273,7 @@ export default function GlobalResourceInspectorDrawer({
       setData(null);
       setError('');
       setCopiedName(false);
+      setPinnedIncident(false);
       setOpen(true);
       fetchInspection(normalized);
     };
@@ -297,6 +300,33 @@ export default function GlobalResourceInspectorDrawer({
     navigator.clipboard?.writeText(target.name).catch(() => {});
     setCopiedName(true);
     setTimeout(() => setCopiedName(false), 1800);
+  };
+
+  const handlePinToIncident = () => {
+    if (!target?.name) return;
+    const logs = Array.isArray(data?.recentErrorLogs) ? data.recentErrorLogs : [];
+    const deniedCount = logs.filter((l) => l.isPermissionDenied).length;
+    const summaryText = logs.length
+      ? `${logs.length} recent error/warning log(s) detected on ${target.type} ${target.name} (${target.location}).${
+          deniedCount ? ` Includes ${deniedCount} IAM 403 denial(s).` : ''
+        }`
+      : `Inspected live ${target.type} ${target.name} (${target.location}, status: ${
+          target.status || 'ACTIVE'
+        }).`;
+    window.dispatchEvent(
+      new CustomEvent('cloudpulse:pin-incident-evidence', {
+        detail: {
+          projectId: target.projectId || activeProjectId,
+          sourceStudio: 'RESOURCE_XRAY',
+          title: `${target.type}: ${target.name}`,
+          severity: logs.length ? 'HIGH' : 'INFO',
+          summary: summaryText,
+          resource: target.name,
+        },
+      })
+    );
+    setPinnedIncident(true);
+    setTimeout(() => setPinnedIncident(false), 2000);
   };
 
   const handleDebug403InIam = (logEntry) => {
@@ -431,6 +461,24 @@ export default function GlobalResourceInspectorDrawer({
                     <>
                       <Copy className="w-3.5 h-3.5" />
                       <span>Copy</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePinToIncident}
+                  title="Pin this resource and its telemetry to an Incident Investigation Case"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#1a2130] text-zinc-700 dark:text-zinc-200 hover:border-amber-500/60 hover:bg-amber-500/10 transition-colors shrink-0 cursor-pointer"
+                >
+                  {pinnedIncident ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span>Pinned</span>
+                    </>
+                  ) : (
+                    <>
+                      <BookmarkPlus className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                      <span>Pin to Incident</span>
                     </>
                   )}
                 </button>
