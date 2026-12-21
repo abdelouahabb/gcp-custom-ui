@@ -10,8 +10,16 @@ import { Info, ShieldCheck, Terminal, Sparkles, CheckCircle2 } from 'lucide-reac
  *   4. gcpApis: Exact Google Cloud APIs, MCP servers, or CLI primitives used under the hood
  *   5. safetyMode: 'READ_ONLY' | 'LIVE_MUTATION' | 'SIMULATION'
  */
-import { INNOVATION_FEATURE_GUIDE } from "../data/hoverExplainers/index.js";
-export { INNOVATION_FEATURE_GUIDE };
+import {
+  INNOVATION_FEATURE_GUIDE,
+  getCachedHoverExplainer,
+  loadHoverExplainer,
+} from "../data/hoverExplainers/index.js";
+export { INNOVATION_FEATURE_GUIDE, loadHoverExplainer };
+
+function lookupGuideEntry(featureId) {
+  return getCachedHoverExplainer(featureId) || { __deferredFeatureId: featureId };
+}
 
 /**
  * Extracts contextual domain clues (nearest section/card heading and nearby CLI/API code snippet)
@@ -1498,43 +1506,43 @@ function matchSpecificButtonInLaymanTerms(
     codeSnippet.includes('_EMULATOR_HOST');
 
   if (labelLower === 'start emulator' || labelLower === 'start selected emulator') {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_START;
+    return lookupGuideEntry('LOCAL_EMULATORS_START');
   }
   if (labelLower === 'stop emulator') {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_STOP;
+    return lookupGuideEntry('LOCAL_EMULATORS_STOP');
   }
   if (labelLower === 'stop all running' || labelLower.startsWith('stop all running')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_STOP_ALL;
+    return lookupGuideEntry('LOCAL_EMULATORS_STOP_ALL');
   }
   if (labelLower === 'reset emulator state' || labelLower === 'reset state') {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_RESET_STATE;
+    return lookupGuideEntry('LOCAL_EMULATORS_RESET_STATE');
   }
   if (labelLower === 'install sdk component' || labelLower.startsWith('install sdk component')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_INSTALL_COMPONENT;
+    return lookupGuideEntry('LOCAL_EMULATORS_INSTALL_COMPONENT');
   }
   if (labelLower === 'probe tcp port' || labelLower.startsWith('probe tcp port')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_PROBE_PORT;
+    return lookupGuideEntry('LOCAL_EMULATORS_PROBE_PORT');
   }
   if (isEmulatorContext && (labelLower === 'open workbench' || labelLower.startsWith('open workbench'))) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_OPEN_WORKBENCH;
+    return lookupGuideEntry('LOCAL_EMULATORS_OPEN_WORKBENCH');
   }
   if (isEmulatorContext && (labelLower === 'refresh fleet' || labelLower.startsWith('refresh fleet'))) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_REFRESH_FLEET;
+    return lookupGuideEntry('LOCAL_EMULATORS_REFRESH_FLEET');
   }
   if (isEmulatorContext && (labelLower === 'create topic' || labelLower.startsWith('create topic'))) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_CREATE_TOPIC;
+    return lookupGuideEntry('LOCAL_EMULATORS_CREATE_TOPIC');
   }
   if (labelLower === 'list topics & subscriptions' || labelLower.startsWith('list topics')) {
-    return INNOVATION_FEATURE_GUIDE.EMU_BTN_LIST_TOPICS;
+    return lookupGuideEntry('EMU_BTN_LIST_TOPICS');
   }
   if (labelLower === 'list local instances' || labelLower.startsWith('list local instances')) {
-    return INNOVATION_FEATURE_GUIDE.EMU_BTN_LIST_SPANNER_INSTANCES;
+    return lookupGuideEntry('EMU_BTN_LIST_SPANNER_INSTANCES');
   }
   if (labelLower === 'copy cbt command' || labelLower.startsWith('copy cbt command')) {
-    return INNOVATION_FEATURE_GUIDE.EMU_BTN_COPY_CBT_COMMAND;
+    return lookupGuideEntry('EMU_BTN_COPY_CBT_COMMAND');
   }
   if (isEmulatorContext && (labelLower === 'publish message' || labelLower.startsWith('publish message'))) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_PUBLISH_MESSAGE;
+    return lookupGuideEntry('LOCAL_EMULATORS_PUBLISH_MESSAGE');
   }
   if (
     isEmulatorContext &&
@@ -1542,10 +1550,10 @@ function matchSpecificButtonInLaymanTerms(
       labelLower.startsWith('pull messages') ||
       labelLower.includes('pull & inspect'))
   ) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_PULL_MESSAGES;
+    return lookupGuideEntry('LOCAL_EMULATORS_PULL_MESSAGES');
   }
   if (isEmulatorContext && (labelLower === 'delete topic' || labelLower.startsWith('delete topic'))) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_DELETE_TOPIC;
+    return lookupGuideEntry('LOCAL_EMULATORS_DELETE_TOPIC');
   }
   if (
     isEmulatorContext &&
@@ -1553,64 +1561,64 @@ function matchSpecificButtonInLaymanTerms(
       labelLower === 'query entities' ||
       labelLower.startsWith('query entities'))
   ) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_LIST_ENTITIES;
+    return lookupGuideEntry('LOCAL_EMULATORS_LIST_ENTITIES');
   }
   if (labelLower === 'put entity' || labelLower.startsWith('put entity')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_PUT_ENTITY;
+    return lookupGuideEntry('LOCAL_EMULATORS_PUT_ENTITY');
   }
   if (labelLower === 'delete entity' || labelLower.startsWith('delete entity')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_DELETE_ENTITY;
+    return lookupGuideEntry('LOCAL_EMULATORS_DELETE_ENTITY');
   }
   if (isEmulatorContext && (labelLower === 'list documents' || labelLower.startsWith('list documents'))) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_LIST_DOCUMENTS;
+    return lookupGuideEntry('LOCAL_EMULATORS_LIST_DOCUMENTS');
   }
   if (labelLower === 'upsert document' || labelLower.startsWith('upsert document')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_UPSERT_DOCUMENT;
+    return lookupGuideEntry('LOCAL_EMULATORS_UPSERT_DOCUMENT');
   }
   if (isEmulatorContext && (labelLower === 'delete document' || labelLower.startsWith('delete document'))) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_DELETE_DOCUMENT;
+    return lookupGuideEntry('LOCAL_EMULATORS_DELETE_DOCUMENT');
   }
   if (
     labelLower === 'bootstrap local instance' ||
     labelLower.startsWith('bootstrap local instance')
   ) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_BOOTSTRAP_INSTANCE;
+    return lookupGuideEntry('LOCAL_EMULATORS_BOOTSTRAP_INSTANCE');
   }
   if (
     labelLower === 'execute local sql' ||
     (isEmulatorContext && labelLower === 'execute sql')
   ) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_EXECUTE_SQL;
+    return lookupGuideEntry('LOCAL_EMULATORS_EXECUTE_SQL');
   }
   if (
     labelLower.includes('clone cloud schema to local emulator') ||
     (isEmulatorContext && labelLower.includes('clone cloud schema'))
   ) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_CLONE_CLOUD_SCHEMA;
+    return lookupGuideEntry('LOCAL_EMULATORS_CLONE_CLOUD_SCHEMA');
   }
   if (labelLower.includes('copy environment bundle')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_COPY_ENV_BUNDLE;
+    return lookupGuideEntry('LOCAL_EMULATORS_COPY_ENV_BUNDLE');
   }
   if (labelLower.includes('copy remediation command')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_COPY_REMEDIATION;
+    return lookupGuideEntry('LOCAL_EMULATORS_COPY_REMEDIATION');
   }
   if (isEmulatorContext && (labelLower === 'refresh logs' || labelLower.startsWith('refresh logs'))) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_REFRESH_LOGS;
+    return lookupGuideEntry('LOCAL_EMULATORS_REFRESH_LOGS');
   }
   if (labelLower.includes('emulator fleet & host readiness')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_TAB_FLEET_CONTROL;
+    return lookupGuideEntry('LOCAL_EMULATORS_TAB_FLEET_CONTROL');
   }
   if (labelLower.includes('interactive local rest')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_TAB_LIVE_WORKBENCH;
+    return lookupGuideEntry('LOCAL_EMULATORS_TAB_LIVE_WORKBENCH');
   }
   if (labelLower.includes('6-engine pipeline')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_TAB_PIPELINE_AND_CHAOS;
+    return lookupGuideEntry('LOCAL_EMULATORS_TAB_PIPELINE_AND_CHAOS');
   }
   if (labelLower.includes('cloud-to-local') && labelLower.includes('twin sync')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_TAB_CLOUD_SCHEMA_SYNC;
+    return lookupGuideEntry('LOCAL_EMULATORS_TAB_CLOUD_SCHEMA_SYNC');
   }
   if (labelLower.includes('_emulator_host exporter') || labelLower.includes('live process logs')) {
-    return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS_TAB_ENV_AND_LOGS;
+    return lookupGuideEntry('LOCAL_EMULATORS_TAB_ENV_AND_LOGS');
   }
 
   return null;
@@ -2225,7 +2233,7 @@ function resolveEmulatorScopedHover(explicitId, buttonEl) {
   return null;
 }
 
-function resolveFeatureExplanation(buttonEl) {
+async function resolveFeatureExplanation(buttonEl) {
   if (!buttonEl) return null;
 
   const explicitId = buttonEl.getAttribute('data-feature-id');
@@ -2273,8 +2281,9 @@ function resolveFeatureExplanation(buttonEl) {
     if (scoped) return scoped;
   }
 
-  if (explicitId && INNOVATION_FEATURE_GUIDE[explicitId]) {
-    return INNOVATION_FEATURE_GUIDE[explicitId];
+  if (explicitId) {
+    const curated = getCachedHoverExplainer(explicitId) || (await loadHoverExplainer(explicitId));
+    if (curated) return curated;
   }
 
   // Dynamic MCP Studio Context Resolvers (Tool Selector Pills, 48 Server Cards, GA 591 Probes, Drift Remediations, IDE Export Toggles)
@@ -2414,40 +2423,40 @@ function resolveFeatureExplanation(buttonEl) {
 
   if (!isInnerActionBtn) {
     if (textLower.includes('startup 10x') || textLower.includes('google for startups')) {
-      return INNOVATION_FEATURE_GUIDE.STARTUP_10X;
+      return await loadHoverExplainer('STARTUP_10X');
     }
     if ((textLower.includes('cloud flight-deck') || textLower.includes('terraform & vertex eval')) && textLower.length < 60) {
-      return INNOVATION_FEATURE_GUIDE.CLOUD_NEXUS;
+      return await loadHoverExplainer('CLOUD_NEXUS');
     }
     if (textLower.includes('local cloud emulators') && textLower.length < 48) {
-      return INNOVATION_FEATURE_GUIDE.LOCAL_EMULATORS;
+      return await loadHoverExplainer('LOCAL_EMULATORS');
     }
     if (textLower.includes('wave 16') && textLower.length < 45) {
-      return INNOVATION_FEATURE_GUIDE.WAVE16_ENTERPRISE_MOONSHOT;
+      return await loadHoverExplainer('WAVE16_ENTERPRISE_MOONSHOT');
     }
     if ((textLower.includes('10-persona') || textLower.includes('review board')) && textLower.length < 55) {
-      return INNOVATION_FEATURE_GUIDE.FIVE_PERSONA_COUNCIL;
+      return await loadHoverExplainer('FIVE_PERSONA_COUNCIL');
     }
     if ((textLower.includes('wave 15') || textLower.includes('dyson')) && textLower.length < 45) {
-      return INNOVATION_FEATURE_GUIDE.WAVE15_DYSON_MOONSHOT;
+      return await loadHoverExplainer('WAVE15_DYSON_MOONSHOT');
     }
     if ((textLower.includes('wave 14') || textLower.includes('quantum doctor')) && textLower.length < 45) {
-      return INNOVATION_FEATURE_GUIDE.WAVE14_QUANTUM_DOCTOR;
+      return await loadHoverExplainer('WAVE14_QUANTUM_DOCTOR');
     }
     if ((textLower.includes('wave 13') || textLower.includes('starlink')) && textLower.length < 45) {
-      return INNOVATION_FEATURE_GUIDE.WAVE13_STARLINK_NEURALINK;
+      return await loadHoverExplainer('WAVE13_STARLINK_NEURALINK');
     }
     if ((textLower.includes('wave 12') || textLower.includes('roadster')) && textLower.length < 45) {
-      return INNOVATION_FEATURE_GUIDE.WAVE12_ROADSTER;
+      return await loadHoverExplainer('WAVE12_ROADSTER');
     }
     if (textLower.includes('wave 11') && textLower.length < 45) {
-      return INNOVATION_FEATURE_GUIDE.WAVE11_MOONSHOT;
+      return await loadHoverExplainer('WAVE11_MOONSHOT');
     }
     if ((textLower.includes('cli 591.0.0') || textLower.includes('sdk 591.0.0') || textLower.includes('cli 592.0.0') || textLower.includes('sdk 592.0.0')) && textLower.length < 45) {
-      return INNOVATION_FEATURE_GUIDE.GCLOUD_ALPHA_BETA;
+      return await loadHoverExplainer('GCLOUD_ALPHA_BETA');
     }
     if (textLower.includes('quantum nexus') && textLower.length < 40) {
-      return INNOVATION_FEATURE_GUIDE.QUANTUM_NEXUS;
+      return await loadHoverExplainer('QUANTUM_NEXUS');
     }
   }
   if (combined.includes('30-day billing') || combined.includes('time-crystal')) {
@@ -2487,7 +2496,7 @@ function resolveFeatureExplanation(buttonEl) {
     };
   }
   if (!isInnerActionBtn && (textLower.includes('pre-crime') || textLower.includes('dream stack'))) {
-    return INNOVATION_FEATURE_GUIDE.DREAM_BRAIN;
+    return await loadHoverExplainer('DREAM_BRAIN');
   }
   if (combined.includes('24/7 gcp spend cap') || combined.includes('provisions a permanent 24/7 google cloud spend cap')) {
     return {
@@ -2573,7 +2582,7 @@ function resolveFeatureExplanation(buttonEl) {
       /\b(delete|destroy|terminate|purge|wipe|revoke|disable|remove|drop|kill|stop|park|reset|patch|apply|deploy|create|provision|upgrade|rotate|quarantine|freeze|shun|lockdown|empty|sweep|eject|reap)\b/i.test(
         combined
       );
-    return synthesizeRealUseCaseExplanation(
+    const synthesized = synthesizeRealUseCaseExplanation(
       buttonEl,
       cleanLabel,
       rawText,
@@ -2582,6 +2591,10 @@ function resolveFeatureExplanation(buttonEl) {
       isMutating,
       domCtx
     );
+    if (synthesized && synthesized.__deferredFeatureId) {
+      return await loadHoverExplainer(synthesized.__deferredFeatureId);
+    }
+    return synthesized;
   }
 
   return null;
@@ -2641,13 +2654,6 @@ export default function GlobalInnovationHoverExplainer() {
         target.removeAttribute('title');
       }
 
-      const rawInfo = resolveFeatureExplanation(target);
-      const info = humanizeHoverExplanation(rawInfo);
-      if (!info) {
-        closeHover();
-        return;
-      }
-
       const rect = target.getBoundingClientRect();
       if (rect.width === 0 && rect.height === 0) return;
 
@@ -2657,9 +2663,20 @@ export default function GlobalInnovationHoverExplainer() {
         isOpenRef.current || Date.now() - lastClosedAtRef.current <= WARM_WINDOW_MS;
       const delay = isWarm ? WARM_OPEN_DELAY_MS : OPEN_DELAY_MS;
 
-      timerRef.current = setTimeout(() => {
+      // Kick off lazy shard lookup immediately in parallel with the hover-intent delay
+      // so the explainer data is already resolved before the popover opens (zero flicker).
+      const infoPromise = resolveFeatureExplanation(target)
+        .then((rawInfo) => humanizeHoverExplanation(rawInfo))
+        .catch(() => null);
+
+      timerRef.current = setTimeout(async () => {
         // Verify the pointer is still resting on the same target
         if (activeTargetRef.current !== target || !target.isConnected) return;
+        const info = await infoPromise;
+        if (!info || activeTargetRef.current !== target || !target.isConnected) {
+          if (activeTargetRef.current === target) closeHover();
+          return;
+        }
         const freshRect = target.getBoundingClientRect();
         if (freshRect.width === 0 && freshRect.height === 0) return;
 

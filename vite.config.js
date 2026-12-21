@@ -293,6 +293,10 @@ export default defineConfig(({ mode }) => {
             ) {
               return 'studio-soc-mcp';
             }
+            const hoverPartMatch = id.match(/src\/data\/hoverExplainers\/(part[^/.]+)/);
+            if (hoverPartMatch) {
+              return `hover-explainers-${hoverPartMatch[1].toLowerCase()}`;
+            }
             if (
               id.includes('src/components/InnovationHoverExplainer') ||
               id.includes('src/data/hoverExplainers')
