@@ -26,8 +26,28 @@ async function resolveActorLabel(req, resolveRequestAuth) {
  * Persists locally in `.cloudpulse-logs/incident-cases.json` with secret redaction.
  */
 export function registerIncidentCaseRoutes(app, { resolveRequestAuth } = {}) {
+  async function requireCloudRunAuth(req, res) {
+    if (!process.env.K_SERVICE) return true;
+    if (typeof resolveRequestAuth !== 'function') {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return false;
+    }
+    try {
+      const { token } = (await resolveRequestAuth(req)) || {};
+      if (!token) {
+        res.status(401).json({ ok: false, error: 'Authentication required.' });
+        return false;
+      }
+      return true;
+    } catch {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return false;
+    }
+  }
+
   // 1. List cases (optional ?projectId=&status=)
-  app.get('/api/incident-cases', (req, res) => {
+  app.get('/api/incident-cases', async (req, res) => {
+    if (!(await requireCloudRunAuth(req, res))) return;
     try {
       const projectId = String(req.query.projectId || '').trim();
       const status = String(req.query.status || '').trim().toUpperCase();
@@ -46,6 +66,7 @@ export function registerIncidentCaseRoutes(app, { resolveRequestAuth } = {}) {
 
   // 2. Create a new incident case
   app.post('/api/incident-cases', async (req, res) => {
+    if (!(await requireCloudRunAuth(req, res))) return;
     try {
       const { title, severity = 'SEV-2', projectId = '', summary = '', rootCause = '' } = req.body || {};
       const cleanTitle = String(title || '').trim();
@@ -77,7 +98,8 @@ export function registerIncidentCaseRoutes(app, { resolveRequestAuth } = {}) {
   });
 
   // 3. Pin evidence into an existing incident case
-  app.post('/api/incident-cases/:caseId/evidence', (req, res) => {
+  app.post('/api/incident-cases/:caseId/evidence', async (req, res) => {
+    if (!(await requireCloudRunAuth(req, res))) return;
     try {
       const { caseId } = req.params;
       if (!CASE_ID_RE.test(String(caseId || ''))) {
@@ -118,7 +140,8 @@ export function registerIncidentCaseRoutes(app, { resolveRequestAuth } = {}) {
   });
 
   // 4. Update incident case status, summary, rootCause, title, or severity
-  app.patch('/api/incident-cases/:caseId', (req, res) => {
+  app.patch('/api/incident-cases/:caseId', async (req, res) => {
+    if (!(await requireCloudRunAuth(req, res))) return;
     try {
       const { caseId } = req.params;
       if (!CASE_ID_RE.test(String(caseId || ''))) {
@@ -152,7 +175,8 @@ export function registerIncidentCaseRoutes(app, { resolveRequestAuth } = {}) {
   });
 
   // 5. Export GDE-redacted (or raw) shareable snapshot
-  app.post('/api/incident-cases/:caseId/export', (req, res) => {
+  app.post('/api/incident-cases/:caseId/export', async (req, res) => {
+    if (!(await requireCloudRunAuth(req, res))) return;
     try {
       const { caseId } = req.params;
       if (!CASE_ID_RE.test(String(caseId || ''))) {
@@ -181,7 +205,8 @@ export function registerIncidentCaseRoutes(app, { resolveRequestAuth } = {}) {
   });
 
   // 6. Delete an incident case
-  app.delete('/api/incident-cases/:caseId', (req, res) => {
+  app.delete('/api/incident-cases/:caseId', async (req, res) => {
+    if (!(await requireCloudRunAuth(req, res))) return;
     try {
       const { caseId } = req.params;
       if (!CASE_ID_RE.test(String(caseId || ''))) {

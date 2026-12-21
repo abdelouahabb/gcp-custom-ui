@@ -142,7 +142,7 @@ export default function OrgFinOpsAndPolicyStudio({
       window.dispatchEvent(
         new CustomEvent('cloudpulse:pin-incident-evidence', {
           detail: {
-            source: 'OrgFinOpsAndPolicyStudio',
+            sourceStudio: 'ORG_GOVERNANCE',
             projectId,
             pinnedAt: new Date().toISOString(),
             ...payload,
@@ -410,7 +410,8 @@ export default function OrgFinOpsAndPolicyStudio({
                     } enforced, ${policyData.counts?.unprotected || 0} unprotected, ${
                       policyData.counts?.activeBlockers || 0
                     } active deploy/IAM blockers.`,
-                    data: {
+                    command: '',
+                    meta: {
                       ancestry: policyData.ancestry,
                       complianceScore: policyData.complianceScore,
                       deployBlockers: policyData.deployBlockers,
@@ -652,8 +653,10 @@ export default function OrgFinOpsAndPolicyStudio({
                                 category: 'ORG_POLICY',
                                 severity:
                                   c.status === 'UNPROTECTED' ? c.severity : 'INFO',
+                                resource: `constraints/${c.id}`,
                                 summary: `${c.title} is ${c.status}. ${c.summary} ${c.blockReason}`,
-                                data: {
+                                command: c.gcloudCli || '',
+                                meta: {
                                   constraint: c.id,
                                   status: c.status,
                                   gcloudCli: c.gcloudCli,
@@ -954,6 +957,7 @@ export default function OrgFinOpsAndPolicyStudio({
                         )} Net`,
                         category: 'FINOPS_BILLING',
                         severity: 'INFO',
+                        resource: billingResult.billingTable || '',
                         summary: `Gross ${formatCurrency(
                           billingResult.totalGrossCost,
                           billingResult.currency
@@ -963,7 +967,8 @@ export default function OrgFinOpsAndPolicyStudio({
                         )} (${billingResult.creditSavingsPct}% effective discount) across ${
                           billingResult.projectCount
                         } projects.`,
-                        data: {
+                        command: '',
+                        meta: {
                           billingTable: billingResult.billingTable,
                           topProjects: (billingResult.byProject || []).slice(0, 5),
                         },

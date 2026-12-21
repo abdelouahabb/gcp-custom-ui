@@ -14,9 +14,17 @@ export const DEFAULT_STORE_PATH = path.join(
 );
 export const MAX_CASES = 100;
 export const MAX_EVIDENCE_PER_CASE = 200;
+export const MAX_META_BYTES = 16 * 1024;
 export const VALID_SEVERITIES = ['SEV-1', 'SEV-2', 'SEV-3', 'SEV-4'];
 export const VALID_STATUSES = ['OPEN', 'MITIGATED', 'RESOLVED'];
 export const CASE_ID_RE = /^case-[a-zA-Z0-9_-]{4,64}$/;
+
+const SEVERITY_ALIAS_MAP = {
+  CRITICAL: 'SEV-1',
+  HIGH: 'SEV-2',
+  MEDIUM: 'SEV-3',
+  LOW: 'SEV-4',
+};
 
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const IPV4_RE = /\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b/g;
@@ -54,6 +62,45 @@ function sanitizeStoredString(value, maxLen = 4000) {
     .replace(JWT_INLINE_RE, '[REDACTED_JWT]')
     .replace(GCP_OAUTH_TOKEN_RE, '[REDACTED_TOKEN]')
     .replace(GOOGLE_API_KEY_RE, '[REDACTED_API_KEY]');
+}
+
+function normalizeSeverity(raw, fallback = 'INFO') {
+  const upper = normalizeText(raw, 16).toUpperCase();
+  if (VALID_SEVERITIES.includes(upper)) return upper;
+  if (SEVERITY_ALIAS_MAP[upper]) return SEVERITY_ALIAS_MAP[upper];
+  return fallback;
+}
+
+function sanitizeMetaLeaves(value, depth = 0) {
+  if (value === null || value === undefined) return value;
+  if (typeof value === 'string') return sanitizeStoredString(value, 4000);
+  if (typeof value !== 'object') return value;
+  if (depth >= 8) return '[TRUNCATED_MAX_DEPTH]';
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeMetaLeaves(item, depth + 1));
+  }
+  const out = {};
+  for (const [k, v] of Object.entries(value)) {
+    out[k] = sanitizeMetaLeaves(v, depth + 1);
+  }
+  return out;
+}
+
+function sanitizeAndCapMeta(rawMeta) {
+  if (!rawMeta || typeof rawMeta !== 'object') return {};
+  const redacted = sanitizeMetaLeaves(redactSecretsDeep(rawMeta));
+  try {
+    const serialized = JSON.stringify(redacted);
+    const byteLen = Buffer.byteLength(serialized, 'utf8');
+    if (byteLen <= MAX_META_BYTES) return redacted;
+    return {
+      _truncated: true,
+      _originalBytes: byteLen,
+      preview: serialized.slice(0, MAX_META_BYTES - 256),
+    };
+  } catch {
+    return {};
+  }
 }
 
 function readCasesFile(storePath) {
@@ -174,13 +221,9 @@ export function addEvidence(caseId, evidence = {}, options = {}) {
     throw new Error('Evidence requires at least a title or summary.');
   }
 
-  const rawSev = normalizeText(evidence?.severity, 16).toUpperCase();
-  const cleanSeverity = VALID_SEVERITIES.includes(rawSev) ? rawSev : 'INFO';
+  const cleanSeverity = normalizeSeverity(evidence?.severity, 'INFO');
 
-  const sanitizedMeta =
-    evidence?.meta && typeof evidence.meta === 'object'
-      ? redactSecretsDeep(evidence.meta)
-      : {};
+  const sanitizedMeta = sanitizeAndCapMeta(evidence?.meta);
 
   const entry = {
     id: generateEvidenceId(),
@@ -394,7 +437,7 @@ export function buildShareableSnapshot(
     redacted: useRedact,
     exportedAt: new Date().toISOString(),
     evidence: (Array.isArray(incidentCase.evidence) ? incidentCase.evidence : []).map((ev) => {
-      const safeMeta = redactSecretsDeep(ev?.meta || {});
+      const safeMeta = sanitizeMetaLeaves(redactSecretsDeep(ev?.meta || {}));
       return {
         id: ev?.id || '',
         timestamp: ev?.timestamp || '',

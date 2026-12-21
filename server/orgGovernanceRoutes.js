@@ -1,4 +1,5 @@
 import {
+  CRITICAL_ORG_CONSTRAINTS,
   validateBillingTableRef,
   analyzeOrgPolicies,
   parseBigQueryQueryRows,
@@ -23,18 +24,34 @@ export function registerOrgGovernanceRoutes(app, { resolveRequestAuth, gcpFetch 
     const enc = encodeURIComponent(projectId);
     const apiWarnings = [];
 
-    const [policiesRes, ancestryRes] = await Promise.allSettled([
+    const [policiesRes, ancestryRes, effectiveResults] = await Promise.all([
       gcpFetch(
         `https://orgpolicy.googleapis.com/v2/projects/${enc}/policies?pageSize=100`,
         token,
         projectId,
         { timeout: 9000 }
+      ).then(
+        (value) => ({ status: 'fulfilled', value }),
+        (reason) => ({ status: 'rejected', reason })
       ),
       gcpFetch(
         `https://cloudresourcemanager.googleapis.com/v1/projects/${enc}:getAncestry`,
         token,
         projectId,
         { method: 'POST', body: {}, timeout: 7000 }
+      ).then(
+        (value) => ({ status: 'fulfilled', value }),
+        (reason) => ({ status: 'rejected', reason })
+      ),
+      Promise.allSettled(
+        CRITICAL_ORG_CONSTRAINTS.map((c) =>
+          gcpFetch(
+            `https://orgpolicy.googleapis.com/v2/projects/${enc}/policies/${encodeURIComponent(c.id)}:getEffectivePolicy`,
+            token,
+            projectId,
+            { timeout: 7000 }
+          ).then((policy) => ({ constraintId: c.id, policy }))
+        )
       ),
     ]);
 
@@ -57,6 +74,40 @@ export function registerOrgGovernanceRoutes(app, { resolveRequestAuth, gcpFetch 
           status === 403
             ? 'Enable orgpolicy.googleapis.com and grant roles/orgpolicy.policyViewer (or this project may not belong to a Cloud Organization).'
             : 'Org Policy API could not be queried for this project.',
+      });
+    }
+
+    // Merge effective policies (including org/folder-inherited guardrails) for the 8 critical constraints
+    const listedByConstraint = new Map();
+    for (const p of policies) {
+      const rawName = String(p?.name || p?.constraint || '');
+      const idx = rawName.lastIndexOf('/policies/');
+      const cid = (idx >= 0 ? rawName.slice(idx + '/policies/'.length) : rawName).replace(/^constraints\//, '');
+      if (cid) listedByConstraint.set(cid, p);
+    }
+
+    for (const eff of effectiveResults) {
+      if (eff.status !== 'fulfilled') continue;
+      const { constraintId, policy } = eff.value || {};
+      if (!policy || typeof policy !== 'object') continue;
+      const hasRules =
+        (Array.isArray(policy.spec?.rules) && policy.spec.rules.length > 0) ||
+        Boolean(policy.booleanPolicy) ||
+        Boolean(policy.listPolicy);
+      if (!hasRules) continue;
+      const listed = listedByConstraint.get(constraintId);
+      policies.push({
+        ...policy,
+        name: policy.name || `projects/${projectId}/policies/${constraintId}`,
+        spec: policy.spec
+          ? {
+              ...policy.spec,
+              inheritFromParent:
+                policy.spec.inheritFromParent !== undefined
+                  ? policy.spec.inheritFromParent
+                  : !listed || Boolean(listed?.spec?.inheritFromParent),
+            }
+          : policy.spec,
       });
     }
 
@@ -213,7 +264,7 @@ export function registerOrgGovernanceRoutes(app, { resolveRequestAuth, gcpFetch 
       '  ROUND(SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c), 0)), 4) AS credits_total,',
       "  ROUND(SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c WHERE LOWER(IFNULL(c.type, '')) LIKE '%committed%' OR LOWER(IFNULL(c.name, '')) LIKE '%committed%'), 0)), 4) AS cud_credits,",
       "  ROUND(SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c WHERE LOWER(IFNULL(c.type, '')) LIKE '%sustained%' OR LOWER(IFNULL(c.name, '')) LIKE '%sustained%'), 0)), 4) AS sud_credits,",
-      "  ROUND(SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c WHERE LOWER(IFNULL(c.type, '')) LIKE '%promo%' OR LOWER(IFNULL(c.name, '')) LIKE '%promo%' OR LOWER(IFNULL(c.type, '')) LIKE '%discount%'), 0)), 4) AS promo_credits",
+      "  ROUND(SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c WHERE (LOWER(IFNULL(c.type, '')) LIKE '%promo%' OR LOWER(IFNULL(c.name, '')) LIKE '%promo%' OR LOWER(IFNULL(c.type, '')) LIKE '%discount%') AND LOWER(IFNULL(c.type, '')) NOT LIKE '%committed%' AND LOWER(IFNULL(c.type, '')) NOT LIKE '%sustained%'), 0)), 4) AS promo_credits",
       `FROM \`${validation.tableRef}\``,
       `WHERE usage_start_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL ${days} DAY)`,
       'GROUP BY project_id, project_name, service_description, sku_description, usage_date',

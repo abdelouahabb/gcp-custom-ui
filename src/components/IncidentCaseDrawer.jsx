@@ -381,7 +381,7 @@ export default function IncidentCaseDrawer({
       setSnapshotPreview(null);
       showToast(`Deleted incident case "${activeCase.title}".`, 'success');
     } catch (err) {
-      if (err?.cancelledByGatekeeper) return;
+      if (err?.__cancelledByUser || err?.cancelledByGatekeeper || err?.response?.status === 499) return;
       showToast(err?.response?.data?.error || err?.message || 'Failed to delete incident case.', 'error');
     } finally {
       setSaving(false);
