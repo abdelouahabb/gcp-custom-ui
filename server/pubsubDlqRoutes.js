@@ -1,4 +1,5 @@
 import { diagnosePubSubDlq } from './pubsubDlqEngine.js';
+import { invokeGemini4 } from './lib/geminiClient.js';
 
 const SUB_NAME_RE = /^[a-zA-Z][a-zA-Z0-9._~+-]{2,254}$/;
 
@@ -78,115 +79,6 @@ async function fetchSubscriptionMetric({
   )}/timeSeries?${qs.toString()}`;
   const data = await gcpFetch(url, token, projectId, { timeout: 7000 });
   return extractLatestMetricValue(data, { sumAllPoints });
-}
-
-async function callDualEngineGemini4PubSub({
-  projectId,
-  token,
-  gcpFetch,
-  decryptApiKeyFromMemory,
-  preferredProvider = 'AUTO',
-  selectedModel = 'gemini-4-helium',
-  prompt,
-}) {
-  const models = [
-    selectedModel || 'gemini-4-helium',
-    'gemini-4-helium',
-    'gemini-4-neon',
-    'gemini-4-carbon',
-  ].filter((v, i, a) => v && a.indexOf(v) === i);
-
-  const apiKey =
-    typeof decryptApiKeyFromMemory === 'function' ? decryptApiKeyFromMemory() : '';
-  const allowApiKey = preferredProvider === 'AUTO' || preferredProvider === 'API_KEY';
-  const allowVertex = preferredProvider === 'AUTO' || preferredProvider === 'VERTEX';
-
-  if (allowApiKey && apiKey) {
-    for (const model of models) {
-      try {
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-            model
-          )}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              generationConfig: {
-                temperature: 0.15,
-                maxOutputTokens: 1200,
-                responseMimeType: 'application/json',
-              },
-            }),
-            signal: AbortSignal.timeout(14000),
-          }
-        );
-        if (!resp.ok) continue;
-        const data = await resp.json();
-        const text =
-          data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim() || '';
-        if (!text) continue;
-        const cleaned = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        return {
-          ok: true,
-          modelUsed: `Gemini API Key RAM Vault (${model})`,
-          json: JSON.parse(cleaned),
-        };
-      } catch {
-        // try next model
-      }
-    }
-    if (!allowVertex) {
-      return {
-        ok: false,
-        modelUsed: null,
-        json: null,
-        reason: 'Gemini API Key call failed or no key unlocked in RAM Vault.',
-      };
-    }
-  }
-
-  if (allowVertex && token) {
-    const region = 'us-central1';
-    for (const model of models) {
-      try {
-        const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(
-          projectId
-        )}/locations/${region}/publishers/google/models/${encodeURIComponent(model)}:generateContent`;
-        const data = await gcpFetch(url, token, projectId, {
-          method: 'POST',
-          timeout: 14000,
-          body: {
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.15,
-              maxOutputTokens: 1200,
-              responseMimeType: 'application/json',
-            },
-          },
-        });
-        const text =
-          data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim() || '';
-        if (!text) continue;
-        const cleaned = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        return {
-          ok: true,
-          modelUsed: `Vertex AI (${model})`,
-          json: JSON.parse(cleaned),
-        };
-      } catch {
-        // try next model
-      }
-    }
-  }
-
-  return {
-    ok: false,
-    modelUsed: null,
-    json: null,
-    reason: 'Vertex AI API not enabled or no Gemini API key unlocked in the RAM Vault bar above.',
-  };
 }
 
 function summarizeSubscriptionForList(sub, dlqTopicSet) {
@@ -512,20 +404,33 @@ export function registerPubSubDlqRoutes(
         `- Recent Error Logs: ${JSON.stringify(diagnosis.errorLogs.slice(0, 8))}`,
       ].join('\n');
 
-      const aiRes = await callDualEngineGemini4PubSub({
-        projectId,
-        token,
-        gcpFetch,
-        decryptApiKeyFromMemory,
-        preferredProvider,
-        selectedModel: aiModel,
+      const aiRes = await invokeGemini4({
         prompt,
+        model: aiModel,
+        preferredProvider,
+        projectId,
+        location: 'us-central1',
+        accessToken: token,
+        apiKey: typeof decryptApiKeyFromMemory === 'function' ? decryptApiKeyFromMemory() : '',
+        temperature: 0.15,
+        maxOutputTokens: 1200,
+        timeoutMs: 14000,
+        responseMimeType: 'application/json',
       });
 
+      const modelUsed =
+        aiRes.provider === 'API_KEY'
+          ? `Gemini API Key RAM Vault (${aiRes.model})`
+          : `Vertex AI (${aiRes.model})`;
       aiAnalysis =
         aiRes.ok && aiRes.json
-          ? { ok: true, modelUsed: aiRes.modelUsed, ...aiRes.json }
-          : { ok: false, reason: aiRes.reason };
+          ? { ok: true, modelUsed, ...aiRes.json }
+          : {
+              ok: false,
+              reason:
+                aiRes.error ||
+                'Vertex AI API not enabled or no Gemini API key unlocked in the RAM Vault bar above.',
+            };
     }
 
     return res.json({
