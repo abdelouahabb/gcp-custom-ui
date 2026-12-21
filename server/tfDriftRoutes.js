@@ -8,14 +8,27 @@ import {
 const BUCKET_NAME_RE = /^[a-z0-9._-]{3,222}$/;
 const MAX_BUCKETS_TO_SCAN = 15;
 const MAX_LOCKS_TO_FETCH = 10;
+const MAX_STATE_BYTES = 5 * 1024 * 1024; // 5 MB cap
+const MAX_LOCK_BYTES = 64 * 1024; // 64 KB cap
 
 function isValidObjectPath(obj) {
   if (typeof obj !== 'string') return false;
   const s = obj.trim();
   if (!s || s.length > 1024) return false;
   if (s.startsWith('/') || s.includes('..')) return false;
-  if (/[\r\n\0]/.test(s)) return false;
+  if (/[\x00-\x1f\x7f\\]/.test(s)) return false;
+  if (/%(?:2e|2f|5c|00)/i.test(s)) return false;
   return true;
+}
+
+function payloadByteLength(val) {
+  if (val === undefined || val === null) return 0;
+  if (typeof val === 'string') return Buffer.byteLength(val, 'utf8');
+  try {
+    return Buffer.byteLength(JSON.stringify(val), 'utf8');
+  } catch {
+    return Infinity;
+  }
 }
 
 function deriveSiblingLockObject(stateObjectName) {
@@ -219,6 +232,15 @@ export function registerTfDriftRoutes(app, { resolveRequestAuth, gcpFetch }) {
       });
     }
 
+    if (body.lockJson !== undefined && body.lockJson !== null && body.lockJson !== '') {
+      if (payloadByteLength(body.lockJson) > MAX_LOCK_BYTES) {
+        return res.status(413).json({
+          ok: false,
+          error: `Terraform lock payload exceeds maximum allowed size of ${Math.round(MAX_LOCK_BYTES / 1024)} KB.`,
+        });
+      }
+    }
+
     let rawStatePayload = null;
     let rawLockPayload = body.lockJson || null;
     let source = { mode: 'INLINE_UPLOAD', bucket: null, object: null, gcsUri: null };
@@ -244,6 +266,32 @@ export function registerTfDriftRoutes(app, { resolveRequestAuth, gcpFetch }) {
       const encObj = encodeURIComponent(object);
       const siblingLockObj = deriveSiblingLockObject(object);
       const encLock = encodeURIComponent(siblingLockObj);
+
+      // Pre-check object size before downloading media to prevent OOM DoS
+      try {
+        const meta = await gcpFetch(
+          `https://storage.googleapis.com/storage/v1/b/${encBucket}/o/${encObj}?fields=size`,
+          token,
+          projectId,
+          { timeout: 6000 }
+        );
+        const remoteSize = Number(meta?.size || 0);
+        if (remoteSize > MAX_STATE_BYTES) {
+          return res.status(413).json({
+            ok: false,
+            error: `GCS state object gs://${bucket}/${object} (${(remoteSize / (1024 * 1024)).toFixed(2)} MB) exceeds maximum allowed size of ${Math.round(MAX_STATE_BYTES / (1024 * 1024))} MB.`,
+          });
+        }
+      } catch (err) {
+        const status = err?.response?.status || 502;
+        return res.status(status >= 400 && status < 500 ? status : 502).json({
+          ok: false,
+          error:
+            err?.response?.data?.error?.message ||
+            err?.message ||
+            `Failed to inspect gs://${bucket}/${object} metadata in Cloud Storage.`,
+        });
+      }
 
       const [stateFetch, lockFetch] = await Promise.allSettled([
         gcpFetch(
@@ -272,8 +320,19 @@ export function registerTfDriftRoutes(app, { resolveRequestAuth, gcpFetch }) {
         });
       }
 
+      if (payloadByteLength(stateFetch.value) > MAX_STATE_BYTES) {
+        return res.status(413).json({
+          ok: false,
+          error: `Downloaded Terraform state exceeds maximum allowed size of ${Math.round(MAX_STATE_BYTES / (1024 * 1024))} MB.`,
+        });
+      }
+
       rawStatePayload = stateFetch.value;
-      if (lockFetch.status === 'fulfilled' && lockFetch.value) {
+      if (
+        lockFetch.status === 'fulfilled' &&
+        lockFetch.value &&
+        payloadByteLength(lockFetch.value) <= MAX_LOCK_BYTES
+      ) {
         rawLockPayload = lockFetch.value;
       }
 
@@ -285,6 +344,12 @@ export function registerTfDriftRoutes(app, { resolveRequestAuth, gcpFetch }) {
         siblingLockObject: siblingLockObj,
       };
     } else {
+      if (payloadByteLength(body.stateJson) > MAX_STATE_BYTES) {
+        return res.status(413).json({
+          ok: false,
+          error: `Terraform state payload exceeds maximum allowed size of ${Math.round(MAX_STATE_BYTES / (1024 * 1024))} MB.`,
+        });
+      }
       rawStatePayload = body.stateJson;
     }
 

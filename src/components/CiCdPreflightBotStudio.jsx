@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import {
   AlertTriangle,
@@ -173,8 +173,17 @@ export default function CiCdPreflightBotStudio({
   const [workflowTab, setWorkflowTab] = useState('GITHUB_ACTIONS'); // GITHUB_ACTIONS | CLOUD_BUILD | SLACK_WEBHOOK
   const [copiedKey, setCopiedKey] = useState('');
 
+  const activeProjectRef = useRef(projectId);
+  const abortRef = useRef(null);
+
   useEffect(() => {
+    activeProjectRef.current = projectId;
+    abortRef.current?.abort();
     setResult(null);
+    setBusy(false);
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [projectId]);
 
   const copyText = useCallback(
@@ -212,7 +221,13 @@ export default function CiCdPreflightBotStudio({
   };
 
   const runHeadlessSimulation = async () => {
-    const activeProject = projectId || 'gcp-project';
+    const reqProjectId = activeProjectRef.current;
+    const activeProject = reqProjectId || 'gcp-project';
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setBusy(true);
     try {
       const checks = includeQuotaCheck ? ['terraform', 'quota'] : ['terraform'];
@@ -237,9 +252,11 @@ export default function CiCdPreflightBotStudio({
           failOn,
           checks,
           quotaPlan,
-        }
+        },
+        { signal: controller.signal }
       );
 
+      if (activeProjectRef.current !== reqProjectId) return;
       setResult(data);
       if (typeof onShowToast === 'function') {
         onShowToast(
@@ -247,6 +264,10 @@ export default function CiCdPreflightBotStudio({
         );
       }
     } catch (err) {
+      if (axios.isCancel(err) || err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+        return;
+      }
+      if (activeProjectRef.current !== reqProjectId) return;
       const msg =
         err?.response?.data?.error ||
         err?.message ||
@@ -255,7 +276,9 @@ export default function CiCdPreflightBotStudio({
         onShowError(msg);
       }
     } finally {
-      setBusy(false);
+      if (activeProjectRef.current === reqProjectId) {
+        setBusy(false);
+      }
     }
   };
 

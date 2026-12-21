@@ -51,10 +51,34 @@ function sanitizeHclIdentifier(name) {
   return /^[0-9]/.test(cleaned) ? `r_${cleaned}` : cleaned;
 }
 
+function escapeHclString(str) {
+  return String(str ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\r/g, '\\r')
+    .replace(/\n/g, '\\n')
+    .replace(/\$\{/g, '$${')
+    .replace(/%\{/g, '%%{');
+}
+
+function escapeShellSingleArg(str) {
+  return `'${String(str ?? '').replace(/'/g, "'\\''")}'`;
+}
+
+function escapeShellDoubleArg(str) {
+  return String(str ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\$/g, '\\$')
+    .replace(/`/g, '\\`')
+    .replace(/\r/g, '')
+    .replace(/\n/g, '');
+}
+
 function formatIndexKey(indexKey) {
   if (indexKey === undefined || indexKey === null) return '';
   if (typeof indexKey === 'number') return `[${indexKey}]`;
-  return `["${String(indexKey).replace(/"/g, '\\"')}"]`;
+  return `["${String(indexKey).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"]`;
 }
 
 function extractStateLocation(tfType, attrs) {
@@ -628,6 +652,9 @@ export function computeClickOpsDrift({
   const matchedLiveKeys = new Set();
   const items = [];
   const usedImportAddresses = new Set();
+  for (const st of Array.isArray(stateResources) ? stateResources : []) {
+    if (st?.tfAddress) usedImportAddresses.add(st.tfAddress);
+  }
 
   // 1. Evaluate every resource in .tfstate against live GCP
   for (const st of Array.isArray(stateResources) ? stateResources : []) {
@@ -636,6 +663,7 @@ export function computeClickOpsDrift({
     const live = liveByKey.get(key);
 
     if (!live) {
+      const orphanAddr = st.tfAddress || `${st.tfType}.${st.resourceName}`;
       items.push({
         id: `orphan::${st.tfAddress || key}`,
         category: 'ORPHANED_STATE',
@@ -650,7 +678,7 @@ export function computeClickOpsDrift({
         diffs: [],
         remediation: {
           summary: 'Resource exists in .tfstate but was deleted out-of-band in GCP.',
-          stateRmCli: `terraform state rm '${st.tfAddress || `${st.tfType}.${st.resourceName}`}'`,
+          stateRmCli: `terraform state rm ${escapeShellSingleArg(orphanAddr)}`,
           refreshOnlyCli: 'terraform plan -refresh-only',
         },
       });
@@ -661,6 +689,7 @@ export function computeClickOpsDrift({
     const diffs = diffAttributes(st.trackedAttributes, live.trackedAttributes);
 
     if (diffs.length > 0) {
+      const driftAddr = st.tfAddress || `${st.tfType}.${sanitizeHclIdentifier(st.resourceName)}`;
       items.push({
         id: `drift::${st.tfAddress || key}`,
         category: 'CLICK_OPS_DRIFT',
@@ -675,14 +704,14 @@ export function computeClickOpsDrift({
         resourceTypeLabel: st.resourceTypeLabel || RESOURCE_TYPE_LABELS[st.tfType] || st.tfType,
         resourceName: st.resourceName,
         location: live.location || st.location || 'global',
-        tfAddress: st.tfAddress || `${st.tfType}.${sanitizeHclIdentifier(st.resourceName)}`,
+        tfAddress: driftAddr,
         stateAttributes: st.trackedAttributes || {},
         liveAttributes: live.trackedAttributes || {},
         diffs,
         remediation: {
           summary: `${diffs.length} live attribute(s) drifted from .tfstate via Console/CLI click-ops.`,
-          refreshOnlyCli: `terraform plan -target='${st.tfAddress}' -refresh-only`,
-          applyCli: `terraform apply -target='${st.tfAddress}'`,
+          refreshOnlyCli: `terraform plan -target=${escapeShellSingleArg(driftAddr)} -refresh-only`,
+          applyCli: `terraform apply -target=${escapeShellSingleArg(driftAddr)}`,
         },
       });
     } else {
@@ -724,10 +753,10 @@ export function computeClickOpsDrift({
     const importBlockHcl = [
       'import {',
       `  to = ${suggestedTfAddress}`,
-      `  id = "${importId}"`,
+      `  id = "${escapeHclString(importId)}"`,
       '}',
     ].join('\n');
-    const importCli = `terraform import ${suggestedTfAddress} "${importId}"`;
+    const importCli = `terraform import ${suggestedTfAddress} "${escapeShellDoubleArg(importId)}"`;
 
     items.push({
       id: `shadow::${key}`,

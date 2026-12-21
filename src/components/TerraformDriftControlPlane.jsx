@@ -137,11 +137,15 @@ export default function TerraformDriftControlPlane({
   );
 
   const copyText = useCallback(
-    (text, label) => {
-      navigator.clipboard?.writeText(text || '').catch(() => {});
-      notifyToast(`Copied ${label} to clipboard`);
+    async (text, label) => {
+      try {
+        await navigator.clipboard.writeText(text || '');
+        notifyToast(`Copied ${label} to clipboard`);
+      } catch {
+        notifyError(`Unable to copy ${label} to clipboard.`);
+      }
     },
-    [notifyToast]
+    [notifyToast, notifyError]
   );
 
   const discoverStates = useCallback(
@@ -218,6 +222,11 @@ export default function TerraformDriftControlPlane({
   const handleStateFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      notifyError(`Selected state file "${file.name}" (${formatBytes(file.size)}) exceeds the 5 MB limit.`);
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const text = typeof reader.result === 'string' ? reader.result : '';
@@ -317,6 +326,7 @@ export default function TerraformDriftControlPlane({
           severity: item.severity || 'HIGH',
           summary: `${catLabel} detected on ${item.resourceName} (${item.location}). ${diffSummary}`,
           resource: item.resourceName,
+          command: item.importCli || item.remediation?.stateRmCli || item.remediation?.refreshOnlyCli || '',
           pinnedAt: new Date().toISOString(),
         },
       })

@@ -87,7 +87,11 @@ jobs:
 }
 
 function buildCloudBuildYaml({ projectId, failOn, checks }) {
-  const safeProj = String(projectId || '$PROJECT_ID').replace(/[^a-z0-9$_-]/gi, '');
+  const rawProj = String(projectId || '').trim();
+  const safeProj =
+    !rawProj || rawProj === '$PROJECT_ID'
+      ? '$PROJECT_ID'
+      : rawProj.replace(/[^a-z0-9-]/gi, '') || '$PROJECT_ID';
   const checksArg = Array.isArray(checks) && checks.length > 0 ? checks.join(',') : 'terraform';
   return `# Cloud Build Headless PR Pre-Flight Gate (cloudbuild-pr-gate.yaml)
 # Runs CloudPulse deterministic HCSEC-2026-64 & Quota gate before terraform plan/apply.
@@ -103,7 +107,10 @@ steps:
           --project=${safeProj} \\
           --check=${checksArg} \\
           --fail-on=${failOn} \\
-          --format=markdown | tee /workspace/cloudpulse-pr-gate.md
+          --format=markdown > /workspace/cloudpulse-pr-gate.md
+        GATE_EXIT=$?
+        cat /workspace/cloudpulse-pr-gate.md
+        exit \${GATE_EXIT}
 
 artifacts:
   objects:
