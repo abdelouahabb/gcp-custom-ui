@@ -336,7 +336,11 @@ export function registerSqlDoctorRoutes(
 
     const engineType = String(req.body?.engineType || 'CLOUD_SQL').toUpperCase();
     const instanceName = String(req.body?.instanceName || '').trim();
-    const region = String(req.body?.region || 'us-central1').trim();
+    const rawRegion =
+      req.body?.region !== undefined && req.body?.region !== null
+        ? String(req.body.region).trim()
+        : '';
+    const region = rawRegion || 'us-central1';
     const providedInstance =
       req.body?.instanceObj && typeof req.body.instanceObj === 'object'
         ? req.body.instanceObj
@@ -345,11 +349,24 @@ export function registerSqlDoctorRoutes(
     const aiModel = String(req.body?.aiModel || 'gemini-4-helium');
     const preferredProvider = String(req.body?.preferredProvider || 'AUTO');
 
-    if (!instanceName || !/^[a-zA-Z0-9._-]{1,128}$/.test(instanceName)) {
+    if (
+      !instanceName ||
+      instanceName === '.' ||
+      instanceName === '..' ||
+      instanceName.includes('..') ||
+      !/^[a-zA-Z0-9._-]{1,128}$/.test(instanceName)
+    ) {
       return res.status(400).json({
         ok: false,
         error:
-          'Invalid or missing instanceName. Expected 1-128 characters matching [a-zA-Z0-9._-].',
+          'Invalid or missing instanceName. Expected 1-128 characters matching [a-zA-Z0-9._-] without path traversal ("..").',
+      });
+    }
+
+    if (!/^[a-z0-9-]{2,40}$/i.test(region)) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Invalid region format. Expected 2-40 characters matching [a-z0-9-].',
       });
     }
 
@@ -409,10 +426,10 @@ export function registerSqlDoctorRoutes(
       connFilter = `metric.type="spanner.googleapis.com/instance/session_count" AND resource.labels.instance_id="${safeInst}"`;
       logFilter = `resource.type="spanner_instance" AND resource.labels.instance_id="${safeInst}" AND timestamp>="${logStartIso}" AND (severity>=WARNING OR protoPayload.status.code!=0)`;
     } else if (engineType === 'ALLOYDB') {
-      cpuFilter = `metric.type="alloydb.googleapis.com/instance/cpu/utilization" AND resource.labels.cluster_id="${safeInst}"`;
-      memFilter = `metric.type="alloydb.googleapis.com/instance/memory/utilization" AND resource.labels.cluster_id="${safeInst}"`;
-      diskFilter = `metric.type="alloydb.googleapis.com/cluster/storage/usage" AND resource.labels.cluster_id="${safeInst}"`;
-      connFilter = `metric.type="alloydb.googleapis.com/instance/postgres/connections" AND resource.labels.cluster_id="${safeInst}"`;
+      cpuFilter = `metric.type="alloydb.googleapis.com/instance/cpu/average_utilization" AND resource.labels.cluster_id="${safeInst}"`;
+      memFilter = null;
+      diskFilter = null;
+      connFilter = `metric.type="alloydb.googleapis.com/database/postgresql/backends" AND resource.labels.cluster_id="${safeInst}"`;
       logFilter = `resource.type="alloydb.googleapis.com/Instance" AND resource.labels.cluster_id="${safeInst}" AND timestamp>="${logStartIso}" AND (severity>=WARNING OR textPayload:"deadlock" OR textPayload:"too many clients" OR textPayload:"lock")`;
     } else {
       const dbId = `${safeProj}:${safeInst}`;

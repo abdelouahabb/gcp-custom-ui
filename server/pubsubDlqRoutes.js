@@ -1,6 +1,13 @@
 import { diagnosePubSubDlq } from './pubsubDlqEngine.js';
 
-const SUB_NAME_RE = /^[a-zA-Z0-9._~%+-]{1,255}$/;
+const SUB_NAME_RE = /^[a-zA-Z][a-zA-Z0-9._~+-]{2,254}$/;
+
+function isValidSubName(name) {
+  if (!name || name === '.' || name === '..' || name.includes('..') || name.includes('%')) {
+    return false;
+  }
+  return SUB_NAME_RE.test(name);
+}
 
 function extractShortName(fullName, segment) {
   const raw = String(fullName || '').trim();
@@ -18,30 +25,40 @@ function escapeLogFilterValue(val) {
     .replace(/[\r\n]+/g, ' ');
 }
 
-function extractLatestMetricValue(timeSeriesResp) {
+function extractLatestMetricValue(timeSeriesResp, { sumAllPoints = false } = {}) {
   const series = Array.isArray(timeSeriesResp?.timeSeries)
     ? timeSeriesResp.timeSeries
     : [];
   let sum = 0;
   let found = false;
   for (const ts of series) {
-    const pt = Array.isArray(ts?.points) && ts.points.length > 0 ? ts.points[0] : null;
-    if (!pt?.value) continue;
-    const v =
-      pt.value.int64Value !== undefined
-        ? Number(pt.value.int64Value)
-        : pt.value.doubleValue !== undefined
-          ? Number(pt.value.doubleValue)
-          : NaN;
-    if (Number.isFinite(v)) {
-      sum += v;
-      found = true;
+    const points = Array.isArray(ts?.points) ? ts.points : [];
+    const targetPoints = sumAllPoints ? points : points.slice(0, 1);
+    for (const pt of targetPoints) {
+      if (!pt?.value) continue;
+      const v =
+        pt.value.int64Value !== undefined
+          ? Number(pt.value.int64Value)
+          : pt.value.doubleValue !== undefined
+            ? Number(pt.value.doubleValue)
+            : NaN;
+      if (Number.isFinite(v)) {
+        sum += v;
+        found = true;
+      }
     }
   }
   return found ? Math.round(sum) : 0;
 }
 
-async function fetchSubscriptionMetric({ projectId, subShortName, metricType, token, gcpFetch }) {
+async function fetchSubscriptionMetric({
+  projectId,
+  subShortName,
+  metricType,
+  token,
+  gcpFetch,
+  sumAllPoints = false,
+}) {
   const now = new Date();
   const start = new Date(now.getTime() - 30 * 60 * 1000);
   const safeSub = escapeLogFilterValue(subShortName);
@@ -52,11 +69,15 @@ async function fetchSubscriptionMetric({ projectId, subShortName, metricType, to
     'interval.endTime': now.toISOString(),
     pageSize: '10',
   });
+  if (sumAllPoints) {
+    qs.set('aggregation.alignmentPeriod', '1800s');
+    qs.set('aggregation.perSeriesAligner', 'ALIGN_SUM');
+  }
   const url = `https://monitoring.googleapis.com/v3/projects/${encodeURIComponent(
     projectId
   )}/timeSeries?${qs.toString()}`;
   const data = await gcpFetch(url, token, projectId, { timeout: 7000 });
-  return extractLatestMetricValue(data);
+  return extractLatestMetricValue(data, { sumAllPoints });
 }
 
 async function callDualEngineGemini4PubSub({
@@ -344,11 +365,11 @@ export function registerPubSubDlqRoutes(
       });
     }
 
-    if (!SUB_NAME_RE.test(subShortName)) {
+    if (!isValidSubName(subShortName)) {
       return res.status(400).json({
         ok: false,
         error:
-          'Invalid subscriptionName format. Expected 1-255 characters matching [a-zA-Z0-9._~%+-].',
+          'Invalid subscriptionName format. Must start with a letter, be 3-255 characters matching [a-zA-Z0-9._~+-], and must not contain ".." or "%".',
       });
     }
 
@@ -359,6 +380,7 @@ export function registerPubSubDlqRoutes(
     const encProj = encodeURIComponent(projectId);
     const encSub = encodeURIComponent(subShortName);
     const safeSubFilter = escapeLogFilterValue(subShortName);
+    const logStartIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
     const [
       subRes,
@@ -394,13 +416,14 @@ export function registerPubSubDlqRoutes(
         metricType: 'pubsub.googleapis.com/subscription/dead_letter_message_count',
         token,
         gcpFetch,
+        sumAllPoints: true,
       }),
       gcpFetch('https://logging.googleapis.com/v2/entries:list', token, projectId, {
         method: 'POST',
         timeout: 9000,
         body: {
           resourceNames: [`projects/${projectId}`],
-          filter: `(resource.type="pubsub_subscription" AND resource.labels.subscription_id="${safeSubFilter}") OR (resource.type="pubsub_topic" AND textPayload:"${safeSubFilter}") OR (protoPayload.serviceName="eventarc.googleapis.com" AND severity>=WARNING)`,
+          filter: `timestamp>="${logStartIso}" AND ((resource.type="pubsub_subscription" AND resource.labels.subscription_id="${safeSubFilter}") OR (resource.type="pubsub_topic" AND textPayload:"${safeSubFilter}") OR (protoPayload.serviceName="eventarc.googleapis.com" AND severity>=WARNING AND (protoPayload.resourceName:"${safeSubFilter}" OR textPayload:"${safeSubFilter}")))`,
           orderBy: 'timestamp desc',
           pageSize: 50,
         },
@@ -527,11 +550,11 @@ export function registerPubSubDlqRoutes(
 
     const rawSubInput = String(req.body?.subscriptionName || '').trim();
     const subShortName = extractShortName(rawSubInput, 'subscriptions');
-    if (!subShortName || !SUB_NAME_RE.test(subShortName)) {
+    if (!isValidSubName(subShortName)) {
       return res.status(400).json({
         ok: false,
         error:
-          'Invalid subscriptionName format. Expected 1-255 characters matching [a-zA-Z0-9._~%+-].',
+          'Invalid subscriptionName format. Must start with a letter, be 3-255 characters matching [a-zA-Z0-9._~+-], and must not contain ".." or "%".',
       });
     }
 

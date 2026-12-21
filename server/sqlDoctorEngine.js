@@ -229,6 +229,15 @@ function sanitizeTfId(name) {
   return /^[a-zA-Z_]/.test(cleaned) ? cleaned : `db_${cleaned}`;
 }
 
+function formatIamPrincipal(email) {
+  const raw = String(email || '').trim();
+  if (!raw || raw.includes('<PROJECT_NUMBER>')) return '';
+  if (/^(serviceAccount|user|group|domain|principal|principalSet):/i.test(raw)) {
+    return raw;
+  }
+  return `serviceAccount:${raw}`;
+}
+
 /**
  * Pure diagnostic engine for Cloud SQL, Spanner & AlloyDB health, locks, and vitals.
  */
@@ -380,7 +389,7 @@ export function diagnoseSqlAndSpannerHealth({
         studio: 'SOVEREIGN_STUDIO',
         subTab: 'IAM_DEBUGGER',
         permission,
-        principal,
+        principal: formatIamPrincipal(principal),
         errorText: snippet,
         source: 'SQL_LOCK_DOCTOR',
       },
@@ -402,6 +411,11 @@ export function diagnoseSqlAndSpannerHealth({
       `Private-IP VPC connectivity timeout reaching ${instanceName}:${defaultPort}`
     );
     const networkName = parseResourceTail(privateNetwork) || 'default';
+    const ipAddresses = Array.isArray(instance?.ipAddresses) ? instance.ipAddresses : [];
+    const privateIp =
+      ipAddresses.find((ip) => String(ip?.type || '').toUpperCase() === 'PRIVATE')?.ipAddress ||
+      String(instance?.privateIp || '').trim() ||
+      '';
 
     return {
       rootCauseCode: 'IAM_OR_NETWORK_AUTH_FAILURE',
@@ -417,6 +431,8 @@ export function diagnoseSqlAndSpannerHealth({
         protocol: 'tcp',
         port: defaultPort,
         checkEgress: true,
+        vmName: instanceName,
+        destIp: privateIp,
         target: instanceName,
         reason: snippet,
         source: 'SQL_LOCK_DOCTOR',

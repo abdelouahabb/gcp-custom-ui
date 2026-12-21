@@ -157,7 +157,7 @@ test('5. IAM_OR_NETWORK_AUTH_FAILURE: emits IAM Debugger handoff for 403 and VPC
   assert.equal(iamRes.handoff?.studio, 'SOVEREIGN_STUDIO');
   assert.equal(iamRes.handoff?.subTab, 'IAM_DEBUGGER');
   assert.equal(iamRes.handoff?.permission, 'cloudsql.instances.connect');
-  assert.equal(iamRes.handoff?.principal, 'api-sa@demo-proj.iam.gserviceaccount.com');
+  assert.equal(iamRes.handoff?.principal, 'serviceAccount:api-sa@demo-proj.iam.gserviceaccount.com');
   assert.match(iamRes.remediationCli, /roles\/cloudsql\.client/);
 
   const vpcRes = diagnoseSqlAndSpannerHealth({

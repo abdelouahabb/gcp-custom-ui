@@ -167,6 +167,15 @@ function sanitizeTfId(name, fallback = 'pubsub_sub') {
   return /^[a-zA-Z_]/.test(cleaned) ? cleaned : `sub_${cleaned}`;
 }
 
+function formatIamPrincipal(email) {
+  const raw = String(email || '').trim();
+  if (!raw || raw.includes('<PROJECT_NUMBER>')) return '';
+  if (/^(serviceAccount|user|group|domain|principal|principalSet):/i.test(raw)) {
+    return raw;
+  }
+  return `serviceAccount:${raw}`;
+}
+
 /**
  * Pure diagnostic engine for Google Cloud Pub/Sub & Eventarc DLQ failures.
  */
@@ -323,7 +332,7 @@ export function diagnosePubSubDlq({
         studio: 'SOVEREIGN_STUDIO',
         subTab: 'IAM_DEBUGGER',
         permission: 'pubsub.topics.publish',
-        principal: pubsubServiceAgent,
+        principal: formatIamPrincipal(pubsubServiceAgent),
         errorText: snippet,
         source: 'PUBSUB_DLQ_WORKBENCH',
       },
@@ -385,7 +394,7 @@ export function diagnosePubSubDlq({
           permission: /eventReceiver/i.test(combinedText)
             ? 'eventarc.events.receiveEvent'
             : 'run.routes.invoke',
-          principal: triggerSa,
+          principal: formatIamPrincipal(triggerSa),
           errorText: snippet,
           source: 'PUBSUB_DLQ_WORKBENCH',
         }
