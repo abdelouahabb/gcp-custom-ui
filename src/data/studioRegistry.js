@@ -36,6 +36,7 @@ export const STUDIO_DISPLAY_NAMES = {
   ORG_GOVERNANCE: 'Org FinOps & Policy Rollup',
   CI_PR_GATE: 'CI/CD PR Gate & Bot',
   TF_DRIFT_CONTROL: 'Terraform Drift Control Plane',
+  TEAM_RBAC: 'Team RBAC & Approvals',
   LOGS_SHELL: 'Neural Chrono-Logs & Cloud Shell Studio',
   RECYCLE_BIN: '30-Day Cloud Recycle Bin & Recovery Vault',
   AWS_AZURE_PARITY: 'AWS & Azure Enterprise Parity Studio',

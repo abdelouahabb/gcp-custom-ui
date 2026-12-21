@@ -326,6 +326,9 @@ const CiCdPreflightBotStudio = lazy(() =>
 const TerraformDriftControlPlane = lazy(() =>
   import('./components/TerraformDriftControlPlane')
 );
+const TeamRbacApprovalStudio = lazy(() =>
+  import('./components/TeamRbacApprovalStudio')
+);
 import {
   GcpLogoIcon,
   GcpComputeEngineIcon,
@@ -478,6 +481,7 @@ const ROLE_LENS_STUDIO_SETS = {
     'ORG_GOVERNANCE',
     'CI_PR_GATE',
     'TF_DRIFT_CONTROL',
+    'TEAM_RBAC',
     'VPC_NETWORKS',
     'LOGS_SHELL',
     'CLOUD_NEXUS',
@@ -3435,6 +3439,13 @@ function CloudPulseCockpit() {
       icon: GitCompare,
     },
     {
+      id: 'TEAM_RBAC',
+      group: 'OPS_DOCS',
+      label: 'Team RBAC & Approvals',
+      tip: 'Cloud Run Identity-Aware Proxy (IAP) RBAC Role Matrix & 2-Person Production Approval Queue',
+      icon: ShieldCheck,
+    },
+    {
       id: 'LOGS_SHELL',
       group: 'OPS_DOCS',
       label: 'Logs',
@@ -6177,6 +6188,10 @@ function CloudPulseCockpit() {
                   onShowToast={showToast}
                   onShowError={setErrorBanner}
                 />
+              )}
+
+              {activeTab === 'TEAM_RBAC' && (
+                <TeamRbacApprovalStudio projectId={selectedProjectId} />
               )}
 
               {activeTab === 'WAVE9_STUDIO' && (

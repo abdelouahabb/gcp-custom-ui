@@ -371,6 +371,20 @@ export default function CommandPaletteModal({
         },
       },
       {
+        id: 'l1-team-rbac-approvals',
+        category: 'Governance, FinOps & Incidents',
+        title: 'Open Team RBAC, Cloud Run IAP & 2-Person Approvals (/team-rbac)',
+        subtitle: 'Inspect live Cloud Run IAP operator identity, RBAC role capabilities (ADMIN / OPERATOR / VIEWER) & enforce 2-person approval queue for production mutations',
+        keywords: 'team rbac cloud run iap 2-person approvals two person governance approval queue admin operator viewer break-glass',
+        badge: 'TEAM RBAC',
+        badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+        icon: ShieldCheck,
+        run: () => {
+          onSelectTab('TEAM_RBAC');
+          onClose();
+        },
+      },
+      {
         id: 'm4-open-incident-case-drawer',
         category: 'Governance, FinOps & Incidents',
         title: 'Open Incident Investigation Case Drawer',

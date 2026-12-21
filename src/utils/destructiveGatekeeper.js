@@ -2346,6 +2346,7 @@ export function classifyDestructiveAxiosConfig(config) {
       (rawUrl.includes('/ci-gate/simulate') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/tf-drift/analyze') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/api/incident-cases') && ['POST', 'PATCH'].includes(String(method || '').toUpperCase())) ||
+      (rawUrl.includes('/api/governance/approvals') && String(method || '').toUpperCase() === 'POST') ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&
         ['SEARCH_DATAPLEX_SEMANTIC_CATALOG', 'RUN_SPARK_LOG_RCA_DOCTOR'].includes(

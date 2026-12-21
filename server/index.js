@@ -43,6 +43,7 @@ import { registerPubSubDlqRoutes } from './pubsubDlqRoutes.js';
 import { registerGovernanceArchitectRoutes } from './governanceArchitectRoutes.js';
 import { registerPipelineGlueRoutes } from './pipelineGlueRoutes.js';
 import { registerIncidentCaseRoutes } from './incidentCaseRoutes.js';
+import { registerApprovalQueueRoutes } from './approvalQueueRoutes.js';
 import { registerOrgGovernanceRoutes } from './orgGovernanceRoutes.js';
 import { registerCiGateRoutes } from './ciGateRoutes.js';
 import { registerTfDriftRoutes } from './tfDriftRoutes.js';
@@ -100336,6 +100337,9 @@ registerPubSubDlqRoutes(app, {
   decryptApiKeyFromMemory,
 });
 registerIncidentCaseRoutes(app, {
+  resolveRequestAuth,
+});
+registerApprovalQueueRoutes(app, {
   resolveRequestAuth,
 });
 registerOrgGovernanceRoutes(app, {
