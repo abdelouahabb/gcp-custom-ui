@@ -34,6 +34,8 @@ export const STUDIO_DISPLAY_NAMES = {
   VPC_NETWORKS: 'VPC Networks & Firewall Rules Studio',
   FINOPS: 'FinOps, Billing & Zombie Reaper Studio',
   ORG_GOVERNANCE: 'Org FinOps & Policy Rollup',
+  CI_PR_GATE: 'CI/CD PR Gate & Bot',
+  TF_DRIFT_CONTROL: 'Terraform Drift Control Plane',
   LOGS_SHELL: 'Neural Chrono-Logs & Cloud Shell Studio',
   RECYCLE_BIN: '30-Day Cloud Recycle Bin & Recovery Vault',
   AWS_AZURE_PARITY: 'AWS & Azure Enterprise Parity Studio',

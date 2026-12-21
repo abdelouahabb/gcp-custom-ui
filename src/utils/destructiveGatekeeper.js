@@ -2343,6 +2343,8 @@ export function classifyDestructiveAxiosConfig(config) {
       (rawUrl.includes('/pubsub-dlq/diagnose') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/pubsub-dlq/peek') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/org-governance/billing-export') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/ci-gate/simulate') && String(method || '').toUpperCase() === 'POST') ||
+      (rawUrl.includes('/tf-drift/analyze') && String(method || '').toUpperCase() === 'POST') ||
       (rawUrl.includes('/api/incident-cases') && ['POST', 'PATCH'].includes(String(method || '').toUpperCase())) ||
       rawUrl.includes('/data-engineer/iceberg-matrix/probe') ||
       (rawUrl.includes('/data-engineer/action') &&

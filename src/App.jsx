@@ -71,6 +71,8 @@ import {
   Hammer,
   ClipboardList,
   Building2,
+  Bot,
+  GitCompare,
 } from 'lucide-react';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import {
@@ -318,6 +320,12 @@ const IncidentCaseDrawer = lazy(() =>
 const OrgFinOpsAndPolicyStudio = lazy(() =>
   import('./components/OrgFinOpsAndPolicyStudio')
 );
+const CiCdPreflightBotStudio = lazy(() =>
+  import('./components/CiCdPreflightBotStudio')
+);
+const TerraformDriftControlPlane = lazy(() =>
+  import('./components/TerraformDriftControlPlane')
+);
 import {
   GcpLogoIcon,
   GcpComputeEngineIcon,
@@ -443,6 +451,8 @@ const ROLE_LENS_STUDIO_SETS = {
     'CLOUD_BUILD_AUTOPSY',
     'SQL_LOCK_DOCTOR',
     'PUBSUB_DLQ_WORKBENCH',
+    'CI_PR_GATE',
+    'TF_DRIFT_CONTROL',
     'VM_SSH',
     'FUNCTIONS_STUDIO',
     'GLOBAL_MAP',
@@ -466,6 +476,8 @@ const ROLE_LENS_STUDIO_SETS = {
     'SOVEREIGN_STUDIO',
     'FINOPS',
     'ORG_GOVERNANCE',
+    'CI_PR_GATE',
+    'TF_DRIFT_CONTROL',
     'VPC_NETWORKS',
     'LOGS_SHELL',
     'CLOUD_NEXUS',
@@ -3409,6 +3421,20 @@ function CloudPulseCockpit() {
       icon: Building2,
     },
     {
+      id: 'CI_PR_GATE',
+      group: 'OPS_DOCS',
+      label: 'CI/CD PR Gate & Bot',
+      tip: 'Headless CI/CD PR Gate & Bot: Run HCSEC-2026-64 Terraform Zero-Trust & Quota Pre-Flight checks, preview GitHub PR Markdown verdicts, and export GitHub Actions / Cloud Build YAML',
+      icon: Bot,
+    },
+    {
+      id: 'TF_DRIFT_CONTROL',
+      group: 'OPS_DOCS',
+      label: 'Terraform Drift Control',
+      tip: 'Live Terraform Remote State (.tfstate), .tflock Lock Holder Inspector & Click-Ops Drift Control Plane with 1-Click Reconciliation .tf Import Blocks',
+      icon: GitCompare,
+    },
+    {
       id: 'LOGS_SHELL',
       group: 'OPS_DOCS',
       label: 'Logs',
@@ -6128,6 +6154,24 @@ function CloudPulseCockpit() {
 
               {activeTab === 'ORG_GOVERNANCE' && (
                 <OrgFinOpsAndPolicyStudio
+                  projectId={selectedProjectId}
+                  onRunInShell={handleRunInShell}
+                  onShowToast={showToast}
+                  onShowError={setErrorBanner}
+                />
+              )}
+
+              {activeTab === 'CI_PR_GATE' && (
+                <CiCdPreflightBotStudio
+                  projectId={selectedProjectId}
+                  onRunInShell={handleRunInShell}
+                  onShowToast={showToast}
+                  onShowError={setErrorBanner}
+                />
+              )}
+
+              {activeTab === 'TF_DRIFT_CONTROL' && (
+                <TerraformDriftControlPlane
                   projectId={selectedProjectId}
                   onRunInShell={handleRunInShell}
                   onShowToast={showToast}

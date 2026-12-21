@@ -44,6 +44,8 @@ import { registerGovernanceArchitectRoutes } from './governanceArchitectRoutes.j
 import { registerPipelineGlueRoutes } from './pipelineGlueRoutes.js';
 import { registerIncidentCaseRoutes } from './incidentCaseRoutes.js';
 import { registerOrgGovernanceRoutes } from './orgGovernanceRoutes.js';
+import { registerCiGateRoutes } from './ciGateRoutes.js';
+import { registerTfDriftRoutes } from './tfDriftRoutes.js';
 import {
   isAllowedOrigin,
   assertSafeOutboundUrl,
@@ -100337,6 +100339,13 @@ registerIncidentCaseRoutes(app, {
   resolveRequestAuth,
 });
 registerOrgGovernanceRoutes(app, {
+  resolveRequestAuth,
+  gcpFetch,
+});
+registerCiGateRoutes(app, {
+  resolveRequestAuth,
+});
+registerTfDriftRoutes(app, {
   resolveRequestAuth,
   gcpFetch,
 });

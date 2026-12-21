@@ -46,6 +46,8 @@ export const VALID_TOP_LEVEL_STUDIOS = new Set([
   'SRE_WAR_ROOM',
   'FINOPS',
   'ORG_GOVERNANCE',
+  'CI_PR_GATE',
+  'TF_DRIFT_CONTROL',
   'LOGS_SHELL',
   'RECYCLE_BIN',
   'DOCS_GUIDE',
@@ -85,6 +87,8 @@ const STUDIO_TO_PATH = {
   ALIBABA_HUAWEI_PARITY: 'alibaba-huawei',
   FINOPS: 'finops',
   ORG_GOVERNANCE: 'org-governance',
+  CI_PR_GATE: 'ci-gate',
+  TF_DRIFT_CONTROL: 'terraform/drift',
   LOGS_SHELL: 'logs',
   RECYCLE_BIN: 'recycle-bin',
   DOCS_GUIDE: 'docs',
@@ -463,6 +467,13 @@ export function readUrlNavigationParams() {
       return {
         project: pathProject || queryProject,
         studio: 'PUBSUB_DLQ_WORKBENCH',
+        tab: queryTab || '',
+      };
+    }
+    if (first === 'terraform' && second === 'drift') {
+      return {
+        project: pathProject || queryProject,
+        studio: 'TF_DRIFT_CONTROL',
         tab: queryTab || '',
       };
     }

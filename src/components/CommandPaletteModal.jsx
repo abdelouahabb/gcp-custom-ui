@@ -3,7 +3,7 @@ import axios from 'axios';
 import {
   Search, Mic, MicOff, Terminal, Rocket, Server, Moon, Sun, ShieldAlert, ShieldCheck,
   FileCode, Network, DollarSign, Zap, Sparkles, X, ArrowRight, CheckCircle2,
-  Loader2, PowerOff, Key, Database, Globe, Cpu, Hammer, Inbox, Building2, ClipboardList
+  Loader2, PowerOff, Key, Database, Globe, Cpu, Hammer, Inbox, Building2, ClipboardList, Bot, GitCompare
 } from 'lucide-react';
 
 export default function CommandPaletteModal({
@@ -339,6 +339,34 @@ export default function CommandPaletteModal({
         icon: Building2,
         run: () => {
           onSelectTab('ORG_GOVERNANCE');
+          onClose();
+        },
+      },
+      {
+        id: 'l2-ci-cd-pr-gate-bot',
+        category: 'Governance, FinOps & Incidents',
+        title: 'Open CI/CD PR Gate & Headless Bot (/ci-gate)',
+        subtitle: 'Run headless HCSEC-2026-64 Terraform Zero-Trust & Quota Pre-Flight PR gates, preview PR Markdown comments & export GitHub Actions / Cloud Build YAML',
+        keywords: 'ci cd pr gate headless bot github actions cloud build yaml hcsec-2026-64 terraform zero trust quota preflight slack block kit',
+        badge: 'CI PR GATE',
+        badgeColor: 'text-blue-700 dark:text-blue-300 bg-blue-500/15 border-blue-500/30',
+        icon: Bot,
+        run: () => {
+          onSelectTab('CI_PR_GATE');
+          onClose();
+        },
+      },
+      {
+        id: 'l3-terraform-drift-control-plane',
+        category: 'Governance, FinOps & Incidents',
+        title: 'Open Live Terraform State & Click-Ops Drift Control Plane (/terraform/drift)',
+        subtitle: 'Discover GCS .tfstate & .tflock locks, diff live GCP estate against Terraform state, detect Click-Ops drift & export reconciliation .tf import blocks',
+        keywords: 'terraform drift control plane tfstate tflock click-ops shadow resources orphaned state gcs remote state import block reconciliation',
+        badge: 'TF DRIFT',
+        badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+        icon: GitCompare,
+        run: () => {
+          onSelectTab('TF_DRIFT_CONTROL');
           onClose();
         },
       },
