@@ -163,7 +163,9 @@ export default function VpcReachabilityDebugger({
             ? `Handed Off From Cloud Build Autopsy (${payload.vmName || payload.workerPool || 'Worker Pool'})`
             : payload.source === 'RESOURCE_XRAY'
               ? `Handed Off From Resource X-Ray (${payload.vmName || payload.name || 'Resource'})`
-              : `Handed Off From VM Fleet (${payload.vmName || payload.destIp || 'instance'})`
+              : payload.source === 'SQL_LOCK_DOCTOR'
+                ? `Handed Off From SQL & Spanner Lock Doctor (${payload.vmName || payload.target || 'Database'})`
+                : `Handed Off From VM Fleet (${payload.vmName || payload.destIp || 'instance'})`
       );
       setTimeout(() => {
         try {

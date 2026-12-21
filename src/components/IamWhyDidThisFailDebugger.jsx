@@ -19,6 +19,16 @@ import {
 import ZeroSniffingWebCryptoEnclaveBar from './ZeroSniffingWebCryptoEnclaveBar';
 import { CollapsibleStrip, SegmentedToggle } from './ui/StudioPrimitives';
 
+const HANDOFF_SOURCE_LABELS = {
+  SQL_LOCK_DOCTOR: 'SQL & Spanner Lock Doctor',
+  PUBSUB_DLQ_WORKBENCH: 'Pub/Sub & Eventarc DLQ Workbench',
+  CLOUD_BUILD_AUTOPSY: 'Cloud Build Autopsy',
+  RESOURCE_XRAY: 'Resource X-Ray',
+  CLOUD_RUN_AUTOPSY: 'Cloud Run Autopsy',
+  GKE_POD_AUTOPSY: 'GKE Pod Autopsy',
+  CLOUD_LOGS: 'Cloud Logs',
+};
+
 const REAL_403_PRESETS = [
   {
     id: 'GCS_READ',
@@ -462,7 +472,7 @@ export default function IamWhyDidThisFailDebugger({
           </h3>
           {handoffSource && (
             <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold">
-              Handed Off From Cloud Logs
+              Handed Off From {HANDOFF_SOURCE_LABELS[handoffSource] || 'Cloud Logs'}
             </span>
           )}
           <button

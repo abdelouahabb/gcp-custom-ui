@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import {
   Database,
@@ -86,13 +86,27 @@ export default function SqlLockDoctorStudio({
   const [fixTab, setFixTab] = useState('CLI'); // CLI | TERRAFORM
   const [logSearch, setLogSearch] = useState('');
 
+  const activeProjectRef = useRef(projectId);
+  const instancesAbortRef = useRef(null);
+  const diagnoseAbortRef = useRef(null);
+
+  const isAbortError = (err) =>
+    axios.isCancel?.(err) || err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError' || err?.name === 'AbortError';
+
   const loadInstances = useCallback(async () => {
     if (!projectId) return;
+    const reqProject = projectId;
+    instancesAbortRef.current?.abort();
+    const controller = new AbortController();
+    instancesAbortRef.current = controller;
+
     setLoadingInstances(true);
     try {
       const { data } = await axios.get(
-        `/api/project/${encodeURIComponent(projectId)}/sql-doctor/instances`
+        `/api/project/${encodeURIComponent(reqProject)}/sql-doctor/instances`,
+        { signal: controller.signal }
       );
+      if (controller.signal.aborted || activeProjectRef.current !== reqProject) return;
       const list = Array.isArray(data?.instances) ? data.instances : [];
       setInstances(list);
       setCounts(
@@ -110,6 +124,9 @@ export default function SqlLockDoctorStudio({
         setSelectedId('');
       }
     } catch (err) {
+      if (isAbortError(err) || controller.signal.aborted || activeProjectRef.current !== reqProject) {
+        return;
+      }
       setInstances([]);
       setCounts({ ALL: 0, CLOUD_SQL: 0, SPANNER: 0, ALLOYDB: 0 });
       setApiNotes({
@@ -117,16 +134,26 @@ export default function SqlLockDoctorStudio({
           err?.response?.data?.error || err?.message || 'Unable to fetch live database instances.',
       });
     } finally {
-      setLoadingInstances(false);
+      if (activeProjectRef.current === reqProject && instancesAbortRef.current === controller) {
+        setLoadingInstances(false);
+      }
     }
   }, [projectId]);
 
   useEffect(() => {
+    activeProjectRef.current = projectId;
+    instancesAbortRef.current?.abort();
+    diagnoseAbortRef.current?.abort();
     setResult(null);
+    setBusy(false);
     setSelectedId('');
     setManualInstanceName('');
     loadInstances();
-  }, [loadInstances]);
+    return () => {
+      instancesAbortRef.current?.abort();
+      diagnoseAbortRef.current?.abort();
+    };
+  }, [projectId, loadInstances]);
 
   const visibleInstances = useMemo(() => {
     if (engineFilter === 'ALL') return instances;
@@ -154,10 +181,15 @@ export default function SqlLockDoctorStudio({
 
   const runDiagnosis = async () => {
     if (!projectId || !effectiveInstanceName) return;
+    const reqProject = projectId;
+    diagnoseAbortRef.current?.abort();
+    const controller = new AbortController();
+    diagnoseAbortRef.current = controller;
+
     setBusy(true);
     try {
       const { data } = await axios.post(
-        `/api/project/${encodeURIComponent(projectId)}/sql-doctor/diagnose`,
+        `/api/project/${encodeURIComponent(reqProject)}/sql-doctor/diagnose`,
         {
           engineType: effectiveEngineType,
           instanceName: effectiveInstanceName,
@@ -166,8 +198,10 @@ export default function SqlLockDoctorStudio({
           engine: analysisEngine,
           aiModel,
           preferredProvider,
-        }
+        },
+        { signal: controller.signal }
       );
+      if (controller.signal.aborted || activeProjectRef.current !== reqProject) return;
       setResult(data);
       setFixTab('CLI');
       if (typeof onShowToast === 'function') {
@@ -176,13 +210,18 @@ export default function SqlLockDoctorStudio({
         );
       }
     } catch (err) {
+      if (isAbortError(err) || controller.signal.aborted || activeProjectRef.current !== reqProject) {
+        return;
+      }
       if (typeof onShowError === 'function') {
         onShowError(
           err?.response?.data?.error || err?.message || 'Database health diagnosis failed.'
         );
       }
     } finally {
-      setBusy(false);
+      if (activeProjectRef.current === reqProject && diagnoseAbortRef.current === controller) {
+        setBusy(false);
+      }
     }
   };
 

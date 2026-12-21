@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import {
   Inbox,
@@ -91,13 +91,28 @@ export default function PubSubDlqWorkbenchStudio({
   const [peekBusy, setPeekBusy] = useState(false);
   const [peekResult, setPeekResult] = useState(null);
 
+  const activeProjectRef = useRef(projectId);
+  const topologyAbortRef = useRef(null);
+  const diagnoseAbortRef = useRef(null);
+  const peekAbortRef = useRef(null);
+
+  const isAbortError = (err) =>
+    axios.isCancel?.(err) || err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError' || err?.name === 'AbortError';
+
   const loadTopology = useCallback(async () => {
     if (!projectId) return;
+    const reqProject = projectId;
+    topologyAbortRef.current?.abort();
+    const controller = new AbortController();
+    topologyAbortRef.current = controller;
+
     setLoadingTopology(true);
     try {
       const { data } = await axios.get(
-        `/api/project/${encodeURIComponent(projectId)}/pubsub-dlq/topology`
+        `/api/project/${encodeURIComponent(reqProject)}/pubsub-dlq/topology`,
+        { signal: controller.signal }
       );
+      if (controller.signal.aborted || activeProjectRef.current !== reqProject) return;
       const subList = Array.isArray(data?.subscriptions) ? data.subscriptions : [];
       const topicList = Array.isArray(data?.topics) ? data.topics : [];
       const triggerList = Array.isArray(data?.eventarcTriggers)
@@ -123,6 +138,9 @@ export default function PubSubDlqWorkbenchStudio({
         setPeekSubName('');
       }
     } catch (err) {
+      if (isAbortError(err) || controller.signal.aborted || activeProjectRef.current !== reqProject) {
+        return;
+      }
       setTopics([]);
       setSubscriptions([]);
       setEventarcTriggers([]);
@@ -132,18 +150,31 @@ export default function PubSubDlqWorkbenchStudio({
           'Unable to fetch live Pub/Sub & Eventarc topology.'
       );
     } finally {
-      setLoadingTopology(false);
+      if (activeProjectRef.current === reqProject && topologyAbortRef.current === controller) {
+        setLoadingTopology(false);
+      }
     }
   }, [projectId]);
 
   useEffect(() => {
+    activeProjectRef.current = projectId;
+    topologyAbortRef.current?.abort();
+    diagnoseAbortRef.current?.abort();
+    peekAbortRef.current?.abort();
     setResult(null);
     setPeekResult(null);
+    setBusy(false);
+    setPeekBusy(false);
     setSelectedSubName('');
     setManualSubName('');
     setPeekSubName('');
     loadTopology();
-  }, [loadTopology]);
+    return () => {
+      topologyAbortRef.current?.abort();
+      diagnoseAbortRef.current?.abort();
+      peekAbortRef.current?.abort();
+    };
+  }, [projectId, loadTopology]);
 
   const dlqCount = useMemo(
     () => subscriptions.filter((s) => s.hasDeadLetterPolicy).length,
@@ -179,18 +210,25 @@ export default function PubSubDlqWorkbenchStudio({
 
   const runDiagnosis = async () => {
     if (!projectId || !effectiveSubName) return;
+    const reqProject = projectId;
+    diagnoseAbortRef.current?.abort();
+    const controller = new AbortController();
+    diagnoseAbortRef.current = controller;
+
     setBusy(true);
     try {
       const { data } = await axios.post(
-        `/api/project/${encodeURIComponent(projectId)}/pubsub-dlq/diagnose`,
+        `/api/project/${encodeURIComponent(reqProject)}/pubsub-dlq/diagnose`,
         {
           subscriptionName: effectiveSubName,
           subscriptionObj: selectedSubRecord?.rawSubscription || undefined,
           engine: analysisEngine,
           aiModel,
           preferredProvider,
-        }
+        },
+        { signal: controller.signal }
       );
+      if (controller.signal.aborted || activeProjectRef.current !== reqProject) return;
       setResult(data);
       setFixTab('GCLOUD');
 
@@ -213,6 +251,9 @@ export default function PubSubDlqWorkbenchStudio({
         );
       }
     } catch (err) {
+      if (isAbortError(err) || controller.signal.aborted || activeProjectRef.current !== reqProject) {
+        return;
+      }
       if (typeof onShowError === 'function') {
         onShowError(
           err?.response?.data?.error ||
@@ -221,22 +262,31 @@ export default function PubSubDlqWorkbenchStudio({
         );
       }
     } finally {
-      setBusy(false);
+      if (activeProjectRef.current === reqProject && diagnoseAbortRef.current === controller) {
+        setBusy(false);
+      }
     }
   };
 
   const runNonDestructivePeek = async () => {
     const targetSub = peekSubName || effectiveSubName;
     if (!projectId || !targetSub) return;
+    const reqProject = projectId;
+    peekAbortRef.current?.abort();
+    const controller = new AbortController();
+    peekAbortRef.current = controller;
+
     setPeekBusy(true);
     try {
       const { data } = await axios.post(
-        `/api/project/${encodeURIComponent(projectId)}/pubsub-dlq/peek`,
+        `/api/project/${encodeURIComponent(reqProject)}/pubsub-dlq/peek`,
         {
           subscriptionName: targetSub,
           maxMessages: 5,
-        }
+        },
+        { signal: controller.signal }
       );
+      if (controller.signal.aborted || activeProjectRef.current !== reqProject) return;
       setPeekResult(data);
       if (typeof onShowToast === 'function') {
         onShowToast(
@@ -244,6 +294,9 @@ export default function PubSubDlqWorkbenchStudio({
         );
       }
     } catch (err) {
+      if (isAbortError(err) || controller.signal.aborted || activeProjectRef.current !== reqProject) {
+        return;
+      }
       if (typeof onShowError === 'function') {
         onShowError(
           err?.response?.data?.error ||
@@ -252,7 +305,9 @@ export default function PubSubDlqWorkbenchStudio({
         );
       }
     } finally {
-      setPeekBusy(false);
+      if (activeProjectRef.current === reqProject && peekAbortRef.current === controller) {
+        setPeekBusy(false);
+      }
     }
   };
 

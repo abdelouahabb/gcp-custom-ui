@@ -40,6 +40,7 @@ export default function CloudRunCrashAutopsy({
 }) {
   const [services, setServices] = useState([]);
   const [loadingServices, setLoadingServices] = useState(false);
+  const [servicesLoaded, setServicesLoaded] = useState(false);
   const [selectedKey, setSelectedKey] = useState(''); // `${region}::${name}`
 
   const [analysisEngine, setAnalysisEngine] = useState('DETERMINISTIC'); // DETERMINISTIC | GEMINI_4
@@ -48,6 +49,7 @@ export default function CloudRunCrashAutopsy({
 
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
+  const [handoffLabel, setHandoffLabel] = useState('');
   const [showGuide, setShowGuide] = useState(false);
   const [logFilter, setLogFilter] = useState('ALL'); // ALL | ERROR | HTTP_ERR
   const [fleetBusy, setFleetBusy] = useState(false);
@@ -79,16 +81,72 @@ export default function CloudRunCrashAutopsy({
       setServices([]);
     } finally {
       setLoadingServices(false);
+      setServicesLoaded(true);
     }
   }, [projectId]);
 
   useEffect(() => {
-    setResult(null);
-    setFleetRadar(null);
-    setProbeResult(null);
-    setSelectedKey('');
+    let hasPendingHandoff = false;
+    try {
+      hasPendingHandoff = Boolean(sessionStorage.getItem('cloudpulse_cloudrun_autopsy_handoff'));
+    } catch {
+      // ignore
+    }
+    if (!hasPendingHandoff) {
+      setResult(null);
+      setFleetRadar(null);
+      setProbeResult(null);
+      setSelectedKey('');
+      setHandoffLabel('');
+    }
+    setServicesLoaded(false);
     loadServices();
   }, [loadServices]);
+
+  // Consume 1-click handoff from Pub/Sub & Eventarc DLQ Workbench (/pubsub/dlq) or sister studios
+  useEffect(() => {
+    if (!projectId) return;
+    try {
+      const raw = sessionStorage.getItem('cloudpulse_cloudrun_autopsy_handoff');
+      if (!raw) return;
+      const payload = JSON.parse(raw);
+      const targetName = String(payload?.serviceName || '').trim();
+      const payloadRegion = String(payload?.region || '').trim();
+      if (!targetName) return;
+
+      let resolvedKey = payloadRegion ? `${payloadRegion}::${targetName}` : '';
+      if (!resolvedKey) {
+        if (!servicesLoaded || loadingServices) return; // Wait for live service discovery to resolve region
+        const matched =
+          services.find((s) => s.name === targetName) ||
+          services.find((s) => s.name?.toLowerCase() === targetName.toLowerCase());
+        resolvedKey = matched ? `${matched.region}::${matched.name}` : `us-central1::${targetName}`;
+      }
+
+      const handoffId = payload?.id || `${resolvedKey}:${payload?.source || ''}`;
+      setSelectedKey(resolvedKey);
+      setHandoffLabel(
+        payload.source === 'PUBSUB_DLQ_WORKBENCH'
+          ? `Handed Off From Pub/Sub DLQ Workbench (${targetName}${payload.httpStatus ? ` · HTTP ${payload.httpStatus}` : ''})`
+          : payload.source === 'RESOURCE_XRAY'
+            ? `Handed Off From Resource X-Ray (${targetName})`
+            : `Handed Off (${targetName})`
+      );
+      setTimeout(() => {
+        try {
+          sessionStorage.removeItem('cloudpulse_cloudrun_autopsy_handoff');
+        } catch {
+          // ignore
+        }
+      }, 250);
+      if (window.__cpLastRunHandoffId === handoffId) return;
+      window.__cpLastRunHandoffId = handoffId;
+      runAutopsy(resolvedKey);
+    } catch {
+      // ignore storage errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId, services, loadingServices, servicesLoaded]);
 
   const scanFleetRadar = async () => {
     if (!projectId) return;
@@ -221,6 +279,11 @@ export default function CloudRunCrashAutopsy({
           <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
             Live Cloud Run &ldquo;Why Did My Revision Crash / Cold-Start?&rdquo; Autopsy Debugger
           </h3>
+          {handoffLabel && (
+            <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold">
+              {handoffLabel}
+            </span>
+          )}
           <button
             type="button"
             onClick={() => setShowGuide((v) => !v)}
