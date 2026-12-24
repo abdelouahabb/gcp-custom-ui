@@ -100,8 +100,23 @@ export default function Horizon2027Studio({
     }
   }, [singlePillar, activeTab]);
   const [region, setRegion] = useState('us-central1');
+  const [liveSdkVersion, setLiveSdkVersion] = useState('Latest SDK');
   const [aiModel, setAiModel] = useState('gemini-4-carbon');
   const [aiPreferredProvider, setAiPreferredProvider] = useState('AUTO'); // AUTO | VERTEX_AI_OAUTH | AI_STUDIO_KEY
+
+  useEffect(() => {
+    const controller = new AbortController();
+    axios
+      .get('/api/gcloud-lab/release-notes', { signal: controller.signal })
+      .then((res) => {
+        const ver = res.data?.sdkVersion || res.data?.coreVersion;
+        if (ver) setLiveSdkVersion(ver);
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   // Pillar 1: Autonomous Intent Autopilot
   const [intentText, setIntentText] = useState(SAMPLE_INTENTS[0]);
@@ -602,7 +617,7 @@ export default function Horizon2027Studio({
         setStepVerifyMap(data.results);
       }
       notify(
-        `SDK 596 Pre-Flight: ${data?.verifiedCount || 0}/${data?.totalCount || steps.length} steps verified (${data?.totalDurationMs || 0}ms).`
+        `SDK ${liveSdkVersion} Pre-Flight: ${data?.verifiedCount || 0}/${data?.totalCount || steps.length} steps verified (${data?.totalDurationMs || 0}ms).`
       );
     } catch (err) {
       fail(err, 'Batch step verification failed.');
@@ -1139,7 +1154,7 @@ export default function Horizon2027Studio({
         { command: synthesizedPolicyCli }
       );
       setPolicyVerifyRes(data);
-      notify(data?.note || 'Verified Semantic Governance policy CLI against SDK 596.0.1.');
+      notify(data?.note || `Verified Semantic Governance policy CLI against SDK ${liveSdkVersion}.`);
     } catch (err) {
       fail(err, 'Policy CLI verification failed.');
     } finally {
@@ -1188,7 +1203,7 @@ export default function Horizon2027Studio({
       '|---|---|---|',
       ...(agenticData.pillars || []).map((p) => `| ${p.title} | **${p.status}** | ${p.diagnostic} |`),
       '',
-      '## Synthesized AI Semantic Governance Policy (SDK 596.0.1)',
+      `## Synthesized AI Semantic Governance Policy (SDK ${liveSdkVersion})`,
       '```bash',
       synthesizedPolicyCli,
       '```',
@@ -1328,7 +1343,7 @@ export default function Horizon2027Studio({
                 <span>2027 HORIZON STUDIO · 10X LIVE CONTROL PLANE</span>
               </span>
               <span className="text-[11px] text-zinc-600 dark:text-zinc-300">
-                Project: <strong>{projectId}</strong> · Gemini 4 + SDK 596.0.1
+                Project: <strong>{projectId}</strong> · Gemini 4 + SDK {liveSdkVersion}
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -1439,7 +1454,7 @@ export default function Horizon2027Studio({
                     className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>{verifyingAll ? 'Verifying All...' : 'Verify All (SDK 596)'}</span>
+                    <span>{verifyingAll ? 'Verifying All...' : `Verify All (SDK ${liveSdkVersion})`}</span>
                   </button>
                   <button
                     type="button"
@@ -1557,7 +1572,7 @@ export default function Horizon2027Studio({
                   </div>
                 </div>
                 <div className="p-4.5 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04]">
-                  <div className="text-xs text-zinc-500">SDK 596 Verification</div>
+                  <div className="text-xs text-zinc-500">SDK {liveSdkVersion} Verification</div>
                   <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                     {Object.values(stepVerifyMap).filter((v) => v?.verified).length}/
                     {(autopilotData.plan?.steps || []).length} Verified
@@ -2847,13 +2862,13 @@ export default function Horizon2027Studio({
             )}
           </div>
 
-          {/* 2-Column Interactive SDK 596.0.1 AI Semantic Governance Policy Studio */}
+          {/* 2-Column Interactive SDK AI Semantic Governance Policy Studio */}
           <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Wrench className="w-4 h-4 text-amber-500" />
                 <h4 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
-                  Interactive AI Semantic Governance Policy Builder (SDK 596.0.1 --mcp-tools &amp; --ignore-conflicts)
+                  Interactive AI Semantic Governance Policy Builder (SDK {liveSdkVersion} --mcp-tools &amp; --ignore-conflicts)
                 </h4>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -2942,7 +2957,7 @@ export default function Horizon2027Studio({
               <div className="lg:col-span-5 flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
                   <span className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider">
-                    Live SDK 596.0.1 Command
+                    Live SDK {liveSdkVersion} Command
                   </span>
                   {policyVerifyRes && (
                     <span

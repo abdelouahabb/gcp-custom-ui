@@ -25,6 +25,7 @@ import {
   Shield,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import { CollapsibleStrip } from './ui/StudioPrimitives';
 import {
   Sdk596MigrationDoctorPanel,
   Sdk596InteractiveDomainLab,
@@ -492,12 +493,12 @@ function GroundedKnowledgeRichRenderer({ grounded }) {
 }
 
 const STUDIO_TABS = [
-  // WAVE 8: GOOGLE CLOUD SDK 596.0.1 (2026-12-17) 8 NEW GA/BETA UPGRADES
+  // WAVE 8: GOOGLE CLOUD SDK LATEST GA/BETA UPGRADES
   {
     id: 'WAVE8_GCLOUD_596_UPGRADES',
     wave: 'WAVE_8',
     track: 'GA',
-    shortLabel: '[NEW SDK 596.0.1] 8 GA/Beta Upgrades (Agent Identity GA, AI Semantic Gov, Model Armor Residency, GKE Target Node, Filestore Pools, Dataplex)',
+    shortLabel: '[LATEST SDK] 8 GA/Beta Upgrades (Agent Identity GA, AI Semantic Gov, Model Armor Residency, GKE Target Node, Filestore Pools, Dataplex)',
     subtitle: 'agent-identity resolve-authorization [GA] · ai semantic-governance-policies --ignore-conflicts · model-armor --data-residency-compliant · GKE --target-node-version · beta filestore volume-pools · dataplex replaces data-catalog',
     icon: Sparkles,
     ownerStudioTab: 'DATA_ENGINEER_STUDIO',
@@ -633,6 +634,8 @@ export default function GcloudAlphaBetaStudio({
   const [region, setRegion] = useState('us-central1');
   const [loading, setLoading] = useState(false);
   const [overview, setOverview] = useState(null);
+  const [releaseNotes, setReleaseNotes] = useState(null);
+  const [releaseNotesLoading, setReleaseNotesLoading] = useState(false);
   const [actionRunning, setActionRunning] = useState('');
   const [lastReceipt, setLastReceipt] = useState(null);
   const [workbenchCommand, setWorkbenchCommand] = useState(
@@ -742,9 +745,35 @@ export default function GcloudAlphaBetaStudio({
     }
   }, [projectId, region, notify, troubleshootPrincipal, troubleshootResource]);
 
+  const fetchReleaseNotes = useCallback(async (signal) => {
+    setReleaseNotesLoading(true);
+    try {
+      const res = await axios.get('/api/gcloud-lab/release-notes', { signal });
+      if (res.data) {
+        setReleaseNotes(res.data);
+      }
+    } catch (err) {
+      if (err?.code !== 'ERR_CANCELED' && err?.name !== 'CanceledError') {
+        // Non-blocking: overview telemetry remains available as fallback
+      }
+    } finally {
+      if (!signal?.aborted) {
+        setReleaseNotesLoading(false);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     fetchOverview();
   }, [fetchOverview]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchReleaseNotes(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [fetchReleaseNotes]);
 
   useEffect(() => {
     const handleSelectSubTab = (evt) => {
@@ -933,9 +962,56 @@ export default function GcloudAlphaBetaStudio({
   const activeTabMeta =
     STUDIO_TABS.find((t) => t.id === activeSubTab) || STUDIO_TABS[0];
 
+  const liveSdkVersion =
+    releaseNotes?.sdkVersion || overview?.sdk?.coreVersion || 'Latest SDK';
+  const liveCoreDate =
+    releaseNotes?.coreDate || overview?.sdk?.alphaVersion || '';
+  const liveCoreDateSuffix = liveCoreDate ? ` (${liveCoreDate})` : '';
+  const liveComponents = releaseNotes?.components || {};
+  const latestReleases = Array.isArray(releaseNotes?.releases)
+    ? releaseNotes.releases.slice(0, 3)
+    : [];
+  const hostEnvAudit = releaseNotes?.hostEnvAudit || null;
+  const hostEnvFindings = Array.isArray(hostEnvAudit?.findings)
+    ? hostEnvAudit.findings
+    : [];
+  const hostEnvStatus = String(hostEnvAudit?.status || '').toUpperCase();
+  const hostEnvTone =
+    hostEnvStatus === 'FAIL' ||
+    hostEnvStatus === 'ERROR' ||
+    hostEnvStatus === 'CRITICAL' ||
+    hostEnvStatus === 'ACTION_REQUIRED'
+      ? 'danger'
+      : hostEnvStatus === 'WARN' ||
+          hostEnvStatus === 'WARNING' ||
+          hostEnvStatus === 'ATTENTION'
+        ? 'warning'
+        : hostEnvStatus === 'OK' ||
+            hostEnvStatus === 'PASS' ||
+            hostEnvStatus === 'READY' ||
+            hostEnvStatus === 'HEALTHY'
+          ? 'success'
+          : 'neutral';
+
+  const formatReleaseItem = (item) => {
+    if (typeof item === 'string') return item;
+    if (!item || typeof item !== 'object') return String(item ?? '');
+    const title =
+      item.title || item.name || item.key || item.component || item.envVar || '';
+    const body =
+      item.summary ||
+      item.detail ||
+      item.description ||
+      item.message ||
+      item.text ||
+      '';
+    if (title && body) return `${title}: ${body}`;
+    return title || body || JSON.stringify(item);
+  };
+
   return (
     <div className="space-y-5">
-      {/* Top Pre-GA Release Channel Disclosure & SDK 592.0.0 Version Banner */}
+      {/* Top Pre-GA Release Channel Disclosure & Live SDK Version Banner */}
       <div className="rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-red-500/10 to-blue-500/10 p-4 sm:p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 max-w-4xl">
@@ -943,7 +1019,7 @@ export default function GcloudAlphaBetaStudio({
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 text-white dark:bg-[#182032] dark:text-amber-300 border border-zinc-800 dark:border-amber-500/35 text-xs font-extrabold">
                 <Terminal className="w-3.5 h-3.5" />
                 <span>
-                  GCLOUD {overview?.sdk?.coreVersion || '596.0.1'} CLI LAB
+                  GCLOUD {liveSdkVersion} CLI LAB
                   (16 COMMAND SUITES)
                 </span>
               </span>
@@ -951,19 +1027,19 @@ export default function GcloudAlphaBetaStudio({
               <ReleaseTrackBadge track="BETA" />
               <ReleaseTrackBadge track="ALPHA" />
               <span className="text-[11px] text-zinc-600 dark:text-zinc-300">
-                core={overview?.sdk?.alphaVersion || '2026.12.17'} · alpha=
-                {overview?.sdk?.alphaVersion || '2026.12.17'} · beta=
-                {overview?.sdk?.betaVersion || '2026.12.17'}
+                core={liveCoreDate || '—'} · alpha=
+                {overview?.sdk?.alphaVersion || liveCoreDate || '—'} · beta=
+                {overview?.sdk?.betaVersion || liveCoreDate || '—'}
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-zinc-100">
               Google Cloud [GA Promoted], [BETA] &amp; [ALPHA] Frontier
-              Capabilities — SDK {overview?.sdk?.coreVersion || '596.0.1'} ({overview?.sdk?.alphaVersion || '2026.12.17'}) Suite
+              Capabilities — SDK {liveSdkVersion}{liveCoreDateSuffix} Suite
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
               Synchronized with{' '}
               <strong className="text-emerald-600 dark:text-emerald-400">
-                Google Cloud SDK {overview?.sdk?.coreVersion || '596.0.1'} (2026-12-17 · core {overview?.sdk?.alphaVersion || '2026.12.17'} · bq {overview?.sdk?.bqVersion || '2.1.43'} · kubectl {overview?.sdk?.kubectlVersion || '1.36.6'} · Python {overview?.sdk?.pythonVersion || '3.14.11'})
+                Google Cloud SDK {liveSdkVersion} ({liveCoreDate ? `${liveCoreDate} · ` : ''}bq {liveComponents.bq || overview?.sdk?.bqVersion || '2.1.43'} · kubectl {liveComponents.kubectl || overview?.sdk?.kubectlVersion || '1.36.6'} · Python {liveComponents.python || overview?.sdk?.pythonVersion || '3.14.11'})
               </strong>
               : Wave 1–8 command groups (<code className="font-mono">agent-identity resolve-authorization [NEW GA 596]</code>,{' '}
               <code className="font-mono">ai semantic-governance-policies --ignore-conflicts [NEW 596]</code>,{' '}
@@ -984,7 +1060,7 @@ export default function GcloudAlphaBetaStudio({
               <code className="font-mono">observability</code>) are wired
               directly to their{' '}
               <strong className="text-emerald-600 dark:text-emerald-400">
-                [GA · {overview?.sdk?.coreVersion || '596.0.1'}]
+                [GA · {liveSdkVersion}]
               </strong>{' '}
               tracks alongside{' '}
               <strong className="text-amber-600 dark:text-amber-400">
@@ -1003,7 +1079,7 @@ export default function GcloudAlphaBetaStudio({
               value={region}
               onChange={(e) => setRegion(e.target.value)}
               className="rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200"
-              title="Select target GCP Region for gcloud 592.0.0 operations"
+              title={`Select target GCP Region for gcloud ${liveSdkVersion} operations`}
             >
               <option value="us-central1">us-central1 (Iowa)</option>
               <option value="us-east1">us-east1 (S. Carolina)</option>
@@ -1016,21 +1092,24 @@ export default function GcloudAlphaBetaStudio({
 
             <button
               type="button"
-              onClick={fetchOverview}
+              onClick={() => {
+                fetchOverview();
+                fetchReleaseNotes();
+              }}
               disabled={loading}
               className="inline-flex items-center gap-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
               />
-              <span>Refresh SDK {overview?.sdk?.coreVersion || '596.0.1'} Telemetry</span>
+              <span>Refresh SDK {liveSdkVersion} Telemetry</span>
             </button>
 
             <button
               type="button"
               disabled={actionRunning === 'RUN_12_SUITE_SDK_AUDIT'}
               onClick={() => executeAlphaBetaAction('RUN_12_SUITE_SDK_AUDIT')}
-              title={`Audit all 16 SDK ${overview?.sdk?.coreVersion || '596.0.1'} CLI Suites and verify live GCP API enablement across your project`}
+              title={`Audit all 16 SDK ${liveSdkVersion} CLI Suites and verify live GCP API enablement across your project`}
               className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -1044,7 +1123,8 @@ export default function GcloudAlphaBetaStudio({
             <button
               type="button"
               onClick={() => {
-                const sdkVer = overview?.sdk?.coreVersion || '596.0.1';
+                const sdkVer = liveSdkVersion;
+                const sdkSlug = String(sdkVer).replace(/\s+/g, '-').toLowerCase();
                 const scriptLines = [
                   '#!/usr/bin/env bash',
                   `# CloudPulse 2026 — Google Cloud SDK ${sdkVer} 16-Suite Frontier Runbook`,
@@ -1080,12 +1160,12 @@ export default function GcloudAlphaBetaStudio({
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `${projectId}-gcloud-${sdkVer}-16-suite-runbook.sh`;
+                a.download = `${projectId}-gcloud-${sdkSlug}-16-suite-runbook.sh`;
                 a.click();
                 URL.revokeObjectURL(url);
-                notify(`Exported ${projectId}-gcloud-${sdkVer}-16-suite-runbook.sh!`);
+                notify(`Exported ${projectId}-gcloud-${sdkSlug}-16-suite-runbook.sh!`);
               }}
-              title={`Download an executable 16-Suite gcloud ${overview?.sdk?.coreVersion || '596.0.1'} verification shell runbook (.sh)`}
+              title={`Download an executable 16-Suite gcloud ${liveSdkVersion} verification shell runbook (.sh)`}
               className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-2 text-xs font-bold transition-colors cursor-pointer"
             >
               <FileCode2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -1094,7 +1174,7 @@ export default function GcloudAlphaBetaStudio({
           </div>
         </div>
 
-        {/* Interactive gcloud 592.0.0 Command Builder, Syntax Validator & Live Read-Only Probe Workbench */}
+        {/* Interactive gcloud Command Builder, Syntax Validator & Live Read-Only Probe Workbench */}
         <div
           ref={workbenchSectionRef}
           className={`mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-800 space-y-2 rounded-xl transition-all duration-300 ${
@@ -1106,10 +1186,10 @@ export default function GcloudAlphaBetaStudio({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-                Interactive SDK {overview?.sdk?.coreVersion || '596.0.1'} Command Validator &amp; Live Read-Only Probe Workbench:
+                Interactive SDK {liveSdkVersion} Command Validator &amp; Live Read-Only Probe Workbench:
               </span>
               <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-extrabold">
-                Requires gcloud CLI ≥ 595.0.0 (Installed: {overview?.sdk?.coreVersion || '596.0.1'}) · Online Session Token Bridged
+                Requires gcloud CLI ≥ 595.0.0 (Installed: {liveSdkVersion}) · Online Session Token Bridged
               </span>
               {workbenchHighlightLabel && (
                 <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold animate-pulse">
@@ -1269,8 +1349,8 @@ export default function GcloudAlphaBetaStudio({
                 <div>
                   <div className="font-extrabold text-blue-300">
                     {actionRunning === 'VALIDATE_GCLOUD_COMMAND_SYNTAX'
-                      ? `Inspecting SDK ${overview?.sdk?.coreVersion || '596.0.1'} Manpage & Flag Schema...`
-                      : `Executing Live SDK ${overview?.sdk?.coreVersion || '596.0.1'} Probe against project "${projectId}"...`}
+                      ? `Inspecting SDK ${liveSdkVersion} Manpage & Flag Schema...`
+                      : `Executing Live SDK ${liveSdkVersion} Probe against project "${projectId}"...`}
                   </div>
                   <div className="text-xs text-zinc-400 break-all">
                     $ {workbenchCommand}
@@ -1305,13 +1385,13 @@ export default function GcloudAlphaBetaStudio({
                       ? 'Safe Pre-Flight Dry-Run & Live Inventory Probe'
                       : workbenchProbeReceipt.probeMode ===
                           'SYNTAX_AND_MANPAGE_VERIFIED'
-                        ? `SDK ${overview?.sdk?.coreVersion || '596.0.1'} Command Syntax & Manpage Verification`
+                        ? `SDK ${liveSdkVersion} Command Syntax & Manpage Verification`
                         : 'Live GCP Read-Only Probe Result'}
                   </span>
                   {workbenchProbeReceipt.releaseTrack && (
                     <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-extrabold">
                       [{workbenchProbeReceipt.releaseTrack} · SDK{' '}
-                      {overview?.sdk?.coreVersion || '596.0.1'}]
+                      {liveSdkVersion}]
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-extrabold">
@@ -1355,7 +1435,7 @@ export default function GcloudAlphaBetaStudio({
                     },
                     {
                       id: 'HELP_MANPAGE',
-                      label: `SDK ${overview?.sdk?.coreVersion || '596.0.1'} --help Manpage`,
+                      label: `SDK ${liveSdkVersion} --help Manpage`,
                     },
                     {
                       id: 'RAW_JSON',
@@ -1748,7 +1828,7 @@ export default function GcloudAlphaBetaStudio({
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300">
-                            Verified SDK {overview?.sdk?.coreVersion || '596.0.1'}{' '}
+                            Verified SDK {liveSdkVersion}{' '}
                             Command Synopsis &amp; Flags (--help):
                           </span>
                           <button
@@ -1772,7 +1852,7 @@ export default function GcloudAlphaBetaStudio({
                   <div className="flex items-center justify-between text-xs text-blue-300">
                     <span className="font-bold">
                       Installed Google Cloud SDK{' '}
-                      {overview?.sdk?.coreVersion || '596.0.1'} Manpage (
+                      {liveSdkVersion} Manpage (
                       {workbenchProbeReceipt.parsedCommandBreakdown
                         ?.commandGroup || workbenchCommand}{' '}
                       --help)
@@ -1856,47 +1936,47 @@ export default function GcloudAlphaBetaStudio({
           {[
             {
               k: 'gcloud',
-              v: overview?.sdk?.coreVersion || '596.0.1',
+              v: liveSdkVersion,
             },
             {
               k: 'alpha/beta/core',
-              v: overview?.sdk?.alphaVersion || '2026.12.17',
+              v: liveCoreDate || '—',
             },
             {
               k: 'bq',
-              v: overview?.sdk?.bqVersion || '2.1.43',
+              v: liveComponents.bq || overview?.sdk?.bqVersion || '2.1.43',
             },
             {
               k: 'python',
-              v: overview?.sdk?.pythonVersion || '3.14.11',
+              v: liveComponents.python || overview?.sdk?.pythonVersion || '3.14.11',
             },
             {
               k: 'spanner-emulator',
-              v: overview?.sdk?.spannerEmulatorVersion || '1.5.61',
+              v: liveComponents['cloud-spanner-emulator'] || overview?.sdk?.spannerEmulatorVersion || '1.5.61',
             },
             {
               k: 'datastore-emulator',
-              v: overview?.sdk?.datastoreEmulatorVersion || '2.3.1',
+              v: liveComponents['cloud-datastore-emulator'] || overview?.sdk?.datastoreEmulatorVersion || '2.3.1',
             },
             {
               k: 'kubectl',
-              v: overview?.sdk?.kubectlVersion || '1.36.6',
+              v: liveComponents.kubectl || overview?.sdk?.kubectlVersion || '1.36.6',
             },
             {
               k: 'terraform-tools',
-              v: overview?.sdk?.terraformToolsVersion || '0.12.3',
+              v: liveComponents['terraform-tools'] || overview?.sdk?.terraformToolsVersion || '0.12.3',
             },
             {
               k: 'skaffold',
-              v: overview?.sdk?.skaffoldVersion || '2.25.0',
+              v: liveComponents.skaffold || overview?.sdk?.skaffoldVersion || '2.25.0',
             },
             {
               k: 'minikube',
-              v: overview?.sdk?.minikubeVersion || '1.38.1',
+              v: liveComponents.minikube || overview?.sdk?.minikubeVersion || '1.38.1',
             },
             {
               k: 'gsutil',
-              v: overview?.sdk?.gsutilVersion || '5.38',
+              v: liveComponents.gsutil || overview?.sdk?.gsutilVersion || '5.39',
             },
           ].map((c) => (
             <span
@@ -1921,7 +2001,7 @@ export default function GcloudAlphaBetaStudio({
               className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
             >
               <option value="ALL">Domain: All CLI Suites ({STUDIO_TABS.length})</option>
-              <option value="WAVE_8">NEW SDK 596.0.1 GA/Beta Upgrades (1)</option>
+              <option value="WAVE_8">NEW SDK {liveSdkVersion} GA/Beta Upgrades (1)</option>
               <option value="WAVE_7">SDK 595.0.0 GA/Beta Upgrades (1)</option>
               <option value="WAVE_6">SDK 594.0.0 GA/Beta Upgrades (1)</option>
               <option value="WAVE_5">SDK 592.0.0 GA/Beta Upgrades (1)</option>
@@ -1938,7 +2018,7 @@ export default function GcloudAlphaBetaStudio({
               className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
             >
               <option value="ALL">Track: All Tracks</option>
-              <option value="GA">Track: [GA {overview?.sdk?.coreVersion || '596.0.1'}]</option>
+              <option value="GA">Track: [GA {liveSdkVersion}]</option>
               <option value="BETA">Track: [BETA] Only</option>
               <option value="ALPHA">Track: [ALPHA] Only</option>
             </select>
@@ -1969,6 +2049,231 @@ export default function GcloudAlphaBetaStudio({
           </div>
         </div>
       </div>
+
+      {/* Collapsible Live SDK Release Notes & Host Environment Readiness Panel */}
+      <CollapsibleStrip
+        label={`What Changed in SDK ${liveSdkVersion}${liveCoreDateSuffix}`}
+        icon={Sparkles}
+        count={latestReleases.length > 0 ? latestReleases.length : undefined}
+        badge={
+          hostEnvAudit?.status
+            ? `Host Env: ${hostEnvAudit.status}`
+            : undefined
+        }
+        summary={
+          releaseNotesLoading && !releaseNotes
+            ? 'Loading live SDK release notes & host audit...'
+            : latestReleases.length > 0
+              ? `${latestReleases
+                  .map((r) => r?.version)
+                  .filter(Boolean)
+                  .join(' · ')} — Breaking changes, component updates & host readiness`
+              : 'Breaking changes, component updates & CLOUDSDK_PYTHON / 64-bit host readiness'
+        }
+        defaultOpen={false}
+      >
+        {/* Host Environment Readiness Pill & Findings (CLOUDSDK_PYTHON* & 64-bit) */}
+        <div className="rounded-lg border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#10141d] p-3.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                Host Environment Readiness
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border text-[11px] font-semibold ${
+                  hostEnvTone === 'danger'
+                    ? 'border-red-500/35 bg-red-500/10 text-red-700 dark:text-red-300'
+                    : hostEnvTone === 'warning'
+                      ? 'border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : hostEnvTone === 'success'
+                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : 'border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                }`}
+              >
+                {hostEnvTone === 'danger' ? (
+                  <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                ) : hostEnvTone === 'warning' ? (
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>
+                  {hostEnvAudit?.status
+                    ? `${hostEnvAudit.status} (CLOUDSDK_PYTHON* & 64-bit)`
+                    : releaseNotesLoading
+                      ? 'Auditing Host Environment...'
+                      : 'Awaiting Host Audit'}
+                </span>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => fetchReleaseNotes()}
+              disabled={releaseNotesLoading}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-amber-500/50 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`w-3 h-3 ${releaseNotesLoading ? 'animate-spin' : ''}`}
+              />
+              <span>Refresh Notes</span>
+            </button>
+          </div>
+
+          {hostEnvFindings.length > 0 ? (
+            <ul className="space-y-1.5 pt-1">
+              {hostEnvFindings.map((finding, fIdx) => {
+                const fSev = String(
+                  finding?.severity || finding?.status || ''
+                ).toUpperCase();
+                const isWarn =
+                  fSev === 'WARN' ||
+                  fSev === 'WARNING' ||
+                  fSev === 'FAIL' ||
+                  fSev === 'ERROR';
+                return (
+                  <li
+                    key={fIdx}
+                    className={`flex items-start gap-2 rounded-md border px-2.5 py-1.5 text-xs leading-relaxed ${
+                      isWarn
+                        ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+                        : 'border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-[#151a25] text-zinc-700 dark:text-zinc-300'
+                    }`}
+                  >
+                    {isWarn ? (
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                    ) : (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    )}
+                    <span className="min-w-0 break-words">
+                      {formatReleaseItem(finding)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
+              {releaseNotesLoading
+                ? 'Checking CLOUDSDK_PYTHON* environment overrides and 64-bit platform readiness...'
+                : 'No host environment warnings reported for CLOUDSDK_PYTHON* or 64-bit architecture.'}
+            </p>
+          )}
+        </div>
+
+        {/* Latest 3 Releases: Breaking Changes & Component Updates */}
+        {releaseNotesLoading && latestReleases.length === 0 ? (
+          <div className="flex items-center gap-2 rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#10141d] px-4 py-3 text-xs text-zinc-600 dark:text-zinc-400">
+            <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-500 shrink-0" />
+            <span>Loading latest Google Cloud SDK release notes...</span>
+          </div>
+        ) : latestReleases.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            {latestReleases.map((rel, rIdx) => {
+              const breaking = Array.isArray(rel?.breakingChanges)
+                ? rel.breakingChanges
+                : [];
+              const sections = Array.isArray(rel?.sections) ? rel.sections : [];
+              return (
+                <div
+                  key={rel?.version || rIdx}
+                  className="rounded-lg border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#10141d] p-3.5 space-y-2.5 flex flex-col"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/15 text-[11px] font-bold font-mono text-amber-900 dark:text-amber-200">
+                        SDK {rel?.version || 'Unknown'}
+                      </span>
+                      {rIdx === 0 && (
+                        <span className="px-1.5 py-0.5 rounded border border-emerald-500/35 bg-emerald-500/10 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                          Latest
+                        </span>
+                      )}
+                    </div>
+                    {rel?.date && (
+                      <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                        {rel.date}
+                      </span>
+                    )}
+                  </div>
+
+                  {breaking.length > 0 && (
+                    <div className="rounded-md border border-red-500/35 bg-red-500/10 p-2.5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-700 dark:text-red-300">
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                        <span>Breaking Changes ({breaking.length})</span>
+                      </div>
+                      <ul className="space-y-1 text-xs text-red-900 dark:text-red-200 leading-relaxed">
+                        {breaking.map((bc, bIdx) => (
+                          <li key={bIdx} className="flex items-start gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0 mt-1.5" />
+                            <span>{formatReleaseItem(bc)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {sections.length > 0 ? (
+                    <div className="space-y-2 flex-1">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        Component Updates
+                      </div>
+                      {sections.map((sec, sIdx) => {
+                        const secItems = Array.isArray(sec?.items)
+                          ? sec.items
+                          : [];
+                        return (
+                          <div
+                            key={`${sec?.category || 'section'}-${sIdx}`}
+                            className="rounded-md border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50 dark:bg-[#151a25] p-2.5 space-y-1"
+                          >
+                            {sec?.category && (
+                              <div className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
+                                {sec.category}
+                              </div>
+                            )}
+                            {secItems.length > 0 && (
+                              <ul className="space-y-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                                {secItems.map((it, iIdx) => (
+                                  <li
+                                    key={iIdx}
+                                    className="flex items-start gap-1.5"
+                                  >
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
+                                    <span>{formatReleaseItem(it)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      No additional component updates listed for this release.
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#10141d] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <span>
+              Release-note details are not yet cached from{' '}
+              <code className="font-mono text-xs">/api/gcloud-lab/release-notes</code>.
+            </span>
+            <button
+              type="button"
+              onClick={() => fetchReleaseNotes()}
+              className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-amber-500/50 cursor-pointer"
+            >
+              Retry Fetch
+            </button>
+          </div>
+        )}
+      </CollapsibleStrip>
 
       {/* Sub-Tab Switcher with Explicit [GA], [BETA], and [ALPHA] Flags (Uniform h-24 Bento Grid) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2010,7 +2315,7 @@ export default function GcloudAlphaBetaStudio({
                     }`}
                   >
                     {tab.wave === 'WAVE_8'
-                      ? 'NEW 596.0.1'
+                      ? `NEW ${liveSdkVersion}`
                       : tab.wave === 'WAVE_7'
                       ? 'SDK 595.0.0'
                       : tab.wave === 'WAVE_6'
@@ -6551,17 +6856,17 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
       )}
 
       {/* ==================================================================== */}
-      {/* WAVE 8: GOOGLE CLOUD SDK 596.0.1 (2026-12-17) 8 NEW GA/BETA UPGRADES */}
+      {/* WAVE 8: GOOGLE CLOUD SDK LATEST 8 NEW GA/BETA UPGRADES               */}
       {/* ==================================================================== */}
       {activeSubTab === 'WAVE8_GCLOUD_596_UPGRADES' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* Left 7 Cols: 8-Pillar Live SDK 596.0.1 Upgrade Probe */}
+          {/* Left 7 Cols: 8-Pillar Live SDK Upgrade Probe */}
           <div className="lg:col-span-7 rounded-2xl border border-amber-500/40 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ReleaseTrackBadge track="GA" />
                 <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-                  Google Cloud SDK {overview?.sdk?.coreVersion || '596.0.1'} (2026-12-17) — 8-Pillar New Upgrades Probe
+                  Google Cloud SDK {liveSdkVersion}{liveCoreDateSuffix} — 8-Pillar New Upgrades Probe
                 </h3>
               </div>
               <button
@@ -6575,8 +6880,8 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                 <Play className="w-3.5 h-3.5" />
                 <span>
                   {actionRunning === 'SCAN_WAVE8_GCLOUD_596_UPGRADES'
-                    ? 'Probing SDK 596.0.1 (8 Upgrades)...'
-                    : 'Run 8-Pillar SDK 596.0.1 Live Scan'}
+                    ? `Probing SDK ${liveSdkVersion} (8 Upgrades)...`
+                    : `Run 8-Pillar SDK ${liveSdkVersion} Live Scan`}
                 </span>
               </button>
             </div>
@@ -6585,7 +6890,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
               Executes 8 live CLI probes and verified command synthesizers for the newly
               promoted capabilities in{' '}
               <code className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                Google Cloud SDK {overview?.sdk?.coreVersion || '596.0.1'} (core {overview?.sdk?.alphaVersion || '2026.12.17'} · bq {overview?.sdk?.bqVersion || '2.1.43'} · Python {overview?.sdk?.pythonVersion || '3.14.11'} · Spanner Emu {overview?.sdk?.spannerEmulatorVersion || '1.5.61'})
+                Google Cloud SDK {liveSdkVersion} ({liveCoreDate ? `core ${liveCoreDate} · ` : ''}bq {liveComponents.bq || overview?.sdk?.bqVersion || '2.1.43'} · Python {liveComponents.python || overview?.sdk?.pythonVersion || '3.14.11'} · Spanner Emu {liveComponents['cloud-spanner-emulator'] || overview?.sdk?.spannerEmulatorVersion || '1.5.61'})
               </code>
               :
             </p>
@@ -6593,7 +6898,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
             <div className="space-y-2.5">
               {[
                 {
-                  badge: '[NEW GA · 596.0.1]',
+                  badge: `[NEW GA · ${liveSdkVersion}]`,
                   title: '1. Agent Identity resolve-authorization [GA] & AI Semantic Governance --ignore-conflicts + --mcp-tools',
                   cmd: `gcloud ai semantic-governance-policies create cp-mcp-guard --location=${region} --agent=cp-ops-agent --display-name="MCP Guard" --natural-language-constraint="Block destructive writes without approval" --mcp-tools=bigquery_execute --ignore-conflicts --project=${projectId} --quiet`,
                   desc: 'Promoted gcloud agent-identity auth-providers resolve-authorization to GA; added --ignore-conflicts and conflicting-policy reporting to gcloud ai semantic-governance-policies create/update.',
@@ -6601,7 +6906,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   ownerLabel: 'Sovereign & Agent IAM',
                 },
                 {
-                  badge: '[NEW GA · 596.0.1]',
+                  badge: `[NEW GA · ${liveSdkVersion}]`,
                   title: '2. Model Armor --data-residency-compliant [GA], Assured Workloads V2 KAT & Audit Manager REP',
                   cmd: `gcloud model-armor floorsettings update --full-uri=projects/${projectId}/locations/global/floorSetting --data-residency-compliant --quiet`,
                   desc: 'Added --[no-]data-residency-compliant to Model Armor floor settings, --kaj-enrollment-type (Key Access Transparency) to Assured Workloads V2, and Regional Endpoints (REP) to gcloud audit-manager.',
@@ -6609,7 +6914,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   ownerLabel: 'Cloud SOC & Model Armor',
                 },
                 {
-                  badge: '[NEW BETA · 596.0.1]',
+                  badge: `[NEW BETA · ${liveSdkVersion}]`,
                   title: '3. GKE Declarative Target Node Version (--target-node-version & --clear-target-node-version)',
                   cmd: `gcloud beta container clusters update cp-gke-cluster --location=${region} --target-node-version=1.36.6-gke.100 --project=${projectId} --quiet`,
                   desc: 'Added --target-node-version to gcloud beta container clusters create/create-auto/update and --clear-target-node-version to update for declarative cluster node version governance.',
@@ -6617,7 +6922,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   ownerLabel: 'GKE Studio',
                 },
                 {
-                  badge: '[NEW BETA · 596.0.1]',
+                  badge: `[NEW BETA · ${liveSdkVersion}]`,
                   title: '4. BigLake Iceberg Views Multi-Dialect SQL Representations (--update-from-file & --update-representations)',
                   cmd: `gcloud beta biglake iceberg views update analytics_view --catalog=cp_lakehouse --namespace=gold --update-representations=dialect=bigquery,sql="SELECT 1",type=sql --project=${projectId} --quiet`,
                   desc: 'Added --update-from-file (JSON/YAML), --update-representations, and --remove-representations to gcloud beta biglake iceberg views update for multi-engine Iceberg view evolution.',
@@ -6625,7 +6930,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   ownerLabel: 'BigLake & Data Studio',
                 },
                 {
-                  badge: '[NEW GA · 596.0.1]',
+                  badge: `[NEW GA · ${liveSdkVersion}]`,
                   title: '5. Network Management Connectivity Tests to Cloud Run Worker Pool Revisions (--destination-cloud-run-revision)',
                   cmd: `gcloud network-management connectivity-tests create cp-worker-reach --destination-cloud-run-revision=projects/${projectId}/locations/${region}/workerPools/cp-worker/revisions/cp-worker-00001 --project=${projectId} --quiet`,
                   desc: 'Added --destination-cloud-run-revision and --clear-destination-cloud-run-revision to gcloud network-management connectivity-tests create/update for end-to-end Cloud Run worker pool packet path tracing.',
@@ -6633,7 +6938,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   ownerLabel: 'VPC & Network Intel',
                 },
                 {
-                  badge: '[NEW BETA/GA · 596.0.1]',
+                  badge: `[NEW BETA/GA · ${liveSdkVersion}]`,
                   title: '6. Cloud Filestore Volume Pools (PSC NFS) [BETA] & Bigtable Restore Deletion Protection [GA]',
                   cmd: `gcloud beta filestore volume-pools list --location=${region} --project=${projectId} --limit=20 --quiet`,
                   desc: 'Added gcloud beta filestore volume-pools & volume-pools volumes (lightweight NFS volumes attached via PSC), plus --deletion-protection and automated backup flags on gcloud bigtable instances tables restore.',
@@ -6641,7 +6946,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   ownerLabel: 'Cloud Storage Studio',
                 },
                 {
-                  badge: '[BREAKING MIGRATION · 596.0.1]',
+                  badge: `[BREAKING MIGRATION · ${liveSdkVersion}]`,
                   title: '7. Dataplex Entries & Aspect-Types (Replaces Removed data-catalog CLI) + Orchestration Pipelines --params',
                   cmd: `gcloud dataplex entries search "revenue" --semantic-search --project=${projectId} --limit=20 --quiet`,
                   desc: 'gcloud data-catalog entries/entry-groups/tag-templates/tags/search were removed in 596.0.0 — migrate to gcloud dataplex entries/entry-groups/aspect-types. Also adds --params & Composer Airflow checks to beta orchestration-pipelines.',
@@ -6649,7 +6954,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
                   ownerLabel: 'Data Engineering Studio',
                 },
                 {
-                  badge: '[NEW GA · 596.0.1]',
+                  badge: `[NEW GA · ${liveSdkVersion}]`,
                   title: '8. Cloud Build --worker-ranked-machine-series, Dataflow --cloud-build-worker-pool [GA] & bq 2.1.43 Hardening',
                   cmd: `gcloud builds worker-pools list --region=${region} --project=${projectId} --limit=20 --quiet`,
                   desc: 'Added --worker-ranked-machine-series to Cloud Build worker-pools, promoted Dataflow flex-template --cloud-build-worker-pool to GA, and hardened bq 2.1.43 (--edition in-place upgrade, --secret_manager_managed_params, file-based secrets & debug redaction).',
@@ -6700,14 +7005,14 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
             </div>
           </div>
 
-          {/* Right 5 Cols: SDK 596.0.0/596.0.1 Breaking Changes & Installed Component Matrix */}
+          {/* Right 5 Cols: SDK Breaking Changes & Installed Component Matrix */}
           <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] p-4 sm:p-5 space-y-3 text-xs">
             <h4 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-              SDK {overview?.sdk?.coreVersion || '596.0.1'} (2026-12-17) Breaking Changes &amp; Installed Matrix
+              SDK {liveSdkVersion}{liveCoreDateSuffix} Breaking Changes &amp; Installed Matrix
             </h4>
             <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1.5">
               <div className="font-bold text-rose-700 dark:text-rose-300">
-                1. Breaking Changes &amp; Removals in 596.0.0 / 596.0.1
+                1. Breaking Changes &amp; Removals in {liveSdkVersion}
               </div>
               <div className="text-[11px] text-zinc-600 dark:text-zinc-300 space-y-1">
                 <div>• <strong>Cloud Data Catalog CLI Removed</strong>: <code className="font-mono">gcloud data-catalog entries/entry-groups/tag-templates/tags/search</code> removed — migrate to <code className="font-mono">gcloud dataplex entries</code>, <code className="font-mono">entry-groups</code> &amp; <code className="font-mono">aspect-types</code>.</div>
@@ -6718,13 +7023,13 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
             </div>
             <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
               <div className="font-bold text-emerald-700 dark:text-emerald-300">
-                2. Live Installed Component Upgrades (2026.12.17)
+                2. Live Installed Component Upgrades{liveCoreDateSuffix}
               </div>
               <div className="text-[11px] text-zinc-600 dark:text-zinc-300">
-                • Google Cloud SDK: <strong>{overview?.sdk?.coreVersion || '596.0.1'}</strong> (core / alpha / beta {overview?.sdk?.alphaVersion || '2026.12.17'})<br />
-                • Bundled Python: <strong>{overview?.sdk?.pythonVersion || '3.14.11'}</strong> · gsutil: <strong>{overview?.sdk?.gsutilVersion || '5.39'}</strong><br />
-                • bq: <strong>{overview?.sdk?.bqVersion || '2.1.43'}</strong> (requests 2.34.2, urllib3 2.8.0, httplib2 0.32.0, zero RequestsDependencyWarning)<br />
-                • Emulators: Spanner <strong>{overview?.sdk?.spannerEmulatorVersion || '1.5.61'}</strong> · Firestore <strong>{overview?.sdk?.firestoreEmulatorVersion || '1.23.0'}</strong> · cbt <strong>1.25.13</strong> · rebuilt <code className="font-mono">cbtemulator</code>
+                • Google Cloud SDK: <strong>{liveSdkVersion}</strong> (core / alpha / beta {liveCoreDate || '—'})<br />
+                • Bundled Python: <strong>{liveComponents.python || overview?.sdk?.pythonVersion || '3.14.11'}</strong> · gsutil: <strong>{liveComponents.gsutil || overview?.sdk?.gsutilVersion || '5.39'}</strong><br />
+                • bq: <strong>{liveComponents.bq || overview?.sdk?.bqVersion || '2.1.43'}</strong> (requests 2.34.2, urllib3 2.8.0, httplib2 0.32.0, zero RequestsDependencyWarning)<br />
+                • Emulators: Spanner <strong>{liveComponents['cloud-spanner-emulator'] || overview?.sdk?.spannerEmulatorVersion || '1.5.61'}</strong> · Firestore <strong>{liveComponents['cloud-firestore-emulator'] || overview?.sdk?.firestoreEmulatorVersion || '1.23.0'}</strong> · cbt <strong>1.25.13</strong> · rebuilt <code className="font-mono">cbtemulator</code>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-1.5">

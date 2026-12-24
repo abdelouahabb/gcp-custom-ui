@@ -59,20 +59,39 @@ export default function StudioGcpAdvantageBar({
   const [loading, setLoading] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
-  const [liveSdkVer, setLiveSdkVer] = useState('596.0.1');
+  const [liveSdkVer, setLiveSdkVer] = useState('Latest SDK');
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     axios
-      .get('/api/sdk/version-matrix')
+      .get('/api/gcloud-lab/release-notes', { signal: controller.signal })
       .then((res) => {
-        if (!cancelled && res.data?.coreVersion) {
-          setLiveSdkVer(res.data.coreVersion);
+        const ver = res.data?.sdkVersion || res.data?.coreVersion;
+        if (ver) {
+          setLiveSdkVer(ver);
+          return;
         }
+        return axios
+          .get('/api/sdk/version-matrix', { signal: controller.signal })
+          .then((fallbackRes) => {
+            if (fallbackRes.data?.coreVersion) {
+              setLiveSdkVer(fallbackRes.data.coreVersion);
+            }
+          });
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
+        axios
+          .get('/api/sdk/version-matrix', { signal: controller.signal })
+          .then((fallbackRes) => {
+            if (fallbackRes.data?.coreVersion) {
+              setLiveSdkVer(fallbackRes.data.coreVersion);
+            }
+          })
+          .catch(() => {});
+      });
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 

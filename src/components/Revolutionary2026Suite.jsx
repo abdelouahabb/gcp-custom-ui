@@ -110,6 +110,21 @@ export default function Revolutionary2026Suite({
   const [subTab, setSubTab] = useState(
     normalizeSubTabId(initialSubTab) || 'WAVE11_MOONSHOT'
   );
+  const [liveSdkVersion, setLiveSdkVersion] = useState('Latest SDK');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    axios
+      .get('/api/gcloud-lab/release-notes', { signal: controller.signal })
+      .then((res) => {
+        const ver = res.data?.sdkVersion || res.data?.coreVersion;
+        if (ver) setLiveSdkVersion(ver);
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+    };
+  }, []);
   const [innovationTrack, setInnovationTrack] = useState(() => {
     const n = normalizeSubTabId(initialSubTab);
     if (n === 'HORIZON_SUITE') return 'HORIZON';
@@ -1086,7 +1101,7 @@ export default function Revolutionary2026Suite({
               }`}
             >
               <Rocket className="w-3.5 h-3.5 text-amber-500" />
-              <span>1. SDK 596 CLI Lab &amp; Moonshots</span>
+              <span>1. SDK {liveSdkVersion} CLI Lab &amp; Moonshots</span>
             </div>
             <div className="text-[10.5px] text-zinc-500 mt-0.5">
               Migration Doctor, 5-Persona Council, PQC Vault, DR GameDay &amp; Load Test
@@ -1253,7 +1268,7 @@ export default function Revolutionary2026Suite({
               className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
             >
               <option value="ALL">All Domains (15 Zero-Overlap Studios)</option>
-              <option value="ALPHA_BETA">Release Canary, Drift Migration, PQC Vault, DR GameDay, 10-Persona Board &amp; SDK 596.0.1 (8)</option>
+              <option value="ALPHA_BETA">Release Canary, Drift Migration, PQC Vault, DR GameDay, 10-Persona Board &amp; SDK {liveSdkVersion} (8)</option>
               <option value="FINOPS">Night-Mode Scheduler, 40-Region Carbon/GPU Matrix &amp; Egress Tollbooth (3)</option>
               <option value="PERF_TOPOLOGY">4-Layer Exposure Topology &amp; Load/Cold-Start Suite (2)</option>
               <option value="AI_IAC">Pre-Crime Billing Forecaster, Dream Stack &amp; Reverse-Terraform + C4 Mermaid (2)</option>
@@ -1342,10 +1357,10 @@ export default function Revolutionary2026Suite({
             {
               id: 'GCLOUD_ALPHA_BETA',
               category: 'ALPHA_BETA',
-              badge: 'SDK 596.0.1',
+              badge: `SDK ${liveSdkVersion}`,
               label:
-                '[SDK 596.0.1] Google Cloud CLI Lab — Agent Identity GA, AI Semantic Gov, Model Armor Residency, GKE Target Node & Dataplex',
-              tip: 'Google Cloud SDK 596.0.1 [GA], [BETA], and [ALPHA] CLI Lab (Waves 1–8): Agent Identity resolve-authorization GA, AI Semantic Governance --ignore-conflicts, Model Armor --data-residency-compliant, GKE --target-node-version, BigLake Iceberg Views SQL representations, Filestore Volume Pools, Dataplex migration & bq 2.1.43 hardening',
+                `[SDK ${liveSdkVersion}] Google Cloud CLI Lab — Agent Identity GA, AI Semantic Gov, Model Armor Residency, GKE Target Node & Dataplex`,
+              tip: `Google Cloud SDK ${liveSdkVersion} [GA], [BETA], and [ALPHA] CLI Lab (Waves 1–8): Agent Identity resolve-authorization GA, AI Semantic Governance --ignore-conflicts, Model Armor --data-residency-compliant, GKE --target-node-version, BigLake Iceberg Views SQL representations, Filestore Volume Pools, Dataplex migration & bq 2.1.43 hardening`,
               icon: Terminal,
             },
             {
@@ -1602,7 +1617,7 @@ export default function Revolutionary2026Suite({
         />
       )}
 
-      {/* FLAGSHIP WAVE 1–8: [GA / BETA / ALPHA] GCLOUD 596.0.1 FRONTIER STUDIO */}
+      {/* FLAGSHIP WAVE 1–8: [GA / BETA / ALPHA] GCLOUD FRONTIER STUDIO */}
       {subTab === 'GCLOUD_ALPHA_BETA' && (
         <GcloudAlphaBetaStudio
           projectId={projectId}
