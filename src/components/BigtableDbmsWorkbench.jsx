@@ -121,6 +121,8 @@ export default function BigtableDbmsWorkbench({
   const [showCreateTable, setShowCreateTable] = useState(false);
   const [newTable, setNewTable] = useState('events');
   const [newFamily, setNewFamily] = useState('cf1');
+  const [addingFamilyFor, setAddingFamilyFor] = useState(null);
+  const [familyDraft, setFamilyDraft] = useState('cf1');
   const [probe, setProbe] = useState(null);
 
   const [writeTable, setWriteTable] = useState('events');
@@ -313,29 +315,27 @@ export default function BigtableDbmsWorkbench({
   );
 
   const executeCreateTable = useCallback(
-    async (tblOverride, famOverride) => {
+    async (tblOverride) => {
       const tbl = String(tblOverride ?? newTable).trim();
-      const fam = String(famOverride ?? newFamily).trim() || 'cf1';
       if (!tbl || !running || !cbtInstalled) return;
 
       setActionError(null);
       const t0 = performance.now();
       const data = await run(
-        'CREATE_TABLE_WITH_FAMILY',
+        'CREATE_TABLE',
         {
           instanceId: inst,
           tableName: tbl,
-          familyName: fam,
         },
         {
           onError: (errData) => {
             setActionError(errData);
             appendHistory({
-              action: 'CREATE_TABLE_WITH_FAMILY',
+              action: 'CREATE_TABLE',
               ok: false,
               tableName: tbl,
-              summary: `createtable ${tbl} + family ${fam}`,
-              params: { tableName: tbl, familyName: fam },
+              summary: `createtable ${tbl}`,
+              params: { tableName: tbl },
               error: errData?.error || 'Create table failed',
               durationMs: Math.round(performance.now() - t0),
             });
@@ -346,40 +346,91 @@ export default function BigtableDbmsWorkbench({
       if (data) {
         const durationMs = Math.round(performance.now() - t0);
         setWriteTable(data.tableName);
-        setWriteFamily(data.familyName);
         setShowCreateTable(false);
-        const addedFamilyOnly = data.tableCreated === false && data.familyCreated !== false;
-        const headline = addedFamilyOnly
-          ? `Added column family "${data.familyName}" to existing table "${data.tableName}"`
-          : `Created table "${data.tableName}" with column family "${data.familyName}"`;
+        setAddingFamilyFor(data.tableName);
+        setFamilyDraft('cf1');
         setCompletion({
           kind: 'CREATE_TABLE',
-          headline,
-          detail: `Instance ${data.instanceId || inst} · Ready for wide-column cell writes and row scans.`,
+          headline: `Created wide-column table "${data.tableName}"`,
+          detail: `Instance ${data.instanceId || inst} · Next step: add one or more Column Families (e.g. "cf1") inside "${data.tableName}" before writing cells.`,
+          tableName: data.tableName,
+          durationMs,
+          raw: data,
+        });
+        appendHistory({
+          action: 'CREATE_TABLE',
+          ok: true,
+          tableName: data.tableName,
+          summary: `createtable ${data.tableName}`,
+          params: { tableName: data.tableName },
+          durationMs,
+        });
+        notify(`Created Bigtable table "${data.tableName}". Now add a Column Family.`);
+        await refreshTables();
+      }
+    },
+    [run, running, cbtInstalled, inst, newTable, appendHistory, notify, refreshTables]
+  );
+
+  const executeCreateFamily = useCallback(
+    async (tblName, famName) => {
+      const tbl = String(tblName || '').trim();
+      const fam = String(famName || '').trim();
+      if (!tbl || !fam || !running || !cbtInstalled) return;
+
+      setActionError(null);
+      const t0 = performance.now();
+      const data = await run(
+        'CREATE_FAMILY',
+        {
+          instanceId: inst,
+          tableName: tbl,
+          familyName: fam,
+        },
+        {
+          onError: (errData) => {
+            setActionError(errData);
+            appendHistory({
+              action: 'CREATE_FAMILY',
+              ok: false,
+              tableName: tbl,
+              summary: `createfamily ${tbl} ${fam}`,
+              params: { tableName: tbl, familyName: fam },
+              error: errData?.error || 'Create column family failed',
+              durationMs: Math.round(performance.now() - t0),
+            });
+          },
+        }
+      );
+
+      if (data) {
+        const durationMs = Math.round(performance.now() - t0);
+        setWriteTable(data.tableName);
+        setWriteFamily(data.familyName);
+        setNewFamily(data.familyName);
+        setAddingFamilyFor(null);
+        setCompletion({
+          kind: 'CREATE_FAMILY',
+          headline: `Added column family "${data.familyName}" to table "${data.tableName}"`,
+          detail: `Instance ${data.instanceId || inst} · You can now write cells under ${data.familyName}:<qualifier>.`,
           tableName: data.tableName,
           familyName: data.familyName,
           durationMs,
           raw: data,
         });
         appendHistory({
-          action: 'CREATE_TABLE_WITH_FAMILY',
+          action: 'CREATE_FAMILY',
           ok: true,
           tableName: data.tableName,
-          summary: addedFamilyOnly
-            ? `createfamily ${data.tableName} ${data.familyName}`
-            : `createtable ${data.tableName} + createfamily ${data.familyName}`,
+          summary: `createfamily ${data.tableName} ${data.familyName}`,
           params: { tableName: data.tableName, familyName: data.familyName },
           durationMs,
         });
-        notify(
-          addedFamilyOnly
-            ? `Added column family "${data.familyName}" to "${data.tableName}".`
-            : `Created Bigtable table "${data.tableName}" (family "${data.familyName}").`
-        );
+        notify(`Added column family "${data.familyName}" to "${data.tableName}".`);
         await refreshTables();
       }
     },
-    [run, running, cbtInstalled, inst, newTable, newFamily, appendHistory, notify, refreshTables]
+    [run, running, cbtInstalled, inst, appendHistory, notify, refreshTables]
   );
 
   const executePutCell = useCallback(
@@ -825,42 +876,34 @@ export default function BigtableDbmsWorkbench({
             )}
           </div>
 
-          {/* Collapsible Create Table & Column Family Form */}
+          {/* Collapsible Create Table Form (Bigtable Table only — Column Families are added per table) */}
           {showCreateTable && (
             <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 p-2.5 space-y-2">
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className={LABEL_CLS}>Table Name</label>
-                  <input
-                    className={INPUT_CLS}
-                    value={newTable}
-                    onChange={(e) => setNewTable(e.target.value)}
-                    placeholder="events"
-                  />
-                </div>
-                <div>
-                  <label className={LABEL_CLS}>Column Family</label>
-                  <input
-                    className={INPUT_CLS}
-                    value={newFamily}
-                    onChange={(e) => setNewFamily(e.target.value)}
-                    placeholder="cf1"
-                  />
-                </div>
+              <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                Wide-Column hierarchy: <strong>Instance → Table → Column Families → Rows</strong>. Create the table first, then add column families inside it.
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Table Name</label>
+                <input
+                  className={INPUT_CLS}
+                  value={newTable}
+                  onChange={(e) => setNewTable(e.target.value)}
+                  placeholder="events"
+                />
               </div>
               <button
                 type="button"
                 onClick={() => executeCreateTable()}
-                disabled={!running || !cbtInstalled || !newTable.trim() || busy === 'CREATE_TABLE_WITH_FAMILY'}
+                disabled={!running || !cbtInstalled || !newTable.trim() || busy === 'CREATE_TABLE'}
                 data-feature-id="EMU_BTN_BT_CREATE_TABLE"
                 className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer transition-colors"
               >
-                {busy === 'CREATE_TABLE_WITH_FAMILY' ? (
+                {busy === 'CREATE_TABLE' ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
                   <Layers className="w-3.5 h-3.5" />
                 )}
-                Create Table &amp; Family
+                Create Table
               </button>
             </div>
           )}
@@ -936,31 +979,89 @@ export default function BigtableDbmsWorkbench({
                         </button>
                       </div>
 
-                      {/* Column Family Chips */}
-                      <div className="flex flex-wrap items-center gap-1">
-                        {(t.columnFamilies || []).length === 0 ? (
-                          <span className="text-[11px] text-zinc-500">No column families</span>
-                        ) : (
-                          (t.columnFamilies || []).map((fam) => (
-                            <button
-                              key={fam}
-                              type="button"
-                              onClick={() => {
-                                setWriteTable(t.tableName);
-                                setWriteFamily(fam);
-                              }}
-                              title={`Select family ${fam}`}
-                              className="cursor-pointer"
-                            >
-                              <Chip
-                                tone={
-                                  isActive && writeFamily === fam ? 'amber' : 'neutral'
-                                }
+                      {/* Column Families Section (distinct from Table) */}
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                            Column Families ({(t.columnFamilies || []).length})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAddingFamilyFor((cur) => (cur === t.tableName ? null : t.tableName));
+                              setFamilyDraft(
+                                (t.columnFamilies || []).length === 0
+                                  ? 'cf1'
+                                  : `cf${(t.columnFamilies || []).length + 1}`
+                              );
+                            }}
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                            Add Family
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1">
+                          {(t.columnFamilies || []).length === 0 ? (
+                            <span className="text-[11px] text-amber-600 dark:text-amber-400">
+                              0 families — add a column family before writing cells.
+                            </span>
+                          ) : (
+                            (t.columnFamilies || []).map((fam) => (
+                              <button
+                                key={fam}
+                                type="button"
+                                onClick={() => {
+                                  setWriteTable(t.tableName);
+                                  setWriteFamily(fam);
+                                }}
+                                title={`Select column family ${fam}`}
+                                className="cursor-pointer"
                               >
-                                {fam}
-                              </Chip>
+                                <Chip
+                                  tone={isActive && writeFamily === fam ? 'amber' : 'neutral'}
+                                >
+                                  {fam}
+                                </Chip>
+                              </button>
+                            ))
+                          )}
+                        </div>
+
+                        {addingFamilyFor === t.tableName && (
+                          <div className="flex items-center gap-1.5 pt-1">
+                            <input
+                              className={INPUT_CLS}
+                              value={familyDraft}
+                              onChange={(e) => setFamilyDraft(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  executeCreateFamily(t.tableName, familyDraft);
+                                }
+                              }}
+                              placeholder="cf1, metrics, audit..."
+                            />
+                            <button
+                              type="button"
+                              onClick={() => executeCreateFamily(t.tableName, familyDraft)}
+                              disabled={
+                                !running ||
+                                !cbtInstalled ||
+                                !familyDraft.trim() ||
+                                busy === 'CREATE_FAMILY'
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer shrink-0"
+                            >
+                              {busy === 'CREATE_FAMILY' ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <Plus className="w-3 h-3" />
+                              )}
+                              Add
                             </button>
-                          ))
+                          </div>
                         )}
                       </div>
 

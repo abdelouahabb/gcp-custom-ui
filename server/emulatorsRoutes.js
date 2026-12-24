@@ -4510,6 +4510,84 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           });
         }
 
+        if (action === 'CREATE_TABLE') {
+          const tableName = String(req.body?.tableName || '').trim();
+          if (!safeIdent(tableName)) {
+            return res.status(400).json({
+              ok: false,
+              error: 'Valid alphanumeric tableName is required.',
+            });
+          }
+          const ctRes = await execFileSafe(
+            cbtBin,
+            [...baseArgs, 'createtable', tableName],
+            6000,
+            btEnv
+          );
+          if (!ctRes.ok) {
+            const raw = `${ctRes.stderr}\n${ctRes.stdout}`.trim();
+            if (/already exists/i.test(raw)) {
+              return res.status(409).json({
+                ok: false,
+                alreadyExists: true,
+                error: `Table "${tableName}" already exists in instance "${btInstance}".`,
+                hint: `Choose a different table name, or add a Column Family inside "${tableName}".`,
+              });
+            }
+            return res.status(422).json({
+              ok: false,
+              error: raw || 'cbt createtable failed',
+            });
+          }
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            instanceId: btInstance,
+            tableName,
+          });
+        }
+
+        if (action === 'CREATE_FAMILY') {
+          const tableName = String(req.body?.tableName || '').trim();
+          const familyName = String(req.body?.familyName || '').trim();
+          if (!safeIdent(tableName) || !safeIdent(familyName)) {
+            return res.status(400).json({
+              ok: false,
+              error: 'Valid alphanumeric tableName and familyName are required.',
+            });
+          }
+          const cfRes = await execFileSafe(
+            cbtBin,
+            [...baseArgs, 'createfamily', tableName, familyName],
+            6000,
+            btEnv
+          );
+          if (!cfRes.ok) {
+            const raw = `${cfRes.stderr}\n${cfRes.stdout}`.trim();
+            if (/already exists/i.test(raw)) {
+              return res.status(409).json({
+                ok: false,
+                alreadyExists: true,
+                error: `Column family "${familyName}" already exists on table "${tableName}".`,
+                hint: `Choose a different column family name (e.g. "cf2", "metrics", or "audit").`,
+              });
+            }
+            return res.status(422).json({
+              ok: false,
+              error: raw || 'cbt createfamily failed',
+            });
+          }
+          return res.json({
+            ok: true,
+            emulatorType,
+            action,
+            instanceId: btInstance,
+            tableName,
+            familyName,
+          });
+        }
+
         if (action === 'CREATE_TABLE_WITH_FAMILY') {
           const tableName = String(req.body?.tableName || '').trim();
           const familyName = String(req.body?.familyName || 'cf1').trim();
