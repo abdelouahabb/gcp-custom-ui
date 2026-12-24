@@ -4208,8 +4208,9 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                 const probeRes = await localHttp
                   .post(`${restBase}/${openSessionName}:executeSql`, { sql: probeSql })
                   .catch(() => null);
-                if (probeRes?.status === 200 && Array.isArray(probeRes.data?.rows)) {
-                  existingTables = probeRes.data.rows
+                if (probeRes?.status === 200) {
+                  const probeRows = Array.isArray(probeRes.data?.rows) ? probeRes.data.rows : [];
+                  existingTables = probeRows
                     .map((r) => String(r?.[0] || ''))
                     .filter(Boolean);
                   const existingLower = new Set(existingTables.map((t) => t.toLowerCase()));
