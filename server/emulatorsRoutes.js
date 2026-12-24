@@ -4525,7 +4525,9 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             6000,
             btEnv
           );
-          if (!ctRes.ok && !/already exists/i.test(`${ctRes.stderr}\n${ctRes.stdout}`)) {
+          const tableAlreadyExists =
+            !ctRes.ok && /already exists/i.test(`${ctRes.stderr}\n${ctRes.stdout}`);
+          if (!ctRes.ok && !tableAlreadyExists) {
             return res.status(422).json({
               ok: false,
               error: (ctRes.stderr || ctRes.stdout || 'cbt createtable failed').trim(),
@@ -4537,10 +4539,20 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             6000,
             btEnv
           );
-          if (!cfRes.ok && !/already exists/i.test(`${cfRes.stderr}\n${cfRes.stdout}`)) {
+          const familyAlreadyExists =
+            !cfRes.ok && /already exists/i.test(`${cfRes.stderr}\n${cfRes.stdout}`);
+          if (!cfRes.ok && !familyAlreadyExists) {
             return res.status(422).json({
               ok: false,
               error: (cfRes.stderr || cfRes.stdout || 'cbt createfamily failed').trim(),
+            });
+          }
+          if (tableAlreadyExists && familyAlreadyExists) {
+            return res.status(409).json({
+              ok: false,
+              alreadyExists: true,
+              error: `Table "${tableName}" and column family "${familyName}" already exist in instance "${btInstance}".`,
+              hint: `Choose a new table name or add a new column family (e.g. "cf2" or "metrics") to "${tableName}".`,
             });
           }
           return res.json({
@@ -4550,6 +4562,8 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             instanceId: btInstance,
             tableName,
             familyName,
+            tableCreated: !tableAlreadyExists,
+            familyCreated: !familyAlreadyExists,
           });
         }
 

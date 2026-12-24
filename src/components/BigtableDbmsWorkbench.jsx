@@ -348,9 +348,13 @@ export default function BigtableDbmsWorkbench({
         setWriteTable(data.tableName);
         setWriteFamily(data.familyName);
         setShowCreateTable(false);
+        const addedFamilyOnly = data.tableCreated === false && data.familyCreated !== false;
+        const headline = addedFamilyOnly
+          ? `Added column family "${data.familyName}" to existing table "${data.tableName}"`
+          : `Created table "${data.tableName}" with column family "${data.familyName}"`;
         setCompletion({
           kind: 'CREATE_TABLE',
-          headline: `Created table "${data.tableName}" with column family "${data.familyName}"`,
+          headline,
           detail: `Instance ${data.instanceId || inst} · Ready for wide-column cell writes and row scans.`,
           tableName: data.tableName,
           familyName: data.familyName,
@@ -361,11 +365,17 @@ export default function BigtableDbmsWorkbench({
           action: 'CREATE_TABLE_WITH_FAMILY',
           ok: true,
           tableName: data.tableName,
-          summary: `createtable ${data.tableName} + createfamily ${data.familyName}`,
+          summary: addedFamilyOnly
+            ? `createfamily ${data.tableName} ${data.familyName}`
+            : `createtable ${data.tableName} + createfamily ${data.familyName}`,
           params: { tableName: data.tableName, familyName: data.familyName },
           durationMs,
         });
-        notify(`Created Bigtable table "${data.tableName}" (family "${data.familyName}").`);
+        notify(
+          addedFamilyOnly
+            ? `Added column family "${data.familyName}" to "${data.tableName}".`
+            : `Created Bigtable table "${data.tableName}" (family "${data.familyName}").`
+        );
         await refreshTables();
       }
     },
