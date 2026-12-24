@@ -76,7 +76,7 @@ app.get('/api/gcloud-lab/release-notes', async (req, res) => {
       }
     }
 
-    const sdkVersion = String(components['Google Cloud SDK'] || 'unknown');
+    const sdkVersion = String(components['Google Cloud SDK'] || '');
     const coreDate = String(
       components.core || components.alpha || components.beta || ''
     );
@@ -109,7 +109,9 @@ app.get('/api/gcloud-lab/release-notes', async (req, res) => {
       hostEnvAudit,
     };
 
-    releaseNotesCache.set(cacheKey, payload);
+    if (versionRes.status === 'fulfilled' && sdkVersion) {
+      releaseNotesCache.set(cacheKey, payload);
+    }
     return res.json(payload);
   } catch (err) {
     return res.status(500).json({

@@ -246,7 +246,7 @@ const LEGACY_596_RULES = [
     title: 'Removed: gcloud data-catalog entries',
     detail:
       'gcloud data-catalog entries command group was removed in SDK 596.0.0. Migrate to gcloud dataplex entries.',
-    regex: /\bgcloud(?:\s+(?:alpha|beta))?\s+data-catalog\s+entries\b/g,
+    regex: /\bgcloud(?:\s+(?:alpha|beta))?\s+data-catalog\s+entries\b(?!\s+(?:star|unstar)\b)/g,
     replaceWith: 'gcloud dataplex entries',
     replacementHint: 'gcloud dataplex entries',
   },

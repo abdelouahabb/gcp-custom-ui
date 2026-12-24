@@ -3163,7 +3163,8 @@ export function classifyDestructiveAxiosConfig(config) {
         act === 'EXECUTE_READONLY_GCLOUD_PROBE' ||
         act === 'RUN_12_SUITE_SDK_AUDIT' ||
         act === 'CHECK_OR_CREATE_ALPHA_PAM_JIT' ||
-        act === 'RUN_ALPHA_BETA_PLATFORM_INTELLIGENCE'
+        act === 'RUN_ALPHA_BETA_PLATFORM_INTELLIGENCE' ||
+        act === 'MIGRATION_DOCTOR'
       ) {
         return null;
       }

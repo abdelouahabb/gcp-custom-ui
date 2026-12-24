@@ -254,3 +254,29 @@ test('scanLegacy596Patterns returns clean result for modern gcloud dataplex and 
   assert.deepEqual(result.findings, []);
   assert.equal(result.rewrittenText, cleanCmd);
 });
+
+test('scanLegacy596Patterns matches entries star/unstar only once without corrupting into dataplex', () => {
+  const script = [
+    'gcloud data-catalog entries star my-entry --entry-group=eg1',
+    'gcloud beta data-catalog entries unstar my-entry --entry-group=eg1',
+  ].join('\n');
+
+  const result = scanLegacy596Patterns(script);
+  assert.equal(result.hasIssues, true);
+  assert.equal(result.totalMatches, 2);
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].id, 'DATACATALOG_ENTRIES_STAR_REMOVED');
+  assert.equal(result.findings[0].matchCount, 2);
+  assert.ok(
+    result.rewrittenText.includes(
+      '# [REMOVED IN SDK 596.0.0] gcloud data-catalog entries star my-entry --entry-group=eg1'
+    )
+  );
+  assert.ok(
+    result.rewrittenText.includes(
+      '# [REMOVED IN SDK 596.0.0] gcloud data-catalog entries unstar my-entry --entry-group=eg1'
+    )
+  );
+  assert.ok(!result.rewrittenText.includes('gcloud dataplex entries star'));
+  assert.ok(!result.rewrittenText.includes('gcloud dataplex entries unstar'));
+});

@@ -745,23 +745,29 @@ export default function GcloudAlphaBetaStudio({
     }
   }, [projectId, region, notify, troubleshootPrincipal, troubleshootResource]);
 
-  const fetchReleaseNotes = useCallback(async (signal) => {
-    setReleaseNotesLoading(true);
-    try {
-      const res = await axios.get('/api/gcloud-lab/release-notes', { signal });
-      if (res.data) {
-        setReleaseNotes(res.data);
+  const fetchReleaseNotes = useCallback(
+    async (signal, { forceRefresh = false } = {}) => {
+      setReleaseNotesLoading(true);
+      try {
+        const res = await axios.get('/api/gcloud-lab/release-notes', {
+          signal,
+          params: forceRefresh ? { refresh: '1' } : undefined,
+        });
+        if (res.data) {
+          setReleaseNotes(res.data);
+        }
+      } catch (err) {
+        if (err?.code !== 'ERR_CANCELED' && err?.name !== 'CanceledError') {
+          // Non-blocking: overview telemetry remains available as fallback
+        }
+      } finally {
+        if (!signal?.aborted) {
+          setReleaseNotesLoading(false);
+        }
       }
-    } catch (err) {
-      if (err?.code !== 'ERR_CANCELED' && err?.name !== 'CanceledError') {
-        // Non-blocking: overview telemetry remains available as fallback
-      }
-    } finally {
-      if (!signal?.aborted) {
-        setReleaseNotesLoading(false);
-      }
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
     fetchOverview();
@@ -989,7 +995,8 @@ export default function GcloudAlphaBetaStudio({
         : hostEnvStatus === 'OK' ||
             hostEnvStatus === 'PASS' ||
             hostEnvStatus === 'READY' ||
-            hostEnvStatus === 'HEALTHY'
+            hostEnvStatus === 'HEALTHY' ||
+            hostEnvStatus === 'CLEAN'
           ? 'success'
           : 'neutral';
 
@@ -1039,7 +1046,7 @@ export default function GcloudAlphaBetaStudio({
             <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
               Synchronized with{' '}
               <strong className="text-emerald-600 dark:text-emerald-400">
-                Google Cloud SDK {liveSdkVersion} ({liveCoreDate ? `${liveCoreDate} · ` : ''}bq {liveComponents.bq || overview?.sdk?.bqVersion || '2.1.43'} · kubectl {liveComponents.kubectl || overview?.sdk?.kubectlVersion || '1.36.6'} · Python {liveComponents.python || overview?.sdk?.pythonVersion || '3.14.11'})
+                Google Cloud SDK {liveSdkVersion} ({liveCoreDate ? `${liveCoreDate} · ` : ''}bq {liveComponents.bq || overview?.sdk?.bqVersion || '2.1.43'} · kubectl {liveComponents.kubectl || overview?.sdk?.kubectlVersion || '1.36.6'} · Python {liveComponents['bundled-python3-unix'] || liveComponents.python || overview?.sdk?.pythonVersion || '3.14.11'})
               </strong>
               : Wave 1–8 command groups (<code className="font-mono">agent-identity resolve-authorization [NEW GA 596]</code>,{' '}
               <code className="font-mono">ai semantic-governance-policies --ignore-conflicts [NEW 596]</code>,{' '}
@@ -1094,7 +1101,7 @@ export default function GcloudAlphaBetaStudio({
               type="button"
               onClick={() => {
                 fetchOverview();
-                fetchReleaseNotes();
+                fetchReleaseNotes(undefined, { forceRefresh: true });
               }}
               disabled={loading}
               className="inline-flex items-center gap-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
@@ -2108,7 +2115,7 @@ export default function GcloudAlphaBetaStudio({
             </div>
             <button
               type="button"
-              onClick={() => fetchReleaseNotes()}
+              onClick={() => fetchReleaseNotes(undefined, { forceRefresh: true })}
               disabled={releaseNotesLoading}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-amber-500/50 cursor-pointer disabled:opacity-50"
             >
@@ -2266,7 +2273,7 @@ export default function GcloudAlphaBetaStudio({
             </span>
             <button
               type="button"
-              onClick={() => fetchReleaseNotes()}
+              onClick={() => fetchReleaseNotes(undefined, { forceRefresh: true })}
               className="px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-amber-500/50 cursor-pointer"
             >
               Retry Fetch
@@ -7027,7 +7034,7 @@ srun torchrun --nnodes=2 --nproc_per_node=8 /mnt/lustre/train_frontier.py`;
               </div>
               <div className="text-[11px] text-zinc-600 dark:text-zinc-300">
                 • Google Cloud SDK: <strong>{liveSdkVersion}</strong> (core / alpha / beta {liveCoreDate || '—'})<br />
-                • Bundled Python: <strong>{liveComponents.python || overview?.sdk?.pythonVersion || '3.14.11'}</strong> · gsutil: <strong>{liveComponents.gsutil || overview?.sdk?.gsutilVersion || '5.39'}</strong><br />
+                • Bundled Python: <strong>{liveComponents['bundled-python3-unix'] || liveComponents.python || overview?.sdk?.pythonVersion || '3.14.11'}</strong> · gsutil: <strong>{liveComponents.gsutil || overview?.sdk?.gsutilVersion || '5.39'}</strong><br />
                 • bq: <strong>{liveComponents.bq || overview?.sdk?.bqVersion || '2.1.43'}</strong> (requests 2.34.2, urllib3 2.8.0, httplib2 0.32.0, zero RequestsDependencyWarning)<br />
                 • Emulators: Spanner <strong>{liveComponents['cloud-spanner-emulator'] || overview?.sdk?.spannerEmulatorVersion || '1.5.61'}</strong> · Firestore <strong>{liveComponents['cloud-firestore-emulator'] || overview?.sdk?.firestoreEmulatorVersion || '1.23.0'}</strong> · cbt <strong>1.25.13</strong> · rebuilt <code className="font-mono">cbtemulator</code>
               </div>
