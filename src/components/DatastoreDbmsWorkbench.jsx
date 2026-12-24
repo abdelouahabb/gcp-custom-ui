@@ -720,6 +720,7 @@ export default function DatastoreDbmsWorkbench({
             <button
               type="button"
               onClick={() => handleStageNewEntity()}
+              data-feature-id="EMU_DS_NEW_ENTITY"
               title="Stage a new entity with smart next key ID"
               className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300 transition-colors cursor-pointer"
             >
@@ -730,6 +731,7 @@ export default function DatastoreDbmsWorkbench({
               type="button"
               onClick={() => executeQuery(queryKind, { recordHistory: true })}
               disabled={!running || busy === 'LIST_ENTITIES'}
+              data-feature-id="EMU_BTN_QUERY_ENTITIES"
               title="Refresh Kinds & Entities"
               className="inline-flex items-center justify-center p-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
             >
@@ -835,6 +837,7 @@ export default function DatastoreDbmsWorkbench({
                             [group.kind]: !prev[group.kind],
                           }))
                         }
+                        data-feature-id="EMU_DS_SELECT_KIND"
                         className="flex items-center gap-1.5 text-left min-w-0 flex-1 cursor-pointer"
                       >
                         {isCollapsed ? (
@@ -858,6 +861,7 @@ export default function DatastoreDbmsWorkbench({
                             executeQuery(group.kind, { recordHistory: true, switchTab: true });
                           }}
                           disabled={!running || busy === 'LIST_ENTITIES'}
+                          data-feature-id="EMU_DBMS_PREVIEW_TABLE"
                           title={`Query all ${group.kind} entities`}
                           className="p-1 rounded hover:bg-amber-500/15 text-zinc-600 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
                         >
@@ -866,6 +870,7 @@ export default function DatastoreDbmsWorkbench({
                         <button
                           type="button"
                           onClick={() => handleStageNewEntity(group.kind)}
+                          data-feature-id="EMU_DS_NEW_ENTITY"
                           title={`Stage new ${group.kind} entity`}
                           className="p-1 rounded hover:bg-amber-500/15 text-zinc-600 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
                         >
@@ -893,6 +898,7 @@ export default function DatastoreDbmsWorkbench({
                               <button
                                 type="button"
                                 onClick={() => handleLoadEntity(entity)}
+                                data-feature-id="EMU_DS_LOAD_ENTITY"
                                 title={`Load ${compositeId} into Entity IDE`}
                                 className="flex items-center gap-1.5 min-w-0 flex-1 text-left cursor-pointer"
                               >
@@ -906,6 +912,7 @@ export default function DatastoreDbmsWorkbench({
                                 <button
                                   type="button"
                                   onClick={() => handleLoadEntity(entity)}
+                                  data-feature-id="EMU_DS_LOAD_ENTITY"
                                   title={`Edit ${compositeId}`}
                                   className="p-1 rounded hover:bg-amber-500/15 text-zinc-500 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
                                 >
@@ -966,6 +973,7 @@ export default function DatastoreDbmsWorkbench({
               key={tpl.id}
               type="button"
               onClick={() => handleApplyTemplate(tpl)}
+              data-feature-id="EMU_DS_TEMPLATE"
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:border-amber-500 hover:bg-amber-500/10 cursor-pointer transition-colors"
             >
               <Sparkles className="w-3 h-3 text-amber-500" />
@@ -1004,6 +1012,7 @@ export default function DatastoreDbmsWorkbench({
               <button
                 type="button"
                 onClick={() => handleStageNewEntity(putKind)}
+                data-feature-id="EMU_DS_STAGE_NEXT_KEY"
                 title="Generate next sequential key ID for this kind"
                 className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-amber-500 cursor-pointer shrink-0"
               >
@@ -1073,6 +1082,7 @@ export default function DatastoreDbmsWorkbench({
               type="button"
               onClick={handleFormatJson}
               disabled={!fieldsText.trim()}
+              data-feature-id="EMU_PUBSUB_PRETTY_JSON"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
             >
               <Code2 className="w-3.5 h-3.5" />
@@ -1086,6 +1096,7 @@ export default function DatastoreDbmsWorkbench({
                 setCommitBanner(null);
               }}
               disabled={!fieldsText.trim()}
+              data-feature-id="EMU_DBMS_CLEAR_EDITOR"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -1100,6 +1111,7 @@ export default function DatastoreDbmsWorkbench({
               executeQuery('', { recordHistory: true, switchTab: true });
             }}
             disabled={!running || busy === 'LIST_ENTITIES'}
+            data-feature-id="EMU_BTN_QUERY_ENTITIES"
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
           >
             <Database className="w-3.5 h-3.5 text-amber-500" />
@@ -1153,6 +1165,7 @@ export default function DatastoreDbmsWorkbench({
               <button
                 type="button"
                 onClick={() => handleStageNewEntity(commitBanner.kind)}
+                data-feature-id="EMU_DS_STAGE_NEXT_KEY"
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border bg-white dark:bg-zinc-900 cursor-pointer ${
                   commitBanner.mode === 'UPDATED'
                     ? 'border-amber-400 dark:border-amber-700 text-amber-800 dark:text-amber-300 hover:bg-amber-500/10'
@@ -1165,6 +1178,7 @@ export default function DatastoreDbmsWorkbench({
               <button
                 type="button"
                 onClick={() => setConsoleTab('GRID')}
+                data-feature-id="EMU_DBMS_TAB_RESULTS"
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
               >
                 <Table2 className="w-3 h-3" />
@@ -1189,6 +1203,7 @@ export default function DatastoreDbmsWorkbench({
               <button
                 type="button"
                 onClick={() => setOpError(null)}
+                data-feature-id="EMU_DBMS_CLEAR_EDITOR"
                 className="text-[11px] font-medium text-red-700 dark:text-red-300 hover:underline cursor-pointer"
               >
                 Dismiss
@@ -1209,9 +1224,10 @@ export default function DatastoreDbmsWorkbench({
                   id: 'GRID',
                   label: `Entities Grid (${activeEntities.length})`,
                   icon: Table2,
+                  featureId: 'EMU_DBMS_TAB_RESULTS',
                 },
-                { id: 'JSON', label: 'JSON', icon: Code2 },
-                { id: 'HISTORY', label: `History (${history.length})`, icon: History },
+                { id: 'JSON', label: 'JSON', icon: Code2, featureId: 'EMU_DBMS_TAB_JSON' },
+                { id: 'HISTORY', label: `History (${history.length})`, icon: History, featureId: 'EMU_DBMS_TAB_HISTORY' },
               ].map((t) => {
                 const TabIcon = t.icon;
                 const active = consoleTab === t.id;
@@ -1220,6 +1236,7 @@ export default function DatastoreDbmsWorkbench({
                     key={t.id}
                     type="button"
                     onClick={() => setConsoleTab(t.id)}
+                    data-feature-id={t.featureId}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
                       active
                         ? 'border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300 font-semibold'
@@ -1249,6 +1266,7 @@ export default function DatastoreDbmsWorkbench({
                       onClick={() =>
                         handleCopy(JSON.stringify(displayedEntities, null, 2), 'Entities JSON')
                       }
+                      data-feature-id="EMU_DBMS_COPY_JSON"
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
@@ -1257,6 +1275,7 @@ export default function DatastoreDbmsWorkbench({
                     <button
                       type="button"
                       onClick={handleDownloadCsv}
+                      data-feature-id="EMU_DBMS_EXPORT_CSV"
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
@@ -1445,6 +1464,7 @@ export default function DatastoreDbmsWorkbench({
                                     <button
                                       type="button"
                                       onClick={() => handleLoadEntity(entity)}
+                                      data-feature-id="EMU_DS_LOAD_ENTITY"
                                       className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                                     >
                                       Load
@@ -1483,6 +1503,7 @@ export default function DatastoreDbmsWorkbench({
                   onClick={() =>
                     handleCopy(JSON.stringify(entitiesResult, null, 2), 'Raw JSON response')
                   }
+                  data-feature-id="EMU_DBMS_COPY_JSON"
                   className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                 >
                   <Copy className="w-3 h-3" />
@@ -1542,6 +1563,7 @@ export default function DatastoreDbmsWorkbench({
                                 setCommitBanner(null);
                                 setConsoleTab('GRID');
                               }}
+                              data-feature-id="EMU_DBMS_HISTORY_LOAD"
                               className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                             >
                               Load
@@ -1556,6 +1578,7 @@ export default function DatastoreDbmsWorkbench({
                                   fieldsText: h.fieldsText,
                                 })
                               }
+                              data-feature-id="EMU_DBMS_HISTORY_RERUN"
                               className="px-2 py-0.5 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
                             >
                               Re-run
@@ -1570,6 +1593,7 @@ export default function DatastoreDbmsWorkbench({
                                 setQueryKind(h.rawKind || '');
                                 setConsoleTab('GRID');
                               }}
+                              data-feature-id="EMU_DBMS_HISTORY_LOAD"
                               className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                             >
                               Load
@@ -1584,6 +1608,7 @@ export default function DatastoreDbmsWorkbench({
                                   switchTab: true,
                                 });
                               }}
+                              data-feature-id="EMU_DBMS_HISTORY_RERUN"
                               className="px-2 py-0.5 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
                             >
                               Re-run

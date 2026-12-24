@@ -694,6 +694,7 @@ export default function FirestoreDbmsWorkbench({
             <button
               type="button"
               onClick={() => setShowNewForm((v) => !v)}
+              data-feature-id="EMU_FS_NEW_DOC"
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                 showNewForm
                   ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
@@ -742,6 +743,7 @@ export default function FirestoreDbmsWorkbench({
             <button
               type="button"
               onClick={handleStageNewDoc}
+              data-feature-id="EMU_FS_NEW_DOC"
               className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 cursor-pointer transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -772,6 +774,7 @@ export default function FirestoreDbmsWorkbench({
               type="button"
               onClick={() => listDocuments(collectionId)}
               disabled={!running || !collectionId.trim() || busy === 'LIST_DOCUMENTS'}
+              data-feature-id="EMU_BTN_LIST_DOCUMENTS"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-amber-500 disabled:opacity-40 cursor-pointer shrink-0"
             >
               <FolderOpen className="w-3.5 h-3.5 text-amber-500" />
@@ -792,6 +795,7 @@ export default function FirestoreDbmsWorkbench({
                     setUpCollection(col);
                     if (running) listDocuments(col);
                   }}
+                  data-feature-id="EMU_FS_SELECT_COLLECTION"
                   className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] cursor-pointer transition-colors ${
                     isSelected
                       ? 'border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300 font-semibold'
@@ -878,6 +882,7 @@ export default function FirestoreDbmsWorkbench({
                       <button
                         type="button"
                         onClick={() => handleLoadDocIntoEditor(d, docs.collectionId)}
+                        data-feature-id="EMU_FS_LOAD_DOC"
                         className="flex items-center gap-1.5 text-left min-w-0 flex-1 cursor-pointer"
                         title={`Load ${d.documentId} into JSON Document Editor`}
                       >
@@ -896,6 +901,7 @@ export default function FirestoreDbmsWorkbench({
                         <button
                           type="button"
                           onClick={() => handleLoadDocIntoEditor(d, docs.collectionId)}
+                          data-feature-id="EMU_FS_LOAD_DOC"
                           title={`Edit ${d.documentId}`}
                           className="p-1 rounded hover:bg-amber-500/15 text-zinc-600 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
                         >
@@ -953,6 +959,7 @@ export default function FirestoreDbmsWorkbench({
                 setFieldsText(JSON.stringify(tpl.data, null, 2));
                 setOpError(null);
               }}
+              data-feature-id="EMU_FS_TEMPLATE"
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:border-amber-500 hover:bg-amber-500/10 cursor-pointer transition-colors"
             >
               {tpl.label}
@@ -981,6 +988,7 @@ export default function FirestoreDbmsWorkbench({
                     setDocumentId('');
                     setSelectedDocId('');
                   }}
+                  data-feature-id="EMU_FS_STAGE_NEXT_ID"
                   className="text-[11px] text-amber-600 dark:text-amber-400 hover:underline cursor-pointer mb-1"
                 >
                   Clear ID (New Doc)
@@ -1056,6 +1064,7 @@ export default function FirestoreDbmsWorkbench({
                 }
               }}
               disabled={!fieldsText.trim()}
+              data-feature-id="EMU_PUBSUB_PRETTY_JSON"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
             >
               <Code2 className="w-3.5 h-3.5" />
@@ -1069,6 +1078,7 @@ export default function FirestoreDbmsWorkbench({
                 setSelectedDocId('');
                 setOpError(null);
               }}
+              data-feature-id="EMU_DBMS_CLEAR_EDITOR"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -1079,6 +1089,7 @@ export default function FirestoreDbmsWorkbench({
           <button
             type="button"
             onClick={() => setConsoleTab('RULES')}
+            data-feature-id="EMU_FS_TAB_RULES"
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
@@ -1132,6 +1143,7 @@ export default function FirestoreDbmsWorkbench({
               <button
                 type="button"
                 onClick={() => setConsoleTab('GRID')}
+                data-feature-id="EMU_FS_TAB_GRID"
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-emerald-400 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 cursor-pointer"
               >
                 <Eye className="w-3 h-3" />
@@ -1144,6 +1156,7 @@ export default function FirestoreDbmsWorkbench({
                   setSelectedDocId('');
                   setLastWriteBanner(null);
                 }}
+                data-feature-id="EMU_FS_STAGE_NEXT_ID"
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
@@ -1186,10 +1199,11 @@ export default function FirestoreDbmsWorkbench({
                   id: 'GRID',
                   label: `Data Grid (${activeDocuments.length})`,
                   icon: Table2,
+                  featureId: 'EMU_FS_TAB_GRID',
                 },
-                { id: 'JSON', label: 'JSON', icon: Code2 },
-                { id: 'RULES', label: 'Security Rules', icon: ShieldCheck },
-                { id: 'HISTORY', label: `History (${history.length})`, icon: History },
+                { id: 'JSON', label: 'JSON', icon: Code2, featureId: 'EMU_DBMS_TAB_JSON' },
+                { id: 'RULES', label: 'Security Rules', icon: ShieldCheck, featureId: 'EMU_FS_TAB_RULES' },
+                { id: 'HISTORY', label: `History (${history.length})`, icon: History, featureId: 'EMU_DBMS_TAB_HISTORY' },
               ].map((t) => {
                 const TabIcon = t.icon;
                 const active = consoleTab === t.id;
@@ -1198,6 +1212,7 @@ export default function FirestoreDbmsWorkbench({
                     key={t.id}
                     type="button"
                     onClick={() => setConsoleTab(t.id)}
+                    data-feature-id={t.featureId}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
                       active
                         ? 'border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300 font-semibold'
@@ -1219,6 +1234,7 @@ export default function FirestoreDbmsWorkbench({
                   onClick={() =>
                     handleCopy(JSON.stringify(activeDocuments, null, 2), 'collection JSON')
                   }
+                  data-feature-id="EMU_DBMS_COPY_JSON"
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 >
                   <Copy className="w-3 h-3" />
@@ -1227,6 +1243,7 @@ export default function FirestoreDbmsWorkbench({
                 <button
                   type="button"
                   onClick={handleDownloadCsv}
+                  data-feature-id="EMU_DBMS_EXPORT_CSV"
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 >
                   <Download className="w-3 h-3" />
@@ -1361,6 +1378,7 @@ export default function FirestoreDbmsWorkbench({
                                   <button
                                     type="button"
                                     onClick={() => handleLoadDocIntoEditor(d, docs?.collectionId)}
+                                    data-feature-id="EMU_FS_LOAD_DOC"
                                     title="Load into Editor"
                                     className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                                   >
@@ -1372,6 +1390,7 @@ export default function FirestoreDbmsWorkbench({
                                       handleDeleteDocument(docs?.collectionId || collectionId, d.documentId)
                                     }
                                     disabled={!running || busy === 'DELETE_DOCUMENT'}
+                                    data-feature-id="EMU_BTN_DELETE_DOCUMENT"
                                     title={`Delete ${d.documentId}`}
                                     className="p-1 rounded hover:bg-red-500/15 text-zinc-500 hover:text-red-600 dark:hover:text-red-400 disabled:opacity-40 cursor-pointer"
                                   >
@@ -1401,6 +1420,7 @@ export default function FirestoreDbmsWorkbench({
                   onClick={() =>
                     handleCopy(JSON.stringify(rawJsonPayload, null, 2), 'JSON payload')
                   }
+                  data-feature-id="EMU_DBMS_COPY_JSON"
                   className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                 >
                   <Copy className="w-3 h-3" />
@@ -1639,6 +1659,7 @@ export default function FirestoreDbmsWorkbench({
                                 setFieldsText(h.replay.fieldsText);
                                 setConsoleTab('GRID');
                               }}
+                              data-feature-id="EMU_DBMS_HISTORY_LOAD"
                               className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                             >
                               Load
@@ -1665,6 +1686,7 @@ export default function FirestoreDbmsWorkbench({
                                 handleVerifyRules();
                               }
                             }}
+                            data-feature-id="EMU_DBMS_HISTORY_RERUN"
                             className="px-2 py-0.5 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
                           >
                             Re-run

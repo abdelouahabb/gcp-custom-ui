@@ -465,6 +465,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
             <button
               type="button"
               onClick={() => setShowCreateDb((v) => !v)}
+              data-feature-id="EMU_SPANNER_NEW_DB"
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                 showCreateDb
                   ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
@@ -571,6 +572,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                             key={d.name}
                             type="button"
                             onClick={() => selectDatabase(d)}
+                            data-feature-id="EMU_SPANNER_SELECT_DB"
                             className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] cursor-pointer transition-colors ${
                               isSelected
                                 ? 'border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300 font-semibold'
@@ -649,6 +651,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                         onClick={() =>
                           setExpandedTables((prev) => ({ ...prev, [t.name]: !prev[t.name] }))
                         }
+                        data-feature-id="EMU_SPANNER_TOGGLE_TABLE"
                         className="flex items-center gap-1.5 text-left min-w-0 flex-1 cursor-pointer"
                       >
                         {isOpen ? (
@@ -671,6 +674,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                           type="button"
                           onClick={() => handlePreviewTable(t.name)}
                           disabled={!running || busy === 'EXECUTE_SQL'}
+                          data-feature-id="EMU_DBMS_PREVIEW_TABLE"
                           title={`Preview SELECT * FROM ${t.name} LIMIT 50`}
                           className="p-1 rounded hover:bg-amber-500/15 text-zinc-600 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
                         >
@@ -682,6 +686,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                             setSql(buildSampleInsertSql(t, effectiveDialect));
                             setSqlError(null);
                           }}
+                          data-feature-id="EMU_DBMS_STAGE_INSERT"
                           title={`Stage INSERT INTO ${t.name}`}
                           className="p-1 rounded hover:bg-amber-500/15 text-zinc-600 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
                         >
@@ -810,6 +815,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                 setSqlError(null);
               }}
               disabled={!sql}
+              data-feature-id="EMU_DBMS_CLEAR_EDITOR"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -823,6 +829,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
               fetchSchema(instanceId, databaseId);
             }}
             disabled={!running || !activeDb}
+            data-feature-id="EMU_SPANNER_VIEW_DDL"
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
           >
             <FileCode2 className="w-3.5 h-3.5 text-amber-500" />
@@ -863,14 +870,15 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1">
               {[
-                { id: 'RESULTS', label: 'Results', icon: Table2 },
-                { id: 'JSON', label: 'JSON', icon: Code2 },
+                { id: 'RESULTS', label: 'Results', icon: Table2, featureId: 'EMU_DBMS_TAB_RESULTS' },
+                { id: 'JSON', label: 'JSON', icon: Code2, featureId: 'EMU_DBMS_TAB_JSON' },
                 {
                   id: 'DDL',
                   label: `Live DDL (${schema?.ddlStatements?.length ?? 0})`,
                   icon: FileCode2,
+                  featureId: 'EMU_DBMS_TAB_DDL',
                 },
-                { id: 'HISTORY', label: `History (${history.length})`, icon: History },
+                { id: 'HISTORY', label: `History (${history.length})`, icon: History, featureId: 'EMU_DBMS_TAB_HISTORY' },
               ].map((t) => {
                 const TabIcon = t.icon;
                 const active = consoleTab === t.id;
@@ -879,6 +887,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                     key={t.id}
                     type="button"
                     onClick={() => setConsoleTab(t.id)}
+                    data-feature-id={t.featureId}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
                       active
                         ? 'border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300 font-semibold'
@@ -908,6 +917,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                       onClick={() =>
                         handleCopy(JSON.stringify(result.rows || [], null, 2), 'JSON rows')
                       }
+                      data-feature-id="EMU_DBMS_COPY_JSON"
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
@@ -916,6 +926,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                     <button
                       type="button"
                       onClick={handleDownloadCsv}
+                      data-feature-id="EMU_DBMS_EXPORT_CSV"
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
@@ -1017,6 +1028,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                               key={tName}
                               type="button"
                               onClick={() => handlePreviewTable(tName)}
+                              data-feature-id="EMU_DBMS_PREVIEW_TABLE"
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-emerald-400 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 cursor-pointer"
                             >
                               <Eye className="w-3 h-3" />
@@ -1036,6 +1048,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                                 );
                                 setSqlError(null);
                               }}
+                              data-feature-id="EMU_SPANNER_STAGE_NEXT_ROW"
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-amber-400 dark:border-amber-700 bg-white dark:bg-zinc-900 text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 cursor-pointer"
                             >
                               <Plus className="w-3 h-3" />
@@ -1045,6 +1058,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                           <button
                             type="button"
                             onClick={() => setConsoleTab('DDL')}
+                            data-feature-id="EMU_SPANNER_VIEW_DDL"
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
                           >
                             <FileCode2 className="w-3 h-3" />
@@ -1171,6 +1185,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                   type="button"
                   disabled={!result}
                   onClick={() => handleCopy(JSON.stringify(result, null, 2), 'JSON payload')}
+                  data-feature-id="EMU_DBMS_COPY_JSON"
                   className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                 >
                   <Copy className="w-3 h-3" />
@@ -1198,6 +1213,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                       setSql(fullDdlText);
                       toast('Loaded live DDL into SQL editor.');
                     }}
+                    data-feature-id="EMU_SPANNER_LOAD_DDL"
                     className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                   >
                     <Terminal className="w-3 h-3" />
@@ -1207,6 +1223,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                     type="button"
                     disabled={!fullDdlText}
                     onClick={() => handleCopy(fullDdlText, 'Schema DDL')}
+                    data-feature-id="EMU_SPANNER_COPY_DDL"
                     className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
@@ -1260,6 +1277,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                             setSql(h.sql);
                             setConsoleTab('RESULTS');
                           }}
+                          data-feature-id="EMU_DBMS_HISTORY_LOAD"
                           className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                         >
                           Load
@@ -1270,6 +1288,7 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                             setSql(h.sql);
                             executeSqlText(h.sql);
                           }}
+                          data-feature-id="EMU_DBMS_HISTORY_RERUN"
                           className="px-2 py-0.5 rounded bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                         >
                           Re-run
