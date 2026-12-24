@@ -867,16 +867,52 @@ export function classifyDestructiveAxiosConfig(config) {
       const emuFriendly = emuDisplayMap[emuType] || `${emuType} Local Emulator`;
       const emuEnvName = emuEnvMap[emuType] || `${emuType}_EMULATOR_HOST`;
 
-      // Exempt non-destructive $0.00 local start, container image pull, roundtrip smoke-test, 6-engine pipeline, cloud-to-local schema twin seeding & local snapshot save
+      // Exempt non-destructive $0.00 local start, container image pull, roundtrip smoke-test, 6-engine pipeline, cloud-to-local schema twin seeding, read-only promote/plan diff & local snapshot save
       if (
         rawUrl.includes('/emulators/start') ||
         rawUrl.includes('/emulators/pull-image') ||
         rawUrl.includes('/emulators/smoke-test') ||
         rawUrl.includes('/emulators/architecture-pipeline') ||
         rawUrl.includes('/emulators/clone-cloud-schema') ||
+        rawUrl.includes('/emulators/promote/plan') ||
         (rawUrl.includes('/emulators/snapshots') && !rawUrl.includes('/restore'))
       ) {
         return null;
+      }
+
+      // 2-EMU-PROMOTE. Promote Local Emulator Additive Schema to Live GCP (/emulators/promote/apply)
+      if (rawUrl.includes('/emulators/promote/apply')) {
+        const targetInst = body.targetInstanceId
+          ? ` / Instance "${body.targetInstanceId}"`
+          : '';
+        const targetDb = body.targetDatabaseId
+          ? ` / Database "${body.targetDatabaseId}"`
+          : '';
+        const permissiveNote = body.allowPermissiveRules
+          ? ' WARNING: Permissive Firestore security rules override is enabled.'
+          : '';
+        return {
+          gateType: 'ONE_TAP_CLOUD_ACTION',
+          releaseTrack: 'GA',
+          title: `Promote Local ${emuFriendly} Additive Schema to Live GCP Project "${projectId}"?`,
+          headerBadge: 'Local -> Cloud Additive Schema Promotion Gatekeeper',
+          targetLabel: 'Target Live Google Cloud Service & Schema',
+          resourceKind: `${emuFriendly} -> Live GCP (${projectId})`,
+          targetName: `${emuType}${targetInst}${targetDb}`,
+          location: projectId,
+          projectId,
+          method: 'PROMOTE LOCAL -> CLOUD',
+          endpoint: rawUrl,
+          confirmLabel: `Confirm & Promote ${emuType} Schema to Cloud`,
+          cancelToast: `Local -> Cloud schema promotion for ${emuType} cancelled.`,
+          laymanSummary: `In Plain English: Creates the new additive schema and topology resources from your local ${emuFriendly} on 127.0.0.1 inside live Google Cloud project "${projectId}"${targetInst}${targetDb}. Existing cloud-only resources are NEVER modified or deleted.${permissiveNote}`,
+          whatHappensNext: `1. Calls POST /api/project/${projectId}/emulators/promote/apply for ${emuType}.\n2. Creates only the missing additive resources identified in the Local -> Cloud diff inside live GCP project "${projectId}".\n3. Returns a live receipt of applied, skipped, and errored items without touching cloud-only resources.`,
+          costWarning:
+            'LIVE GCP RESOURCE CREATION: Newly created Google Cloud topics, tables, databases, or indexes may incur standard Google Cloud usage billing in project "' +
+            projectId +
+            '".',
+          impactWarning: `Promotes additive local ${emuType} schema/topology resources directly into live Google Cloud project "${projectId}"${targetInst}${targetDb}.${permissiveNote}`,
+        };
       }
 
       // 2-EMU-0. Restore Local Emulator Golden Snapshot (/emulators/snapshots/:name/restore)
@@ -2474,6 +2510,7 @@ export function classifyDestructiveAxiosConfig(config) {
         )) ||
       rawUrl.includes('/emulators/start') ||
       rawUrl.includes('/emulators/clone-cloud-schema') ||
+      rawUrl.includes('/emulators/promote/plan') ||
       (rawUrl.includes('/emulators/snapshots') && !rawUrl.includes('/restore')) ||
       (rawUrl.includes('/emulators/workbench') &&
         !['DELETE_TOPIC', 'DELETE_ENTITY', 'DELETE_DOCUMENT'].includes(

@@ -1604,6 +1604,106 @@ export const part1Core = {
     gcpApis: 'GET /api/project/{project}/emulators/{type}/logs',
     safetyMode: 'READ_ONLY',
   },
+  EMU_PROMOTE_ENGINE_SELECT: {
+    badge: 'LOCAL -> CLOUD ENGINE SELECTOR',
+    title: 'Choose Local Emulator Engine for Additive Cloud Promotion',
+    whatItDoes:
+      'Selects Pub/Sub, Spanner, Bigtable, Firestore, Datastore, or AlloyDB Omni to compare your running 127.0.0.1 schema against the active GCP project.',
+    enterpriseValue:
+      'Lets engineers promote local inner-loop topics, tables, DDL, and indexes to live GCP without manual re-creation.',
+    gcpApis: 'POST /api/project/{project}/emulators/promote/plan',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PROMOTE_PREVIEW_DIFF: {
+    badge: 'READ-ONLY ADDITIVE DIFF',
+    title: 'Preview Local -> Cloud Schema Diff Without Mutating GCP',
+    whatItDoes:
+      'Compares live local emulator topology against your active GCP project and classifies every resource into To Create, Already in Cloud, or Cloud-Only Untouched.',
+    enterpriseValue:
+      'Prevents accidental drift or destructive changes while generating ready-to-use Terraform HCL and gcloud CLI scripts.',
+    gcpApis: 'POST /api/project/{project}/emulators/promote/plan',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PROMOTE_TAB_TERRAFORM: {
+    badge: 'GITOPS TERRAFORM EXPORT',
+    title: 'Inspect Generated Additive Terraform (.tf) HCL',
+    whatItDoes:
+      'Displays deterministic Google Provider Terraform HCL covering only the additive resources missing from your live GCP project.',
+    enterpriseValue:
+      'Enables zero-drift PR reviews and Infrastructure-as-Code promotion directly from local emulator experiments.',
+    gcpApis: 'Terraform google provider HCL synthesis',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PROMOTE_TAB_GCLOUD: {
+    badge: 'GCLOUD CLI RUNBOOK',
+    title: 'Inspect Generated Additive gcloud CLI (.sh) Script',
+    whatItDoes:
+      'Displays a copy-ready, idempotent bash script of gcloud commands to create the missing additive resources in your active GCP project.',
+    enterpriseValue:
+      'Provides an auditable, zero-dependency CLI promotion path for CI pipelines or Cloud Shell.',
+    gcpApis: 'gcloud CLI promotion script synthesis',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PROMOTE_TAB_APPLY_LIVE: {
+    badge: 'LIVE ADDITIVE PROMOTION',
+    title: 'Review & Apply Additive Schema Directly to Live GCP',
+    whatItDoes:
+      'Lists the exact additive resources queued for creation and enables gated one-click promotion directly against Google Cloud REST APIs.',
+    enterpriseValue:
+      'Accelerates dev-to-cloud schema onboarding while strictly protecting all existing cloud-only resources.',
+    gcpApis: 'POST /api/project/{project}/emulators/promote/apply',
+    safetyMode: 'MUTATES_GCP',
+  },
+  EMU_PROMOTE_COPY_HCL: {
+    badge: 'COPY TERRAFORM HCL',
+    title: 'Copy Generated Additive Terraform HCL to Clipboard',
+    whatItDoes:
+      'Copies the synthesized Terraform (.tf) resource definitions for missing local-to-cloud schema items to your clipboard.',
+    enterpriseValue:
+      'Speeds up pasting verified IaC definitions into existing Terraform modules.',
+    gcpApis: 'Local Clipboard (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PROMOTE_DOWNLOAD_HCL: {
+    badge: 'DOWNLOAD TERRAFORM .TF',
+    title: 'Download Generated Additive Terraform File (.tf)',
+    whatItDoes:
+      'Saves the synthesized Terraform HCL as a .tf file named for the selected engine and active GCP project.',
+    enterpriseValue:
+      'Ready to commit directly into a GitOps repository for terraform plan/apply.',
+    gcpApis: 'Local File Download (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PROMOTE_COPY_GCLOUD: {
+    badge: 'COPY GCLOUD SCRIPT',
+    title: 'Copy Generated gcloud CLI Promotion Script to Clipboard',
+    whatItDoes:
+      'Copies the synthesized additive gcloud CLI bash script to your clipboard for immediate execution in Cloud Shell or terminal.',
+    enterpriseValue:
+      'Eliminates manual gcloud command typos when promoting emulator resources.',
+    gcpApis: 'Local Clipboard (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PROMOTE_DOWNLOAD_GCLOUD: {
+    badge: 'DOWNLOAD GCLOUD .SH',
+    title: 'Download Generated gcloud CLI Promotion Script (.sh)',
+    whatItDoes:
+      'Saves the synthesized additive gcloud bash script to disk for reproducible team runbooks or CI jobs.',
+    enterpriseValue:
+      'Creates a versionable promotion artifact without requiring Terraform.',
+    gcpApis: 'Local File Download (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PROMOTE_APPLY_LIVE: {
+    badge: 'GATED LIVE GCP PROMOTION',
+    title: 'Promote Additive Local Schema to Live Google Cloud Project',
+    whatItDoes:
+      'Executes POST /api/project/{project}/emulators/promote/apply (after Mandatory Gatekeeper confirmation) to create only the missing additive resources in live GCP.',
+    enterpriseValue:
+      'Bridges local $0.00 emulator prototyping to live GCP infrastructure in one audited click with a structured applied/skipped/errors receipt.',
+    gcpApis: 'POST /api/project/{project}/emulators/promote/apply',
+    safetyMode: 'MUTATES_GCP',
+  },
   // Cross-Studio Wave 26–27 & Frontier Tab Coverage
   DATA_FABRIC_MESH: {
     badge: '6-ENGINE DATA FABRIC & RAG LOOP',

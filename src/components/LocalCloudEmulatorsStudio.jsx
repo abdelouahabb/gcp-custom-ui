@@ -49,6 +49,7 @@ import DatastoreDbmsWorkbench from './DatastoreDbmsWorkbench';
 import SpannerDbmsWorkbench from './SpannerDbmsWorkbench';
 import BigtableDbmsWorkbench from './BigtableDbmsWorkbench';
 import AlloyDbOmniDbmsWorkbench from './AlloyDbOmniDbmsWorkbench';
+import EmulatorPromoteToCloudPanel from './EmulatorPromoteToCloudPanel';
 import { CollapsibleStrip } from './ui/StudioPrimitives';
 import { getEmulatorConnectKit } from '../utils/emulatorPerEngineSnippets';
 
@@ -131,9 +132,9 @@ const SUB_TABS = [
   },
   {
     id: 'CLOUD_SCHEMA_SYNC',
-    label: 'Cloud-to-Local $0.00 Twin Sync',
+    label: 'Sync & Promote (Cloud ↔ Local)',
     shortDesc:
-      'Mirror live Cloud schema into local emulators and compare FinOps burn',
+      'Clone live Cloud schema into local emulators, promote local schema back to Cloud, and compare FinOps burn',
     icon: GitCompareArrows,
   },
   {
@@ -3292,6 +3293,12 @@ export default function LocalCloudEmulatorsStudio({
           );
         })}
       </div>
+
+      <EmulatorPromoteToCloudPanel
+        projectId={projectId}
+        emulators={emulators}
+        toast={toast}
+      />
 
       <Panel title="FinOps: Local Inner-Loop vs Cloud Dev Instance Burn" icon={DollarSign}>
         <div className="overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800">
