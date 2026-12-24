@@ -4318,6 +4318,29 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             let totalDmlRows = 0;
             let lastQueryResult = null;
             let lastType = ddlStatements.length > 0 ? 'DDL' : 'QUERY';
+            let tableRowDelta = null;
+
+            const singleDmlTable =
+              affectedTables.length === 1 &&
+              /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(affectedTables[0]) &&
+              execStatements.some((s) => classifySpannerStatement(s) === 'DML')
+                ? affectedTables[0]
+                : null;
+
+            const readTableCount = async (tName) => {
+              const quoted = detectedDialect === 'POSTGRESQL' ? `"${tName}"` : `\`${tName}\``;
+              const cRes = await localHttp
+                .post(`${restBase}/${sessionName}:executeSql`, {
+                  sql: `SELECT COUNT(*) AS cnt FROM ${quoted}`,
+                })
+                .catch(() => null);
+              if (cRes?.status === 200 && Array.isArray(cRes.data?.rows) && cRes.data.rows[0]) {
+                return Number(cRes.data.rows[0][0]);
+              }
+              return null;
+            };
+
+            const countBefore = singleDmlTable ? await readTableCount(singleDmlTable) : null;
 
             for (const stmt of execStatements) {
               const kind = classifySpannerStatement(stmt);
@@ -4327,7 +4350,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                 });
                 const txId = txRes.data?.id;
                 if (txRes.status >= 400 || !txId) {
-                  return sendSpannerErr(txRes, 'Failed to begin read-write transaction.', stmt);
+                  return await sendSpannerErr(txRes, 'Failed to begin read-write transaction.', stmt);
                 }
                 const execRes = await localHttp.post(`${restBase}/${sessionName}:executeSql`, {
                   sql: stmt,
@@ -4384,6 +4407,18 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               }
             }
 
+            if (singleDmlTable && countBefore !== null) {
+              const countAfter = await readTableCount(singleDmlTable);
+              if (countAfter !== null) {
+                tableRowDelta = {
+                  table: singleDmlTable,
+                  before: countBefore,
+                  after: countAfter,
+                  netChange: countAfter - countBefore,
+                };
+              }
+            }
+
             if (lastQueryResult) {
               return res.json({
                 ok: true,
@@ -4394,6 +4429,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                 executedStatements: allStatements,
                 affectedTables,
                 rowCountExact: totalDmlRows || undefined,
+                tableRowDelta: tableRowDelta || undefined,
                 databaseDialect: detectedDialect || undefined,
                 durationMs: Date.now() - startedAt,
                 ...lastQueryResult,
@@ -4409,6 +4445,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               executedStatements: allStatements,
               affectedTables,
               rowCountExact: totalDmlRows,
+              tableRowDelta: tableRowDelta || undefined,
               databaseDialect: detectedDialect || undefined,
               durationMs: Date.now() - startedAt,
               columns: [],

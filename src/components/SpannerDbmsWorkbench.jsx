@@ -137,6 +137,7 @@ function quoteIdent(name, dialect) {
 
 function buildSampleInsertSql(table, dialect) {
   const cols = table.columns || [];
+  const nextId = Math.max(1, Number(table.rowCount || 0) + 1);
   if (cols.length === 0) {
     return `INSERT INTO ${quoteIdent(table.name, dialect)} VALUES ();`;
   }
@@ -144,10 +145,10 @@ function buildSampleInsertSql(table, dialect) {
   const values = cols
     .map((c) => {
       const t = String(c.type || '').toUpperCase();
-      if (t.includes('INT') || t.includes('BIGINT') || t.includes('SERIAL')) return '101';
+      if (t.includes('INT') || t.includes('BIGINT') || t.includes('SERIAL')) return String(nextId);
       if (t.includes('FLOAT') || t.includes('DOUBLE') || t.includes('NUMERIC')) return '42.5';
       if (t.includes('BOOL')) return 'true';
-      return `'sample_${c.name}'`;
+      return `'sample_${c.name}_${nextId}'`;
     })
     .join(', ');
   const prefix =
@@ -338,13 +339,25 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
             ok: true,
             statementType: data.statementType,
             rowCount: data.rowCount ?? data.rowCountExact ?? data.statementsExecuted ?? 0,
+            tableRowDelta: data.tableRowDelta || null,
             durationMs: data.durationMs ?? null,
           },
           ...prev.slice(0, 14),
         ]);
-        toast(
-          `Spanner ${data.statementType} succeeded${data.durationMs !== undefined ? ` (${data.durationMs}ms)` : ''}.`
-        );
+        const delta = data.tableRowDelta;
+        if (delta && delta.netChange === 0 && data.statementType === 'DML') {
+          toast(
+            `Updated ${data.rowCountExact ?? 0} existing row(s) in place on ${delta.table} (0 new rows, total ${delta.after}).`
+          );
+        } else if (delta && delta.netChange > 0) {
+          toast(
+            `Inserted +${delta.netChange} new row(s) into ${delta.table} (${delta.before} -> ${delta.after} rows).`
+          );
+        } else {
+          toast(
+            `Spanner ${data.statementType} succeeded${data.durationMs !== undefined ? ` (${data.durationMs}ms)` : ''}.`
+          );
+        }
         if (data.statementType !== 'QUERY') {
           await fetchSchema(instanceId.trim(), databaseId.trim());
         }
@@ -923,65 +936,124 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                 </div>
               ) : (
                 <>
-                  {/* Completion Banner for DDL / DML (never blank!) */}
-                  {(result.columns || []).length === 0 && (
-                    <div className="rounded-lg border border-emerald-300 dark:border-emerald-800/70 bg-emerald-50/80 dark:bg-emerald-950/30 p-3 space-y-2 text-[11px]">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-300">
-                          <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          <span>
-                            {result.statementType === 'DDL'
-                              ? `${result.statementsExecuted || 1} DDL statement(s) applied successfully`
-                              : result.statementType === 'DML'
-                                ? `DML committed — ${result.rowCountExact ?? 0} row(s) affected`
-                                : `${result.statementType} completed (${result.statementsExecuted || 0} DDL, ${result.rowCountExact ?? 0} row(s) affected)`}
-                          </span>
-                        </div>
-                        {result.durationMs !== undefined && (
-                          <span className="font-mono text-emerald-700 dark:text-emerald-400">
-                            {result.durationMs}ms
-                          </span>
-                        )}
-                      </div>
+                  {/* Completion Banner for DDL / DML (distinguishes new inserts vs in-place upserts!) */}
+                  {(result.columns || []).length === 0 && (() => {
+                    const delta = result.tableRowDelta;
+                    const isNoNewRowsUpsert =
+                      result.statementType === 'DML' &&
+                      delta &&
+                      delta.netChange === 0 &&
+                      (result.rowCountExact ?? 0) > 0;
+                    const cardTone = isNoNewRowsUpsert
+                      ? 'border-amber-300 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/30'
+                      : 'border-emerald-300 dark:border-emerald-800/70 bg-emerald-50/80 dark:bg-emerald-950/30';
+                    const headTone = isNoNewRowsUpsert
+                      ? 'text-amber-800 dark:text-amber-300'
+                      : 'text-emerald-800 dark:text-emerald-300';
 
-                      {Array.isArray(result.executedStatements) &&
-                        result.executedStatements.length > 0 && (
-                          <div className="space-y-1">
-                            {result.executedStatements.map((stmt, idx) => (
-                              <div
-                                key={idx}
-                                className="font-mono text-[11px] bg-white/80 dark:bg-zinc-950/60 border border-emerald-200 dark:border-emerald-900/60 rounded px-2 py-1 text-zinc-800 dark:text-zinc-200 truncate"
-                                title={stmt}
-                              >
-                                {idx + 1}. {stmt.replace(/\s+/g, ' ')}
-                              </div>
-                            ))}
+                    let headline = '';
+                    if (result.statementType === 'DDL') {
+                      headline = `${result.statementsExecuted || 1} DDL statement(s) applied successfully`;
+                    } else if (delta && delta.netChange > 0) {
+                      headline = `Inserted +${delta.netChange} new row(s) into ${delta.table} (${delta.before} -> ${delta.after} total rows)`;
+                    } else if (delta && delta.netChange < 0) {
+                      headline = `Deleted ${Math.abs(delta.netChange)} row(s) from ${delta.table} (${delta.before} -> ${delta.after} total rows)`;
+                    } else if (isNoNewRowsUpsert) {
+                      headline = `0 new rows inserted — ${result.rowCountExact} existing row(s) updated in place on ${delta.table} (still ${delta.after} rows)`;
+                    } else if (result.statementType === 'DML') {
+                      headline = `DML committed — ${result.rowCountExact ?? 0} row(s) affected`;
+                    } else {
+                      headline = `${result.statementType} completed (${result.statementsExecuted || 0} DDL, ${result.rowCountExact ?? 0} row(s) affected)`;
+                    }
+
+                    const deltaTableObj = delta
+                      ? (schema?.tables || []).find(
+                          (t) => t.name.toLowerCase() === String(delta.table).toLowerCase()
+                        )
+                      : null;
+
+                    return (
+                      <div className={`rounded-lg border p-3 space-y-2 text-[11px] ${cardTone}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className={`flex items-center gap-2 font-semibold ${headTone}`}>
+                            {isNoNewRowsUpsert ? (
+                              <AlertTriangle className="w-4 h-4 shrink-0" />
+                            ) : (
+                              <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            )}
+                            <span>{headline}</span>
+                          </div>
+                          {result.durationMs !== undefined && (
+                            <span className="font-mono text-zinc-600 dark:text-zinc-400">
+                              {result.durationMs}ms
+                            </span>
+                          )}
+                        </div>
+
+                        {isNoNewRowsUpsert && (
+                          <div className="text-zinc-700 dark:text-zinc-300">
+                            Primary keys already existed in <span className="font-mono">{delta.table}</span>, so <span className="font-mono">INSERT OR UPDATE</span> overwrote them in place. Use a new primary key to add more rows.
                           </div>
                         )}
 
-                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                        {(result.affectedTables || []).map((tName) => (
+                        {Array.isArray(result.executedStatements) &&
+                          result.executedStatements.length > 0 && (
+                            <div className="space-y-1">
+                              {result.executedStatements.map((stmt, idx) => (
+                                <div
+                                  key={idx}
+                                  className="font-mono text-[11px] bg-white/80 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 rounded px-2 py-1 text-zinc-800 dark:text-zinc-200 truncate"
+                                  title={stmt}
+                                >
+                                  {idx + 1}. {stmt.replace(/\s+/g, ' ')}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          {(result.affectedTables || []).map((tName) => (
+                            <button
+                              key={tName}
+                              type="button"
+                              onClick={() => handlePreviewTable(tName)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-emerald-400 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" />
+                              Preview {tName}
+                              {delta && delta.table === tName ? ` (${delta.after})` : ''}
+                            </button>
+                          ))}
+                          {isNoNewRowsUpsert && deltaTableObj && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSql(
+                                  buildSampleInsertSql(
+                                    { ...deltaTableObj, rowCount: delta.after },
+                                    effectiveDialect
+                                  )
+                                );
+                                setSqlError(null);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-amber-400 dark:border-amber-700 bg-white dark:bg-zinc-900 text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                              Stage New Row (id = {delta.after + 1})
+                            </button>
+                          )}
                           <button
-                            key={tName}
                             type="button"
-                            onClick={() => handlePreviewTable(tName)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-emerald-400 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 cursor-pointer"
+                            onClick={() => setConsoleTab('DDL')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
                           >
-                            <Eye className="w-3 h-3" />
-                            Preview {tName}
+                            <FileCode2 className="w-3 h-3" />
+                            View Live Schema DDL
                           </button>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={() => setConsoleTab('DDL')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
-                        >
-                          <FileCode2 className="w-3 h-3" />
-                          View Live Schema DDL
-                        </button>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {/* Data Grid for SELECT / QUERY Results */}
                   {(result.columns || []).length > 0 && (
@@ -1166,6 +1238,15 @@ export default function SpannerDbmsWorkbench({ run, busy, running, toast, liveWa
                         <Chip tone={h.ok ? 'green' : 'red'}>
                           {h.ok ? h.statementType || 'OK' : 'ERROR'}
                         </Chip>
+                        {h.tableRowDelta && (
+                          <Chip tone={h.tableRowDelta.netChange === 0 ? 'amber' : 'green'}>
+                            {h.tableRowDelta.netChange > 0
+                              ? `+${h.tableRowDelta.netChange} new`
+                              : h.tableRowDelta.netChange < 0
+                                ? `${h.tableRowDelta.netChange} rows`
+                                : '0 new (updated)'}
+                          </Chip>
+                        )}
                         <span className="font-mono text-zinc-500">{h.db}</span>
                         <span className="text-zinc-400">{h.time}</span>
                         {h.durationMs !== null && (
