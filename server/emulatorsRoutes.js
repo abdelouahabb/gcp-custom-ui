@@ -5857,8 +5857,24 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
     }
   });
 
+  const SAFE_HOST_HEADER_RE =
+    /^[a-zA-Z0-9.-]+(?::\d{1,5})?$|^\[[0-9a-fA-F:]+\](?::\d{1,5})?$/;
+
+  const rejectIfCloudRunLocalOnly = (res) => {
+    if (process.env.K_SERVICE) {
+      res.status(403).json({
+        ok: false,
+        error:
+          'Local Emulators Developer Bridge & Snapshot filesystem routes are disabled on Cloud Run (localhost-only).',
+      });
+      return true;
+    }
+    return false;
+  };
+
   // 12. GET /api/project/:id/emulators/env -> Live Running Emulator Env Injection & SDK Quickstarts
   app.get('/api/project/:id/emulators/env', async (req, res) => {
+    if (rejectIfCloudRunLocalOnly(res)) return;
     try {
       const projectId = sanitizeProjectId(req.params.id);
       if (!projectId) {
@@ -5879,8 +5895,13 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         return res.send(formatEmulatorEnv(envMap, format));
       }
 
-      const hostHeader = req.get('host') || '127.0.0.1:4000';
-      const apiOrigin = `${req.protocol || 'http'}://${hostHeader}`;
+      const rawHost = String(req.get('host') || '').trim();
+      const safeHost = SAFE_HOST_HEADER_RE.test(rawHost)
+        ? rawHost
+        : `127.0.0.1:${process.env.PORT || 4000}`;
+      const rawProto = String(req.protocol || 'http').trim().toLowerCase();
+      const safeProto = rawProto === 'https' ? 'https' : 'http';
+      const apiOrigin = `${safeProto}://${safeHost}`;
 
       return res.json({
         ok: true,
@@ -5909,6 +5930,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
 
   // 13. GET /api/project/:id/emulators/snapshots -> List Saved Golden Snapshots
   app.get('/api/project/:id/emulators/snapshots', async (req, res) => {
+    if (rejectIfCloudRunLocalOnly(res)) return;
     try {
       const projectId = sanitizeProjectId(req.params.id);
       if (!projectId) {
@@ -5931,6 +5953,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
 
   // 14. POST /api/project/:id/emulators/snapshots -> Capture Live Pub/Sub & Firestore State
   app.post('/api/project/:id/emulators/snapshots', async (req, res) => {
+    if (rejectIfCloudRunLocalOnly(res)) return;
     try {
       const projectId = sanitizeProjectId(req.params.id);
       if (!projectId) {
@@ -6064,16 +6087,22 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         warnings,
       });
     } catch (err) {
-      const status = /limit reached|Invalid snapshot name/i.test(err?.message || '') ? 400 : 500;
+      const msg = err?.message || '';
+      const status = /exceeds maximum allowed size/i.test(msg)
+        ? 413
+        : /limit reached|Invalid snapshot name/i.test(msg)
+          ? 400
+          : 500;
       return res.status(status).json({
         ok: false,
-        error: err?.message || 'Failed to capture emulator snapshot.',
+        error: msg || 'Failed to capture emulator snapshot.',
       });
     }
   });
 
   // 15. POST /api/project/:id/emulators/snapshots/:name/restore -> Restore Saved State into Running Emulators
   app.post('/api/project/:id/emulators/snapshots/:name/restore', async (req, res) => {
+    if (rejectIfCloudRunLocalOnly(res)) return;
     try {
       const projectId = sanitizeProjectId(req.params.id);
       if (!projectId) {
@@ -6218,15 +6247,18 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
         restoredAt: new Date().toISOString(),
       });
     } catch (err) {
-      return res.status(500).json({
+      const msg = err?.message || '';
+      const status = /exceeds maximum allowed size/i.test(msg) ? 413 : 500;
+      return res.status(status).json({
         ok: false,
-        error: err?.message || 'Failed to restore emulator snapshot.',
+        error: msg || 'Failed to restore emulator snapshot.',
       });
     }
   });
 
   // 16. DELETE /api/project/:id/emulators/snapshots/:name -> Delete Golden Snapshot
   app.delete('/api/project/:id/emulators/snapshots/:name', async (req, res) => {
+    if (rejectIfCloudRunLocalOnly(res)) return;
     try {
       const projectId = sanitizeProjectId(req.params.id);
       if (!projectId) {

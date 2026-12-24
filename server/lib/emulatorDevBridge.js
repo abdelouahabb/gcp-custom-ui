@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { redactSecretsDeep } from './securityGuards.js';
 
 export const MAX_SNAPSHOTS_PER_PROJECT = 50;
+export const MAX_SNAPSHOT_BYTES = 10 * 1024 * 1024; // 10 MB
 export const SNAPSHOT_NAME_RE = /^[a-zA-Z0-9._-]{1,64}$/;
 export const PROJECT_ID_RE = /^[a-z0-9][a-z0-9-]{2,62}$/i;
 const ENV_KEY_RE = /^[A-Z_][A-Z0-9_]*$/i;
@@ -400,8 +401,11 @@ export function saveEmulatorSnapshot({
   let previousCreatedAt = null;
   if (exists) {
     try {
-      const prev = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      previousCreatedAt = prev?.createdAt || null;
+      const prevStat = fs.statSync(filePath);
+      if (prevStat.isFile() && prevStat.size <= MAX_SNAPSHOT_BYTES) {
+        const prev = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        previousCreatedAt = prev?.createdAt || null;
+      }
     } catch {
       previousCreatedAt = null;
     }
@@ -423,6 +427,12 @@ export function saveEmulatorSnapshot({
   };
 
   const serialized = JSON.stringify(record, null, 2);
+  const sizeBytes = Buffer.byteLength(serialized, 'utf8');
+  if (sizeBytes > MAX_SNAPSHOT_BYTES) {
+    throw new Error(
+      `Snapshot payload exceeds maximum allowed size (${MAX_SNAPSHOT_BYTES} bytes).`
+    );
+  }
   const tmpSuffix = `${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
   const tmpPath = `${filePath}.${tmpSuffix}`;
 
@@ -444,7 +454,7 @@ export function saveEmulatorSnapshot({
     description: record.description,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
-    sizeBytes: Buffer.byteLength(serialized, 'utf8'),
+    sizeBytes,
     summary: record.summary,
   };
 }
@@ -467,7 +477,7 @@ export function listEmulatorSnapshots({ projectId, baseDir = DEFAULT_SNAPSHOTS_R
     const fullPath = path.join(projDir, file);
     try {
       const stat = fs.statSync(fullPath);
-      if (!stat.isFile()) continue;
+      if (!stat.isFile() || stat.size > MAX_SNAPSHOT_BYTES) continue;
       const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
       items.push({
         name: parsed?.name || file.replace(/\.json$/, ''),
@@ -491,9 +501,15 @@ export function listEmulatorSnapshots({ projectId, baseDir = DEFAULT_SNAPSHOTS_R
  * Loads a single named golden emulator snapshot, or returns null if not found.
  */
 export function loadEmulatorSnapshot({ projectId, name, baseDir = DEFAULT_SNAPSHOTS_ROOT } = {}) {
-  const { filePath } = resolveSnapshotFilePath(projectId, name, baseDir);
+  const { filePath, safeName } = resolveSnapshotFilePath(projectId, name, baseDir);
   if (!fs.existsSync(filePath)) {
     return null;
+  }
+  const stat = fs.statSync(filePath);
+  if (!stat.isFile() || stat.size > MAX_SNAPSHOT_BYTES) {
+    throw new Error(
+      `Snapshot "${safeName}" exceeds maximum allowed size (${MAX_SNAPSHOT_BYTES} bytes).`
+    );
   }
   const raw = fs.readFileSync(filePath, 'utf8');
   return JSON.parse(raw);

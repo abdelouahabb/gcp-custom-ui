@@ -2519,6 +2519,18 @@ export default function LocalCloudEmulatorsStudio({
   const [liveWatchTick, setLiveWatchTick] = useState(0);
   const omniTagTouchedRef = useRef(false);
   const logRef = useRef(null);
+  const activeProjectRef = useRef(projectId);
+  const overviewAbortRef = useRef(null);
+  const logsAbortRef = useRef(null);
+  const liveWatchInFlightRef = useRef(false);
+
+  useEffect(() => {
+    activeProjectRef.current = projectId;
+    return () => {
+      overviewAbortRef.current?.abort();
+      logsAbortRef.current?.abort();
+    };
+  }, [projectId]);
 
   const toast = useCallback(
     (msg) => {
@@ -2540,13 +2552,19 @@ export default function LocalCloudEmulatorsStudio({
   const fetchOverview = useCallback(
     async (silent = false, refresh = false) => {
       if (!projectId) return;
+      const reqProject = projectId;
+      overviewAbortRef.current?.abort();
+      const controller = new AbortController();
+      overviewAbortRef.current = controller;
       if (!silent) setLoading(true);
       try {
         const res = await axios.get(
-          `/api/project/${encodeURIComponent(projectId)}/emulators/overview${
+          `/api/project/${encodeURIComponent(reqProject)}/emulators/overview${
             refresh ? '?refresh=1' : ''
-          }`
+          }`,
+          { signal: controller.signal }
         );
+        if (controller.signal.aborted || activeProjectRef.current !== reqProject) return;
         setOverview(res.data);
         setLoadError('');
         setPortDraft((prev) => {
@@ -2588,12 +2606,23 @@ export default function LocalCloudEmulatorsStudio({
           return next;
         });
       } catch (err) {
-        if (isCancelled(err)) return;
+        if (
+          controller.signal.aborted ||
+          isCancelled(err) ||
+          err?.code === 'ERR_CANCELED' ||
+          err?.name === 'CanceledError' ||
+          err?.name === 'AbortError' ||
+          activeProjectRef.current !== reqProject
+        ) {
+          return;
+        }
         const msg = errorText(err, 'Failed to load local emulator fleet.');
         setLoadError(msg);
         if (!silent && onShowError) onShowError(msg);
       } finally {
-        if (!silent) setLoading(false);
+        if (!silent && !controller.signal.aborted && activeProjectRef.current === reqProject) {
+          setLoading(false);
+        }
       }
     },
     [projectId, onShowError]
@@ -3055,16 +3084,34 @@ export default function LocalCloudEmulatorsStudio({
   const fetchLogs = useCallback(
     async (type, silent = false) => {
       if (!projectId) return;
+      const reqProject = projectId;
+      logsAbortRef.current?.abort();
+      const controller = new AbortController();
+      logsAbortRef.current = controller;
       if (!silent) setLogBusy(true);
       try {
-        const res = await axios.get(`${base}/${type}/logs`);
+        const res = await axios.get(`${base}/${type}/logs`, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted || activeProjectRef.current !== reqProject) return;
         setLogData(res.data);
       } catch (err) {
+        if (
+          controller.signal.aborted ||
+          err?.code === 'ERR_CANCELED' ||
+          err?.name === 'CanceledError' ||
+          err?.name === 'AbortError' ||
+          activeProjectRef.current !== reqProject
+        ) {
+          return;
+        }
         if (!silent && !isCancelled(err)) {
           toast(errorText(err, 'Failed to read emulator logs.'));
         }
       } finally {
-        if (!silent) setLogBusy(false);
+        if (!silent && !controller.signal.aborted && activeProjectRef.current === reqProject) {
+          setLogBusy(false);
+        }
       }
     },
     [base, projectId, toast]
@@ -3080,16 +3127,26 @@ export default function LocalCloudEmulatorsStudio({
 
   useEffect(() => {
     if (!liveWatch || !projectId) return undefined;
-    const id = setInterval(() => {
-      fetchOverview(true);
-      if (activeSubTab === 'ENV_AND_LOGS') {
-        fetchLogs(logType, true);
-      } else if (activeSubTab === 'LIVE_WORKBENCH') {
-        setLiveWatchTick((t) => t + 1);
+    const id = setInterval(async () => {
+      if (liveWatchInFlightRef.current) return;
+      liveWatchInFlightRef.current = true;
+      try {
+        const tasks = [fetchOverview(true)];
+        if (activeSubTab === 'ENV_AND_LOGS' && !logsAuto) {
+          tasks.push(fetchLogs(logType, true));
+        } else if (activeSubTab === 'LIVE_WORKBENCH') {
+          setLiveWatchTick((t) => t + 1);
+        }
+        await Promise.allSettled(tasks);
+      } finally {
+        liveWatchInFlightRef.current = false;
       }
     }, 2000);
-    return () => clearInterval(id);
-  }, [liveWatch, projectId, activeSubTab, logType, fetchOverview, fetchLogs]);
+    return () => {
+      clearInterval(id);
+      liveWatchInFlightRef.current = false;
+    };
+  }, [liveWatch, projectId, activeSubTab, logType, logsAuto, fetchOverview, fetchLogs]);
 
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;

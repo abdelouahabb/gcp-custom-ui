@@ -96,11 +96,11 @@ for (const emulatorType of SUPPORTED_EMULATOR_TYPES) {
 
     assert.equal(kit.envKey, spec.envKey);
     assert.equal(kit.envValue, expectedEnvValue);
-    assert.equal(kit.exportCmd, `export ${spec.envKey}="${expectedEnvValue}"`);
+    assert.equal(kit.exportCmd, `export ${spec.envKey}='${expectedEnvValue}'`);
     assert.equal(kit.dotenvLine, `${spec.envKey}=${expectedEnvValue}`);
     assert.equal(
       kit.cliExecCmd,
-      `node cli/cloudpulse-emulators.mjs exec --project=${projectId} -- npm test`
+      `node cli/cloudpulse-emulators.mjs exec --project='${projectId}' -- npm test`
     );
     assert.match(
       kit.evalCmd,
@@ -157,4 +157,53 @@ test('getEmulatorConnectKit throws a clear error for unsupported emulator types'
       }),
     /Unsupported emulatorType/
   );
+});
+
+test('getEmulatorConnectKit safely escapes POSIX single quotes and JS/Python/Go literals', () => {
+  const trickyPgUrl = "postgresql://postgres:p'a$s`w\"d\\1@127.0.0.1:15432/postgres";
+  const trickyProj = "proj'$(id)`x\"y";
+
+  const omniKit = getEmulatorConnectKit({
+    emulatorType: 'ALLOYDB_OMNI',
+    projectId: trickyProj,
+    hostPort: '127.0.0.1:15432',
+    pgUrl: trickyPgUrl,
+    isRunning: true,
+  });
+
+  // POSIX single-quote escaping prevents $ / ` / " expansion and escapes single quotes safely
+  assert.equal(
+    omniKit.exportCmd,
+    `export DATABASE_URL='postgresql://postgres:p'\\''a$s\`w"d\\1@127.0.0.1:15432/postgres'`
+  );
+  assert.equal(
+    omniKit.cliExecCmd,
+    `node cli/cloudpulse-emulators.mjs exec --project='proj'\\''$(id)\`x"y' -- npm test`
+  );
+  // dotenv quotes values containing special characters
+  assert.ok(omniKit.dotenvLine.startsWith('DATABASE_URL="') && omniKit.dotenvLine.endsWith('"'));
+
+  const nodeTab = omniKit.tabs.find((t) => t.id === 'node');
+  const pythonTab = omniKit.tabs.find((t) => t.id === 'python');
+  const goTab = omniKit.tabs.find((t) => t.id === 'go');
+  const cliTab = omniKit.tabs.find((t) => t.id === 'cli');
+
+  // JS single-quoted string escapes ' and \
+  assert.ok(nodeTab.code.includes("p\\'a$s`w\"d\\\\1"));
+  // Python and Go double-quoted strings use JSON.stringify escaping
+  assert.ok(pythonTab.code.includes(JSON.stringify(trickyPgUrl)));
+  assert.ok(goTab.code.includes(JSON.stringify(trickyPgUrl)));
+  // CLI tab uses POSIX single-quote escaping
+  assert.ok(cliTab.code.includes(omniKit.exportCmd));
+
+  // Verify Pub/Sub cURL tab URL-encodes projectId and single-quotes the URL
+  const psKit = getEmulatorConnectKit({
+    emulatorType: 'PUBSUB',
+    projectId: trickyProj,
+    hostPort: '127.0.0.1:18085',
+    isRunning: true,
+  });
+  const psCliTab = psKit.tabs.find((t) => t.id === 'cli');
+  assert.ok(psCliTab.code.includes("http://127.0.0.1:18085/v1/projects/proj'\\''%24(id)%60x%22y/topics"));
+  assert.ok(!psCliTab.code.includes(`"http://127.0.0.1:18085/v1/projects/${trickyProj}`));
 });

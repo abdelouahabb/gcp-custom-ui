@@ -10,11 +10,70 @@
  */
 
 import { spawn } from 'node:child_process';
+import { realpathSync } from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 const DEFAULT_API_BASE = 'http://127.0.0.1:4000';
 const ALLOWED_FORMATS = new Set(['shell', 'dotenv', 'fish', 'json', 'vscode']);
+const LOCALHOST_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+
+export const ALLOWED_EMULATOR_ENV_KEYS = new Set([
+  'GOOGLE_CLOUD_PROJECT',
+  'GCLOUD_PROJECT',
+  'FIRESTORE_EMULATOR_HOST',
+  'PUBSUB_EMULATOR_HOST',
+  'DATASTORE_EMULATOR_HOST',
+  'SPANNER_EMULATOR_HOST',
+  'BIGTABLE_EMULATOR_HOST',
+  'DATABASE_URL',
+]);
+
+/**
+ * Validates the CloudPulse API base URL against SSRF / arbitrary host access.
+ * Only http(s) loopback URLs are permitted unless `allowRemote` is explicitly enabled.
+ */
+export function validateApiBaseUrl(rawUrl, { allowRemote = false } = {}) {
+  const trimmed = String(rawUrl || DEFAULT_API_BASE).trim();
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error(`Invalid --api URL "${trimmed}". Expected an http:// or https:// URL.`);
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error(
+      `Unsupported --api URL protocol "${parsed.protocol}". Only http: and https: are allowed.`
+    );
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error('Invalid --api URL: embedded credentials are not allowed.');
+  }
+  const hostname = parsed.hostname.toLowerCase();
+  if (!allowRemote && !LOCALHOST_HOSTNAMES.has(hostname)) {
+    throw new Error(
+      `Refusing non-loopback --api host "${parsed.hostname}". Use 127.0.0.1, localhost, or ::1 (or pass --allow-remote-api to opt in).`
+    );
+  }
+  const cleanPath = parsed.pathname.replace(/\/+$/, '');
+  return `${parsed.origin}${cleanPath}`;
+}
+
+/**
+ * Restricts environment variables injected into `exec` child processes to the
+ * known Google Cloud emulator allowlist.
+ */
+export function filterEmulatorEnvMap(rawEnv) {
+  const safeEnv = {};
+  if (!rawEnv || typeof rawEnv !== 'object') return safeEnv;
+  for (const [key, value] of Object.entries(rawEnv)) {
+    if (ALLOWED_EMULATOR_ENV_KEYS.has(key) && typeof value === 'string') {
+      safeEnv[key] = value;
+    }
+  }
+  return safeEnv;
+}
 
 export function getHelpText() {
   return [
@@ -29,7 +88,8 @@ export function getHelpText() {
     '  --project=<id>       GCP project ID (defaults to GOOGLE_CLOUD_PROJECT / GCLOUD_PROJECT)',
     '  --format=<fmt>       Output format for `env`: shell | dotenv | fish | json | vscode (default: dotenv)',
     '  --snapshot=<name>    Restore named golden snapshot before running <cmd> in `exec`',
-    `  --api=<url>          CloudPulse backend base URL (default: ${DEFAULT_API_BASE})`,
+    `  --api=<url>          CloudPulse backend base URL (default: ${DEFAULT_API_BASE}; localhost only)`,
+    '  --allow-remote-api   Explicitly opt in to a non-loopback --api URL',
     '  -h, --help           Show this help message',
     '',
     'Examples:',
@@ -65,6 +125,7 @@ export function parseCliArgs(argv = []) {
     format: 'dotenv',
     snapshot: '',
     api: process.env.CLOUDPULSE_API_URL || DEFAULT_API_BASE,
+    allowRemoteApi: false,
     help: false,
   };
 
@@ -72,6 +133,10 @@ export function parseCliArgs(argv = []) {
     const token = flagTokens[i];
     if (token === '--help' || token === '-h') {
       flags.help = true;
+      continue;
+    }
+    if (token === '--allow-remote-api') {
+      flags.allowRemoteApi = true;
       continue;
     }
     if (token.startsWith('--project=')) {
@@ -174,7 +239,7 @@ async function handleExecCommand(flags, execCmd) {
     );
   }
   const envData = await envResp.json();
-  const emulatorEnv = envData?.env && typeof envData.env === 'object' ? envData.env : {};
+  const emulatorEnv = filterEmulatorEnvMap(envData?.env);
 
   if (flags.snapshot) {
     const restoreUrl = `${flags.api}/api/project/${encodeURIComponent(projectId)}/emulators/snapshots/${encodeURIComponent(flags.snapshot)}/restore`;
@@ -240,10 +305,12 @@ export async function runCli(argv = process.argv.slice(2)) {
   }
 
   if (command === 'env') {
+    flags.api = validateApiBaseUrl(flags.api, { allowRemote: flags.allowRemoteApi });
     return await handleEnvCommand(flags);
   }
 
   if (command === 'exec') {
+    flags.api = validateApiBaseUrl(flags.api, { allowRemote: flags.allowRemoteApi });
     return await handleExecCommand(flags, execCmd);
   }
 
@@ -253,8 +320,17 @@ export async function runCli(argv = process.argv.slice(2)) {
   return 2;
 }
 
-const isDirectEntry =
-  process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+let isDirectEntry = false;
+if (process.argv[1]) {
+  try {
+    isDirectEntry =
+      realpathSync(fileURLToPath(import.meta.url)) ===
+      realpathSync(path.resolve(process.argv[1]));
+  } catch {
+    isDirectEntry =
+      fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+  }
+}
 
 if (isDirectEntry) {
   runCli(process.argv.slice(2))

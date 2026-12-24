@@ -17,7 +17,12 @@ import {
   loadEmulatorSnapshot,
   deleteEmulatorSnapshot,
   MAX_SNAPSHOTS_PER_PROJECT,
+  MAX_SNAPSHOT_BYTES,
 } from '../../server/lib/emulatorDevBridge.js';
+import {
+  validateApiBaseUrl,
+  filterEmulatorEnvMap,
+} from '../../cli/cloudpulse-emulators.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT_DIR = path.resolve(path.dirname(__filename), '..', '..');
@@ -299,5 +304,105 @@ test('cli/cloudpulse-emulators.mjs env & exec inject emulator env and propagate 
     assert.equal(execRes.status, 42, execRes.stderr);
   } finally {
     await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('snapshot byte cap rejects oversized writes, skips oversized files in list, and rejects oversized load', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-emu-cap-'));
+  try {
+    // 1. Oversized payload rejected on save
+    const hugeStr = 'a'.repeat(MAX_SNAPSHOT_BYTES + 1024);
+    assert.throws(
+      () =>
+        saveEmulatorSnapshot({
+          projectId: 'demo-size-proj',
+          name: 'too-big',
+          payload: { blob: hugeStr },
+          baseDir: tmpDir,
+        }),
+      /exceeds maximum allowed size/i
+    );
+
+    // 2. Pre-existing oversized file on disk is skipped by list and rejected by load
+    const projDir = path.join(tmpDir, 'demo-size-proj');
+    fs.mkdirSync(projDir, { recursive: true });
+    const oversizedPath = path.join(projDir, 'oversized-disk.json');
+    fs.writeFileSync(oversizedPath, Buffer.alloc(MAX_SNAPSHOT_BYTES + 64, 0x20));
+
+    saveEmulatorSnapshot({
+      projectId: 'demo-size-proj',
+      name: 'normal-snap',
+      payload: { pubsub: { topics: [{ name: 'projects/demo-size-proj/topics/t1' }], subscriptions: [] } },
+      baseDir: tmpDir,
+    });
+
+    const listed = listEmulatorSnapshots({ projectId: 'demo-size-proj', baseDir: tmpDir });
+    assert.equal(listed.length, 1);
+    assert.equal(listed[0].name, 'normal-snap');
+
+    assert.throws(
+      () =>
+        loadEmulatorSnapshot({
+          projectId: 'demo-size-proj',
+          name: 'oversized-disk',
+          baseDir: tmpDir,
+        }),
+      /exceeds maximum allowed size/i
+    );
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('CLI validateApiBaseUrl & filterEmulatorEnvMap block SSRF and non-allowlisted env keys', () => {
+  assert.equal(validateApiBaseUrl('http://127.0.0.1:4000/'), 'http://127.0.0.1:4000');
+  assert.equal(validateApiBaseUrl('http://localhost:4000///'), 'http://localhost:4000');
+  assert.equal(validateApiBaseUrl('http://[::1]:4000'), 'http://[::1]:4000');
+
+  assert.throws(() => validateApiBaseUrl('http://169.254.169.254'), /Refusing non-loopback/i);
+  assert.throws(() => validateApiBaseUrl('https://evil.example.com'), /Refusing non-loopback/i);
+  assert.equal(
+    validateApiBaseUrl('https://trusted.example.com/', { allowRemote: true }),
+    'https://trusted.example.com'
+  );
+  assert.throws(() => validateApiBaseUrl('file:///etc/passwd'), /Unsupported --api URL protocol/i);
+  assert.throws(
+    () => validateApiBaseUrl('http://user:pass@127.0.0.1:4000'),
+    /embedded credentials/i
+  );
+
+  const filtered = filterEmulatorEnvMap({
+    GOOGLE_CLOUD_PROJECT: 'demo-proj',
+    PUBSUB_EMULATOR_HOST: '127.0.0.1:8085',
+    LD_PRELOAD: '/tmp/evil.so',
+    NODE_OPTIONS: '--require /tmp/evil.js',
+    PATH: '/evil/bin',
+    DATABASE_URL: 12345,
+  });
+  assert.deepEqual(filtered, {
+    GOOGLE_CLOUD_PROJECT: 'demo-proj',
+    PUBSUB_EMULATOR_HOST: '127.0.0.1:8085',
+  });
+});
+
+test('CLI works when invoked via symlink and rejects non-loopback --api on command line', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-emu-symlink-'));
+  try {
+    const symlinkPath = path.join(tmpDir, 'cloudpulse-emulators-link.mjs');
+    fs.symlinkSync(CLI_PATH, symlinkPath);
+    const out = execFileSync(process.execPath, [symlinkPath, '--help'], { encoding: 'utf8' });
+    assert.match(out, /CloudPulse Local Emulators Developer Bridge CLI/);
+
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [CLI_PATH, 'env', '--project=demo-proj', '--api=http://169.254.169.254'],
+          { encoding: 'utf8', stdio: 'pipe' }
+        ),
+      /Refusing non-loopback/i
+    );
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

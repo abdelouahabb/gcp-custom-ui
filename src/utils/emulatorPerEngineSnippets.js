@@ -26,6 +26,36 @@ function sanitizeHostPort(hostPort) {
   return trimmed || '127.0.0.1:0';
 }
 
+function escapePosixSingleQuoted(val) {
+  return `'${String(val).replace(/'/g, `'\\''`)}'`;
+}
+
+function escapeJsSingleQuoted(val) {
+  return String(val)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/\r/g, '\\r')
+    .replace(/\n/g, '\\n');
+}
+
+function escapeDoubleQuotedLiteral(val) {
+  return JSON.stringify(String(val));
+}
+
+function formatDotenvValue(val) {
+  const str = String(val);
+  if (str === '') return '""';
+  if (/[\s#"'`$\\\r\n]/.test(str)) {
+    const escaped = str
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n');
+    return `"${escaped}"`;
+  }
+  return str;
+}
+
 function resolvePgUrl(pgUrl, hostPort) {
   const explicit = String(pgUrl || '').trim();
   if (explicit) return explicit;
@@ -33,6 +63,17 @@ function resolvePgUrl(pgUrl, hostPort) {
 }
 
 function buildPubSubTabs(projectId, hostPort) {
+  const jsHost = escapeJsSingleQuoted(hostPort);
+  const jsProj = escapeJsSingleQuoted(projectId);
+  const dqHost = escapeDoubleQuotedLiteral(hostPort);
+  const dqProj = escapeDoubleQuotedLiteral(projectId);
+  const urlTopics = escapePosixSingleQuoted(
+    `http://${hostPort}/v1/projects/${encodeURIComponent(projectId)}/topics`
+  );
+  const urlCreateTopic = escapePosixSingleQuoted(
+    `http://${hostPort}/v1/projects/${encodeURIComponent(projectId)}/topics/orders-events`
+  );
+
   return [
     {
       id: 'node',
@@ -42,8 +83,8 @@ function buildPubSubTabs(projectId, hostPort) {
         `// npm install @google-cloud/pubsub`,
         `import { PubSub } from '@google-cloud/pubsub';`,
         ``,
-        `process.env.PUBSUB_EMULATOR_HOST = '${hostPort}';`,
-        `const pubsub = new PubSub({ projectId: '${projectId}' });`,
+        `process.env.PUBSUB_EMULATOR_HOST = '${jsHost}';`,
+        `const pubsub = new PubSub({ projectId: '${jsProj}' });`,
         ``,
         `const [topic] = await pubsub.topic('orders-events').get({ autoCreate: true });`,
         `const messageId = await topic.publishMessage({ json: { event: 'order.created' } });`,
@@ -59,9 +100,9 @@ function buildPubSubTabs(projectId, hostPort) {
         `import os`,
         `from google.cloud import pubsub_v1`,
         ``,
-        `os.environ["PUBSUB_EMULATOR_HOST"] = "${hostPort}"`,
+        `os.environ["PUBSUB_EMULATOR_HOST"] = ${dqHost}`,
         `publisher = pubsub_v1.PublisherClient()`,
-        `topic_path = publisher.topic_path("${projectId}", "orders-events")`,
+        `topic_path = publisher.topic_path(${dqProj}, "orders-events")`,
         ``,
         `future = publisher.publish(topic_path, b'{"event": "order.created"}')`,
         `print("Published message ID:", future.result())`,
@@ -84,9 +125,9 @@ function buildPubSubTabs(projectId, hostPort) {
         `)`,
         ``,
         `func main() {`,
-        `\t_ = os.Setenv("PUBSUB_EMULATOR_HOST", "${hostPort}")`,
+        `\t_ = os.Setenv("PUBSUB_EMULATOR_HOST", ${dqHost})`,
         `\tctx := context.Background()`,
-        `\tclient, err := pubsub.NewClient(ctx, "${projectId}")`,
+        `\tclient, err := pubsub.NewClient(ctx, ${dqProj})`,
         `\tif err != nil { panic(err) }`,
         `\tdefer client.Close()`,
         `\tmsgID, err := client.Topic("orders-events").Publish(ctx, &pubsub.Message{Data: []byte("hello")}).Get(ctx)`,
@@ -101,16 +142,27 @@ function buildPubSubTabs(projectId, hostPort) {
       shortLabel: 'cURL',
       code: [
         `# List topics on the local Pub/Sub emulator`,
-        `curl -s "http://${hostPort}/v1/projects/${projectId}/topics"`,
+        `curl -s ${urlTopics}`,
         ``,
         `# Create a topic`,
-        `curl -s -X PUT "http://${hostPort}/v1/projects/${projectId}/topics/orders-events"`,
+        `curl -s -X PUT ${urlCreateTopic}`,
       ].join('\n'),
     },
   ];
 }
 
 function buildFirestoreTabs(projectId, hostPort) {
+  const jsHost = escapeJsSingleQuoted(hostPort);
+  const jsProj = escapeJsSingleQuoted(projectId);
+  const dqHost = escapeDoubleQuotedLiteral(hostPort);
+  const dqProj = escapeDoubleQuotedLiteral(projectId);
+  const urlList = escapePosixSingleQuoted(
+    `http://${hostPort}/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/orders`
+  );
+  const urlUpsert = escapePosixSingleQuoted(
+    `http://${hostPort}/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/orders/order-1001`
+  );
+
   return [
     {
       id: 'node',
@@ -120,8 +172,8 @@ function buildFirestoreTabs(projectId, hostPort) {
         `// npm install @google-cloud/firestore`,
         `import { Firestore } from '@google-cloud/firestore';`,
         ``,
-        `process.env.FIRESTORE_EMULATOR_HOST = '${hostPort}';`,
-        `const db = new Firestore({ projectId: '${projectId}' });`,
+        `process.env.FIRESTORE_EMULATOR_HOST = '${jsHost}';`,
+        `const db = new Firestore({ projectId: '${jsProj}' });`,
         ``,
         `const ref = db.collection('orders').doc('order-1001');`,
         `await ref.set({ status: 'PAID', updatedAt: new Date().toISOString() });`,
@@ -137,8 +189,8 @@ function buildFirestoreTabs(projectId, hostPort) {
         `import os`,
         `from google.cloud import firestore`,
         ``,
-        `os.environ["FIRESTORE_EMULATOR_HOST"] = "${hostPort}"`,
-        `db = firestore.Client(project="${projectId}")`,
+        `os.environ["FIRESTORE_EMULATOR_HOST"] = ${dqHost}`,
+        `db = firestore.Client(project=${dqProj})`,
         ``,
         `doc_ref = db.collection("orders").document("order-1001")`,
         `doc_ref.set({"status": "PAID"})`,
@@ -162,9 +214,9 @@ function buildFirestoreTabs(projectId, hostPort) {
         `)`,
         ``,
         `func main() {`,
-        `\t_ = os.Setenv("FIRESTORE_EMULATOR_HOST", "${hostPort}")`,
+        `\t_ = os.Setenv("FIRESTORE_EMULATOR_HOST", ${dqHost})`,
         `\tctx := context.Background()`,
-        `\tclient, err := firestore.NewClient(ctx, "${projectId}")`,
+        `\tclient, err := firestore.NewClient(ctx, ${dqProj})`,
         `\tif err != nil { panic(err) }`,
         `\tdefer client.Close()`,
         `\t_, err = client.Collection("orders").Doc("order-1001").Set(ctx, map[string]any{"status": "PAID"})`,
@@ -179,11 +231,11 @@ function buildFirestoreTabs(projectId, hostPort) {
       shortLabel: 'cURL',
       code: [
         `# List documents in the "orders" collection`,
-        `curl -s "http://${hostPort}/v1/projects/${projectId}/databases/(default)/documents/orders"`,
+        `curl -s ${urlList}`,
         ``,
         `# Upsert a document`,
-        `curl -s -X PATCH "http://${hostPort}/v1/projects/${projectId}/databases/(default)/documents/orders/order-1001" \\`,
-        `  -H "Content-Type: application/json" \\`,
+        `curl -s -X PATCH ${urlUpsert} \\`,
+        `  -H 'Content-Type: application/json' \\`,
         `  -d '{"fields":{"status":{"stringValue":"PAID"}}}'`,
       ].join('\n'),
     },
@@ -191,6 +243,14 @@ function buildFirestoreTabs(projectId, hostPort) {
 }
 
 function buildDatastoreTabs(projectId, hostPort) {
+  const jsHost = escapeJsSingleQuoted(hostPort);
+  const jsProj = escapeJsSingleQuoted(projectId);
+  const dqHost = escapeDoubleQuotedLiteral(hostPort);
+  const dqProj = escapeDoubleQuotedLiteral(projectId);
+  const urlQuery = escapePosixSingleQuoted(
+    `http://${hostPort}/v1/projects/${encodeURIComponent(projectId)}:runQuery`
+  );
+
   return [
     {
       id: 'node',
@@ -200,8 +260,8 @@ function buildDatastoreTabs(projectId, hostPort) {
         `// npm install @google-cloud/datastore`,
         `import { Datastore } from '@google-cloud/datastore';`,
         ``,
-        `process.env.DATASTORE_EMULATOR_HOST = '${hostPort}';`,
-        `const datastore = new Datastore({ projectId: '${projectId}' });`,
+        `process.env.DATASTORE_EMULATOR_HOST = '${jsHost}';`,
+        `const datastore = new Datastore({ projectId: '${jsProj}' });`,
         ``,
         `const key = datastore.key(['Customer', 'customer-1001']);`,
         `await datastore.save({ key, data: { email: 'dev@example.com', active: true } });`,
@@ -218,8 +278,8 @@ function buildDatastoreTabs(projectId, hostPort) {
         `import os`,
         `from google.cloud import datastore`,
         ``,
-        `os.environ["DATASTORE_EMULATOR_HOST"] = "${hostPort}"`,
-        `client = datastore.Client(project="${projectId}")`,
+        `os.environ["DATASTORE_EMULATOR_HOST"] = ${dqHost}`,
+        `client = datastore.Client(project=${dqProj})`,
         ``,
         `key = client.key("Customer", "customer-1001")`,
         `entity = datastore.Entity(key=key)`,
@@ -247,9 +307,9 @@ function buildDatastoreTabs(projectId, hostPort) {
         `type Customer struct { Email string; Active bool }`,
         ``,
         `func main() {`,
-        `\t_ = os.Setenv("DATASTORE_EMULATOR_HOST", "${hostPort}")`,
+        `\t_ = os.Setenv("DATASTORE_EMULATOR_HOST", ${dqHost})`,
         `\tctx := context.Background()`,
-        `\tclient, err := datastore.NewClient(ctx, "${projectId}")`,
+        `\tclient, err := datastore.NewClient(ctx, ${dqProj})`,
         `\tif err != nil { panic(err) }`,
         `\tdefer client.Close()`,
         `\tkey := datastore.NameKey("Customer", "customer-1001", nil)`,
@@ -265,8 +325,8 @@ function buildDatastoreTabs(projectId, hostPort) {
       shortLabel: 'cURL',
       code: [
         `# Run a Datastore Kind query against the local emulator`,
-        `curl -s -X POST "http://${hostPort}/v1/projects/${projectId}:runQuery" \\`,
-        `  -H "Content-Type: application/json" \\`,
+        `curl -s -X POST ${urlQuery} \\`,
+        `  -H 'Content-Type: application/json' \\`,
         `  -d '{"query":{"kind":[{"name":"Customer"}]}}'`,
       ].join('\n'),
     },
@@ -274,6 +334,16 @@ function buildDatastoreTabs(projectId, hostPort) {
 }
 
 function buildSpannerTabs(projectId, hostPort) {
+  const jsHost = escapeJsSingleQuoted(hostPort);
+  const jsProj = escapeJsSingleQuoted(projectId);
+  const dqHost = escapeDoubleQuotedLiteral(hostPort);
+  const dqProj = escapeDoubleQuotedLiteral(projectId);
+  const dqDbPath = escapeDoubleQuotedLiteral(
+    `projects/${projectId}/instances/local-instance/databases/local-db`
+  );
+  const shHost = escapePosixSingleQuoted(hostPort);
+  const shProj = escapePosixSingleQuoted(projectId);
+
   return [
     {
       id: 'node',
@@ -283,8 +353,8 @@ function buildSpannerTabs(projectId, hostPort) {
         `// npm install @google-cloud/spanner`,
         `import { Spanner } from '@google-cloud/spanner';`,
         ``,
-        `process.env.SPANNER_EMULATOR_HOST = '${hostPort}';`,
-        `const spanner = new Spanner({ projectId: '${projectId}' });`,
+        `process.env.SPANNER_EMULATOR_HOST = '${jsHost}';`,
+        `const spanner = new Spanner({ projectId: '${jsProj}' });`,
         `const db = spanner.instance('local-instance').database('local-db');`,
         ``,
         `const [rows] = await db.run({ sql: 'SELECT 1 AS ok' });`,
@@ -300,8 +370,8 @@ function buildSpannerTabs(projectId, hostPort) {
         `import os`,
         `from google.cloud import spanner`,
         ``,
-        `os.environ["SPANNER_EMULATOR_HOST"] = "${hostPort}"`,
-        `client = spanner.Client(project="${projectId}")`,
+        `os.environ["SPANNER_EMULATOR_HOST"] = ${dqHost}`,
+        `client = spanner.Client(project=${dqProj})`,
         `database = client.instance("local-instance").database("local-db")`,
         ``,
         `with database.snapshot() as snapshot:`,
@@ -326,9 +396,9 @@ function buildSpannerTabs(projectId, hostPort) {
         `)`,
         ``,
         `func main() {`,
-        `\t_ = os.Setenv("SPANNER_EMULATOR_HOST", "${hostPort}")`,
+        `\t_ = os.Setenv("SPANNER_EMULATOR_HOST", ${dqHost})`,
         `\tctx := context.Background()`,
-        `\tdbPath := "projects/${projectId}/instances/local-instance/databases/local-db"`,
+        `\tdbPath := ${dqDbPath}`,
         `\tclient, err := spanner.NewClient(ctx, dbPath)`,
         `\tif err != nil { panic(err) }`,
         `\tdefer client.Close()`,
@@ -343,18 +413,25 @@ function buildSpannerTabs(projectId, hostPort) {
       label: 'gcloud spanner',
       shortLabel: 'gcloud',
       code: [
-        `export SPANNER_EMULATOR_HOST="${hostPort}"`,
-        `gcloud spanner instances list --project="${projectId}"`,
+        `export SPANNER_EMULATOR_HOST=${shHost}`,
+        `gcloud spanner instances list --project=${shProj}`,
         `gcloud spanner databases execute-sql local-db \\`,
         `  --instance=local-instance \\`,
-        `  --project="${projectId}" \\`,
-        `  --sql="SELECT 1 AS ok"`,
+        `  --project=${shProj} \\`,
+        `  --sql='SELECT 1 AS ok'`,
       ].join('\n'),
     },
   ];
 }
 
 function buildBigtableTabs(projectId, hostPort) {
+  const jsHost = escapeJsSingleQuoted(hostPort);
+  const jsProj = escapeJsSingleQuoted(projectId);
+  const dqHost = escapeDoubleQuotedLiteral(hostPort);
+  const dqProj = escapeDoubleQuotedLiteral(projectId);
+  const shHost = escapePosixSingleQuoted(hostPort);
+  const shProj = escapePosixSingleQuoted(projectId);
+
   return [
     {
       id: 'node',
@@ -364,8 +441,8 @@ function buildBigtableTabs(projectId, hostPort) {
         `// npm install @google-cloud/bigtable`,
         `import { Bigtable } from '@google-cloud/bigtable';`,
         ``,
-        `process.env.BIGTABLE_EMULATOR_HOST = '${hostPort}';`,
-        `const bigtable = new Bigtable({ projectId: '${projectId}' });`,
+        `process.env.BIGTABLE_EMULATOR_HOST = '${jsHost}';`,
+        `const bigtable = new Bigtable({ projectId: '${jsProj}' });`,
         `const table = bigtable.instance('local-bt').table('telemetry');`,
         ``,
         `const [rows] = await table.getRows({ limit: 5 });`,
@@ -381,8 +458,8 @@ function buildBigtableTabs(projectId, hostPort) {
         `import os`,
         `from google.cloud import bigtable`,
         ``,
-        `os.environ["BIGTABLE_EMULATOR_HOST"] = "${hostPort}"`,
-        `client = bigtable.Client(project="${projectId}", admin=True)`,
+        `os.environ["BIGTABLE_EMULATOR_HOST"] = ${dqHost}`,
+        `client = bigtable.Client(project=${dqProj}, admin=True)`,
         `table = client.instance("local-bt").table("telemetry")`,
         ``,
         `for row in table.read_rows(limit=5):`,
@@ -406,9 +483,9 @@ function buildBigtableTabs(projectId, hostPort) {
         `)`,
         ``,
         `func main() {`,
-        `\t_ = os.Setenv("BIGTABLE_EMULATOR_HOST", "${hostPort}")`,
+        `\t_ = os.Setenv("BIGTABLE_EMULATOR_HOST", ${dqHost})`,
         `\tctx := context.Background()`,
-        `\tclient, err := bigtable.NewClient(ctx, "${projectId}", "local-bt")`,
+        `\tclient, err := bigtable.NewClient(ctx, ${dqProj}, "local-bt")`,
         `\tif err != nil { panic(err) }`,
         `\tdefer client.Close()`,
         `\ttbl := client.Open("telemetry")`,
@@ -424,15 +501,22 @@ function buildBigtableTabs(projectId, hostPort) {
       label: 'cbt CLI',
       shortLabel: 'cbt CLI',
       code: [
-        `export BIGTABLE_EMULATOR_HOST="${hostPort}"`,
-        `cbt -project="${projectId}" -instance=local-bt ls`,
-        `cbt -project="${projectId}" -instance=local-bt read telemetry count=5`,
+        `export BIGTABLE_EMULATOR_HOST=${shHost}`,
+        `cbt -project=${shProj} -instance=local-bt ls`,
+        `cbt -project=${shProj} -instance=local-bt read telemetry count=5`,
       ].join('\n'),
     },
   ];
 }
 
 function buildAlloyDbOmniTabs(projectId, pgUrl) {
+  const jsPgUrl = escapeJsSingleQuoted(pgUrl);
+  const jsProj = escapeJsSingleQuoted(projectId);
+  const dqPgUrl = escapeDoubleQuotedLiteral(pgUrl);
+  const dqLogPrefix = escapeDoubleQuotedLiteral(`[${projectId}] AlloyDB Omni:`);
+  const shPgUrl = escapePosixSingleQuoted(pgUrl);
+  const safeCommentProj = String(projectId).replace(/[\r\n]/g, ' ');
+
   return [
     {
       id: 'node',
@@ -443,11 +527,11 @@ function buildAlloyDbOmniTabs(projectId, pgUrl) {
         `import pg from 'pg';`,
         ``,
         `const pool = new pg.Pool({`,
-        `  connectionString: process.env.DATABASE_URL || '${pgUrl}',`,
+        `  connectionString: process.env.DATABASE_URL || '${jsPgUrl}',`,
         `});`,
         ``,
         `const { rows } = await pool.query('SELECT current_database() AS db, version() AS ver');`,
-        `console.log('[${projectId}] AlloyDB Omni:', rows[0]);`,
+        `console.log('[${jsProj}] AlloyDB Omni:', rows[0]);`,
         `await pool.end();`,
       ].join('\n'),
     },
@@ -460,11 +544,11 @@ function buildAlloyDbOmniTabs(projectId, pgUrl) {
         `import os`,
         `import psycopg`,
         ``,
-        `dsn = os.getenv("DATABASE_URL", "${pgUrl}")`,
+        `dsn = os.getenv("DATABASE_URL", ${dqPgUrl})`,
         `with psycopg.connect(dsn) as conn:`,
         `    with conn.cursor() as cur:`,
         `        cur.execute("SELECT current_database(), version()")`,
-        `        print("[${projectId}] AlloyDB Omni:", cur.fetchone())`,
+        `        print(${dqLogPrefix}, cur.fetchone())`,
       ].join('\n'),
     },
     {
@@ -485,14 +569,14 @@ function buildAlloyDbOmniTabs(projectId, pgUrl) {
         ``,
         `func main() {`,
         `\tdsn := os.Getenv("DATABASE_URL")`,
-        `\tif dsn == "" { dsn = "${pgUrl}" }`,
+        `\tif dsn == "" { dsn = ${dqPgUrl} }`,
         `\tctx := context.Background()`,
         `\tconn, err := pgx.Connect(ctx, dsn)`,
         `\tif err != nil { panic(err) }`,
         `\tdefer conn.Close(ctx)`,
         `\tvar version string`,
         `\tif err := conn.QueryRow(ctx, "SELECT version()").Scan(&version); err != nil { panic(err) }`,
-        `\tfmt.Println("[${projectId}] AlloyDB Omni:", version)`,
+        `\tfmt.Println(${dqLogPrefix}, version)`,
         `}`,
       ].join('\n'),
     },
@@ -501,9 +585,9 @@ function buildAlloyDbOmniTabs(projectId, pgUrl) {
       label: 'psql CLI',
       shortLabel: 'psql CLI',
       code: [
-        `# Connect directly to local AlloyDB Omni / PG 18 (${projectId})`,
-        `export DATABASE_URL="${pgUrl}"`,
-        `psql "$DATABASE_URL" -c "SELECT current_database(), version();"`,
+        `# Connect directly to local AlloyDB Omni / PG 18 (${safeCommentProj})`,
+        `export DATABASE_URL=${shPgUrl}`,
+        `psql "$DATABASE_URL" -c 'SELECT current_database(), version();'`,
       ].join('\n'),
     },
   ];
@@ -569,12 +653,14 @@ export function getEmulatorConnectKit({
 
   const envKey = cfg.envKey;
   const envValue = normalizedType === 'ALLOYDB_OMNI' ? resolvedPgUrl : safeHostPort;
-  const exportCmd = `export ${envKey}="${envValue}"`;
-  const dotenvLine = `${envKey}=${envValue}`;
-  const cliExecCmd = `node cli/cloudpulse-emulators.mjs exec --project=${safeProject} -- npm test`;
-  const evalCmd = `eval "$(curl -s http://127.0.0.1:4000/api/project/${encodeURIComponent(
+  const exportCmd = `export ${envKey}=${escapePosixSingleQuoted(envValue)}`;
+  const dotenvLine = `${envKey}=${formatDotenvValue(envValue)}`;
+  const cliExecCmd = `node cli/cloudpulse-emulators.mjs exec --project=${escapePosixSingleQuoted(
     safeProject
-  )}/emulators/env?format=shell)"`;
+  )} -- npm test`;
+  const evalCmd = `eval "$(curl -s 'http://127.0.0.1:4000/api/project/${encodeURIComponent(
+    safeProject
+  )}/emulators/env?format=shell')"`;
 
   const tabs = cfg.buildTabs(safeProject, safeHostPort, resolvedPgUrl);
 

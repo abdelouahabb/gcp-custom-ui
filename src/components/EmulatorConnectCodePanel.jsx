@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import {
   Terminal,
@@ -143,6 +143,18 @@ export default function EmulatorConnectCodePanel({
 
   const [copiedKey, setCopiedKey] = useState('');
 
+  const activeProjectRef = useRef(projectId);
+  const envAbortRef = useRef(null);
+  const snapshotsAbortRef = useRef(null);
+
+  useEffect(() => {
+    activeProjectRef.current = projectId;
+    return () => {
+      envAbortRef.current?.abort();
+      snapshotsAbortRef.current?.abort();
+    };
+  }, [projectId]);
+
   const encodedProject = encodeURIComponent(projectId || '');
   const apiBase = `/api/project/${encodedProject}/emulators`;
 
@@ -180,40 +192,64 @@ export default function EmulatorConnectCodePanel({
   );
 
   const fetchEnvBridge = useCallback(
-    async (signal) => {
+    async (externalSignal) => {
       if (!projectId) return;
+      const reqProject = projectId;
+      let signal = externalSignal;
+      if (!signal) {
+        envAbortRef.current?.abort();
+        const controller = new AbortController();
+        envAbortRef.current = controller;
+        signal = controller.signal;
+      }
       setLoadingEnv(true);
       setEnvError('');
       try {
         const res = await axios.get(`${apiBase}/env?format=json`, { signal });
-        if (!signal?.aborted) {
+        if (!signal?.aborted && activeProjectRef.current === reqProject) {
           setEnvPayload(res.data || null);
         }
       } catch (err) {
-        if (signal?.aborted || isAbortError(err)) return;
+        if (signal?.aborted || isAbortError(err) || activeProjectRef.current !== reqProject) {
+          return;
+        }
         setEnvError(extractError(err, 'Failed to load live emulator environment bridge.'));
       } finally {
-        if (!signal?.aborted) setLoadingEnv(false);
+        if (!signal?.aborted && activeProjectRef.current === reqProject) {
+          setLoadingEnv(false);
+        }
       }
     },
     [apiBase, projectId]
   );
 
   const fetchSnapshots = useCallback(
-    async (signal) => {
+    async (externalSignal) => {
       if (!projectId) return;
+      const reqProject = projectId;
+      let signal = externalSignal;
+      if (!signal) {
+        snapshotsAbortRef.current?.abort();
+        const controller = new AbortController();
+        snapshotsAbortRef.current = controller;
+        signal = controller.signal;
+      }
       setLoadingSnapshots(true);
       setSnapshotsError('');
       try {
         const res = await axios.get(`${apiBase}/snapshots`, { signal });
-        if (!signal?.aborted) {
+        if (!signal?.aborted && activeProjectRef.current === reqProject) {
           setSnapshots(Array.isArray(res.data?.snapshots) ? res.data.snapshots : []);
         }
       } catch (err) {
-        if (signal?.aborted || isAbortError(err)) return;
+        if (signal?.aborted || isAbortError(err) || activeProjectRef.current !== reqProject) {
+          return;
+        }
         setSnapshotsError(extractError(err, 'Failed to load saved emulator snapshots.'));
       } finally {
-        if (!signal?.aborted) setLoadingSnapshots(false);
+        if (!signal?.aborted && activeProjectRef.current === reqProject) {
+          setLoadingSnapshots(false);
+        }
       }
     },
     [apiBase, projectId]
@@ -281,6 +317,7 @@ export default function EmulatorConnectCodePanel({
   const handleSaveSnapshot = async (e) => {
     if (e?.preventDefault) e.preventDefault();
     if (!projectId || !snapshotNameValid || savingSnapshot) return;
+    const reqProject = projectId;
     setSavingSnapshot(true);
     setSnapshotsError('');
     try {
@@ -288,27 +325,31 @@ export default function EmulatorConnectCodePanel({
         name: trimmedSnapshotName,
         description: snapshotDesc.trim(),
       });
+      if (activeProjectRef.current !== reqProject) return;
       const saved = res.data?.snapshot;
+      const topicsCount = saved?.summary?.pubsubTopics ?? saved?.summary?.topics ?? 0;
+      const docsCount = saved?.summary?.firestoreDocuments ?? saved?.summary?.documents ?? 0;
       toast(
-        `Saved golden snapshot "${saved?.name || trimmedSnapshotName}" (${
-          saved?.summary?.topics ?? 0
-        } topics, ${saved?.summary?.documents ?? 0} docs).`
+        `Saved golden snapshot "${saved?.name || trimmedSnapshotName}" (${topicsCount} topics, ${docsCount} docs).`
       );
       setSnapshotName('');
       setSnapshotDesc('');
       await fetchSnapshots();
     } catch (err) {
-      if (isGatekeeperCancelled(err)) return;
+      if (isGatekeeperCancelled(err) || activeProjectRef.current !== reqProject) return;
       const msg = extractError(err, 'Failed to save emulator snapshot.');
       setSnapshotsError(msg);
       toast(msg);
     } finally {
-      setSavingSnapshot(false);
+      if (activeProjectRef.current === reqProject) {
+        setSavingSnapshot(false);
+      }
     }
   };
 
   const handleRestoreSnapshot = async (name) => {
     if (!projectId || !name || restoringName) return;
+    const reqProject = projectId;
     setRestoringName(name);
     setSnapshotsError('');
     try {
@@ -316,40 +357,46 @@ export default function EmulatorConnectCodePanel({
         `${apiBase}/snapshots/${encodeURIComponent(name)}/restore`,
         { name }
       );
+      if (activeProjectRef.current !== reqProject) return;
       const restored = res.data?.restored || res.data?.summary || {};
+      const topicsCount = restored.pubsubTopics ?? restored.topics ?? 0;
+      const subsCount = restored.pubsubSubscriptions ?? restored.subscriptions ?? 0;
+      const docsCount = restored.firestoreDocuments ?? restored.documents ?? 0;
       toast(
-        `Restored snapshot "${name}" into running local emulators (${
-          restored.topics ?? 0
-        } topics, ${restored.subscriptions ?? 0} subs, ${
-          restored.documents ?? 0
-        } docs).`
+        `Restored snapshot "${name}" into running local emulators (${topicsCount} topics, ${subsCount} subs, ${docsCount} docs).`
       );
       if (onRefreshOverview) onRefreshOverview();
     } catch (err) {
-      if (isGatekeeperCancelled(err)) return;
+      if (isGatekeeperCancelled(err) || activeProjectRef.current !== reqProject) return;
       const msg = extractError(err, `Failed to restore snapshot "${name}".`);
       setSnapshotsError(msg);
       toast(msg);
     } finally {
-      setRestoringName('');
+      if (activeProjectRef.current === reqProject) {
+        setRestoringName('');
+      }
     }
   };
 
   const handleDeleteSnapshot = async (name) => {
     if (!projectId || !name || deletingName) return;
+    const reqProject = projectId;
     setDeletingName(name);
     setSnapshotsError('');
     try {
       await axios.delete(`${apiBase}/snapshots/${encodeURIComponent(name)}`);
+      if (activeProjectRef.current !== reqProject) return;
       setSnapshots((prev) => prev.filter((s) => s.name !== name));
       toast(`Deleted local emulator snapshot "${name}".`);
     } catch (err) {
-      if (isGatekeeperCancelled(err)) return;
+      if (isGatekeeperCancelled(err) || activeProjectRef.current !== reqProject) return;
       const msg = extractError(err, `Failed to delete snapshot "${name}".`);
       setSnapshotsError(msg);
       toast(msg);
     } finally {
-      setDeletingName('');
+      if (activeProjectRef.current === reqProject) {
+        setDeletingName('');
+      }
     }
   };
 
@@ -708,13 +755,13 @@ export default function EmulatorConnectCodePanel({
                         {snap.name}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
-                        {summary.topics ?? 0} topics
+                        {summary.pubsubTopics ?? summary.topics ?? 0} topics
                       </span>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
-                        {summary.subscriptions ?? 0} subs
+                        {summary.pubsubSubscriptions ?? summary.subscriptions ?? 0} subs
                       </span>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
-                        {summary.documents ?? 0} docs
+                        {summary.firestoreDocuments ?? summary.documents ?? 0} docs
                       </span>
                       {snap.createdAt && (
                         <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
