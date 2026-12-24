@@ -2656,92 +2656,147 @@ export default function LocalCloudEmulatorsStudio({
         </div>
       )}
 
-      {!wbRunning && wbEm && (
-        <div className="text-[11px] text-zinc-500">
-          Start the {EMULATOR_META[workbenchType].short} emulator to enable the
-          workbench actions below.
-        </div>
-      )}
+      {!wbRunning ? (
+        (() => {
+          const MetaIcon = EMULATOR_META[workbenchType]?.icon || Server;
+          const shortName = EMULATOR_META[workbenchType]?.short || workbenchType;
+          const isStarting = busy === `start-${workbenchType}`;
+          const targetPort =
+            workbenchType === 'SPANNER'
+              ? wbEm?.restPort || wbEm?.port
+              : wbEm?.port;
+          const bigtableMissingCbt =
+            workbenchType === 'BIGTABLE' &&
+            (host.cbtInstalled !== undefined || wbEm?.cbtInstalled !== undefined) &&
+            !Boolean(host.cbtInstalled || wbEm?.cbtInstalled);
 
-      {workbenchType === 'PUBSUB' && (
-        <PubSubDbmsWorkbench
-          key={`PUBSUB-${resetEpoch.PUBSUB || 0}`}
-          run={runWorkbench}
-          busy={wbBusyAction}
-          running={wbRunning}
-          toast={toast}
-          liveWatchTick={liveWatchTick}
-        />
-      )}
-      {workbenchType === 'DATASTORE' && (
-        <DatastoreDbmsWorkbench
-          key={`DATASTORE-${resetEpoch.DATASTORE || 0}`}
-          run={runWorkbench}
-          busy={wbBusyAction}
-          running={wbRunning}
-          toast={toast}
-          liveWatchTick={liveWatchTick}
-        />
-      )}
-      {workbenchType === 'FIRESTORE' && (
-        <FirestoreDbmsWorkbench
-          key={`FIRESTORE-${resetEpoch.FIRESTORE || 0}`}
-          run={runWorkbench}
-          busy={wbBusyAction}
-          running={wbRunning}
-          toast={toast}
-          onRefreshOverview={() => fetchOverview(true)}
-          liveWatchTick={liveWatchTick}
-        />
-      )}
-      {workbenchType === 'SPANNER' && (
-        <SpannerDbmsWorkbench
-          key={`SPANNER-${resetEpoch.SPANNER || 0}`}
-          run={runWorkbench}
-          busy={wbBusyAction}
-          running={wbRunning}
-          toast={toast}
-          liveWatchTick={liveWatchTick}
-        />
-      )}
-      {workbenchType === 'BIGTABLE' && (
-        <BigtableDbmsWorkbench
-          key={`BIGTABLE-${resetEpoch.BIGTABLE || 0}`}
-          run={runWorkbench}
-          busy={wbBusyAction}
-          running={wbRunning}
-          em={wbEm}
-          cbtInstalled={
-            host.cbtInstalled !== undefined || wbEm?.cbtInstalled !== undefined
-              ? Boolean(host.cbtInstalled || wbEm?.cbtInstalled)
-              : undefined
-          }
-          onInstallCbt={() => handleInstallComponentId('cbt', 'BIGTABLE')}
-          installingCbt={busy === 'install-cbt'}
-          projectId={projectId}
-          toast={toast}
-          copy={copy}
-          copiedKey={copiedKey}
-          liveWatchTick={liveWatchTick}
-        />
-      )}
-      {workbenchType === 'ALLOYDB_OMNI' && (
-        <AlloyDbOmniDbmsWorkbench
-          key={`ALLOYDB_OMNI-${resetEpoch.ALLOYDB_OMNI || 0}`}
-          run={runWorkbench}
-          busy={wbBusyAction}
-          running={wbRunning}
-          em={wbEm}
-          psqlInstalled={Boolean(host.psqlInstalled ?? wbEm?.psqlInstalled)}
-          psqlVersion={host.psqlVersion || wbEm?.psqlVersion}
-          pgbenchAvailable={Boolean(host.pgbenchAvailable ?? wbEm?.pgbenchAvailable)}
-          pgDumpAvailable={Boolean(host.pgDumpAvailable ?? wbEm?.pgDumpAvailable)}
-          toast={toast}
-          copy={copy}
-          copiedKey={copiedKey}
-          navigateStudio={navigateStudio}
-          liveWatchTick={liveWatchTick}
-        />
+          return (
+            <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-900/40 p-8 flex flex-col items-center justify-center text-center space-y-3">
+              <div className="w-11 h-11 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex items-center justify-center shadow-sm">
+                <MetaIcon className="w-5 h-5 text-amber-500" />
+              </div>
+              <div className="space-y-1 max-w-lg">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  {shortName} Emulator is Stopped
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                  Start the local {shortName} engine first to unlock the live Schema Explorer, interactive DBMS Workbench, and Connect Code snippets.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {targetPort && <Chip>127.0.0.1:{targetPort}</Chip>}
+                {wbEm?.runtimeMode && <Chip>{wbEm.runtimeMode}</Chip>}
+                <Chip tone="green">$0.00 / hr</Chip>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <Btn
+                  variant="primary"
+                  icon={Play}
+                  onClick={() => handleStart(workbenchType)}
+                  disabled={isStarting}
+                  busy={isStarting}
+                  featureId={`EMU_BTN_START_${workbenchType}`}
+                >
+                  {isStarting ? `Starting ${shortName}...` : `Start ${shortName} Emulator`}
+                </Btn>
+                {bigtableMissingCbt && (
+                  <Btn
+                    icon={Download}
+                    onClick={() => handleInstallComponentId('cbt', 'BIGTABLE')}
+                    disabled={busy === 'install-cbt'}
+                    busy={busy === 'install-cbt'}
+                    featureId="EMU_BTN_INSTALL_CBT"
+                  >
+                    Install cbt CLI Component
+                  </Btn>
+                )}
+              </div>
+            </div>
+          );
+        })()
+      ) : (
+        <>
+          {workbenchType === 'PUBSUB' && (
+            <PubSubDbmsWorkbench
+              key={`PUBSUB-${resetEpoch.PUBSUB || 0}`}
+              run={runWorkbench}
+              busy={wbBusyAction}
+              running={wbRunning}
+              toast={toast}
+              liveWatchTick={liveWatchTick}
+            />
+          )}
+          {workbenchType === 'DATASTORE' && (
+            <DatastoreDbmsWorkbench
+              key={`DATASTORE-${resetEpoch.DATASTORE || 0}`}
+              run={runWorkbench}
+              busy={wbBusyAction}
+              running={wbRunning}
+              toast={toast}
+              liveWatchTick={liveWatchTick}
+            />
+          )}
+          {workbenchType === 'FIRESTORE' && (
+            <FirestoreDbmsWorkbench
+              key={`FIRESTORE-${resetEpoch.FIRESTORE || 0}`}
+              run={runWorkbench}
+              busy={wbBusyAction}
+              running={wbRunning}
+              toast={toast}
+              onRefreshOverview={() => fetchOverview(true)}
+              liveWatchTick={liveWatchTick}
+            />
+          )}
+          {workbenchType === 'SPANNER' && (
+            <SpannerDbmsWorkbench
+              key={`SPANNER-${resetEpoch.SPANNER || 0}`}
+              run={runWorkbench}
+              busy={wbBusyAction}
+              running={wbRunning}
+              toast={toast}
+              liveWatchTick={liveWatchTick}
+            />
+          )}
+          {workbenchType === 'BIGTABLE' && (
+            <BigtableDbmsWorkbench
+              key={`BIGTABLE-${resetEpoch.BIGTABLE || 0}`}
+              run={runWorkbench}
+              busy={wbBusyAction}
+              running={wbRunning}
+              em={wbEm}
+              cbtInstalled={
+                host.cbtInstalled !== undefined || wbEm?.cbtInstalled !== undefined
+                  ? Boolean(host.cbtInstalled || wbEm?.cbtInstalled)
+                  : undefined
+              }
+              onInstallCbt={() => handleInstallComponentId('cbt', 'BIGTABLE')}
+              installingCbt={busy === 'install-cbt'}
+              projectId={projectId}
+              toast={toast}
+              copy={copy}
+              copiedKey={copiedKey}
+              liveWatchTick={liveWatchTick}
+            />
+          )}
+          {workbenchType === 'ALLOYDB_OMNI' && (
+            <AlloyDbOmniDbmsWorkbench
+              key={`ALLOYDB_OMNI-${resetEpoch.ALLOYDB_OMNI || 0}`}
+              run={runWorkbench}
+              busy={wbBusyAction}
+              running={wbRunning}
+              em={wbEm}
+              psqlInstalled={Boolean(host.psqlInstalled ?? wbEm?.psqlInstalled)}
+              psqlVersion={host.psqlVersion || wbEm?.psqlVersion}
+              pgbenchAvailable={Boolean(host.pgbenchAvailable ?? wbEm?.pgbenchAvailable)}
+              pgDumpAvailable={Boolean(host.pgDumpAvailable ?? wbEm?.pgDumpAvailable)}
+              toast={toast}
+              copy={copy}
+              copiedKey={copiedKey}
+              navigateStudio={navigateStudio}
+              liveWatchTick={liveWatchTick}
+            />
+          )}
+        </>
       )}
     </div>
   );
