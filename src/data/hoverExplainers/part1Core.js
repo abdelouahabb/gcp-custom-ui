@@ -1704,6 +1704,593 @@ export const part1Core = {
     gcpApis: 'POST /api/project/{project}/emulators/promote/apply',
     safetyMode: 'MUTATES_GCP',
   },
+  // Local Emulator DBMS Workbench Shared Controls
+  EMU_DBMS_TAB_RESULTS: {
+    badge: 'TABULAR RESULTS GRID',
+    title: 'View Local Emulator Query & Scan Results as a Data Grid',
+    whatItDoes:
+      'Switches the DBMS output pane to a sortable tabular grid displaying columns, row counts, and execution latency from your local 127.0.0.1 emulator.',
+    enterpriseValue:
+      'Accelerates local schema and fixture verification with spreadsheet-style inspection at $0.00 cost.',
+    gcpApis: 'Local DBMS Workbench UI (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_TAB_JSON: {
+    badge: 'RAW JSON PAYLOAD VIEW',
+    title: 'Inspect Raw JSON Response Payload from Local Emulator',
+    whatItDoes:
+      'Displays the formatted JSON response returned by the local emulator API, including nested fields, metadata, and exact wire types.',
+    enterpriseValue:
+      'Helps debug serialization mismatches and SDK deserialization edge cases before deploying to GCP.',
+    gcpApis: 'Local DBMS Workbench UI (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_TAB_DDL: {
+    badge: 'SCHEMA & DDL INSPECTOR',
+    title: 'Inspect Local Table Schema & Generated DDL Statements',
+    whatItDoes:
+      'Opens the DDL view showing column definitions, primary keys, indexes, or column families currently active in your local emulator.',
+    enterpriseValue:
+      'Confirms exact schema structure before exporting migrations or promoting resources to live GCP.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (Inspect Schema)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_TAB_HISTORY: {
+    badge: 'LOCAL QUERY HISTORY',
+    title: 'Browse Recent Local Emulator Queries & Commands',
+    whatItDoes:
+      'Lists previously executed statements, timestamps, status badges, and row counts from your current local emulator workbench session.',
+    enterpriseValue:
+      'Lets engineers replay, compare, and audit iterative local queries without retyping SQL or payloads.',
+    gcpApis: 'Local Session History (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_COPY_JSON: {
+    badge: 'COPY JSON RESULT',
+    title: 'Copy Current Result Payload as Pretty-Printed JSON',
+    whatItDoes:
+      'Copies the active local emulator query result or inspected record payload to your system clipboard as formatted JSON.',
+    enterpriseValue:
+      'Speeds up pasting live local fixtures into unit tests, API mocks, or bug reports.',
+    gcpApis: 'Local Clipboard (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_EXPORT_CSV: {
+    badge: 'EXPORT RESULT TO CSV',
+    title: 'Download Local Query Results as a CSV File',
+    whatItDoes:
+      'Serializes the current tabular result set from your local emulator into a standards-compliant .csv download.',
+    enterpriseValue:
+      'Enables quick offline diffing, QA sharing, and spreadsheet validation of local test datasets.',
+    gcpApis: 'Local File Download (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_CLEAR_EDITOR: {
+    badge: 'CLEAR WORKBENCH EDITOR',
+    title: 'Clear Active Query or Payload Editor Buffer',
+    whatItDoes:
+      'Resets the current SQL, JSON, or command editor input to an empty state without affecting any data stored in the local emulator.',
+    enterpriseValue:
+      'Gives you a clean canvas between ad-hoc local experiments with zero risk to persisted test fixtures.',
+    gcpApis: 'Local Workbench State (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_HISTORY_LOAD: {
+    badge: 'LOAD FROM HISTORY',
+    title: 'Load Historical Statement Back into the Editor',
+    whatItDoes:
+      'Populates the workbench editor with the selected past query or payload so you can inspect or tweak it before running.',
+    enterpriseValue:
+      'Eliminates repetitive typing when iterating on filters, joins, or mutation payloads locally.',
+    gcpApis: 'Local Session History (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_HISTORY_RERUN: {
+    badge: 'RE-RUN HISTORICAL QUERY',
+    title: 'Execute Historical Statement Immediately Against Local Emulator',
+    whatItDoes:
+      'Loads and immediately re-executes the selected statement from history against your running 127.0.0.1 emulator.',
+    enterpriseValue:
+      'Lets you re-verify state changes after a write, schema update, or snapshot restore in one click.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_PREVIEW_TABLE: {
+    badge: 'QUICK TABLE PREVIEW',
+    title: 'Run Top-Rows SELECT Preview on Selected Local Table',
+    whatItDoes:
+      'Generates and executes a bounded preview query against the selected local table or collection to display sample rows immediately.',
+    enterpriseValue:
+      'Provides instant visibility into seeded test data without hand-writing boilerplate SELECT statements.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_STAGE_INSERT: {
+    badge: 'STAGE SAMPLE INSERT',
+    title: 'Pre-Fill Editor with a Schema-Aware INSERT / Write Template',
+    whatItDoes:
+      'Inspects the selected table or schema columns and stages a ready-to-edit INSERT or upsert statement in the editor without executing it yet.',
+    enterpriseValue:
+      'Prevents column-name and type typos while seeding realistic local records.',
+    gcpApis: 'Local Schema Template Synthesis (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_CONNECT_CODE: {
+    badge: 'CLIENT SDK CONNECT SNIPPETS',
+    title: 'Open Ready-to-Run Local Emulator Connection Code & Env Vars',
+    whatItDoes:
+      'Opens the connection drawer with copy-ready environment variables, CLI flags, and Node/Python/Go SDK snippets pre-pointed at your local 127.0.0.1 emulator port.',
+    enterpriseValue:
+      'Cuts local microservice wiring time to seconds and prevents accidental writes to live production GCP endpoints.',
+    gcpApis: 'Local Connection Snippet Generator (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_LIVE_WATCH: {
+    badge: 'AUTO-POLL LIVE WATCH',
+    title: 'Toggle Automatic Live Polling on Active Local Query or View',
+    whatItDoes:
+      'Periodically re-queries the active local emulator view so incoming writes, messages, or mutations appear automatically in real time.',
+    enterpriseValue:
+      'Turns the workbench into a live local tail monitor while testing background workers or API endpoints.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (Polled)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_SNAPSHOT_SAVE: {
+    badge: 'SAVE LOCAL SNAPSHOT',
+    title: 'Capture Reusable Local Emulator State Snapshot',
+    whatItDoes:
+      'Exports and saves a named point-in-time snapshot of your local emulator state so you can reset to a known baseline later.',
+    enterpriseValue:
+      'Makes complex integration and regression tests repeatable without manually re-seeding fixtures.',
+    gcpApis: 'POST /api/project/{project}/emulators/snapshots',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_SNAPSHOT_RESTORE: {
+    badge: 'RESTORE LOCAL SNAPSHOT',
+    title: 'Restore Local Emulator State from a Saved Snapshot',
+    whatItDoes:
+      'Replays the selected local snapshot into your 127.0.0.1 emulator to revert tables, documents, or entities back to that checkpoint.',
+    enterpriseValue:
+      'Recovers a clean test baseline in seconds after destructive local experiments without touching cloud data.',
+    gcpApis: 'POST /api/project/{project}/emulators/snapshots/restore',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  EMU_DBMS_SNAPSHOT_DELETE: {
+    badge: 'DELETE LOCAL SNAPSHOT',
+    title: 'Remove Saved Local Emulator Snapshot File',
+    whatItDoes:
+      'Deletes the selected local snapshot checkpoint from disk while leaving your running emulator and live GCP resources untouched.',
+    enterpriseValue:
+      'Keeps your local snapshot library clean and free of outdated test baselines.',
+    gcpApis: 'DELETE /api/project/{project}/emulators/snapshots/{id}',
+    safetyMode: 'LIVE_MUTATION',
+  },
+  EMU_DBMS_ENV_FORMAT: {
+    badge: 'SNIPPET FORMAT SELECTOR',
+    title: 'Switch Connection Snippet Format (Bash, .env, Docker, SDK)',
+    whatItDoes:
+      'Toggles the Connect drawer output between shell exports, dotenv files, Docker Compose env blocks, and client SDK initialization code.',
+    enterpriseValue:
+      'Matches your exact local runtime workflow so connection config can be pasted directly without manual reformatting.',
+    gcpApis: 'Local Connection Snippet Generator (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DBMS_COPY_SNIPPET: {
+    badge: 'COPY CONNECTION SNIPPET',
+    title: 'Copy Active Local Emulator Connection Snippet to Clipboard',
+    whatItDoes:
+      'Copies the currently selected environment variable block or SDK bootstrap code pointing to 127.0.0.1 to your clipboard.',
+    enterpriseValue:
+      'Ensures local apps attach to the exact active emulator host and port with zero transcription errors.',
+    gcpApis: 'Local Clipboard (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  // Spanner Local DBMS Controls
+  EMU_SPANNER_NEW_DB: {
+    badge: 'CREATE LOCAL SPANNER DB',
+    title: 'Provision a New Database on the Local Spanner Emulator',
+    whatItDoes:
+      'Creates a new database under the active local Spanner emulator instance on 127.0.0.1:9020 using the chosen dialect (GoogleSQL or PostgreSQL).',
+    enterpriseValue:
+      'Lets you isolate multi-service schemas or test clean migrations locally at $0.00/hr.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (SPANNER · CREATE_DB)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_SPANNER_SELECT_DB: {
+    badge: 'SWITCH SPANNER DATABASE',
+    title: 'Select Active Local Spanner Database & Refresh Schema Tree',
+    whatItDoes:
+      'Switches the Spanner workbench context to the chosen local database and reloads its tables, columns, and DDL metadata.',
+    enterpriseValue:
+      'Enables instant switching between multiple local Spanner databases without restarting the emulator.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (SPANNER · INTROSPECT)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_SPANNER_TOGGLE_TABLE: {
+    badge: 'EXPAND SPANNER TABLE SCHEMA',
+    title: 'Expand or Collapse Columns & Primary Keys for Local Spanner Table',
+    whatItDoes:
+      'Toggles the inline column tree for the selected Spanner table, revealing data types, nullability, and primary key order.',
+    enterpriseValue:
+      'Keeps exact column names and types visible while writing GoogleSQL queries and interleaved DDL.',
+    gcpApis: 'Local Schema Tree UI (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_SPANNER_VIEW_DDL: {
+    badge: 'INSPECT SPANNER DDL',
+    title: 'Fetch & Display Live Spanner Database DDL Statements',
+    whatItDoes:
+      'Queries the local Spanner emulator getDatabaseDdl endpoint and displays the exact CREATE TABLE and CREATE INDEX statements.',
+    enterpriseValue:
+      'Verifies applied schema state before exporting migrations or promoting DDL to live Cloud Spanner.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (SPANNER · GET_DDL)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_SPANNER_LOAD_DDL: {
+    badge: 'LOAD DDL INTO EDITOR',
+    title: 'Load Spanner Table DDL into the SQL Workbench Editor',
+    whatItDoes:
+      'Copies the inspected Spanner CREATE TABLE / ALTER DDL into the SQL editor so you can evolve or clone the schema locally.',
+    enterpriseValue:
+      'Accelerates iterative schema authoring and migration testing against the local emulator.',
+    gcpApis: 'Local Workbench Editor (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_SPANNER_COPY_DDL: {
+    badge: 'COPY SPANNER DDL',
+    title: 'Copy Local Spanner Database DDL to Clipboard',
+    whatItDoes:
+      'Copies the full retrieved Spanner DDL script to your clipboard for pasting into migration files or PRs.',
+    enterpriseValue:
+      'Eliminates manual transcription between local emulator experiments and version-controlled schema files.',
+    gcpApis: 'Local Clipboard (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_SPANNER_STAGE_NEXT_ROW: {
+    badge: 'STAGE NEXT SPANNER ROW',
+    title: 'Stage an Auto-Incremented INSERT Statement for Selected Spanner Table',
+    whatItDoes:
+      'Generates a fresh INSERT statement with the next sequential key and sample column values in the SQL editor for quick execution.',
+    enterpriseValue:
+      'Speeds up populating multi-row local Spanner test datasets without primary-key collision errors.',
+    gcpApis: 'Local SQL Template Synthesis (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  // Pub/Sub Local DBMS Controls
+  EMU_PUBSUB_NEW_TOPIC: {
+    badge: 'NEW LOCAL PUB/SUB TOPIC',
+    title: 'Open Quick-Create Form for a Local Pub/Sub Topic',
+    whatItDoes:
+      'Focuses or reveals the inline creator to register a new topic on your local 127.0.0.1:8085 Pub/Sub emulator.',
+    enterpriseValue:
+      'Lets you stand up event channels locally in under a second at $0.00 cost.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (PUBSUB · CREATE_TOPIC)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PUBSUB_NEW_SUB: {
+    badge: 'NEW LOCAL SUBSCRIPTION',
+    title: 'Create a Pull Subscription Attached to the Selected Local Topic',
+    whatItDoes:
+      'Registers a new pull subscription on the local Pub/Sub emulator bound to the currently selected topic.',
+    enterpriseValue:
+      'Enables fan-out consumer testing with multiple independent subscriptions on one local topic.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (PUBSUB · CREATE_SUB)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PUBSUB_SELECT_TOPIC: {
+    badge: 'SELECT PUB/SUB TOPIC',
+    title: 'Switch Active Local Pub/Sub Topic & Attached Subscriptions',
+    whatItDoes:
+      'Selects the target topic in the sidebar, updating the publish target and filtering its attached local subscriptions.',
+    enterpriseValue:
+      'Keeps multi-topic event-driven workflows organized while publishing and pulling local test messages.',
+    gcpApis: 'Local Workbench Selection (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PUBSUB_BURST_5X: {
+    badge: '5X BURST PUBLISH',
+    title: 'Publish 5 Sequential Test Messages to Local Pub/Sub Topic',
+    whatItDoes:
+      'Publishes a rapid 5-message batch with distinct sequence metadata to the selected local Pub/Sub topic on 127.0.0.1:8085.',
+    enterpriseValue:
+      'Stress-tests batch pull loops, ordering logic, and consumer concurrency locally at $0.00 cost.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (PUBSUB · PUBLISH_MESSAGE x5)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PUBSUB_PRETTY_JSON: {
+    badge: 'FORMAT JSON PAYLOAD',
+    title: 'Pretty-Print & Validate Pub/Sub Message JSON Payload',
+    whatItDoes:
+      'Parses and reformats the Pub/Sub message body with 2-space indentation, surfacing syntax errors before publishing.',
+    enterpriseValue:
+      'Prevents malformed JSON payloads from breaking downstream local event consumers.',
+    gcpApis: 'Local JSON Formatter (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PUBSUB_ACK_MSG: {
+    badge: 'ACKNOWLEDGE LOCAL MESSAGE',
+    title: 'Send :acknowledge for a Pulled Message on Local Pub/Sub Emulator',
+    whatItDoes:
+      'Calls the local Pub/Sub :acknowledge endpoint with the message ackId so it is removed from the subscription backlog.',
+    enterpriseValue:
+      'Lets you manually test at-least-once delivery, redelivery, and selective ack behavior locally.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (PUBSUB · ACK_MESSAGE)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_PUBSUB_TEMPLATE: {
+    badge: 'PUB/SUB PAYLOAD TEMPLATE',
+    title: 'Load Realistic Event Payload Template into Pub/Sub Publisher',
+    whatItDoes:
+      'Populates the message body and attributes with a pre-built event JSON template (such as order, audit, or telemetry events).',
+    enterpriseValue:
+      'Accelerates local consumer testing without hand-crafting realistic CloudEvents or JSON payloads.',
+    gcpApis: 'Local Template Library (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  // Firestore Local DBMS Controls
+  EMU_FS_NEW_DOC: {
+    badge: 'NEW FIRESTORE DOCUMENT',
+    title: 'Stage a New Document in the Selected Local Firestore Collection',
+    whatItDoes:
+      'Prepares the Firestore document editor with a fresh document ID and starter JSON body for upserting into 127.0.0.1:8086.',
+    enterpriseValue:
+      'Speeds up seeding new local Firestore documents without overwriting existing fixtures.',
+    gcpApis: 'Local Workbench Editor (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_FS_SELECT_COLLECTION: {
+    badge: 'SELECT FIRESTORE COLLECTION',
+    title: 'Switch Active Local Firestore Collection & Fetch Documents',
+    whatItDoes:
+      'Selects the target collection in the sidebar and lists its current documents from the local Firestore emulator.',
+    enterpriseValue:
+      'Provides fast point-and-click navigation across collections and sub-datasets at $0.00 read cost.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (FIRESTORE · LIST_DOCUMENTS)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_FS_LOAD_DOC: {
+    badge: 'LOAD FIRESTORE DOCUMENT',
+    title: 'Load Selected Local Firestore Document into JSON Editor',
+    whatItDoes:
+      'Populates the document ID and JSON editor with the clicked local Firestore document so you can inspect, patch, or delete it.',
+    enterpriseValue:
+      'Enables rapid local document editing and schema verification without manual ID copying.',
+    gcpApis: 'Local Workbench Selection (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_FS_TAB_GRID: {
+    badge: 'FIRESTORE DOCUMENT WORKBENCH',
+    title: 'Switch to Local Firestore Document Explorer & JSON Editor',
+    whatItDoes:
+      'Displays the collection browser, tabular document grid, and live JSON upsert editor for your local Firestore emulator.',
+    enterpriseValue:
+      'Gives engineers a complete local NoSQL data browser and editor at $0.00 cost.',
+    gcpApis: 'Local Firestore Workbench UI (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_FS_TAB_RULES: {
+    badge: 'FIRESTORE SECURITY RULES LAB',
+    title: 'Switch to Local Firestore Security Rules & Zero-Trust JWT Matrix',
+    whatItDoes:
+      'Opens the Security Rules editor and 4-actor JWT authorization verifier against your running local Firestore emulator.',
+    enterpriseValue:
+      'Catches over-permissive or broken Firestore rules locally before deploying them to production.',
+    gcpApis: 'POST /api/project/{project}/emulators/firestore/rules',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_FS_TEMPLATE: {
+    badge: 'FIRESTORE DOCUMENT TEMPLATE',
+    title: 'Load Starter JSON Document Template into Firestore Editor',
+    whatItDoes:
+      'Fills the Firestore editor with a realistic typed JSON payload (strings, numbers, booleans, arrays, nested maps) ready to upsert.',
+    enterpriseValue:
+      'Accelerates local data modeling and verifies Firestore type mapping in one click.',
+    gcpApis: 'Local Template Library (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_FS_STAGE_NEXT_ID: {
+    badge: 'AUTO-INCREMENT DOC ID',
+    title: 'Generate Next Sequential Document ID for Local Firestore Write',
+    whatItDoes:
+      'Advances the document ID field to the next unused sequential identifier so your next upsert creates a new document instead of overwriting.',
+    enterpriseValue:
+      'Makes multi-document local fixture seeding fast and collision-free.',
+    gcpApis: 'Local ID Generator (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  // Datastore Local DBMS Controls
+  EMU_DS_NEW_ENTITY: {
+    badge: 'NEW DATASTORE ENTITY',
+    title: 'Stage a New Entity in the Selected Local Datastore Kind',
+    whatItDoes:
+      'Resets the Datastore entity editor with a fresh key name and starter JSON properties for committing to 127.0.0.1:8081.',
+    enterpriseValue:
+      'Streamlines creating new local Datastore entities without accidentally overwriting existing keys.',
+    gcpApis: 'Local Workbench Editor (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DS_SELECT_KIND: {
+    badge: 'SELECT DATASTORE KIND',
+    title: 'Switch Active Local Datastore Kind & Query Entities',
+    whatItDoes:
+      'Selects the chosen Kind in the sidebar and executes a local :runQuery against 127.0.0.1:8081 to display its entities.',
+    enterpriseValue:
+      'Lets you browse local Datastore Kinds and inspect typed properties instantaneously at $0.00 cost.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (DATASTORE · LIST_ENTITIES)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DS_LOAD_ENTITY: {
+    badge: 'LOAD DATASTORE ENTITY',
+    title: 'Load Selected Local Datastore Entity into JSON Editor',
+    whatItDoes:
+      'Populates the Kind, Key, and JSON properties editor with the selected local entity for inspection, patching, or deletion.',
+    enterpriseValue:
+      'Simplifies iterative local debugging of Datastore entity schemas and key paths.',
+    gcpApis: 'Local Workbench Selection (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DS_TEMPLATE: {
+    badge: 'DATASTORE ENTITY TEMPLATE',
+    title: 'Load Starter Entity JSON Template into Datastore Editor',
+    whatItDoes:
+      'Populates the Datastore property editor with a realistic typed JSON fixture ready to commit via :commit.',
+    enterpriseValue:
+      'Saves time when testing Datastore property indexing, types, and query filters locally.',
+    gcpApis: 'Local Template Library (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_DS_STAGE_NEXT_KEY: {
+    badge: 'AUTO-INCREMENT ENTITY KEY',
+    title: 'Generate Next Sequential Key Name for Local Datastore Commit',
+    whatItDoes:
+      'Increments the entity key field to a fresh sequential identifier so your next Put creates a distinct entity.',
+    enterpriseValue:
+      'Speeds up seeding multiple entities under a Kind without key collisions.',
+    gcpApis: 'Local Key Generator (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  // Bigtable Local DBMS Controls
+  EMU_BT_TOGGLE_CREATE_TABLE: {
+    badge: 'CREATE LOCAL BIGTABLE TABLE',
+    title: 'Toggle Inline Create-Table Form for Local Bigtable Emulator',
+    whatItDoes:
+      'Opens or closes the form to create a new wide-column table and initial column family on the local Bigtable emulator via cbt.',
+    enterpriseValue:
+      'Lets you prototype Bigtable row-key designs and column families locally at $0.00/hr.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (BIGTABLE · CREATE_TABLE)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BT_ADD_FAMILY_TOGGLE: {
+    badge: 'ADD COLUMN FAMILY FORM',
+    title: 'Toggle Inline Add-Column-Family Input for Selected Bigtable Table',
+    whatItDoes:
+      'Reveals the input control to attach an additional column family to the currently selected local Bigtable table.',
+    enterpriseValue:
+      'Makes evolving wide-column schemas effortless during local Bigtable prototyping.',
+    gcpApis: 'Local Workbench UI (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BT_ADD_FAMILY_SUBMIT: {
+    badge: 'CREATE COLUMN FAMILY',
+    title: 'Add New Column Family to Selected Local Bigtable Table',
+    whatItDoes:
+      'Executes cbt createfamily against your local 127.0.0.1:8086 Bigtable emulator to register the new column family.',
+    enterpriseValue:
+      'Validates multi-family row layouts and garbage-collection groupings locally before cloud rollout.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (BIGTABLE · CREATE_FAMILY)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BT_SELECT_FAMILY: {
+    badge: 'SELECT COLUMN FAMILY',
+    title: 'Target Selected Bigtable Column Family for Reads & Writes',
+    whatItDoes:
+      'Sets the active column family in the Bigtable workbench so subsequent cell writes and scans target that family.',
+    enterpriseValue:
+      'Prevents family-name typos when testing multi-family wide-column access patterns.',
+    gcpApis: 'Local Workbench Selection (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BT_STAGE_WRITE: {
+    badge: 'STAGE BIGTABLE CELL WRITE',
+    title: 'Pre-Fill Row Key, Column Qualifier & Value for Local Bigtable Set',
+    whatItDoes:
+      'Stages a valid row key, family, qualifier, and sample cell value in the Bigtable write form ready for cbt set.',
+    enterpriseValue:
+      'Accelerates populating time-series or entity rows in the local Bigtable emulator.',
+    gcpApis: 'Local Template Synthesis (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BT_PRESET: {
+    badge: 'BIGTABLE WORKLOAD PRESET',
+    title: 'Load Pre-Built Bigtable Schema & Row-Key Preset',
+    whatItDoes:
+      'Applies a curated Bigtable table, column family, and row-key pattern (such as IoT telemetry or user-event lookup) into the workbench.',
+    enterpriseValue:
+      'Demonstrates anti-hotspotting row-key design best practices directly on your local emulator.',
+    gcpApis: 'Local Preset Library (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BT_COPY_GCLOUD_CBT: {
+    badge: 'COPY GCLOUD CBT INSTALL',
+    title: 'Copy gcloud components install cbt Command to Clipboard',
+    whatItDoes:
+      'Copies the official Google Cloud SDK command to install the cbt CLI required for live local Bigtable emulator operations.',
+    enterpriseValue:
+      'Resolves missing cbt prerequisites in one paste without searching documentation.',
+    gcpApis: 'Local Clipboard (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BT_COPY_APT_CBT: {
+    badge: 'COPY APT CBT INSTALL',
+    title: 'Copy Debian/Ubuntu apt-get Install Command for cbt CLI',
+    whatItDoes:
+      'Copies the apt-get command for installing google-cloud-cli-cbt on Debian/Ubuntu systems where gcloud uses system packages.',
+    enterpriseValue:
+      'Unblocks local Bigtable emulator usage immediately on apt-managed Linux workstations.',
+    gcpApis: 'Local Clipboard (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  // AlloyDB Omni Local DBMS Controls
+  EMU_OMNI_TOGGLE_CONN: {
+    badge: 'TOGGLE OMNI CONNECTION PANEL',
+    title: 'Show or Hide Local AlloyDB Omni PostgreSQL Connection Details',
+    whatItDoes:
+      'Expands or collapses the local PostgreSQL URI, psql CLI command, host/port, and active runtime mode (Docker vs Native PG 18).',
+    enterpriseValue:
+      'Gives instant access to local AlloyDB Omni credentials while keeping the SQL workspace uncluttered.',
+    gcpApis: 'Local Workbench UI (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OMNI_EXPLAIN_TABLE: {
+    badge: 'EXPLAIN ANALYZE QUERY PLAN',
+    title: 'Run EXPLAIN (ANALYZE, BUFFERS) on Selected Local AlloyDB Omni Table',
+    whatItDoes:
+      'Executes EXPLAIN (ANALYZE, BUFFERS) against your running local AlloyDB Omni PostgreSQL engine to inspect scan paths, index usage, and execution time.',
+    enterpriseValue:
+      'Surfaces sequential scans, SCaNN vector index hits, and buffer costs locally before deploying to production.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (ALLOYDB_OMNI · EXECUTE_SQL)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OMNI_ENABLE_EXT: {
+    badge: 'ENABLE POSTGRES EXTENSION',
+    title: 'Run CREATE EXTENSION IF NOT EXISTS on Local AlloyDB Omni',
+    whatItDoes:
+      'Installs and enables the selected PostgreSQL extension (such as vector, alloydb_scann, pg_trgm, or pg_stat_statements) in your local AlloyDB Omni database.',
+    enterpriseValue:
+      'Activates vector search, full-text indexing, and query telemetry locally in one click at $0.00/hr.',
+    gcpApis: 'POST /api/project/{project}/emulators/workbench (ALLOYDB_OMNI · ENABLE_EXTENSION)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OMNI_TAB_RAW_PSQL: {
+    badge: 'RAW PSQL STDOUT VIEW',
+    title: 'View Unfiltered psql Terminal Output from Local AlloyDB Omni',
+    whatItDoes:
+      'Switches the output pane to the raw psql stdout/stderr stream, including notices, EXPLAIN plans, and meta-command output.',
+    enterpriseValue:
+      'Preserves full PostgreSQL diagnostic fidelity when debugging DDL, triggers, or query plans.',
+    gcpApis: 'Local Workbench UI (Zero Cloud Calls)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OMNI_TAB_PGBENCH: {
+    badge: 'LOCAL PGBENCH BENCHMARK',
+    title: 'Switch to Local AlloyDB Omni pgbench Throughput Benchmark Tab',
+    whatItDoes:
+      'Opens the pgbench benchmark runner and latency/TPS summary view targeting your local 127.0.0.1 AlloyDB Omni instance.',
+    enterpriseValue:
+      'Measures local OLTP throughput and index impact before sizing production AlloyDB compute nodes.',
+    gcpApis: 'POST /api/project/{project}/emulators/omni/pgbench',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_OMNI_DOWNLOAD_DUMP: {
+    badge: 'EXPORT LOCAL PG_DUMP SQL',
+    title: 'Download pg_dump Schema & Data Backup from Local AlloyDB Omni',
+    whatItDoes:
+      'Streams a real pg_dump SQL export from your running local AlloyDB Omni instance directly to a downloadable .sql file.',
+    enterpriseValue:
+      'Creates portable, version-controlled SQL snapshots ready for CI seeding or AlloyDB cloud import.',
+    gcpApis: 'GET /api/project/{project}/emulators/omni/dump',
+    safetyMode: 'READ_ONLY',
+  },
   // Cross-Studio Wave 26–27 & Frontier Tab Coverage
   DATA_FABRIC_MESH: {
     badge: '6-ENGINE DATA FABRIC & RAG LOOP',
