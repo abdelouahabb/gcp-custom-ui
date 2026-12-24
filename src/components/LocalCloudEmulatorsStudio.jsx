@@ -120,15 +120,8 @@ const SUB_TABS = [
     id: 'LIVE_WORKBENCH',
     label: 'Interactive Local REST & SQL Workbench',
     shortDesc:
-      'Publish, query, upsert, test Zero-Trust rules, and run pgbench / psql against local engines',
+      'Publish, query, upsert, connect your code, test Zero-Trust rules, and run pgbench / psql',
     icon: Wrench,
-  },
-  {
-    id: 'CONNECT_CODE',
-    label: 'Connect Code & Snapshots',
-    shortDesc:
-      'All-Engines Multi-Service Bundle, 1-line terminal env injection, CLI test runner, and golden data snapshots',
-    icon: Code2,
   },
   {
     id: 'PIPELINE_AND_CHAOS',
@@ -4494,6 +4487,146 @@ export default function LocalCloudEmulatorsStudio({
         );
       })()}
 
+      {wbEm && (() => {
+        const wbDraft = portDraft[workbenchType] || {};
+        const wbIsOmni = workbenchType === 'ALLOYDB_OMNI';
+        const wbHostPort = wbRunning
+          ? wbEm.hostPort
+          : wbDraft.port
+            ? `127.0.0.1:${wbDraft.port}`
+            : wbEm.hostPort;
+        const wbPgUrl = wbIsOmni
+          ? wbRunning
+            ? wbEm.envVarValue
+            : String(wbEm.envVarValue || '').replace(
+                /:(\d+)\//,
+                `:${wbDraft.port || wbEm.port}/`
+              )
+          : undefined;
+        const wbKit = getEmulatorConnectKit({
+          emulatorType: workbenchType,
+          projectId,
+          hostPort: wbHostPort,
+          pgUrl: wbPgUrl,
+          isRunning: wbRunning,
+        });
+        const wbLangId = connectTabByType[workbenchType] || 'node';
+        const wbLangTab =
+          wbKit.tabs.find((t) => t.id === wbLangId) || wbKit.tabs[0];
+        const wbMeta = EMULATOR_META[workbenchType];
+        return (
+          <CollapsibleStrip
+            label={`Connect Your Code to ${wbMeta.short} (${wbKit.envKey})`}
+            summary={wbRunning ? `Listening on ${wbHostPort}` : 'Start emulator to connect'}
+            icon={Code2}
+            defaultOpen={false}
+          >
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#10141d]">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                      1-Line Shell Export
+                    </div>
+                    <code className="block text-[11px] font-mono text-zinc-800 dark:text-zinc-200 truncate">
+                      {wbKit.exportCmd}
+                    </code>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copy(`wb-export-${workbenchType}`, wbKit.exportCmd)}
+                    className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  >
+                    {copiedKey === `wb-export-${workbenchType}` ? (
+                      <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                    <span>{copiedKey === `wb-export-${workbenchType}` ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#10141d]">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                      Zero-Config Test Runner CLI
+                    </div>
+                    <code className="block text-[11px] font-mono text-zinc-800 dark:text-zinc-200 truncate">
+                      {wbKit.cliExecCmd}
+                    </code>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copy(`wb-cli-${workbenchType}`, wbKit.cliExecCmd)}
+                    className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  >
+                    {copiedKey === `wb-cli-${workbenchType}` ? (
+                      <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                    <span>{copiedKey === `wb-cli-${workbenchType}` ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1">
+                  {wbKit.tabs.map((tab) => {
+                    const active = wbLangTab?.id === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() =>
+                          setConnectTabByType((prev) => ({
+                            ...prev,
+                            [workbenchType]: tab.id,
+                          }))
+                        }
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer ${
+                          active
+                            ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                            : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#10141d] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {wbLangTab && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copy(`wb-snippet-${workbenchType}-${wbLangTab.id}`, wbLangTab.code)
+                    }
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white hover:bg-zinc-50 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                  >
+                    {copiedKey === `wb-snippet-${workbenchType}-${wbLangTab.id}` ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {copiedKey === `wb-snippet-${workbenchType}-${wbLangTab.id}`
+                        ? 'Copied Snippet'
+                        : 'Copy Snippet'}
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              {wbLangTab && (
+                <pre className="p-3 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-950 text-zinc-100 text-xs font-mono overflow-x-auto leading-relaxed">
+                  {wbLangTab.code}
+                </pre>
+              )}
+            </div>
+          </CollapsibleStrip>
+        );
+      })()}
+
       {remediation[workbenchType] && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 space-y-2">
           <div className="flex items-start gap-2 text-xs text-zinc-900 dark:text-zinc-100">
@@ -5647,18 +5780,20 @@ export default function LocalCloudEmulatorsStudio({
       {sdkBinaryMatrixStrip}
       {activeSubTab === 'FLEET_CONTROL' && fleetTab}
       {activeSubTab === 'LIVE_WORKBENCH' && workbenchTab}
-      {activeSubTab === 'CONNECT_CODE' && (
-        <EmulatorConnectCodePanel
-          projectId={projectId}
-          emulators={emulators}
-          onRefreshOverview={() => fetchOverview(true)}
-          onShowToast={toast}
-          onRunInShell={onRunInShell}
-        />
-      )}
       {activeSubTab === 'PIPELINE_AND_CHAOS' && pipelineTab}
       {activeSubTab === 'CLOUD_SCHEMA_SYNC' && syncTab}
-      {activeSubTab === 'ENV_AND_LOGS' && logsTab}
+      {activeSubTab === 'ENV_AND_LOGS' && (
+        <div className="space-y-4">
+          <EmulatorConnectCodePanel
+            projectId={projectId}
+            emulators={emulators}
+            onRefreshOverview={() => fetchOverview(true)}
+            onShowToast={toast}
+            onRunInShell={onRunInShell}
+          />
+          {logsTab}
+        </div>
+      )}
     </div>
   );
 }
