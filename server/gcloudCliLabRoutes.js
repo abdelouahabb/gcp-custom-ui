@@ -1,3 +1,32 @@
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+import fs from 'fs/promises';
+import path from 'path';
+import { createLruCache } from './lib/cache.js';
+import {
+  parseGcloudReleaseNotes,
+  detectHostSdkEnvDeprecation,
+  scanLegacy596Patterns,
+} from './lib/gcloudReleaseNotes.js';
+
+const execFileAsync = promisify(execFile);
+const RELEASE_NOTES_MAX_BYTES = 512 * 1024;
+const releaseNotesCache = createLruCache({ max: 4, ttlMs: 5 * 60 * 1000 });
+
+async function readHeadUtf8(filePath, maxBytes = RELEASE_NOTES_MAX_BYTES) {
+  let fh;
+  try {
+    fh = await fs.open(filePath, 'r');
+    const buf = Buffer.allocUnsafe(maxBytes);
+    const { bytesRead } = await fh.read(buf, 0, maxBytes, 0);
+    return buf.subarray(0, bytesRead).toString('utf8');
+  } finally {
+    if (fh) {
+      await fh.close().catch(() => {});
+    }
+  }
+}
+
 export function registerGcloudCliLabRoutes(app, {
   resolveRequestToken,
   runGcloudAlphaBetaJson,
@@ -8,6 +37,88 @@ export function registerGcloudCliLabRoutes(app, {
   discoverLocalGcloudAccounts,
   recordFlightEvent,
 }) {
+app.get('/api/gcloud-lab/release-notes', async (req, res) => {
+  try {
+    const forceRefresh =
+      req.query.refresh === '1' || req.query.refresh === 'true';
+    const cacheKey = 'latest';
+    if (!forceRefresh) {
+      const cached = releaseNotesCache.get(cacheKey);
+      if (cached) {
+        return res.json(cached);
+      }
+    }
+
+    const [versionRes, sdkRootRes] = await Promise.allSettled([
+      execFileAsync('gcloud', ['version', '--format=json', '--quiet'], {
+        timeout: 8000,
+        maxBuffer: 1024 * 1024,
+      }),
+      execFileAsync(
+        'gcloud',
+        ['info', '--format=value(installation.sdk_root)', '--quiet'],
+        {
+          timeout: 8000,
+          maxBuffer: 1024 * 1024,
+        }
+      ),
+    ]);
+
+    let components = {};
+    if (versionRes.status === 'fulfilled' && versionRes.value?.stdout) {
+      try {
+        const parsedJson = JSON.parse(String(versionRes.value.stdout));
+        if (parsedJson && typeof parsedJson === 'object' && !Array.isArray(parsedJson)) {
+          components = parsedJson;
+        }
+      } catch {
+        components = {};
+      }
+    }
+
+    const sdkVersion = String(components['Google Cloud SDK'] || 'unknown');
+    const coreDate = String(
+      components.core || components.alpha || components.beta || ''
+    );
+
+    let releases = [];
+    if (sdkRootRes.status === 'fulfilled' && sdkRootRes.value?.stdout) {
+      const sdkRoot = String(sdkRootRes.value.stdout).trim();
+      if (sdkRoot) {
+        const releaseNotesPath = path.join(sdkRoot, 'RELEASE_NOTES');
+        try {
+          const raw = await readHeadUtf8(
+            releaseNotesPath,
+            RELEASE_NOTES_MAX_BYTES
+          );
+          const parsed = parseGcloudReleaseNotes(raw, { maxReleases: 5 });
+          releases = parsed.releases;
+        } catch {
+          releases = [];
+        }
+      }
+    }
+
+    const hostEnvAudit = detectHostSdkEnvDeprecation();
+    const payload = {
+      ok: true,
+      sdkVersion,
+      coreDate,
+      components,
+      releases,
+      hostEnvAudit,
+    };
+
+    releaseNotesCache.set(cacheKey, payload);
+    return res.json(payload);
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      error: err?.message || 'Failed to inspect local gcloud release notes.',
+    });
+  }
+});
+
 app.get('/api/project/:projectId/alpha-beta/overview', async (req, res) => {
   const { projectId } = req.params;
   const region = String(req.query.region || 'us-central1').trim();
@@ -3984,8 +4095,9 @@ spec:
         defaultListArgs: null,
       };
 
-      // Always fetch the real SDK 592.0.0 --help manpage for the command group
+      // Always fetch the real SDK --help manpage for the command group
       const helpArgs = [...commandGroupTokens.slice(0, 4), '--help'];
+      const legacy596Audit = scanLegacy596Patterns(rawCmd);
 
       if (action === 'VALIDATE_GCLOUD_COMMAND_SYNTAX') {
         const helpRes = await runGcloudAlphaBetaJson(helpArgs, 6500);
@@ -4000,18 +4112,27 @@ spec:
             ['--project', '--format', '--quiet', '--location', '--region'].includes(fn)
         );
         const syntaxValid = Boolean(
-          helpRes.ok || helpText.includes('SYNOPSIS') || helpText.includes('NAME')
+          !legacy596Audit.hasIssues &&
+            (helpRes.ok || helpText.includes('SYNOPSIS') || helpText.includes('NAME'))
         );
 
         return res.json({
           success: true,
-          probeMode: 'SYNTAX_AND_MANPAGE_VERIFIED',
+          probeMode: legacy596Audit.hasIssues
+            ? 'LEGACY_596_MIGRATION_REQUIRED'
+            : 'SYNTAX_AND_MANPAGE_VERIFIED',
           releaseTrack: trackDetected,
-          releaseBadge: `[${trackDetected} · SDK 592.0.0] Verified Command Group: gcloud ${commandGroupTokens.join(' ')}`,
+          releaseBadge: legacy596Audit.hasIssues
+            ? `[SDK 596.0.0 BREAKING] Legacy CLI Pattern Auto-Rewritten`
+            : `[${trackDetected} · SDK 592.0.0] Verified Command Group: gcloud ${commandGroupTokens.join(' ')}`,
           executedCommand: `gcloud ${commandGroupTokens.join(' ')} --help`,
           commandGroupTokens,
           syntaxValid,
           cliOk: syntaxValid,
+          legacy596Audit,
+          rewrittenCommand: legacy596Audit.hasIssues
+            ? legacy596Audit.rewrittenText
+            : rawCmd,
           helpExcerpt:
             helpText || `Verified command group: gcloud ${commandGroupTokens.join(' ')}`,
           durationMs: helpRes.durationMs,
@@ -4029,14 +4150,22 @@ spec:
             ownerStudio: matchedService.studio.trim(),
             ownerStudioLabel: matchedService.studioLabel,
           },
-          diagnostics: {
-            status: syntaxValid ? 'SYNTAX_VERIFIED' : 'CLI_DIAGNOSTIC',
-            headline: syntaxValid
-              ? `SDK 592.0.0 Manpage & Flag Schema Verified for gcloud ${commandGroupTokens.join(' ')}`
-              : `Command Group Inspection for gcloud ${commandGroupTokens.join(' ')}`,
-            detail: `${verifiedFlags.length}/${flagNames.length} flag(s) verified against local SDK 592.0.0 binary (${matchedService.api}).`,
-          },
-          note: `Validated gcloud ${commandGroupTokens.join(' ')} syntax & flags against SDK 592.0.0 (${helpRes.durationMs}ms).`,
+          diagnostics: legacy596Audit.hasIssues
+            ? {
+                status: 'LEGACY_596_MIGRATION_REQUIRED',
+                headline: `SDK 596.0.0 Breaking Change Detected (${legacy596Audit.totalMatches} match${legacy596Audit.totalMatches === 1 ? '' : 'es'})`,
+                detail: `${legacy596Audit.findings.map((f) => f.title).join('; ')}. Suggested rewrite: ${legacy596Audit.rewrittenText}`,
+              }
+            : {
+                status: syntaxValid ? 'SYNTAX_VERIFIED' : 'CLI_DIAGNOSTIC',
+                headline: syntaxValid
+                  ? `SDK 592.0.0 Manpage & Flag Schema Verified for gcloud ${commandGroupTokens.join(' ')}`
+                  : `Command Group Inspection for gcloud ${commandGroupTokens.join(' ')}`,
+                detail: `${verifiedFlags.length}/${flagNames.length} flag(s) verified against local SDK 592.0.0 binary (${matchedService.api}).`,
+              },
+          note: legacy596Audit.hasIssues
+            ? `Detected removed SDK 596.0.0 CLI pattern. Auto-rewritten to: ${legacy596Audit.rewrittenText}`
+            : `Validated gcloud ${commandGroupTokens.join(' ')} syntax & flags against SDK 592.0.0 (${helpRes.durationMs}ms).`,
         });
       }
 
@@ -4098,6 +4227,10 @@ spec:
           probeData: companionItems,
           data: companionItems,
           helpExcerpt: helpText,
+          legacy596Audit,
+          rewrittenCommand: legacy596Audit.hasIssues
+            ? legacy596Audit.rewrittenText
+            : rawCmd,
           stdout: companionListRes?.stdout || '',
           stderr: companionListRes?.stderr || '',
           parsedCommandBreakdown: {
@@ -4243,6 +4376,10 @@ spec:
         stdout: probeRes.stdout,
         stderr: probeRes.stderr,
         helpExcerpt: helpText,
+        legacy596Audit,
+        rewrittenCommand: legacy596Audit.hasIssues
+          ? legacy596Audit.rewrittenText
+          : rawCmd,
         parsedCommandBreakdown: {
           track: trackDetected,
           commandGroup: `gcloud ${commandGroupTokens.join(' ')}`,
@@ -4277,6 +4414,24 @@ spec:
               JSON.stringify(probeRes.data || []),
           },
         ],
+      });
+    }
+
+    if (
+      action === 'MIGRATION_DOCTOR' ||
+      action === 'SCAN_SDK_MIGRATION_DOCTOR'
+    ) {
+      const scriptInput = String(
+        req.body?.scriptText || req.body?.commandText || req.body?.text || ''
+      );
+      const scanResult = scanLegacy596Patterns(scriptInput);
+      const hostEnvAudit = detectHostSdkEnvDeprecation();
+      return res.json({
+        success: true,
+        projectId,
+        scannedAt: new Date().toISOString(),
+        ...scanResult,
+        hostEnvAudit,
       });
     }
 
