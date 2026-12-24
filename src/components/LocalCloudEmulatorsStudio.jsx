@@ -46,8 +46,10 @@ import {
   Lock,
   Package,
   BookOpen,
+  Code2,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import EmulatorConnectCodePanel from './EmulatorConnectCodePanel';
 import { CollapsibleStrip } from './ui/StudioPrimitives';
 
 /* ============================================================================
@@ -119,6 +121,13 @@ const SUB_TABS = [
     shortDesc:
       'Publish, query, upsert, test Zero-Trust rules, and run pgbench / psql against local engines',
     icon: Wrench,
+  },
+  {
+    id: 'CONNECT_CODE',
+    label: 'Connect Code & Snapshots',
+    shortDesc:
+      '1-line terminal env injection, zero-config CLI test runner, live SDK quickstarts, and golden data snapshots',
+    icon: Code2,
   },
   {
     id: 'PIPELINE_AND_CHAOS',
@@ -357,7 +366,7 @@ function parseAttributes(text) {
  * Workbench panels (each calls run(action, extra) -> data | null)
  * ============================================================================ */
 
-function PubSubPanel({ run, busy, running, toast }) {
+function PubSubPanel({ run, busy, running, toast, liveWatchTick = 0 }) {
   const [topics, setTopics] = useState([]);
   const [subs, setSubs] = useState([]);
   const [topicName, setTopicName] = useState('');
@@ -380,6 +389,10 @@ function PubSubPanel({ run, busy, running, toast }) {
   useEffect(() => {
     if (running) refresh();
   }, [running, refresh]);
+
+  useEffect(() => {
+    if (liveWatchTick > 0 && running) refresh();
+  }, [liveWatchTick, running, refresh]);
 
   useEffect(() => {
     if (!pubTopic && topics[0]) setPubTopic(topics[0].shortName);
@@ -637,7 +650,7 @@ function PubSubPanel({ run, busy, running, toast }) {
   );
 }
 
-function DatastorePanel({ run, busy, running, toast }) {
+function DatastorePanel({ run, busy, running, toast, liveWatchTick = 0 }) {
   const [kind, setKind] = useState('');
   const [entities, setEntities] = useState(null);
   const [putKind, setPutKind] = useState('');
@@ -651,6 +664,12 @@ function DatastorePanel({ run, busy, running, toast }) {
     },
     [run, kind]
   );
+
+  useEffect(() => {
+    if (liveWatchTick > 0 && running && kind.trim()) {
+      query(kind);
+    }
+  }, [liveWatchTick, running, kind, query]);
 
   const handlePut = async () => {
     let obj;
@@ -804,7 +823,7 @@ const FIRESTORE_RULES_TEMPLATES = [
   },
 ];
 
-function FirestorePanel({ run, busy, running, toast, onRefreshOverview }) {
+function FirestorePanel({ run, busy, running, toast, onRefreshOverview, liveWatchTick = 0 }) {
   const [collectionId, setCollectionId] = useState('users');
   const [docs, setDocs] = useState(null);
   const [upCollection, setUpCollection] = useState('users');
@@ -835,6 +854,12 @@ function FirestorePanel({ run, busy, running, toast, onRefreshOverview }) {
     },
     [run, collectionId, toast]
   );
+
+  useEffect(() => {
+    if (liveWatchTick > 0 && running && collectionId.trim()) {
+      list(collectionId);
+    }
+  }, [liveWatchTick, running, collectionId, list]);
 
   const handleUpsert = async () => {
     let obj;
@@ -1207,7 +1232,7 @@ CREATE TABLE FinTransfer (
   },
 ];
 
-function SpannerPanel({ run, busy, running, toast }) {
+function SpannerPanel({ run, busy, running, toast, liveWatchTick = 0 }) {
   const [instances, setInstances] = useState([]);
   const [databases, setDatabases] = useState([]);
   const [instanceId, setInstanceId] = useState('local-instance');
@@ -1231,6 +1256,10 @@ function SpannerPanel({ run, busy, running, toast }) {
   useEffect(() => {
     if (running) refresh();
   }, [running, refresh]);
+
+  useEffect(() => {
+    if (liveWatchTick > 0 && running) refresh();
+  }, [liveWatchTick, running, refresh]);
 
   const handleBootstrap = async () => {
     const data = await run('BOOTSTRAP_INSTANCE_DB', {
@@ -1446,6 +1475,7 @@ function BigtablePanel({
   toast,
   copy,
   copiedKey,
+  liveWatchTick = 0,
 }) {
   const [probe, setProbe] = useState(null);
   const [instanceName, setInstanceName] = useState('local-bt');
@@ -1491,6 +1521,12 @@ function BigtablePanel({
       refreshTables();
     }
   }, [running, cbtInstalled, refreshTables]);
+
+  useEffect(() => {
+    if (liveWatchTick > 0 && running && cbtInstalled) {
+      refreshTables();
+    }
+  }, [liveWatchTick, running, cbtInstalled, refreshTables]);
 
   const handleProbe = async () => {
     const data = await run('PROBE_PORT');
@@ -2483,6 +2519,8 @@ export default function LocalCloudEmulatorsStudio({
   const [harnessFormat, setHarnessFormat] = useState('nodeTestEsm');
   const [showRuntimeGuide, setShowRuntimeGuide] = useState(true);
   const [resetEpoch, setResetEpoch] = useState({});
+  const [liveWatch, setLiveWatch] = useState(false);
+  const [liveWatchTick, setLiveWatchTick] = useState(0);
   const omniTagTouchedRef = useRef(false);
   const logRef = useRef(null);
 
@@ -2567,6 +2605,8 @@ export default function LocalCloudEmulatorsStudio({
 
   useEffect(() => {
     omniTagTouchedRef.current = false;
+    setLiveWatch(false);
+    setLiveWatchTick(0);
     setOverview(null);
     setPortDraft({});
     setRemediation({});
@@ -3043,6 +3083,19 @@ export default function LocalCloudEmulatorsStudio({
   }, [activeSubTab, logType, logsAuto, fetchLogs]);
 
   useEffect(() => {
+    if (!liveWatch || !projectId) return undefined;
+    const id = setInterval(() => {
+      fetchOverview(true);
+      if (activeSubTab === 'ENV_AND_LOGS') {
+        fetchLogs(logType, true);
+      } else if (activeSubTab === 'LIVE_WORKBENCH') {
+        setLiveWatchTick((t) => t + 1);
+      }
+    }, 2000);
+    return () => clearInterval(id);
+  }, [liveWatch, projectId, activeSubTab, logType, fetchOverview, fetchLogs]);
+
+  useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [logData]);
 
@@ -3189,6 +3242,29 @@ export default function LocalCloudEmulatorsStudio({
             and export <Chip>*_EMULATOR_HOST</Chip> &amp; <Chip>DATABASE_URL</Chip>{' '}
             bundles for your SDKs.
           </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            aria-pressed={liveWatch}
+            onClick={() => setLiveWatch((v) => !v)}
+            title="Automatically refresh emulator fleet status and active workbench/logs every 2 seconds"
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs font-semibold cursor-pointer transition-colors ${
+              liveWatch
+                ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-amber-500/50'
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                liveWatch
+                  ? 'bg-emerald-500 animate-pulse'
+                  : 'bg-zinc-400 dark:bg-zinc-600'
+              }`}
+            />
+            <span>Live Watch (2s)</span>
+          </button>
         </div>
       </div>
 
@@ -4252,6 +4328,7 @@ export default function LocalCloudEmulatorsStudio({
           busy={wbBusyAction}
           running={wbRunning}
           toast={toast}
+          liveWatchTick={liveWatchTick}
         />
       )}
       {workbenchType === 'DATASTORE' && (
@@ -4261,6 +4338,7 @@ export default function LocalCloudEmulatorsStudio({
           busy={wbBusyAction}
           running={wbRunning}
           toast={toast}
+          liveWatchTick={liveWatchTick}
         />
       )}
       {workbenchType === 'FIRESTORE' && (
@@ -4271,6 +4349,7 @@ export default function LocalCloudEmulatorsStudio({
           running={wbRunning}
           toast={toast}
           onRefreshOverview={() => fetchOverview(true)}
+          liveWatchTick={liveWatchTick}
         />
       )}
       {workbenchType === 'SPANNER' && (
@@ -4280,6 +4359,7 @@ export default function LocalCloudEmulatorsStudio({
           busy={wbBusyAction}
           running={wbRunning}
           toast={toast}
+          liveWatchTick={liveWatchTick}
         />
       )}
       {workbenchType === 'BIGTABLE' && (
@@ -4296,6 +4376,7 @@ export default function LocalCloudEmulatorsStudio({
           toast={toast}
           copy={copy}
           copiedKey={copiedKey}
+          liveWatchTick={liveWatchTick}
         />
       )}
       {workbenchType === 'ALLOYDB_OMNI' && (
@@ -5359,6 +5440,15 @@ export default function LocalCloudEmulatorsStudio({
       {sdkBinaryMatrixStrip}
       {activeSubTab === 'FLEET_CONTROL' && fleetTab}
       {activeSubTab === 'LIVE_WORKBENCH' && workbenchTab}
+      {activeSubTab === 'CONNECT_CODE' && (
+        <EmulatorConnectCodePanel
+          projectId={projectId}
+          emulators={emulators}
+          onRefreshOverview={() => fetchOverview(true)}
+          onShowToast={toast}
+          onRunInShell={onRunInShell}
+        />
+      )}
       {activeSubTab === 'PIPELINE_AND_CHAOS' && pipelineTab}
       {activeSubTab === 'CLOUD_SCHEMA_SYNC' && syncTab}
       {activeSubTab === 'ENV_AND_LOGS' && logsTab}

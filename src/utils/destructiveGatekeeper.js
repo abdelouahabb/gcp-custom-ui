@@ -37,6 +37,32 @@ export function classifyDestructiveAxiosConfig(config) {
 
   // 1. All HTTP DELETE requests
   if (method === 'delete') {
+    // Local Cloud Emulator Golden Snapshot deletion (/emulators/snapshots/:name)
+    const emuSnapDelMatch = rawUrl.match(/\/emulators\/snapshots\/([^/?]+)/);
+    if (emuSnapDelMatch) {
+      const snapName = decodeURIComponent(emuSnapDelMatch[1]);
+      return {
+        gateType: 'DELETE',
+        releaseTrack: 'GA',
+        title: `Delete Local Emulator Golden Snapshot "${snapName}"?`,
+        headerBadge: 'Local Emulator Snapshot Deletion Gatekeeper',
+        targetLabel: 'Target Local Emulator Golden Snapshot File',
+        resourceKind: `Local Emulator Snapshot (.cloudpulse-logs/emulator-snapshots/${projectId}/${snapName}.json)`,
+        targetName: snapName,
+        location: '127.0.0.1 (Local Host)',
+        projectId,
+        method: 'DELETE LOCAL SNAPSHOT',
+        endpoint: rawUrl,
+        confirmLabel: `Confirm & Delete Snapshot "${snapName}"`,
+        cancelToast: `Deletion of local emulator snapshot "${snapName}" cancelled.`,
+        laymanSummary: `In Plain English: Permanently deletes the local golden fixture snapshot "${snapName}" stored on your workstation under .cloudpulse-logs/emulator-snapshots/. Running local emulators and live Google Cloud resources in project "${projectId}" are 100% untouched.`,
+        whatHappensNext: `1. Calls DELETE /api/project/${projectId}/emulators/snapshots/${snapName}.\n2. Removes ${snapName}.json from .cloudpulse-logs/emulator-snapshots/.\n3. Leaves all live Google Cloud resources in "${projectId}" 100% untouched.`,
+        costWarning:
+          'ZERO CLOUD COST ($0.00): Deleting a local emulator snapshot only removes a local JSON fixture file on 127.0.0.1.',
+        impactWarning: `Permanently removes local golden snapshot "${snapName}" from your workstation. Any beforeEach() or pytest hooks referencing "${snapName}" will need a new snapshot.`,
+      };
+    }
+
     // Local Incident Investigation Case deletion (/api/incident-cases/:caseId)
     const incidentCaseDelMatch = rawUrl.match(/\/api\/incident-cases\/([^/?]+)/);
     if (incidentCaseDelMatch) {
@@ -841,15 +867,42 @@ export function classifyDestructiveAxiosConfig(config) {
       const emuFriendly = emuDisplayMap[emuType] || `${emuType} Local Emulator`;
       const emuEnvName = emuEnvMap[emuType] || `${emuType}_EMULATOR_HOST`;
 
-      // Exempt non-destructive $0.00 local start, container image pull, roundtrip smoke-test, 6-engine pipeline & cloud-to-local schema twin seeding
+      // Exempt non-destructive $0.00 local start, container image pull, roundtrip smoke-test, 6-engine pipeline, cloud-to-local schema twin seeding & local snapshot save
       if (
         rawUrl.includes('/emulators/start') ||
         rawUrl.includes('/emulators/pull-image') ||
         rawUrl.includes('/emulators/smoke-test') ||
         rawUrl.includes('/emulators/architecture-pipeline') ||
-        rawUrl.includes('/emulators/clone-cloud-schema')
+        rawUrl.includes('/emulators/clone-cloud-schema') ||
+        (rawUrl.includes('/emulators/snapshots') && !rawUrl.includes('/restore'))
       ) {
         return null;
+      }
+
+      // 2-EMU-0. Restore Local Emulator Golden Snapshot (/emulators/snapshots/:name/restore)
+      const emuSnapRestoreMatch = rawUrl.match(/\/emulators\/snapshots\/([^/?]+)\/restore/);
+      if (emuSnapRestoreMatch) {
+        const snapName = decodeURIComponent(emuSnapRestoreMatch[1]);
+        return {
+          gateType: 'ONE_TAP_CLOUD_ACTION',
+          releaseTrack: 'GA',
+          title: `Restore Local Emulator Snapshot "${snapName}" on 127.0.0.1?`,
+          headerBadge: 'Local Emulator Golden Snapshot Restore Gatekeeper',
+          targetLabel: 'Target Local Emulator Golden Snapshot',
+          resourceKind: 'Local Cloud Emulators State (Pub/Sub & Firestore on 127.0.0.1)',
+          targetName: snapName,
+          location: '127.0.0.1 (Local Host)',
+          projectId,
+          method: 'RESTORE LOCAL SNAPSHOT',
+          endpoint: rawUrl,
+          confirmLabel: `Confirm & Restore Snapshot "${snapName}"`,
+          cancelToast: `Restore of local emulator snapshot "${snapName}" cancelled.`,
+          laymanSummary: `In Plain English: Replays the saved golden snapshot "${snapName}" into your currently running local Pub/Sub and Firestore emulators on 127.0.0.1 (recreating its topics, subscriptions, and documents). Live Google Cloud resources in project "${projectId}" are 100% untouched.`,
+          whatHappensNext: `1. Reads ${snapName}.json from .cloudpulse-logs/emulator-snapshots/.\n2. Recreates saved Pub/Sub topics/subscriptions and upserts saved Firestore documents against your running 127.0.0.1 emulators.\n3. Refreshes Local Cloud Emulators Studio telemetry at $0.00 cloud cost.`,
+          costWarning:
+            'ZERO CLOUD COST ($0.00): Restoring a local emulator snapshot writes strictly to 127.0.0.1 loopback emulators.',
+          impactWarning: `Upserts saved Pub/Sub and Firestore fixture data from "${snapName}" into your currently running local emulators on 127.0.0.1.`,
+        };
       }
 
       // 2-EMU-1. Stop Local Emulator(s) (/emulators/stop)
@@ -2421,6 +2474,7 @@ export function classifyDestructiveAxiosConfig(config) {
         )) ||
       rawUrl.includes('/emulators/start') ||
       rawUrl.includes('/emulators/clone-cloud-schema') ||
+      (rawUrl.includes('/emulators/snapshots') && !rawUrl.includes('/restore')) ||
       (rawUrl.includes('/emulators/workbench') &&
         !['DELETE_TOPIC', 'DELETE_ENTITY', 'DELETE_DOCUMENT'].includes(
           String(body.action || '').toUpperCase()
