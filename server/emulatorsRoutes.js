@@ -6052,7 +6052,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
       } else if (emulatorType === 'BIGTABLE') {
         canApplyLive = Boolean(targetInstanceId);
       } else if (emulatorType === 'FIRESTORE') {
-        canApplyLive = Boolean(localRes.topology?.rulesText);
+        canApplyLive = diff.toCreate.some((i) => i.kind === 'FIRESTORE_RULES');
       }
 
       return res.json({
@@ -6392,12 +6392,17 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           }
         }
       } else if (emulatorType === 'FIRESTORE') {
-        const rulesText = String(localRes.topology?.rulesText || '').trim();
-        if (!rulesText) {
+        const rulesToCreate = diff.toCreate.find(
+          (i) => i.kind === 'FIRESTORE_RULES' && i.rulesText
+        );
+        if (!rulesToCreate) {
+          const hasLocalRules = Boolean(String(localRes.topology?.rulesText || '').trim());
           skipped.push({
             kind: 'FIRESTORE_RULES',
             name: 'firestore.rules',
-            reason: 'No local firestore.rules staged.',
+            reason: hasLocalRules
+              ? 'Firestore rules are already identical to Cloud (no-op).'
+              : 'No local firestore.rules staged.',
           });
         } else {
           try {
@@ -6405,16 +6410,17 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               `https://firebaserules.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/rulesets`,
               {
                 source: {
-                  files: [{ name: 'firestore.rules', content: rulesText }],
+                  files: [{ name: 'firestore.rules', content: rulesToCreate.rulesText }],
                 },
               },
               { headers }
             );
             const rulesetName = createRs.data?.name;
             const releaseName = `projects/${projectId}/releases/cloud.firestore`;
+            const releaseUrl = `https://firebaserules.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/releases/cloud.firestore`;
             try {
               await cloudHttp.patch(
-                `https://firebaserules.googleapis.com/v1/${releaseName}`,
+                releaseUrl,
                 { release: { name: releaseName, rulesetName } },
                 { headers }
               );

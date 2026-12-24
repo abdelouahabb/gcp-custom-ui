@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import {
   Radio,
@@ -93,7 +93,7 @@ function formatDiffItem(item) {
     item.table ||
     item.topic ||
     JSON.stringify(item);
-  const detail = item.detail || item.description || item.reason || item.status || '';
+  const detail = item.detail || item.error || item.description || item.reason || item.status || '';
   return { kind: String(kind), name: String(name), detail: String(detail) };
 }
 
@@ -140,8 +140,20 @@ export default function EmulatorPromoteToCloudPanel({
   const [applyError, setApplyError] = useState('');
   const [applyReceipt, setApplyReceipt] = useState(null);
 
-  // Reset stale plan/receipt when switching GCP project
+  const activeProjectRef = useRef(projectId);
+  const activeEngineRef = useRef(selectedEngine);
+  const planReqIdRef = useRef(0);
+  const applyReqIdRef = useRef(0);
+
+  activeProjectRef.current = projectId;
+  activeEngineRef.current = selectedEngine;
+
+  // Reset stale plan/receipt and invalidate in-flight requests when switching GCP project
   useEffect(() => {
+    planReqIdRef.current += 1;
+    applyReqIdRef.current += 1;
+    setPlanBusy(false);
+    setApplyBusy(false);
     setPlanResult(null);
     setPlanError('');
     setApplyReceipt(null);
@@ -150,7 +162,12 @@ export default function EmulatorPromoteToCloudPanel({
   }, [projectId]);
 
   const handleSelectEngine = (engineId) => {
+    planReqIdRef.current += 1;
+    applyReqIdRef.current += 1;
+    activeEngineRef.current = engineId;
     setSelectedEngine(engineId);
+    setPlanBusy(false);
+    setApplyBusy(false);
     setPlanResult(null);
     setPlanError('');
     setApplyReceipt(null);
@@ -184,13 +201,21 @@ export default function EmulatorPromoteToCloudPanel({
       setPlanError('Select an active Google Cloud project first.');
       return;
     }
+    const reqId = ++planReqIdRef.current;
+    const reqProject = projectId;
+    const reqEngine = selectedEngine;
+    const isStale = () =>
+      planReqIdRef.current !== reqId ||
+      activeProjectRef.current !== reqProject ||
+      activeEngineRef.current !== reqEngine;
+
     setPlanBusy(true);
     setPlanError('');
     setApplyReceipt(null);
     setApplyError('');
     try {
       const payload = {
-        emulatorType: selectedEngine,
+        emulatorType: reqEngine,
       };
       if (needsInstance && targetInstanceId.trim()) {
         payload.targetInstanceId = targetInstanceId.trim();
@@ -199,34 +224,43 @@ export default function EmulatorPromoteToCloudPanel({
         payload.targetDatabaseId = targetDatabaseId.trim();
       }
       const res = await axios.post(
-        `/api/project/${encodeURIComponent(projectId)}/emulators/promote/plan`,
+        `/api/project/${encodeURIComponent(reqProject)}/emulators/promote/plan`,
         payload
       );
+      if (isStale()) return;
       setPlanResult(res.data);
       const count = res.data?.diff?.summary?.toCreateCount ?? res.data?.diff?.toCreate?.length ?? 0;
       notify(
-        `Read-only diff ready for ${selectedEngine}: ${count} additive item(s) to create in Cloud.`
+        `Read-only diff ready for ${reqEngine}: ${count} additive item(s) to create in Cloud.`
       );
     } catch (err) {
-      if (isCancelled(err)) return;
+      if (isCancelled(err) || isStale()) return;
       const msg = errorText(
         err,
-        `Failed to compute Local -> Cloud diff for ${selectedEngine}.`
+        `Failed to compute Local -> Cloud diff for ${reqEngine}.`
       );
       setPlanError(msg);
       notify(msg);
     } finally {
-      setPlanBusy(false);
+      if (!isStale()) setPlanBusy(false);
     }
   };
 
   const handleApplyLive = async () => {
     if (!projectId || !planResult) return;
+    const reqId = ++applyReqIdRef.current;
+    const reqProject = projectId;
+    const reqEngine = selectedEngine;
+    const isStale = () =>
+      applyReqIdRef.current !== reqId ||
+      activeProjectRef.current !== reqProject ||
+      activeEngineRef.current !== reqEngine;
+
     setApplyBusy(true);
     setApplyError('');
     try {
       const payload = {
-        emulatorType: selectedEngine,
+        emulatorType: reqEngine,
         allowPermissiveRules: Boolean(allowPermissiveRules),
       };
       if (needsInstance && (targetInstanceId.trim() || planResult.targetInstanceId)) {
@@ -238,27 +272,28 @@ export default function EmulatorPromoteToCloudPanel({
           targetDatabaseId.trim() || planResult.targetDatabaseId;
       }
       const res = await axios.post(
-        `/api/project/${encodeURIComponent(projectId)}/emulators/promote/apply`,
+        `/api/project/${encodeURIComponent(reqProject)}/emulators/promote/apply`,
         payload
       );
+      if (isStale()) return;
       setApplyReceipt(res.data);
       const appliedCount = (res.data?.applied || []).length;
       const errorCount = (res.data?.errors || []).length;
       notify(
         errorCount > 0
           ? `Promotion finished with ${appliedCount} applied and ${errorCount} error(s).`
-          : `Promoted ${appliedCount} additive item(s) to ${projectId}.`
+          : `Promoted ${appliedCount} additive item(s) to ${reqProject}.`
       );
     } catch (err) {
-      if (isCancelled(err)) return;
+      if (isCancelled(err) || isStale()) return;
       const msg = errorText(
         err,
-        `Failed to apply additive schema promotion for ${selectedEngine}.`
+        `Failed to apply additive schema promotion for ${reqEngine}.`
       );
       setApplyError(msg);
       notify(msg);
     } finally {
-      setApplyBusy(false);
+      if (!isStale()) setApplyBusy(false);
     }
   };
 
@@ -273,9 +308,11 @@ export default function EmulatorPromoteToCloudPanel({
     diff.summary?.alreadyInCloudCount ?? alreadyInCloud.length;
   const cloudOnlyCount = diff.summary?.cloudOnlyCount ?? cloudOnly.length;
   const warnings = Array.isArray(planResult?.warnings) ? planResult.warnings : [];
-  const hasPermissiveWarning = warnings.some((w) =>
-    /if\s+true|permissive|allow\s+read,\s*write/i.test(String(w?.message || ''))
+  const hasPermissiveWarning = warnings.some(
+    (w) => w?.code === 'FIRESTORE_PERMISSIVE_RULES'
   );
+  const blockedByPermissiveRules =
+    selectedEngine === 'FIRESTORE' && hasPermissiveWarning && !allowPermissiveRules;
   const canApplyLive = planResult?.canApplyLive !== false;
   const selectedEmulator = byType[selectedEngine];
   const selectedRunning = selectedEmulator?.status === 'RUNNING';
@@ -814,9 +851,17 @@ export default function EmulatorPromoteToCloudPanel({
                       type="button"
                       data-feature-id="EMU_PROMOTE_APPLY_LIVE"
                       onClick={handleApplyLive}
-                      disabled={applyBusy || !canApplyLive || toCreate.length === 0}
+                      disabled={
+                        applyBusy ||
+                        !canApplyLive ||
+                        toCreate.length === 0 ||
+                        blockedByPermissiveRules
+                      }
                       className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-semibold border transition ${
-                        applyBusy || !canApplyLive || toCreate.length === 0
+                        applyBusy ||
+                        !canApplyLive ||
+                        toCreate.length === 0 ||
+                        blockedByPermissiveRules
                           ? 'bg-zinc-100 dark:bg-zinc-900 text-zinc-400 dark:text-zinc-600 border-zinc-200 dark:border-zinc-800 cursor-not-allowed'
                           : 'bg-blue-600 hover:bg-blue-500 text-white border-blue-700 cursor-pointer'
                       }`}

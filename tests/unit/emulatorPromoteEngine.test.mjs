@@ -5,6 +5,7 @@ import {
   compilePromoteTerraform,
   compilePromoteGcloudScript,
   detectPermissiveFirestoreRules,
+  hclQuote,
   sanitizeHclIdent,
   shellSingleQuote,
 } from '../../server/lib/emulatorPromoteEngine.js';
@@ -21,6 +22,11 @@ describe('emulatorPromoteEngine — helpers', () => {
   it('shellSingleQuote safely escapes single quotes and shell metacharacters', () => {
     assert.equal(shellSingleQuote("o'reilly"), "'o'\\''reilly'");
     assert.equal(shellSingleQuote('$(whoami) `id` $HOME'), "'$(whoami) `id` $HOME'");
+  });
+
+  it('hclQuote escapes quotes, backslashes, newlines, and HCL ${ / %{ templates', () => {
+    assert.equal(hclQuote('${var.secret} %{if true}'), '"$${var.secret} %%{if true}"');
+    assert.equal(hclQuote('a"b\\c\nd'), '"a\\"b\\\\c\\nd"');
   });
 
   it('detectPermissiveFirestoreRules flags if true and open writes while ignoring comments', () => {
@@ -353,5 +359,183 @@ describe('emulatorPromoteEngine — compilePromoteGcloudScript', () => {
     });
     assert.match(omniScript, /psql -v ON_ERROR_STOP=1/);
     assert.match(omniScript, /CREATE TABLE public\.orders/);
+  });
+});
+
+describe('emulatorPromoteEngine — security hardening regressions', () => {
+  it('escapes HCL ${ / %{ in Firestore rules and avoids colliding heredoc delimiters', () => {
+    const trickyRules = [
+      "rules_version = '2';",
+      'service cloud.firestore {',
+      '  match /databases/{database}/documents {',
+      '    // ${uid} and %{if true} should be escaped in HCL heredoc',
+      '    match /users/$(uid)/profile {',
+      '      allow read: if request.auth != null && resource.data.path == "/users/${uid}" && resource.data.tpl == "%{raw}";',
+      '    }',
+      '    // Embedded terminator lines (exact and indented)',
+      'RULES_EOF',
+      '  RULES_EOF_1',
+      'FIRESTORE_RULES_EOF',
+      '  }',
+      '}',
+    ].join('\n');
+
+    const diff = computeLocalToCloudDiff({
+      emulatorType: 'FIRESTORE',
+      projectId: 'demo-proj',
+      localTopology: { rulesText: trickyRules, collections: [] },
+      cloudTopology: { rulesText: '', collections: [] },
+    });
+
+    const tf = compilePromoteTerraform({
+      emulatorType: 'FIRESTORE',
+      projectId: 'demo-proj',
+      diff,
+    });
+    assert.ok(tf.includes('content = <<RULES_EOF_2\n'), 'Expected non-colliding HCL delimiter RULES_EOF_2');
+    assert.ok(tf.includes('$${uid}'), 'Expected ${uid} to be escaped to $${uid}');
+    assert.ok(tf.includes('%%{raw}'), 'Expected %{raw} to be escaped to %%{raw}');
+    assert.ok(tf.includes('\nRULES_EOF_2\n'), 'Expected matching closing delimiter RULES_EOF_2');
+
+    const sh = compilePromoteGcloudScript({
+      emulatorType: 'FIRESTORE',
+      projectId: 'demo-proj',
+      diff,
+    });
+    assert.ok(sh.includes("cat <<'FIRESTORE_RULES_EOF_1' > firestore.rules"), 'Expected non-colliding bash delimiter');
+    assert.ok(sh.includes('\nFIRESTORE_RULES_EOF_1\n'), 'Expected matching bash closing delimiter');
+  });
+
+  it('uses non-colliding bash heredoc delimiter for AlloyDB Omni DDL', () => {
+    const trickyDdl = [
+      'CREATE TABLE public.notes (id int PRIMARY KEY, body text);',
+      "-- ALLOYDB_DDL_EOF should not collide if on its own line",
+      'ALLOYDB_DDL_EOF',
+      'SELECT 1;',
+    ].join('\n');
+
+    const diff = computeLocalToCloudDiff({
+      emulatorType: 'ALLOYDB_OMNI',
+      projectId: 'demo-proj',
+      localTopology: { tables: ['public.notes'], ddl: trickyDdl },
+      cloudTopology: { tables: [] },
+    });
+
+    const sh = compilePromoteGcloudScript({
+      emulatorType: 'ALLOYDB_OMNI',
+      projectId: 'demo-proj',
+      targetDatabaseId: 'appdb',
+      diff,
+    });
+    assert.ok(sh.includes("<<'ALLOYDB_DDL_EOF_1'\n"), 'Expected non-colliding AlloyDB heredoc delimiter');
+    assert.ok(sh.trimEnd().endsWith('\nALLOYDB_DDL_EOF_1'), 'Expected matching AlloyDB closing delimiter');
+  });
+
+  it('stripRulesComments preserves quoted URLs and detects if (true), || true, and if !false', () => {
+    const urlSameLine = `
+      rules_version = '2';
+      service cloud.firestore {
+        match /databases/{database}/documents {
+          match /links/{id} {
+            allow write: if resource.data.url == "https://example.com" || true;
+          }
+        }
+      }
+    `;
+    assert.equal(detectPermissiveFirestoreRules(urlSameLine).isPermissive, true);
+
+    const urlBeforeAllow = `
+      rules_version = '2';
+      service cloud.firestore {
+        match /databases/{database}/documents {
+          function origin() { return "https://example.com"; } allow write: if true;
+        }
+      }
+    `;
+    assert.equal(detectPermissiveFirestoreRules(urlBeforeAllow).isPermissive, true);
+
+    const parenTrue = `
+      rules_version = '2';
+      service cloud.firestore {
+        match /{document=**} {
+          allow read, write: if (true);
+        }
+      }
+    `;
+    assert.equal(detectPermissiveFirestoreRules(parenTrue).isPermissive, true);
+
+    const notFalse = `
+      rules_version = '2';
+      service cloud.firestore {
+        match /{document=**} {
+          allow write: if !false;
+        }
+      }
+    `;
+    assert.equal(detectPermissiveFirestoreRules(notFalse).isPermissive, true);
+
+    const safeWithUrl = `
+      rules_version = '2';
+      service cloud.firestore {
+        match /links/{id} {
+          allow write: if request.auth != null && request.resource.data.url == "https://example.com";
+        }
+      }
+    `;
+    assert.equal(detectPermissiveFirestoreRules(safeWithUrl).isPermissive, false);
+  });
+
+  it('sanitizes embedded newlines in .tf and .sh comment lines', () => {
+    const fsDiff = computeLocalToCloudDiff({
+      emulatorType: 'FIRESTORE',
+      projectId: 'demo-proj\nresource "evil" "x" {}',
+      localTopology: {
+        rulesText: '',
+        collections: ['orders\nrm -rf /'],
+      },
+      cloudTopology: { rulesText: '', collections: [] },
+    });
+
+    const fsTf = compilePromoteTerraform({
+      emulatorType: 'FIRESTORE',
+      projectId: 'demo-proj\nresource "evil" "x" {}',
+      diff: fsDiff,
+    });
+    assert.ok(!fsTf.includes('\nresource "evil" "x" {}'), 'Expected newline in projectId comment to be sanitized in .tf');
+    assert.ok(!fsTf.includes('\nrm -rf /'), 'Expected newline in collection comment to be sanitized in .tf');
+
+    const fsSh = compilePromoteGcloudScript({
+      emulatorType: 'FIRESTORE',
+      projectId: 'demo-proj\necho pwned',
+      diff: fsDiff,
+    });
+    assert.ok(!fsSh.includes('\necho pwned'), 'Expected newline in projectId comment to be sanitized in .sh');
+    assert.ok(!fsSh.includes('\nrm -rf /'), 'Expected newline in collection comment to be sanitized in .sh');
+
+    const dsDiff = computeLocalToCloudDiff({
+      emulatorType: 'DATASTORE',
+      projectId: 'demo-proj',
+      localTopology: { kinds: ['Task\ncurl evil.test'] },
+      cloudTopology: { kinds: [] },
+    });
+    const dsSh = compilePromoteGcloudScript({
+      emulatorType: 'DATASTORE',
+      projectId: 'demo-proj',
+      diff: dsDiff,
+    });
+    assert.ok(!dsSh.includes('\ncurl evil.test'), 'Expected newline in Datastore kind comment to be sanitized in .sh');
+
+    const omniDiff = computeLocalToCloudDiff({
+      emulatorType: 'ALLOYDB_OMNI',
+      projectId: 'demo-proj',
+      localTopology: { tables: ['public.orders\nresource "bad" "y" {}'] },
+      cloudTopology: { tables: [] },
+    });
+    const omniTf = compilePromoteTerraform({
+      emulatorType: 'ALLOYDB_OMNI',
+      projectId: 'demo-proj',
+      diff: omniDiff,
+    });
+    assert.ok(!omniTf.includes('\nresource "bad" "y" {}'), 'Expected newline in AlloyDB table comment to be sanitized in .tf');
   });
 });

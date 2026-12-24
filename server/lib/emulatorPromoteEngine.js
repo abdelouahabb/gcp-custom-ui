@@ -44,8 +44,8 @@ export function hclQuote(value) {
     .replace(/"/g, '\\"')
     .replace(/\r/g, '\\r')
     .replace(/\n/g, '\\n')
-    .replace(/\$\{/g, '$${')
-    .replace(/%\{/g, '%%{');
+    .replace(/\$\{/g, () => '$${')
+    .replace(/%\{/g, () => '%%{');
   return `"${escaped}"`;
 }
 
@@ -88,18 +88,58 @@ export function sanitizeHclIdent(raw, prefix = 'res', usedSet = null) {
 }
 
 /**
+ * Sanitize a string for single-line `# ...` comments in `.tf` and `.sh` files
+ * so embedded newlines cannot break out of a comment into HCL/bash code.
+ */
+function sanitizeCommentText(value) {
+  return String(value ?? '').replace(/[\r\n]+/g, ' ').trim();
+}
+
+/**
+ * Pick a heredoc delimiter that does not collide with any line (trimmed or exact)
+ * in `content`, preventing heredoc breakout in both `<<EOF` and `<<-EOF` forms.
+ */
+function pickSafeHeredocDelimiter(base, content) {
+  const lines = String(content ?? '').split(/\r?\n/);
+  let delim = base;
+  let suffix = 1;
+  while (lines.some((line) => line.trim() === delim)) {
+    delim = `${base}_${suffix}`;
+    suffix += 1;
+  }
+  return delim;
+}
+
+/**
+ * Escape HCL template interpolation/directive sequences (`${` and `%{`) inside
+ * a Terraform heredoc body so literal templates (e.g. Firestore `${uid}`) are
+ * preserved and cannot inject HCL expressions.
+ */
+function escapeHclHeredoc(value) {
+  return String(value ?? '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .replace(/\$\{/g, () => '$${')
+    .replace(/%\{/g, () => '%%{');
+}
+
+/**
  * Strip C-style line (`//`) and block (`/* ... *\/`) comments from Firestore rules
- * so commented-out examples do not trigger false positives.
+ * while preserving single- and double-quoted string literals (e.g. `"https://..."`)
+ * so commented-out examples do not trigger false positives and URLs inside strings
+ * do not swallow subsequent rules on the same line.
  */
 function stripRulesComments(rulesText) {
-  return String(rulesText || '')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/\/\/[^\n]*/g, ' ');
+  return String(rulesText || '').replace(
+    /'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+    (match) => (match.startsWith("'") || match.startsWith('"') ? match : ' ')
+  );
 }
 
 /**
  * Detect permissive / unauthenticated Firestore security rules (`if true`,
- * unauthenticated open writes, or `allow write;` without a guard).
+ * `if (true)`, `|| true`, `if !false`, unauthenticated open writes, or
+ * `allow write;` without a guard).
  */
 export function detectPermissiveFirestoreRules(rulesText) {
   const raw = String(rulesText || '').trim();
@@ -109,7 +149,12 @@ export function detectPermissiveFirestoreRules(rulesText) {
   const stripped = stripRulesComments(raw);
   const reasons = [];
 
-  if (/\ballow\b[^;{}]*:\s*if\s+true\b/i.test(stripped)) {
+  if (
+    /\ballow\b[^;{}]*:\s*if\s*\(*\s*true\b/i.test(stripped) ||
+    /\ballow\b[^;{}]*:\s*if\b[^;{}]*\|\|\s*\(*\s*true\b/i.test(stripped) ||
+    /\ballow\b[^;{}]*:\s*if\s*\(*\s*!\s*\(*\s*false\b/i.test(stripped) ||
+    /\ballow\b[^;{}]*:\s*if\b[^;{}]*\|\|\s*\(*\s*!\s*\(*\s*false\b/i.test(stripped)
+  ) {
     reasons.push('Contains permissive "if true" rule allowing unauthenticated access.');
   }
 
@@ -606,7 +651,7 @@ export function compilePromoteTerraform({
 
   const blocks = [
     `# CloudPulse Local -> Cloud Additive Promote (${type})`,
-    `# Target GCP Project: ${safeProject}`,
+    `# Target GCP Project: ${sanitizeCommentText(safeProject)}`,
     `# Strictly additive: existing cloud-only resources are untouched.`,
     '',
     'terraform {',
@@ -724,16 +769,17 @@ export function compilePromoteTerraform({
   } else if (type === 'FIRESTORE') {
     const rulesItem = toCreate.find((i) => i.kind === 'FIRESTORE_RULES' && i.rulesText);
     if (rulesItem) {
-      const safeRules = String(rulesItem.rulesText).replace(/\r\n/g, '\n');
+      const safeRules = escapeHclHeredoc(rulesItem.rulesText);
+      const delim = pickSafeHeredocDelimiter('RULES_EOF', safeRules);
       blocks.push(
         'resource "google_firebaserules_ruleset" "firestore_rules" {',
         `  project = ${hclQuote(safeProject)}`,
         '  source {',
         '    files {',
         '      name    = "firestore.rules"',
-        '      content = <<-RULES_EOF',
+        `      content = <<${delim}`,
         safeRules,
-        'RULES_EOF',
+        delim,
         '    }',
         '  }',
         '}',
@@ -750,7 +796,7 @@ export function compilePromoteTerraform({
     if (cols.length > 0) {
       blocks.push('# Local Firestore root collections (created automatically on first document write):');
       for (const col of cols) {
-        blocks.push(`#   - ${col.name}`);
+        blocks.push(`#   - ${sanitizeCommentText(col.name)}`);
       }
       blocks.push('');
     }
@@ -795,7 +841,7 @@ export function compilePromoteTerraform({
     if (tables.length > 0) {
       blocks.push('# Local AlloyDB Omni tables queued for additive psql schema migration:');
       for (const t of tables) {
-        blocks.push(`#   - ${t.name}`);
+        blocks.push(`#   - ${sanitizeCommentText(t.name)}`);
       }
       blocks.push('');
     }
@@ -829,7 +875,7 @@ export function compilePromoteGcloudScript({
     'set -euo pipefail',
     '',
     `# CloudPulse Local -> Cloud Additive Promote (${type})`,
-    `# Target GCP Project: ${safeProject}`,
+    `# Target GCP Project: ${sanitizeCommentText(safeProject)}`,
     '# Strictly additive — existing cloud-only resources are never dropped.',
     '',
   ];
@@ -887,12 +933,14 @@ export function compilePromoteGcloudScript({
   } else if (type === 'FIRESTORE') {
     const rulesItem = toCreate.find((i) => i.kind === 'FIRESTORE_RULES' && i.rulesText);
     if (rulesItem) {
+      const rulesContent = String(rulesItem.rulesText).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const delim = pickSafeHeredocDelimiter('FIRESTORE_RULES_EOF', rulesContent);
       lines.push(
-        "cat <<'FIRESTORE_RULES_EOF' > firestore.rules",
-        String(rulesItem.rulesText).replace(/\r\n/g, '\n'),
-        'FIRESTORE_RULES_EOF',
+        `cat <<'${delim}' > firestore.rules`,
+        rulesContent,
+        delim,
         '',
-        `# Deploy ruleset to Cloud Firestore project ${safeProject}:`,
+        `# Deploy ruleset to Cloud Firestore project ${sanitizeCommentText(safeProject)}:`,
         `firebase deploy --only firestore:rules --project=${qProject}`
       );
     }
@@ -900,7 +948,7 @@ export function compilePromoteGcloudScript({
     if (cols.length > 0) {
       lines.push('', '# Discovered local Firestore collections (created automatically on first write):');
       for (const col of cols) {
-        lines.push(`#   ${col.name}`);
+        lines.push(`#   ${sanitizeCommentText(col.name)}`);
       }
     }
   } else if (type === 'DATASTORE') {
@@ -912,7 +960,7 @@ export function compilePromoteGcloudScript({
     );
     for (const item of toCreate) {
       if (item.kind === 'DATASTORE_KIND') {
-        lines.push(`#   - ${item.name}`);
+        lines.push(`#   - ${sanitizeCommentText(item.name)}`);
       }
     }
   } else if (type === 'ALLOYDB_OMNI') {
@@ -927,10 +975,12 @@ export function compilePromoteGcloudScript({
       ''
     );
     if (ddlItem?.ddl) {
+      const ddlContent = String(ddlItem.ddl).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const delim = pickSafeHeredocDelimiter('ALLOYDB_DDL_EOF', ddlContent);
       lines.push(
-        'psql -v ON_ERROR_STOP=1 -h "$ALLOYDB_HOST" -p "$ALLOYDB_PORT" -U "$ALLOYDB_USER" -d "$ALLOYDB_DB" <<\'ALLOYDB_DDL_EOF\'',
-        String(ddlItem.ddl).replace(/\r\n/g, '\n'),
-        'ALLOYDB_DDL_EOF'
+        `psql -v ON_ERROR_STOP=1 -h "$ALLOYDB_HOST" -p "$ALLOYDB_PORT" -U "$ALLOYDB_USER" -d "$ALLOYDB_DB" <<'${delim}'`,
+        ddlContent,
+        delim
       );
     } else {
       lines.push(
