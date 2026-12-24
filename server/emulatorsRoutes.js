@@ -24,6 +24,12 @@ import {
   extractReferencedTableNames,
   buildSpannerErrorHint,
 } from './lib/spannerSqlHelpers.js';
+import {
+  computeLocalToCloudDiff,
+  compilePromoteTerraform,
+  compilePromoteGcloudScript,
+  detectPermissiveFirestoreRules,
+} from './lib/emulatorPromoteEngine.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -5468,6 +5474,991 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
       return res.status(500).json({
         ok: false,
         error: err?.message || 'Failed to clone live Cloud schema into local emulator.',
+      });
+    }
+  });
+
+  // 8b. Local -> Cloud Promote Helpers (used by /promote/plan and /promote/apply)
+  const SAFE_TARGET_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/;
+
+  const sanitizeTargetId = (raw) => {
+    const cleaned = String(raw || '').trim();
+    if (!cleaned) return null;
+    if (cleaned === '(default)') return '(default)';
+    return SAFE_TARGET_ID_RE.test(cleaned) ? cleaned : null;
+  };
+
+  const inspectLocalEmulatorTopology = async ({
+    emulatorType,
+    projectId,
+    entry,
+    spec,
+    localInstanceId = null,
+    localDatabaseId = null,
+  }) => {
+    const port = entry.port || spec.defaultPort;
+    const restPort = emulatorType === 'SPANNER' ? entry.restPort || spec.defaultRestPort : null;
+    const targetPort = emulatorType === 'SPANNER' ? restPort : port;
+    const portProbe = await probeTcpPort(targetPort, '127.0.0.1', 700);
+
+    if (emulatorType === 'FIRESTORE') {
+      const rulesPath = path.join(EMULATOR_STATE_ROOT, `firestore-${projectId}`, 'firestore.rules');
+      let rulesText = String(entry.firestoreRulesText || '').trim();
+      if (!rulesText && fs.existsSync(rulesPath)) {
+        try {
+          rulesText = fs.readFileSync(rulesPath, 'utf8').trim();
+        } catch {
+          rulesText = '';
+        }
+      }
+      if (!portProbe.open && !rulesText) {
+        return {
+          ok: false,
+          status: 422,
+          error: `${spec.displayName} is not running on 127.0.0.1:${targetPort} and no local firestore.rules file is staged.`,
+        };
+      }
+      let collections = [];
+      if (portProbe.open) {
+        const fsBase = `http://127.0.0.1:${port}/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
+        try {
+          const colRes = await localHttp.post(
+            `${fsBase}:listCollectionIds`,
+            { pageSize: 100 },
+            { headers: { Authorization: 'Bearer owner' }, timeout: 4000 }
+          );
+          if (colRes.status >= 200 && colRes.status < 300) {
+            collections = colRes.data?.collectionIds || [];
+          }
+        } catch {
+          collections = [];
+        }
+      }
+      return {
+        ok: true,
+        topology: { rulesText, collections },
+        portOpen: portProbe.open,
+      };
+    }
+
+    if (!portProbe.open) {
+      return {
+        ok: false,
+        status: 422,
+        error: `${spec.displayName} is not running on 127.0.0.1:${targetPort}. Start the local emulator before planning or promoting to Cloud.`,
+      };
+    }
+
+    if (emulatorType === 'PUBSUB') {
+      const psBase = `http://127.0.0.1:${port}/v1/projects/${encodeURIComponent(projectId)}`;
+      const [topicsRes, subsRes] = await Promise.all([
+        localHttp.get(`${psBase}/topics`, { timeout: 4000 }),
+        localHttp.get(`${psBase}/subscriptions`, { timeout: 4000 }),
+      ]);
+      const topics =
+        topicsRes.status >= 200 && topicsRes.status < 300
+          ? (topicsRes.data?.topics || []).map((t) => ({
+              name: t.name,
+              shortName: extractShortId(t.name),
+            }))
+          : [];
+      const subscriptions =
+        subsRes.status >= 200 && subsRes.status < 300
+          ? (subsRes.data?.subscriptions || []).map((s) => ({
+              name: s.name,
+              shortName: extractShortId(s.name),
+              topic: s.topic || null,
+              topicShortName: extractShortId(s.topic),
+              ackDeadlineSeconds: s.ackDeadlineSeconds || 10,
+            }))
+          : [];
+      return { ok: true, topology: { topics, subscriptions }, portOpen: true };
+    }
+
+    if (emulatorType === 'SPANNER') {
+      const restBase = `http://127.0.0.1:${restPort}/v1`;
+      const instRes = await localHttp.get(
+        `${restBase}/projects/${encodeURIComponent(projectId)}/instances`,
+        { timeout: 4000 }
+      );
+      const instances =
+        instRes.status >= 200 && instRes.status < 300 ? instRes.data?.instances || [] : [];
+      if (instances.length === 0) {
+        return { ok: true, topology: { statements: [] }, portOpen: true };
+      }
+      const chosenInst =
+        (localInstanceId &&
+          instances.find((i) => extractShortId(i.name) === localInstanceId)) ||
+        instances[0];
+      const dbRes = await localHttp.get(`${restBase}/${chosenInst.name}/databases`, {
+        timeout: 4000,
+      });
+      const databases =
+        dbRes.status >= 200 && dbRes.status < 300 ? dbRes.data?.databases || [] : [];
+      if (databases.length === 0) {
+        return {
+          ok: true,
+          topology: { statements: [], localInstanceId: extractShortId(chosenInst.name) },
+          portOpen: true,
+        };
+      }
+      const chosenDb =
+        (localDatabaseId &&
+          databases.find((d) => extractShortId(d.name) === localDatabaseId)) ||
+        databases[0];
+      const ddlRes = await localHttp.get(`${restBase}/${chosenDb.name}/ddl`, { timeout: 4000 });
+      const statements =
+        ddlRes.status >= 200 && ddlRes.status < 300 ? ddlRes.data?.statements || [] : [];
+      return {
+        ok: true,
+        topology: {
+          statements,
+          localInstanceId: extractShortId(chosenInst.name),
+          localDatabaseId: extractShortId(chosenDb.name),
+        },
+        portOpen: true,
+      };
+    }
+
+    if (emulatorType === 'BIGTABLE') {
+      const cbtBin = await resolveCbtBinaryPath();
+      if (!cbtBin) {
+        return {
+          ok: false,
+          status: 422,
+          error:
+            'Official Google Cloud "cbt" CLI component is not installed. Install cbt to inspect local Bigtable tables.',
+        };
+      }
+      const btInstance = localInstanceId || 'local-bt';
+      const btEnv = { BIGTABLE_EMULATOR_HOST: `127.0.0.1:${port}` };
+      const baseArgs = [`-project=${projectId}`, `-instance=${btInstance}`];
+      const lsRes = await execFileSafe(cbtBin, [...baseArgs, 'ls'], 6000, btEnv);
+      const tableNames = lsRes.ok
+        ? lsRes.stdout
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean)
+        : [];
+      const tables = await Promise.all(
+        tableNames.map(async (tName) => {
+          const famRes = await execFileSafe(cbtBin, [...baseArgs, 'ls', tName], 5000, btEnv);
+          const columnFamilies = famRes.ok
+            ? famRes.stdout
+                .split(/\r?\n/)
+                .map((l) => l.trim().split(/\s+/)[0])
+                .filter((f) => f && !/^Family/i.test(f) && !/^-+$/.test(f))
+            : [];
+          return { tableName: tName, columnFamilies };
+        })
+      );
+      return { ok: true, topology: { tables, localInstanceId: btInstance }, portOpen: true };
+    }
+
+    if (emulatorType === 'DATASTORE') {
+      const dsBase = `http://127.0.0.1:${port}/v1/projects/${encodeURIComponent(projectId)}`;
+      let kinds = [];
+      try {
+        const kindRes = await localHttp.post(
+          `${dsBase}:runQuery`,
+          { query: { kind: [{ name: '__kind__' }], limit: 100 } },
+          { timeout: 4000 }
+        );
+        if (kindRes.status >= 200 && kindRes.status < 300) {
+          kinds = (kindRes.data?.batch?.entityResults || [])
+            .map((r) => r?.entity?.key?.path?.[0]?.name)
+            .filter((n) => n && !n.startsWith('__'));
+        }
+      } catch {
+        kinds = [];
+      }
+      return { ok: true, topology: { kinds }, portOpen: true };
+    }
+
+    // ALLOYDB_OMNI
+    const hostReadiness = await checkHostReadiness(false);
+    const dbName = localDatabaseId || 'postgres';
+    const pgEnv = {
+      PGPASSWORD: entry.omniPassword || 'localdevpass',
+      PGCONNECT_TIMEOUT: '4',
+    };
+    const basePgArgs = ['-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', dbName];
+    let tables = [];
+    let ddl = '';
+
+    if (hostReadiness.psqlInstalled) {
+      const tblRes = await execFileSafe(
+        'psql',
+        [
+          ...basePgArgs,
+          '-At',
+          '-F',
+          '.',
+          '-c',
+          "SELECT schemaname, tablename FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') ORDER BY 1, 2;",
+        ],
+        5000,
+        pgEnv
+      );
+      if (tblRes.ok) {
+        tables = tblRes.stdout
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+      }
+    }
+
+    const pgDumpBin = hostReadiness.nativePostgresBins?.pgDumpBin;
+    if (pgDumpBin) {
+      const dumpRes = await execFileSafe(
+        pgDumpBin,
+        [
+          '-h',
+          '127.0.0.1',
+          '-p',
+          String(port),
+          '-U',
+          'postgres',
+          '--schema-only',
+          '--no-owner',
+          '--no-privileges',
+          '-N',
+          'pg_catalog',
+          '-T',
+          'pgbench_*',
+          dbName,
+        ],
+        8000,
+        pgEnv
+      );
+      if (dumpRes.ok) {
+        ddl = dumpRes.stdout.trim();
+      }
+    }
+
+    return { ok: true, topology: { tables, ddl }, portOpen: true };
+  };
+
+  const inspectCloudEmulatorTopology = async ({
+    emulatorType,
+    projectId,
+    targetInstanceId = null,
+    targetDatabaseId = null,
+  }) => {
+    let token = null;
+    if (typeof getLocalOrMetadataAccessToken === 'function') {
+      try {
+        const authObj = await getLocalOrMetadataAccessToken();
+        token = authObj?.token || null;
+      } catch {
+        token = null;
+      }
+    }
+    if (!token) {
+      return {
+        topology: {},
+        cloudNote:
+          'No active Google Cloud OAuth token available; showing local topology as additive plan without live cloud diff.',
+      };
+    }
+
+    const headers = { Authorization: `Bearer ${token}` };
+    const formatApiErr = (err, label) => {
+      const status = err?.response?.status || 0;
+      const msg = err?.response?.data?.error?.message || err?.message || 'API error';
+      if (status === 403 && /has not been used|disabled/i.test(msg)) {
+        return `${label} API is not enabled in project "${projectId}" (HTTP 403); showing local topology as additive plan.`;
+      }
+      if (status === 403) {
+        return `${label} API returned HTTP 403 (permission denied); showing local topology as additive plan.`;
+      }
+      if (status === 404) {
+        return `${label} target resource not found in project "${projectId}" (HTTP 404).`;
+      }
+      return `${label} cloud inspection unavailable (${status ? `HTTP ${status}` : msg}); showing local topology as additive plan.`;
+    };
+
+    if (emulatorType === 'PUBSUB') {
+      try {
+        const [topicsRes, subsRes] = await Promise.all([
+          cloudHttp.get(
+            `https://pubsub.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/topics?pageSize=200`,
+            { headers }
+          ),
+          cloudHttp.get(
+            `https://pubsub.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/subscriptions?pageSize=200`,
+            { headers }
+          ),
+        ]);
+        return {
+          topology: {
+            topics: (topicsRes.data?.topics || []).map((t) => ({
+              name: t.name,
+              shortName: extractShortId(t.name),
+            })),
+            subscriptions: (subsRes.data?.subscriptions || []).map((s) => ({
+              name: s.name,
+              shortName: extractShortId(s.name),
+              topic: s.topic || null,
+              topicShortName: extractShortId(s.topic),
+              ackDeadlineSeconds: s.ackDeadlineSeconds || 10,
+            })),
+          },
+          cloudNote: null,
+        };
+      } catch (err) {
+        return { topology: { topics: [], subscriptions: [] }, cloudNote: formatApiErr(err, 'Cloud Pub/Sub') };
+      }
+    }
+
+    if (emulatorType === 'SPANNER') {
+      if (!targetInstanceId || !targetDatabaseId) {
+        try {
+          const instRes = await cloudHttp.get(
+            `https://spanner.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances?pageSize=50`,
+            { headers }
+          );
+          const names = (instRes.data?.instances || []).map((i) => extractShortId(i.name));
+          return {
+            topology: { statements: [] },
+            cloudNote:
+              names.length > 0
+                ? `Specify targetInstanceId & targetDatabaseId to diff live Spanner DDL. Available cloud instances: ${names.join(', ')}.`
+                : 'Specify targetInstanceId & targetDatabaseId to diff live Spanner DDL (0 cloud Spanner instances found).',
+          };
+        } catch (err) {
+          return { topology: { statements: [] }, cloudNote: formatApiErr(err, 'Cloud Spanner') };
+        }
+      }
+      try {
+        const ddlRes = await cloudHttp.get(
+          `https://spanner.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(targetInstanceId)}/databases/${encodeURIComponent(targetDatabaseId)}/ddl`,
+          { headers }
+        );
+        return {
+          topology: { statements: ddlRes.data?.statements || [] },
+          cloudNote: null,
+        };
+      } catch (err) {
+        return { topology: { statements: [] }, cloudNote: formatApiErr(err, 'Cloud Spanner') };
+      }
+    }
+
+    if (emulatorType === 'BIGTABLE') {
+      if (!targetInstanceId) {
+        try {
+          const instRes = await cloudHttp.get(
+            `https://bigtableadmin.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/instances`,
+            { headers }
+          );
+          const names = (instRes.data?.instances || []).map((i) => extractShortId(i.name));
+          return {
+            topology: { tables: [] },
+            cloudNote:
+              names.length > 0
+                ? `Specify targetInstanceId to diff live Bigtable tables. Available cloud instances: ${names.join(', ')}.`
+                : 'Specify targetInstanceId to diff live Bigtable tables (0 cloud Bigtable instances found).',
+          };
+        } catch (err) {
+          return { topology: { tables: [] }, cloudNote: formatApiErr(err, 'Cloud Bigtable') };
+        }
+      }
+      try {
+        const tblRes = await cloudHttp.get(
+          `https://bigtableadmin.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(targetInstanceId)}/tables?view=SCHEMA_VIEW`,
+          { headers }
+        );
+        const tables = (tblRes.data?.tables || []).map((t) => ({
+          tableName: extractShortId(t.name),
+          columnFamilies: Object.keys(t.columnFamilies || {}),
+        }));
+        return { topology: { tables }, cloudNote: null };
+      } catch (err) {
+        return { topology: { tables: [] }, cloudNote: formatApiErr(err, 'Cloud Bigtable') };
+      }
+    }
+
+    if (emulatorType === 'FIRESTORE') {
+      const notes = [];
+      let rulesText = '';
+      let collections = [];
+
+      try {
+        const relRes = await cloudHttp.get(
+          `https://firebaserules.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/releases/cloud.firestore`,
+          { headers }
+        );
+        const rulesetName = relRes.data?.rulesetName;
+        if (rulesetName) {
+          const rsRes = await cloudHttp.get(
+            `https://firebaserules.googleapis.com/v1/${rulesetName}`,
+            { headers }
+          );
+          rulesText = rsRes.data?.source?.files?.[0]?.content || '';
+        }
+      } catch (err) {
+        const st = err?.response?.status || 0;
+        if (st !== 404) {
+          notes.push(formatApiErr(err, 'Firebase Rules'));
+        }
+      }
+
+      try {
+        const colRes = await cloudHttp.post(
+          `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents:listCollectionIds`,
+          { pageSize: 100 },
+          { headers }
+        );
+        collections = colRes.data?.collectionIds || [];
+      } catch (err) {
+        notes.push(formatApiErr(err, 'Cloud Firestore'));
+      }
+
+      return {
+        topology: { rulesText, collections },
+        cloudNote: notes.length > 0 ? notes.join(' ') : null,
+      };
+    }
+
+    if (emulatorType === 'DATASTORE') {
+      try {
+        const kindRes = await cloudHttp.post(
+          `https://datastore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}:runQuery`,
+          { query: { kind: [{ name: '__kind__' }], limit: 100 } },
+          { headers }
+        );
+        const kinds = (kindRes.data?.batch?.entityResults || [])
+          .map((r) => r?.entity?.key?.path?.[0]?.name)
+          .filter((n) => n && !n.startsWith('__'));
+        return { topology: { kinds }, cloudNote: null };
+      } catch (err) {
+        return { topology: { kinds: [] }, cloudNote: formatApiErr(err, 'Cloud Datastore') };
+      }
+    }
+
+    // ALLOYDB_OMNI
+    try {
+      const clRes = await cloudHttp.get(
+        `https://alloydb.googleapis.com/v1beta/projects/${encodeURIComponent(projectId)}/locations/-/clusters`,
+        { headers }
+      );
+      const clusters = (clRes.data?.clusters || []).map((c) => extractShortId(c.name));
+      return {
+        topology: { tables: [], clusters },
+        cloudNote:
+          clusters.length > 0
+            ? `Discovered ${clusters.length} Cloud AlloyDB cluster(s): ${clusters.join(', ')}. Live PostgreSQL table inspection requires private VPC / AlloyDB Auth Proxy psql access; apply the generated psql script to migrate schema.`
+            : '0 Cloud AlloyDB clusters found in project. Use the generated Terraform HCL + psql migration script to provision and migrate schema.',
+      };
+    } catch (err) {
+      return { topology: { tables: [] }, cloudNote: formatApiErr(err, 'Cloud AlloyDB') };
+    }
+  };
+
+  // 8c. POST /api/project/:projectId/emulators/promote/plan (Read-Only Additive Plan)
+  app.post('/api/project/:projectId/emulators/promote/plan', async (req, res) => {
+    if (process.env.K_SERVICE) {
+      return res.status(403).json({
+        ok: false,
+        error: 'Local Emulators Promote routes are disabled on Cloud Run (localhost-only).',
+      });
+    }
+    try {
+      const projectId = sanitizeProjectId(req.params.projectId);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+      const emulatorType = normalizeEmulatorType(req.body?.emulatorType);
+      if (!emulatorType) {
+        return res.status(400).json({
+          ok: false,
+          error: `Unsupported emulatorType "${req.body?.emulatorType}".`,
+        });
+      }
+
+      const rawTargetInst = req.body?.targetInstanceId;
+      const rawTargetDb = req.body?.targetDatabaseId;
+      const targetInstanceId = rawTargetInst ? sanitizeTargetId(rawTargetInst) : null;
+      const targetDatabaseId = rawTargetDb ? sanitizeTargetId(rawTargetDb) : null;
+      if (rawTargetInst && !targetInstanceId) {
+        return res.status(400).json({ ok: false, error: 'Invalid targetInstanceId format.' });
+      }
+      if (rawTargetDb && !targetDatabaseId) {
+        return res.status(400).json({ ok: false, error: 'Invalid targetDatabaseId format.' });
+      }
+
+      const localInstanceId = req.body?.localInstanceId
+        ? sanitizeTargetId(req.body.localInstanceId)
+        : targetInstanceId;
+      const localDatabaseId = req.body?.localDatabaseId
+        ? sanitizeTargetId(req.body.localDatabaseId)
+        : targetDatabaseId;
+
+      const spec = EMULATOR_CATALOG[emulatorType];
+      const entry = managedRegistry.get(emulatorType);
+
+      const localRes = await inspectLocalEmulatorTopology({
+        emulatorType,
+        projectId,
+        entry,
+        spec,
+        localInstanceId,
+        localDatabaseId,
+      });
+      if (!localRes.ok) {
+        return res.status(localRes.status || 422).json({
+          ok: false,
+          emulatorType,
+          error: localRes.error,
+        });
+      }
+
+      const { topology: cloudTopology, cloudNote } = await inspectCloudEmulatorTopology({
+        emulatorType,
+        projectId,
+        targetInstanceId,
+        targetDatabaseId,
+      });
+
+      const diff = computeLocalToCloudDiff({
+        emulatorType,
+        projectId,
+        targetInstanceId,
+        targetDatabaseId,
+        localTopology: localRes.topology,
+        cloudTopology,
+      });
+
+      const terraformHcl = compilePromoteTerraform({
+        emulatorType,
+        projectId,
+        targetInstanceId,
+        targetDatabaseId,
+        diff,
+      });
+      const gcloudScript = compilePromoteGcloudScript({
+        emulatorType,
+        projectId,
+        targetInstanceId,
+        targetDatabaseId,
+        diff,
+      });
+
+      let canApplyLive = false;
+      if (emulatorType === 'PUBSUB') {
+        canApplyLive = true;
+      } else if (emulatorType === 'SPANNER') {
+        canApplyLive = Boolean(targetInstanceId && targetDatabaseId);
+      } else if (emulatorType === 'BIGTABLE') {
+        canApplyLive = Boolean(targetInstanceId);
+      } else if (emulatorType === 'FIRESTORE') {
+        canApplyLive = Boolean(localRes.topology?.rulesText);
+      }
+
+      return res.json({
+        ok: true,
+        emulatorType,
+        projectId,
+        targetInstanceId,
+        targetDatabaseId,
+        diff,
+        warnings: diff.warnings,
+        cloudNote,
+        terraformHcl,
+        gcloudScript,
+        canApplyLive,
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to compute Local -> Cloud promote plan.',
+      });
+    }
+  });
+
+  // 8d. POST /api/project/:projectId/emulators/promote/apply (Mutating, Strictly Additive)
+  app.post('/api/project/:projectId/emulators/promote/apply', async (req, res) => {
+    const startMs = Date.now();
+    if (process.env.K_SERVICE) {
+      return res.status(403).json({
+        ok: false,
+        error: 'Local Emulators Promote routes are disabled on Cloud Run (localhost-only).',
+      });
+    }
+    try {
+      const projectId = sanitizeProjectId(req.params.projectId);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+      const emulatorType = normalizeEmulatorType(req.body?.emulatorType);
+      if (!emulatorType) {
+        return res.status(400).json({
+          ok: false,
+          error: `Unsupported emulatorType "${req.body?.emulatorType}".`,
+        });
+      }
+
+      if (emulatorType === 'DATASTORE') {
+        return res.json({
+          ok: true,
+          emulatorType,
+          applied: [],
+          skipped: [],
+          errors: [],
+          note: 'Cloud Datastore Kinds are schema-on-write. Use the generated Terraform (.tf) or gcloud datastore indexes script from /promote/plan to promote indexes.',
+          durationMs: Date.now() - startMs,
+        });
+      }
+
+      if (emulatorType === 'ALLOYDB_OMNI') {
+        return res.json({
+          ok: true,
+          emulatorType,
+          applied: [],
+          skipped: [],
+          errors: [],
+          note: 'AlloyDB PostgreSQL schemas are applied over private VPC / AlloyDB Auth Proxy. Use the generated Terraform (.tf) and psql migration script from /promote/plan.',
+          durationMs: Date.now() - startMs,
+        });
+      }
+
+      const rawTargetInst = req.body?.targetInstanceId;
+      const rawTargetDb = req.body?.targetDatabaseId;
+      const targetInstanceId = rawTargetInst ? sanitizeTargetId(rawTargetInst) : null;
+      const targetDatabaseId = rawTargetDb ? sanitizeTargetId(rawTargetDb) : null;
+      if (rawTargetInst && !targetInstanceId) {
+        return res.status(400).json({ ok: false, error: 'Invalid targetInstanceId format.' });
+      }
+      if (rawTargetDb && !targetDatabaseId) {
+        return res.status(400).json({ ok: false, error: 'Invalid targetDatabaseId format.' });
+      }
+
+      if (emulatorType === 'SPANNER' && (!targetInstanceId || !targetDatabaseId)) {
+        return res.status(400).json({
+          ok: false,
+          emulatorType,
+          error: 'Both targetInstanceId and targetDatabaseId are required to apply Spanner DDL.',
+        });
+      }
+      if (emulatorType === 'BIGTABLE' && !targetInstanceId) {
+        return res.status(400).json({
+          ok: false,
+          emulatorType,
+          error: 'targetInstanceId is required to apply Bigtable tables and column families.',
+        });
+      }
+
+      const localInstanceId = req.body?.localInstanceId
+        ? sanitizeTargetId(req.body.localInstanceId)
+        : targetInstanceId;
+      const localDatabaseId = req.body?.localDatabaseId
+        ? sanitizeTargetId(req.body.localDatabaseId)
+        : targetDatabaseId;
+
+      const spec = EMULATOR_CATALOG[emulatorType];
+      const entry = managedRegistry.get(emulatorType);
+
+      const localRes = await inspectLocalEmulatorTopology({
+        emulatorType,
+        projectId,
+        entry,
+        spec,
+        localInstanceId,
+        localDatabaseId,
+      });
+      if (!localRes.ok) {
+        return res.status(localRes.status || 422).json({
+          ok: false,
+          emulatorType,
+          error: localRes.error,
+        });
+      }
+
+      // Firestore permissive-rules guardrail before acquiring token / mutating cloud
+      if (emulatorType === 'FIRESTORE') {
+        const rulesText = String(localRes.topology?.rulesText || '').trim();
+        if (rulesText) {
+          const permissive = detectPermissiveFirestoreRules(rulesText);
+          if (permissive.isPermissive && req.body?.allowPermissiveRules !== true) {
+            return res.status(400).json({
+              ok: false,
+              emulatorType,
+              blockedByGuardrail: true,
+              error: `Refused to deploy permissive Firestore rules (${permissive.reasons.join(' ')}). Pass allowPermissiveRules: true to explicitly override.`,
+            });
+          }
+        }
+      }
+
+      let token = null;
+      if (typeof getLocalOrMetadataAccessToken === 'function') {
+        try {
+          const authObj = await getLocalOrMetadataAccessToken();
+          token = authObj?.token || null;
+        } catch {
+          token = null;
+        }
+      }
+      if (!token) {
+        return res.status(401).json({
+          ok: false,
+          emulatorType,
+          error: 'No active Google Cloud OAuth token available to apply changes to Cloud.',
+        });
+      }
+
+      const headers = { Authorization: `Bearer ${token}` };
+      const { topology: cloudTopology } = await inspectCloudEmulatorTopology({
+        emulatorType,
+        projectId,
+        targetInstanceId,
+        targetDatabaseId,
+      });
+
+      const diff = computeLocalToCloudDiff({
+        emulatorType,
+        projectId,
+        targetInstanceId,
+        targetDatabaseId,
+        localTopology: localRes.topology,
+        cloudTopology,
+      });
+
+      const applied = [];
+      const skipped = [];
+      const errors = [];
+
+      if (emulatorType === 'PUBSUB') {
+        const topicsToCreate = diff.toCreate.filter((i) => i.kind === 'PUBSUB_TOPIC');
+        const subsToCreate = diff.toCreate.filter((i) => i.kind === 'PUBSUB_SUBSCRIPTION');
+
+        for (const t of topicsToCreate) {
+          try {
+            await cloudHttp.put(
+              `https://pubsub.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/topics/${encodeURIComponent(t.name)}`,
+              {},
+              { headers }
+            );
+            applied.push({ kind: 'PUBSUB_TOPIC', name: t.name });
+          } catch (err) {
+            if (err?.response?.status === 409) {
+              skipped.push({ kind: 'PUBSUB_TOPIC', name: t.name, reason: 'Already exists (409)' });
+            } else {
+              errors.push({
+                kind: 'PUBSUB_TOPIC',
+                name: t.name,
+                error: err?.response?.data?.error?.message || err?.message || 'Failed to create topic',
+              });
+            }
+          }
+        }
+
+        for (const s of subsToCreate) {
+          try {
+            await cloudHttp.put(
+              `https://pubsub.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/subscriptions/${encodeURIComponent(s.name)}`,
+              {
+                topic: `projects/${projectId}/topics/${s.topicShortName}`,
+                ackDeadlineSeconds: Number(s.ackDeadlineSeconds) || 10,
+              },
+              { headers }
+            );
+            applied.push({
+              kind: 'PUBSUB_SUBSCRIPTION',
+              name: s.name,
+              topic: s.topicShortName,
+            });
+          } catch (err) {
+            if (err?.response?.status === 409) {
+              skipped.push({
+                kind: 'PUBSUB_SUBSCRIPTION',
+                name: s.name,
+                reason: 'Already exists (409)',
+              });
+            } else {
+              errors.push({
+                kind: 'PUBSUB_SUBSCRIPTION',
+                name: s.name,
+                error:
+                  err?.response?.data?.error?.message ||
+                  err?.message ||
+                  'Failed to create subscription',
+              });
+            }
+          }
+        }
+      } else if (emulatorType === 'SPANNER') {
+        const ddlItems = diff.toCreate.filter((i) => i.kind === 'SPANNER_DDL' && i.statement);
+        if (ddlItems.length === 0) {
+          skipped.push({
+            kind: 'SPANNER_DDL',
+            name: `${targetInstanceId}/${targetDatabaseId}`,
+            reason: 'No new DDL statements to apply.',
+          });
+        } else {
+          try {
+            const ddlRes = await cloudHttp.patch(
+              `https://spanner.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(targetInstanceId)}/databases/${encodeURIComponent(targetDatabaseId)}/ddl`,
+              { statements: ddlItems.map((i) => i.statement) },
+              { headers }
+            );
+            const operationName = ddlRes.data?.name || null;
+            for (const item of ddlItems) {
+              applied.push({
+                kind: 'SPANNER_DDL',
+                name: item.name,
+                operationName,
+              });
+            }
+          } catch (err) {
+            errors.push({
+              kind: 'SPANNER_DDL',
+              name: `${targetInstanceId}/${targetDatabaseId}`,
+              error: err?.response?.data?.error?.message || err?.message || 'Spanner DDL patch failed',
+            });
+          }
+        }
+      } else if (emulatorType === 'BIGTABLE') {
+        const tablesToCreate = diff.toCreate.filter((i) => i.kind === 'BIGTABLE_TABLE');
+        const familiesToCreate = diff.toCreate.filter((i) => i.kind === 'BIGTABLE_COLUMN_FAMILY');
+
+        for (const tbl of tablesToCreate) {
+          const columnFamilies = {};
+          for (const fam of tbl.columnFamilies || []) {
+            columnFamilies[fam] = {};
+          }
+          try {
+            await cloudHttp.post(
+              `https://bigtableadmin.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(targetInstanceId)}/tables`,
+              {
+                tableId: tbl.tableName,
+                table: { columnFamilies },
+              },
+              { headers }
+            );
+            applied.push({
+              kind: 'BIGTABLE_TABLE',
+              name: tbl.tableName,
+              columnFamilies: tbl.columnFamilies || [],
+            });
+          } catch (err) {
+            if (err?.response?.status === 409) {
+              skipped.push({
+                kind: 'BIGTABLE_TABLE',
+                name: tbl.tableName,
+                reason: 'Already exists (409)',
+              });
+            } else {
+              errors.push({
+                kind: 'BIGTABLE_TABLE',
+                name: tbl.tableName,
+                error:
+                  err?.response?.data?.error?.message || err?.message || 'Failed to create table',
+              });
+            }
+          }
+        }
+
+        for (const fam of familiesToCreate) {
+          try {
+            await cloudHttp.post(
+              `https://bigtableadmin.googleapis.com/v2/projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(targetInstanceId)}/tables/${encodeURIComponent(fam.tableName)}:modifyColumnFamilies`,
+              {
+                modifications: [{ id: fam.columnFamily, create: {} }],
+              },
+              { headers }
+            );
+            applied.push({
+              kind: 'BIGTABLE_COLUMN_FAMILY',
+              name: fam.name,
+            });
+          } catch (err) {
+            if (err?.response?.status === 409) {
+              skipped.push({
+                kind: 'BIGTABLE_COLUMN_FAMILY',
+                name: fam.name,
+                reason: 'Already exists (409)',
+              });
+            } else {
+              errors.push({
+                kind: 'BIGTABLE_COLUMN_FAMILY',
+                name: fam.name,
+                error:
+                  err?.response?.data?.error?.message ||
+                  err?.message ||
+                  'Failed to add column family',
+              });
+            }
+          }
+        }
+      } else if (emulatorType === 'FIRESTORE') {
+        const rulesText = String(localRes.topology?.rulesText || '').trim();
+        if (!rulesText) {
+          skipped.push({
+            kind: 'FIRESTORE_RULES',
+            name: 'firestore.rules',
+            reason: 'No local firestore.rules staged.',
+          });
+        } else {
+          try {
+            const createRs = await cloudHttp.post(
+              `https://firebaserules.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/rulesets`,
+              {
+                source: {
+                  files: [{ name: 'firestore.rules', content: rulesText }],
+                },
+              },
+              { headers }
+            );
+            const rulesetName = createRs.data?.name;
+            const releaseName = `projects/${projectId}/releases/cloud.firestore`;
+            try {
+              await cloudHttp.patch(
+                `https://firebaserules.googleapis.com/v1/${releaseName}`,
+                { release: { name: releaseName, rulesetName } },
+                { headers }
+              );
+            } catch (relErr) {
+              if (relErr?.response?.status === 404) {
+                await cloudHttp.post(
+                  `https://firebaserules.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/releases`,
+                  { name: releaseName, rulesetName },
+                  { headers }
+                );
+              } else {
+                throw relErr;
+              }
+            }
+            applied.push({
+              kind: 'FIRESTORE_RULES',
+              name: 'cloud.firestore',
+              rulesetName,
+            });
+          } catch (err) {
+            errors.push({
+              kind: 'FIRESTORE_RULES',
+              name: 'cloud.firestore',
+              error:
+                err?.response?.data?.error?.message ||
+                err?.message ||
+                'Failed to deploy Firestore ruleset',
+            });
+          }
+        }
+      }
+
+      return res.json({
+        ok: true,
+        emulatorType,
+        applied,
+        skipped,
+        errors,
+        durationMs: Date.now() - startMs,
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to apply Local -> Cloud promote.',
       });
     }
   });
