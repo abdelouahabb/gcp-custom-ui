@@ -316,6 +316,7 @@ export function registerGcloudSdk596Routes(app) {
               // Skip this rule-definition file and static docs/studio examples
               if (
                 full.endsWith('gcloudSdk596Routes.js') ||
+                full.endsWith('gcloudReleaseNotes.js') ||
                 full.endsWith('Sdk596FrontierPanels.jsx') ||
                 full.endsWith('GcloudAlphaBetaStudio.jsx') ||
                 full.endsWith('InteractiveDocsGuide.jsx') ||
