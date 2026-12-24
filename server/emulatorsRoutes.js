@@ -21,6 +21,7 @@ import {
   extractSpannerError,
   splitSqlStatements,
   classifySpannerStatement,
+  extractReferencedTableNames,
   buildSpannerErrorHint,
 } from './lib/spannerSqlHelpers.js';
 
@@ -4189,19 +4190,50 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             detectedDialect = String(dbMetaRes.data.databaseDialect);
           }
 
-          const sendSpannerErr = (httpRes, fallbackMsg, failedSql) => {
+          const sendSpannerErr = async (httpRes, fallbackMsg, failedSql, openSessionName = null) => {
             const parsed = extractSpannerError(httpRes, fallbackMsg);
+            let finalMessage = parsed.message;
+            let existingTables = null;
+            let missingTables = null;
+
+            // Work around cloud-spanner-emulator gateway_main gRPC 13 "failed to marshal error message"
+            // by probing INFORMATION_SCHEMA.TABLES to detect missing tables immediately.
+            if (openSessionName && /failed to marshal error message/i.test(parsed.message)) {
+              const referenced = extractReferencedTableNames(failedSql || sql);
+              if (referenced.length > 0) {
+                const probeSql =
+                  detectedDialect === 'POSTGRESQL'
+                    ? `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`
+                    : `SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '' AND TABLE_TYPE = 'BASE TABLE'`;
+                const probeRes = await localHttp
+                  .post(`${restBase}/${openSessionName}:executeSql`, { sql: probeSql })
+                  .catch(() => null);
+                if (probeRes?.status === 200 && Array.isArray(probeRes.data?.rows)) {
+                  existingTables = probeRes.data.rows
+                    .map((r) => String(r?.[0] || ''))
+                    .filter(Boolean);
+                  const existingLower = new Set(existingTables.map((t) => t.toLowerCase()));
+                  missingTables = referenced.filter((t) => !existingLower.has(t.toLowerCase()));
+                  if (missingTables.length > 0) {
+                    finalMessage = `Table not found: ${missingTables.join(', ')} does not exist in "${instanceId}/${databaseId}".`;
+                  }
+                }
+              }
+            }
+
             const hint = buildSpannerErrorHint({
-              message: parsed.message,
+              message: finalMessage,
               sql: failedSql || sql,
               databaseDialect: detectedDialect,
               instanceId,
               databaseId,
               httpStatus: parsed.httpStatus,
+              existingTables,
+              missingTables,
             });
             return res.status(422).json({
               ok: false,
-              error: parsed.message,
+              error: finalMessage,
               hint: hint || undefined,
               grpcCode: parsed.grpcCode,
               httpStatus: parsed.httpStatus,
@@ -4301,20 +4333,22 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                   transaction: { id: txId },
                 });
                 if (execRes.status >= 400 || execRes.data?.error) {
-                  return sendSpannerErr(
+                  return await sendSpannerErr(
                     execRes,
                     `Spanner DML failed (HTTP ${execRes.status}).`,
-                    stmt
+                    stmt,
+                    sessionName
                   );
                 }
                 const commitRes = await localHttp.post(`${restBase}/${sessionName}:commit`, {
                   transactionId: txId,
                 });
                 if (commitRes.status >= 400 || commitRes.data?.error) {
-                  return sendSpannerErr(
+                  return await sendSpannerErr(
                     commitRes,
                     `Spanner DML commit failed (HTTP ${commitRes.status}).`,
-                    stmt
+                    stmt,
+                    sessionName
                   );
                 }
                 totalDmlRows += Number(execRes.data?.stats?.rowCountExact || 0);
@@ -4324,10 +4358,11 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                   sql: stmt,
                 });
                 if (qRes.status >= 400 || qRes.data?.error) {
-                  return sendSpannerErr(
+                  return await sendSpannerErr(
                     qRes,
                     `Spanner SQL failed (HTTP ${qRes.status}).`,
-                    stmt
+                    stmt,
+                    sessionName
                   );
                 }
                 const fields = qRes.data?.metadata?.rowType?.fields || [];

@@ -5,6 +5,7 @@ import {
   stripLeadingSqlComments,
   splitSqlStatements,
   classifySpannerStatement,
+  extractReferencedTableNames,
   buildSpannerErrorHint,
 } from '../../server/lib/spannerSqlHelpers.js';
 
@@ -97,5 +98,27 @@ describe('Spanner SQL Helpers', () => {
     });
     assert.match(marshalHint, /duplicate primary key/i);
     assert.match(marshalHint, /INSERT OR UPDATE/i);
+
+    const missingTableHint = buildSpannerErrorHint({
+      message: 'Table not found: FinAccount does not exist in "empty-inst/empty-db".',
+      sql: "INSERT OR UPDATE INTO FinAccount (id, owner) VALUES (1, 'Vault')",
+      databaseDialect: 'GOOGLE_STANDARD_SQL',
+      instanceId: 'empty-inst',
+      databaseId: 'empty-db',
+      existingTables: [],
+      missingTables: ['FinAccount'],
+    });
+    assert.match(missingTableHint, /Table\(s\) not found/);
+    assert.match(missingTableHint, /FinAccount/);
+    assert.match(missingTableHint, /1\. Graph Tables DDL/);
+
+    assert.deepEqual(
+      extractReferencedTableNames("INSERT OR UPDATE INTO FinAccount (id) VALUES (1)"),
+      ['FinAccount']
+    );
+    assert.deepEqual(
+      extractReferencedTableNames('SELECT * FROM FinAccount JOIN FinTransfer USING (id)'),
+      ['FinAccount', 'FinTransfer']
+    );
   });
 });

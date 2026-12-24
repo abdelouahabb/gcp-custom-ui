@@ -208,6 +208,24 @@ export function classifySpannerStatement(stmt) {
 }
 
 /**
+ * Extracts table names referenced in FROM, JOIN, INSERT INTO, UPDATE, or DELETE FROM clauses.
+ */
+export function extractReferencedTableNames(sql) {
+  const cleaned = stripLeadingSqlComments(sql);
+  const found = new Set();
+  const re =
+    /\b(?:FROM|JOIN|INSERT\s+(?:OR\s+(?:UPDATE|IGNORE)\s+)?INTO|UPDATE|DELETE\s+FROM)\s+[`"]?([a-zA-Z_][a-zA-Z0-9_]*)[`"]?/gi;
+  let m;
+  while ((m = re.exec(cleaned)) !== null) {
+    const name = m[1];
+    if (name && !/^(SELECT|VALUES|SET|WHERE|INFORMATION_SCHEMA)$/i.test(name)) {
+      found.add(name);
+    }
+  }
+  return Array.from(found);
+}
+
+/**
  * Produces an actionable, dialect-aware troubleshooting hint for common Spanner Emulator errors.
  */
 export function buildSpannerErrorHint({
@@ -217,20 +235,31 @@ export function buildSpannerErrorHint({
   instanceId = 'local-instance',
   databaseId = 'local-db',
   httpStatus = null,
+  existingTables = null,
+  missingTables = null,
 } = {}) {
   const msg = String(message || '');
   const stmt = String(sql || '');
   const dialect = String(databaseDialect || '').toUpperCase();
+
+  if (Array.isArray(missingTables) && missingTables.length > 0) {
+    const avail =
+      Array.isArray(existingTables) && existingTables.length > 0
+        ? existingTables.join(', ')
+        : '(none — database is empty)';
+    return `Table(s) not found in "${instanceId}/${databaseId}": ${missingTables.join(', ')}. Existing tables: ${avail}. Run "1. Graph Tables DDL" (or CREATE TABLE ...) first before inserting or querying rows.`;
+  }
 
   if (/instance not found|database not found/i.test(msg) || httpStatus === 404) {
     return `Local database "${instanceId}/${databaseId}" does not exist yet. Click "Bootstrap Local Instance & DB" first, or pick an existing database chip on the left.`;
   }
 
   if (/failed to marshal error message/i.test(msg)) {
-    if (/^\s*INSERT\b/i.test(stripLeadingSqlComments(stmt))) {
-      return 'Spanner Emulator REST gateway quirk (gRPC 13): usually caused by a duplicate primary key or foreign-key/constraint violation whose gRPC error detail cannot be JSON-marshaled by gateway_main. Use "INSERT OR UPDATE INTO ..." / "INSERT OR IGNORE INTO ..." (GoogleSQL), "ON CONFLICT DO NOTHING" (PostgreSQL), or insert a new primary key.';
+    const head = stripLeadingSqlComments(stmt);
+    if (/^INSERT\b/i.test(head) && !/^INSERT\s+OR\s+(?:UPDATE|IGNORE)\b/i.test(head)) {
+      return 'Spanner Emulator REST gateway quirk (gRPC 13): usually caused by a duplicate primary key, missing column, or foreign-key/constraint violation whose gRPC error detail cannot be JSON-marshaled by gateway_main. Use "INSERT OR UPDATE INTO ..." (GoogleSQL) or "ON CONFLICT DO NOTHING" (PostgreSQL), and verify column names/types in the Schema Explorer.';
     }
-    return 'Spanner Emulator REST gateway quirk (gRPC 13): the emulator rejected this statement (typically a duplicate primary key, foreign-key violation, or unsupported constraint) and gateway_main failed to JSON-marshal the gRPC detail.';
+    return 'Spanner Emulator REST gateway quirk (gRPC 13): the emulator rejected this statement (typically a missing column, type mismatch, foreign-key violation, or syntax error) and gateway_main failed to JSON-marshal the gRPC error detail. Check column names and types in the Schema Explorer on the left.';
   }
 
   if (/duplicate name in schema|already exists/i.test(msg)) {
