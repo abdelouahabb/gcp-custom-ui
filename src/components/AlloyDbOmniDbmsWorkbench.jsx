@@ -764,6 +764,7 @@ export default function AlloyDbOmniDbmsWorkbench({
               <button
                 type="button"
                 onClick={() => setShowConnSettings((v) => !v)}
+                data-feature-id="EMU_OMNI_TOGGLE_CONN"
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                   showConnSettings
                     ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
@@ -908,6 +909,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                           onClick={() =>
                             setExpandedTables((prev) => ({ ...prev, [t.key]: !prev[t.key] }))
                           }
+                          data-feature-id="EMU_DBMS_PREVIEW_TABLE"
                           className="flex items-center gap-1.5 text-left min-w-0 flex-1 cursor-pointer"
                         >
                           {isOpen ? (
@@ -934,6 +936,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                             type="button"
                             onClick={() => handlePreviewTable(t.schema, t.name)}
                             disabled={!running || !psqlInstalled || busy === 'EXECUTE_PSQL'}
+                            data-feature-id="EMU_DBMS_PREVIEW_TABLE"
                             title={`Preview SELECT * FROM ${t.key} LIMIT 50`}
                             className="p-1 rounded hover:bg-amber-500/15 text-zinc-600 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
                           >
@@ -943,6 +946,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                             type="button"
                             onClick={() => handleExplainTable(t.schema, t.name)}
                             disabled={!running || !psqlInstalled || busy === 'EXECUTE_PSQL'}
+                            data-feature-id="EMU_OMNI_EXPLAIN_TABLE"
                             title={`EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM ${t.key} LIMIT 50`}
                             className="p-1 rounded hover:bg-amber-500/15 text-zinc-600 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
                           >
@@ -1188,6 +1192,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                   setSqlError(null);
                 }}
                 disabled={!sql}
+                data-feature-id="EMU_DBMS_CLEAR_EDITOR"
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -1231,10 +1236,10 @@ export default function AlloyDbOmniDbmsWorkbench({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1">
                 {[
-                  { id: 'RESULTS', label: 'Results', icon: Table2 },
-                  { id: 'RAW_PSQL', label: 'Raw psql', icon: Terminal },
-                  { id: 'BENCH_DUMP', label: 'pgbench / Dump', icon: Gauge },
-                  { id: 'HISTORY', label: `History (${history.length})`, icon: History },
+                  { id: 'RESULTS', label: 'Results', icon: Table2, featureId: 'EMU_DBMS_TAB_RESULTS' },
+                  { id: 'RAW_PSQL', label: 'Raw psql', icon: Terminal, featureId: 'EMU_OMNI_TAB_RAW_PSQL' },
+                  { id: 'BENCH_DUMP', label: 'pgbench / Dump', icon: Gauge, featureId: 'EMU_OMNI_TAB_PGBENCH' },
+                  { id: 'HISTORY', label: `History (${history.length})`, icon: History, featureId: 'EMU_DBMS_TAB_HISTORY' },
                 ].map((t) => {
                   const TabIcon = t.icon;
                   const active = consoleTab === t.id;
@@ -1243,6 +1248,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                       key={t.id}
                       type="button"
                       onClick={() => setConsoleTab(t.id)}
+                      data-feature-id={t.featureId}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
                         active
                           ? 'border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300 font-semibold'
@@ -1276,6 +1282,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                             'Copied JSON rows to clipboard.'
                           )
                         }
+                        data-feature-id="EMU_DBMS_COPY_JSON"
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         <Copy className="w-3 h-3" />
@@ -1284,6 +1291,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                       <button
                         type="button"
                         onClick={handleDownloadCsv}
+                        data-feature-id="EMU_DBMS_EXPORT_CSV"
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                       >
                         <Download className="w-3 h-3" />
@@ -1343,6 +1351,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                             <button
                               type="button"
                               onClick={() => handlePreviewTable(sName, tName)}
+                              data-feature-id="EMU_DBMS_PREVIEW_TABLE"
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-emerald-400 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 cursor-pointer"
                             >
                               <Eye className="w-3 h-3" />
@@ -1351,6 +1360,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                             <button
                               type="button"
                               onClick={() => handleExplainTable(sName, tName)}
+                              data-feature-id="EMU_OMNI_EXPLAIN_TABLE"
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
                             >
                               <Zap className="w-3 h-3 text-amber-500" />
@@ -1362,6 +1372,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                       <button
                         type="button"
                         onClick={() => setConsoleTab('RAW_PSQL')}
+                        data-feature-id="EMU_OMNI_TAB_RAW_PSQL"
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
                       >
                         <Terminal className="w-3 h-3" />
@@ -1481,6 +1492,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                     onClick={() =>
                       copyText('omni-raw-psql', rawPsqlOutput, 'Copied raw psql output.')
                     }
+                    data-feature-id="EMU_DBMS_COPY_SNIPPET"
                     className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                   >
                     {copiedKey === 'omni-raw-psql' ? (
@@ -1518,6 +1530,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                             'Copied pgbench report.'
                           )
                         }
+                        data-feature-id="EMU_DBMS_COPY_SNIPPET"
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
                       >
                         <Copy className="w-3 h-3" />
@@ -1582,6 +1595,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                           setSql(pgDumpText);
                           if (toast) toast('Loaded pg_dump DDL into SQL editor.');
                         }}
+                        data-feature-id="EMU_DBMS_HISTORY_LOAD"
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                       >
                         <Terminal className="w-3 h-3" />
@@ -1607,6 +1621,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                         type="button"
                         disabled={!pgDumpText}
                         onClick={handleDownloadDump}
+                        data-feature-id="EMU_OMNI_DOWNLOAD_DUMP"
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                       >
                         <Download className="w-3 h-3" />
@@ -1654,6 +1669,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                               setSql(h.sql);
                               setConsoleTab('RESULTS');
                             }}
+                            data-feature-id="EMU_DBMS_HISTORY_LOAD"
                             className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                           >
                             Load
@@ -1665,6 +1681,7 @@ export default function AlloyDbOmniDbmsWorkbench({
                               setSql(h.sql);
                               executeSqlText(h.sql);
                             }}
+                            data-feature-id="EMU_DBMS_HISTORY_RERUN"
                             className="px-2 py-0.5 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
                           >
                             Re-run

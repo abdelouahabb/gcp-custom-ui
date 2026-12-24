@@ -781,6 +781,7 @@ export default function BigtableDbmsWorkbench({
               <button
                 type="button"
                 onClick={() => handleCopy(gcloudInstallCmd, 'gcloud install command', 'cbt-gcloud')}
+                data-feature-id="EMU_BT_COPY_GCLOUD_CBT"
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer shrink-0"
               >
                 {isCopied('cbt-gcloud') ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
@@ -797,6 +798,7 @@ export default function BigtableDbmsWorkbench({
               <button
                 type="button"
                 onClick={() => handleCopy(aptFallbackCmd, 'apt install command', 'cbt-apt')}
+                data-feature-id="EMU_BT_COPY_APT_CBT"
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer shrink-0"
               >
                 {isCopied('cbt-apt') ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
@@ -820,6 +822,7 @@ export default function BigtableDbmsWorkbench({
               <button
                 type="button"
                 onClick={() => setShowCreateTable((v) => !v)}
+                data-feature-id="EMU_BT_TOGGLE_CREATE_TABLE"
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                   showCreateTable
                     ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
@@ -959,6 +962,7 @@ export default function BigtableDbmsWorkbench({
                         <button
                           type="button"
                           onClick={() => handleStageWrite(t)}
+                          data-feature-id="EMU_BT_STAGE_WRITE"
                           className="flex items-center gap-1.5 min-w-0 text-left cursor-pointer"
                         >
                           <Table2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
@@ -995,6 +999,7 @@ export default function BigtableDbmsWorkbench({
                                   : `cf${(t.columnFamilies || []).length + 1}`
                               );
                             }}
+                            data-feature-id="EMU_BT_ADD_FAMILY_TOGGLE"
                             className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
@@ -1016,6 +1021,7 @@ export default function BigtableDbmsWorkbench({
                                   setWriteTable(t.tableName);
                                   setWriteFamily(fam);
                                 }}
+                                data-feature-id="EMU_BT_SELECT_FAMILY"
                                 title={`Select column family ${fam}`}
                                 className="cursor-pointer"
                               >
@@ -1052,6 +1058,7 @@ export default function BigtableDbmsWorkbench({
                                 !familyDraft.trim() ||
                                 busy === 'CREATE_FAMILY'
                               }
+                              data-feature-id="EMU_BT_ADD_FAMILY_SUBMIT"
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer shrink-0"
                             >
                               {busy === 'CREATE_FAMILY' ? (
@@ -1084,6 +1091,7 @@ export default function BigtableDbmsWorkbench({
                         <button
                           type="button"
                           onClick={() => handleStageWrite(t)}
+                          data-feature-id="EMU_BT_STAGE_WRITE"
                           className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-amber-500 cursor-pointer"
                         >
                           <Plus className="w-3 h-3" />
@@ -1130,6 +1138,7 @@ export default function BigtableDbmsWorkbench({
                   setCellValue(preset.value);
                   setActionError(null);
                 }}
+                data-feature-id="EMU_BT_PRESET"
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:border-amber-500 hover:bg-amber-500/10 cursor-pointer transition-colors"
               >
                 {preset.label}
@@ -1294,6 +1303,7 @@ export default function BigtableDbmsWorkbench({
                   <button
                     type="button"
                     onClick={() => setCompletion(null)}
+                    data-feature-id="EMU_DBMS_CLEAR_EDITOR"
                     className="text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
                   >
                     Dismiss
@@ -1307,6 +1317,7 @@ export default function BigtableDbmsWorkbench({
                     type="button"
                     onClick={() => executeReadRows(completion.tableName)}
                     disabled={!running || !cbtInstalled || busy === 'READ_ROWS'}
+                    data-feature-id="EMU_BTN_BT_SCAN_TABLE"
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-emerald-400 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 cursor-pointer"
                   >
                     <Eye className="w-3 h-3" />
@@ -1315,6 +1326,7 @@ export default function BigtableDbmsWorkbench({
                   <button
                     type="button"
                     onClick={handleStageNextRowKey}
+                    data-feature-id="EMU_BT_STAGE_WRITE"
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
@@ -1340,6 +1352,7 @@ export default function BigtableDbmsWorkbench({
                 <button
                   type="button"
                   onClick={() => setActionError(null)}
+                  data-feature-id="EMU_DBMS_CLEAR_EDITOR"
                   className="text-red-600 dark:text-red-300 hover:underline cursor-pointer"
                 >
                   Dismiss
@@ -1362,9 +1375,9 @@ export default function BigtableDbmsWorkbench({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1">
                 {[
-                  { id: 'GRID', label: 'Wide-Column Grid', icon: Table2 },
-                  { id: 'RAW', label: 'Raw cbt / JSON', icon: Code2 },
-                  { id: 'HISTORY', label: `History (${history.length})`, icon: History },
+                  { id: 'GRID', label: 'Wide-Column Grid', icon: Table2, featureId: 'EMU_DBMS_TAB_RESULTS' },
+                  { id: 'RAW', label: 'Raw cbt / JSON', icon: Code2, featureId: 'EMU_DBMS_TAB_JSON' },
+                  { id: 'HISTORY', label: `History (${history.length})`, icon: History, featureId: 'EMU_DBMS_TAB_HISTORY' },
                 ].map((t) => {
                   const TabIcon = t.icon;
                   const active = consoleTab === t.id;
@@ -1373,6 +1386,7 @@ export default function BigtableDbmsWorkbench({
                       key={t.id}
                       type="button"
                       onClick={() => setConsoleTab(t.id)}
+                      data-feature-id={t.featureId}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
                         active
                           ? 'border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300 font-semibold'
@@ -1400,6 +1414,7 @@ export default function BigtableDbmsWorkbench({
                     onClick={() =>
                       handleCopy(JSON.stringify(scanData.rows || [], null, 2), 'JSON rows', 'bt-json')
                     }
+                    data-feature-id="EMU_DBMS_COPY_JSON"
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
@@ -1409,6 +1424,7 @@ export default function BigtableDbmsWorkbench({
                     type="button"
                     disabled={displayedGridRows.length === 0}
                     onClick={handleDownloadCsv}
+                    data-feature-id="EMU_DBMS_EXPORT_CSV"
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 disabled:opacity-40 cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
@@ -1470,6 +1486,7 @@ export default function BigtableDbmsWorkbench({
                                 setReadPrefix('');
                                 executeReadRows(scanData.tableName, '', scanCount);
                               }}
+                              data-feature-id="EMU_BTN_BT_READ_ROWS"
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
                             >
                               Clear Prefix &amp; Rescan
@@ -1479,6 +1496,7 @@ export default function BigtableDbmsWorkbench({
                             type="button"
                             onClick={() => executePutCell()}
                             disabled={!running || !cbtInstalled || busy === 'PUT_CELL'}
+                            data-feature-id="EMU_BTN_BT_PUT_CELL"
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
                           >
                             <Send className="w-3 h-3" />
@@ -1588,6 +1606,7 @@ export default function BigtableDbmsWorkbench({
                       onClick={() =>
                         handleCopy(scanData?.rawStdout || '', 'raw cbt stdout', 'bt-raw')
                       }
+                      data-feature-id="EMU_DBMS_COPY_SNIPPET"
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
@@ -1612,6 +1631,7 @@ export default function BigtableDbmsWorkbench({
                           'bt-payload'
                         )
                       }
+                      data-feature-id="EMU_DBMS_COPY_JSON"
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 disabled:opacity-40 cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
@@ -1687,6 +1707,7 @@ export default function BigtableDbmsWorkbench({
                               <button
                                 type="button"
                                 onClick={() => loadHistoryItem(h)}
+                                data-feature-id="EMU_DBMS_HISTORY_LOAD"
                                 className="px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                               >
                                 Load
@@ -1695,6 +1716,7 @@ export default function BigtableDbmsWorkbench({
                                 type="button"
                                 onClick={() => rerunHistoryItem(h)}
                                 disabled={!running || !cbtInstalled}
+                                data-feature-id="EMU_DBMS_HISTORY_RERUN"
                                 className="px-2 py-0.5 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
                               >
                                 Re-run

@@ -26,10 +26,10 @@ import {
 } from './ui/StudioPrimitives';
 
 const ENV_FORMAT_OPTIONS = [
-  { value: 'dotenv', label: '.env (dotenv)' },
-  { value: 'shell', label: 'POSIX Shell' },
-  { value: 'fish', label: 'Fish' },
-  { value: 'vscode', label: 'VS Code launch.json' },
+  { value: 'dotenv', label: '.env (dotenv)', featureId: 'EMU_DBMS_ENV_FORMAT' },
+  { value: 'shell', label: 'POSIX Shell', featureId: 'EMU_DBMS_ENV_FORMAT' },
+  { value: 'fish', label: 'Fish', featureId: 'EMU_DBMS_ENV_FORMAT' },
+  { value: 'vscode', label: 'VS Code launch.json', featureId: 'EMU_DBMS_ENV_FORMAT' },
 ];
 
 const ENV_DOWNLOAD_META = {
@@ -40,15 +40,15 @@ const ENV_DOWNLOAD_META = {
 };
 
 const SDK_TAB_OPTIONS = [
-  { value: 'node', label: 'Node.js' },
-  { value: 'python', label: 'Python' },
-  { value: 'go', label: 'Go' },
-  { value: 'curl_psql', label: 'cURL / psql' },
+  { value: 'node', label: 'Node.js', featureId: 'EMU_DBMS_CONNECT_CODE' },
+  { value: 'python', label: 'Python', featureId: 'EMU_DBMS_CONNECT_CODE' },
+  { value: 'go', label: 'Go', featureId: 'EMU_DBMS_CONNECT_CODE' },
+  { value: 'curl_psql', label: 'cURL / psql', featureId: 'EMU_DBMS_CONNECT_CODE' },
 ];
 
 const HOOK_FORMAT_OPTIONS = [
-  { value: 'beforeEach', label: 'beforeEach() (JS / TS)' },
-  { value: 'pytest', label: 'pytest Fixture (Python)' },
+  { value: 'beforeEach', label: 'beforeEach() (JS / TS)', featureId: 'EMU_DBMS_SNAPSHOT_RESTORE' },
+  { value: 'pytest', label: 'pytest Fixture (Python)', featureId: 'EMU_DBMS_SNAPSHOT_RESTORE' },
 ];
 
 const SNAPSHOT_NAME_RE = /^[a-zA-Z0-9._-]{1,64}$/;
@@ -419,6 +419,7 @@ export default function EmulatorConnectCodePanel({
             size="sm"
             icon={RefreshCw}
             loading={loadingEnv}
+            featureId="EMU_DBMS_CONNECT_CODE"
             onClick={() => fetchEnvBridge()}
           >
             Refresh Env
@@ -473,6 +474,7 @@ export default function EmulatorConnectCodePanel({
                 <SecondaryButton
                   size="sm"
                   icon={copiedKey === 'evalShell' ? Check : Copy}
+                  featureId="EMU_DBMS_COPY_SNIPPET"
                   onClick={() =>
                     copyText('evalShell', evalShellCmd, 'Copied 1-line terminal injection command.')
                   }
@@ -483,6 +485,7 @@ export default function EmulatorConnectCodePanel({
                   <SecondaryButton
                     size="sm"
                     icon={Play}
+                    featureId="EMU_DBMS_CONNECT_CODE"
                     onClick={() => onRunInShell(evalShellCmd)}
                   >
                     Shell
@@ -507,6 +510,7 @@ export default function EmulatorConnectCodePanel({
                 <SecondaryButton
                   size="sm"
                   icon={copiedKey === 'cliExec' ? Check : Copy}
+                  featureId="EMU_DBMS_COPY_SNIPPET"
                   onClick={() =>
                     copyText('cliExec', cliExecCmd, 'Copied zero-config CLI exec command.')
                   }
@@ -517,6 +521,7 @@ export default function EmulatorConnectCodePanel({
                   <SecondaryButton
                     size="sm"
                     icon={Play}
+                    featureId="EMU_DBMS_CONNECT_CODE"
                     onClick={() => onRunInShell(cliExecCmd)}
                   >
                     Shell
@@ -550,6 +555,7 @@ export default function EmulatorConnectCodePanel({
                 size="sm"
                 icon={copiedKey === `env-${envFormat}` ? Check : Copy}
                 disabled={!activeEnvBlock}
+                featureId="EMU_DBMS_COPY_SNIPPET"
                 onClick={() =>
                   copyText(
                     `env-${envFormat}`,
@@ -564,6 +570,7 @@ export default function EmulatorConnectCodePanel({
                 size="sm"
                 icon={Download}
                 disabled={!activeEnvBlock}
+                featureId="EMU_DBMS_ENV_FORMAT"
                 onClick={handleDownloadEnv}
               >
                 {downloadMeta.label}
@@ -589,6 +596,7 @@ export default function EmulatorConnectCodePanel({
             size="sm"
             icon={copiedKey === `sdk-${sdkTab}` ? Check : Copy}
             disabled={!activeSdkCode}
+            featureId="EMU_DBMS_COPY_SNIPPET"
             onClick={() =>
               copyText(
                 `sdk-${sdkTab}`,
@@ -630,6 +638,7 @@ export default function EmulatorConnectCodePanel({
             size="sm"
             icon={RefreshCw}
             loading={loadingSnapshots}
+            featureId="EMU_DBMS_SNAPSHOT_SAVE"
             onClick={() => fetchSnapshots()}
           >
             Refresh
@@ -693,6 +702,7 @@ export default function EmulatorConnectCodePanel({
                 icon={Camera}
                 loading={savingSnapshot}
                 disabled={!snapshotNameValid || savingSnapshot}
+                featureId="EMU_DBMS_SNAPSHOT_SAVE"
               >
                 Save Snapshot
               </PrimaryButton>
@@ -783,6 +793,7 @@ export default function EmulatorConnectCodePanel({
                       icon={RotateCcw}
                       loading={isRestoring}
                       disabled={Boolean(restoringName || deletingName)}
+                      featureId="EMU_DBMS_SNAPSHOT_RESTORE"
                       onClick={() => handleRestoreSnapshot(snap.name)}
                     >
                       Restore
@@ -790,6 +801,7 @@ export default function EmulatorConnectCodePanel({
                     <SecondaryButton
                       size="sm"
                       icon={copiedKey === hookCopyKey ? Check : FileCode2}
+                      featureId="EMU_DBMS_COPY_SNIPPET"
                       onClick={() =>
                         copyText(
                           hookCopyKey,
@@ -804,6 +816,7 @@ export default function EmulatorConnectCodePanel({
                       type="button"
                       disabled={Boolean(restoringName || deletingName)}
                       onClick={() => handleDeleteSnapshot(snap.name)}
+                      data-feature-id="EMU_DBMS_SNAPSHOT_DELETE"
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-red-500/35 bg-red-500/10 hover:bg-red-500/20 text-xs font-semibold text-red-700 dark:text-red-300 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Trash2 className="w-3.5 h-3.5 shrink-0" />

@@ -1217,6 +1217,7 @@ export default function LocalCloudEmulatorsStudio({
             type="button"
             aria-pressed={liveWatch}
             onClick={() => setLiveWatch((v) => !v)}
+            data-feature-id="EMU_DBMS_LIVE_WATCH"
             title="Automatically refresh emulator fleet status and active workbench/logs every 2 seconds"
             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs font-semibold cursor-pointer transition-colors ${
               liveWatch
@@ -2070,6 +2071,7 @@ export default function LocalCloudEmulatorsStudio({
                   }
                   aria-expanded={connectOpen}
                   aria-label={`Connect Code ${meta.short}`}
+                  data-feature-id="EMU_DBMS_CONNECT_CODE"
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition cursor-pointer ${
                     connectOpen
                       ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
@@ -2171,6 +2173,7 @@ export default function LocalCloudEmulatorsStudio({
                             `Copied ${connectKit.envKey} export command.`
                           )
                         }
+                        data-feature-id="EMU_DBMS_COPY_SNIPPET"
                         className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border border-zinc-300 dark:border-zinc-700 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 shrink-0 cursor-pointer"
                       >
                         {copiedKey === `connect-export-${type}` ? (
@@ -2202,6 +2205,7 @@ export default function LocalCloudEmulatorsStudio({
                             'Copied zero-config CLI exec command.'
                           )
                         }
+                        data-feature-id="EMU_DBMS_COPY_SNIPPET"
                         className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border border-zinc-300 dark:border-zinc-700 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 shrink-0 cursor-pointer"
                       >
                         {copiedKey === `connect-cli-${type}` ? (
@@ -2236,6 +2240,7 @@ export default function LocalCloudEmulatorsStudio({
                                 [type]: tab.id,
                               }))
                             }
+                            data-feature-id="EMU_DBMS_CONNECT_CODE"
                             className={`px-2.5 py-1 rounded-md text-xs font-semibold border transition cursor-pointer ${
                               isActive
                                 ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
@@ -2257,6 +2262,7 @@ export default function LocalCloudEmulatorsStudio({
                           `Copied ${meta.short} ${activeConnectTab.label} snippet.`
                         )
                       }
+                      data-feature-id="EMU_DBMS_COPY_SNIPPET"
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border border-zinc-300 dark:border-zinc-700 bg-white hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 cursor-pointer"
                     >
                       {copiedKey === `connect-code-${type}-${activeConnectTab.id}` ? (
@@ -2396,6 +2402,7 @@ export default function LocalCloudEmulatorsStudio({
                   }))
                 }
                 aria-expanded={Boolean(openConnectCards[`wb:${workbenchType}`])}
+                data-feature-id="EMU_DBMS_CONNECT_CODE"
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition cursor-pointer ${
                   openConnectCards[`wb:${workbenchType}`]
                     ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
@@ -2516,6 +2523,7 @@ export default function LocalCloudEmulatorsStudio({
             label={`Connect Your Code to ${wbMeta.short} (${wbKit.envKey})`}
             summary={wbRunning ? `Listening on ${wbHostPort}` : 'Start emulator to connect'}
             icon={Code2}
+            featureId="EMU_DBMS_CONNECT_CODE"
             open={Boolean(openConnectCards[`wb:${workbenchType}`])}
             onOpenChange={(next) =>
               setOpenConnectCards((prev) => ({
@@ -2538,6 +2546,7 @@ export default function LocalCloudEmulatorsStudio({
                   <button
                     type="button"
                     onClick={() => copy(`wb-export-${workbenchType}`, wbKit.exportCmd)}
+                    data-feature-id="EMU_DBMS_COPY_SNIPPET"
                     className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer"
                   >
                     {copiedKey === `wb-export-${workbenchType}` ? (
@@ -2561,6 +2570,7 @@ export default function LocalCloudEmulatorsStudio({
                   <button
                     type="button"
                     onClick={() => copy(`wb-cli-${workbenchType}`, wbKit.cliExecCmd)}
+                    data-feature-id="EMU_DBMS_COPY_SNIPPET"
                     className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer"
                   >
                     {copiedKey === `wb-cli-${workbenchType}` ? (
@@ -2587,6 +2597,7 @@ export default function LocalCloudEmulatorsStudio({
                             [workbenchType]: tab.id,
                           }))
                         }
+                        data-feature-id="EMU_DBMS_CONNECT_CODE"
                         className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer ${
                           active
                             ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
@@ -2604,6 +2615,7 @@ export default function LocalCloudEmulatorsStudio({
                     onClick={() =>
                       copy(`wb-snippet-${workbenchType}-${wbLangTab.id}`, wbLangTab.code)
                     }
+                    data-feature-id="EMU_DBMS_COPY_SNIPPET"
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white hover:bg-zinc-50 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
                   >
                     {copiedKey === `wb-snippet-${workbenchType}-${wbLangTab.id}` ? (
@@ -3664,6 +3676,7 @@ export default function LocalCloudEmulatorsStudio({
                   'Copied gcloud components update command.'
                 )
               }
+              data-feature-id="EMU_DBMS_COPY_SNIPPET"
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/60 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer transition-colors"
             >
               {copiedKey === 'sdk-components-update' ? (
@@ -3679,6 +3692,7 @@ export default function LocalCloudEmulatorsStudio({
               <button
                 type="button"
                 onClick={() => onRunInShell(SDK_COMPONENTS_UPDATE_CMD)}
+                data-feature-id="EMU_DBMS_CONNECT_CODE"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:border-amber-500/60 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer transition-colors"
               >
                 <Terminal className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
