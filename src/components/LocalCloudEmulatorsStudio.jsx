@@ -4408,6 +4408,24 @@ export default function LocalCloudEmulatorsStudio({
               )}
             </div>
             <div data-action-toolbar="true" className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenConnectCards((prev) => ({
+                    ...prev,
+                    [`wb:${workbenchType}`]: !prev[`wb:${workbenchType}`],
+                  }))
+                }
+                aria-expanded={Boolean(openConnectCards[`wb:${workbenchType}`])}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition cursor-pointer ${
+                  openConnectCards[`wb:${workbenchType}`]
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                    : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
+                }`}
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                <span>Connect Code</span>
+              </button>
               {!wbRunning ? (
                 <>
                   {wbRt.mode === 'DOCKER' &&
@@ -4519,7 +4537,13 @@ export default function LocalCloudEmulatorsStudio({
             label={`Connect Your Code to ${wbMeta.short} (${wbKit.envKey})`}
             summary={wbRunning ? `Listening on ${wbHostPort}` : 'Start emulator to connect'}
             icon={Code2}
-            defaultOpen={false}
+            open={Boolean(openConnectCards[`wb:${workbenchType}`])}
+            onOpenChange={(next) =>
+              setOpenConnectCards((prev) => ({
+                ...prev,
+                [`wb:${workbenchType}`]: next,
+              }))
+            }
           >
             <div className="space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
