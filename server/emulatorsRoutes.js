@@ -4222,10 +4222,9 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             new Set(
               allStatements
                 .map((s) => {
-                  const m =
-                    s.match(
-                      /(?:CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?|ALTER\s+TABLE|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+[`"]?([a-zA-Z_][a-zA-Z0-9_]*)[`"]?/i
-                    );
+                  const m = s.match(
+                    /^(?:CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?|ALTER\s+TABLE|INSERT\s+(?:OR\s+(?:UPDATE|IGNORE)\s+)?INTO|UPDATE|DELETE\s+FROM)\s+[`"]?([a-zA-Z_][a-zA-Z0-9_]*)[`"]?/i
+                  );
                   return m ? m[1] : null;
                 })
                 .filter(Boolean)

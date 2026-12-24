@@ -226,6 +226,13 @@ export function buildSpannerErrorHint({
     return `Local database "${instanceId}/${databaseId}" does not exist yet. Click "Bootstrap Local Instance & DB" first, or pick an existing database chip on the left.`;
   }
 
+  if (/failed to marshal error message/i.test(msg)) {
+    if (/^\s*INSERT\b/i.test(stripLeadingSqlComments(stmt))) {
+      return 'Spanner Emulator REST gateway quirk (gRPC 13): usually caused by a duplicate primary key or foreign-key/constraint violation whose gRPC error detail cannot be JSON-marshaled by gateway_main. Use "INSERT OR UPDATE INTO ..." / "INSERT OR IGNORE INTO ..." (GoogleSQL), "ON CONFLICT DO NOTHING" (PostgreSQL), or insert a new primary key.';
+    }
+    return 'Spanner Emulator REST gateway quirk (gRPC 13): the emulator rejected this statement (typically a duplicate primary key, foreign-key violation, or unsupported constraint) and gateway_main failed to JSON-marshal the gRPC detail.';
+  }
+
   if (/duplicate name in schema|already exists/i.test(msg)) {
     return 'Object already exists in this local database. Use "CREATE TABLE IF NOT EXISTS ..." (or "CREATE OR REPLACE ..."), drop the existing object, or click "Reset State".';
   }

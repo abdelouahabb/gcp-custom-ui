@@ -88,5 +88,14 @@ describe('Spanner SQL Helpers', () => {
       httpStatus: 404,
     });
     assert.match(missingHint, /Bootstrap Local Instance & DB/);
+
+    const marshalHint = buildSpannerErrorHint({
+      message: 'failed to marshal error message',
+      sql: "INSERT INTO FinAccount (id, owner) VALUES (1, 'Vault')",
+      databaseDialect: 'GOOGLE_STANDARD_SQL',
+      httpStatus: 500,
+    });
+    assert.match(marshalHint, /duplicate primary key/i);
+    assert.match(marshalHint, /INSERT OR UPDATE/i);
   });
 });

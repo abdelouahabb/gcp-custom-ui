@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS FinTransfer (
     id: 'SEED_DATA',
     label: '2. Insert Sample Rows',
     dialect: 'GOOGLE_STANDARD_SQL',
-    sql: `INSERT INTO FinAccount (id, owner, risk_tier) VALUES (1, 'Treasury Vault', 'LOW'), (2, 'Edge Gateway', 'HIGH')`,
+    sql: `INSERT OR UPDATE INTO FinAccount (id, owner, risk_tier) VALUES (1, 'Treasury Vault', 'LOW'), (2, 'Edge Gateway', 'HIGH')`,
   },
   {
     id: 'PROP_GRAPH',
@@ -150,7 +150,10 @@ function buildSampleInsertSql(table, dialect) {
       return `'sample_${c.name}'`;
     })
     .join(', ');
-  return `INSERT INTO ${quoteIdent(table.name, dialect)} (${colNames})\nVALUES (${values});`;
+  const prefix =
+    dialect === 'POSTGRESQL' ? 'INSERT INTO' : 'INSERT OR UPDATE INTO';
+  const suffix = dialect === 'POSTGRESQL' ? '\nON CONFLICT DO NOTHING;' : ';';
+  return `${prefix} ${quoteIdent(table.name, dialect)} (${colNames})\nVALUES (${values})${suffix}`;
 }
 
 function rowsToCsv(columns, rows) {
