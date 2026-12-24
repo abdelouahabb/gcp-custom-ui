@@ -2711,7 +2711,11 @@ export default function LocalCloudEmulatorsStudio({
           busy={wbBusyAction}
           running={wbRunning}
           em={wbEm}
-          cbtInstalled={Boolean(host.cbtInstalled || wbEm?.cbtInstalled)}
+          cbtInstalled={
+            host.cbtInstalled !== undefined || wbEm?.cbtInstalled !== undefined
+              ? Boolean(host.cbtInstalled || wbEm?.cbtInstalled)
+              : undefined
+          }
           onInstallCbt={() => handleInstallComponentId('cbt', 'BIGTABLE')}
           installingCbt={busy === 'install-cbt'}
           projectId={projectId}

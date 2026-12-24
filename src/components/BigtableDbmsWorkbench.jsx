@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
@@ -76,7 +76,8 @@ function Chip({ tone = 'neutral', className = '', children }) {
 function wideRowsToCsv(qualifiers, gridRows) {
   const escapeCsv = (val) => {
     if (val === null || val === undefined) return '';
-    const s = typeof val === 'object' ? JSON.stringify(val) : String(val);
+    const raw = typeof val === 'object' ? JSON.stringify(val) : String(val);
+    const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const header = ['rowKey', ...qualifiers].map(escapeCsv).join(',');
@@ -188,6 +189,8 @@ export default function BigtableDbmsWorkbench({
     ]);
   }, []);
 
+  const initializedCreateTableRef = useRef(false);
+
   const refreshTables = useCallback(async () => {
     if (!running || !cbtInstalled) return;
     const data = await run(
@@ -201,8 +204,12 @@ export default function BigtableDbmsWorkbench({
     if (data?.tables) {
       setTables(data.tables);
       if (data.tables.length === 0) {
-        setShowCreateTable(true);
+        if (!initializedCreateTableRef.current) {
+          initializedCreateTableRef.current = true;
+          setShowCreateTable(true);
+        }
       } else {
+        initializedCreateTableRef.current = true;
         const match = data.tables.find((t) => t.tableName === writeTable);
         const first = match || data.tables[0];
         if (!match && first) {
@@ -598,12 +605,13 @@ export default function BigtableDbmsWorkbench({
     notify('Exported wide-column CSV.');
   }, [displayedGridRows, qualifiers, scanData, writeTable, notify]);
 
-  const cbtPrefix = `BIGTABLE_EMULATOR_HOST=127.0.0.1:${port ?? '<port>'} cbt -project=${proj} -instance=${inst}`;
+  const shQuote = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+  const cbtPrefix = `BIGTABLE_EMULATOR_HOST=127.0.0.1:${port ?? '<port>'} cbt -project=${shQuote(proj)} -instance=${shQuote(inst)}`;
   const cbtCommands = [
-    `${cbtPrefix} createtable ${newTable || 'events'}`,
-    `${cbtPrefix} createfamily ${newTable || 'events'} ${newFamily || 'cf1'}`,
-    `${cbtPrefix} set ${writeTable || 'events'} ${rowKey || 'row1'} ${writeFamily || 'cf1'}:${qualifier || 'status'}=${cellValue || 'HEALTHY'}`,
-    `${cbtPrefix} read ${writeTable || 'events'} count=${scanCount}${readPrefix.trim() ? ` prefix=${readPrefix.trim()}` : ''}`,
+    `${cbtPrefix} createtable ${shQuote(newTable || 'events')}`,
+    `${cbtPrefix} createfamily ${shQuote(newTable || 'events')} ${shQuote(newFamily || 'cf1')}`,
+    `${cbtPrefix} set ${shQuote(writeTable || 'events')} ${shQuote(rowKey || 'row1')} ${shQuote(`${writeFamily || 'cf1'}:${qualifier || 'status'}=${cellValue || 'HEALTHY'}`)}`,
+    `${cbtPrefix} read ${shQuote(writeTable || 'events')} count=${Number(scanCount) || 25}${readPrefix.trim() ? ` prefix=${shQuote(readPrefix.trim())}` : ''}`,
     `${cbtPrefix} ls`,
   ];
   const gcloudInstallCmd = 'gcloud components install cbt --quiet';

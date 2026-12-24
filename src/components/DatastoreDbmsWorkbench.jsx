@@ -177,7 +177,8 @@ function validateJsonObjectText(text) {
 function entitiesToCsv(columns, entities) {
   const escapeCsv = (val) => {
     if (val === null || val === undefined) return '';
-    const s = typeof val === 'object' ? JSON.stringify(val) : String(val);
+    const raw = typeof val === 'object' ? JSON.stringify(val) : String(val);
+    const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const header = ['kind', 'key', ...columns].map(escapeCsv).join(',');
@@ -210,6 +211,7 @@ export default function DatastoreDbmsWorkbench({
   // Entity IDE state
   const [putKind, setPutKind] = useState('Customer');
   const [keyName, setKeyName] = useState('customer-1001');
+  const [numericKeyId, setNumericKeyId] = useState(null);
   const [fieldsText, setFieldsText] = useState(
     JSON.stringify(ENTITY_TEMPLATES[0].data, null, 2)
   );
@@ -256,18 +258,22 @@ export default function DatastoreDbmsWorkbench({
   );
 
   const executeQuery = useCallback(
-    async (kindOverride, { recordHistory = true, switchTab = false } = {}) => {
+    async (kindOverride, { recordHistory = true, switchTab = false, silent = false } = {}) => {
       if (!running) return null;
       const targetKind = String(kindOverride !== undefined ? kindOverride : queryKind).trim();
-      setOpError(null);
-      setRowFilter('');
+      if (!silent) {
+        setOpError(null);
+        setRowFilter('');
+      }
       const started = performance.now();
 
       const data = await run(
         'LIST_ENTITIES',
         { kind: targetKind, limit: 100 },
         {
+          silent,
           onError: (errData) => {
+            if (silent) return;
             const durationMs = Math.round(performance.now() - started);
             setOpError({
               title: 'Datastore Query Error',
@@ -321,7 +327,7 @@ export default function DatastoreDbmsWorkbench({
 
   useEffect(() => {
     if (liveWatchTick > 0 && running) {
-      executeQuery(queryKind, { recordHistory: false });
+      executeQuery(queryKind, { recordHistory: false, silent: true });
     }
   }, [liveWatchTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -355,14 +361,22 @@ export default function DatastoreDbmsWorkbench({
       setOpError(null);
 
       // Determine honestly whether this key already exists in the local emulator
+      const useKeyId =
+        override?.keyId !== undefined
+          ? String(override.keyId || '').trim()
+          : numericKeyId && targetKey === numericKeyId
+            ? numericKeyId
+            : '';
       const knownPool = catalogEntities.length > 0 ? catalogEntities : entitiesResult?.entities || [];
       const existedBefore = Boolean(
-        targetKey &&
-          knownPool.some(
-            (e) =>
-              String(e.kind || '').toLowerCase() === targetKind.toLowerCase() &&
-              getEntityKeyLabel(e).toLowerCase() === targetKey.toLowerCase()
-          )
+        (targetKey || useKeyId) &&
+          knownPool.some((e) => {
+            if (String(e.kind || '').toLowerCase() !== targetKind.toLowerCase()) return false;
+            if (useKeyId) {
+              return e.keyName == null && String(e.keyId || '') === useKeyId;
+            }
+            return e.keyName != null && String(e.keyName).toLowerCase() === targetKey.toLowerCase();
+          })
       );
 
       const started = performance.now();
@@ -370,7 +384,8 @@ export default function DatastoreDbmsWorkbench({
         'PUT_ENTITY',
         {
           kind: targetKind,
-          keyName: targetKey || undefined,
+          keyName: useKeyId ? undefined : targetKey || undefined,
+          keyId: useKeyId || undefined,
           data: check.value,
         },
         {
@@ -433,6 +448,7 @@ export default function DatastoreDbmsWorkbench({
       running,
       putKind,
       keyName,
+      numericKeyId,
       fieldsText,
       catalogEntities,
       entitiesResult,
@@ -501,8 +517,10 @@ export default function DatastoreDbmsWorkbench({
   const handleLoadEntity = useCallback(
     (entity) => {
       const keyLabel = getEntityKeyLabel(entity);
+      const isNumericOnly = entity.keyName == null && entity.keyId != null;
       setPutKind(entity.kind || '');
       setKeyName(keyLabel);
+      setNumericKeyId(isNumericOnly ? String(entity.keyId) : null);
       setFieldsText(JSON.stringify(entity.data || {}, null, 2));
       setSelectedCompositeId(getEntityCompositeId(entity));
       setOpError(null);
@@ -533,6 +551,7 @@ export default function DatastoreDbmsWorkbench({
 
       setPutKind(nextKind);
       setKeyName(nextKey);
+      setNumericKeyId(null);
       setSelectedCompositeId('');
       setOpError(null);
       setCommitBanner(null);
@@ -548,6 +567,7 @@ export default function DatastoreDbmsWorkbench({
       const nextKey = computeSmartNextKey(tpl.kind, knownPool, tpl.keyPrefix);
       setPutKind(tpl.kind);
       setKeyName(nextKey);
+      setNumericKeyId(null);
       setFieldsText(JSON.stringify(tpl.data, null, 2));
       setSelectedCompositeId('');
       setOpError(null);
@@ -976,6 +996,7 @@ export default function DatastoreDbmsWorkbench({
                 value={keyName}
                 onChange={(e) => {
                   setKeyName(e.target.value);
+                  setNumericKeyId(null);
                   setCommitBanner(null);
                 }}
                 placeholder="customer-1001"

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
@@ -120,7 +120,8 @@ function parseJsonObject(text, label = 'Document fields') {
 function docsToCsv(columns, documents) {
   const escapeCsv = (val) => {
     if (val === null || val === undefined) return '';
-    const s = typeof val === 'object' ? JSON.stringify(val) : String(val);
+    const raw = typeof val === 'object' ? JSON.stringify(val) : String(val);
+    const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const header = ['documentId', ...columns].map(escapeCsv).join(',');
@@ -193,11 +194,14 @@ export default function FirestoreDbmsWorkbench({
     setCollections((prev) => (prev.includes(clean) ? prev : [...prev, clean]));
   }, []);
 
-  // Load active firestore.rules on mount
+  // Load active firestore.rules once on mount (do not overwrite unsaved edits on overview/liveWatch ticks)
+  const loadedRulesRef = useRef(false);
   useEffect(() => {
+    if (loadedRulesRef.current) return;
     let alive = true;
     run('GET_ACTIVE_RULES', {}, { silent: true }).then((data) => {
       if (alive && data) {
+        loadedRulesRef.current = true;
         setRulesText(data.rulesText || '');
         setRulesMeta(data);
       }
@@ -526,7 +530,6 @@ export default function FirestoreDbmsWorkbench({
 
   const handleClearRules = async () => {
     setOpError(null);
-    setRulesText('');
     const t0 = performance.now();
     const data = await run(
       'SAVE_RULES_FILE',
@@ -534,6 +537,7 @@ export default function FirestoreDbmsWorkbench({
       { onError: (errData) => setOpError(errData) }
     );
     if (data) {
+      setRulesText('');
       setRulesMeta(data);
       setLastRawResponse(data);
       toast(data.message || 'Cleared custom rules.');

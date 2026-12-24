@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   AlertTriangle,
   Braces,
@@ -218,25 +218,43 @@ export default function PubSubDbmsWorkbench({
     ]);
   }, []);
 
-  const refresh = useCallback(async () => {
-    const data = await run('LIST_TOPICS', {}, { onError: (err) => setBrokerError(err) });
-    if (data) {
-      const nextTopics = data.topics || [];
-      const nextSubs = data.subscriptions || [];
-      setTopics(nextTopics);
-      setSubs(nextSubs);
-      if (nextTopics.length === 0) {
-        setShowCreateTopic(true);
+  const initializedCreateFormRef = useRef(false);
+
+  const refresh = useCallback(
+    async (silent = false) => {
+      const isSilent = silent === true;
+      const data = await run(
+        'LIST_TOPICS',
+        {},
+        {
+          silent: isSilent,
+          onError: (err) => {
+            if (!isSilent) setBrokerError(err);
+          },
+        }
+      );
+      if (data) {
+        const nextTopics = data.topics || [];
+        const nextSubs = data.subscriptions || [];
+        setTopics(nextTopics);
+        setSubs(nextSubs);
+        if (!initializedCreateFormRef.current) {
+          initializedCreateFormRef.current = true;
+          if (nextTopics.length === 0) {
+            setShowCreateTopic(true);
+          }
+        }
       }
-    }
-  }, [run]);
+    },
+    [run]
+  );
 
   useEffect(() => {
     if (running) refresh();
   }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (liveWatchTick > 0 && running) refresh();
+    if (liveWatchTick > 0 && running) refresh(true);
   }, [liveWatchTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

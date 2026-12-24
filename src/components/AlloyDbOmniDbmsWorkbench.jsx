@@ -130,7 +130,8 @@ function quotePgIdent(ident) {
 function rowsToCsv(columns, rows) {
   const escapeCsv = (val) => {
     if (val === null || val === undefined) return '';
-    const s = typeof val === 'object' ? JSON.stringify(val) : String(val);
+    const raw = typeof val === 'object' ? JSON.stringify(val) : String(val);
+    const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const header = columns.map((c) => escapeCsv(c.name)).join(',');
@@ -345,7 +346,8 @@ export default function AlloyDbOmniDbmsWorkbench({
   const port = em?.port || 5433;
   const activeRuntime = em?.runtimeMode || 'NATIVE_PG18';
   const livePgVer = introspection?.serverInfo?.server_version || null;
-  const cliConnCmd = `PGPASSWORD=${dbPassword} psql -h 127.0.0.1 -p ${port} -U ${dbUser} -d ${dbName}`;
+  const shQuote = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+  const cliConnCmd = `PGPASSWORD=${shQuote(dbPassword)} psql -h 127.0.0.1 -p ${port} -U ${shQuote(dbUser)} -d ${shQuote(dbName)}`;
 
   const copyText = useCallback(
     async (key, text, label) => {
@@ -1658,11 +1660,12 @@ export default function AlloyDbOmniDbmsWorkbench({
                           </button>
                           <button
                             type="button"
+                            disabled={!running || !psqlInstalled || busy === 'EXECUTE_PSQL'}
                             onClick={() => {
                               setSql(h.sql);
                               executeSqlText(h.sql);
                             }}
-                            className="px-2 py-0.5 rounded bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
                           >
                             Re-run
                           </button>
