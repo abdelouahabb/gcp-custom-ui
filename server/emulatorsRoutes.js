@@ -7,6 +7,16 @@ import crypto from 'crypto';
 import { execFile, spawn, spawnSync } from 'child_process';
 import { promisify } from 'util';
 import axios from 'axios';
+import {
+  buildEmulatorEnvMap,
+  formatEmulatorEnv,
+  buildSdkQuickstarts,
+  validateSnapshotName,
+  saveEmulatorSnapshot,
+  listEmulatorSnapshots,
+  loadEmulatorSnapshot,
+  deleteEmulatorSnapshot,
+} from './lib/emulatorDevBridge.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -5843,6 +5853,411 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
       return res.status(500).json({
         ok: false,
         error: err?.message || 'Failed to pull container image.',
+      });
+    }
+  });
+
+  // 12. GET /api/project/:id/emulators/env -> Live Running Emulator Env Injection & SDK Quickstarts
+  app.get('/api/project/:id/emulators/env', async (req, res) => {
+    try {
+      const projectId = sanitizeProjectId(req.params.id);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+
+      const hostReadiness = await checkHostReadiness(false);
+      const emulators = await Promise.all(
+        EMULATOR_ORDER.map((type) => buildEmulatorStatusItem(type, hostReadiness, projectId))
+      );
+
+      const envMap = buildEmulatorEnvMap({ projectId, emulators });
+      const runningCount = emulators.filter((e) => e.status === 'RUNNING').length;
+      const format = String(req.query.format || 'json').trim().toLowerCase();
+
+      if (format === 'shell' || format === 'dotenv' || format === 'fish') {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        return res.send(formatEmulatorEnv(envMap, format));
+      }
+
+      const hostHeader = req.get('host') || '127.0.0.1:4000';
+      const apiOrigin = `${req.protocol || 'http'}://${hostHeader}`;
+
+      return res.json({
+        ok: true,
+        projectId,
+        runningCount,
+        env: envMap,
+        formatted: {
+          dotenv: formatEmulatorEnv(envMap, 'dotenv'),
+          shell: formatEmulatorEnv(envMap, 'shell'),
+          fish: formatEmulatorEnv(envMap, 'fish'),
+          vscode: formatEmulatorEnv(envMap, 'vscode'),
+        },
+        quickstarts: buildSdkQuickstarts({ projectId, envMap }),
+        commands: {
+          evalShell: `eval "$(curl -fsSL '${apiOrigin}/api/project/${encodeURIComponent(projectId)}/emulators/env?format=shell')"`,
+          cliExec: `node cli/cloudpulse-emulators.mjs exec --project=${projectId} -- npm test`,
+        },
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to build live emulator environment map.',
+      });
+    }
+  });
+
+  // 13. GET /api/project/:id/emulators/snapshots -> List Saved Golden Snapshots
+  app.get('/api/project/:id/emulators/snapshots', async (req, res) => {
+    try {
+      const projectId = sanitizeProjectId(req.params.id);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+      const snapshots = listEmulatorSnapshots({ projectId });
+      return res.json({
+        ok: true,
+        projectId,
+        count: snapshots.length,
+        snapshots,
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to list emulator snapshots.',
+      });
+    }
+  });
+
+  // 14. POST /api/project/:id/emulators/snapshots -> Capture Live Pub/Sub & Firestore State
+  app.post('/api/project/:id/emulators/snapshots', async (req, res) => {
+    try {
+      const projectId = sanitizeProjectId(req.params.id);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+
+      let name;
+      try {
+        name = validateSnapshotName(req.body?.name);
+      } catch (validationErr) {
+        return res.status(400).json({ ok: false, error: validationErr.message });
+      }
+      const description = String(req.body?.description || '').trim().slice(0, 280);
+
+      const hostReadiness = await checkHostReadiness(false);
+      const emulators = await Promise.all(
+        EMULATOR_ORDER.map((type) => buildEmulatorStatusItem(type, hostReadiness, projectId))
+      );
+      const byType = Object.fromEntries(emulators.map((e) => [e.emulatorType, e]));
+
+      const capturedEngines = [];
+      const warnings = [];
+      const pubsubState = { topics: [], subscriptions: [] };
+      const firestoreState = { collections: [] };
+
+      // Capture Pub/Sub topics + subscriptions (best-effort with timeouts)
+      if (byType.PUBSUB?.status === 'RUNNING') {
+        const psBase = `http://127.0.0.1:${byType.PUBSUB.port}/v1/projects/${encodeURIComponent(projectId)}`;
+        try {
+          const [topicsRes, subsRes] = await Promise.all([
+            localHttp.get(`${psBase}/topics`, { timeout: 3500 }),
+            localHttp.get(`${psBase}/subscriptions`, { timeout: 3500 }),
+          ]);
+          if (topicsRes.status >= 200 && topicsRes.status < 300) {
+            pubsubState.topics = (topicsRes.data?.topics || []).map((t) => ({
+              name: t.name,
+              shortName: extractShortId(t.name),
+            }));
+          } else {
+            warnings.push(`Pub/Sub topics capture returned HTTP ${topicsRes.status}.`);
+          }
+          if (subsRes.status >= 200 && subsRes.status < 300) {
+            pubsubState.subscriptions = (subsRes.data?.subscriptions || []).map((s) => ({
+              name: s.name,
+              shortName: extractShortId(s.name),
+              topic: s.topic || null,
+              topicShortName: extractShortId(s.topic),
+              ackDeadlineSeconds: s.ackDeadlineSeconds || 10,
+              pushConfig: s.pushConfig || undefined,
+            }));
+          } else {
+            warnings.push(`Pub/Sub subscriptions capture returned HTTP ${subsRes.status}.`);
+          }
+          capturedEngines.push('PUBSUB');
+        } catch (psErr) {
+          warnings.push(`Pub/Sub capture failed: ${psErr?.message || psErr}`);
+        }
+      }
+
+      // Capture Firestore top-level collections + documents (best-effort with timeouts)
+      if (byType.FIRESTORE?.status === 'RUNNING') {
+        const fsBase = `http://127.0.0.1:${byType.FIRESTORE.port}/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
+        const adminHeaders = { Authorization: 'Bearer owner' };
+        try {
+          const colSet = new Set();
+          if (Array.isArray(req.body?.collections)) {
+            for (const c of req.body.collections) {
+              const cleaned = String(c || '').trim();
+              if (cleaned && !cleaned.includes('/')) colSet.add(cleaned);
+            }
+          }
+          const colRes = await localHttp.post(
+            `${fsBase}:listCollectionIds`,
+            { pageSize: 50 },
+            { headers: adminHeaders, timeout: 3500 }
+          );
+          if (colRes.status >= 200 && colRes.status < 300) {
+            for (const colId of colRes.data?.collectionIds || []) {
+              if (colId) colSet.add(String(colId));
+            }
+          } else {
+            warnings.push(`Firestore listCollectionIds returned HTTP ${colRes.status}.`);
+          }
+
+          const collectionIds = [...colSet].slice(0, 50);
+          for (const collectionId of collectionIds) {
+            try {
+              const docsRes = await localHttp.get(
+                `${fsBase}/${encodeURIComponent(collectionId)}?pageSize=200`,
+                { headers: adminHeaders, timeout: 3500 }
+              );
+              if (docsRes.status >= 200 && docsRes.status < 300) {
+                const documents = (docsRes.data?.documents || []).map((doc) => ({
+                  documentId: extractShortId(doc.name),
+                  fields: doc.fields || {},
+                }));
+                firestoreState.collections.push({ collectionId, documents });
+              } else {
+                warnings.push(
+                  `Firestore collection "${collectionId}" returned HTTP ${docsRes.status}.`
+                );
+              }
+            } catch (docErr) {
+              warnings.push(
+                `Firestore collection "${collectionId}" capture failed: ${docErr?.message || docErr}`
+              );
+            }
+          }
+          capturedEngines.push('FIRESTORE');
+        } catch (fsErr) {
+          warnings.push(`Firestore capture failed: ${fsErr?.message || fsErr}`);
+        }
+      }
+
+      const snapshot = saveEmulatorSnapshot({
+        projectId,
+        name,
+        description,
+        payload: {
+          capturedEngines,
+          pubsub: pubsubState,
+          firestore: firestoreState,
+        },
+      });
+
+      return res.json({
+        ok: true,
+        projectId,
+        snapshot,
+        capturedEngines,
+        warnings,
+      });
+    } catch (err) {
+      const status = /limit reached|Invalid snapshot name/i.test(err?.message || '') ? 400 : 500;
+      return res.status(status).json({
+        ok: false,
+        error: err?.message || 'Failed to capture emulator snapshot.',
+      });
+    }
+  });
+
+  // 15. POST /api/project/:id/emulators/snapshots/:name/restore -> Restore Saved State into Running Emulators
+  app.post('/api/project/:id/emulators/snapshots/:name/restore', async (req, res) => {
+    try {
+      const projectId = sanitizeProjectId(req.params.id);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+
+      let name;
+      try {
+        name = validateSnapshotName(req.params.name);
+      } catch (validationErr) {
+        return res.status(400).json({ ok: false, error: validationErr.message });
+      }
+
+      const record = loadEmulatorSnapshot({ projectId, name });
+      if (!record) {
+        return res.status(404).json({
+          ok: false,
+          error: `Snapshot "${name}" not found for project "${projectId}".`,
+        });
+      }
+
+      const hostReadiness = await checkHostReadiness(false);
+      const emulators = await Promise.all(
+        EMULATOR_ORDER.map((type) => buildEmulatorStatusItem(type, hostReadiness, projectId))
+      );
+      const byType = Object.fromEntries(emulators.map((e) => [e.emulatorType, e]));
+
+      const restored = {
+        pubsubTopics: 0,
+        pubsubSubscriptions: 0,
+        firestoreDocuments: 0,
+      };
+      const skippedEngines = [];
+      const warnings = [];
+
+      // Restore Pub/Sub topics and subscriptions
+      const topics = record?.data?.pubsub?.topics || [];
+      const subscriptions = record?.data?.pubsub?.subscriptions || [];
+      if (topics.length > 0 || subscriptions.length > 0) {
+        if (byType.PUBSUB?.status !== 'RUNNING') {
+          skippedEngines.push('PUBSUB');
+          warnings.push('Pub/Sub emulator is not running; skipped Pub/Sub restore.');
+        } else {
+          const psBase = `http://127.0.0.1:${byType.PUBSUB.port}/v1/projects/${encodeURIComponent(projectId)}`;
+          for (const topic of topics) {
+            const shortName = topic?.shortName || extractShortId(topic?.name);
+            if (!shortName) continue;
+            try {
+              const r = await localHttp.put(
+                `${psBase}/topics/${encodeURIComponent(shortName)}`,
+                {},
+                { timeout: 3500 }
+              );
+              if ((r.status >= 200 && r.status < 300) || r.status === 409) {
+                restored.pubsubTopics += 1;
+              } else {
+                warnings.push(`Failed to restore Pub/Sub topic "${shortName}" (HTTP ${r.status}).`);
+              }
+            } catch (e) {
+              warnings.push(`Failed to restore Pub/Sub topic "${shortName}": ${e?.message || e}`);
+            }
+          }
+
+          for (const sub of subscriptions) {
+            const shortName = sub?.shortName || extractShortId(sub?.name);
+            const topicShort = sub?.topicShortName || extractShortId(sub?.topic);
+            if (!shortName || !topicShort) continue;
+            try {
+              const subBody = {
+                topic: `projects/${projectId}/topics/${topicShort}`,
+                ackDeadlineSeconds: sub?.ackDeadlineSeconds || 10,
+              };
+              if (sub?.pushConfig && typeof sub.pushConfig === 'object') {
+                subBody.pushConfig = sub.pushConfig;
+              }
+              const r = await localHttp.put(
+                `${psBase}/subscriptions/${encodeURIComponent(shortName)}`,
+                subBody,
+                { timeout: 3500 }
+              );
+              if ((r.status >= 200 && r.status < 300) || r.status === 409) {
+                restored.pubsubSubscriptions += 1;
+              } else {
+                warnings.push(
+                  `Failed to restore Pub/Sub subscription "${shortName}" (HTTP ${r.status}).`
+                );
+              }
+            } catch (e) {
+              warnings.push(
+                `Failed to restore Pub/Sub subscription "${shortName}": ${e?.message || e}`
+              );
+            }
+          }
+        }
+      }
+
+      // Restore Firestore collections & documents
+      const collections = record?.data?.firestore?.collections || [];
+      if (collections.length > 0) {
+        if (byType.FIRESTORE?.status !== 'RUNNING') {
+          skippedEngines.push('FIRESTORE');
+          warnings.push('Firestore emulator is not running; skipped Firestore restore.');
+        } else {
+          const fsBase = `http://127.0.0.1:${byType.FIRESTORE.port}/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
+          const adminHeaders = { Authorization: 'Bearer owner' };
+          for (const col of collections) {
+            const colId = String(col?.collectionId || '').trim();
+            if (!colId) continue;
+            for (const doc of col?.documents || []) {
+              const docId = String(doc?.documentId || '').trim();
+              if (!docId) continue;
+              try {
+                const r = await localHttp.patch(
+                  `${fsBase}/${encodeURIComponent(colId)}/${encodeURIComponent(docId)}`,
+                  { fields: doc?.fields || {} },
+                  { headers: adminHeaders, timeout: 3500 }
+                );
+                if (r.status >= 200 && r.status < 300) {
+                  restored.firestoreDocuments += 1;
+                } else {
+                  warnings.push(
+                    `Failed to restore Firestore doc "${colId}/${docId}" (HTTP ${r.status}).`
+                  );
+                }
+              } catch (e) {
+                warnings.push(
+                  `Failed to restore Firestore doc "${colId}/${docId}": ${e?.message || e}`
+                );
+              }
+            }
+          }
+        }
+      }
+
+      return res.json({
+        ok: true,
+        projectId,
+        name,
+        restored,
+        skippedEngines,
+        warnings,
+        restoredAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to restore emulator snapshot.',
+      });
+    }
+  });
+
+  // 16. DELETE /api/project/:id/emulators/snapshots/:name -> Delete Golden Snapshot
+  app.delete('/api/project/:id/emulators/snapshots/:name', async (req, res) => {
+    try {
+      const projectId = sanitizeProjectId(req.params.id);
+      if (!projectId) {
+        return res.status(400).json({ ok: false, error: 'Invalid GCP project ID.' });
+      }
+
+      let name;
+      try {
+        name = validateSnapshotName(req.params.name);
+      } catch (validationErr) {
+        return res.status(400).json({ ok: false, error: validationErr.message });
+      }
+
+      const result = deleteEmulatorSnapshot({ projectId, name });
+      if (!result.deleted) {
+        return res.status(404).json({
+          ok: false,
+          error: `Snapshot "${name}" not found for project "${projectId}".`,
+        });
+      }
+
+      return res.json({
+        ok: true,
+        projectId,
+        name,
+        deleted: true,
+      });
+    } catch (err) {
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || 'Failed to delete emulator snapshot.',
       });
     }
   });
