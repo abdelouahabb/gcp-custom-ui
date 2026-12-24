@@ -606,6 +606,7 @@ export default function BigtableDbmsWorkbench({
     `${cbtPrefix} read ${writeTable || 'events'} count=${scanCount}${readPrefix.trim() ? ` prefix=${readPrefix.trim()}` : ''}`,
     `${cbtPrefix} ls`,
   ];
+  const gcloudInstallCmd = 'gcloud components install cbt --quiet';
   const aptFallbackCmd = 'sudo apt-get update && sudo apt-get install -y google-cloud-cli-cbt';
 
   const loadHistoryItem = (item) => {
@@ -671,21 +672,39 @@ export default function BigtableDbmsWorkbench({
               Install cbt CLI Component
             </button>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-white/70 dark:bg-zinc-950/60 px-2.5 py-1.5 text-[11px]">
-            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-              <span className="font-semibold text-zinc-600 dark:text-zinc-400">Debian/Ubuntu apt fallback:</span>
-              <code className="font-mono text-zinc-900 dark:text-zinc-100 break-all">
-                {aptFallbackCmd}
-              </code>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-white/70 dark:bg-zinc-950/60 px-2.5 py-1.5 text-[11px]">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span className="font-semibold text-zinc-700 dark:text-zinc-300">Google Cloud SDK CLI:</span>
+                <code className="font-mono text-zinc-900 dark:text-zinc-100 break-all">
+                  {gcloudInstallCmd}
+                </code>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(gcloudInstallCmd, 'gcloud install command', 'cbt-gcloud')}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer shrink-0"
+              >
+                {isCopied('cbt-gcloud') ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                Copy
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => handleCopy(aptFallbackCmd, 'apt install command', 'cbt-apt')}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer shrink-0"
-            >
-              {isCopied('cbt-apt') ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-              Copy
-            </button>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-950/40 px-2.5 py-1.5 text-[11px]">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span className="text-zinc-500 dark:text-zinc-400">Only if gcloud was installed via apt (Debian/Ubuntu):</span>
+                <code className="font-mono text-zinc-700 dark:text-zinc-300 break-all">
+                  {aptFallbackCmd}
+                </code>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(aptFallbackCmd, 'apt install command', 'cbt-apt')}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer shrink-0"
+              >
+                {isCopied('cbt-apt') ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                Copy
+              </button>
+            </div>
           </div>
         </div>
       )}
