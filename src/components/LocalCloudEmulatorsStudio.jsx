@@ -44,8 +44,11 @@ import {
   Activity,
   Gauge,
   Lock,
+  Package,
+  BookOpen,
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
+import { CollapsibleStrip } from './ui/StudioPrimitives';
 
 /* ============================================================================
  * Static UI metadata only (labels / icons / ordering).
@@ -151,6 +154,23 @@ const RUNTIME_MODES = [
   { id: 'GCLOUD_CLI', label: 'GCLOUD_CLI (gcloud beta emulators)' },
   { id: 'DOCKER', label: 'DOCKER (container image)' },
 ];
+
+const SDK_BINARY_MATRIX_KEYS = [
+  { id: 'cloud-spanner-emulator', label: 'Spanner Emulator', group: 'Emulator' },
+  { id: 'cloud-firestore-emulator', label: 'Firestore Emulator', group: 'Emulator' },
+  { id: 'pubsub-emulator', label: 'Pub/Sub Emulator', group: 'Emulator' },
+  { id: 'cloud-datastore-emulator', label: 'Datastore Emulator', group: 'Emulator' },
+  { id: 'gke-gcloud-auth-plugin', label: 'GKE Auth Plugin', group: 'Auth / K8s' },
+  { id: 'gcloud-crc32c', label: 'CRC32C Native', group: 'Storage' },
+  { id: 'bq', label: 'BigQuery CLI (bq)', group: 'Data CLI' },
+  { id: 'kubectl', label: 'kubectl CLI', group: 'Auth / K8s' },
+  { id: 'bundled-python3-unix', label: 'Bundled Python 3', group: 'Runtime' },
+];
+
+const LOCAL_TOOLING_RELEASE_PATTERN =
+  /\b(emulator|cloud-spanner-emulator|cloud-firestore-emulator|pubsub-emulator|cloud-datastore-emulator|cbtemulator|cbt|cloud-sql-proxy|alloydb|bigtable|spanner|firestore|pubsub|datastore|kubectl|gke-gcloud-auth-plugin|crc32c|bq|python)\b/i;
+
+const SDK_COMPONENTS_UPDATE_CMD = 'gcloud components update';
 
 const INPUT_CLS =
   'w-full px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-amber-500';
@@ -2394,6 +2414,9 @@ export default function LocalCloudEmulatorsStudio({
   const [omniTagDraft, setOmniTagDraft] = useState('18.4.0');
   const [smokeReport, setSmokeReport] = useState(null);
   const [sdkMatrix, setSdkMatrix] = useState(null);
+  const [sdkReleaseNotes, setSdkReleaseNotes] = useState(null);
+  const [sdkReleaseLoading, setSdkReleaseLoading] = useState(true);
+  const [sdkReleaseError, setSdkReleaseError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -2405,6 +2428,40 @@ export default function LocalCloudEmulatorsStudio({
       .catch(() => {});
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setSdkReleaseLoading(true);
+    setSdkReleaseError('');
+    axios
+      .get('/api/gcloud-lab/release-notes', { signal: controller.signal })
+      .then((res) => {
+        if (res.data?.ok || res.data?.sdkVersion || res.data?.components) {
+          setSdkReleaseNotes(res.data);
+        } else {
+          setSdkReleaseError('SDK release notes payload unavailable.');
+        }
+      })
+      .catch((err) => {
+        if (
+          controller.signal.aborted ||
+          err?.code === 'ERR_CANCELED' ||
+          err?.name === 'CanceledError' ||
+          err?.name === 'AbortError'
+        ) {
+          return;
+        }
+        setSdkReleaseError(
+          errorText(err, 'Local SDK release notes endpoint is currently unavailable.')
+        );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSdkReleaseLoading(false);
+      });
+    return () => {
+      controller.abort();
     };
   }, []);
   const [remediation, setRemediation] = useState({});
@@ -3001,6 +3058,86 @@ export default function LocalCloudEmulatorsStudio({
   const counts = assets.counts || {};
   const apiStatus = assets.apiStatus || {};
   const bundle = overview?.envExportBundle || {};
+
+  const sdkBinaryMatrixData = useMemo(() => {
+    const components = sdkReleaseNotes?.components || {};
+    const rows = SDK_BINARY_MATRIX_KEYS.map((item) => ({
+      ...item,
+      version: components[item.id] || null,
+    }));
+    const installedCount = rows.filter((r) => Boolean(r.version)).length;
+    const latestRelease = Array.isArray(sdkReleaseNotes?.releases)
+      ? sdkReleaseNotes.releases[0] || null
+      : null;
+
+    const highlightedNotes = [];
+    const otherNotes = [];
+    if (latestRelease && Array.isArray(latestRelease.sections)) {
+      latestRelease.sections.forEach((sec) => {
+        const category = sec?.category || 'General';
+        const items = Array.isArray(sec?.items) ? sec.items : [];
+        items.forEach((raw) => {
+          const text =
+            typeof raw === 'string'
+              ? raw
+              : raw?.text || raw?.description || raw?.summary || raw?.title || '';
+          if (!text) return;
+          const entry = { category, text };
+          if (
+            LOCAL_TOOLING_RELEASE_PATTERN.test(category) ||
+            LOCAL_TOOLING_RELEASE_PATTERN.test(text)
+          ) {
+            highlightedNotes.push(entry);
+          } else {
+            otherNotes.push(entry);
+          }
+        });
+      });
+    }
+
+    const breakingChanges = Array.isArray(latestRelease?.breakingChanges)
+      ? latestRelease.breakingChanges
+          .map((item) =>
+            typeof item === 'string'
+              ? item
+              : item?.text || item?.description || item?.summary || ''
+          )
+          .filter(Boolean)
+      : [];
+
+    const resolvedVersion =
+      sdkReleaseNotes?.sdkVersion ||
+      latestRelease?.version ||
+      sdkMatrix?.coreVersion ||
+      host.gcloudVersion ||
+      null;
+
+    const summaryParts = [];
+    if (components['cloud-spanner-emulator']) {
+      summaryParts.push(`Spanner ${components['cloud-spanner-emulator']}`);
+    }
+    if (components['cloud-firestore-emulator']) {
+      summaryParts.push(`Firestore ${components['cloud-firestore-emulator']}`);
+    }
+    if (components['pubsub-emulator']) {
+      summaryParts.push(`Pub/Sub ${components['pubsub-emulator']}`);
+    }
+    if (components['bundled-python3-unix']) {
+      summaryParts.push(`Python ${components['bundled-python3-unix']}`);
+    }
+
+    return {
+      resolvedVersion,
+      coreDate: sdkReleaseNotes?.coreDate || latestRelease?.date || null,
+      rows,
+      installedCount,
+      latestRelease,
+      highlightedNotes,
+      otherNotes,
+      breakingChanges,
+      summaryLine: summaryParts.join(' · '),
+    };
+  }, [sdkReleaseNotes, sdkMatrix, host.gcloudVersion]);
 
   const pillLabel = (e) => {
     if (e.status === 'RUNNING') return { tone: 'emerald', text: 'RUNNING' };
@@ -4972,9 +5109,254 @@ export default function LocalCloudEmulatorsStudio({
     </div>
   );
 
+  const sdkBinaryMatrixStrip = (
+    <CollapsibleStrip
+      defaultOpen={false}
+      icon={Package}
+      label={`Local SDK ${
+        sdkBinaryMatrixData.resolvedVersion || 'CLI'
+      } & Emulator Binary Matrix`}
+      count={
+        sdkReleaseNotes
+          ? `${sdkBinaryMatrixData.installedCount}/${SDK_BINARY_MATRIX_KEYS.length}`
+          : undefined
+      }
+      badge={
+        sdkBinaryMatrixData.coreDate
+          ? `Core ${sdkBinaryMatrixData.coreDate}`
+          : sdkReleaseLoading
+            ? 'Loading'
+            : undefined
+      }
+      summary={
+        sdkReleaseLoading
+          ? 'Reading installed gcloud binaries & latest SDK release notes...'
+          : sdkBinaryMatrixData.summaryLine ||
+            (sdkReleaseError
+              ? 'Release notes unavailable — expand for gcloud components update'
+              : 'Expand for installed binary versions & latest SDK release notes')
+      }
+    >
+      <div className="space-y-4 pt-1">
+        {/* Top utility bar with 1-click copyable gcloud components update */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#10141d] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
+            <Terminal className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+              Google Cloud SDK{' '}
+              <span className="font-mono tabular-nums">
+                {sdkBinaryMatrixData.resolvedVersion || 'detecting...'}
+              </span>
+            </span>
+            {sdkBinaryMatrixData.coreDate && (
+              <span className="px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-[11px] font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                {sdkBinaryMatrixData.coreDate}
+              </span>
+            )}
+            {sdkReleaseNotes && (
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                {sdkBinaryMatrixData.installedCount} of{' '}
+                {SDK_BINARY_MATRIX_KEYS.length} tracked local binaries installed
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <code className="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-xs text-zinc-800 dark:text-zinc-200">
+              {SDK_COMPONENTS_UPDATE_CMD}
+            </code>
+            <button
+              type="button"
+              onClick={() =>
+                copy(
+                  'sdk-components-update',
+                  SDK_COMPONENTS_UPDATE_CMD,
+                  'Copied gcloud components update command.'
+                )
+              }
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500/60 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer transition-colors"
+            >
+              {copiedKey === 'sdk-components-update' ? (
+                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+              )}
+              <span>
+                {copiedKey === 'sdk-components-update' ? 'Copied' : 'Copy Update CLI'}
+              </span>
+            </button>
+            {onRunInShell && (
+              <button
+                type="button"
+                onClick={() => onRunInShell(SDK_COMPONENTS_UPDATE_CMD)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:border-amber-500/60 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer transition-colors"
+              >
+                <Terminal className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Run in Shell</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Graceful loading / unavailable notice */}
+        {sdkReleaseLoading && !sdkReleaseNotes && (
+          <div className="flex items-center gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#10141d] px-3.5 py-2.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>
+              Querying <code className="font-mono">/api/gcloud-lab/release-notes</code>{' '}
+              for installed SDK components and release notes...
+            </span>
+          </div>
+        )}
+
+        {!sdkReleaseLoading && sdkReleaseError && !sdkReleaseNotes && (
+          <div className="flex items-start gap-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <span>
+              {sdkReleaseError} You can still run{' '}
+              <code className="font-mono">{SDK_COMPONENTS_UPDATE_CMD}</code> locally
+              to keep emulator binaries current.
+            </span>
+          </div>
+        )}
+
+        {/* Installed Local Binary Versions Grid */}
+        {sdkReleaseNotes && (
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                <Cpu className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Installed Local Binary Versions</span>
+              </div>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Live host inventory via <code className="font-mono">gcloud components list</code>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {sdkBinaryMatrixData.rows.map((bin) => {
+                const isInstalled = Boolean(bin.version);
+                return (
+                  <div
+                    key={bin.id}
+                    className="flex items-center justify-between gap-2 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#10141d] px-3 py-2"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                          {bin.label}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[11px] font-medium text-zinc-600 dark:text-zinc-400 shrink-0">
+                          {bin.group}
+                        </span>
+                      </div>
+                      <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                        {bin.id}
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 px-2 py-0.5 rounded border font-mono tabular-nums text-[11px] font-semibold ${
+                        isInstalled
+                          ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                          : 'border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400'
+                      }`}
+                    >
+                      {isInstalled ? bin.version : 'Not installed'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Latest SDK Release Notes (releases[0]) */}
+        {sdkBinaryMatrixData.latestRelease && (
+          <div className="space-y-2.5 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#10141d] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <BookOpen className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                  Latest SDK Release Notes
+                </span>
+                {sdkBinaryMatrixData.latestRelease.version && (
+                  <span className="px-2 py-0.5 rounded border border-amber-500/35 bg-amber-500/15 text-[11px] font-mono font-semibold text-amber-900 dark:text-amber-200">
+                    v{sdkBinaryMatrixData.latestRelease.version}
+                  </span>
+                )}
+                {sdkBinaryMatrixData.latestRelease.date && (
+                  <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                    {sdkBinaryMatrixData.latestRelease.date}
+                  </span>
+                )}
+              </div>
+              {sdkBinaryMatrixData.highlightedNotes.length > 0 && (
+                <span className="px-2 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                  {sdkBinaryMatrixData.highlightedNotes.length} Emulator &amp; Local Tooling{' '}
+                  {sdkBinaryMatrixData.highlightedNotes.length === 1 ? 'Upgrade' : 'Upgrades'}
+                </span>
+              )}
+            </div>
+
+            {sdkBinaryMatrixData.breakingChanges.length > 0 && (
+              <div className="rounded-md border border-red-500/30 bg-red-500/10 p-2.5 space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-700 dark:text-red-300">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>Breaking Changes</span>
+                </div>
+                <ul className="space-y-1 text-xs text-red-800 dark:text-red-200 list-disc pl-4">
+                  {sdkBinaryMatrixData.breakingChanges.map((item, idx) => (
+                    <li key={idx} className="leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {sdkBinaryMatrixData.highlightedNotes.length > 0 ? (
+              <div className="space-y-1.5">
+                {sdkBinaryMatrixData.highlightedNotes.map((entry, idx) => (
+                  <div
+                    key={`${entry.category}-${idx}`}
+                    className="flex flex-wrap sm:flex-nowrap items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200"
+                  >
+                    <span className="px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/15 text-[11px] font-semibold text-amber-900 dark:text-amber-200 shrink-0">
+                      {entry.category}
+                    </span>
+                    <span className="leading-relaxed">{entry.text}</span>
+                  </div>
+                ))}
+              </div>
+            ) : sdkBinaryMatrixData.otherNotes.length > 0 ? (
+              <div className="space-y-1.5">
+                {sdkBinaryMatrixData.otherNotes.slice(0, 6).map((entry, idx) => (
+                  <div
+                    key={`${entry.category}-${idx}`}
+                    className="flex flex-wrap sm:flex-nowrap items-start gap-2 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-[#151a25] px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300"
+                  >
+                    <span className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 shrink-0">
+                      {entry.category}
+                    </span>
+                    <span className="leading-relaxed">{entry.text}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                No emulator or local-tooling items listed in this release summary.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </CollapsibleStrip>
+  );
+
   return (
     <div className="space-y-3">
       {header}
+      {sdkBinaryMatrixStrip}
       {activeSubTab === 'FLEET_CONTROL' && fleetTab}
       {activeSubTab === 'LIVE_WORKBENCH' && workbenchTab}
       {activeSubTab === 'PIPELINE_AND_CHAOS' && pipelineTab}
