@@ -51,6 +51,7 @@ import {
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 import EmulatorConnectCodePanel from './EmulatorConnectCodePanel';
 import { CollapsibleStrip } from './ui/StudioPrimitives';
+import { getEmulatorConnectKit } from '../utils/emulatorPerEngineSnippets';
 
 /* ============================================================================
  * Static UI metadata only (labels / icons / ordering).
@@ -126,7 +127,7 @@ const SUB_TABS = [
     id: 'CONNECT_CODE',
     label: 'Connect Code & Snapshots',
     shortDesc:
-      '1-line terminal env injection, zero-config CLI test runner, live SDK quickstarts, and golden data snapshots',
+      'All-Engines Multi-Service Bundle, 1-line terminal env injection, CLI test runner, and golden data snapshots',
     icon: Code2,
   },
   {
@@ -2503,6 +2504,8 @@ export default function LocalCloudEmulatorsStudio({
   const [remediation, setRemediation] = useState({});
   const [probeResults, setProbeResults] = useState({});
   const [copiedKey, setCopiedKey] = useState(null);
+  const [openConnectCards, setOpenConnectCards] = useState({});
+  const [connectTabByType, setConnectTabByType] = useState({});
   const [workbenchType, setWorkbenchType] = useState('PUBSUB');
   const [cloneResults, setCloneResults] = useState({});
   const [envFormat, setEnvFormat] = useState('bash');
@@ -3619,6 +3622,34 @@ export default function LocalCloudEmulatorsStudio({
             : mode === 'DOCKER'
               ? !host.containerRuntimeAvailable || !activeDockerCached
               : !em.componentInstalled;
+          const connectOpen = Boolean(openConnectCards[type]);
+          const liveHostPort = running
+            ? em.hostPort
+            : d.port
+              ? `127.0.0.1:${d.port}`
+              : em.hostPort;
+          const livePgUrl = isOmni
+            ? running
+              ? em.envVarValue
+              : String(em.envVarValue || '').replace(
+                  /:(\d+)\//,
+                  `:${d.port || em.port}/`
+                )
+            : undefined;
+          const connectKit = connectOpen
+            ? getEmulatorConnectKit({
+                emulatorType: type,
+                projectId,
+                hostPort: liveHostPort,
+                pgUrl: livePgUrl,
+                isRunning: running,
+              })
+            : null;
+          const activeConnectTabId = connectTabByType[type] || 'node';
+          const activeConnectTab =
+            connectKit?.tabs.find((t) => t.id === activeConnectTabId) ||
+            connectKit?.tabs[0] ||
+            null;
           return (
             <div
               key={type}
@@ -4064,6 +4095,25 @@ export default function LocalCloudEmulatorsStudio({
                 >
                   Open Workbench
                 </Btn>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenConnectCards((prev) => ({
+                      ...prev,
+                      [type]: !prev[type],
+                    }))
+                  }
+                  aria-expanded={connectOpen}
+                  aria-label={`Connect Code ${meta.short}`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition cursor-pointer ${
+                    connectOpen
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                      : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700'
+                  }`}
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  <span>Connect Code</span>
+                </button>
                 {isOmni && navigateStudio && (
                   <Btn
                     icon={Layers}
@@ -4108,6 +4158,163 @@ export default function LocalCloudEmulatorsStudio({
                       {probe.httpBanner}
                     </span>
                   )}
+                </div>
+              )}
+
+              {connectOpen && connectKit && activeConnectTab && (
+                <div
+                  data-connect-panel={type}
+                  className="rounded-lg border border-zinc-200/90 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/80 p-3.5 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                      <Code2 className="w-4 h-4 text-amber-500 shrink-0" />
+                      <span>Connect Your Code</span>
+                      <span className="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
+                        {meta.short}
+                      </span>
+                    </div>
+                    {running ? (
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-emerald-500/35 bg-emerald-500/10 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 font-mono tabular-nums">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        Listening on {liveHostPort}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                        Start this emulator to accept live connections
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 py-1.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 shrink-0">
+                          ENV
+                        </span>
+                        <code className="font-mono text-xs text-zinc-800 dark:text-zinc-200 truncate">
+                          {connectKit.exportCmd}
+                        </code>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copy(
+                            `connect-export-${type}`,
+                            connectKit.exportCmd,
+                            `Copied ${connectKit.envKey} export command.`
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border border-zinc-300 dark:border-zinc-700 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 shrink-0 cursor-pointer"
+                      >
+                        {copiedKey === `connect-export-${type}` ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        <span>
+                          {copiedKey === `connect-export-${type}` ? 'Copied' : 'Copy'}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 py-1.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 shrink-0">
+                          CLI
+                        </span>
+                        <code className="font-mono text-xs text-zinc-800 dark:text-zinc-200 truncate">
+                          {connectKit.cliExecCmd}
+                        </code>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copy(
+                            `connect-cli-${type}`,
+                            connectKit.cliExecCmd,
+                            'Copied zero-config CLI exec command.'
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border border-zinc-300 dark:border-zinc-700 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 shrink-0 cursor-pointer"
+                      >
+                        {copiedKey === `connect-cli-${type}` ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        <span>
+                          {copiedKey === `connect-cli-${type}` ? 'Copied' : 'Copy'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div
+                      role="tablist"
+                      aria-label={`${meta.short} SDK languages`}
+                      className="flex flex-wrap items-center gap-1.5"
+                    >
+                      {connectKit.tabs.map((tab) => {
+                        const isActive = tab.id === activeConnectTab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() =>
+                              setConnectTabByType((prev) => ({
+                                ...prev,
+                                [type]: tab.id,
+                              }))
+                            }
+                            className={`px-2.5 py-1 rounded-md text-xs font-semibold border transition cursor-pointer ${
+                              isActive
+                                ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                                : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/45 hover:text-zinc-900 dark:hover:text-zinc-100'
+                            }`}
+                          >
+                            {tab.shortLabel || tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copy(
+                          `connect-code-${type}-${activeConnectTab.id}`,
+                          activeConnectTab.code,
+                          `Copied ${meta.short} ${activeConnectTab.label} snippet.`
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border border-zinc-300 dark:border-zinc-700 bg-white hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                    >
+                      {copiedKey === `connect-code-${type}-${activeConnectTab.id}` ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {copiedKey === `connect-code-${type}-${activeConnectTab.id}`
+                          ? 'Copied Snippet'
+                          : 'Copy Snippet'}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                      {activeConnectTab.label}
+                    </div>
+                    <pre className="max-h-60 overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 text-xs font-mono leading-relaxed text-zinc-800 dark:text-zinc-200 whitespace-pre">
+                      <code>{activeConnectTab.code}</code>
+                    </pre>
+                  </div>
                 </div>
               )}
             </div>
