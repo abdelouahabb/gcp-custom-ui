@@ -50,6 +50,7 @@ import {
 } from 'lucide-react';
 import MermaidArchitectureDiagram from './MermaidArchitectureDiagram';
 import EmulatorConnectCodePanel from './EmulatorConnectCodePanel';
+import SpannerDbmsWorkbench from './SpannerDbmsWorkbench';
 import { CollapsibleStrip } from './ui/StudioPrimitives';
 import { getEmulatorConnectKit } from '../utils/emulatorPerEngineSnippets';
 
@@ -1173,394 +1174,7 @@ function FirestorePanel({ run, busy, running, toast, onRefreshOverview, liveWatc
   );
 }
 
-const SPANNER_SQL_TEMPLATES = [
-  {
-    id: 'GRAPH_DDL',
-    label: '1. Graph Tables DDL',
-    dialect: 'GOOGLE_STANDARD_SQL',
-    sql: `CREATE TABLE IF NOT EXISTS FinAccount (
-  id INT64 NOT NULL,
-  owner STRING(128),
-  risk_tier STRING(32)
-) PRIMARY KEY (id);
-
-CREATE TABLE IF NOT EXISTS FinTransfer (
-  id INT64 NOT NULL,
-  t_id INT64 NOT NULL,
-  to_id INT64 NOT NULL,
-  amount FLOAT64,
-  FOREIGN KEY (to_id) REFERENCES FinAccount (id)
-) PRIMARY KEY (id, t_id),
-  INTERLEAVE IN PARENT FinAccount ON DELETE CASCADE`,
-  },
-  {
-    id: 'SEED_DATA',
-    label: '2. Insert Sample Rows',
-    dialect: 'GOOGLE_STANDARD_SQL',
-    sql: `INSERT INTO FinAccount (id, owner, risk_tier) VALUES (1, 'Treasury Vault', 'LOW'), (2, 'Edge Gateway', 'HIGH')`,
-  },
-  {
-    id: 'PROP_GRAPH',
-    label: '3. CREATE PROPERTY GRAPH',
-    dialect: 'GOOGLE_STANDARD_SQL',
-    sql: `CREATE OR REPLACE PROPERTY GRAPH FinGraph
-  NODE TABLES (FinAccount)
-  EDGE TABLES (
-    FinTransfer
-      SOURCE KEY (id) REFERENCES FinAccount (id)
-      DESTINATION KEY (to_id) REFERENCES FinAccount (id)
-      LABEL Transfers
-  )`,
-  },
-  {
-    id: 'QUERY_ACCOUNTS',
-    label: '4. Query Accounts',
-    dialect: 'GOOGLE_STANDARD_SQL',
-    sql: `SELECT id, owner, risk_tier FROM FinAccount ORDER BY id`,
-  },
-  {
-    id: 'PG_DDL',
-    label: 'PG: 1. Create Tables DDL',
-    dialect: 'POSTGRESQL',
-    sql: `CREATE TABLE IF NOT EXISTS fin_account (
-  id bigint NOT NULL PRIMARY KEY,
-  owner varchar(128),
-  risk_tier varchar(32)
-);
-
-CREATE TABLE IF NOT EXISTS fin_transfer (
-  id bigint NOT NULL,
-  t_id bigint NOT NULL,
-  to_id bigint NOT NULL,
-  amount double precision,
-  PRIMARY KEY (id, t_id),
-  CONSTRAINT fk_fin_transfer_to FOREIGN KEY (to_id) REFERENCES fin_account (id)
-) INTERLEAVE IN PARENT fin_account ON DELETE CASCADE`,
-  },
-  {
-    id: 'PG_SEED',
-    label: 'PG: 2. Insert & Query',
-    dialect: 'POSTGRESQL',
-    sql: `INSERT INTO fin_account (id, owner, risk_tier)
-VALUES (1, 'Treasury Vault', 'LOW'), (2, 'Edge Gateway', 'HIGH')
-ON CONFLICT (id) DO NOTHING;
-
-SELECT id, owner, risk_tier FROM fin_account ORDER BY id`,
-  },
-  {
-    id: 'PG_CATALOG',
-    label: 'PG: 3. Inspect Tables',
-    dialect: 'POSTGRESQL',
-    sql: `SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public'`,
-  },
-];
-
-function SpannerPanel({ run, busy, running, toast, liveWatchTick = 0 }) {
-  const [instances, setInstances] = useState([]);
-  const [databases, setDatabases] = useState([]);
-  const [instanceId, setInstanceId] = useState('local-instance');
-  const [databaseId, setDatabaseId] = useState('local-db');
-  const [databaseDialect, setDatabaseDialect] = useState('GOOGLE_STANDARD_SQL');
-  const [sql, setSql] = useState('SELECT 1 AS local_spanner_ready');
-  const [result, setResult] = useState(null);
-  const [sqlError, setSqlError] = useState(null);
-
-  const activeDb = useMemo(
-    () =>
-      databases.find((d) => d.instanceId === instanceId && d.databaseId === databaseId) || null,
-    [databases, instanceId, databaseId]
-  );
-  const effectiveDialect = activeDb?.databaseDialect || databaseDialect;
-  const visibleTemplates = useMemo(
-    () => SPANNER_SQL_TEMPLATES.filter((t) => t.dialect === effectiveDialect),
-    [effectiveDialect]
-  );
-
-  const refresh = useCallback(async () => {
-    const data = await run('LIST_INSTANCES');
-    if (data) {
-      setInstances(data.instances || []);
-      setDatabases(data.databases || []);
-      if (data.databases?.[0]) {
-        setInstanceId((cur) => cur || data.databases[0].instanceId);
-        setDatabaseId((cur) => cur || data.databases[0].databaseId);
-      }
-    }
-  }, [run]);
-
-  useEffect(() => {
-    if (running) refresh();
-  }, [running, refresh]);
-
-  useEffect(() => {
-    if (liveWatchTick > 0 && running) refresh();
-  }, [liveWatchTick, running, refresh]);
-
-  const handleBootstrap = async () => {
-    setSqlError(null);
-    const data = await run(
-      'BOOTSTRAP_INSTANCE_DB',
-      {
-        instanceId: instanceId.trim() || undefined,
-        databaseId: databaseId.trim() || undefined,
-        databaseDialect,
-      },
-      { onError: (errData) => setSqlError(errData) }
-    );
-    if (data) {
-      setInstanceId(data.instanceId);
-      setDatabaseId(data.databaseId);
-      toast(`Local Spanner ${data.databaseName} (${data.databaseDialect}) is ready.`);
-      await refresh();
-    }
-  };
-
-  const handleExecute = async () => {
-    setSqlError(null);
-    const data = await run(
-      'EXECUTE_SQL',
-      {
-        instanceId: instanceId.trim() || undefined,
-        databaseId: databaseId.trim() || undefined,
-        sql,
-      },
-      {
-        onError: (errData) => {
-          setResult(null);
-          setSqlError(errData);
-        },
-      }
-    );
-    if (data) {
-      setResult(data);
-      toast(`Local Spanner ${data.statementType} executed.`);
-    }
-  };
-
-  return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-      <Panel title="Bootstrap Local Instance & Database (GoogleSQL or PostgreSQL)" icon={Layers}>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div>
-            <label className={LABEL_CLS}>Instance ID</label>
-            <input
-              className={INPUT_CLS}
-              value={instanceId}
-              onChange={(e) => setInstanceId(e.target.value)}
-              placeholder="local-instance"
-            />
-          </div>
-          <div>
-            <label className={LABEL_CLS}>Database ID</label>
-            <input
-              className={INPUT_CLS}
-              value={databaseId}
-              onChange={(e) => setDatabaseId(e.target.value)}
-              placeholder="local-db"
-            />
-          </div>
-          <div data-feature-id="EMU_OPT_SPANNER_DIALECT">
-            <label className={LABEL_CLS}>SQL Dialect (SDK 595)</label>
-            <select
-              className={INPUT_CLS}
-              value={databaseDialect}
-              onChange={(e) => setDatabaseDialect(e.target.value)}
-            >
-              <option value="GOOGLE_STANDARD_SQL">GOOGLE_STANDARD_SQL</option>
-              <option value="POSTGRESQL">POSTGRESQL (PG Interface)</option>
-            </select>
-          </div>
-        </div>
-        <div data-action-toolbar="true" className="flex flex-wrap gap-2">
-          <Btn
-            variant="primary"
-            icon={Layers}
-            onClick={handleBootstrap}
-            disabled={!running}
-            busy={busy === 'BOOTSTRAP_INSTANCE_DB'}
-            featureId="EMU_BTN_BOOTSTRAP_SPANNER"
-          >
-            Bootstrap Local Instance &amp; DB
-          </Btn>
-          <Btn
-            icon={RefreshCw}
-            onClick={refresh}
-            disabled={!running}
-            busy={busy === 'LIST_INSTANCES'}
-            featureId="EMU_BTN_LIST_SPANNER_INSTANCES"
-          >
-            List Local Instances
-          </Btn>
-        </div>
-        <div className="space-y-1">
-          {instances.length === 0 && (
-            <div className="text-[11px] text-zinc-500">
-              No local Spanner instances yet.
-            </div>
-          )}
-          {instances.map((i) => (
-            <div
-              key={i.name}
-              className="text-[11px] text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-1.5"
-            >
-              <Chip>{i.instanceId}</Chip>
-              <span className="text-zinc-500">databases:</span>
-              {databases
-                .filter((d) => d.instanceId === i.instanceId)
-                .map((d) => (
-                  <button
-                    key={d.name}
-                    type="button"
-                    onClick={() => {
-                      setInstanceId(d.instanceId);
-                      setDatabaseId(d.databaseId);
-                      setDatabaseDialect(d.databaseDialect || 'GOOGLE_STANDARD_SQL');
-                      setSqlError(null);
-                    }}
-                    className={`px-1.5 py-0.5 rounded border text-[11px] cursor-pointer transition-colors ${
-                      d.instanceId === instanceId && d.databaseId === databaseId
-                        ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-semibold'
-                        : 'border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 hover:border-amber-500'
-                    }`}
-                  >
-                    {d.databaseId} ({d.databaseDialect === 'POSTGRESQL' ? 'PG' : 'GoogleSQL'})
-                  </button>
-                ))}
-            </div>
-          ))}
-        </div>
-      </Panel>
-
-      <Panel title="Execute Local SQL (Query, DDL, DML & Spanner Graph)" icon={Terminal}>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-zinc-500">Target DB:</span>
-            <Chip>
-              {instanceId}/{databaseId}
-            </Chip>
-            <Chip tone={effectiveDialect === 'POSTGRESQL' ? 'amber' : 'green'}>
-              {effectiveDialect === 'POSTGRESQL' ? 'POSTGRESQL' : 'GOOGLE_STANDARD_SQL'}
-            </Chip>
-          </div>
-          {!activeDb && databases.length > 0 && (
-            <span className="text-amber-600 dark:text-amber-400">
-              Not bootstrapped yet — click a DB chip on the left or Bootstrap first
-            </span>
-          )}
-        </div>
-        <div data-action-toolbar="true" className="flex flex-wrap items-center gap-1.5">
-          {visibleTemplates.map((tpl) => (
-            <Btn
-              key={tpl.id}
-              onClick={() => {
-                setSql(tpl.sql);
-                setSqlError(null);
-              }}
-              featureId={`EMU_BTN_SPANNER_TPL_${tpl.id}`}
-            >
-              {tpl.label}
-            </Btn>
-          ))}
-        </div>
-        <div>
-          <label className={LABEL_CLS}>SQL / DDL Statement</label>
-          <textarea
-            rows={5}
-            className={INPUT_CLS}
-            value={sql}
-            onChange={(e) => setSql(e.target.value)}
-            placeholder="SELECT 1"
-          />
-        </div>
-        <div data-action-toolbar="true" className="flex flex-wrap gap-2">
-          <Btn
-            variant="primary"
-            icon={Play}
-            onClick={handleExecute}
-            disabled={!running || !sql.trim()}
-            busy={busy === 'EXECUTE_SQL'}
-            featureId="EMU_BTN_EXECUTE_LOCAL_SQL"
-          >
-            Execute Local SQL
-          </Btn>
-        </div>
-        {sqlError && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-300 dark:border-red-800/80 bg-red-50/90 dark:bg-red-950/35 p-3 space-y-1.5 text-[11px]"
-          >
-            <div className="flex flex-wrap items-center gap-2 font-semibold text-red-700 dark:text-red-300">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-              <span>Spanner Execution Error</span>
-              {sqlError.httpStatus && <Chip tone="red">HTTP {sqlError.httpStatus}</Chip>}
-              {sqlError.grpcCode !== undefined && sqlError.grpcCode !== null && (
-                <Chip tone="red">gRPC {sqlError.grpcCode}</Chip>
-              )}
-              {sqlError.databaseDialect && <Chip>{sqlError.databaseDialect}</Chip>}
-            </div>
-            <pre className="whitespace-pre-wrap break-words font-mono text-[11px] text-red-900 dark:text-red-200 bg-white/70 dark:bg-zinc-950/60 rounded p-2 border border-red-200 dark:border-red-900/60">
-              {sqlError.error || 'Spanner SQL execution failed.'}
-            </pre>
-            {sqlError.hint && (
-              <div className="text-zinc-800 dark:text-zinc-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded px-2.5 py-1.5">
-                <span className="font-semibold text-amber-800 dark:text-amber-300">Hint: </span>
-                {sqlError.hint}
-              </div>
-            )}
-          </div>
-        )}
-        {result && (
-          <div className="space-y-1.5">
-            <div className="text-[11px] text-zinc-500">
-              <Chip>{result.statementType}</Chip>
-              {result.rowCount !== undefined && ` ${result.rowCount} row(s)`}
-              {result.rowCountExact !== undefined &&
-                ` ${result.rowCountExact} row(s) affected`}
-              {result.statementsExecuted !== undefined &&
-                ` ${result.statementsExecuted} DDL statement(s) applied`}
-            </div>
-            {(result.columns || []).length > 0 && (
-              <div className="overflow-auto max-h-64 rounded-md border border-zinc-200 dark:border-zinc-800">
-                <table className="w-full text-[11px]">
-                  <thead className="bg-zinc-100 dark:bg-zinc-900">
-                    <tr>
-                      {result.columns.map((c) => (
-                        <th
-                          key={c.name}
-                          className="text-left px-2 py-1 text-zinc-600 dark:text-zinc-400"
-                        >
-                          {c.name}
-                          <span className="ml-1 text-zinc-400">{c.type}</span>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(result.rows || []).map((r, idx) => (
-                      <tr
-                        key={idx}
-                        className="border-t border-zinc-200 dark:border-zinc-800"
-                      >
-                        {result.columns.map((c) => (
-                          <td
-                            key={c.name}
-                            className="px-2 py-1 text-zinc-800 dark:text-zinc-200"
-                          >
-                            {String(r[c.name])}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-      </Panel>
-    </div>
-  );
-}
+// SpannerDbmsWorkbench extracted to ./SpannerDbmsWorkbench.jsx
 
 function BigtablePanel({
   run,
@@ -4488,20 +4102,21 @@ export default function LocalCloudEmulatorsStudio({
 
   const runWorkbench = useCallback(
     async (action, extra = {}, opts = {}) => {
-      setBusy(`wb-${action}`);
+      const silent = Boolean(opts?.silent);
+      if (!silent) setBusy(`wb-${action}`);
       try {
         return await callWorkbench(workbenchType, action, extra);
       } catch (err) {
         if (!isCancelled(err)) {
           const msg = errorText(err, `${action} failed.`);
-          toast(msg);
+          if (!silent) toast(msg);
           if (typeof opts?.onError === 'function') {
             opts.onError(err?.response?.data || { error: msg });
           }
         }
         return null;
       } finally {
-        setBusy('');
+        if (!silent) setBusy('');
       }
     },
     [callWorkbench, workbenchType, toast]
@@ -4885,7 +4500,7 @@ export default function LocalCloudEmulatorsStudio({
         />
       )}
       {workbenchType === 'SPANNER' && (
-        <SpannerPanel
+        <SpannerDbmsWorkbench
           key={`SPANNER-${resetEpoch.SPANNER || 0}`}
           run={runWorkbench}
           busy={wbBusyAction}

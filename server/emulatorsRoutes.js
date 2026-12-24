@@ -3912,10 +3912,15 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             `${restBase}/projects/${encodeURIComponent(projectId)}/instances`
           );
           if (iRes.status >= 400) {
+            const parsed = extractSpannerError(
+              iRes,
+              `Spanner list instances failed (HTTP ${iRes.status}).`
+            );
             return res.status(422).json({
               ok: false,
-              error:
-                iRes.data?.error?.message || `Spanner list instances failed (HTTP ${iRes.status}).`,
+              error: parsed.message,
+              grpcCode: parsed.grpcCode,
+              httpStatus: parsed.httpStatus,
             });
           }
           const rawInstances = iRes.data?.instances || [];
@@ -4029,7 +4034,145 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
           });
         }
 
+        if (action === 'INSPECT_SCHEMA') {
+          const startedAt = Date.now();
+          const instanceId = String(req.body?.instanceId || 'local-instance').trim();
+          const databaseId = String(req.body?.databaseId || 'local-db').trim();
+          const dbPath = `projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(instanceId)}/databases/${encodeURIComponent(databaseId)}`;
+
+          const [dbMetaRes, ddlRes] = await Promise.all([
+            localHttp.get(`${restBase}/${dbPath}`).catch(() => null),
+            localHttp.get(`${restBase}/${dbPath}/ddl`).catch(() => null),
+          ]);
+
+          if (!dbMetaRes || dbMetaRes.status >= 400) {
+            const parsed = extractSpannerError(
+              dbMetaRes,
+              `Spanner database "${instanceId}/${databaseId}" not found.`
+            );
+            return res.status(422).json({
+              ok: false,
+              error: parsed.message,
+              grpcCode: parsed.grpcCode,
+              httpStatus: parsed.httpStatus,
+              hint: buildSpannerErrorHint({
+                message: parsed.message,
+                instanceId,
+                databaseId,
+                httpStatus: parsed.httpStatus,
+              }),
+            });
+          }
+
+          const databaseDialect = String(dbMetaRes.data?.databaseDialect || 'GOOGLE_STANDARD_SQL');
+          const isPg = databaseDialect === 'POSTGRESQL';
+          const ddlStatements = Array.isArray(ddlRes?.data?.statements)
+            ? ddlRes.data.statements
+            : [];
+
+          const sessRes = await localHttp.post(`${restBase}/${dbPath}/sessions`, {});
+          if (sessRes.status >= 400 || !sessRes.data?.name) {
+            const parsed = extractSpannerError(sessRes, 'Failed to open Spanner schema session.');
+            return res.status(422).json({
+              ok: false,
+              error: parsed.message,
+              grpcCode: parsed.grpcCode,
+              httpStatus: parsed.httpStatus,
+            });
+          }
+          const sessionName = sessRes.data.name;
+
+          const runQuery = async (querySql) => {
+            const qRes = await localHttp.post(`${restBase}/${sessionName}:executeSql`, {
+              sql: querySql,
+            });
+            if (qRes.status >= 400 || qRes.data?.error) return [];
+            const fields = qRes.data?.metadata?.rowType?.fields || [];
+            const rows = qRes.data?.rows || [];
+            return rows.map((arr) => {
+              const obj = {};
+              fields.forEach((f, idx) => {
+                obj[String(f.name || `col_${idx}`).toLowerCase()] = arr[idx];
+              });
+              return obj;
+            });
+          };
+
+          try {
+            const tablesSql = isPg
+              ? `SELECT table_name, parent_table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name`
+              : `SELECT TABLE_NAME AS table_name, PARENT_TABLE_NAME AS parent_table_name FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '' AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME`;
+
+            const columnsSql = isPg
+              ? `SELECT table_name, column_name, data_type, is_nullable, ordinal_position FROM information_schema.columns WHERE table_schema = 'public' ORDER BY table_name, ordinal_position`
+              : `SELECT TABLE_NAME AS table_name, COLUMN_NAME AS column_name, SPANNER_TYPE AS data_type, IS_NULLABLE AS is_nullable, ORDINAL_POSITION AS ordinal_position FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '' ORDER BY TABLE_NAME, ORDINAL_POSITION`;
+
+            const pkSql = isPg
+              ? `SELECT table_name, column_name FROM information_schema.key_column_usage WHERE table_schema = 'public'`
+              : `SELECT TABLE_NAME AS table_name, COLUMN_NAME AS column_name FROM INFORMATION_SCHEMA.INDEX_COLUMNS WHERE TABLE_SCHEMA = '' AND INDEX_TYPE = 'PRIMARY_KEY'`;
+
+            const [tableRows, columnRows, pkRows] = await Promise.all([
+              runQuery(tablesSql),
+              runQuery(columnsSql),
+              runQuery(pkSql),
+            ]);
+
+            const pkSet = new Set(
+              pkRows.map((r) => `${String(r.table_name || '')}::${String(r.column_name || '')}`)
+            );
+
+            const colsByTable = new Map();
+            for (const c of columnRows) {
+              const tName = String(c.table_name || '');
+              if (!tName) continue;
+              if (!colsByTable.has(tName)) colsByTable.set(tName, []);
+              colsByTable.get(tName).push({
+                name: String(c.column_name || ''),
+                type: String(c.data_type || ''),
+                nullable: String(c.is_nullable || '').toUpperCase() !== 'NO',
+                isPrimaryKey: pkSet.has(`${tName}::${String(c.column_name || '')}`),
+              });
+            }
+
+            const safeTables = tableRows.slice(0, 25);
+            const tables = await Promise.all(
+              safeTables.map(async (t) => {
+                const tName = String(t.table_name || '');
+                let rowCount = null;
+                if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(tName)) {
+                  const quoted = isPg ? `"${tName}"` : `\`${tName}\``;
+                  const cntRows = await runQuery(`SELECT COUNT(*) AS cnt FROM ${quoted}`);
+                  if (cntRows[0]?.cnt !== undefined && cntRows[0]?.cnt !== null) {
+                    rowCount = Number(cntRows[0].cnt);
+                  }
+                }
+                return {
+                  name: tName,
+                  parentTable: t.parent_table_name || null,
+                  rowCount,
+                  columns: colsByTable.get(tName) || [],
+                };
+              })
+            );
+
+            return res.json({
+              ok: true,
+              emulatorType,
+              action,
+              instanceId,
+              databaseId,
+              databaseDialect,
+              tables,
+              ddlStatements,
+              durationMs: Date.now() - startedAt,
+            });
+          } finally {
+            await localHttp.delete(`${restBase}/${sessionName}`).catch(() => {});
+          }
+        }
+
         if (action === 'EXECUTE_SQL') {
+          const startedAt = Date.now();
           const instanceId = String(req.body?.instanceId || 'local-instance').trim();
           const databaseId = String(req.body?.databaseId || 'local-db').trim();
           const sql = String(req.body?.sql || '').trim();
@@ -4063,6 +4206,7 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               grpcCode: parsed.grpcCode,
               httpStatus: parsed.httpStatus,
               databaseDialect: detectedDialect || undefined,
+              durationMs: Date.now() - startedAt,
             });
           };
 
@@ -4073,6 +4217,20 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               error: 'No executable SQL statements found (only comments or whitespace).',
             });
           }
+
+          const affectedTables = Array.from(
+            new Set(
+              allStatements
+                .map((s) => {
+                  const m =
+                    s.match(
+                      /(?:CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?|ALTER\s+TABLE|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+[`"]?([a-zA-Z_][a-zA-Z0-9_]*)[`"]?/i
+                    );
+                  return m ? m[1] : null;
+                })
+                .filter(Boolean)
+            )
+          );
 
           const ddlStatements = [];
           const execStatements = [];
@@ -4103,7 +4261,10 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                 action,
                 statementType: 'DDL',
                 statementsExecuted: ddlStatements.length,
+                executedStatements: ddlStatements,
+                affectedTables,
                 databaseDialect: detectedDialect || undefined,
+                durationMs: Date.now() - startedAt,
                 columns: [],
                 rows: [],
               });
@@ -4195,8 +4356,11 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
                 action,
                 statementType: ddlStatements.length > 0 ? 'DDL+QUERY' : 'QUERY',
                 statementsExecuted: ddlStatements.length || undefined,
+                executedStatements: allStatements,
+                affectedTables,
                 rowCountExact: totalDmlRows || undefined,
                 databaseDialect: detectedDialect || undefined,
+                durationMs: Date.now() - startedAt,
                 ...lastQueryResult,
               });
             }
@@ -4207,8 +4371,11 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               action,
               statementType: ddlStatements.length > 0 ? 'DDL+DML' : lastType,
               statementsExecuted: ddlStatements.length || undefined,
+              executedStatements: allStatements,
+              affectedTables,
               rowCountExact: totalDmlRows,
               databaseDialect: detectedDialect || undefined,
+              durationMs: Date.now() - startedAt,
               columns: [],
               rows: [],
             });
