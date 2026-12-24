@@ -1103,6 +1103,26 @@ export const part1Core = {
     gcpApis: 'Local Spanner REST :9020 (sessions:executeSql)',
     safetyMode: 'READ_ONLY',
   },
+  EMU_BTN_SPANNER_TPL_PG_DDL: {
+    badge: 'SPANNER PG · INTERLEAVED TABLES DDL',
+    title: 'Load Spanner PostgreSQL-Dialect Create Tables DDL Template',
+    whatItDoes:
+      'Stages PostgreSQL-dialect CREATE TABLE IF NOT EXISTS DDL for fin_account and interleaved fin_transfer on local Cloud Spanner.',
+    enterpriseValue:
+      'Lets PostgreSQL-interface Spanner databases create schemas cleanly without GoogleSQL syntax errors.',
+    gcpApis: 'Local Spanner REST :9020 (updateDatabaseDdl · POSTGRESQL)',
+    safetyMode: 'READ_ONLY',
+  },
+  EMU_BTN_SPANNER_TPL_PG_SEED: {
+    badge: 'SPANNER PG · INSERT & SELECT',
+    title: 'Load Spanner PostgreSQL-Dialect Seed & Verification Query',
+    whatItDoes:
+      'Stages an idempotent PostgreSQL INSERT ... ON CONFLICT DO NOTHING followed by SELECT to seed and inspect fin_account rows.',
+    enterpriseValue:
+      'Validates multi-statement DML + query execution against a local Spanner PostgreSQL database.',
+    gcpApis: 'Local Spanner REST :9020 (beginTransaction + executeSql + commit)',
+    safetyMode: 'READ_ONLY',
+  },
   EMU_BTN_SPANNER_TPL_PG_CATALOG: {
     badge: 'SPANNER PG · INFORMATION_SCHEMA',
     title: 'Load Spanner PostgreSQL-Dialect Catalog Introspection Query',

@@ -1178,13 +1178,13 @@ const SPANNER_SQL_TEMPLATES = [
     id: 'GRAPH_DDL',
     label: '1. Graph Tables DDL',
     dialect: 'GOOGLE_STANDARD_SQL',
-    sql: `CREATE TABLE FinAccount (
+    sql: `CREATE TABLE IF NOT EXISTS FinAccount (
   id INT64 NOT NULL,
   owner STRING(128),
   risk_tier STRING(32)
 ) PRIMARY KEY (id);
 
-CREATE TABLE FinTransfer (
+CREATE TABLE IF NOT EXISTS FinTransfer (
   id INT64 NOT NULL,
   t_id INT64 NOT NULL,
   to_id INT64 NOT NULL,
@@ -1219,8 +1219,37 @@ CREATE TABLE FinTransfer (
     sql: `SELECT id, owner, risk_tier FROM FinAccount ORDER BY id`,
   },
   {
+    id: 'PG_DDL',
+    label: 'PG: 1. Create Tables DDL',
+    dialect: 'POSTGRESQL',
+    sql: `CREATE TABLE IF NOT EXISTS fin_account (
+  id bigint NOT NULL PRIMARY KEY,
+  owner varchar(128),
+  risk_tier varchar(32)
+);
+
+CREATE TABLE IF NOT EXISTS fin_transfer (
+  id bigint NOT NULL,
+  t_id bigint NOT NULL,
+  to_id bigint NOT NULL,
+  amount double precision,
+  PRIMARY KEY (id, t_id),
+  CONSTRAINT fk_fin_transfer_to FOREIGN KEY (to_id) REFERENCES fin_account (id)
+) INTERLEAVE IN PARENT fin_account ON DELETE CASCADE`,
+  },
+  {
+    id: 'PG_SEED',
+    label: 'PG: 2. Insert & Query',
+    dialect: 'POSTGRESQL',
+    sql: `INSERT INTO fin_account (id, owner, risk_tier)
+VALUES (1, 'Treasury Vault', 'LOW'), (2, 'Edge Gateway', 'HIGH')
+ON CONFLICT (id) DO NOTHING;
+
+SELECT id, owner, risk_tier FROM fin_account ORDER BY id`,
+  },
+  {
     id: 'PG_CATALOG',
-    label: 'PG: Inspect Tables',
+    label: 'PG: 3. Inspect Tables',
     dialect: 'POSTGRESQL',
     sql: `SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public'`,
   },
@@ -1234,6 +1263,18 @@ function SpannerPanel({ run, busy, running, toast, liveWatchTick = 0 }) {
   const [databaseDialect, setDatabaseDialect] = useState('GOOGLE_STANDARD_SQL');
   const [sql, setSql] = useState('SELECT 1 AS local_spanner_ready');
   const [result, setResult] = useState(null);
+  const [sqlError, setSqlError] = useState(null);
+
+  const activeDb = useMemo(
+    () =>
+      databases.find((d) => d.instanceId === instanceId && d.databaseId === databaseId) || null,
+    [databases, instanceId, databaseId]
+  );
+  const effectiveDialect = activeDb?.databaseDialect || databaseDialect;
+  const visibleTemplates = useMemo(
+    () => SPANNER_SQL_TEMPLATES.filter((t) => t.dialect === effectiveDialect),
+    [effectiveDialect]
+  );
 
   const refresh = useCallback(async () => {
     const data = await run('LIST_INSTANCES');
@@ -1256,11 +1297,16 @@ function SpannerPanel({ run, busy, running, toast, liveWatchTick = 0 }) {
   }, [liveWatchTick, running, refresh]);
 
   const handleBootstrap = async () => {
-    const data = await run('BOOTSTRAP_INSTANCE_DB', {
-      instanceId: instanceId.trim() || undefined,
-      databaseId: databaseId.trim() || undefined,
-      databaseDialect,
-    });
+    setSqlError(null);
+    const data = await run(
+      'BOOTSTRAP_INSTANCE_DB',
+      {
+        instanceId: instanceId.trim() || undefined,
+        databaseId: databaseId.trim() || undefined,
+        databaseDialect,
+      },
+      { onError: (errData) => setSqlError(errData) }
+    );
     if (data) {
       setInstanceId(data.instanceId);
       setDatabaseId(data.databaseId);
@@ -1270,11 +1316,21 @@ function SpannerPanel({ run, busy, running, toast, liveWatchTick = 0 }) {
   };
 
   const handleExecute = async () => {
-    const data = await run('EXECUTE_SQL', {
-      instanceId: instanceId.trim() || undefined,
-      databaseId: databaseId.trim() || undefined,
-      sql,
-    });
+    setSqlError(null);
+    const data = await run(
+      'EXECUTE_SQL',
+      {
+        instanceId: instanceId.trim() || undefined,
+        databaseId: databaseId.trim() || undefined,
+        sql,
+      },
+      {
+        onError: (errData) => {
+          setResult(null);
+          setSqlError(errData);
+        },
+      }
+    );
     if (data) {
       setResult(data);
       toast(`Local Spanner ${data.statementType} executed.`);
@@ -1359,8 +1415,13 @@ function SpannerPanel({ run, busy, running, toast, liveWatchTick = 0 }) {
                       setInstanceId(d.instanceId);
                       setDatabaseId(d.databaseId);
                       setDatabaseDialect(d.databaseDialect || 'GOOGLE_STANDARD_SQL');
+                      setSqlError(null);
                     }}
-                    className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-[10.5px] cursor-pointer hover:border-amber-500"
+                    className={`px-1.5 py-0.5 rounded border text-[11px] cursor-pointer transition-colors ${
+                      d.instanceId === instanceId && d.databaseId === databaseId
+                        ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-semibold'
+                        : 'border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 hover:border-amber-500'
+                    }`}
                   >
                     {d.databaseId} ({d.databaseDialect === 'POSTGRESQL' ? 'PG' : 'GoogleSQL'})
                   </button>
@@ -1371,11 +1432,30 @@ function SpannerPanel({ run, busy, running, toast, liveWatchTick = 0 }) {
       </Panel>
 
       <Panel title="Execute Local SQL (Query, DDL, DML & Spanner Graph)" icon={Terminal}>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-zinc-500">Target DB:</span>
+            <Chip>
+              {instanceId}/{databaseId}
+            </Chip>
+            <Chip tone={effectiveDialect === 'POSTGRESQL' ? 'amber' : 'green'}>
+              {effectiveDialect === 'POSTGRESQL' ? 'POSTGRESQL' : 'GOOGLE_STANDARD_SQL'}
+            </Chip>
+          </div>
+          {!activeDb && databases.length > 0 && (
+            <span className="text-amber-600 dark:text-amber-400">
+              Not bootstrapped yet — click a DB chip on the left or Bootstrap first
+            </span>
+          )}
+        </div>
         <div data-action-toolbar="true" className="flex flex-wrap items-center gap-1.5">
-          {SPANNER_SQL_TEMPLATES.map((tpl) => (
+          {visibleTemplates.map((tpl) => (
             <Btn
               key={tpl.id}
-              onClick={() => setSql(tpl.sql)}
+              onClick={() => {
+                setSql(tpl.sql);
+                setSqlError(null);
+              }}
               featureId={`EMU_BTN_SPANNER_TPL_${tpl.id}`}
             >
               {tpl.label}
@@ -1404,6 +1484,31 @@ function SpannerPanel({ run, busy, running, toast, liveWatchTick = 0 }) {
             Execute Local SQL
           </Btn>
         </div>
+        {sqlError && (
+          <div
+            role="alert"
+            className="rounded-lg border border-red-300 dark:border-red-800/80 bg-red-50/90 dark:bg-red-950/35 p-3 space-y-1.5 text-[11px]"
+          >
+            <div className="flex flex-wrap items-center gap-2 font-semibold text-red-700 dark:text-red-300">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <span>Spanner Execution Error</span>
+              {sqlError.httpStatus && <Chip tone="red">HTTP {sqlError.httpStatus}</Chip>}
+              {sqlError.grpcCode !== undefined && sqlError.grpcCode !== null && (
+                <Chip tone="red">gRPC {sqlError.grpcCode}</Chip>
+              )}
+              {sqlError.databaseDialect && <Chip>{sqlError.databaseDialect}</Chip>}
+            </div>
+            <pre className="whitespace-pre-wrap break-words font-mono text-[11px] text-red-900 dark:text-red-200 bg-white/70 dark:bg-zinc-950/60 rounded p-2 border border-red-200 dark:border-red-900/60">
+              {sqlError.error || 'Spanner SQL execution failed.'}
+            </pre>
+            {sqlError.hint && (
+              <div className="text-zinc-800 dark:text-zinc-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded px-2.5 py-1.5">
+                <span className="font-semibold text-amber-800 dark:text-amber-300">Hint: </span>
+                {sqlError.hint}
+              </div>
+            )}
+          </div>
+        )}
         {result && (
           <div className="space-y-1.5">
             <div className="text-[11px] text-zinc-500">
@@ -4382,12 +4487,18 @@ export default function LocalCloudEmulatorsStudio({
   const wbRunning = wbEm?.status === 'RUNNING';
 
   const runWorkbench = useCallback(
-    async (action, extra = {}) => {
+    async (action, extra = {}, opts = {}) => {
       setBusy(`wb-${action}`);
       try {
         return await callWorkbench(workbenchType, action, extra);
       } catch (err) {
-        if (!isCancelled(err)) toast(errorText(err, `${action} failed.`));
+        if (!isCancelled(err)) {
+          const msg = errorText(err, `${action} failed.`);
+          toast(msg);
+          if (typeof opts?.onError === 'function') {
+            opts.onError(err?.response?.data || { error: msg });
+          }
+        }
         return null;
       } finally {
         setBusy('');

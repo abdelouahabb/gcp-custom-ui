@@ -17,6 +17,12 @@ import {
   loadEmulatorSnapshot,
   deleteEmulatorSnapshot,
 } from './lib/emulatorDevBridge.js';
+import {
+  extractSpannerError,
+  splitSqlStatements,
+  classifySpannerStatement,
+  buildSpannerErrorHint,
+} from './lib/spannerSqlHelpers.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -3965,11 +3971,15 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
             }
           );
           if (instRes.status >= 400 && instRes.status !== 409) {
+            const parsed = extractSpannerError(
+              instRes,
+              `Spanner instance bootstrap failed (HTTP ${instRes.status}).`
+            );
             return res.status(422).json({
               ok: false,
-              error:
-                instRes.data?.error?.message ||
-                `Spanner instance bootstrap failed (HTTP ${instRes.status}).`,
+              error: parsed.message,
+              grpcCode: parsed.grpcCode,
+              httpStatus: parsed.httpStatus,
             });
           }
 
@@ -3985,12 +3995,25 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
               extraStatements,
             }
           );
-          if (dbRes.status >= 400 && dbRes.status !== 409) {
+          if ((dbRes.status >= 400 && dbRes.status !== 409) || dbRes.data?.error) {
+            const parsed = extractSpannerError(
+              dbRes,
+              `Spanner database bootstrap failed (HTTP ${dbRes.status}).`
+            );
             return res.status(422).json({
               ok: false,
-              error:
-                dbRes.data?.error?.message ||
-                `Spanner database bootstrap failed (HTTP ${dbRes.status}).`,
+              error: parsed.message,
+              grpcCode: parsed.grpcCode,
+              httpStatus: parsed.httpStatus,
+              databaseDialect,
+              hint: buildSpannerErrorHint({
+                message: parsed.message,
+                sql: createStmt,
+                databaseDialect,
+                instanceId,
+                databaseId,
+                httpStatus: parsed.httpStatus,
+              }),
             });
           }
 
@@ -4016,111 +4039,178 @@ export function registerCloudEmulatorsRoutes(app, { getLocalOrMetadataAccessToke
 
           const dbPath = `projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(instanceId)}/databases/${encodeURIComponent(databaseId)}`;
 
-          // Handle DDL statements cleanly via updateDatabaseDdl (including Spanner Graph PROPERTY GRAPH & PG DDL)
-          if (
-            /^\s*(CREATE|ALTER|DROP)\s+(OR\s+REPLACE\s+)?(TABLE|UNIQUE\s+INDEX|NULL_FILTERED\s+INDEX|INDEX|VIEW|CHANGE\s+STREAM|PROPERTY\s+GRAPH|SEQUENCE|SCHEMA|ROLE)/i.test(
-              sql
-            )
-          ) {
-            const statements = sql
-              .split(';')
-              .map((s) => s.trim())
-              .filter(Boolean);
-            const ddlRes = await localHttp.patch(`${restBase}/${dbPath}/ddl`, { statements });
-            if (ddlRes.status >= 400) {
-              return res.status(422).json({
-                ok: false,
-                error: ddlRes.data?.error?.message || `Spanner DDL failed (HTTP ${ddlRes.status}).`,
-              });
-            }
-            return res.json({
-              ok: true,
-              emulatorType,
-              action,
-              statementType: 'DDL',
-              statementsExecuted: statements.length,
-              columns: [],
-              rows: [],
-            });
+          // Discover the target database's actual SQL dialect (GoogleSQL vs PostgreSQL) for accurate diagnostics
+          let detectedDialect = '';
+          const dbMetaRes = await localHttp.get(`${restBase}/${dbPath}`).catch(() => null);
+          if (dbMetaRes?.status === 200 && dbMetaRes.data?.databaseDialect) {
+            detectedDialect = String(dbMetaRes.data.databaseDialect);
           }
 
-          const sessRes = await localHttp.post(`${restBase}/${dbPath}/sessions`, {});
-          if (sessRes.status >= 400 || !sessRes.data?.name) {
+          const sendSpannerErr = (httpRes, fallbackMsg, failedSql) => {
+            const parsed = extractSpannerError(httpRes, fallbackMsg);
+            const hint = buildSpannerErrorHint({
+              message: parsed.message,
+              sql: failedSql || sql,
+              databaseDialect: detectedDialect,
+              instanceId,
+              databaseId,
+              httpStatus: parsed.httpStatus,
+            });
             return res.status(422).json({
               ok: false,
-              error:
-                sessRes.data?.error?.message ||
-                `Failed to create Spanner session (bootstrap instance/database first).`,
+              error: parsed.message,
+              hint: hint || undefined,
+              grpcCode: parsed.grpcCode,
+              httpStatus: parsed.httpStatus,
+              databaseDialect: detectedDialect || undefined,
+            });
+          };
+
+          const allStatements = splitSqlStatements(sql);
+          if (allStatements.length === 0) {
+            return res.status(400).json({
+              ok: false,
+              error: 'No executable SQL statements found (only comments or whitespace).',
             });
           }
-          const sessionName = sessRes.data.name;
 
-          try {
-            const isDml = /^\s*(INSERT|UPDATE|DELETE)\b/i.test(sql);
-            if (isDml) {
-              const txRes = await localHttp.post(`${restBase}/${sessionName}:beginTransaction`, {
-                options: { readWrite: {} },
-              });
-              const txId = txRes.data?.id;
-              if (!txId) {
-                return res.status(422).json({
-                  ok: false,
-                  error: txRes.data?.error?.message || 'Failed to begin read-write transaction.',
-                });
-              }
-              const execRes = await localHttp.post(`${restBase}/${sessionName}:executeSql`, {
-                sql,
-                transaction: { id: txId },
-              });
-              if (execRes.status >= 400) {
-                return res.status(422).json({
-                  ok: false,
-                  error:
-                    execRes.data?.error?.message ||
-                    `Spanner DML failed (HTTP ${execRes.status}).`,
-                });
-              }
-              await localHttp.post(`${restBase}/${sessionName}:commit`, { transactionId: txId });
+          const ddlStatements = [];
+          const execStatements = [];
+          for (const stmt of allStatements) {
+            if (classifySpannerStatement(stmt) === 'DDL') {
+              ddlStatements.push(stmt);
+            } else {
+              execStatements.push(stmt);
+            }
+          }
+
+          // 1) Execute any DDL statements via updateDatabaseDdl (handles both HTTP >= 400 and LRO error payloads)
+          if (ddlStatements.length > 0) {
+            const ddlRes = await localHttp.patch(`${restBase}/${dbPath}/ddl`, {
+              statements: ddlStatements,
+            });
+            if (ddlRes.status >= 400 || ddlRes.data?.error) {
+              return sendSpannerErr(
+                ddlRes,
+                `Spanner DDL failed (HTTP ${ddlRes.status}).`,
+                ddlStatements.join(';\n')
+              );
+            }
+            if (execStatements.length === 0) {
               return res.json({
                 ok: true,
                 emulatorType,
                 action,
-                statementType: 'DML',
-                rowCountExact: Number(execRes.data?.stats?.rowCountExact || 0),
+                statementType: 'DDL',
+                statementsExecuted: ddlStatements.length,
+                databaseDialect: detectedDialect || undefined,
                 columns: [],
                 rows: [],
               });
             }
+          }
 
-            const qRes = await localHttp.post(`${restBase}/${sessionName}:executeSql`, { sql });
-            if (qRes.status >= 400) {
-              return res.status(422).json({
-                ok: false,
-                error: qRes.data?.error?.message || `Spanner SQL failed (HTTP ${qRes.status}).`,
+          // 2) Execute remaining DML / QUERY statements sequentially in a session
+          const sessRes = await localHttp.post(`${restBase}/${dbPath}/sessions`, {});
+          if (sessRes.status >= 400 || !sessRes.data?.name) {
+            return sendSpannerErr(
+              sessRes,
+              'Failed to create Spanner session (bootstrap instance/database first).',
+              sql
+            );
+          }
+          const sessionName = sessRes.data.name;
+
+          try {
+            let totalDmlRows = 0;
+            let lastQueryResult = null;
+            let lastType = ddlStatements.length > 0 ? 'DDL' : 'QUERY';
+
+            for (const stmt of execStatements) {
+              const kind = classifySpannerStatement(stmt);
+              if (kind === 'DML') {
+                const txRes = await localHttp.post(`${restBase}/${sessionName}:beginTransaction`, {
+                  options: { readWrite: {} },
+                });
+                const txId = txRes.data?.id;
+                if (txRes.status >= 400 || !txId) {
+                  return sendSpannerErr(txRes, 'Failed to begin read-write transaction.', stmt);
+                }
+                const execRes = await localHttp.post(`${restBase}/${sessionName}:executeSql`, {
+                  sql: stmt,
+                  transaction: { id: txId },
+                });
+                if (execRes.status >= 400 || execRes.data?.error) {
+                  return sendSpannerErr(
+                    execRes,
+                    `Spanner DML failed (HTTP ${execRes.status}).`,
+                    stmt
+                  );
+                }
+                const commitRes = await localHttp.post(`${restBase}/${sessionName}:commit`, {
+                  transactionId: txId,
+                });
+                if (commitRes.status >= 400 || commitRes.data?.error) {
+                  return sendSpannerErr(
+                    commitRes,
+                    `Spanner DML commit failed (HTTP ${commitRes.status}).`,
+                    stmt
+                  );
+                }
+                totalDmlRows += Number(execRes.data?.stats?.rowCountExact || 0);
+                lastType = 'DML';
+              } else {
+                const qRes = await localHttp.post(`${restBase}/${sessionName}:executeSql`, {
+                  sql: stmt,
+                });
+                if (qRes.status >= 400 || qRes.data?.error) {
+                  return sendSpannerErr(
+                    qRes,
+                    `Spanner SQL failed (HTTP ${qRes.status}).`,
+                    stmt
+                  );
+                }
+                const fields = qRes.data?.metadata?.rowType?.fields || [];
+                const columns = fields.map((f, idx) => ({
+                  name: f.name || `col_${idx}`,
+                  type: f.type?.code || 'STRING',
+                }));
+                const rawRows = qRes.data?.rows || [];
+                const rows = rawRows.map((arr) => {
+                  const obj = {};
+                  columns.forEach((col, idx) => {
+                    obj[col.name] = arr[idx];
+                  });
+                  return obj;
+                });
+                lastQueryResult = { columns, rows, rawRows, rowCount: rows.length };
+                lastType = 'QUERY';
+              }
+            }
+
+            if (lastQueryResult) {
+              return res.json({
+                ok: true,
+                emulatorType,
+                action,
+                statementType: ddlStatements.length > 0 ? 'DDL+QUERY' : 'QUERY',
+                statementsExecuted: ddlStatements.length || undefined,
+                rowCountExact: totalDmlRows || undefined,
+                databaseDialect: detectedDialect || undefined,
+                ...lastQueryResult,
               });
             }
-            const fields = qRes.data?.metadata?.rowType?.fields || [];
-            const columns = fields.map((f, idx) => ({
-              name: f.name || `col_${idx}`,
-              type: f.type?.code || 'STRING',
-            }));
-            const rawRows = qRes.data?.rows || [];
-            const rows = rawRows.map((arr) => {
-              const obj = {};
-              columns.forEach((col, idx) => {
-                obj[col.name] = arr[idx];
-              });
-              return obj;
-            });
+
             return res.json({
               ok: true,
               emulatorType,
               action,
-              statementType: 'QUERY',
-              columns,
-              rows,
-              rawRows,
-              rowCount: rows.length,
+              statementType: ddlStatements.length > 0 ? 'DDL+DML' : lastType,
+              statementsExecuted: ddlStatements.length || undefined,
+              rowCountExact: totalDmlRows,
+              databaseDialect: detectedDialect || undefined,
+              columns: [],
+              rows: [],
             });
           } finally {
             await localHttp.delete(`${restBase}/${sessionName}`).catch(() => {});
