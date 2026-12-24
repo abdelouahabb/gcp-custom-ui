@@ -135,6 +135,9 @@ export default function BigtableDbmsWorkbench({
   const [scanData, setScanData] = useState(null);
   const [completion, setCompletion] = useState(null);
   const [actionError, setActionError] = useState(null);
+  const [stagedFlash, setStagedFlash] = useState(false);
+  const rowKeyInputRef = useRef(null);
+  const stagedFlashTimerRef = useRef(null);
 
   const [consoleTab, setConsoleTab] = useState('GRID'); // GRID | RAW | HISTORY
   const [rowFilter, setRowFilter] = useState('');
@@ -500,16 +503,42 @@ export default function BigtableDbmsWorkbench({
     [run, running, cbtInstalled, inst, scanData, appendHistory, notify, refreshTables]
   );
 
+  useEffect(() => {
+    return () => {
+      if (stagedFlashTimerRef.current) clearTimeout(stagedFlashTimerRef.current);
+    };
+  }, []);
+
   const handleStageWrite = useCallback(
     (tbl) => {
-      setWriteTable(tbl.tableName);
-      if (tbl.columnFamilies?.[0]) {
-        setWriteFamily(tbl.columnFamilies[0]);
+      const targetFamily = tbl.columnFamilies?.[0] || writeFamily || 'cf1';
+      let nextKey = rowKey;
+      if (tbl.tableName === writeTable) {
+        const match = rowKey.match(/^(.*?)(\d+)$/);
+        if (match) {
+          const nextNum = String(Number(match[2]) + 1).padStart(match[2].length, '0');
+          nextKey = `${match[1]}${nextNum}`;
+        } else {
+          nextKey = `${rowKey || 'row'}#002`;
+        }
+        setRowKey(nextKey);
       }
+      setWriteTable(tbl.tableName);
+      setWriteFamily(targetFamily);
       setActionError(null);
-      notify(`Staged write target "${tbl.tableName}" (${tbl.columnFamilies?.[0] || writeFamily}).`);
+      setStagedFlash(true);
+      if (stagedFlashTimerRef.current) clearTimeout(stagedFlashTimerRef.current);
+      stagedFlashTimerRef.current = setTimeout(() => setStagedFlash(false), 1200);
+      requestAnimationFrame(() => {
+        if (rowKeyInputRef.current) {
+          rowKeyInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          rowKeyInputRef.current.focus();
+          rowKeyInputRef.current.select();
+        }
+      });
+      notify(`Staged write -> ${tbl.tableName} (${targetFamily}) · rowKey="${nextKey}"`);
     },
-    [writeFamily, notify]
+    [writeTable, writeFamily, rowKey, notify]
   );
 
   const handleStageNextRowKey = useCallback(() => {
@@ -998,7 +1027,13 @@ export default function BigtableDbmsWorkbench({
           </div>
 
           {/* Cell Write Bar */}
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3 space-y-2.5">
+          <div
+            className={`rounded-lg border p-3 space-y-2.5 transition-all ${
+              stagedFlash
+                ? 'border-amber-500 ring-2 ring-amber-500/35 bg-amber-500/5'
+                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40'
+            }`}
+          >
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <div className="sm:col-span-3">
                 <label className={LABEL_CLS}>Table</label>
@@ -1013,6 +1048,7 @@ export default function BigtableDbmsWorkbench({
               <div className="sm:col-span-4">
                 <label className={LABEL_CLS}>Row Key</label>
                 <input
+                  ref={rowKeyInputRef}
                   className={INPUT_CLS}
                   value={rowKey}
                   onChange={(e) => setRowKey(e.target.value)}
